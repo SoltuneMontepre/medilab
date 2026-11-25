@@ -202,3 +202,15 @@ msgstr "Nhập mật khẩu của bạn"
 #: code:addons/sol_theme/static/src/js/odoo_translations.js:0
 msgid "No messages yet."
 msgstr "Chưa có tin nhắn nào."
+
+#. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/xml/responsive_list.xml:0
+msgid "Table"
+msgstr "Bảng"
+
+#. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/xml/responsive_list.xml:0
+msgid "Cards"
+msgstr "Thẻ"

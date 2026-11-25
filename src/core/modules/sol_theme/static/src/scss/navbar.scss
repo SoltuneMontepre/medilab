@@ -144,6 +144,12 @@
             }
         }
 
+        @media (max-width: 767.98px) {
+            .o_user_menu.d-none {
+                display: none !important;
+            }
+        }
+
         .o_notification_counter,
         .badge,
         .o-mail-ActivityMenu-counter,

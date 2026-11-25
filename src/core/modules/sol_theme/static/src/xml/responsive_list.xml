@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="sol_theme.ResponsiveList" t-inherit="web.ListRenderer" t-inherit-mode="extension">
+        <xpath expr="//table[@t-ref='this.tableRef']" position="before">
+            <button t-if="this.canShowRecordCards" type="button"
+                    class="btn btn-secondary btn-sm o_ml_layout_toggle d-print-none"
+                    t-on-click="this.toggleRecordTable">
+                <span class="o_ml_show_table"><i class="oi me-1" data-icon="table_rows" aria-hidden="true"/>Table</span>
+                <span class="o_ml_show_cards"><i class="oi me-1" data-icon="view_agenda" aria-hidden="true"/>Cards</span>
+            </button>
+        </xpath>
+        <xpath expr="//tfoot//td[@t-foreach]" position="attributes">
+            <attribute name="t-att-data-card-label">column.label</attribute>
+        </xpath>
+    </t>
+    <t t-name="sol_theme.ResponsiveRecordRow" t-inherit="web.ListRenderer.RecordRow" t-inherit-mode="extension">
+        <xpath expr="//button[@name='edit']" position="attributes">
+            <attribute name="t-if">this.props.list.model.multiEdit and record.selected</attribute>
+        </xpath>
+        <xpath expr="//td[@t-att-name='column.name']" position="attributes">
+            <attribute name="t-att-data-card-label">column.label</attribute>
+            <attribute name="t-att-data-card-empty">isInvisible or (!column.widget and this.props.list.fields[column.name]?.type !== 'boolean' and [false, null, undefined, ''].includes(record.data[column.name])) ? '1' : undefined</attribute>
+        </xpath>
+        <xpath expr="//t[@t-if=&quot;column.type === 'column_group'&quot;]/td" position="attributes">
+            <attribute name="t-att-data-card-label">column.label</attribute>
+        </xpath>
+    </t>
+</templates>

@@ -49,10 +49,42 @@ function enterResult(test, value) {
   enterResultOnForm(value);
 }
 
+// An open conversation is restored when signing in and covers the whole phone.
+function openPhoneRecord(record) {
+  cy.intercept("POST", "/mail/store").as("phoneMessages");
+  cy.openRecord(record);
+  cy.wait("@phoneMessages");
+  cy.get("body").then(($body) => {
+    const close = $body.find(".o-mail-ChatWindow button:visible").filter((_, button) =>
+      [button.title, button.getAttribute("aria-label")].includes("Close Chat Window (ESC)"),
+    );
+    if (close.length) cy.wrap(close).click();
+  });
+}
+
 // Only the bookings these tests made are released, so the machines stay free for the next ones.
 afterEach(releaseFixtures);
 
 describe("WF-04 Result entry and approval", () => {
+  it("enters, signs and approves a result in a phone viewport", () => {
+    cy.viewport(430, 932);
+    assignedTest("lead", { days: 7 }).then((test) => {
+      cy.signInAs("tester");
+      openPhoneRecord(test);
+      enterResultOnForm("0.008");
+      cy.signRecord();
+      cy.get(`${ACTIONS} button[name=action_withdraw]`).should("be.visible");
+      results(test).then(([result]) => {
+        cy.signInAs("head_of_department");
+        openPhoneRecord(result);
+        cy.signRecord();
+        cy.get(`${ACTIONS} button[name=action_sign]`).should("not.exist");
+        cy.readRecord(result, ["status"]).its("status").should("eq", "approved");
+        cy.readRecord(test, ["status"]).its("status").should("eq", "approved");
+      });
+    });
+  });
+
   it("TC-WF04-M lets the tester enter and send a result, which completes their testing task, and the head approve it", () => {
     assignedTest("lead", { days: 7 }).then((test) => {
       step("The tester opens the sample test and enters its result");

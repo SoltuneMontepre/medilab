@@ -136,18 +136,6 @@
                         box-shadow: none !important;
                     }
 
-                    > td.o_data_cell:not(.o_list_button):not(:has(.o_field_tags)):not(:has(.o_field_many2many_tags_avatar)):not(:has(.o_field_badge)) span {
-                        overflow: hidden !important;
-                        text-overflow: ellipsis !important;
-                        white-space: nowrap !important;
-                    }
-
-                    > td.o_data_cell:not(.o_list_button):not(:has(.o_field_tags)):not(:has(.o_field_many2many_tags_avatar)):not(:has(.o_field_badge)) {
-                        overflow: hidden !important;
-                        text-overflow: ellipsis !important;
-                        white-space: nowrap !important;
-                    }
-
                     &:hover > td {
                         background: $ml-primary-light !important;
                     }
@@ -212,6 +200,14 @@
             width: 40px;
             height: 40px;
         }
+    }
+}
+
+.o_list_view .o_list_table:not(.o_ml_record_cards) .o_data_row > td.o_data_cell:not(.o_list_button):not(:has(.o_field_tags, .o_field_many2many_tags_avatar, .o_field_badge)) {
+    &, span {
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
     }
 }
 
