@@ -80,6 +80,7 @@ class TestResultMachine(models.Model, TestResultMachineBase):
         """From the result's start, or its entry when it has none, for the duration of the method on the machine."""
         self.ensure_one()
         start = self.started_at or self.entered_at
+        assert start is not False
         return start, start + _slot_length(link.duration_minutes)
 
     def _book_machine(self, machine):

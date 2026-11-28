@@ -3,10 +3,12 @@ from psycopg2 import IntegrityError
 from odoo.exceptions import UserError
 from odoo.fields import Command
 from odoo.tests import Form, new_test_user, tagged
+from odoo.tests.form import O2MProxy
 from odoo.tools import mute_logger
 
 from .request_case import RequestCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_EXPECTED_SAMPLING, MODEL_HANDOVER_RECORD
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 EDITOR_PERMISSIONS = (
     "handover_record_read_all",
@@ -126,7 +128,7 @@ class TestHandoverRecord(RequestCase):
         form = Form(self.env[MODEL_HANDOVER_RECORD])
         form.request_id = self.request
         self.assertEqual(len(form.sample_ids), 1)
-        with form.sample_ids.edit(0) as line:
+        with assert_instance(form.sample_ids, O2MProxy).edit(0) as line:
             self.assertEqual(line.sample_id, self.sample)
             line.quantity = "1 bottle"
             line.condition = "good"

@@ -44,7 +44,7 @@ class MachineBookingPlan(models.Model, MachineBookingPlanBase):
         for department in departments.sudo():
             proposals = self._plan_proposals(department)
             # A slot put in by hand stays, and the plan places the others around it.
-            placed = proposals.filtered(lambda booking: booking.is_pinned and booking.starts_at)
+            placed = proposals.filtered(lambda booking: bool(booking.is_pinned and booking.starts_at))
             for booking in placed:
                 test = booking.sample_test_id
                 if test.outsourcing_suggested:
