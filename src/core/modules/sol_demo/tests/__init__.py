@@ -6,6 +6,7 @@ from . import (
     test_demo_data_convention,
     test_demo_delivery_permissions,
     test_demo_echo,
+    test_demo_lab_head_permissions,
     test_demo_mandatory_notices,
     test_demo_notification_recipients,
     test_demo_quotation_language,
