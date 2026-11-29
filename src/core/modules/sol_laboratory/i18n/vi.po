@@ -20512,3 +20512,82 @@ msgstr "Số Chỉ Tiêu Chờ Khách Đồng Ý"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__waiting_agreement_day
 msgid "Waiting Agreement Day"
 msgstr "Ngày Hoàn Tất Khi Khách Đồng Ý"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
+msgid "Moved From"
+msgstr "Dời Từ"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__previous_start
+msgid "Previous Proposed Start"
+msgstr "Giờ Bắt Đầu Đề Xuất Trước Đó"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_end
+msgid "Proposed End"
+msgstr "Kết Thúc Đề Xuất"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_machine_id
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_awaiting_list
+msgid "Proposed Machine"
+msgstr "Máy Đề Xuất"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_previous_start
+msgid "Proposed Previous Start"
+msgstr "Giờ Bắt Đầu Đề Xuất Trước Đó"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_run_size
+msgid "Proposed Run Size"
+msgstr "Số Mẫu Trong Lần Chạy Đề Xuất"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_start
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_awaiting_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
+msgid "Proposed Start"
+msgstr "Bắt Đầu Đề Xuất"
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_machine_booking_proposal_moved
+msgid "Proposed slot moved"
+msgstr "Lịch đề xuất đã dời"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "Proposed: it reserves nothing until the head approves it."
+msgstr "Đề xuất: chưa giữ chỗ cho đến khi trưởng bộ phận duyệt."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__recommended_previous_start
+msgid "Recommended Previous Start"
+msgstr "Giờ Bắt Đầu Đề Xuất Trước Đó"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__recommended_run_size
+msgid "Recommended Run Size"
+msgstr "Số Mẫu Trong Lần Chạy"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "Samples in the Run"
+msgstr "Số Mẫu Trong Lần Chạy"
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_proposal_moved
+msgid "The plan moved the proposed slot of your task"
+msgstr "Kế hoạch đã dời lịch đề xuất của nhiệm vụ của bạn"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "The plan moved this proposed slot; it started at"
+msgstr "Kế hoạch đã dời lịch đề xuất này; trước đó bắt đầu lúc"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_placement.py:0
+msgid "The proposed slot of %(booking)s moved from %(old)s to %(new)s."
+msgstr "Lịch đề xuất của %(booking)s đã dời từ %(old)s sang %(new)s."

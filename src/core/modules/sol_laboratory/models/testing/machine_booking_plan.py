@@ -51,6 +51,7 @@ class MachineBookingPlan(models.Model, MachineBookingPlanBase):
                     test.outsourcing_suggested = False
                 tests |= test
             waiting = proposals - placed
+            moved = self.browse()
             keys = waiting.sample_test_id._plan_keys(department)
             authorized = self._authorized_people(department, waiting.filtered(lambda b: not b.person_id).sample_test_id)
             for booking in waiting.sorted(lambda booking: keys[booking.sample_test_id.id]):
@@ -69,6 +70,10 @@ class MachineBookingPlan(models.Model, MachineBookingPlanBase):
                         "held_person_id": False if booking.person_id else person.id,
                     }
                     placed |= booking
+                    # The tester of the task is told when the plan moves its proposed slot.
+                    if booking.person_id and booking.starts_at and booking.starts_at != start:
+                        values["previous_start"] = booking.starts_at
+                        moved |= booking
                 booking._set_changed(values)
                 if test.outsourcing_suggested != (not found):
                     test.outsourcing_suggested = not found
@@ -79,6 +84,7 @@ class MachineBookingPlan(models.Model, MachineBookingPlanBase):
                 .sample_test_id
             )
             tests |= tests.search([("at_risk", "=", True), ("booking_ids.department_id", "=", department.id)])
+            moved._notify_proposal_moved()
             self._revise(department)
         tests._refresh_risk()
 

@@ -310,6 +310,7 @@ from . import (
     test_test_result_approval,
     test_test_result_entry,
     test_test_result_sent,
+    test_tester_queue_slot,
     test_tester_reservation_races,
     test_testing_assignment,
     test_testing_statistics,

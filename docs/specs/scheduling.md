@@ -83,7 +83,7 @@ The scheduled job `machine_bookings.combine_runs` makes these calculations. Each
 | --- | --- |
 | Before the task is taken | A person of the department authorized for the parameter sees, on the queued task and its sample test, the proposed slot's start and end, its machine and how many samples its interval holds, marked as proposed and reserving nothing, to be worked out again for them when they take it. Other testers see no slot. |
 | Once the task is assigned or claimed | The plan works the slot out again on the assignee's working time, OverTime and leave. The assignee sees it, marked proposed until the head approves it; claiming shows the new slot at once. |
-| A changed slot | When a recalculation moves the proposed slot of an assigned task, the task and the sample test show that the slot changed, with the previous start, until the booking is approved or moves again, and the assignee gets one in-app notification for each change. A queued task's slot changes without a notification. |
+| A changed slot | When a recalculation moves the proposed slot of an assigned task, the task and the sample test show that the slot changed, with the previous start, until the booking is approved or moves again, and the assignee gets one in-app notification for each change, `machine_booking.proposal_moved`. A queued task's slot changes without a notification. |
 | What it shows | The sample's lab code, the parameter, the machine and the times. Never the customer or the customer's name for the sample. |
 | Rights | Seeing a slot or claiming a task gives no right to read other bookings, approve a booking or read a plan revision. |
 

@@ -1,10 +1,12 @@
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from odoo import api, models
+from odoo import api, fields, models
+from odoo.tools import format_datetime
 
-from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING
-from odoo.addons.sol_laboratory.models.testing.machine_booking import _rooms_end, _slot_length
+from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING, MODEL_MAIL_MESSAGE
+from odoo.addons.sol_laboratory.constants.notifications import EVENT_MACHINE_BOOKING_PROPOSAL_MOVED
+from odoo.addons.sol_laboratory.models.testing.machine_booking import OPEN_STATUSES, _rooms_end, _slot_length
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_machine_booking as MachineBookingPlacementBase
@@ -77,3 +79,41 @@ class MachineBookingPlacement(models.Model, MachineBookingPlacementBase):
             sample=sample,
             planned=planned,
         )
+
+    def _run_samples(self):
+        """The samples of the bookings proposed or reserved in the booking's interval, its own included."""
+        self.ensure_one()
+        booking = self.sudo()
+        if not booking.starts_at or not booking.machine_id:
+            return booking.sample_test_id.sample_id
+        sharing = booking.search(
+            [
+                ("status", "in", OPEN_STATUSES),
+                ("machine_id", "=", booking.machine_id.id),
+                ("method_id", "=", booking.method_id.id),
+                ("starts_at", "=", booking.starts_at),
+                ("ends_at", "=", booking.ends_at),
+            ]
+        )
+        return sharing.sample_test_id.sample_id | booking.sample_test_id.sample_id
+
+    def _notify_proposal_moved(self):
+        """Tell the tester of each proposed booking the plan moved where its slot moved to, once for each new start."""
+        zone = self.env.company.tz or "UTC"
+        for booking in self.sudo():
+            tester = booking.person_id.user_id
+            if not tester or not booking.starts_at:
+                continue
+            self.env[MODEL_MAIL_MESSAGE].raise_event(
+                EVENT_MACHINE_BOOKING_PROPOSAL_MOVED,
+                booking,
+                f"machine_booking:{booking.id}:{fields.Datetime.to_string(booking.starts_at)}:proposal_moved",
+                self.env._(
+                    "The proposed slot of %(booking)s moved from %(old)s to %(new)s.",
+                    booking=booking.display_name,
+                    old=format_datetime(self.env, booking.previous_start, tz=zone),
+                    new=format_datetime(self.env, booking.starts_at, tz=zone),
+                ),
+                subject=booking.display_name,
+                partners=tester.partner_id,
+            )

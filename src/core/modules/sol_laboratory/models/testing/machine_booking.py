@@ -169,6 +169,9 @@ class MachineBooking(models.Model, MachineBookingBase):
         held_person_id = fields.Many2one(
             MODEL_PERSON, ondelete="set null", readonly=True, copy=False, groups="base.group_system"
         )
+        # The start the proposed slot had before the plan last moved it, while its tester has not approved or seen
+        # it moved again; empty otherwise.
+        previous_start = fields.Datetime(string="Previous Proposed Start", readonly=True, copy=False)
         # Start of the slot; empty on a proposed booking the plan found no slot for.
         starts_at = fields.Datetime(string="Start")
         # End of the slot: the start plus the duration, rounded up to whole slots.
@@ -670,6 +673,7 @@ class MachineBooking(models.Model, MachineBookingBase):
                     "status": "proposed",
                     "starts_at": False,
                     "ends_at": False,
+                    "previous_start": False,
                 }
             )
             if not bookings and task.assignee_id:

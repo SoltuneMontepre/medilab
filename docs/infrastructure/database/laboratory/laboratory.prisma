@@ -2086,6 +2086,8 @@ model MachineBooking {
   person_id        Int?
   /// Authorized tester of the department whose time the plan holds for a proposed booking while its testing task is unassigned; nobody is named on the booking.
   held_person_id   Int?
+  /// The start the proposed slot had before the plan last moved it, until the booking is approved or moves again.
+  previous_start   DateTime?
   /// Start of the interval; empty on a proposed booking the plan found no slot for.
   starts_at        DateTime?
   /// End of the interval: the start plus the duration, rounded up to 15-minute slots. A booking still in progress after it keeps its machine busy.
