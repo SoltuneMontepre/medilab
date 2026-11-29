@@ -18,12 +18,6 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
-msgid "%(appointment)s, %(who)s"
-msgstr "%(appointment)s, %(who)s"
-
-#. module: sol_commerce
-#. odoo-python
 #: code:addons/sol_commerce/models/invoicing/account_payment_task.py:0
 msgid ""
 "%(customer)s paid %(amount)s online for order %(order)s; PayOS verified it."
@@ -5622,9 +5616,64 @@ msgid "Sample"
 msgstr "Mẫu"
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_summary
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "Sample Collection"
-msgstr "Lịch lấy mẫu"
+msgstr "Lấy mẫu"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_stage
+msgid "Collection Status"
+msgstr "Trạng Thái Lấy Mẫu"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_stage__not_scheduled
+msgid "Not scheduled"
+msgstr "Chưa lên lịch"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_stage__waiting
+msgid "Waiting for staff"
+msgstr "Chờ nhân viên nhận"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_stage__assigned
+msgid "Claimed by staff"
+msgstr "Đã có nhân viên nhận"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_stage__on_the_way
+msgid "Collecting"
+msgstr "Đang đi lấy mẫu"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_stage__collected
+msgid "Samples collected"
+msgstr "Đã lấy mẫu"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_staff
+msgid "Sample Delivery Staff"
+msgstr "Nhân Viên Giao Nhận Mẫu"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_task_place
+msgid "Place"
+msgstr "Địa Điểm"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collected_at
+msgid "Collected At"
+msgstr "Thời Điểm Lấy Mẫu"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collected_from
+msgid "Handed Over By"
+msgstr "Người Giao Mẫu"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collected_by
+msgid "Received By"
+msgstr "Người Nhận Mẫu"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__expected_sample_count
@@ -7202,11 +7251,6 @@ msgstr "đang trong hàng đợi bán hàng."
 msgid "is paid in full."
 msgstr "được thanh toán đủ."
 
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
-msgid "no appointment"
-msgstr "chưa có lịch hẹn"
 
 #. module: sol_commerce
 #. odoo-python
@@ -7214,11 +7258,6 @@ msgstr "chưa có lịch hẹn"
 msgid "no sample type"
 msgstr "chưa có loại mẫu"
 
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
-msgid "not claimed yet"
-msgstr "chưa có người nhận"
 
 #. module: sol_commerce
 #. odoo-python

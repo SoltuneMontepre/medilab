@@ -338,11 +338,10 @@
                 <field name="min_requested_date" invisible="1" />
                 <field name="priority_request" invisible="1" />
                 <field name="test_request_id" readonly="1" invisible="not test_request_id" />
-                <field name="collection_summary" invisible="not collection_summary" />
                 <field name="collection_locked" invisible="1" />
                 <field name="collection_method" readonly="collection_locked" invisible="collection_locked and not collection_method" />
                 <field name="collection_address" readonly="collection_locked" invisible="collection_method != 'pickup'" />
-                <field name="collection_note" readonly="collection_locked" invisible="not collection_note" />
+                <field name="collection_note" readonly="collection_locked" invisible="collection_locked and not collection_note" />
                 <field name="show_unpaid_warning" invisible="1" />
                 <field name="can_invoice_credit_order" invisible="1" />
                 <field name="can_record_collection" invisible="1" />
@@ -577,6 +576,28 @@
                 <attribute name="invisible">1</attribute>
             </xpath>
             <xpath expr="//page[@name='order_lines']" position="after">
+                <page string="Sample Collection" name="sample_collection" invisible="not collection_stage">
+                    <group>
+                        <group>
+                            <field
+                                name="collection_stage"
+                                widget="badge"
+                                decoration-muted="collection_stage == 'not_scheduled'"
+                                decoration-warning="collection_stage == 'waiting'"
+                                decoration-info="collection_stage in ('assigned', 'on_the_way')"
+                                decoration-success="collection_stage == 'collected'"
+                            />
+                            <field name="collection_appointment" invisible="not collection_appointment" />
+                            <field name="collection_staff" invisible="not collection_staff" />
+                            <field name="collection_task_place" invisible="not collection_task_place" />
+                        </group>
+                        <group invisible="not collected_at">
+                            <field name="collected_at" />
+                            <field name="collected_from" />
+                            <field name="collected_by" />
+                        </group>
+                    </group>
+                </page>
                 <page string="Samples" name="samples" invisible="not has_collected_samples">
                     <field name="has_collected_samples" invisible="1" />
                     <field name="collected_samples_html" nolabel="1" readonly="1" />

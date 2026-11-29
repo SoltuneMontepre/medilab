@@ -18,6 +18,7 @@ from . import (
     sale_order_advance,
     sale_order_analysis,
     sale_order_collection,
+    sale_order_collection_progress,
     sale_order_confirmation,
     sale_order_customer,
     sale_order_dates,
