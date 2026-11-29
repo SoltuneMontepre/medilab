@@ -59,7 +59,7 @@ class Catalog(http.Controller):
         offer = product._catalog_offer()
         extras = product._package_extras()
         chosen = cart_line._package_parameter_ids() if cart_line else None
-        added = extras.filtered(lambda extra: extra.parameter_id in chosen) if cart_line else extras.browse()
+        added = extras.filtered(lambda extra: extra.parameter_id in chosen) if chosen is not None else extras.browse()
         return request.render(
             "sol_commerce.catalog_package_page",
             {
@@ -79,7 +79,7 @@ class Catalog(http.Controller):
             return request_env()["sale.order.line"]
         variant = product.product_variant_ids[:1]
         return self._cart()._catalog_lines().filtered(
-            lambda item: item.id == int(line_id) and item.product_id == variant
+            lambda item: bool(item.id == int(line_id) and item.product_id == variant)
         )[:1]
 
     @http.route("/catalog/add", type="http", auth="public", methods=["POST"], **FRONTEND_PAGE)

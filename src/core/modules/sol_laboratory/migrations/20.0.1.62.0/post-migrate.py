@@ -11,7 +11,7 @@ def migrate(cr, _version):
     env = api.Environment(cr, SUPERUSER_ID, {})
     cron = env.ref(CRON, raise_if_not_found=False)
     if cron:
-        cron.active = False
+        cron.write({"active": False})
     event = env.ref(EVENT, raise_if_not_found=False)
     if event:
         event.unlink()
