@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 15:26+0000\n"
-"PO-Revision-Date: 2026-11-29 15:26+0000\n"
+"POT-Creation-Date: 2026-11-29 15:52+0000\n"
+"PO-Revision-Date: 2026-11-29 15:52+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -254,6 +254,11 @@ msgid ""
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
+msgid "<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>Save changes"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.support_new
 msgid "<i class=\"oi me-1\" data-icon=\"close\" aria-hidden=\"true\"/>Cancel"
 msgstr ""
@@ -393,6 +398,7 @@ msgid ""
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_products
 msgid "<i class=\"oi me-1\" data-icon=\"tune\" aria-hidden=\"true\"/>Choose parameters"
 msgstr ""
@@ -6637,6 +6643,12 @@ msgstr ""
 #: code:addons/sol_commerce/models/orders/sale_order_template.py:0
 msgid ""
 "This order is the source of an order template. Delete the template first."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order.py:0
+msgid "This package is no longer in the cart."
 msgstr ""
 
 #. module: sol_commerce

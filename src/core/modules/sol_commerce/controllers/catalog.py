@@ -48,19 +48,36 @@ class Catalog(http.Controller):
         )
 
     @http.route("/catalog/packages/<int:product_tmpl_id>", type="http", auth="public", **FRONTEND_PAGE)
-    def package(self, product_tmpl_id, **kwargs):
+    def package(self, product_tmpl_id, line=None, **kwargs):
         product = request_env()[MODEL_PRODUCT_TEMPLATE].sudo().browse(product_tmpl_id).exists()
         if not product.sale_ok or not product.service_package_id:
             return request.redirect(CATALOG_PATH)
+        cart_line = self._cart_package_line(product, line)
+        offer = product._catalog_offer()
+        extras = product._package_extras()
+        chosen = cart_line._package_parameter_ids() if cart_line else None
+        added = extras.filtered(lambda extra: extra.parameter_id in chosen) if cart_line else extras.browse()
         return request.render(
             "sol_commerce.catalog_package_page",
             {
                 "product": product,
-                "offer": product._catalog_offer(),
-                "extras": product._package_extras(),
+                "offer": offer,
+                "extras": extras - added,
+                "added": added,
+                "cart_line": cart_line,
+                "chosen": chosen,
                 "cart_quantity": int(sum(self._cart()._catalog_lines().mapped("product_uom_qty"))),
             },
         )
+
+    def _cart_package_line(self, product, line_id):
+        """The cart's line of the package the customer is changing; empty when they are adding it."""
+        if not line_id or not str(line_id).isdigit():
+            return request_env()["sale.order.line"]
+        variant = product.product_variant_ids[:1]
+        return self._cart()._catalog_lines().filtered(
+            lambda item: item.id == int(line_id) and item.product_id == variant
+        )[:1]
 
     @http.route("/catalog/add", type="http", auth="public", methods=["POST"], **FRONTEND_PAGE)
     def add(self, product_tmpl_id, quantity="1", buy_now=None, **kwargs):
@@ -71,11 +88,16 @@ class Catalog(http.Controller):
             if product.service_package_id and "parameters_chosen" in kwargs
             else None
         )
+        cart_line = self._cart_package_line(product, kwargs.get("line_id")) if parameters is not None else None
         try:
+            if cart_line:
+                self._cart().change_catalog_package(cart_line, self._quantity(quantity), parameters)
+                return request.redirect(CART_PATH)
             self._get_or_create_cart().add_catalog_product(product, self._quantity(quantity), parameters)
         except UserError as error:
             back = f"{CATALOG_PATH}/packages/{product.id}" if parameters is not None else CATALOG_PATH
-            return request.redirect(f"{back}?error={quote(str(error))}")
+            editing = f"line={cart_line.id}&" if cart_line else ""
+            return request.redirect(f"{back}?{editing}error={quote(str(error))}")
         if parameters is not None and not buy_now:
             return request.redirect(f"{CATALOG_PATH}/packages/{product.id}?added=1")
         return request.redirect(CART_PATH)

@@ -353,6 +353,24 @@ class SaleOrder(models.Model, SaleOrderBase):
         self._catalog_lines()._lock_catalog_price()
         return self
 
+    def change_catalog_package(self, line, quantity: float, parameters):
+        """Make a package already in the cart test the parameters the customer now chose, in the quantity given."""
+        self.ensure_one()
+        if self.order_status != STATUS_DRAFT:
+            raise UserError(self.env._("Only a draft order can be changed."))
+        line = self._catalog_lines() & line
+        package = line.product_id.product_tmpl_id.sudo().service_package_id
+        if not line or not package:
+            raise UserError(self.env._("This package is no longer in the cart."))
+        if quantity < 1:
+            raise UserError(self.env._("A catalog line needs a quantity of at least 1."))
+        package._check_chosen_parameters(parameters)
+        line = line.sudo()
+        line._set_package_parameters(parameters.sudo())
+        line.product_uom_qty = quantity
+        self._catalog_lines()._lock_catalog_price()
+        return self
+
     def action_submit(self, visitor=None):
         """Put the cart in the sales queue. A visitor gives their details and e-mail address first."""
         for order in self:

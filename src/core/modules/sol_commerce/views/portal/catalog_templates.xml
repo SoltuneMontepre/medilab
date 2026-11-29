@@ -87,7 +87,7 @@
                                 <t t-out="offer['next_price']" t-options="{'widget': 'monetary', 'display_currency': currency}" />
                             </p>
                             <a t-if="offer['lines']" class="btn btn-secondary align-self-start" t-attf-href="/catalog/packages/{{ product.id }}"><i class="oi me-1" data-icon="tune" aria-hidden="true" />Choose parameters</a>
-                            <form action="/catalog/add" method="post" class="mt-auto pt-2">
+                            <form t-att-action="url_for('/catalog/add')" method="post" class="mt-auto pt-2">
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                                 <input type="hidden" name="product_tmpl_id" t-att-value="product.id" />
                                 <div class="input-group">
@@ -120,10 +120,11 @@
                 </div>
                 <p t-if="request.params.get('error')" class="alert alert-danger" t-out="request.params.get('error')" />
                 <p t-if="request.params.get('added')" class="alert alert-success">The package is in the cart.</p>
-                <form action="/catalog/add" method="post" class="row g-4">
+                <form t-att-action="url_for('/catalog/add')" method="post" class="row g-4">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                     <input type="hidden" name="product_tmpl_id" t-att-value="product.id" />
                     <input type="hidden" name="parameters_chosen" value="1" />
+                    <input t-if="cart_line" type="hidden" name="line_id" t-att-value="cart_line.id" />
                     <div class="col-lg-8">
                         <h1 class="h3" t-out="offer['name']" />
                         <p class="text-muted"><span class="o_medilab_package_count" t-out="len(offer['lines'])" /> parameters chosen. Untick a parameter you do not need, or add another one; the price is the sum of the parameters.</p>
@@ -138,7 +139,10 @@
                                 </thead>
                                 <tbody class="o_medilab_package_parts">
                                     <tr t-foreach="offer['lines']" t-as="part">
-                                        <t t-call="sol_commerce.catalog_package_row" parameter="part.parameter_id" times="part.quantity" />
+                                        <t t-call="sol_commerce.catalog_package_row" parameter="part.parameter_id" times="part.quantity" ticked="chosen is None or part.parameter_id in chosen" />
+                                    </tr>
+                                    <tr t-foreach="added" t-as="extra">
+                                        <t t-call="sol_commerce.catalog_package_row" parameter="extra.parameter_id" times="1" ticked="True" />
                                     </tr>
                                 </tbody>
                             </table>
@@ -172,10 +176,15 @@
                                 </p>
                                 <div class="input-group">
                                     <label class="input-group-text" for="package_quantity">Quantity</label>
-                                    <input type="number" id="package_quantity" name="quantity" value="1" min="1" class="form-control o_medilab_package_quantity" />
+                                    <input type="number" id="package_quantity" name="quantity" t-att-value="cart_line and int(cart_line.product_uom_qty) or 1" min="1" class="form-control o_medilab_package_quantity" />
                                 </div>
-                                <button type="submit" class="btn btn-secondary"><i class="oi me-1" data-icon="add_shopping_cart" aria-hidden="true" />Add to cart</button>
-                                <button type="submit" name="buy_now" value="1" class="btn btn-primary"><i class="oi me-1" data-icon="shopping_cart_checkout" aria-hidden="true" />Buy now</button>
+                                <t t-if="cart_line">
+                                    <button type="submit" class="btn btn-primary"><i class="oi me-1" data-icon="check" aria-hidden="true" />Save changes</button>
+                                </t>
+                                <t t-else="">
+                                    <button type="submit" class="btn btn-secondary"><i class="oi me-1" data-icon="add_shopping_cart" aria-hidden="true" />Add to cart</button>
+                                    <button type="submit" name="buy_now" value="1" class="btn btn-primary"><i class="oi me-1" data-icon="shopping_cart_checkout" aria-hidden="true" />Buy now</button>
+                                </t>
                             </div>
                         </div>
                     </div>
@@ -187,7 +196,7 @@
     <template id="catalog_package_row">
         <t t-set="price" t-value="parameter.price_ids[:1].list_price * times" />
         <td class="o_medilab_shrink">
-            <input type="checkbox" class="form-check-input" name="parameter_ids" t-att-value="parameter.id" t-att-data-price="price" t-att-aria-label="parameter.name" checked="checked" />
+            <input type="checkbox" class="form-check-input" name="parameter_ids" t-att-value="parameter.id" t-att-data-price="price" t-att-aria-label="parameter.name" t-att-checked="ticked and 'checked' or None" />
         </td>
         <td><t t-out="parameter.name" /><span t-if="times &gt; 1" class="text-muted"> × <t t-out="times" /></span></td>
         <td class="text-end text-nowrap" t-out="price" t-options="{'widget': 'monetary', 'display_currency': currency}" />
@@ -221,12 +230,13 @@
                                             <div>
                                                 <div class="fw-semibold" t-out="line.product_id.display_name" />
                                                 <div t-if="line.linked_line_ids" class="small text-muted" t-out="', '.join(line.linked_line_ids.product_id.mapped('name'))" />
+                                                <a t-if="line.linked_line_ids" class="small" t-att-href="url_for('/catalog/packages/%s?line=%s' % (line.product_id.product_tmpl_id.id, line.id))"><i class="oi me-1" data-icon="tune" aria-hidden="true" />Choose parameters</a>
                                                 <div t-if="line.expected_sample_summary" class="small mt-1"><span class="text-muted">Samples:</span> <t t-out="line.expected_sample_count" /> × <t t-out="line.expected_sample_summary" /></div>
                                                 <div class="small text-muted mt-1"><t t-out="line.price_unit" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" /> each</div>
                                             </div>
                                             <div class="fw-semibold text-nowrap" t-out="line.price_unit * line.product_uom_qty" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
                                         </div>
-                                        <form action="/cart/line" method="post" class="d-flex align-items-center gap-3 mt-2">
+                                        <form t-att-action="url_for('/cart/line')" method="post" class="d-flex align-items-center gap-3 mt-2">
                                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                                             <input type="hidden" name="line_id" t-att-value="line.id" />
                                             <div class="input-group input-group-sm o_medilab_cart_quantity">
