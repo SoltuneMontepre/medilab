@@ -258,7 +258,7 @@
                                 </div>
                                 <div class="d-flex justify-content-between align-items-baseline">
                                     <span>Total excluding VAT</span>
-                                    <span class="fs-5 fw-semibold text-nowrap o_medilab_cart_total" t-att-data-base="order.catalog_total" t-att-data-surcharge="window['surcharge']" t-out="order.catalog_total + (window['surcharge'] if window['priority'] else 0)" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
+                                    <span class="fs-5 fw-semibold text-nowrap o_medilab_cart_total" t-att-data-base="'%.*f' % (order.currency_id.decimal_places, order.catalog_total)" t-att-data-surcharge="'%.*f' % (order.currency_id.decimal_places, window['surcharge'] or 0)" t-out="order.catalog_total + (window['surcharge'] if window['priority'] else 0)" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
                                 </div>
                             </div>
                         </div>
