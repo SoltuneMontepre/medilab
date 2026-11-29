@@ -182,7 +182,7 @@ stateDiagram-v2
 
 #### Reorder (US-C10)
 
-The customer opens a past order in the order history and chooses **Reorder**. The system creates a new draft order with the same parameters, packages and quantities. The customer can edit the draft (add or remove parameters and packages, change quantities) and then submit it like any new order.
+The customer opens a past order in the order history and chooses **Reorder**. The system creates a new draft order with the same parameters, packages and quantities, each package with the parameters the customer kept, and each item on the sample type it was ordered on while that type can still be chosen. The customer can edit the draft (add or remove parameters and packages, change quantities) and then submit it like any new order.
 
 | Rule                         | Description                                                                                                                                                                                        |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

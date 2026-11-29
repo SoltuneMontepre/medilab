@@ -496,14 +496,16 @@ class SaleOrder(models.Model, SaleOrderBase):
         if not self.can_reorder():
             raise UserError(self.env._("A draft is changed in the cart, not reordered."))
         omitted = []
+        kept = self.env["sale.order.line"]
         commands = []
         for line in self._catalog_lines():
             product = line.product_id.product_tmpl_id
             if not product.sale_ok:
                 omitted.append(product.display_name)
                 continue
+            kept |= line
             commands.append(Command.create({"product_id": line.product_id.id, "product_uom_qty": line.product_uom_qty}))
-        return self.sudo().create(
+        draft = self.sudo().create(
             {
                 "partner_id": self.partner_id.id,
                 "customer_id": self.customer_id.id,
@@ -515,6 +517,9 @@ class SaleOrder(models.Model, SaleOrderBase):
                 "order_line": commands,
             }
         )
+        for original, line in zip(kept, draft._catalog_lines(), strict=True):
+            line._repeat(original)
+        return draft
 
     def _reorder_note(self, omitted):
         if not omitted:

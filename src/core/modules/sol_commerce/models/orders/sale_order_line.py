@@ -340,6 +340,21 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
         used = self.order_id._catalog_lines().filtered("sample_type_id").sample_type_id
         self.sudo().sample_type_id = (used & choices)[:1] or choices[:1]
 
+    def _repeat(self, original):
+        """Give a reordered line the sample type and, for a package, the parameters of the line it repeats, as far as
+        they can still be ordered; a sample type that cannot falls back to the cart's choice."""
+        self.ensure_one()
+        line = self.sudo()
+        original = original.sudo()
+        if original.sample_type_id and original.sample_type_id in line._sample_type_choices():
+            line.sample_type_id = original.sample_type_id
+        else:
+            line._preselect_sample_type()
+        if original.linked_line_ids and line._package_of():
+            sold = original.linked_line_ids.product_id.product_tmpl_id.filtered("sale_ok").parameter_id
+            if sold:
+                line._set_package_parameters(sold)
+
     def _check_ways_can_be_sent(self):
         """Refuse sending while a parameter has no way of testing or its way can no longer be offered."""
         missing = self.filtered(lambda line: not line.parameter_method_id)
