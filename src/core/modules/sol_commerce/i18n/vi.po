@@ -7375,3 +7375,8 @@ msgstr "<span class=\"input-group-text\">₫</span>"
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__subcontracted
 msgid "Subcontracted"
 msgstr "Thầu phụ thực hiện"
+
+#. module: sol_commerce
+#: model:medilab.task.type,name:sol_commerce.task_type_quotation_follow_up
+msgid "Quotation follow-up"
+msgstr "Theo dõi báo giá"

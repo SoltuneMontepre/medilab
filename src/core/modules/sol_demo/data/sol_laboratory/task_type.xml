@@ -14,14 +14,17 @@
         name="write"
         eval="[[ref('sol_commerce.task_type_payment_review')], {'role_id': ref('demo_role_accountant')}]"
     />
+    <!-- Sales claim submitted orders. The laboratory's own record keeps the administrator on update, so a function
+         routes it on every update. -->
+    <function
+        model="medilab.task.type"
+        name="write"
+        eval="[[ref('sol_commerce.task_type_order_quotation')], {'role_id': ref('demo_role_sales')}]"
+    />
     <data noupdate="1">
         <!-- The lab head signs the reports. -->
         <record id="sol_laboratory.task_type_report_signing" model="medilab.task.type">
             <field name="role_id" ref="demo_role_lab_head" />
-        </record>
-        <!-- Sales claim submitted orders. -->
-        <record id="sol_commerce.task_type_order_quotation" model="medilab.task.type">
-            <field name="role_id" ref="demo_role_sales" />
         </record>
         <!-- The accountant posts the invoices sales drafts. -->
         <record id="sol_commerce.task_type_invoice_posting" model="medilab.task.type">

@@ -7215,3 +7215,8 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__subcontracted
 msgid "Subcontracted"
 msgstr ""
+
+#. module: sol_commerce
+#: model:medilab.task.type,name:sol_commerce.task_type_quotation_follow_up
+msgid "Quotation follow-up"
+msgstr ""
