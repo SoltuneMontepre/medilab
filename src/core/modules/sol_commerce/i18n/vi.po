@@ -4863,6 +4863,7 @@ msgstr "In báo giá"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_search
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "Priority"
 msgstr "Ưu tiên"
 
@@ -4894,6 +4895,7 @@ msgstr "Từ chối ưu tiên"
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_badge__requested
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "Priority requested"
 msgstr "Yêu cầu ưu tiên"
 

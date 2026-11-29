@@ -89,6 +89,7 @@
             "sol_commerce/static/src/views/order_line_list.css",
             "sol_commerce/static/src/views/return_timeline.css",
             "sol_commerce/static/src/views/order_totals.css",
+            "sol_commerce/static/src/views/order_priority.css",
         ],
         "web.assets_frontend": [
             "sol_commerce/static/src/orders/package_page/package_page.js",

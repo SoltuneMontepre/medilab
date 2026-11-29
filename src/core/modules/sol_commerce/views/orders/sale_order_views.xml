@@ -306,17 +306,20 @@
                             decoration-warning="result_status in ('awaiting_samples', 'collection_hold', 'payment_hold')"
                         />
                     </div>
-                    <div class="d-flex align-items-center gap-2" invisible="priority_badge in ('standard', 'declined')">
-                        <span class="text-muted">Priority</span>
-                        <field
-                            name="priority_badge"
-                            widget="badge"
-                            class="o_medilab_priority_badge"
-                            decoration-danger="priority_badge == 'priority'"
-                            decoration-warning="priority_badge == 'requested'"
-                            decoration-muted="priority_badge in ('standard', 'declined')"
-                        />
-                    </div>
+                </div>
+            </xpath>
+            <!-- A priority order says so next to its name. -->
+            <xpath expr="//div[hasclass('oe_title')]/h1" position="attributes">
+                <attribute name="class" add="d-flex align-items-center column-gap-3" separator=" " />
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]/h1" position="inside">
+                <div class="o_medilab_order_priority d-flex align-items-center gap-1 fs-5 fw-semibold text-danger" invisible="priority_badge != 'priority'">
+                    <i class="oi" data-icon="flash_on" aria-hidden="true" />
+                    <field name="priority_badge" readonly="1" />
+                </div>
+                <div class="o_medilab_order_priority d-flex align-items-center gap-1 fs-5 fw-semibold text-warning" invisible="priority_badge != 'requested'">
+                    <i class="oi" data-icon="schedule" aria-hidden="true" />
+                    <field name="priority_badge" readonly="1" />
                 </div>
             </xpath>
             <xpath expr="//group[@name='partner_details']/field[@name='partner_id']" position="before">
