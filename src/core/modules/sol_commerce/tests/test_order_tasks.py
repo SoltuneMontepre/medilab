@@ -66,6 +66,7 @@ class TestOrderTasks(OrderCase):
         task = self.task_of(order)
         order.with_user(self.sales).action_claim()
         order._catalog_lines().sample_id = self.make_sample(order)
+        self.set_drop_off(order)
 
         order.with_user(self.sales).action_send_quotation()
 

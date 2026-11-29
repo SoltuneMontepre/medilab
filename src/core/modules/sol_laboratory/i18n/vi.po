@@ -20343,3 +20343,9 @@ msgstr "%(method)s chưa có yêu cầu lấy mẫu cho %(sample_type)s."
 #: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
 msgid "%s cannot be chosen: it is archived."
 msgstr "Không thể chọn %s: thầu phụ đã lưu trữ."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method.py:0
+msgid "It cannot be ordered online; contact Sales."
+msgstr "Không thể đặt trực tuyến; vui lòng liên hệ bộ phận kinh doanh."

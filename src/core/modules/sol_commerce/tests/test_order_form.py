@@ -235,9 +235,9 @@ class TestOrderForm(OrderCase):
             with self.subTest(id=field.get("id")):
                 self.assertIn(field.get("invisible"), HIDDEN)
 
-    def test_notebook_leads_with_lines_samples_and_revisions(self):
+    def test_notebook_leads_with_lines_collection_samples_and_revisions(self):
         pages = [page.get("name") for page in self._nodes("//notebook/page")]
-        self.assertEqual(pages[:3], ["order_lines", "samples", "revisions"])
+        self.assertEqual(pages[:4], ["order_lines", "sample_collection", "samples", "revisions"])
 
     def test_salesperson_sits_with_the_order_dates(self):
         self.assertTrue(self._nodes("//group[@name='order_details']/field[@name='user_id']"))

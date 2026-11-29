@@ -60,13 +60,13 @@ class TestOrderDates(OrderCase):
         self.assertEqual(order.committed_date, earliest)
         self.assertNotEqual(order.committed_date, requested)
 
-    def test_the_turnaround_counts_from_the_advance_deadline(self):
-        # Received today the samples would meet the requested date; paid on the deadline they would not.
+    def test_the_turnaround_counts_from_the_expected_pickup(self):
+        # Received today the samples would meet the requested date; picked up ten days later they would not.
         order = self.make_quotable_order()
         requests = self.env[MODEL_TEST_REQUEST]
         order.requested_date = requests._date_after_working_days(self.today(), order.turnaround_days)
-        order.payment_deadline = fields.Datetime.now() + timedelta(days=10)
-        # Counted from the deadline, that date is earlier than the standard return date: Sales declines priority.
+        order.expected_collection_date = order._collection_days()[7]
+        # Counted from the pickup, that date is earlier than the standard return date: Sales declines priority.
         order.with_user(self.sales).action_decline_priority()
 
         order.with_user(self.sales).action_send_quotation()

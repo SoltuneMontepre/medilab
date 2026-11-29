@@ -20170,3 +20170,9 @@ msgstr ""
 #: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
 msgid "%s cannot be chosen: it is archived."
 msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method.py:0
+msgid "It cannot be ordered online; contact Sales."
+msgstr ""

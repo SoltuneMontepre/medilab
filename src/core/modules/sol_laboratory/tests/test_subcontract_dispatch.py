@@ -37,7 +37,10 @@ class TestSubcontractDispatch(DispatchCase):
         self.assertEqual(self.outsource(other, other_way), dispatch)
         self.assertEqual(dispatch.sample_test_ids, self.test | other)
 
-    def test_a_subcontractor_with_an_expired_accreditation_cannot_be_chosen(self):
+    def test_an_archived_subcontractor_cannot_be_chosen(self):
+        self.archive_in_use(self.coastal)
+        self.test.invalidate_recordset(["subcontracted_method_ids"])
+
         self.assertNotIn(self.coastal_way, self.test.subcontracted_method_ids)
         with self.assertRaises(UserError):
             self.outsource(way=self.coastal_way)

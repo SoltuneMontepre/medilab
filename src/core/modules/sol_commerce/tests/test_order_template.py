@@ -117,6 +117,7 @@ class TestOrderTemplate(TemplateCase):
         order = self.reuse(self.save_template())
         order._catalog_lines().sample_id = self.make_sample(order)
         order.write({"advance_method": "cash", "advance_mode": "full"})
+        self.set_drop_off(order)
         order.with_user(self.sales).action_send_quotation()
         self.assertEqual(len(order.quotation_ids), 1)
         self.assertFalse(order.invoice_ids)

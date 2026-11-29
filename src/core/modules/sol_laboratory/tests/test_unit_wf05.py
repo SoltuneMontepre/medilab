@@ -296,7 +296,9 @@ class TestUnitWf05(DispatchCase):
 
         self.assertEqual((test.status, test.parameter_method_id), ("assigned", self.pair))
 
-    def test_a_suggestion_is_not_accepted_for_a_subcontractor_whose_accreditation_expired(self):
+    def test_a_suggestion_is_not_accepted_for_an_archived_subcontractor(self):
+        self.archive_in_use(self.coastal_way.subcontractor_id)
+
         self.assert_outsourcing_refused(
             self.wizard(self.test, self.coastal_way),
             self.test,
@@ -428,13 +430,11 @@ class TestUnitWf05(DispatchCase):
             dispatch, f"Enter when the results of {dispatch.code} are expected back, not before it is sent."
         )
 
-    def test_a_dispatch_to_a_subcontractor_whose_accreditation_expired_stays_a_draft(self):
+    def test_a_dispatch_to_an_archived_subcontractor_stays_a_draft(self):
         dispatch = self.draft()
-        self.northern.accreditation_expiry = "2026-10-01"
+        self.archive_in_use(self.northern)
 
-        self.assert_send_refused(
-            dispatch, "Northern Testing Laboratory cannot be chosen: it is archived or its accreditation has expired."
-        )
+        self.assert_send_refused(dispatch, "Northern Testing Laboratory cannot be chosen: it is archived.")
 
     def test_a_dispatch_whose_default_contact_is_archived_stays_a_draft(self):
         contact = self.env["res.partner"].create({"name": "Pham Van Duc", "parent_id": self.northern.partner_id.id})

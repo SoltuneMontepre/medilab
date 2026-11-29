@@ -156,6 +156,7 @@ class TestQuotationTaxes(OrderCase):
         line = order._catalog_lines()
         self.assertFalse(line.tax_ids)
         line.sample_id = self.make_sample(order)
+        self.set_drop_off(order)
 
         with self.assertRaisesRegex(UserError, "has no rate on"):
             order.with_user(self.sales).action_send_quotation()

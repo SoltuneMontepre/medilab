@@ -91,7 +91,9 @@ class TestDirectOutsourcing(AuditLookup, DispatchCase):
             self.outsource_now(person=self.tester)
         self.assertEqual(self.test.status, "assigned")
 
-    def test_a_subcontractor_with_an_expired_accreditation_cannot_be_chosen_straight_away(self):
+    def test_an_archived_subcontractor_cannot_be_chosen_straight_away(self):
+        self.archive_in_use(self.coastal)
+
         with self.assertRaises(UserError):
             self.outsource_now(way=self.coastal_way)
 
