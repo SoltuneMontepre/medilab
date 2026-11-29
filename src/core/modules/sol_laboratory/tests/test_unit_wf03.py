@@ -35,6 +35,7 @@ from odoo.addons.sol_laboratory.constants.notifications import (
     EVENT_TASK_REMINDER,
     VIETNAM_ZONE,
 )
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 ASSIGNED_EVENT = "sol_laboratory.event_task_assigned"
 APPROVED_EVENT = "sol_laboratory.event_machine_booking_approved"
@@ -44,6 +45,11 @@ RUN = 3 * SLOT
 # Monday 18:00 UTC, after the testers' working hours.
 EVENING = MONDAY.replace(hour=18)
 TASK_FIELDS = ["status", "assignee_id", "assigned_by_id", "department_id", "reassign_reason", "write_date"]
+
+
+def escaped(value):
+    """The text value, escaped for a regular expression."""
+    return re.escape(assert_instance(value, str))
 
 
 @freeze_time(MONDAY)
@@ -69,9 +75,7 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
         cls.grant(cls.head, "overtime.read.own_department", "overtime.create.own_department", "sample_test.edit.all")
         for person in cls.tester | cls.other_tester | cls.head:
             person.user_id.partner_id.email = f"{person.user_id.login}@anphu.example"
-        cls.reminder_event = cls.env[MODEL_MAIL_MESSAGE_SUBTYPE].search(
-            [("code", "=", EVENT_TASK_REMINDER)], limit=1
-        )
+        cls.reminder_event = cls.env[MODEL_MAIL_MESSAGE_SUBTYPE].search([("code", "=", EVENT_TASK_REMINDER)], limit=1)
         cls.device = push_token(cls.env, cls.tester.user_id, "tester-phone")
 
     def notices(self, event, record):
@@ -106,16 +110,17 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
         return graph, task.read(TASK_FIELDS)
 
     def claim_button(self, view):
-        buttons = etree.fromstring(self.env.ref(view).arch).xpath("//button[@name='action_claim']")
+        buttons = assert_instance(
+            etree.fromstring(assert_instance(self.env.ref(view).arch, str)).xpath("//button[@name='action_claim']"),
+            list,
+        )
         self.assertEqual(len(buttons), 1, view)
         return buttons[0]
 
     def assert_claimed_by_tester(self, task):
         """The task and its test are the tester's, the task left the queue for their to-do list and the plan proposes
         the test's booking for them; nobody was told the task was assigned."""
-        self.assertEqual(
-            (task.status, task.assignee_id, task.assigned_by_id), ("assigned", self.tester, self.tester)
-        )
+        self.assertEqual((task.status, task.assignee_id, task.assigned_by_id), ("assigned", self.tester, self.tester))
         self.assertEqual(self.test.status, "assigned")
         tasks = self.env[MODEL_TASK].with_user(self.tester.user_id)
         self.assertNotIn(task, tasks.search([("in_my_queue", "=", True)]))
@@ -133,7 +138,7 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
         tasks = self.env[MODEL_TASK].with_user(self.tester.user_id)
         self.assertIn(task, tasks.search([("in_my_queue", "=", True)]))
 
-        tasks.browse(task.id).action_claim()
+        tasks.browse(task.ids).action_claim()
 
         self.assert_claimed_by_tester(task)
 
@@ -142,7 +147,7 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
         tests = self.env[MODEL_SAMPLE_TEST].with_user(self.tester.user_id)
         self.assertIn(self.test, tests.search([("can_claim", "=", True)]))
 
-        tests.browse(self.test.id).action_claim_testing_task()
+        tests.browse(self.test.ids).action_claim_testing_task()
 
         self.assert_claimed_by_tester(task)
         self.assertNotIn(self.test, tests.search([("can_claim", "=", True)]))
@@ -164,7 +169,7 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
         self.assertEqual(task.status, "cancelled")
         before = self.state(self.test, task)
 
-        with self.assertRaisesRegex(UserError, f"^{re.escape(task.name)} is already claimed.$"):
+        with self.assertRaisesRegex(UserError, f"^{escaped(task.name)} is already claimed.$"):
             self.as_person(task, self.tester).action_claim()
 
         self.assertEqual(self.state(self.test, task), before)
@@ -177,7 +182,7 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
             task, self.env[MODEL_TASK].with_user(self.microbiologist.user_id).search([("in_my_queue", "=", True)])
         )
 
-        with self.assertRaisesRegex(UserError, f"^{re.escape(task.name)} waits in a queue you do not belong to.$"):
+        with self.assertRaisesRegex(UserError, f"^{escaped(task.name)} waits in a queue you do not belong to.$"):
             self.as_person(task, self.microbiologist).action_claim()
 
         self.assertEqual(self.state(self.test, task), before)
@@ -191,7 +196,7 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
         )
         before = self.state(self.test, task)
 
-        with self.assertRaisesRegex(UserError, f"^{re.escape(task.name)} waits in a queue you do not belong to.$"):
+        with self.assertRaisesRegex(UserError, f"^{escaped(task.name)} waits in a queue you do not belong to.$"):
             self.as_person(task, self.microbiologist).action_claim()
 
         self.assertEqual(self.state(self.test, task), before)
@@ -210,9 +215,7 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
 
         self.assertEqual(result["params"]["message"], f"2 tasks go to {self.tester.name}.")
         for task in tasks:
-            self.assertEqual(
-                (task.status, task.assignee_id, task.assigned_by_id), ("assigned", self.tester, self.head)
-            )
+            self.assertEqual((task.status, task.assignee_id, task.assigned_by_id), ("assigned", self.tester, self.head))
             messages, partners = self.notices(ASSIGNED_EVENT, task)
             self.assertEqual(partners, self.tester.user_id.partner_id)
             self.assertIn(f"{self.head.name} assigned you {task.name}.", messages.body or "")
@@ -240,16 +243,16 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
     def test_reassigning_a_booked_testing_task_without_a_reason_keeps_the_dialog_open_and_changes_nothing(self):
         task = self.testing_task(self.test, self.tester)
         self.schedule(self.test, self.tester)
-        reason = etree.fromstring(self.env.ref("sol_laboratory.view_medilab_task_reassign_form").arch).xpath(
-            "//field[@name='reason']"
-        )[0]
+        reason = etree.fromstring(
+            assert_instance(self.env.ref("sol_laboratory.view_medilab_task_reassign_form").arch, str)
+        ).xpath("//field[@name='reason']")[0]
         self.assertEqual(reason.get("required"), "reason_required")
         wizard = self.reassign(task, department_id=self.department.id, assignee_id=self.other_tester.id)
         self.assertTrue(wizard.reason_required)
         before = self.state(self.test, task)
 
         with self.assertRaisesRegex(
-            UserError, f"^Give a reason for moving {re.escape(task.name)} to another person or department.$"
+            UserError, f"^Give a reason for moving {escaped(task.name)} to another person or department.$"
         ):
             wizard.action_confirm()
 
@@ -262,7 +265,7 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
         before = self.state(self.test, task)
 
         with self.assertRaisesRegex(
-            UserError, f"^Give a reason for moving {re.escape(task.name)} to another person or department.$"
+            UserError, f"^Give a reason for moving {escaped(task.name)} to another person or department.$"
         ):
             self.reassign(
                 task, department_id=self.department.id, assignee_id=self.other_tester.id, reason="  \n\t"
@@ -336,7 +339,7 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
                 before = self.state(self.test, task)
 
                 with self.assertRaisesRegex(
-                    UserError, f"^{re.escape(task.name)} is finished and cannot be assigned again.$"
+                    UserError, f"^{escaped(task.name)} is finished and cannot be assigned again.$"
                 ):
                     self.reassign(
                         task, department_id=self.department.id, assignee_id=self.other_tester.id, reason="Back"
@@ -360,9 +363,7 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
         )
         event = booking.calendar_event_id
         self.assertEqual((event.user_id, event.start, event.stop), (self.tester.user_id, start, start + RUN))
-        self.assertEqual(
-            [(room.location_id, room.start) for room in booking.room_event_ids], [(self.room, start)]
-        )
+        self.assertEqual([(room.location_id, room.start) for room in booking.room_event_ids], [(self.room, start)])
         self.assertEqual((booking.task_id.planned_start, booking.task_id.planned_end), (start, start + RUN))
         messages, partners = self.notices(APPROVED_EVENT, booking)
         self.assertEqual(partners, self.tester.user_id.partner_id)
@@ -393,7 +394,9 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
 
         booking.with_user(self.head.user_id).action_approve()
 
-        self.assertEqual((booking.status, booking.machine_id, booking.starts_at, booking.ends_at), ("scheduled", *proposed))
+        self.assertEqual(
+            (booking.status, booking.machine_id, booking.starts_at, booking.ends_at), ("scheduled", *proposed)
+        )
         event = booking.calendar_event_id
         self.assertEqual((event.user_id, event.start, event.stop), (self.head.user_id, MONDAY, MONDAY + RUN))
         self.assertEqual(
@@ -412,7 +415,8 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
         before = self.graph(tests)
 
         with self.assertRaisesRegex(
-            UserError, f"^{re.escape(self.fast.display_name)} is not free for {re.escape(booking.display_name)} at that time.$"
+            UserError,
+            f"^{escaped(self.fast.display_name)} is not free for {escaped(booking.display_name)} at that time.$",
         ):
             booking.with_user(self.tester.user_id).write({"starts_at": other.starts_at + SLOT})
 
@@ -425,7 +429,8 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
         before = self.graph(self.test)
 
         with self.assertRaisesRegex(
-            UserError, f"^{re.escape(self.room.display_name)} is not free for {re.escape(booking.display_name)} at that time.$"
+            UserError,
+            f"^{escaped(self.room.display_name)} is not free for {escaped(booking.display_name)} at that time.$",
         ):
             booking.with_user(self.head.user_id).write({"starts_at": later})
 
@@ -436,7 +441,8 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
         before = self.graph(self.test)
 
         with self.assertRaisesRegex(
-            UserError, f"^{re.escape(self.tester.display_name)} is not free for {re.escape(booking.display_name)} at that time.$"
+            UserError,
+            f"^{escaped(self.tester.display_name)} is not free for {escaped(booking.display_name)} at that time.$",
         ):
             booking.with_user(self.tester.user_id).write({"starts_at": EVENING})
 
@@ -460,9 +466,7 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
         self.assertEqual((booking.status, booking.starts_at, booking.ends_at), ("scheduled", EVENING, EVENING + RUN))
         event = booking.calendar_event_id
         self.assertEqual((event.start, event.stop), (EVENING, EVENING + RUN))
-        self.assertEqual(
-            [(room.start - EVENING, room.stop - room.start) for room in booking.room_event_ids], rooms
-        )
+        self.assertEqual([(room.start - EVENING, room.stop - room.start) for room in booking.room_event_ids], rooms)
         self.assertEqual((booking.task_id.planned_start, booking.task_id.planned_end), (EVENING, EVENING + RUN))
         self.assertFalse(booking.is_pinned)
         self.assertEqual(overtime.read(["person_id", "starts_at", "ends_at", "reason", "write_date"]), recorded)

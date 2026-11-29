@@ -13,6 +13,7 @@ from odoo.addons.sol_laboratory.constants.models import MODEL_JOB_ITEM, MODEL_SI
 from odoo.addons.sol_laboratory.constants.report_templates import REVIEWED_CANDIDATE_CONTEXT
 from odoo.addons.sol_laboratory.constants.settings import DIGITAL_SIGNING_PARAMETER
 from odoo.addons.sol_laboratory.services.pdf_signing import check_pdf
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 REASON = "Lead reads 0.008 mg/L against 0.002 last month; check the digestion blank."
 SIGNING_JOB = "sol_laboratory.scheduled_job_digital_signing_sign"
@@ -352,7 +353,9 @@ class TestUnitWf06(HttpCase, SigningCase, ChangeRequestCase, AuditLookup):
         self.assertEqual(self.report_state(report), before)
         self.assertEqual(len(self.delivery_messages(report)), 1)
         form = self.as_person(self.env[MODEL_TEST_REPORT], self.courier).get_views([(False, "form")])
-        button = etree.fromstring(form["views"]["form"]["arch"]).find(".//button[@name='action_record_delivery']")
+        (button,) = assert_instance(
+            etree.fromstring(form["views"]["form"]["arch"]).xpath(".//button[@name='action_record_delivery']"), list
+        )
         self.assertIn("delivered_at", button.get("invisible", ""))
 
     def test_the_lab_head_is_offered_no_delivery_and_cannot_record_one(self):

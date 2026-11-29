@@ -28,6 +28,7 @@ from odoo.addons.sol_commerce.constants.notifications import (
 from odoo.addons.sol_commerce.constants.xml_ids import PUBLIC_PARTNER
 from odoo.addons.sol_laboratory.constants.models import MODEL_TASK
 from odoo.addons.sol_laboratory.constants.notifications import VIETNAM_ZONE
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 PASSWORD = "portal-unit-wf01-pass-1"
 QUOTATION_TASK_TYPE = "sol_commerce.task_type_order_quotation"
@@ -212,10 +213,9 @@ class TestUnitWf01(HttpCase, OrderCase):
         task = self.quotation_task(order)
         self.assertIn(order, self.unclaimed_queue(user))
 
-        action = order.with_user(user).action_claim()
+        action = assert_instance(order.with_user(user).action_claim(), dict)
 
         self.assertEqual((order.order_status, order.user_id), ("claimed", user))
-        self.assertIsInstance(action, dict)
         self.assertEqual(
             (action["res_model"], action["res_id"], action["views"]), (MODEL_SALE_ORDER, order.id, [[False, "form"]])
         )

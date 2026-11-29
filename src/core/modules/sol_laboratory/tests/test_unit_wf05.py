@@ -58,7 +58,7 @@ class TestUnitWf05(DispatchCase):
         return self.env[MODEL_SAMPLE_TEST].search(literal_eval(domain))
 
     def listed(self, action, person=None):
-        domain = assert_instance(self.env.ref(f"sol_laboratory.{action}").domain, str)
+        domain = assert_instance(self.env.ref(f"sol_laboratory.{action}")["domain"], str)
         dispatches = self.env[MODEL_SUBCONTRACT_DISPATCH]
         return (self.as_person(dispatches, person) if person else dispatches).search(literal_eval(domain))
 
@@ -66,7 +66,7 @@ class TestUnitWf05(DispatchCase):
         """Whether the form of the record shows the person the header button with the label."""
         record = self.as_person(record, person)
         arch = record.get_views([(False, "form")])["views"]["form"]["arch"]
-        buttons = etree.fromstring(arch).xpath("//header/button[@string=$label]", label=label)
+        buttons = assert_instance(etree.fromstring(arch).xpath("//header/button[@string=$label]", label=label), list)
         if not buttons:
             return False
         invisible = buttons[0].get("invisible")

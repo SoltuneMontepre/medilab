@@ -20,6 +20,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SIGNATURE,
     MODEL_TEST_REPORT,
 )
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 SENT_EVENT = "sol_laboratory.event_test_result_sent"
 REASON = "Mẫu không đủ thể tích để phân tích chì."
@@ -71,7 +72,7 @@ class TestUnitWf04(ResultCase):
         """Whether the head's sample test form shows Cancel Test for the test."""
         view = self.as_person(self.env[MODEL_SAMPLE_TEST], self.head).get_view(view_type="form")
         arch = etree.fromstring(view["arch"])
-        (button,) = arch.xpath("//header/button[@string='Cancel Test']")
+        (button,) = assert_instance(arch.xpath("//header/button[@string='Cancel Test']"), list)
         return not safe_eval(button.get("invisible", "False"), {"status": test.status})
 
     def sent_messages(self, result):
@@ -121,7 +122,6 @@ class TestUnitWf04(ResultCase):
         self.assertIn(f"Result {result.display_name} was sent for approval.", str(message.body))
         self.assertEqual(result.check_warning or False, warning)
 
-
     def test_wf04_01_a_value_equal_to_the_lod_suggests_the_below_loq_text_and_keeps_the_value(self):
         self.applicability.write({"lod": 0.005, "loq": 0.015})
 
@@ -161,7 +161,6 @@ class TestUnitWf04(ResultCase):
         self.assertEqual(message, ENTRY_REFUSAL % self.test.display_name)
         self.assertFalse(self.test.result_ids)
 
-
     def test_wf04_02_a_value_just_outside_the_margin_is_sent_without_a_warning(self):
         self.assert_sent_by_the_tester(0.0089, False)
 
@@ -170,7 +169,6 @@ class TestUnitWf04(ResultCase):
 
     def test_wf04_02_a_value_on_the_limit_is_sent_and_keeps_its_warning(self):
         self.assert_sent_by_the_tester(0.010, "0.010 mg/L is within 10% of the regulation limit 0.010 mg/L.")
-
 
     def test_wf04_03_the_tester_cannot_withdraw_their_signature_of_an_approved_result(self):
         result = self.enter()
@@ -184,7 +182,6 @@ class TestUnitWf04(ResultCase):
         self.assertEqual(message, "The process of the document is completed, so a signature cannot be withdrawn.")
         self.assertEqual((result.status, self.test.status), ("approved", "approved"))
         self.assertFalse(self.signatures(result).filtered("withdrawn_at"))
-
 
     def assert_cancelled(self, test, task):
         self.assertEqual(test.status, "cancelled")
@@ -266,7 +263,6 @@ class TestUnitWf04(ResultCase):
             message, f"Only a waiting, assigned or testing sample test can be cancelled: {self.test.display_name}"
         )
         self.assertEqual((self.test.status, self.test.cancel_reason), ("result_entered", False))
-
 
     def test_wf04_05_a_version_of_a_raw_data_folder_file_is_not_signed(self):
         version = self.version_saved_by(self.tester, self.raw_data)

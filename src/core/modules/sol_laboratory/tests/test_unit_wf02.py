@@ -91,12 +91,17 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
             ]
         )
 
+    def scanned_by_chemistry(self, sample):
+        """Chemistry scans the sample's label in Scan Label, which queues its testing tasks there."""
+        chemist = phone_person(self.env, "Nguyen Van An", "an.chemistry", self.department, SCANNER_PERMISSIONS)
+        self.env[MODEL_SAMPLE_SCAN].with_user(chemist.user_id).create({"code": sample.code}).action_confirm()
+
     def assertRefused(self, message, action, *args):
         with self.assertRaises(UserError) as refusal:
             action(*args)
         self.assertEqual(refusal.exception.args[0], message)
 
-    def test_a_good_sample_is_received_with_its_receiver_its_testing_task_and_an_audit_entry(self):
+    def test_a_good_sample_is_received_with_its_receiver_and_an_audit_entry_and_queued_in_chemistry(self):
         sample = self.enter_receipt("500 ml", "good")
 
         sample.action_receive_entered()
@@ -105,6 +110,8 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
         self.assertEqual(sample.received_by_id, self.tai)
         self.assertTrue(sample.received_at)
         self.assertEqual(self.request.status, "sample_received")
+        self.assertEqual(self.sample.handover_ids.department_id, self.department)
+        self.scanned_by_chemistry(sample)
         tasks = self.queued_testing_tasks(sample)
         self.assertEqual(len(tasks), len(sample.test_ids))
         self.assertEqual(tasks.mapped("status"), ["open"])
@@ -142,7 +149,7 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
 
         self.assertRefused("Only an expected sample can be received.", sample.action_receive_entered)
         self.assertEqual((sample.received_at, sample.received_by_id), received)
-        self.assertEqual(len(self.queued_testing_tasks(sample)), len(sample.test_ids))
+        self.assertEqual(sample.status, "received")
 
     def handover_record(self, lines=True):
         return self.env[MODEL_HANDOVER_RECORD].create(
@@ -151,9 +158,7 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
                 "handed_over_at": fields.Datetime.now(),
                 "handed_over_by_name": "Tran Van Khach",
                 "received_by_id": self.tai.id,
-                "sample_ids": [
-                    Command.create({"sample_id": self.sample.id, "quantity": "500 ml", "condition": "good"})
-                ]
+                "sample_ids": [Command.create({"sample_id": self.sample.id, "quantity": "500 ml", "condition": "good"})]
                 if lines
                 else [],
             }
@@ -227,7 +232,7 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
         with self.assertRaises(IntegrityError), mute_logger("odoo.sql_db"), self.cr.savepoint():
             scans.create({}).flush_recordset()
 
-    def test_more_sample_received_after_collecting_again_queues_its_testing_task_and_closes_the_collection(self):
+    def test_more_sample_received_after_collecting_again_closes_the_collection_and_is_queued_in_chemistry(self):
         head = self.head_of(self.department)
         sample = self.enter_receipt("50 ml", "insufficient")
         sample.action_receive_entered()
@@ -243,6 +248,8 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
         self.assertEqual(sample.code, code)
         self.assertEqual(sample.test_ids, tests)
         self.assertEqual(collection.status, "done")
+        self.assertEqual(self.sample.handover_ids.department_id, self.department)
+        self.scanned_by_chemistry(sample)
         tasks = self.queued_testing_tasks(sample)
         self.assertEqual(len(tasks), len(tests))
         self.assertEqual(tasks.mapped("status"), ["open"])
@@ -254,16 +261,20 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
 
     def collection(self, name, start, assignee=None):
         """A collection task of an hour from the start, open in the queue of sample delivery staff or assigned."""
-        return self.env[MODEL_TASK].sudo().create(
-            {
-                "type_id": self.collection_type.id,
-                "name": name,
-                "planned_start": start,
-                "planned_end": start + timedelta(hours=1) if start else False,
-                "document_model": MODEL_SAMPLE,
-                "document_id": self.sample.id,
-                **({"assignee_id": assignee.id} if assignee else {}),
-            }
+        return (
+            self.env[MODEL_TASK]
+            .sudo()
+            .create(
+                {
+                    "type_id": self.collection_type.id,
+                    "name": name,
+                    "planned_start": start,
+                    "planned_end": start + timedelta(hours=1) if start else False,
+                    "document_model": MODEL_SAMPLE,
+                    "document_id": self.sample.id,
+                    **({"assignee_id": assignee.id} if assignee else {}),
+                }
+            )
         )
 
     def assertClaimedByTai(self, task):
