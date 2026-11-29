@@ -303,6 +303,12 @@ from . import (
     test_translations,
     test_tree_filters,
     test_uninstall,
+    test_unit_wf02,
+    test_unit_wf03,
+    test_unit_wf04,
+    test_unit_wf05,
+    test_unit_wf05_portal,
+    test_unit_wf06,
     test_viettel_sign_client,
     test_ways_of_testing_list,
 )
