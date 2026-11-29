@@ -243,9 +243,10 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
     def test_reassigning_a_booked_testing_task_without_a_reason_keeps_the_dialog_open_and_changes_nothing(self):
         task = self.testing_task(self.test, self.tester)
         self.schedule(self.test, self.tester)
-        reason = etree.fromstring(
+        arch = etree.fromstring(
             assert_instance(self.env.ref("sol_laboratory.view_medilab_task_reassign_form").arch, str)
-        ).xpath("//field[@name='reason']")[0]
+        )
+        (reason,) = assert_instance(arch.xpath("//field[@name='reason']"), list)
         self.assertEqual(reason.get("required"), "reason_required")
         wizard = self.reassign(task, department_id=self.department.id, assignee_id=self.other_tester.id)
         self.assertTrue(wizard.reason_required)
