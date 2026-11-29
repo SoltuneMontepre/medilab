@@ -2959,6 +2959,7 @@ msgstr "Người theo dõi (Đối tác)"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_products
 msgid "From"
 msgstr "Từ"
@@ -3470,8 +3471,8 @@ msgstr "Nhóm chỉ tiêu chính"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
-msgid "Max"
-msgstr "Tối đa"
+msgid "Up to"
+msgstr "Đến"
 
 #. module: sol_commerce
 #: model:ir.module.module,shortdesc:base.module_sol_commerce
@@ -3505,8 +3506,13 @@ msgstr "Phương pháp chưa có yêu cầu lấy mẫu:"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
-msgid "Min"
-msgstr "Tối thiểu"
+msgid "<span class=\"input-group-text\">Price</span>"
+msgstr "<span class=\"input-group-text\">Giá</span>"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
+msgid "Search parameters"
+msgstr "Tìm chỉ tiêu"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__min_requested_date

@@ -26,15 +26,21 @@
                         </select>
                     </div>
                     <div class="col-md-2">
-                        <input type="text" name="name" class="form-control" placeholder="Name" t-att-value="name" />
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="oi" data-icon="search" aria-hidden="true" /></span>
+                            <input type="search" name="name" class="form-control" placeholder="Search parameters" aria-label="Search parameters" t-att-value="name" />
+                        </div>
                     </div>
-                    <div class="col-md-1">
-                        <input type="number" name="price_min" class="form-control" placeholder="Min" min="0" t-att-value="price_min" />
+                    <div class="col-md-3">
+                        <div class="input-group" role="group" aria-label="Price">
+                            <span class="input-group-text">Price</span>
+                            <input type="number" name="price_min" class="form-control" placeholder="From" aria-label="From" min="0" step="1000" t-att-value="price_min" />
+                            <span class="input-group-text">–</span>
+                            <input type="number" name="price_max" class="form-control" placeholder="Up to" aria-label="Up to" min="0" step="1000" t-att-value="price_max" />
+                            <span class="input-group-text">₫</span>
+                        </div>
                     </div>
-                    <div class="col-md-1">
-                        <input type="number" name="price_max" class="form-control" placeholder="Max" min="0" t-att-value="price_max" />
-                    </div>
-                    <div class="col-md-2">
+                    <div class="col-md-1 d-grid">
                         <button type="submit" class="btn btn-secondary"><i class="oi me-1" data-icon="filter_alt" aria-hidden="true" />Filter</button>
                     </div>
                 </form>
