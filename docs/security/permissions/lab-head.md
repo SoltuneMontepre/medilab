@@ -22,4 +22,5 @@ The lab head keeps the list of parameters each person may test, signs reports an
 
 - [Security](../readme.md)
 - [Head of department](head-of-department.md)
-- [Lab head](../../functional/laboratory_module/features/lab-head.md#2-parameter-authorization-us-lh04)
+- [Lab head parameter authorization](../../functional/laboratory_module/features/lab-head.md#2-parameter-authorization-us-lh04)
+- [Lab head task assignment, claiming and bookings](../../functional/laboratory_module/features/lab-head.md#5-task-assignment-claiming-and-bookings-us-lh07-to-us-lh09)
