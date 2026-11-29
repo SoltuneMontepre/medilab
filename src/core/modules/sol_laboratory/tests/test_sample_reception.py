@@ -84,7 +84,7 @@ class TestSampleReception(RequestCase):
         sample.action_receive(*args, **kwargs)
         return sample
 
-    def testing_tasks(self, sample):
+    def queued_tasks(self, sample):
         return self.env[MODEL_TASK].search(
             [
                 ("type_id.code", "=", SAMPLE_TEST_CODE),
@@ -182,17 +182,17 @@ class TestSampleReception(RequestCase):
         self.assertTrue(sample.received_at)
         self.assertEqual(sample.received_by_id, self.staff)
         self.assertEqual(sample.handover_ids.department_id, self.department)
-        self.assertFalse(self.testing_tasks(sample))
+        self.assertFalse(self.queued_tasks(sample))
 
         insider = self.department_person("Nguyen Van An", "an.scan", self.department)
         self.env[MODEL_SAMPLE_HANDOVER].with_user(insider.user_id).receive_by_label(sample.code)
         in_house = sample.test_ids.filtered(lambda test: test.parameter_id == self.parameter)
-        tasks = self.testing_tasks(sample)
+        tasks = self.queued_tasks(sample)
         self.assertEqual(tasks.mapped("document_id"), [in_house.id])
         self.assertEqual(tasks.status, "open")
         self.assertEqual(tasks.department_id, self.department)
         self.env[MODEL_SAMPLE_HANDOVER].with_user(insider.user_id).receive_by_label(sample.code)
-        self.assertEqual(self.testing_tasks(sample), tasks)
+        self.assertEqual(self.queued_tasks(sample), tasks)
 
     def test_an_unusable_sample_is_rejected_and_gets_no_testing_task(self):
         sample = self.receive("1 bottle", "unusable", condition_note="The bottle cracked and the sample leaked.")
@@ -300,7 +300,7 @@ class TestSampleReception(RequestCase):
         self.assertEqual(sample.handover_ids.department_id, self.department)
         insider = self.department_person("Nguyen Van An", "an.scan", self.department)
         self.env[MODEL_SAMPLE_HANDOVER].with_user(insider.user_id).receive_by_label(sample.code)
-        self.assertTrue(self.testing_tasks(sample))
+        self.assertTrue(self.queued_tasks(sample))
 
     def test_a_held_sample_is_cancelled_with_its_request_and_is_not_collected_again(self):
         sample = self.receive("50 mL", "insufficient")
@@ -340,7 +340,7 @@ class TestSampleReception(RequestCase):
         received = sample.handover_ids.filtered("received_at")
         self.assertEqual(received.department_id, self.department)
         self.assertEqual(len(sample.handover_ids), 2)
-        tasks = self.testing_tasks(sample)
+        tasks = self.queued_tasks(sample)
         self.assertEqual(tasks.department_id, self.department)
         self.assertEqual(self.env[MODEL_SAMPLE_TEST].browse(tasks.mapped("document_id")).parameter_id, self.parameter)
 
