@@ -277,8 +277,9 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
             )
             line.default_way_notice = " ".join(notice for notice in notices if isinstance(notice, str)) or False
 
-    @api.constrains("sample_type_id", "product_id")
     def _check_offered_on_sample(self):
+        """Refuse a parameter its sample type cannot be ordered on. It is checked when the line is ordered, not when a
+        stored field is recomputed, since availability changes after an order is placed."""
         for line in self._catalog_lines().filtered("sample_type_id"):
             sample_type = line.sample_type_id
             refusals = [
@@ -437,6 +438,7 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
             # The packages read their parameter lines while being created, before these existed.
             lines.invalidate_recordset(["linked_line_ids"])
         lines._add_package_parts()
+        lines._check_offered_on_sample()
         return lines
 
     def unlink(self):
@@ -490,6 +492,8 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
         parts = self.linked_line_ids if "sample_id" in vals else self.browse()
         if parts:
             parts.write({"sample_id": vals["sample_id"]})
+        if {"product_id", "sample_type_id", "sample_id", "linked_line_id"} & set(vals):
+            self._check_offered_on_sample()
         return result
 
     def _check_write_content_freeze(self, vals):
