@@ -1860,6 +1860,30 @@ msgid "Company day off"
 msgstr "Ngày nghỉ của công ty"
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_dates.py:0
+msgid "Check the pickup day"
+msgstr "Kiểm tra ngày lấy mẫu"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_dates.py:0
+msgid ""
+"From this pickup the results are ready on %(estimate)s at the earliest, "
+"after the expected return date %(committed)s. Agree a new return date with "
+"the customer."
+msgstr ""
+"Với ngày lấy mẫu này, kết quả sớm nhất có vào %(estimate)s, sau ngày trả kết "
+"quả dự kiến %(committed)s. Hãy thống nhất ngày trả kết quả mới với khách "
+"hàng."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_collection.py:0
+msgid "Sample collection has started; change its appointment instead of the order's collection."
+msgstr "Đã bắt đầu giao nhận mẫu; hãy đổi lịch hẹn thay vì thông tin lấy mẫu của đơn hàng."
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.signup_customer_fields
 msgid "Company name"
 msgstr "Tên công ty"

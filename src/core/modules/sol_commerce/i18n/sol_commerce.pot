@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 13:52+0000\n"
-"PO-Revision-Date: 2026-11-29 13:52+0000\n"
+"POT-Creation-Date: 2026-11-29 14:22+0000\n"
+"PO-Revision-Date: 2026-11-29 14:22+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -1593,6 +1593,12 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_dates.py:0
+msgid "Check the pickup day"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/notifications/notification_contact.py:0
 msgid "Choose a contact of the company."
 msgstr ""
@@ -1775,6 +1781,11 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_sample_collection_start__address
 msgid "Collection Address"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_locked
+msgid "Collection Locked"
 msgstr ""
 
 #. module: sol_commerce
@@ -2888,6 +2899,15 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_products
 msgid "From"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_dates.py:0
+msgid ""
+"From this pickup the results are ready on %(estimate)s at the earliest, "
+"after the expected return date %(committed)s. Agree a new return date with "
+"the customer."
 msgstr ""
 
 #. module: sol_commerce
@@ -5532,6 +5552,14 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
 msgid "Sample collection"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_collection.py:0
+msgid ""
+"Sample collection has started; change its appointment instead of the order's"
+" collection."
 msgstr ""
 
 #. module: sol_commerce

@@ -83,7 +83,12 @@ FROZEN_LINE_FIELDS = frozenset(
 )
 
 # The dates and priority of the order that stop changing once the quotation is sent.
-DATE_FIELDS = frozenset({"requested_date", "committed_date", "priority_request", "expected_collection_date"})
+DATE_FIELDS = frozenset({"requested_date", "committed_date", "priority_request"})
+
+# How and when the samples reach the laboratory, which Sales changes until sample collection starts.
+COLLECTION_FIELDS = frozenset(
+    {"collection_method", "collection_address", "collection_time", "collection_note", "expected_collection_date"}
+)
 
 # The sample fields that stop changing with the lines.
 FROZEN_SAMPLE_FIELDS = frozenset(

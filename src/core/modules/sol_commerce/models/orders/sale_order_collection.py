@@ -8,6 +8,7 @@ from odoo.fields import Domain
 from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER
 from odoo.addons.sol_commerce.constants.orders import (
     COLLECTION_DAYS,
+    COLLECTION_FIELDS,
     COLLECTION_DROP_OFF,
     COLLECTION_METHODS,
     COLLECTION_PICKUP,
@@ -27,13 +28,32 @@ class SaleOrderCollection(models.Model, SaleOrderCollectionBase):
 
     if not TYPE_CHECKING:
         # Whether the laboratory picks the samples up or the customer brings them.
-        collection_method = fields.Selection(COLLECTION_METHODS, string="Collect Samples At", copy=False)
+        collection_method = fields.Selection(
+            COLLECTION_METHODS, string="Collect Samples At", copy=False, tracking=True
+        )
         # Where the customer wants the samples picked up.
-        collection_address = fields.Text(string="Pickup Address", copy=False)
+        collection_address = fields.Text(string="Pickup Address", copy=False, tracking=True)
         # The part of the day the customer prefers for the pickup or the drop-off.
-        collection_time = fields.Selection(COLLECTION_TIMES, string="Collection Time", copy=False)
+        collection_time = fields.Selection(COLLECTION_TIMES, string="Collection Time", copy=False, tracking=True)
         # What the customer tells collection staff, such as whom to call at the gate.
-        collection_note = fields.Text(string="Collection Note", copy=False)
+        collection_note = fields.Text(string="Collection Note", copy=False, tracking=True)
+        # Whether sample collection has started, after which the collection details no longer change on the order.
+        collection_locked = fields.Boolean(compute="_compute_collection_locked", compute_sudo=True)
+
+    def _compute_collection_locked(self):
+        for order in self:
+            order.collection_locked = bool(
+                order.state == "cancel"
+                or order.has_open_collection
+                or (order.test_request_id and not order.expects_samples)
+            )
+
+    def write(self, vals):
+        if COLLECTION_FIELDS & set(vals) and self.filtered("collection_locked"):
+            raise UserError(
+                self.env._("Sample collection has started; change its appointment instead of the order's collection.")
+            )
+        return super().write(vals)
 
     def _collection_days(self):
         """The working days the customer can choose for the pickup or the drop-off: from tomorrow to a month ahead."""

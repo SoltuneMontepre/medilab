@@ -32,7 +32,7 @@ class SaleOrderDates(models.Model, SaleOrderDatesBase):
         # Requested date: the date the customer wants the results.
         requested_date = fields.Date()
         # The day Sales agreed with the customer for the samples to be picked up, which return dates count from.
-        expected_collection_date = fields.Date(string="Expected Sample Pickup", copy=False)
+        expected_collection_date = fields.Date(string="Expected Sample Pickup", copy=False, tracking=True)
         # The date the results are expected back: the earliest the laboratory can return them from the expected pickup,
         # or the date an accepted priority request or a change agreed with the customer sets.
         committed_date = fields.Date(
@@ -153,19 +153,32 @@ class SaleOrderDates(models.Model, SaleOrderDatesBase):
 
     @api.onchange("expected_collection_date")
     def _onchange_pickup_on_working_day(self):
-        """Warn Sales of a pickup day the laboratory does not work; the collection then starts the next working day."""
+        """Warn Sales of a pickup day the laboratory does not work, on which the collection starts the next working
+        day, and of a pickup too late for the expected return date the customer was given."""
         day = self.expected_collection_date
-        if day and self._days_off(day, day):
-            return {
-                "warning": {
-                    "title": self.env._("Company day off"),
-                    "message": self.env._(
-                        "%s is a company day off. The sample collection starts at the next working time.",
-                        format_date(self.env, day),
-                    ),
-                }
-            }
-        return None
+        messages = []
+        day_off = bool(day and self._days_off(day, day))
+        if day_off:
+            messages.append(
+                self.env._(
+                    "%s is a company day off. The sample collection starts at the next working time.",
+                    format_date(self.env, day),
+                )
+            )
+        estimate = self._earliest_return_date() if day and self.state != "draft" else False
+        if estimate and self.committed_date and estimate > self.committed_date:
+            messages.append(
+                self.env._(
+                    "From this pickup the results are ready on %(estimate)s at the earliest, after the expected return "
+                    "date %(committed)s. Agree a new return date with the customer.",
+                    estimate=format_date(self.env, estimate),
+                    committed=format_date(self.env, self.committed_date),
+                )
+            )
+        if not messages:
+            return None
+        title = self.env._("Company day off") if day_off and len(messages) == 1 else self.env._("Check the pickup day")
+        return {"warning": {"title": title, "message": "\n".join(messages)}}
 
     def _check_quotation_can_be_sent(self):
         super()._check_quotation_can_be_sent()
