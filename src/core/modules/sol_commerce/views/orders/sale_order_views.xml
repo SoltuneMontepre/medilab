@@ -359,7 +359,7 @@
                      confirmed. -->
                 <field name="payment_deadline" invisible="state == 'draft' or order_status in ('confirmed', 'completed', 'cancelled')" />
                 <field name="requested_date" invisible="not requested_date and state != 'draft'" readonly="state != 'draft'" options="{'min_date': 'min_requested_date'}" />
-                <field name="expected_collection_date" required="not collection_locked" readonly="collection_locked" invisible="collection_locked and not expected_collection_date" options="{'min_date': 'today'}" />
+                <field name="expected_collection_date" readonly="collection_locked" invisible="collection_locked and not expected_collection_date" options="{'min_date': 'today'}" />
                 <field name="collection_time" readonly="collection_locked" invisible="not collection_method" />
                 <div class="text-warning" colspan="2" invisible="not turnaround_missing">
                     No standard turnaround yet: <field name="turnaround_missing" class="d-inline" />

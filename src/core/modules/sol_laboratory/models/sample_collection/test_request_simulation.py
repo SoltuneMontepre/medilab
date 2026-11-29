@@ -99,7 +99,10 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
         proposed = Domain("status", "=", "proposed") & Domain("starts_at", "!=", False)
         proposed &= Domain("department_id", "in", departments.ids)
         if urgent:
-            proposed &= Domain("sample_test_id.priority", "=", "urgent")
+            # The stored fields that make a test urgent, since its priority class is computed from the current time.
+            proposed &= Domain("sample_test_id.marked_urgent", "=", True) | Domain(
+                "sample_test_id.sample_id.request_id.priority", "=", True
+            )
         initial_planned = bookings.search(proposed)
         tests = (
             self.env[MODEL_SAMPLE_TEST]
