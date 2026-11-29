@@ -5,7 +5,7 @@ from unittest.mock import patch
 from freezegun import freeze_time
 from lxml import etree
 
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, tagged
 from odoo.tools import format_datetime
 
@@ -275,22 +275,24 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
         self.assertEqual(self.state(self.test, task), before)
         self.assertFalse(self.notices(ASSIGNED_EVENT, task)[0])
 
-    def test_moving_a_booked_testing_task_to_another_department_queues_it_there_and_cancels_its_booking(self):
+    def test_a_booked_testing_task_stays_in_its_department_and_keeps_its_booking(self):
         task = self.testing_task(self.test, self.tester)
         booking = self.schedule(self.test, self.tester)
         events = booking.calendar_event_id | booking.room_event_ids
         self.assertTrue(events)
+        before = self.state(self.test, task)
 
-        self.reassign(
-            task, department_id=self.microbiology.id, assignee_id=False, reason="Needs a culture first"
-        ).action_confirm()
+        with self.assertRaises(ValidationError) as refusal:
+            self.reassign(
+                task, department_id=self.microbiology.id, assignee_id=False, reason="Needs a culture first"
+            ).action_confirm()
 
         self.assertEqual(
-            (task.status, task.department_id, task.assignee_id, task.reassign_reason),
-            ("open", self.microbiology, self.env["medilab.person"], "Needs a culture first"),
+            refusal.exception.args[0], f"These testing tasks stay in {self.department.name}, which tests them."
         )
-        self.assertEqual(booking.status, "cancelled")
-        self.assertFalse(events.exists())
+        self.assertEqual(self.state(self.test, task), before)
+        self.assertEqual(booking.status, "scheduled")
+        self.assertEqual(events.exists(), events)
         self.assertFalse(self.notices(ASSIGNED_EVENT, task)[0])
 
     def test_moving_a_booked_testing_task_to_another_department_without_a_reason_changes_nothing(self):
