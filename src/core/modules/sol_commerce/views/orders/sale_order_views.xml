@@ -541,7 +541,8 @@
                 <field
                     name="accreditation"
                     widget="badge"
-                    decoration-success="accreditation in ('accredited', 'subcontractor')"
+                    decoration-success="accreditation == 'accredited'"
+                    decoration-info="accreditation == 'subcontracted'"
                     decoration-warning="accreditation == 'not_accredited'"
                     optional="show"
                     invisible="display_type"

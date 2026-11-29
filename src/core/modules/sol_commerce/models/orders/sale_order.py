@@ -394,7 +394,7 @@ class SaleOrder(models.Model, SaleOrderBase):
 
     def _check_customer_items(self):
         """Refuse a customer's cart that holds a test they can no longer order online, such as one put in the cart
-        before its accreditation lapsed, naming each item and its tests."""
+        before its certificate stopped covering it, naming each item and its tests."""
         self.ensure_one()
         if not self.env.user.share:
             return

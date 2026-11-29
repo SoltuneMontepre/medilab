@@ -630,12 +630,6 @@ msgid "Account Receivable Active"
 msgstr "Tài khoản phải thu đang hoạt động"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__accreditation_expired
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontractor_search
-msgid "Accreditation Expired"
-msgstr "Hết hạn công nhận"
-
-#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__accreditation_expiry
 msgid "Accreditation Expiry"
 msgstr "Ngày hết hạn công nhận"
@@ -8725,16 +8719,6 @@ msgstr "PDF đã được chuẩn bị lại."
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/master_data/parameter_method.py:0
-msgid ""
-"The accreditation of %(subcontractor)s expired on %(date)s. Renew it before "
-"choosing this subcontractor."
-msgstr ""
-"Công nhận của %(subcontractor)s đã hết hạn ngày %(date)s. Hãy gia hạn trước "
-"khi chọn thầu phụ này."
-
-#. module: sol_laboratory
-#. odoo-python
 #: code:addons/sol_laboratory/models/system/role.py:0
 msgid "The administrator role cannot be deleted."
 msgstr "Không thể xóa vai trò quản trị viên."
@@ -12260,12 +12244,6 @@ msgstr "Kết quả hiển thị từ 0 đến 15 chữ số thập phân."
 #: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
 msgid "%(test)s is not outsourced to %(subcontractor)s."
 msgstr "%(test)s không được gửi cho thầu phụ %(subcontractor)s."
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
-msgid "%s cannot be chosen: it is archived or its accreditation has expired."
-msgstr "Không thể chọn %s: thầu phụ đã lưu trữ hoặc đã hết hạn công nhận."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -16209,12 +16187,6 @@ msgstr "Loại mẫu của các cách thử"
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/master_data/parameter_method.py:0
-msgid "The accreditation of %(subcontractor)s expired on %(date)s."
-msgstr "Công nhận của %(subcontractor)s đã hết hạn ngày %(date)s."
-
-#. module: sol_laboratory
-#. odoo-python
 #: code:addons/sol_laboratory/models/master_data/test_parameter.py:0
 msgid ""
 "The default way of testing %(parameter)s on %(sample_type)s is unavailable. "
@@ -19665,11 +19637,6 @@ msgid "Delivery Service"
 msgstr "Dịch vụ chuyển phát"
 
 #. module: sol_laboratory
-#: model:mail.message.subtype,name:sol_laboratory.event_subcontract_dispatch_accreditation_lapsed
-msgid "Dispatch accreditation lapsed"
-msgstr "Thầu phụ của phiếu gửi hết hạn công nhận"
-
-#. module: sol_laboratory
 #: model:mail.message.subtype,name:sol_laboratory.event_subcontract_dispatch_delivery_failed
 msgid "Dispatch delivery failed"
 msgstr "Giao phiếu gửi thất bại"
@@ -19678,12 +19645,6 @@ msgstr "Giao phiếu gửi thất bại"
 #: model:mail.message.subtype,name:sol_laboratory.event_subcontract_dispatch_received
 msgid "Dispatch received"
 msgstr "Phiếu gửi đã được nhận"
-
-#. module: sol_laboratory
-#: model:ir.actions.server,name:sol_laboratory.ir_cron_subcontract_dispatches_accreditation_lapsed_ir_actions_server
-#: model:medilab.scheduled.job,name:sol_laboratory.scheduled_job_subcontract_dispatches_accreditation_lapsed
-msgid "Dispatches whose subcontractor's accreditation lapsed"
-msgstr "Phiếu gửi có thầu phụ hết hạn công nhận"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -19772,23 +19733,6 @@ msgstr "Đã nhận ngày"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_failure_form
 msgid "Record Failed Delivery"
 msgstr "Ghi nhận giao thất bại"
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_scheduled_job.py:0
-msgid ""
-"The accreditation of %(subcontractor)s expired on %(date)s, so %(dispatch)s "
-"cannot be sent. Wait for the renewal, or cancel the dispatch and move its "
-"sample tests to another subcontractor with the same method."
-msgstr ""
-"Chứng nhận công nhận của %(subcontractor)s đã hết hạn ngày %(date)s nên "
-"không thể gửi %(dispatch)s. Hãy chờ gia hạn, hoặc hủy phiếu gửi và chuyển "
-"các chỉ tiêu sang thầu phụ khác có cùng phương pháp."
-
-#. module: sol_laboratory
-#: model:mail.message.subtype,description:sol_laboratory.event_subcontract_dispatch_accreditation_lapsed
-msgid "The accreditation of a draft dispatch's subcontractor lapsed"
-msgstr "Thầu phụ của phiếu gửi nháp đã hết hạn công nhận"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontractor_form
@@ -20393,3 +20337,9 @@ msgstr "Trả Về Kế Hoạch"
 #: code:addons/sol_laboratory/models/master_data/parameter_method.py:0
 msgid "%(method)s states no sampling requirement for %(sample_type)s."
 msgstr "%(method)s chưa có yêu cầu lấy mẫu cho %(sample_type)s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
+msgid "%s cannot be chosen: it is archived."
+msgstr "Không thể chọn %s: thầu phụ đã lưu trữ."

@@ -10,22 +10,23 @@ else:
     SaleOrderLineAccreditationBase = object
 
 ACCREDITED = "accredited"
-SUBCONTRACTOR_ACCREDITED = "subcontractor"
+SUBCONTRACTED = "subcontracted"
 NOT_ACCREDITED = "not_accredited"
 
 
-# Dòng Đơn Hàng: whether what the line orders is tested under an accreditation, for Sales and the laboratory.
+# Dòng Đơn Hàng: whether what the line orders is tested under the laboratory's accreditation, for Sales and the
+# laboratory.
 class SaleOrderLineAccreditation(models.Model, SaleOrderLineAccreditationBase):
     _inherit = MODEL_SALE_ORDER_LINE
 
     if not TYPE_CHECKING:
-        # Accredited by the laboratory's own certificate, by the subcontractor that tests it, or not accredited, which only
-        # Sales and the laboratory see; for a package, not accredited when one of its parameters is not; empty until the
-        # line has a way and a sample type.
+        # Accredited by the laboratory's own certificate, subcontracted under the subcontractor's contract, or not
+        # accredited, which only Sales and the laboratory see; for a package, not accredited when one of its parameters
+        # is not; empty until the line has a way and a sample type.
         accreditation = fields.Selection(
             [
                 (ACCREDITED, "Accredited"),
-                (SUBCONTRACTOR_ACCREDITED, "Accredited by subcontractor"),
+                (SUBCONTRACTED, "Subcontracted"),
                 (NOT_ACCREDITED, "Not accredited"),
             ],
             compute="_compute_accreditation",
@@ -51,14 +52,12 @@ class SaleOrderLineAccreditation(models.Model, SaleOrderLineAccreditationBase):
             line.accreditation = NOT_ACCREDITED if NOT_ACCREDITED in states else ACCREDITED
 
     def _way_accreditation(self):
-        """How the line's way of testing is accredited on its sample type: an in-house way by a certificate of the
-        laboratory, a subcontracted one by the subcontractor's own accreditation; False without a way or sample type."""
+        """How the line's way of testing is covered on its sample type: an in-house way by a certificate of the
+        laboratory, a subcontracted one by its contract; False without a way or sample type."""
         self.ensure_one()
         way = self.parameter_method_id or self._offered_default_way()
         if not way or not self.sample_type_id:
             return False
-        subcontractor = way.subcontractor_id
-        if subcontractor:
-            accredited = subcontractor.accreditation_number and not subcontractor.accreditation_expired
-            return SUBCONTRACTOR_ACCREDITED if accredited else NOT_ACCREDITED
+        if way.subcontractor_id:
+            return SUBCONTRACTED
         return ACCREDITED if way._applicability(self.sample_type_id).is_accredited else NOT_ACCREDITED

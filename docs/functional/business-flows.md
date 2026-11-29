@@ -255,9 +255,8 @@ flowchart TD
   - WF-05-E1: The head rejects the subcontractor's result; the test goes back to outsourced and a new result is entered.
   - WF-05-E2: A dispatch cannot proceed; it is cancelled before any result and its tests stay outsourced for another dispatch.
   - WF-05-E3: Delivery to the subcontractor fails; the carrier records why, the sent dispatch is cancelled and its tests stay outsourced. The same sample is requested again through WF-02 Sample reception and handover, and once it is received the head puts its tests in a new dispatch.
-  - WF-05-E4: The accreditation of a draft dispatch's subcontractor lapses before it is sent; the head is told, and either waits for the renewal or cancels the dispatch and moves its tests to another subcontracted way with the same parameter and method. A sent dispatch is still received and its results approved.
 - **Acceptance criteria:** See [Head of department](laboratory_module/features/head-of-department.md) and [Subcontractor](laboratory_module/features/subcontractor.md). A dispatch whose tests have results cannot be cancelled. A subcontractor user sees only its own dispatches and never a sample's customer. An emergency proposal needs a reason; a test already running cannot be outsourced directly. Only a subcontracted way with the test's parameter and method can be chosen. The customer never sees that a test is outsourced or which subcontractor tests it. Results are entered only once the dispatch is received. A test of a customer's own test request is never outsourced to that customer as a subcontractor. Cancelling a test request cancels its outsourced tests without an approved result: a draft dispatch drops them, and a sent dispatch shows them as cancelled and takes no more results for them.
-- **Paths in other flows:** SF-06 for subcontractor accreditation expiry; WF-02 for requesting a sample again after a failed delivery; SF-02 for cancelling a test request; WF-06 once the sample completes.
+- **Paths in other flows:** WF-02 for requesting a sample again after a failed delivery; SF-02 for cancelling a test request; WF-06 once the sample completes.
 
 ```mermaid
 flowchart TD
@@ -567,16 +566,15 @@ flowchart TD
 
 ## SF-06 Accreditation and registration renewal
 
-- **Trigger:** the laboratory receives an accreditation certificate or registers a quality dossier, or one of them, or a subcontractor's accreditation, nears its expiry.
+- **Trigger:** the laboratory receives an accreditation certificate or registers a quality dossier, or one of them nears its expiry.
 - **Result:** reports carry the accredited and registered marks only while they are valid, and renewed dates restore them.
-- **Stories:** US-AD08, US-AD12, US-AD28.
-- **Features:** [F-37](../reports/feature-list/readme.md#f-37-subcontractors-and-accreditation-renewal), [F-41](../reports/feature-list/readme.md#f-41-accreditation-certificates), [F-42](../reports/feature-list/readme.md#f-42-quality-registrations-and-expiry-warning).
-- **States:** certificate, dossier or subcontractor accreditation valid → expired → valid again when renewed.
-- **Starts from:** accreditation certificates, quality dossiers and subcontractors near and past their expiry.
+- **Stories:** US-AD08, US-AD28.
+- **Features:** [F-41](../reports/feature-list/readme.md#f-41-accreditation-certificates), [F-42](../reports/feature-list/readme.md#f-42-quality-registrations-and-expiry-warning).
+- **States:** certificate or dossier valid → expired → valid again when renewed.
+- **Starts from:** accreditation certificates and quality dossiers near and past their expiry.
 - **Main path:** The administrator imports scope lines identifying methods, parameters and sample types. An in-house sample test is accredited only when a valid line covers all three, allowing an ancestor sample type for accreditation scope.
 - **Alternative paths:**
   - SF-06-A1: A quality dossier warns before and on its expiry day; after it, its mark is no longer printed; renewing it prints the mark again.
-  - SF-06-A2: A subcontractor whose accreditation expired cannot be chosen; renewing the date makes it selectable again. The head is told about its draft dispatches, which follow WF-05-E4.
   - SF-06-A3: Archiving or restoring a certificate recomputes accreditation for matching sample tests; validity dates still apply.
 - **Acceptance criteria:** See [Administrator](laboratory_module/features/admin.md). Importing a row without a code is refused; an omitted title defaults to its code. A subcontracted sample test is not within the laboratory's own accreditation scope. A method match alone is insufficient for an in-house sample test.
 
@@ -585,10 +583,8 @@ flowchart TD
     subgraph lane30 ["Administrator"]
         a1[Import certificate scope lines]
         a2[Record quality dossier]
-        a3[Record subcontractor accreditation]
         r1[Renew certificate dates]
         r2[Renew dossier dates]
-        r3[Renew subcontractor accreditation]
     end
     a1 --> c{Certificate valid and active?}
     c -->|yes| acc[Matching in-house sample tests accredited]
@@ -598,10 +594,6 @@ flowchart TD
     d -->|yes| mark[Dossier mark printed on reports]
     d -->|no| nomark[Dossier mark not printed]
     nomark --> r2 --> d
-    a3 --> s{Subcontractor accreditation valid?}
-    s -->|yes| selectable[Subcontractor selectable if other conditions hold]
-    s -->|no| blocked[Subcontractor cannot be chosen]
-    blocked --> r3 --> s
 ```
 
 ## SF-07 Result dates and priority orders

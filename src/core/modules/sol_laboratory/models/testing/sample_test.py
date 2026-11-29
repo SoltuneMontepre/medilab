@@ -485,9 +485,8 @@ class SampleTest(models.Model, SampleTestBase):
         return self._send_to_subcontractor(way, reason)
 
     def _move_to_subcontractor(self, way):
-        """The head moves an outsourced test that no dispatch holds, such as after its subcontractor's accreditation
-        lapsed and the dispatch was cancelled, to another subcontracted way with the same method; it joins that
-        subcontractor's draft dispatch."""
+        """The head moves an outsourced test that no dispatch holds, such as after its dispatch was cancelled, to another
+        subcontracted way with the same method; it joins that subcontractor's draft dispatch."""
         self.ensure_one()
         self._check_permission("edit")
         if not self.can_move_subcontractor:

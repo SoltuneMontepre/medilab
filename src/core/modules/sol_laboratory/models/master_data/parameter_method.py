@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.tools import format_date, format_list
+from odoo.tools import format_list
 
 from odoo.addons.base.models.ir_model import MODULE_UNINSTALL_FLAG
 from odoo.addons.sol_laboratory.constants.catalog import (
@@ -50,13 +50,10 @@ class ParameterMethod(models.Model, ParameterMethodBase):
         method_id = fields.Many2one(
             MODEL_TESTING_METHOD, required=True, ondelete="restrict", index=True, string="Testing Method"
         )
-        # The subcontractor that tests it; empty when the laboratory tests it in-house. Only an active subcontractor with a
-        # valid accreditation is offered, also where the list disables the active test to show archived ways of testing.
+        # The subcontractor that tests it under its contract; empty when the laboratory tests it in-house. Only an active
+        # subcontractor is offered, also where the list disables the active test to show archived ways of testing.
         subcontractor_id = fields.Many2one(
-            MODEL_SUBCONTRACTOR,
-            ondelete="restrict",
-            index=True,
-            domain=[("active", "=", True), ("accreditation_expired", "=", False)],
+            MODEL_SUBCONTRACTOR, ondelete="restrict", index=True, domain=[("active", "=", True)]
         )
         # The department that tests it in-house; empty when a subcontractor tests it.
         department_id = fields.Many2one(MODEL_DEPARTMENT, ondelete="restrict", index=True, domain=DEPARTMENT_DOMAIN)
@@ -114,20 +111,11 @@ class ParameterMethod(models.Model, ParameterMethodBase):
 
     @api.constrains("subcontractor_id")
     def _check_subcontractor_can_be_chosen(self):
-        # Runs when a subcontractor is chosen, so a pair keeps its subcontractor after the accreditation expires.
+        # Runs when a subcontractor is chosen, so a pair keeps its subcontractor after it is archived.
         for pair in self.filtered("subcontractor_id"):
             subcontractor = pair.subcontractor_id
             if not subcontractor.active:
                 raise ValidationError(self.env._("%s is archived and cannot be chosen.", subcontractor.display_name))
-            if subcontractor.accreditation_expired:
-                raise ValidationError(
-                    self.env._(
-                        "The accreditation of %(subcontractor)s expired on %(date)s. Renew it before choosing this "
-                        "subcontractor.",
-                        subcontractor=subcontractor.display_name,
-                        date=format_date(self.env, subcontractor.accreditation_expiry),
-                    )
-                )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -195,8 +183,7 @@ class ParameterMethod(models.Model, ParameterMethodBase):
 
     def _unavailable_reason(self):
         """Why the way cannot be offered now, or False when it can. Who may test a parameter is not checked yet. A
-        customer reading ways by their method is not told which subcontractor cannot test it. An expired accreditation
-        of the subcontractor does not stop the way; the order line shows it is not accredited."""
+        customer reading ways by their method is not told which subcontractor cannot test it."""
         self.ensure_one()
         subcontractor = self.subcontractor_id
         if subcontractor and not subcontractor.active:
@@ -232,10 +219,7 @@ class ParameterMethod(models.Model, ParameterMethodBase):
         return False
 
     def _accredited_on(self, sample_type):
-        """Whether the way is accredited on the sample type: an in-house way by a certificate of the laboratory, a
-        subcontracted one by the subcontractor's own accreditation that has not expired."""
+        """Whether a customer may order the way on the sample type: an in-house way when a certificate of the laboratory
+        covers it, a subcontracted one always, since its contract governs it."""
         self.ensure_one()
-        subcontractor = self.subcontractor_id
-        if subcontractor:
-            return bool(subcontractor.accreditation_number and not subcontractor.accreditation_expired)
-        return bool(self._applicability(sample_type).is_accredited)
+        return bool(self.subcontractor_id) or bool(self._applicability(sample_type).is_accredited)

@@ -86,11 +86,7 @@
                     </div>
                     <group>
                         <group>
-                            <field
-                                name="subcontractor_id"
-                                readonly="status != 'draft'"
-                                domain="[('accreditation_expired', '=', False)]"
-                            />
+                            <field name="subcontractor_id" readonly="status != 'draft'" />
                             <field name="sent_date" readonly="status not in ('draft', 'sent')" />
                             <field name="expected_date" readonly="status not in ('draft', 'sent')" />
                             <field name="received_date" invisible="status != 'received'" />

@@ -7303,11 +7303,6 @@ msgid "Accredited"
 msgstr "Được công nhận"
 
 #. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__subcontractor
-msgid "Accredited by subcontractor"
-msgstr "Thầu phụ được công nhận"
-
-#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__not_accredited
 msgid "Not accredited"
 msgstr "Chưa được công nhận"
@@ -7375,3 +7370,8 @@ msgstr "<span class=\"input-group-text\">–</span>"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
 msgid "<span class=\"input-group-text\">₫</span>"
 msgstr "<span class=\"input-group-text\">₫</span>"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__subcontracted
+msgid "Subcontracted"
+msgstr "Thầu phụ thực hiện"
