@@ -409,11 +409,21 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
             if line.display_type or line.is_downpayment:
                 continue
             if line._own_parameter():
-                if line.parameter_method_id:
-                    ways.append(line.parameter_method_id)
+                way = line.parameter_method_id or line._offered_default_way()
+                if way:
+                    ways.append(way)
                 continue
             ways += line._package_default_ways()
         return ways
+
+    def _offered_default_way(self):
+        """The parameter's default way on the line's sample type while it can be ordered; a line whose way was not
+        offered when it got its sample type has none chosen."""
+        self.ensure_one()
+        parameter = self._own_parameter()
+        if not parameter or not self.sample_type_id:
+            return self.env[MODEL_PARAMETER_METHOD]
+        return parameter._default_way(self.sample_type_id) & self._offered_ways()
 
     def _package_default_ways(self):
         """The default ways of testing, when offered on the line's sample type, of the parameters of a package line that
