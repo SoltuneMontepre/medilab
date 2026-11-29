@@ -20233,3 +20233,81 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__previous_machine_id
 msgid "Previous Machine"
 msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"A test cannot be performed yet. Ask the head of department, or revise the "
+"quotation."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method_feasibility.py:0
+msgid "It does not apply to the sample type."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method_feasibility.py:0
+msgid "It needs no machine and has no duration yet."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"No suitable equipment at present. Ask the head of department, or revise the "
+"quotation."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method_feasibility.py:0
+msgid "Nobody of %s is authorized to test its parameter."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"The laboratory cannot finish before the promised date. Ask the head of "
+"department."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"The laboratory cannot finish before the promised date; it can return the "
+"results on %s. Offer the customer that date."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid "The laboratory's data is incomplete. Ask the administrator."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"The order is incomplete: give every line a sample type and a way of testing,"
+" and the pickup day."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid "The promised date has passed. Agree a new date with the customer."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"The subcontractor cannot take a test at present. Choose another way of "
+"testing."
+msgstr ""

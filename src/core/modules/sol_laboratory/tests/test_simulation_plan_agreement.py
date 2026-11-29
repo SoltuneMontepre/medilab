@@ -24,7 +24,8 @@ COMMITTED = date(2026, 10, 20)
 SEEDS = range(16)
 
 
-@freeze_time(MONDAY)
+# A load at the start of the working day must not start at the frozen time, or nothing could join it.
+@freeze_time(MONDAY - timedelta(minutes=5))
 @tagged("post_install", "-at_install")
 class TestSimulationPlanAgreement(ScheduleInvariantsCase, LocationCase):
     """The order's simulation, before the samples arrive, and the department's plan, once they have, place the same
@@ -80,7 +81,7 @@ class TestSimulationPlanAgreement(ScheduleInvariantsCase, LocationCase):
         ]
         return people, samples
 
-    def receive(self, samples):
+    def order_arrives(self, samples):
         """The order's test request, confirmed, whose samples the department receives at once; its testing tasks wait
         in the department's queue."""
         request = self.env[MODEL_TEST_REQUEST].create(
@@ -122,7 +123,7 @@ class TestSimulationPlanAgreement(ScheduleInvariantsCase, LocationCase):
                 items = [(number, way) for number, ways in enumerate(samples) for way in ways]
 
                 simulated = self.env[MODEL_TEST_REQUEST]._simulate_items(items, MONDAY, answer_date=COMMITTED)
-                tests = self.receive(samples)
+                tests = self.order_arrives(samples)
 
                 planned = [
                     (

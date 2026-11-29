@@ -20413,3 +20413,92 @@ msgstr "Người Được Giữ Chỗ"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__previous_machine_id
 msgid "Previous Machine"
 msgstr "Máy Trước Đó"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"A test cannot be performed yet. Ask the head of department, or revise the "
+"quotation."
+msgstr ""
+"Có phép thử chưa thể thực hiện. Hãy hỏi trưởng bộ phận, hoặc điều chỉnh báo "
+"giá."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method_feasibility.py:0
+msgid "It does not apply to the sample type."
+msgstr "Cách thử không áp dụng cho loại mẫu này."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method_feasibility.py:0
+msgid "It needs no machine and has no duration yet."
+msgstr "Cách thử không cần máy nhưng chưa có thời lượng."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"No suitable equipment at present. Ask the head of department, or revise the "
+"quotation."
+msgstr ""
+"Hiện chưa có thiết bị phù hợp. Hãy hỏi trưởng bộ phận, hoặc điều chỉnh báo "
+"giá."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method_feasibility.py:0
+msgid "Nobody of %s is authorized to test its parameter."
+msgstr "Chưa có ai của %s được ủy quyền thử chỉ tiêu này."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"The laboratory cannot finish before the promised date. Ask the head of "
+"department."
+msgstr ""
+"Phòng thí nghiệm không thể hoàn tất trước ngày đã hứa. Hãy hỏi trưởng bộ "
+"phận."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"The laboratory cannot finish before the promised date; it can return the "
+"results on %s. Offer the customer that date."
+msgstr ""
+"Phòng thí nghiệm không thể hoàn tất trước ngày đã hứa; có thể trả kết quả "
+"vào %s. Hãy đề nghị khách hàng ngày này."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid "The laboratory's data is incomplete. Ask the administrator."
+msgstr "Dữ liệu của phòng thí nghiệm chưa đủ. Hãy hỏi quản trị viên."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"The order is incomplete: give every line a sample type and a way of testing,"
+" and the pickup day."
+msgstr ""
+"Đơn hàng còn thiếu thông tin: hãy chọn loại mẫu và cách thử cho mọi dòng, và"
+" ngày lấy mẫu."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid "The promised date has passed. Agree a new date with the customer."
+msgstr "Ngày đã hứa đã qua. Hãy thỏa thuận ngày mới với khách hàng."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"The subcontractor cannot take a test at present. Choose another way of "
+"testing."
+msgstr ""
+"Đơn vị thầu phụ hiện không nhận được phép thử. Hãy chọn cách thử khác."

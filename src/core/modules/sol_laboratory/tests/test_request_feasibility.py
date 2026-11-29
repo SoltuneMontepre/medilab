@@ -94,16 +94,18 @@ class TestRequestFeasibility(SchedulingCase):
 
         self.assertEqual(self.answers(self.check([way])), (ANSWER_NO, REASON_CANNOT_PERFORM_YET, ANSWER_UNKNOWN, False))
 
-    def test_an_archived_subcontractor_cannot_take_the_test(self):
+    def test_a_subcontractor_whose_accreditation_expired_cannot_take_the_test(self):
         way, subcontractor = self.subcontracted()
-        subcontractor.active = False
+        subcontractor.accreditation_expiry = date(2026, 10, 1)
 
         self.assertEqual(
             self.answers(self.check([way])), (ANSWER_NO, REASON_SUBCONTRACTOR_UNAVAILABLE, ANSWER_UNKNOWN, False)
         )
 
     def test_a_subcontracted_way_without_a_turnaround_is_not_yet_assessable(self):
-        way, _subcontractor = self.subcontracted(turnaround_days=0)
+        way, _subcontractor = self.subcontracted()
+        way.turnaround_days = 0
+        self.assertFalse(way.turnaround_days, "Precondition")
 
         self.assertEqual(
             self.answers(self.check([way])), (ANSWER_YES, False, ANSWER_UNKNOWN, REASON_LAB_DATA_INCOMPLETE)
