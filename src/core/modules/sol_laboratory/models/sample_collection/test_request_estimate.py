@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 
 from odoo import api, fields, models
 
+from odoo.addons.sol_laboratory.constants.feasibility import REASON_LAB_DATA_INCOMPLETE, REASON_NOT_BEFORE_DATE
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_RES_CONFIG_SETTINGS,
     MODEL_SAMPLE_TEST,
@@ -107,16 +108,17 @@ class TestRequestEstimate(models.Model, TestRequestEstimateBase):
         reads: it places the whole order from today, as urgent work, after the urgent work the laboratory holds, and
         counts a subcontracted way's turnaround from today. The latest finish plus the safety margin is the earliest
         feasible date. Returns that date, or False with the reasons it cannot be given."""
+        # The reasons are groups Sales may see, which name no way, machine or tester.
         for way in ways:
             if way.sudo().subcontractor_id and not way.sudo().turnaround_days:
                 return {
                     "date": False,
                     "feasible": False,
-                    "reasons": [self.env._("%s has no turnaround.", way.display_name)],
+                    "reasons": [self._feasibility_reason_text(REASON_LAB_DATA_INCOMPLETE)],
                 }
         earliest = self._earliest_return(ways, fields.Datetime.now(), 0, urgent=True, strict=True)
         if not earliest["date"]:
-            return {"date": False, "feasible": False, "reasons": earliest["reasons"]}
+            return {"date": False, "feasible": False, "reasons": [self._feasibility_reason_text(REASON_NOT_BEFORE_DATE)]}
         return {
             "date": earliest["date"],
             "feasible": bool(requested_date) and earliest["date"] <= requested_date,

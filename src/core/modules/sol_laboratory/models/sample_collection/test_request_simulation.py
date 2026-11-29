@@ -1,3 +1,4 @@
+import math
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING, cast
@@ -15,6 +16,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PARAMETER_AUTHORIZATION,
     MODEL_PARAMETER_METHOD,
     MODEL_PERSON,
+    MODEL_RES_CONFIG_SETTINGS,
     MODEL_SAMPLE,
     MODEL_SAMPLE_TEST,
     MODEL_TASK,
@@ -30,6 +32,7 @@ from odoo.addons.sol_laboratory.models.testing.machine_booking import (
     SimulationPreload,
     _round_up,
 )
+from odoo.addons.sol_laboratory.models.testing.sample_test_priority import PRIORITY_RANKS
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_test_request as TestRequestSimulationBase
@@ -47,21 +50,34 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
 
     @api.model
     def _simulate_ways(self, ways, start, urgent=False, exclude=None):
-        """Place one test for each way of testing in the list, in order, from start, on the people authorized for its
-        parameter in its department, the machines of its method and the rooms of its steps. They come after the work
-        the laboratory holds: scheduled and running bookings, the plans' proposed bookings and the expected tests of
-        confirmed requests whose samples have not arrived, from their collection appointment, in committed date order.
-        Urgent work comes after urgent work only. exclude are requests left out of the held work. Returns the latest
-        in-house finish, the latest subcontracted return date, each False when there is none, and the ways no free slot
-        was found for within the planning horizon."""
-        input_ways = [way.sudo() for way in ways]
+        """Place one test for each way of testing in the list, each on a sample of its own, as _simulate_items does."""
+        return self._simulate_items(list(enumerate(ways)), start, urgent=urgent, exclude=exclude)
+
+    @api.model
+    def _simulate_items(self, items, start, urgent=False, exclude=None, answer_date=None):
+        """Place one test for each item, (sample key, way of testing), in order, from start, as the department's plan
+        would place it once its samples arrive: on the people authorized for its parameter in its department, the
+        machines of its method and the rooms of its steps, in an interval of the same method with a place for its
+        sample. Tests of one sample key are one sample, so several parameters measured together take one place.
+
+        The order's work comes after the work the laboratory holds that the plan places before it, by priority class,
+        expected return date and arrival: scheduled and running bookings, the plans' proposed bookings and the expected
+        tests of confirmed requests whose samples have not arrived, from their collection appointment. answer_date is
+        the expected return date the order answers for; without one the order comes after all held work of its class.
+        exclude are requests left out of the held work.
+
+        Returns the latest in-house planned finish, the latest subcontracted return date, each False when there is
+        none, the ways no free slot was found for within the planning horizon, and the slot of each item, in order, as
+        (machine, person, start, end), None for a subcontracted way or one without a slot."""
+        input_items = [(key, way.sudo()) for key, way in items]
         departments = self.env[MODEL_DEPARTMENT].browse()
-        for way in input_ways:
+        for _key, way in input_items:
             departments |= way.department_id
-        initial_planned, held_items = self._collect_held_work(departments, urgent, exclude)
+        order_key = self._order_plan_key(start, urgent, answer_date)
+        initial_planned, held_items = self._collect_held_work(departments, urgent, exclude, order_key)
         now = fields.Datetime.now()
         way_map = {way.id: way for _test, way, _arrival in held_items}
-        for way in input_ways:
+        for _key, way in input_items:
             if not way.subcontractor_id:
                 way_map[way.id] = way
         arrivals = [start, now, *(arrival for _test, _way, arrival in held_items)]
@@ -70,35 +86,85 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
         way_resources, preload = self._build_simulation_preload(way_map, initial_planned, window_start, window_end, now)
         planned = self._place_held_items(held_items, initial_planned, way_resources, preload)
         zone_day = self.env[MODEL_SAMPLE_TEST]._local_day(start)
-        finish, returned, missing = False, False, []
-        for way in input_ways:
+        finish, returned, missing, slots = False, False, [], []
+        samples = {}
+        for key, way in input_items:
             if way.subcontractor_id:
                 day = self._date_after_working_days(zone_day, way.turnaround_days)
                 returned = max(returned or date.min, day)
+                slots.append(None)
                 continue
+            if key not in samples:
+                samples[key] = self.env[MODEL_SAMPLE].sudo().new({})
             slot = self._place_way(
                 way,
                 start,
                 start + timedelta(days=HORIZON_DAYS),
                 planned,
+                test=self._virtual_test(way, samples[key]),
                 way_resources=way_resources,
                 preload=preload,
             )
             if not slot:
                 missing.append(way)
+                slots.append(None)
                 continue
             planned |= slot
-            finish = max(finish or slot.ends_at, slot.ends_at)
-        return {"finish": finish, "returned": returned, "missing": missing}
+            ends = slot._planned_finish()
+            finish = max(finish or ends, ends)
+            slots.append((slot.machine_id, slot.person_id, slot.starts_at, slot.ends_at))
+        return {"finish": finish, "returned": returned, "missing": missing, "slots": slots}
 
     @api.model
-    def _collect_held_work(self, departments, urgent, exclude):
-        """Return proposed bookings in departments and ordered expected tests with their resolved way and arrival."""
+    def _virtual_test(self, way, sample):
+        """An unsaved test of the way of testing on the unsaved sample, which a simulation books and nothing saves."""
+        return (
+            self.env[MODEL_SAMPLE_TEST]
+            .sudo()
+            .new(
+                {
+                    "sample_id": sample,
+                    "parameter_id": way.parameter_id,
+                    "parameter_method_id": way,
+                    "accepted_method_id": way,
+                }
+            )
+        )
+
+    @api.model
+    def _order_plan_key(self, start, urgent, answer_date):
+        """Where an order's tests go among the work the plan holds, as its key: urgent for an accepted priority order,
+        due soon when the internal due date of answer_date is within the urgency threshold, otherwise normal; then
+        answer_date and the arrival at start, after any held test of the same class, date and arrival."""
+        rank = "urgent" if urgent else "normal"
+        if not urgent and answer_date:
+            settings = self.env[MODEL_RES_CONFIG_SETTINGS]
+            margin = settings._get_parameter("safety_margin_days")
+            due = self.env[MODEL_SAMPLE_TEST]._end_of_day(
+                self._working_days_before(answer_date, margin) if margin else answer_date
+            )
+            if due <= fields.Datetime.now() + timedelta(hours=settings._get_parameter("urgency_hours")):
+                rank = "due_soon"
+        return (PRIORITY_RANKS[rank], answer_date or date.max, start, math.inf)
+
+    @api.model
+    def _collect_held_work(self, departments, urgent, exclude, order_key=None):
+        """Return the proposed bookings in the departments, and the ordered expected tests with their resolved way and
+        arrival, that the plan places before work of the order_key; without one, every proposed booking, or only the
+        urgent ones for urgent work, and every expected test, or only those of priority requests."""
         bookings = self.env[MODEL_MACHINE_BOOKING].sudo()
         proposed = Domain("status", "=", "proposed") & Domain("starts_at", "!=", False)
         proposed &= Domain("department_id", "in", departments.ids)
         initial_planned = bookings.search(proposed)
-        if urgent:
+        if order_key is not None:
+            keys = {}
+            for department in initial_planned.department_id:
+                held = initial_planned.filtered(lambda booking, department=department: booking.department_id == department)
+                keys.update(held.sample_test_id._plan_keys(department))
+            initial_planned = initial_planned.filtered(
+                lambda booking: booking.is_pinned or keys[booking.sample_test_id.id] < order_key
+            )
+        elif urgent:
             # The priority class is worked out, not stored.
             initial_planned = initial_planned.filtered(lambda booking: booking.sample_test_id.priority == "urgent")
         tests = (
@@ -143,7 +209,14 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
                 continue
             appointment = appointments.get(test.sample_id.request_id)
             arrival = appointment if isinstance(appointment, datetime) and appointment > now else now
-            held_items.append((test, way, arrival))
+            held_key = (
+                PRIORITY_RANKS["urgent" if test.sample_id.request_id.priority else "normal"],
+                test.sample_id.request_id.committed_date or date.max,
+                arrival,
+                test.id,
+            )
+            if order_key is None or held_key < order_key:
+                held_items.append((test, way, arrival))
         return initial_planned, held_items
 
     @api.model
@@ -183,8 +256,10 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
         seen_locations = set()
         empty_machine = self.env[MODEL_MACHINE].sudo().browse()
         for way in ways_rs:
-            people = people_by_param[way.parameter_id.id].filtered(
-                lambda person, dept=way.department_id: person.department_id == dept
+            people = (
+                people_by_param[way.parameter_id.id]
+                .filtered(lambda person, dept=way.department_id: person.department_id == dept)
+                .sorted("id")
             )
             method_links = links_by_method.get(way.method_id.id, [])
             options = [(link.machine_id, link.duration_minutes) for link in method_links]
@@ -382,6 +457,7 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
                 .sudo()
                 .search([("parameter_id", "=", way.parameter_id.id)])
                 .person_id.filtered(lambda person: person.department_id == way.department_id)
+                .sorted("id")
             )
             links = self.env[MODEL_MACHINE_METHOD].sudo().search([("method_id", "=", way.method_id.id)])
             options = [(link.machine_id, link.duration_minutes) for link in links]
@@ -389,7 +465,7 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
                 options.append((links.machine_id.browse(), way.duration_minutes))
             rooms = bookings._room_steps(way)
         sample = test.sample_id if test else self.env[MODEL_SAMPLE].browse()
-        # New work has no sample yet to count against a shared interval's capacity, so it shares none.
+        # Without a test, nothing tells which sample the slot counts as in a shared interval, so it shares none.
         found = bookings._choose_slot(
             [(way if test else None, machine, minutes, rooms) for machine, minutes in options],
             people,
@@ -403,7 +479,7 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
         _way, machine, person, start, length = found
         slot = bookings.new(
             {
-                "sample_test_id": test.id if test else False,
+                "sample_test_id": test if test else False,
                 "person_id": person.id,
                 "machine_id": machine.id,
                 "method_id": way.method_id.id,

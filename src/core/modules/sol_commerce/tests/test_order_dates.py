@@ -230,7 +230,7 @@ class TestOrderDates(OrderCase):
         check = self.env[MODEL_TEST_REQUEST]._check_priority(self.pair | subcontracted, self.today())
 
         self.assertFalse(check["feasible"])
-        self.assertTrue(any("has no turnaround" in reason for reason in check["reasons"]))
+        self.assertTrue(any("data is incomplete" in reason for reason in check["reasons"]))
         self.assertEqual(self.env["medilab.machine.booking"].search_count([]), bookings)
 
     def test_the_order_shows_how_its_return_date_is_reached(self):
