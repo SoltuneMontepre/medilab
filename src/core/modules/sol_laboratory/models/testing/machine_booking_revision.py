@@ -14,9 +14,10 @@ else:
 
 
 def _misses(booking, slot):
-    """True when the booking has no slot, or its slot ends after its sample test's internal due date."""
+    """True when the booking has no slot, or its slot, with its steps in a location, ends after its sample test's
+    internal due date."""
     due_date = booking.sample_test_id.due_date
-    return not slot or bool(due_date and slot[2] + slot[3] > due_date)
+    return not slot or bool(due_date and booking._slot_finish(slot) > due_date)
 
 
 # Lịch Đặt Máy: urgent work takes the slots of scheduled bookings only through a plan revision the heads approve.
@@ -171,7 +172,7 @@ class MachineBookingRevision(models.Model, MachineBookingRevisionBase):
                     )
                 )
                 continue
-            start, end = slot[2], slot[2] + slot[3]
+            start, end = slot[2], self._slot_finish(slot)
             due_date = booking.sample_test_id.due_date
             lines.append(
                 self.env._(

@@ -52,17 +52,21 @@ class MachineBookingPlan(models.Model, MachineBookingPlanBase):
                 tests |= test
             waiting = proposals - placed
             keys = waiting.sample_test_id._plan_keys(department)
+            authorized = self._authorized_people(department, waiting.filtered(lambda b: not b.person_id).sample_test_id)
             for booking in waiting.sorted(lambda booking: keys[booking.sample_test_id.id]):
                 test = booking.sample_test_id
-                found = self._recommend(test, booking.person_id, department, planned=placed)
-                values = {"machine_id": False, "starts_at": False, "ends_at": False}
+                # A queued task holds one authorized tester of the department, the one whose slot finishes first.
+                people = booking.person_id or authorized.get(test.parameter_id.id, booking.person_id)
+                found = people and self._recommend_slot(test, list(people), department, planned=placed)
+                values = {"machine_id": False, "starts_at": False, "ends_at": False, "held_person_id": False}
                 if found:
-                    way, machine, start, length = found
+                    way, machine, person, start, length = found
                     values = {
                         "machine_id": machine.id,
                         "method_id": way.method_id.id,
                         "starts_at": start,
                         "ends_at": start + length,
+                        "held_person_id": False if booking.person_id else person.id,
                     }
                     placed |= booking
                 booking._set_changed(values)
@@ -77,6 +81,24 @@ class MachineBookingPlan(models.Model, MachineBookingPlanBase):
             tests |= tests.search([("at_risk", "=", True), ("booking_ids.department_id", "=", department.id)])
             self._revise(department)
         tests._refresh_risk()
+
+    @api.model
+    def _authorized_people(self, department, tests):
+        """The people of the department authorized for each parameter of the tests, by parameter id, in creation
+        order."""
+        authorizations = (
+            self.env[MODEL_PARAMETER_AUTHORIZATION]
+            .sudo()
+            .search_fetch([("parameter_id", "in", tests.parameter_id.ids)], ["parameter_id", "person_id"])
+        )
+        people = {}
+        for authorization in authorizations.sorted(lambda authorization: authorization.person_id.id):
+            person = authorization.person_id
+            if person.department_id == department:
+                people[authorization.parameter_id.id] = (
+                    people.get(authorization.parameter_id.id, person.browse()) | person
+                )
+        return people
 
     @api.model
     def _plan_proposals(self, department):

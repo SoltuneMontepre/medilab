@@ -165,7 +165,9 @@ class SampleTestPriority(models.Model, SampleTestPriorityBase):
         if test.status not in OPEN_STATUSES:
             return False
         bookings = test.booking_ids.filtered(lambda booking: booking.status in OPEN_BOOKING_STATUSES)
-        return any(not booking.ends_at or (test.due_date and booking.ends_at > test.due_date) for booking in bookings)
+        return any(
+            not booking.ends_at or (test.due_date and booking._planned_finish() > test.due_date) for booking in bookings
+        )
 
     def _refresh_risk(self):
         """Work out again which tests are at risk; tell the tester and head of those that just became so."""

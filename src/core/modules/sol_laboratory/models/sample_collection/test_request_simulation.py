@@ -210,13 +210,22 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
         if all_machines:
             holders |= Domain("machine_id", "in", all_machines.ids)
         if all_people:
-            holders |= Domain("person_id", "in", all_people.ids)
+            holders |= Domain("person_id", "in", all_people.ids) | Domain("held_person_id", "in", all_people.ids)
         busy = bookings.search_fetch(
             holders
             & (Domain("status", "in", ACTIVE_STATUSES) | Domain("id", "in", initial_planned.ids))
             & Domain("starts_at", "<", window_end)
             & Domain("ends_at", ">", window_start),
-            ["starts_at", "ends_at", "status", "machine_id", "method_id", "person_id", "sample_test_id"],
+            [
+                "starts_at",
+                "ends_at",
+                "status",
+                "machine_id",
+                "method_id",
+                "person_id",
+                "held_person_id",
+                "sample_test_id",
+            ],
             order="starts_at",
         )
         busy.sample_test_id.fetch(["parameter_method_id", "sample_id"])

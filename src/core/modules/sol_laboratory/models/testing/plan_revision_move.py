@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
 from odoo.tools import format_datetime
@@ -11,6 +11,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE,
     MODEL_MACHINE_BOOKING,
     MODEL_MAIL_MESSAGE,
+    MODEL_PARAMETER_AUTHORIZATION,
     MODEL_PERMISSION_MIXIN,
     MODEL_PERSON,
     MODEL_PLAN_REVISION,
@@ -45,6 +46,10 @@ class PlanRevisionMove(models.Model, PlanRevisionMoveBase):
         department_id = fields.Many2one(MODEL_DEPARTMENT, required=True, ondelete="restrict", index=True, readonly=True)
         # The machine the booking moves to, one linked to the same method; empty when the way needs no machine.
         machine_id = fields.Many2one(MODEL_MACHINE, ondelete="restrict", readonly=True)
+        # The machine of the slot the booking leaves; empty when the way needs no machine.
+        previous_machine_id = fields.Many2one(
+            MODEL_MACHINE, string="Previous Machine", ondelete="restrict", readonly=True
+        )
         # Start of the slot the booking leaves.
         previous_starts_at = fields.Datetime(string="Previous Start", readonly=True)
         # End of the slot the booking leaves.
@@ -88,6 +93,16 @@ class PlanRevisionMove(models.Model, PlanRevisionMoveBase):
     _department_status_idx = models.Index("(department_id, status)")
     _slot_period = models.Constraint("CHECK(ends_at > starts_at)", "A booking ends after it starts.")
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        # A move leaves the slot its booking holds when the move is proposed.
+        bookings = self.env[MODEL_MACHINE_BOOKING].sudo()
+        for vals in vals_list:
+            booking = bookings.browse(vals.get("booking_id"))
+            if booking and "previous_machine_id" not in vals:
+                vals["previous_machine_id"] = booking.machine_id.id
+        return super().create(vals_list)
+
     def _of_my_departments(self):
         """The moves whose booking the current user may edit: those of the departments they head."""
         bookings = self.env[MODEL_MACHINE_BOOKING]
@@ -99,8 +114,10 @@ class PlanRevisionMove(models.Model, PlanRevisionMoveBase):
 
     def _apply(self):
         """Move the bookings of the moves to their new slots together: all leave their slots first, since the new slot of
-        one may be the old slot of another. A booking that is no longer scheduled, or whose new slot was taken
-        meanwhile, refuses the whole revision."""
+        one may be the old slot of another. A booking that is no longer scheduled in the slot the move leaves, whose
+        tester is no longer authorized for its parameter, or whose new slot was taken meanwhile, refuses the whole
+        revision."""
+        authorizations = self.env[MODEL_PARAMETER_AUTHORIZATION]
         bookings = self.env[MODEL_MACHINE_BOOKING].sudo()
         now = fields.Datetime.now()
         moves = self.sudo().sorted("starts_at")
@@ -113,6 +130,17 @@ class PlanRevisionMove(models.Model, PlanRevisionMoveBase):
             move_start = move.starts_at
             move_end = move.ends_at
             start = booking.starts_at
+            if (booking.machine_id, start, booking.ends_at) != (
+                move.previous_machine_id,
+                move.previous_starts_at,
+                move.previous_ends_at,
+            ) or not authorizations._authorized(booking.person_id, booking.sample_test_id.parameter_id):
+                raise UserError(
+                    self.env._(
+                        "%s changed since the revision was proposed; open the plan revisions again for the recalculation.",
+                        booking.display_name,
+                    )
+                )
             fits = bool(
                 move_start
                 and move_end

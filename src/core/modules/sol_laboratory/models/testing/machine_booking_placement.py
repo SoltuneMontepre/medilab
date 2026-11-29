@@ -44,6 +44,21 @@ class MachineBookingPlacement(models.Model, MachineBookingPlacementBase):
                     best, best_end = (way, machine, person, start, length), start + length
         return best
 
+    def _planned_finish(self):
+        """When the booking is done with every resource: the end of its slot or of its last step in a location,
+        whichever is later; False without a slot."""
+        self.ensure_one()
+        if not self.starts_at or not self.ends_at:
+            return False
+        way = self._proposed_way() if self.status == "proposed" else self.sudo().sample_test_id.parameter_method_id
+        return max(self.ends_at, self.starts_at + _rooms_end(self._room_steps(way)))
+
+    @api.model
+    def _slot_finish(self, slot):
+        """The planned finish of a slot (way, machine, start, length) as the scheduler finds it."""
+        way, _machine, start, length = slot
+        return start + max(length, _rooms_end(self._room_steps(way)))
+
     @api.model
     def _fits(self, machine, length, person, start, rooms=(), way=None, sample=None, ignore=None, planned=None):
         """True when the slot from start is free for the person on the machine, with its rooms, as the plan would place

@@ -2,6 +2,7 @@ from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
+from odoo.tools import SQL
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_MIXIN,
@@ -89,6 +90,7 @@ class PlanRevision(models.Model, PlanRevisionBase):
                 "booking_id": booking.id,
                 "department_id": department.id,
                 "machine_id": machine.id,
+                "previous_machine_id": booking.machine_id.id,
                 "previous_starts_at": booking.starts_at,
                 "previous_ends_at": booking.ends_at,
                 "starts_at": start,
@@ -119,6 +121,9 @@ class PlanRevision(models.Model, PlanRevisionBase):
         """The head of a department approves the moves of their department. The revision is applied once every move to
         approve is approved, by the head of each department."""
         person = self.env[MODEL_PERSON]._current()
+        # Heads of two departments may approve the last moves at once; writing the revision makes the later approval
+        # fail on a concurrent update and run again, so that it sees the other's approval and applies the revision.
+        self._lock()
         for revision in self:
             if revision.status != "proposed":
                 raise UserError(self.env._("Only a proposed plan revision can be approved."))
@@ -134,12 +139,24 @@ class PlanRevision(models.Model, PlanRevisionBase):
     def action_reject(self):
         """The head of an affected department rejects the revision: every booking keeps its slot, and the same
         recalculation is not proposed again."""
+        self._lock()
         for revision in self:
             if revision.status != "proposed":
                 raise UserError(self.env._("Only a proposed plan revision can be rejected."))
             if not revision.move_ids._of_my_departments():
                 raise AccessError(self.env._("Only the head of an affected department rejects its plan revision."))
             revision.sudo().status = "rejected"
+
+    def _lock(self):
+        """Write the revisions' rows, so that a concurrent decision on them conflicts and runs again."""
+        if self.ids:
+            self.env.cr.execute(
+                SQL(
+                    "UPDATE %s SET write_date = write_date WHERE id IN %s",
+                    SQL.identifier(self._table),
+                    tuple(sorted(self.ids)),
+                )
+            )
 
     def _apply_when_approved(self):
         """Move the bookings when no move is left to approve; the moves held back or in conflict stay in the revision's

@@ -115,8 +115,13 @@ def _room_clash(start, rooms, room_busy):
     return max(ends, default=None)
 
 
+def _holder(booking):
+    """The tester whose time the booking holds: its own, or the one the plan holds for an unassigned task."""
+    return booking.person_id or booking.sudo().held_person_id
+
+
 def _matching_holder(booking, machine, person):
-    return bool((machine and booking.machine_id == machine) or (person and booking.person_id == person))
+    return bool((machine and booking.machine_id == machine) or (person and _holder(booking) == person))
 
 
 def _unsaved_planned_spans(planned, machine, person, start_from, limit):
@@ -159,6 +164,11 @@ class MachineBooking(models.Model, MachineBookingBase):
         department_id = fields.Many2one(related="task_id.department_id", store=True, index=True)
         # Tester who runs the test; empty on a proposed booking while its testing task is unassigned.
         person_id = fields.Many2one(MODEL_PERSON, ondelete="restrict", readonly=True)
+        # Authorized tester of the department whose time the plan holds for a proposed booking while its testing task
+        # is unassigned, so that two of them never count on the same tester; nobody is named on the booking.
+        held_person_id = fields.Many2one(
+            MODEL_PERSON, ondelete="set null", readonly=True, copy=False, groups="base.group_system"
+        )
         # Start of the slot; empty on a proposed booking the plan found no slot for.
         starts_at = fields.Datetime(string="Start")
         # End of the slot: the start plus the duration, rounded up to whole slots.
@@ -243,24 +253,27 @@ class MachineBooking(models.Model, MachineBookingBase):
                 length = original.ends_at - original.starts_at
                 booking.ends_at = _round_up(booking.starts_at) + length
 
-    @api.constrains("starts_at", "machine_id", "status")
+    @api.constrains("starts_at", "ends_at", "machine_id", "person_id", "status")
     def _check_shared_interval(self):
         now = fields.Datetime.now()
         # A booking joins an interval when it is scheduled, or moves or changes machine while it is.
         placed = self.filtered(lambda booking: booking.status == "scheduled")
-        if placed.machine_id:
-            # Two transactions do not see each other's bookings, so each could take the last place of an interval.
-            # Writing the machine row makes the later one fail on a concurrent update, which retries its request.
-            # ponytail: bookings without a machine are not serialized; lock their person the same way if they race.
-            self.env.cr.execute(
-                SQL(
-                    "UPDATE %s SET write_date = write_date WHERE id IN %s",
-                    SQL.identifier(self.env[MODEL_MACHINE]._table),
-                    tuple(placed.machine_id.ids),
+        # Two transactions do not see each other's bookings, so each could take the last place of an interval, or the
+        # same tester at the same time on two machines. Writing the machine rows, then the testers' rows, makes the
+        # later one fail on a concurrent update, which retries its request; the fixed order keeps two from deadlocking.
+        for model, ids in ((MODEL_MACHINE, placed.machine_id.ids), (MODEL_PERSON, placed.person_id.ids)):
+            if ids:
+                self.env.cr.execute(
+                    SQL(
+                        "UPDATE %s SET write_date = write_date WHERE id IN %s",
+                        SQL.identifier(self.env[model]._table),
+                        tuple(sorted(ids)),
+                    )
                 )
-            )
         for booking in placed:
             sharing = booking._sharing().filtered(lambda other: other.status in ACTIVE_STATUSES)
+            if booking.person_id and booking.starts_at and booking.ends_at:
+                booking._check_tester_free(sharing)
             if not sharing or not booking.starts_at:
                 continue
             if booking.starts_at <= now or "in_progress" in sharing.mapped("status"):
@@ -274,6 +287,29 @@ class MachineBooking(models.Model, MachineBookingBase):
                         capacity=capacity,
                     )
                 )
+
+    def _check_tester_free(self, sharing):
+        """Refuse a reserved booking whose tester holds another reserved booking at the same time, outside the interval
+        it shares."""
+        self.ensure_one()
+        other = self.sudo().search(
+            [
+                ("id", "not in", (self | sharing).ids),
+                ("person_id", "=", self.person_id.id),
+                ("status", "in", ACTIVE_STATUSES),
+                ("starts_at", "<", self.ends_at),
+                ("ends_at", ">", self.starts_at),
+            ],
+            limit=1,
+        )
+        if other:
+            raise ValidationError(
+                self.env._(
+                    "%(tester)s already has %(booking)s at that time.",
+                    tester=self.person_id.sudo().name,
+                    booking=other.display_name,
+                )
+            )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -624,7 +660,15 @@ class MachineBooking(models.Model, MachineBookingBase):
             bookings = task.booking_ids._open()
             waiting = bookings.filtered(lambda booking: booking.status != "in_progress")
             (bookings - waiting)._set({"person_id": task.assignee_id.id})
-            waiting._set({"person_id": task.assignee_id.id, "status": "proposed", "starts_at": False, "ends_at": False})
+            waiting._set(
+                {
+                    "person_id": task.assignee_id.id,
+                    "held_person_id": False,
+                    "status": "proposed",
+                    "starts_at": False,
+                    "ends_at": False,
+                }
+            )
             if not bookings and task.assignee_id:
                 test = self.env[MODEL_SAMPLE_TEST].sudo().browse(task.document_id)
                 # A test not received by its department is not in the plan yet: tell now whether a machine can finish it.
@@ -634,8 +678,19 @@ class MachineBooking(models.Model, MachineBookingBase):
 
     @api.model
     def _recommend(self, test, person, department, planned=None, due_date=None, ignore=None, method=None):
-        """The way of testing, machine, start and slot length that finish the test soonest by its due date, from the
-        department's ways of testing that apply to the sample's type, or only the way the customer accepted: on each
+        """The way of testing, machine, start and slot length that finish the test soonest by its due date for the
+        person, as _recommend_slot gives them; None when there is no such slot."""
+        found = self._recommend_slot(test, [person], department, planned, due_date, ignore, method)
+        if not found:
+            return None
+        way, machine, _person, start, length = found
+        return way, machine, start, length
+
+    @api.model
+    def _recommend_slot(self, test, people, department, planned=None, due_date=None, ignore=None, method=None):
+        """The way of testing, machine, person, start and slot length that finish the test soonest by its due date,
+        among the people, from the department's ways of testing that apply to the sample's type, or only the way the
+        customer accepted: on each
         machine linked to the way's method, or without a machine for the way's own duration when the method has none,
         with every bookable room of the way's steps free; None when there is no such slot. planned are the proposed
         bookings the plan being calculated has placed already, which hold their resources as scheduled ones do. The
@@ -673,20 +728,16 @@ class MachineBooking(models.Model, MachineBookingBase):
             if way.duration_minutes and way.method_id not in links.method_id
         ]
         rooms = {way: self._room_steps(way) for way in ways}
-        working = {person.id: self._working_time(person, _round_up(now), not_after)}
-        found = self._choose_slot(
+        working = {person.id: self._working_time(person, _round_up(now), not_after) for person in people}
+        return self._choose_slot(
             [(way, machine, minutes, rooms[way]) for way, machine, minutes in options],
-            [person],
+            people,
             not_after,
             sample=sample,
             planned=planned,
             ignore=ignore,
             working=working,
         )
-        if not found:
-            return None
-        way, machine, _person, start, length = found
-        return way, machine, start, length
 
     @api.model
     def _get_simulation_preload(self) -> SimulationPreload | None:
@@ -739,14 +790,23 @@ class MachineBooking(models.Model, MachineBookingBase):
         if machine:
             holders |= Domain("machine_id", "=", machine.id)
         if person:
-            holders |= Domain("person_id", "=", person.id)
+            holders |= Domain("person_id", "=", person.id) | Domain("held_person_id", "=", person.id)
         busy = self.sudo().search_fetch(
             holders
             & (Domain("status", "in", ACTIVE_STATUSES) | Domain("id", "in", [id_ for id_ in planned.ids if id_]))
             & Domain("starts_at", "<", limit)
             & Domain("ends_at", ">", start_from)
             & Domain("id", "not in", ignore.ids if ignore else []),
-            ["starts_at", "ends_at", "status", "machine_id", "method_id", "person_id", "sample_test_id"],
+            [
+                "starts_at",
+                "ends_at",
+                "status",
+                "machine_id",
+                "method_id",
+                "person_id",
+                "held_person_id",
+                "sample_test_id",
+            ],
             order="starts_at",
         )
         spans = [
@@ -847,7 +907,7 @@ class MachineBooking(models.Model, MachineBookingBase):
                     booking.machine_id == machine
                     if machine
                     else not booking.machine_id
-                    and booking.person_id == person
+                    and _holder(booking) == person
                     and booking.sample_test_id.parameter_method_id == way
                 )
             )
