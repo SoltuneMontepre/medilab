@@ -27,7 +27,8 @@ else:
 # it and a booking starting in it. A sample test belongs to the department of its latest testing task. It is completed
 # when it is first approved, which the lab head sending its result back or a correction does not move. It is overdue
 # at the end of the period when its due date has passed, it reached a department by then, and it was neither approved
-# nor cancelled by then; a test whose sample was not received, is on hold or waits for payment has reached none.
+# nor cancelled by then; a test whose sample its department has not scanned, is on hold or waits for payment has reached
+# none.
 # ponytail: the CTEs read every task and test for each read; bound them by the period if reports slow down.
 QUERY = """
 WITH departments AS (

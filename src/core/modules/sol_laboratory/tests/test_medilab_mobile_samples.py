@@ -64,11 +64,6 @@ class TestMedilabMobileSamples(LaboratoryApiCase, RequestCase):
         cls.receptionist = cls.department_person(
             "Vo Thi Hanh", "hanh.scan", None, extra=("test_request_read_all", "customer_read_all")
         )
-        testing = cls.env[MODEL_TASK].search(
-            cls.env[MODEL_TASK]._testing_domain() & Domain("document_id", "in", cls.sample.test_ids.ids)
-        )
-        cls.lead_task = testing.filtered(lambda task: task.department_id == cls.department)
-        cls.coliforms_task = testing.filtered(lambda task: task.department_id == cls.microbiology)
 
     @classmethod
     def department_person(cls, name, login, department, extra=()):
@@ -109,9 +104,22 @@ class TestMedilabMobileSamples(LaboratoryApiCase, RequestCase):
     def handover_of(self, department):
         return self.sample.handover_ids.filtered(lambda handover: handover.department_id == department)
 
+    def scanned_tasks(self):
+        """Both departments scan the label, which queues their testing tasks: lead in Analytical chemistry, then
+        coliforms in Microbiology."""
+        for person in (self.chemist, self.microbiologist):
+            self.answered(self.on_phone(person, "POST", "/samples/receive", {"code": self.sample.code}))
+        testing = self.env[MODEL_TASK].search(
+            self.env[MODEL_TASK]._testing_domain() & Domain("document_id", "in", self.sample.test_ids.ids)
+        )
+        return (
+            testing.filtered(lambda task: task.department_id == self.department),
+            testing.filtered(lambda task: task.department_id == self.microbiology),
+        )
+
     # Looking up a label
 
-    def test_a_tester_sees_the_sample_without_its_customer_and_only_their_department_tasks(self):
+    def test_a_tester_sees_the_sample_without_its_customer_and_only_their_department_tasks_once_scanned(self):
         sample = self.answered(self.look_up(self.chemist))
 
         self.assertEqual((sample["id"], sample["code"]), (self.sample.id, self.sample.code))
@@ -121,10 +129,12 @@ class TestMedilabMobileSamples(LaboratoryApiCase, RequestCase):
             sample["handover"],
             {"department": self.department.name, "received_at": None, "received_by": "", "can_receive": True},
         )
-        self.assertEqual([task["id"] for task in sample["tasks"]], self.lead_task.ids)
+        self.assertEqual(sample["tasks"], [])
         self.assertTrue(sample["tests_samples"])
+        lead_task, coliforms_task = self.scanned_tasks()
+        self.assertEqual([task["id"] for task in self.answered(self.look_up(self.chemist))["tasks"]], lead_task.ids)
         microbiology = self.answered(self.look_up(self.microbiologist))
-        self.assertEqual([task["id"] for task in microbiology["tasks"]], self.coliforms_task.ids)
+        self.assertEqual([task["id"] for task in microbiology["tasks"]], coliforms_task.ids)
 
     def test_a_person_who_reads_every_test_request_sees_the_customer(self):
         sample = self.answered(self.look_up(self.receptionist))
@@ -194,27 +204,29 @@ class TestMedilabMobileSamples(LaboratoryApiCase, RequestCase):
     # Claiming testing tasks
 
     def test_a_tester_claims_the_unassigned_testing_tasks_of_their_department(self):
+        lead_task, coliforms_task = self.scanned_tasks()
+
         sample = self.answered(
-            self.on_phone(self.chemist, "POST", f"/samples/{self.sample.id}/claim", {"task_ids": self.lead_task.ids})
+            self.on_phone(self.chemist, "POST", f"/samples/{self.sample.id}/claim", {"task_ids": lead_task.ids})
         )
 
-        self.assertEqual((self.lead_task.assignee_id, self.lead_task.status), (self.chemist, "assigned"))
+        self.assertEqual((lead_task.assignee_id, lead_task.status), (self.chemist, "assigned"))
         self.assertEqual(sample["tasks"], [])
-        self.assertEqual(self.coliforms_task.status, "open")
+        self.assertEqual(coliforms_task.status, "open")
 
     def test_a_task_of_another_department_is_refused_and_nothing_is_claimed(self):
-        both = (self.lead_task | self.coliforms_task).ids
+        lead_task, coliforms_task = self.scanned_tasks()
+        both = (lead_task | coliforms_task).ids
 
         refused = self.on_phone(self.chemist, "POST", f"/samples/{self.sample.id}/claim", {"task_ids": both})
 
         self.assertApiRefused(ACTION_REFUSED, refused)
-        self.assertFalse((self.lead_task | self.coliforms_task).assignee_id)
+        self.assertFalse((lead_task | coliforms_task).assignee_id)
 
     def test_a_task_someone_else_claimed_first_is_already_claimed(self):
+        lead_task, _coliforms_task = self.scanned_tasks()
         path = f"/samples/{self.sample.id}/claim"
-        self.answered(self.on_phone(self.second_chemist, "POST", path, {"task_ids": self.lead_task.ids}))
+        self.answered(self.on_phone(self.second_chemist, "POST", path, {"task_ids": lead_task.ids}))
 
-        self.assertApiRefused(
-            ALREADY_CLAIMED, self.on_phone(self.chemist, "POST", path, {"task_ids": self.lead_task.ids})
-        )
-        self.assertEqual(self.lead_task.assignee_id, self.second_chemist)
+        self.assertApiRefused(ALREADY_CLAIMED, self.on_phone(self.chemist, "POST", path, {"task_ids": lead_task.ids}))
+        self.assertEqual(lead_task.assignee_id, self.second_chemist)

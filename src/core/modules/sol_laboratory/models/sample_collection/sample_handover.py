@@ -13,7 +13,10 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERSON,
     MODEL_SAMPLE,
     MODEL_SAMPLE_HANDOVER,
+    MODEL_SAMPLE_TEST,
+    MODEL_TASK,
 )
+from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_TEST_CODE
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_sample_handover as SampleHandoverBase
@@ -66,7 +69,7 @@ class SampleHandover(models.Model, SampleHandoverBase):
                 for name in RECEIPT_FIELDS:
                     vals.pop(name, None)
         handovers = super().create(vals_list)
-        handovers.filtered("received_at")._plan_departments()
+        handovers.filtered("received_at")._queue_testing()
         return handovers
 
     def write(self, vals):
@@ -77,11 +80,24 @@ class SampleHandover(models.Model, SampleHandoverBase):
                 raise UserError(self.env._("A received handover cannot move to another sample or department."))
         result = super().write(vals)
         if "received_at" in vals:
-            self._plan_departments()
+            self.filtered("received_at")._queue_testing()
         return result
 
-    def _plan_departments(self):
-        """A sample the departments received brings work to their plans."""
+    def _queue_testing(self):
+        """A sample its department received puts a testing task for each of its sample tests the department does in the
+        department's queue, once, and brings the work to the department's plan."""
+        tasks = self.env[MODEL_TASK].sudo()
+        for handover in self.sudo():
+            for test, department in handover.sample_id._department_by_test().items():
+                if department != handover.department_id or tasks.search_count(
+                    [
+                        ("type_id.code", "=", SAMPLE_TEST_CODE),
+                        ("document_model", "=", MODEL_SAMPLE_TEST),
+                        ("document_id", "=", test.id),
+                    ]
+                ):
+                    continue
+                test._open_testing_task(department)
         self.env[MODEL_MACHINE_BOOKING]._plan(self.sudo().department_id)
 
     @api.model

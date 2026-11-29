@@ -21,6 +21,7 @@ REFUSALS = {
 }
 ALLOWED = {
     ("proposed", "approve"),
+    ("proposed", "move"),
     ("scheduled", "start"),
     ("scheduled", "cancel"),
     ("scheduled", "move"),
@@ -41,16 +42,17 @@ class TestScheduleStateMachine(ScheduleInvariantsCase):
         self.grant(self.tester, "test_result.read.all", "test_result.create.all")
         staff = self.env.ref("sol_laboratory.person_administrator").user_id
         self.sample.with_user(staff).action_receive("2 bottles of 1 L", "good")
-        self.assertEqual(self.statuses(self.test), ("waiting", "open", None))
+        self.receive(self.sample, self.department)
+        self.assertEqual(self.statuses(self.test), ("waiting", "open", "proposed"))
         self.assert_schedule_invariants(self.test)
 
         task = self.test._testing_task()
         self.as_person(task, self.tester).action_claim()
-        self.assertEqual(self.statuses(self.test), ("assigned", "assigned", None))
+        self.assertEqual(self.statuses(self.test), ("assigned", "assigned", "proposed"))
         self.assertEqual(task.assignee_id, self.tester)
+        self.assertEqual(self.test.recommended_machine_id, self.fast)
         self.assert_schedule_invariants(self.test)
 
-        self.receive(self.sample, self.department)
         booking = self.schedule(self.test, self.tester)
         self.assertEqual(self.statuses(self.test), ("assigned", "assigned", "scheduled"))
         self.assertEqual(
@@ -134,6 +136,11 @@ class TestScheduleStateMachine(ScheduleInvariantsCase):
         elif action == "start":
             self.assertEqual((booking.status, test.status), ("in_progress", "testing"))
             self.assertTrue(booking.calendar_event_id)
+        elif action == "move" and booking.status == "proposed":
+            # The tester's own proposal stays where they put it for the head to approve.
+            self.assertEqual(
+                (booking.starts_at, booking.ends_at, booking.is_pinned), (MOVED_TO, MOVED_TO + 3 * SLOT, True)
+            )
         elif action == "move":
             self.assertEqual(booking.status, "scheduled")
             self.assertEqual((booking.starts_at, booking.ends_at), (MOVED_TO, MOVED_TO + 3 * SLOT))
