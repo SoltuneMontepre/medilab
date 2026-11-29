@@ -35,3 +35,10 @@
     color: #94a3b8;
     flex-shrink: 0;
 }
+
+/* The expected samples of a line list every container, so the cell wraps instead of cutting them off. */
+.o_form_view .o_sale_order_line_o2m .o_list_table tbody tr.o_data_row > td.o_data_cell.o_field_cell.o_list_char.o_readonly_modifier[name="expected_sample_summary"][class] {
+    white-space: normal !important;
+    overflow: visible;
+    text-overflow: clip;
+}
