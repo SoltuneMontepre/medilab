@@ -1861,6 +1861,12 @@ msgstr "Ngày nghỉ của công ty"
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_collection.py:0
+msgid "Give the expected pickup day before sending the quotation."
+msgstr "Hãy nhập ngày lấy mẫu dự kiến trước khi gửi báo giá."
+
+#. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_dates.py:0
 msgid "Check the pickup day"
 msgstr "Kiểm tra ngày lấy mẫu"

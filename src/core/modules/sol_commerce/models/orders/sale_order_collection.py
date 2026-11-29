@@ -34,7 +34,9 @@ class SaleOrderCollection(models.Model, SaleOrderCollectionBase):
         # Where the customer wants the samples picked up.
         collection_address = fields.Text(string="Pickup Address", copy=False, tracking=True)
         # The part of the day the customer prefers for the pickup or the drop-off.
-        collection_time = fields.Selection(COLLECTION_TIMES, string="Collection Time", copy=False, tracking=True)
+        collection_time = fields.Selection(
+            COLLECTION_TIMES, string="Collection Time", default="any", copy=False, tracking=True
+        )
         # What the customer tells collection staff, such as whom to call at the gate.
         collection_note = fields.Text(string="Collection Note", copy=False, tracking=True)
         # Whether sample collection has started, after which the collection details no longer change on the order.
@@ -47,6 +49,16 @@ class SaleOrderCollection(models.Model, SaleOrderCollectionBase):
                 or order.has_open_collection
                 or (order.test_request_id and not order.expects_samples)
             )
+
+    def _quotation_missing_field_errors(self, lines):
+        missing = super()._quotation_missing_field_errors(lines)
+        if not self.collection_method:
+            missing.append(self.env._("Choose how the samples reach the laboratory."))
+        elif self.collection_method == COLLECTION_PICKUP and not (self.collection_address or "").strip():
+            missing.append(self.env._("Give the address the samples are picked up from."))
+        if not self.expected_collection_date:
+            missing.append(self.env._("Give the expected pickup day before sending the quotation."))
+        return missing
 
     def write(self, vals):
         if COLLECTION_FIELDS & set(vals) and self.filtered("collection_locked"):

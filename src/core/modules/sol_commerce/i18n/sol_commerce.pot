@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 14:22+0000\n"
-"PO-Revision-Date: 2026-11-29 14:22+0000\n"
+"POT-Creation-Date: 2026-11-29 14:36+0000\n"
+"PO-Revision-Date: 2026-11-29 14:36+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -2983,6 +2983,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_collection.py:0
 msgid "Give the address the samples are picked up from."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_collection.py:0
+msgid "Give the expected pickup day before sending the quotation."
 msgstr ""
 
 #. module: sol_commerce
