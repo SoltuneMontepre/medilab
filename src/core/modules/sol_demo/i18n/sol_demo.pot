@@ -62,7 +62,9 @@ msgstr ""
 
 #. module: sol_demo
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_aas_bottled_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_aas_surface_water
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_icpms_bottled_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_icpms_surface_water
 msgid "Acidified with HNO₃ to pH below 2"
 msgstr ""
 
@@ -147,9 +149,17 @@ msgstr ""
 #. module: sol_demo
 #: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_bottled_water_paid
 #: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_reception_good
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_chlorpyrifos_cabbage
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_coliforms_mpn_bottled_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_coliforms_mpn_surface_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_e_coli_colony_cabbage
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_e_coli_membrane_bottled_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_e_coli_membrane_surface_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_aas_cabbage
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_aas_lettuce
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_icpms_cabbage
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_ph_water_bottled_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_ph_water_surface_water
 msgid "Chilled at 2–8 °C"
 msgstr ""
 
@@ -509,9 +519,14 @@ msgstr ""
 #. module: sol_demo
 #: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_bottled_water_paid
 #: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_reception_good
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_chromium_vi_bottled_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_chromium_vi_surface_water
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_bottled_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_surface_water
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_icpms_bottled_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_icpms_surface_water
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_ph_water_bottled_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_ph_water_surface_water
 msgid "Polyethylene bottle"
 msgstr ""
 
@@ -599,7 +614,9 @@ msgstr ""
 
 #. module: sol_demo
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_coliforms_mpn_bottled_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_coliforms_mpn_surface_water
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_e_coli_membrane_bottled_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_e_coli_membrane_surface_water
 msgid "Sterile glass bottle"
 msgstr ""
 
@@ -735,4 +752,23 @@ msgstr ""
 #. module: sol_demo
 #: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_3
 msgid "Malathion"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_chlorpyrifos_cabbage
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_cabbage
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_lettuce
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_icpms_cabbage
+msgid "Polyethylene bag"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_e_coli_colony_cabbage
+msgid "Sterile bag"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_chromium_vi_bottled_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_chromium_vi_surface_water
+msgid "Chilled at 2–8 °C, tested within 24 hours"
 msgstr ""
