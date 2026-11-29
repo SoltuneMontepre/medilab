@@ -120,7 +120,11 @@ class TestSchedulingConcurrency(SchedulingConcurrencyCase):
                 env[MODEL_SAMPLE_TEST].browse(self.test_ids[number]).with_user(
                     self.user_ids[number]
                 ).action_approve_booking()
-            bookings = env[MODEL_MACHINE_BOOKING].search([("sample_test_id", "in", self.test_ids)], order="id")
+            bookings = (
+                env[MODEL_MACHINE_BOOKING]
+                .search([("sample_test_id", "in", self.test_ids)])
+                .sorted(lambda booking: self.test_ids.index(booking.sample_test_id.id))
+            )
             first = bookings[0]
             earliest = fields.Datetime.now() + timedelta(days=7)
             rooms = first._room_steps(first.sample_test_id.parameter_method_id)

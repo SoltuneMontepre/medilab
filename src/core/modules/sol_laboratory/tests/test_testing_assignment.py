@@ -67,12 +67,14 @@ class TestTestingAssignment(SchedulingCase):
         self.assertNotIn(task, tasks.search([("in_my_queue", "=", True)]))
         self.assertIn(task, tasks.search([("is_mine", "=", True)]))
 
-    def test_receiving_a_sample_queues_its_testing_task_due_when_the_test_is_due(self):
+    def test_scanning_a_received_sample_queues_its_testing_task_due_when_the_test_is_due(self):
         staff = self.env.ref("sol_laboratory.person_administrator").user_id
         self.sample.with_user(staff).action_receive("2 bottles of 1 L", "good")
-        task = self.env[MODEL_TASK].search(
-            [("document_model", "=", MODEL_SAMPLE_TEST), ("document_id", "=", self.test.id)]
-        )
+        tasks = self.env[MODEL_TASK]
+        domain = [("document_model", "=", MODEL_SAMPLE_TEST), ("document_id", "=", self.test.id)]
+        self.assertFalse(tasks.search(domain))
+        self.receive(self.sample, self.department)
+        task = tasks.search(domain)
         self.assertEqual((task.department_id, task.status), (self.department, "open"))
         self.assertEqual(task.deadline, self.test.due_date)
 
