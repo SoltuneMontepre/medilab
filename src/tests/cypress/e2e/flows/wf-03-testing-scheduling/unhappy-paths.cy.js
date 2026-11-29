@@ -123,36 +123,38 @@ describe("WF-03 current permission and validation boundaries", () => {
     });
   });
 
-  it("TC-F23-03 keeps a booked task unchanged without a department-transfer reason and permits retry", () => {
+  it("TC-F23-03 keeps a booked task unchanged when it moves to another tester without a reason, and permits a retry with one", () => {
+    const reason = "Ly Van Hung will take over this sample.";
     assignedChromium().then(({ sample, test }) =>
       book(test).then((booking) => {
         cy.signInAs("head_of_department");
         cy.visit("/odoo/all-tasks");
         search(sample.code);
         cy.contains(".o_data_row", test.task.name).find("button[name=action_assign_sample]").click();
-        pick("department_id", "Microbiology");
+        pick("assignee_id", "Ly Van Hung");
         scheduleState(test).then((before) => {
           cy.get(".modal button[name=action_confirm]").click();
           cy.get(".modal .o_field_widget[name=reason]").should("have.class", "o_field_invalid");
           scheduleState(test).should("deep.equal", before);
-          refAs(HEAD, "sol_demo.demo_hr_department_microbiology").then(({ id }) => {
-            callRefused("medilab.task", "write", [[test.task.id], { department_id: id, assignee_id: false }]).should(
-              "match",
-              /^Give a reason for moving .+ to another person or department\.$/,
+          refAs(HEAD, PEOPLE.chemistryTester).then(({ id }) => {
+            callRefused("medilab.task", "write", [[test.task.id], { assignee_id: id }]).should(
+              "eq",
+              `Give a reason for moving ${test.task.name} to another person or department.`,
             );
             scheduleState(test).should("deep.equal", before);
           });
         });
-        cy.get(".modal .o_field_widget[name=reason] textarea").type("Microbiology will take over this sample.");
+        cy.get(".modal .o_field_widget[name=reason] textarea").type(reason);
         cy.get(".modal button[name=action_confirm]").click();
         cy.get(".modal").should("not.exist");
+        // The task stays in its department with the new tester, and its booking goes back to the plan for them.
         scheduleState(test).should((after) => {
-          expect(after.tasks[0].department_id[1]).to.equal("Microbiology");
-          expect(after.tasks[0].status).to.equal("open");
-          expect(after.tasks[0].assignee_id).to.equal(false);
-          expect(after.tasks[0].planned_start).to.equal(false);
-          expect(after.tasks[0].planned_end).to.equal(false);
-          expect(after.bookings[0].status).to.equal("cancelled");
+          expect(after.tasks[0].department_id[1]).to.equal("Chemistry");
+          expect(after.tasks[0].status).to.equal("assigned");
+          expect(after.tasks[0].assignee_id[1]).to.equal("Ly Van Hung");
+          expect(after.tasks[0].reassign_reason).to.equal(reason);
+          expect(after.bookings.map(({ id, status, person_id }) => [id, status, person_id[1]])).to.deep.equal([[booking.id, "proposed", "Ly Van Hung"]]);
+          expect(after.bookings[0].calendar_event_id).to.equal(false);
           expect(after.events).to.be.empty;
         });
         eventsGone([booking.calendar_event_id[0], ...booking.room_event_ids]);

@@ -86,8 +86,8 @@ export const approveTests = helper("approveTests", function approveTests(testIds
 
 // A test request of Nước Uống Sạch whose results are all approved, with its draft report, as `{ request, report }`.
 // `samples` lists the parameters of each bottled water sample; `cancel` names parameters whose test the head of
-// department cancels instead; `values` sets fields of the request, such as its report language. The browser tests
-// never sign a new report: signing needs its PDF prepared through ONLYOFFICE.
+// department cancels instead; `values` sets fields of the request, such as its report language. MediLab then prepares
+// the report's PDF in the background; `reviewPdf` waits for it.
 export const draftReport = helper("draftReport", function draftReport({ samples = [[PARAMETERS.lead, PARAMETERS.ph]], cancel = [], ...values } = {}) {
   let ids;
   let requestId;
@@ -143,10 +143,32 @@ export const REPORT = "medilab.test.report";
 
 // The demo's issued reports: in English and delivered by e-mail, in Vietnamese and digitally signed for delivery by
 // post, and bilingual as the replacement of a report delivered in person. A new report is never issued in the browser
-// tests, as its PDF is prepared through ONLYOFFICE.
+// tests.
 export const BY_EMAIL = "sol_demo.demo_test_report_by_email";
 export const BY_POST = "sol_demo.demo_test_report_by_post";
 export const REISSUED = "sol_demo.demo_test_report_reissued";
+
+// The PDF MediLab prepared for the review of a draft report, once its job has run. The job runs every minute and is
+// woken when a report is drafted; it holds the report while it prepares the PDF.
+export const reviewPdf = helper("reviewPdf", function reviewPdf(report) {
+  const waitFor = (tries) =>
+    callAs(
+      ADMIN,
+      "medilab.test.report.candidate",
+      "search_read",
+      [
+        [
+          ["report_id", "=", report.id],
+          ["status", "=", "review"],
+        ],
+      ],
+      { fields: ["origin", "report_number"] },
+    ).then(([candidate]) => (candidate || tries <= 1 ? candidate : cy.wait(1500).then(() => waitFor(tries - 1))));
+  return waitFor(60).then((candidate) => {
+    expect(candidate, "the PDF prepared for review").to.exist;
+    return candidate;
+  });
+});
 
 // The body of the rendered report, as the signed-in user prints it.
 export const reportHtml = (report) => cy.request(`/report/html/sol_laboratory.report_test_report/${report.id}`).then(({ body }) => body.split("<main")[1]);

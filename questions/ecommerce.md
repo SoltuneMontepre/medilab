@@ -47,6 +47,7 @@
 - **A foreign currency in words.** How does a Vietnamese invoice in a currency other than VND write the currency in its amount in words? For now it takes the name Odoo gives the currency in Vietnamese, such as "Một trăm Dollar và năm mươi Cent" for USD 100.50; the Vietnamese name, such as "đô la Mỹ" and "xu", or the code would need a name for each currency. (US-A04, US-C16)
 - **Frequency of a package order.** The catalog may let a customer order a package at a frequency (tần suất), such as monthly monitoring. Does a frequency create separate sampling rounds and test requests, or only multiply the price, and how is each round quoted and invoiced? (blocks US-C08)
 - **Changed packages in templates and reorders.** A template and a reorder keep a package and its quantity, not the parameters the customer unticked or added. Should they keep those changes? (US-S09, US-C10)
+- **The order's turnaround on the Sales form.** SF-07's main path says the quotation shows the standard turnaround of its ways of testing, and [Sales](../docs/functional/ecommerce_module/features/sales.md) says the order shows its turnaround, the longest of its ways'. The Sales order form no longer shows it; only the customer's order and quotation pages do. Should the Sales form show the order's turnaround again, or do the customer's pages meet the rule? For now Sales does not see it on the form, and the browser test TC-SF07-M still looks for it there. (US-S21, SF-07)
 
 ## Related documents
 

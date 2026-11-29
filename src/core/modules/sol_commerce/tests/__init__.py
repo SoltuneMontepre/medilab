@@ -84,5 +84,7 @@ from . import (
     test_tax_rates,
     test_uninstall,
     test_uninstall_warning,
+    test_unit_wf01,
+    test_unit_wf06,
     test_vietnamese_accounting,
 )

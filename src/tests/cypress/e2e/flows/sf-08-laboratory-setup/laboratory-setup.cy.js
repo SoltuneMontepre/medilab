@@ -1,5 +1,6 @@
 import { newRecord, openTab, pick, save } from "../../../support/form";
 import { call, callAs, resolveRecord } from "../../../support/odoo";
+import { continueToDetails } from "../wf-01-order-to-test-request/setup";
 import { FINAL_LEVEL, RESULT_CHAIN, removeFinalLevel, sentResult, signatures } from "../sf-03-change-request/setup";
 import {
   ADMINISTRATOR,
@@ -42,9 +43,9 @@ function amount(thousands) {
   return new RegExp(`${thousands}[.,]000`);
 }
 
-// The row of the open cart that holds the item.
+// The line of the open cart that holds the item.
 function cartRow(name) {
-  return cy.contains("main tbody tr", name);
+  return cy.contains("main .list-group-item", name);
 }
 
 // The customer adds a catalog item found by its name and lands in the cart.
@@ -54,9 +55,10 @@ function addFromCatalog(name) {
   cy.location("pathname").should("eq", "/cart");
 }
 
-// Submits the cart and yields the order number the confirmation shows.
+// Submits the cart from the order's details and yields the order number the confirmation shows.
 function submitCart() {
-  cy.get("form[action='/cart/submit'] button[type=submit]").first().click();
+  continueToDetails();
+  cy.get("form[action='/cart/submit'] button[type=submit]").click();
   cy.contains("h1", "Order submitted");
   return cy
     .contains("p", "is in the sales queue.")
@@ -188,35 +190,34 @@ describe("SF-08 Laboratory setup", () => {
     });
   });
 
-  it("TC-SF08-A1 creates a service package that the customer orders whole at its own price", () => {
+  it("TC-SF08-A1 creates a service package that the customer orders at the sum of its parameters' prices", () => {
     const name = unique("Nước uống cơ bản");
     cy.signInAs("administrator");
     newRecord("/odoo/service-packages");
     cy.get(".o_field_widget[name=name] input").type(name);
     cy.get(".o_field_widget[name=code] input").type(unique("GOI").replace(" ", "-"));
     pick("tax_id", "VAT 10%");
-    cy.get(".o_field_widget[name=list_price] input").clear().type("150000");
     openTab("parameters");
     addRow("line_ids");
     pick("parameter_id", "pH");
     addRow("line_ids");
     pick("parameter_id", "Coliforms");
     save();
-    cy.get(".o_field_widget[name=parts_price]").invoke("text").should("match", amount(170));
+    // A package has no price of its own: pH and Coliforms cost 170,000 today.
+    cy.get(".o_field_widget[name=list_price]").invoke("text").should("match", amount(170));
 
     clearCarts();
     cy.signInAs("customer");
     addFromCatalog(name);
     cy.get("form[action='/cart/line']").should("have.length", 1);
-    cartRow(name).invoke("text").should("match", amount(150));
-    cy.contains("tfoot tr", "Total excluding VAT").invoke("text").should("match", amount(150));
-    chooseSampleType(/Bottled water|Nước đóng chai/);
+    cartRow(name).invoke("text").should("match", amount(170));
+    cy.contains("main .card-footer", "Total excluding VAT").invoke("text").should("match", amount(170));
     submitCart().then((order) =>
       orderLines(order).should((lines) => {
         const packageLine = lines.find((line) => !line.linked_line_id);
         const parts = lines.filter((line) => line.linked_line_id);
         expect(packageLine.product_id[1]).to.contain(name);
-        expect(packageLine.price_unit, "the package's own price").to.equal(150000);
+        expect(packageLine.price_unit, "the sum of its parameters' prices").to.equal(170000);
         expect(parts.map((part) => part.product_id[1]).sort()).to.deep.equal(["Coliforms", "pH"]);
         parts.forEach((part) => expect(part.price_unit, `${part.product_id[1]} priced in the package`).to.equal(0));
       }),
@@ -248,8 +249,14 @@ describe("SF-08 Laboratory setup", () => {
   });
 
   it("TC-SF08-A3 TC-F02-01 changes a VAT rate from a date, and a quotation dated after it uses the new rate", () => {
-    const totals = () => cy.get(".o_field_widget[name=tax_totals]");
-    const lineTaxes = () => cy.get(".o_field_widget[name=product_line_ids] .o_data_row td[name=tax_ids]").first();
+    // The order's tax and total at the rate, from its amount before tax, which the price on the order's date sets.
+    const expectTotals = (order, rate) =>
+      call("sale.order", "read", [[order.id], ["amount_untaxed"]]).then(([{ amount_untaxed: untaxed }]) => {
+        const shown = (value) => new Intl.NumberFormat("vi-VN").format(value);
+        const tax = Math.round((untaxed * rate) / 100);
+        cy.get(".o_field_widget[name=product_line_ids] .o_data_row").first().should("contain", shown(untaxed));
+        cy.get(".o_field_widget[name=tax_totals]").should("contain", shown(tax)).and("contain", shown(untaxed + tax));
+      });
     taxedPackage().then(({ tax, product }) => {
       cy.signInAs("administrator");
       cy.openRecord({ model: "medilab.tax", id: tax });
@@ -275,15 +282,12 @@ describe("SF-08 Laboratory setup", () => {
         call("sale.order", "write", [[order.id], { date_order: "2025-12-31 09:00:00" }]);
         cy.openRecord(order);
         openTab("order_lines");
-        cy.get(".o_field_widget[name=product_line_ids] .o_data_row").first().should("contain", "280.000");
-        lineTaxes().should("contain", "10%");
-        totals().should("contain", "28.000").and("contain", "308.000");
+        expectTotals(order, 10);
 
         call("sale.order", "write", [[order.id], { date_order: "2026-01-01 09:00:00" }]);
         cy.reload();
         openTab("order_lines");
-        lineTaxes().should("contain", "8%");
-        totals().should("contain", "22.400").and("contain", "302.400");
+        expectTotals(order, 8);
       });
     });
   });

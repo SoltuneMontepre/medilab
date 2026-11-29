@@ -77,7 +77,8 @@ describe("WF-03 baseline assignment and scheduling", () => {
       cy.signInAs("head_of_department");
       openMenu(MENU.tasks, MENU.departmentQueue);
       search(sample.code, { grouped: true });
-      cy.contains(".o_group_header", "Chemistry").click();
+      // The queue opens each department's group under its name.
+      cy.contains(".o_group_header", "Chemistry").should("be.visible");
       step("The head assigns the sample to a tester");
       cy.contains(".o_data_row", chromium.task.name).find("button[name=action_assign_sample]").click();
       cy.get(".modal .o_field_widget[name=task_ids] .o_tag").should("have.length", 2);
@@ -179,8 +180,8 @@ describe("WF-03 baseline assignment and scheduling", () => {
     });
   });
 
-  it("TC-WF03-E1 partial lets the head of department move a task to another person, then to another department, with a reason", () => {
-    bookedLead().then(({ sample, test, booking }) => {
+  it("TC-WF03-E1 partial lets the head of department move a testing task to another person with a reason, and keeps it in its department", () => {
+    bookedLead().then(({ test, booking }) => {
       const task = { model: "medilab.task", id: booking.task_id[0] };
       step("The head of department moves the task to another person, with a reason");
       cy.signInAs("head_of_department");
@@ -220,29 +221,34 @@ describe("WF-03 baseline assignment and scheduling", () => {
         expect(event.stop).to.equal(moved.ends_at);
       });
 
-      // The task leaves the department from the list; the head who moved it still reads it there.
-      step("The head moves the task to another department, with a reason");
-      cy.visit("/odoo/all-tasks");
-      search(sample.code);
-      cy.contains(".o_data_row", "Lead (Pb)").find("button[name=action_assign_sample]").click();
-      pick("department_id", "Microbiology");
-      cy.get(".modal .o_field_widget[name=assignee_id] input").should("have.value", "");
-      cy.get(".modal .o_field_widget[name=reason] textarea").clear().type("Only Microbiology can test this sample now.");
-      cy.get(".modal button[name=action_confirm]").click();
+      // A testing task stays in the department of its way of testing: the dialog locks it, and the server refuses a move.
+      step("The head cannot move the testing task to another department");
+      openTask(task);
+      openAssign();
+      cy.get(".modal .o_field_widget[name=department_id]")
+        .should("have.class", "o_readonly_modifier")
+        .and("contain", "Chemistry")
+        .find("input")
+        .should("not.exist");
+      cy.contains(".modal .modal-footer button", "Discard").click();
       cy.get(".modal").should("not.exist");
-      cy.contains(".o_data_row", "Lead (Pb)").should("exist");
-      readTask(task)().should((read) => {
-        expect(read.department_id[1]).to.equal("Microbiology");
-        expect(read.status).to.equal("open");
-        expect(read.assignee_id).to.equal(false);
-      });
-      step("The task waits in that department's queue, and its booking and events are gone");
-      openBooking(test, ADMINISTRATOR).should("eq", null);
-      eventsGone([booking.calendar_event_id[0], ...booking.room_event_ids]);
-      readTask(task)().should((read) => {
-        expect(read.planned_start).to.equal(false);
-        expect(read.planned_end).to.equal(false);
-      });
+      scheduleState(test).then((before) =>
+        refAs(HEAD, "sol_demo.demo_hr_department_microbiology").then(({ id }) => {
+          const context = { active_ids: [task.id] };
+          callAs(HEAD, "medilab.task.reassign", "create", [{ department_id: id, assignee_id: false, reason: "Only Microbiology can test this sample now." }], {
+            context,
+          }).then((wizard) =>
+            callRefused("medilab.task.reassign", "action_confirm", [[wizard]], { context }).should(
+              "eq",
+              "These testing tasks stay in Chemistry, which tests them.",
+            ),
+          );
+          scheduleState(test).should("deep.equal", before);
+          expect(before.tasks[0].department_id[1]).to.equal("Chemistry");
+          expect(before.tasks[0].assignee_id[1]).to.equal("Ly Van Hung");
+          expect(before.bookings.find(({ id: bookingId }) => bookingId === booking.id).status).to.equal("scheduled");
+        }),
+      );
     });
   });
 
