@@ -8,7 +8,7 @@ The head of department runs the testing work of their department: its tasks, mac
 - Still reads a task they moved to another department, but no longer changes it; its form stays open, read-only.
 - Reads, creates, moves and cancels the machine bookings of their department's tasks.
 - Reads, records, changes and deletes the planned OverTime of their department's testers.
-- Reads the plan revisions of their department, and approves or rejects the moves of its bookings. Sales reads only the held-back moves of the plan revisions for urgent work of every department, to see which wait for a customer's agreement, without their machine, tester or times.
+- Reads the plan revisions of their department, and approves or rejects the moves of its bookings. Sales reads no plan revision; the order shows Sales how many of its tests wait for a customer's agreement and until which day. The machine, tester and times of a move are read only by those who read the bookings.
 
 ## Testing statistics
 

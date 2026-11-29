@@ -1,0 +1,142 @@
+import re
+from datetime import date, datetime, timedelta
+
+from freezegun import freeze_time
+
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import tagged
+
+from .order_case import OrderCase
+from odoo.addons.sol_laboratory.constants.feasibility import ANSWER_NO, ANSWER_UNKNOWN, ANSWER_YES
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_MACHINE,
+    MODEL_MACHINE_BOOKING,
+    MODEL_MACHINE_METHOD,
+    MODEL_PARAMETER_AUTHORIZATION,
+    MODEL_PERSON,
+)
+from odoo.addons.sol_laboratory.tests.scheduling_case import calibrated
+
+MONDAY = datetime(2026, 10, 12, 8, 0)
+ANSWER_FIELDS = ["can_perform", "can_perform_reason", "in_time", "in_time_reason", "unmarked_tests"]
+# A time of day, which Sales never reads in an answer.
+TIME_OF_DAY = re.compile(r"\b\d{1,2}:\d{2}\b")
+
+
+@freeze_time(MONDAY)
+@tagged("post_install", "-at_install")
+class TestOrderFeasibility(OrderCase):
+    """AAS 1 runs lead and cadmium in 40 minutes; the chemist may test both. An order of lead on one bottled water
+    sample, picked up on Monday."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env.company.tz = "UTC"
+        cls.machine = cls.env[MODEL_MACHINE].create(calibrated({"code": "AAS-1", "name": "AAS 1"}))
+        cls.env[MODEL_MACHINE_METHOD].create(
+            {"machine_id": cls.machine.id, "method_id": cls.method.id, "duration_minutes": 40}
+        )
+        cls.chemist = cls.env[MODEL_PERSON].create(
+            {"name": "Nguyen Van Hoa", "login": "chemist.feasibility", "department_id": cls.department.id, "tz": "UTC"}
+        )
+        cls.env[MODEL_PARAMETER_AUTHORIZATION].create(
+            [{"person_id": cls.chemist.id, "parameter_id": parameter.id} for parameter in (cls.parameter, cls.other)]
+        )
+
+    def order(self, requested=date(2026, 10, 30)):
+        order = self.make_quotable_order()
+        order.write({"expected_collection_date": date(2026, 10, 12), "requested_date": requested})
+        return order
+
+    def answers(self, order):
+        order.invalidate_recordset(ANSWER_FIELDS)
+        return order.with_user(self.sales).read(ANSWER_FIELDS)[0]
+
+    def test_an_order_the_laboratory_can_do_by_its_date_is_yes_to_both(self):
+        answers = self.answers(self.order())
+
+        self.assertEqual((answers["can_perform"], answers["in_time"]), (ANSWER_YES, ANSWER_YES))
+        self.assertEqual((answers["can_perform_reason"], answers["in_time_reason"]), (False, False))
+
+    def test_no_machine_in_use_is_no_suitable_equipment(self):
+        order = self.order()
+        self.machine.status = "under_repair"
+
+        answers = self.answers(order)
+
+        self.assertEqual(answers["can_perform"], ANSWER_NO)
+        self.assertIn("No suitable equipment at present", answers["can_perform_reason"])
+
+    def test_nobody_authorized_is_a_test_that_cannot_be_performed_yet(self):
+        order = self.order()
+        self.env[MODEL_PARAMETER_AUTHORIZATION].search([("person_id", "=", self.chemist.id)]).unlink()
+
+        answers = self.answers(order)
+
+        self.assertEqual(answers["can_perform"], ANSWER_NO)
+        self.assertIn("A test cannot be performed yet", answers["can_perform_reason"])
+
+    def test_an_order_without_a_pickup_day_is_not_yet_assessable(self):
+        order = self.order()
+        order.expected_collection_date = False
+
+        answers = self.answers(order)
+
+        self.assertEqual((answers["can_perform"], answers["in_time"]), (ANSWER_UNKNOWN, ANSWER_UNKNOWN))
+        self.assertIn("pickup day", answers["can_perform_reason"])
+
+    def test_a_sent_quotation_answers_for_its_expected_return_date_which_the_answer_does_not_move(self):
+        order = self.order()
+        order.with_user(self.sales).action_send_quotation()
+        committed = order.committed_date
+        self.assertEqual(self.answers(order)["in_time"], ANSWER_YES)
+
+        # Another test takes AAS 1 every working hour until after the internal due date.
+        blocker = self.env[MODEL_MACHINE_BOOKING].create(
+            {"machine_id": self.machine.id, "sample_test_id": self.make_lab_test().id}
+        )
+        blocker._set({"status": "scheduled", "starts_at": MONDAY, "ends_at": MONDAY + timedelta(days=30)})
+
+        answers = self.answers(order)
+        self.assertEqual(answers["in_time"], ANSWER_NO)
+        self.assertIn("cannot finish before the promised date", answers["in_time_reason"])
+        self.assertEqual(order.committed_date, committed)
+
+    def test_the_answers_name_no_machine_parameter_tester_or_time(self):
+        order = self.order(requested=date(2026, 10, 13))
+        self.machine.status = "under_repair"
+
+        answers = self.answers(order)
+
+        text = " ".join(str(value) for value in answers.values())
+        for name in (self.machine.name, self.machine.code, self.parameter.name, self.chemist.name, self.method.name):
+            self.assertNotIn(name, text)
+        self.assertFalse(TIME_OF_DAY.search(text), text)
+
+    def test_a_portal_customer_reads_no_answer(self):
+        order = self.order()
+
+        with self.assertRaises(AccessError):
+            order.with_user(self.portal).read(["can_perform"])
+
+    def test_an_infeasible_priority_request_is_refused_with_a_reason_group(self):
+        order = self.order(requested=date(2026, 10, 12))
+        self.machine.status = "under_repair"
+        order.priority_request = "requested"
+
+        with self.assertRaises(UserError) as refusal:
+            order.with_user(self.sales).action_accept_priority()
+
+        message = str(refusal.exception)
+        for name in (self.parameter.name, self.pair.display_name, self.method.name, self.machine.name):
+            self.assertNotIn(name, message)
+
+    def make_lab_test(self):
+        """A lead test of another request, which holds the machine."""
+        order = self.make_quotable_order()
+        order.write({"expected_collection_date": date(2026, 10, 12), "requested_date": date(2026, 10, 30)})
+        order.with_user(self.sales).action_send_quotation()
+        self.pay_advance(order)
+        order.with_user(self.sales).action_confirm_order()
+        return order.sudo().test_request_id.sample_ids.test_ids[:1]

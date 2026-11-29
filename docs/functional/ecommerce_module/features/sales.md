@@ -156,6 +156,7 @@ While the order is a draft or its quotation is sent, it shows two answers from t
 | Reason group | An answer that is not yes gives one reason group and what to do: no suitable equipment at present, a test cannot be performed yet, the subcontractor cannot take a test at present, the laboratory cannot finish before the promised date with the earliest date it can, the promised date has passed, the order is incomplete, or the laboratory's data is incomplete. |
 | Date | A draft answers for the requested date, or for the expected return date when the customer gave none; a sent quotation for its expected return date, which does not change when the answer does. |
 | Not shown | No machine, no parameter that blocks the order, no tester and no time of day, on the order, in a refusal or through the API. The order lines keep naming an unavailable way and its alternatives. |
+| Waiting for agreement | Once confirmed, the order shows how many of its tests a plan revision holds back until the customer agrees to a later date, and the day the last would finish. Sales reads no plan revision. |
 | Accreditation | Tests outside the laboratory's accreditation scope, or whose quality registration expired, do not change the answers; the order says how many print without the mark. |
 | Timeline | The order's timeline shows days only: pickup or receipt, testing finished, the safety margin, the standard turnaround when it decides the date, the expected return date and whether it meets the requested date. |
 
