@@ -35,8 +35,21 @@ class PlanRevision(models.Model, PlanRevisionBase):
     if not TYPE_CHECKING:
         # The department whose plan was recalculated.
         department_id = fields.Many2one(MODEL_DEPARTMENT, required=True, ondelete="restrict", index=True, readonly=True)
-        # Why the plan was recalculated: the urgent work it makes room for.
+        # Why the plan was recalculated: the urgent work it makes room for, or the runs it combines.
         reason = fields.Text(required=True, readonly=True, groups=BOOKING_READER_GROUPS)
+        # What the revision is for: urgent work that needs the slots of scheduled bookings, or combining runs so that
+        # the machines start fewer times.
+        kind = fields.Selection(
+            [("urgent", "Urgent Work"), ("combine", "Combined Runs")],
+            required=True,
+            default="urgent",
+            readonly=True,
+            index=True,
+        )
+        # How many runs the revision empties; zero for urgent work.
+        runs_saved = fields.Integer(readonly=True)
+        # True when the combination stopped at its limit of moves, so the next calculation goes on from its result.
+        continues = fields.Boolean(readonly=True)
         # Proposed until every move to approve is approved, which applies it; rejected by a head; cancelled by a newer
         # recalculation. A proposed revision also keeps the moves held back until Sales records a customer's agreement.
         status = fields.Selection(
@@ -66,11 +79,13 @@ class PlanRevision(models.Model, PlanRevisionBase):
 
     @api.model
     def _signature(self, moves):
-        """What a set of moves proposes, to tell a recalculation that changes nothing from one that does: an approved
-        move counts as the proposed move it was."""
+        """What a set of moves proposes, from where to where, to tell a recalculation that changes nothing from one that
+        does: an approved move counts as the proposed move it was."""
         return {
             (
                 move.booking_id.id,
+                move.previous_machine_id.id,
+                move.previous_starts_at,
                 move.machine_id.id,
                 move.starts_at,
                 move.ends_at,
@@ -80,13 +95,15 @@ class PlanRevision(models.Model, PlanRevisionBase):
         }
 
     @api.model
-    def _renew(self, department, rows, reason):
-        """Make the department's open revision the one the recalculation gives: keep it when it proposes the same, cancel
-        it and propose the new one otherwise, unless a head rejected that very revision. Each row is (booking, slot,
-        status), a slot being (way, machine, start, length) as the scheduler finds it."""
+    def _renew(self, department, rows, reason, kind="urgent", values=None):
+        """Make the department's open revision of the kind the one the recalculation gives: keep it when it proposes the
+        same, cancel it and propose the new one otherwise, unless a head rejected that very revision. A revision for
+        urgent work replaces an open one that combines runs. Each row is (booking, slot, status), a slot being (way,
+        machine, start, length) as the scheduler finds it; values are the new revision's other values."""
         revisions = self.sudo()
-        current = revisions.search([("department_id", "=", department.id), ("status", "=", "proposed")])
-        values = [
+        open_domain = [("department_id", "=", department.id), ("status", "=", "proposed")]
+        current = revisions.search(open_domain + [("kind", "=", kind)])
+        moves = [
             {
                 "booking_id": booking.id,
                 "department_id": department.id,
@@ -101,8 +118,16 @@ class PlanRevision(models.Model, PlanRevisionBase):
             for booking, (_way, machine, start, length), status in rows
         ]
         wanted = {
-            (vals["booking_id"], vals["machine_id"], vals["starts_at"], vals["ends_at"], vals["status"])
-            for vals in values
+            (
+                vals["booking_id"],
+                vals["previous_machine_id"],
+                vals["previous_starts_at"],
+                vals["machine_id"],
+                vals["starts_at"],
+                vals["ends_at"],
+                vals["status"],
+            )
+            for vals in moves
         }
         if current and wanted == self._signature(current.move_ids):
             return
@@ -110,21 +135,33 @@ class PlanRevision(models.Model, PlanRevisionBase):
         if not wanted:
             return
         rejected = revisions.search(
-            [("department_id", "=", department.id), ("status", "=", "rejected")], order="id desc", limit=1
+            [("department_id", "=", department.id), ("status", "=", "rejected"), ("kind", "=", kind)],
+            order="id desc",
+            limit=1,
         )
         if rejected and wanted == self._signature(rejected.move_ids):
             return
+        if kind == "urgent":
+            revisions.search(open_domain + [("kind", "=", "combine")]).status = "cancelled"
         revisions.create(
-            {"department_id": department.id, "reason": reason, "move_ids": [(0, 0, vals) for vals in values]}
+            {
+                "department_id": department.id,
+                "reason": reason,
+                "kind": kind,
+                "move_ids": [(0, 0, vals) for vals in moves],
+                **(values or {}),
+            }
         )
 
     def action_approve(self):
         """The head of a department approves the moves of their department. The revision is applied once every move to
-        approve is approved, by the head of each department."""
+        approve is approved, by the head of each department. A revision that combines runs is worked out again
+        first; when the result changed, the new revision replaces it and nothing is approved."""
         person = self.env[MODEL_PERSON]._current()
         # Heads of two departments may approve the last moves at once; writing the revision makes the later approval
         # fail on a concurrent update and run again, so that it sees the other's approval and applies the revision.
         self._lock()
+        replaced = False
         for revision in self:
             if revision.status != "proposed":
                 raise UserError(self.env._("Only a proposed plan revision can be approved."))
@@ -134,8 +171,38 @@ class PlanRevision(models.Model, PlanRevisionBase):
             mine = decidable.filtered(lambda move: move.status == "proposed")
             if not mine:
                 raise UserError(self.env._("No move waits for your approval."))
+            if revision.kind == "combine" and revision._combination_changed():
+                replaced = True
+                continue
             mine.sudo().write({"status": "approved", "approved_by_id": person.id})
             revision._apply_when_approved()
+        if replaced:
+            return {
+                "type": "ir.actions.client",
+                "tag": "display_notification",
+                "params": {
+                    "type": "warning",
+                    "message": self.env._(
+                        "The runs changed since the revision was proposed; it was worked out again for approval."
+                    ),
+                    "next": {"type": "ir.actions.client", "tag": "soft_reload"},
+                },
+            }
+        return True
+
+    def _combination_changed(self):
+        """Work the combination out again; when the result differs, the new revision replaces this one: True then."""
+        self.ensure_one()
+        bookings = self.env[MODEL_MACHINE_BOOKING].sudo()
+        rows, _saved, _continues = bookings._combined_runs(self.department_id)
+        wanted = {
+            (booking.id, booking.machine_id.id, booking.starts_at, slot[1].id, slot[2], slot[2] + slot[3], status)
+            for booking, slot, status in rows
+        }
+        if wanted == self._signature(self.sudo().move_ids):
+            return False
+        bookings._propose_combined_runs(self.department_id)
+        return True
 
     def action_reject(self):
         """The head of an affected department rejects the revision: every booking keeps its slot, and the same
@@ -147,6 +214,9 @@ class PlanRevision(models.Model, PlanRevisionBase):
             if not revision.move_ids._of_my_departments():
                 raise AccessError(self.env._("Only the head of an affected department rejects its plan revision."))
             revision.sudo().status = "rejected"
+            if revision.kind == "combine":
+                # The next calculation leaves these runs where they stand and goes on with the others.
+                self.env[MODEL_MACHINE_BOOKING].sudo()._queue_combining(revision.department_id)
 
     def _lock(self):
         """Write the revisions' rows, so that a concurrent decision on them conflicts and runs again."""
@@ -170,4 +240,7 @@ class PlanRevision(models.Model, PlanRevisionBase):
         approved._apply()
         revision.status = "applied"
         self.env[MODEL_MACHINE_BOOKING].sudo()._plan(revision.department_id)
-        approved._notify_moved()
+        if revision.kind == "combine":
+            approved._notify_combined()
+        else:
+            approved._notify_moved()

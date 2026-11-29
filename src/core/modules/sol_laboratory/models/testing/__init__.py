@@ -5,6 +5,7 @@ from . import (
     machine_booking,
     machine_booking_approval,
     machine_booking_capacity,
+    machine_booking_combine,
     machine_booking_conditions,
     machine_booking_eligibility,
     machine_booking_interruptions,

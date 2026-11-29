@@ -128,7 +128,7 @@ class PlanRevisionMove(models.Model, PlanRevisionMoveBase):
         planned = bookings.browse()
         for move in moves:
             booking = move.booking_id
-            way = booking.sample_test_id.parameter_method_id
+            way = booking._proposed_way()
             rooms = bookings._room_steps(way)
             move_start = move.starts_at
             move_end = move.ends_at
@@ -184,6 +184,33 @@ class PlanRevisionMove(models.Model, PlanRevisionMoveBase):
                 }
             )
         moves.write({"status": "applied"})
+
+    def _notify_combined(self):
+        """Tell each tester once where a combination moved their bookings."""
+        zone = self.env.company.tz or "UTC"
+        by_tester = {}
+        for move in self.sudo():
+            tester = move.booking_id.person_id.user_id
+            if tester and tester != self.env.user:
+                by_tester.setdefault(tester, []).append(move)
+        for tester, moves in by_tester.items():
+            lines = "; ".join(
+                self.env._(
+                    "%(booking)s from %(old)s to %(new)s",
+                    booking=move.booking_id.display_name,
+                    old=format_datetime(self.env, move.previous_starts_at or move.starts_at, tz=zone),
+                    new=format_datetime(self.env, move.starts_at, tz=zone),
+                )
+                for move in moves
+            )
+            self.env[MODEL_MAIL_MESSAGE].raise_event(
+                EVENT_MACHINE_BOOKING_MOVED,
+                moves[0].booking_id,
+                f"plan_revision:{moves[0].revision_id.id}:{tester.id}:moved",
+                self.env._("Your bookings moved to combined runs: %s.", lines),
+                subject=self.env._("Combined runs"),
+                partners=tester.partner_id,
+            )
 
     def _notify_moved(self):
         """Tell the tester of each moved booking where it moved to."""

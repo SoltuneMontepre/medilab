@@ -136,4 +136,12 @@
         <field name="interval_number">15</field>
         <field name="interval_type">minutes</field>
     </record>
+    <record id="ir_cron_machine_bookings_combine_runs" model="ir.cron">
+        <field name="name">Combine machine runs</field>
+        <field name="model_id" ref="model_medilab_scheduled_job" />
+        <field name="state">code</field>
+        <field name="code">model._run_key("machine_bookings.combine_runs")</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+    </record>
 </odoo>

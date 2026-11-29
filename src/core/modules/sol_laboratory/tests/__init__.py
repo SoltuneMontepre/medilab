@@ -39,6 +39,7 @@ from . import (
     test_claim_races,
     test_cleanup,
     test_code_sequences,
+    test_combined_runs,
     test_committed_date_change,
     test_customer,
     test_customer_profile,

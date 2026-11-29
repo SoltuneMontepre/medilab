@@ -2134,8 +2134,14 @@ model PlanRevision {
   id            Int                @id @default(autoincrement())
   /// The department whose plan was recalculated.
   department_id Int
-  /// Why the plan was recalculated, such as the urgent sample test it makes room for.
+  /// Why the plan was recalculated, such as the urgent sample test it makes room for or the runs it combines.
   reason        String             @db.Text
+  /// urgent, for urgent work that needs the slots of scheduled bookings, or combine, for moving whole runs into other runs of their method.
+  kind          String             @db.VarChar
+  /// How many runs a combination empties; 0 for urgent work.
+  runs_saved    Int?
+  /// True when a combination stopped at its limit of moves, so the next calculation goes on from its result.
+  continues     Boolean?
   /// proposed, applied, rejected or cancelled; a department has one proposed revision, and a newer recalculation cancels a revision not yet applied. A head rejects a proposed revision, and the same recalculation is not proposed again.
   status        String             @db.VarChar
   /// The department whose plan was recalculated.

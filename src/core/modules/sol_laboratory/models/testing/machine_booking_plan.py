@@ -86,6 +86,7 @@ class MachineBookingPlan(models.Model, MachineBookingPlanBase):
             tests |= tests.search([("at_risk", "=", True), ("booking_ids.department_id", "=", department.id)])
             moved._notify_proposal_moved()
             self._revise(department)
+            self._queue_combining(department)
         tests._refresh_risk()
 
     @api.model

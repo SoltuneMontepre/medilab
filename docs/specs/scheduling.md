@@ -68,14 +68,14 @@ A run is the scheduled bookings sharing one machine, method and interval. A reca
 | Rule | Description |
 | --- | --- |
 | Runs it moves | Scheduled runs of the department's own bookings that have not started, from an hour after the calculation to 14 days ahead. A run that holds a pinned booking, a booking of another department or no machine stays where it is. |
-| Where they go | Another run of the same method, on the same or another machine linked to it, with places for every sample of the run. The bookings of one sample move together. Each moved test keeps its tester, who must be free there, its rooms must be free, its machine fit to use, and its planned finish by its internal due date. |
+| Where they go | Another run of the same method and of the department's own bookings, on the same or another machine linked to it, with places for every sample of the run: the earliest such run. The bookings of one sample move together. Each moved test keeps its tester, who must be free there, its rooms must be free, its machine fit to use, and its planned finish by its internal due date. |
 | Order | The run with the fewest samples first, then the later run, then the run created first. A run moves only when all of its bookings can; the calculation then starts again on the result, until no run moves or 200 bookings have moved. |
 | Result | The revision lists the moves and the runs it saves. One that stopped at 200 moves says the calculation continues: once it is applied or rejected, the next calculation goes on from there. A calculation on the result of an applied revision proposes nothing more. |
 | Approving | The head of the department or the Lab Head approves or rejects it, as the moves of any plan revision. Approving recalculates first: when the result differs, the new revision replaces it and opens for approval instead. Applying checks again that every booking is still in its run, that its tester is still authorized and free, and that every destination has its places, rooms and fit machine, and applies all moves or none. Each tester is told once, with `machine_booking.moved`. |
-| With urgent work | A department has one open plan revision. A revision for urgent work replaces an open one that combines runs, and runs are not combined while a revision for urgent work is open. A head who rejects a revision that combines runs is not asked again for the same runs while they stand where they are. |
+| With urgent work | A department has one open plan revision. A revision for urgent work replaces an open one that combines runs, and runs are not combined while a revision for urgent work is open. A head who rejects a revision that combines runs is not asked again for the same runs, moved or receiving, while the bookings it would have moved stand where they are. |
 | Sales | Sales reads no revision that combines runs, as no other revision. |
 
-The scheduled job `machine_bookings.combine_runs` makes these calculations. Each recalculation of a department's plan queues one for the state of the department's scheduled bookings, once for each state, and the job skips one whose state has changed meanwhile.
+The scheduled job `machine_bookings.combine_runs` makes these calculations. Each recalculation of a department's plan, a rejected combination and, every hour, each department with scheduled bookings queue one for the state of the department's scheduled bookings, once for each state, and the job skips one whose state has changed meanwhile.
 
 ### Proposed slot for testers
 
