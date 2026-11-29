@@ -59,8 +59,8 @@ RIGHT = [
     (
         "Lab Head",
         ["Parameter Authorizations", "Report Signatures and Rejections", "Regulation Basis Confirmations",
-         "Report Change Approvals"],
-        ["Signing Tasks and Prepared Reports", "Lab-wide Statistics"],
+         "Report Change Approvals", "Task Assignments and Booking Moves", "Subcontractor Dispatches"],
+        ["Signing Tasks and Prepared Reports", "Lab-wide Statistics", "Department Queues"],
     ),
     (
         "Head of Department",

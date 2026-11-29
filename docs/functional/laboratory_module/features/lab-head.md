@@ -1,6 +1,6 @@
 # Features of: Lab head
 
-The lab head configures parameter authorizations, reviews laboratory-wide testing statistics, reviews approved results, including a Head of Department's self-approved entries, and signs reports.
+The lab head configures parameter authorizations, reviews laboratory-wide testing statistics, reviews approved results, including a Head of Department's self-approved entries, signs reports and does the testing work of a Head of Department in every department.
 
 ## I. User stories
 
@@ -11,6 +11,7 @@ The lab head configures parameter authorizations, reviews laboratory-wide testin
 - **US-LH04** As a lab head, I want to configure the parameters each tester is authorized to test, so that only competent people are scheduled.
 - **US-LH05** As a lab head, I want to review results self-approved by a Head of Department when signing their report, so that those results receive final review before issue.
 - **US-LH06** As a lab head, I want testing statistics for every department over a period, so that I can review the laboratory's workload and turnaround.
+- **US-LH07** As a lab head, I want to do the testing work a head of department does, in every department, so that I can step in for any department.
 
 ## II. Feature details
 
@@ -86,6 +87,19 @@ Acceptance criteria:
 Acceptance criteria:
 
 - The Lab Head can view all departments together or filter a department for the same period.
+
+### 5. Testing work of every department (US-LH07)
+
+| Rule | Description |
+| --- | --- |
+| Scope | The Lab Head holds every permission of the [Head of Department](head-of-department.md), on the records of every department instead of one: samples, sample tests, sample handovers, results, tasks, machine bookings, OverTime, plan revisions, subcontract dispatches and laboratory file signatures. |
+| Department's own head | Actions reserved for the head of the department itself stay theirs: approving its results and bookings, approving or rejecting the moves of its plan revisions, changing a due date or priority, asking for a sample again, creating a sample's folders and assessing an interrupted result. |
+
+Acceptance criteria:
+
+- The Lab Head reads, creates and assigns the tasks of any department, and records the OverTime of its testers.
+- The Lab Head creates, moves and cancels the machine bookings of any department's tasks.
+- The Lab Head approves no result, booking or plan revision move of a department they do not head.
 
 ## III. Related documents
 

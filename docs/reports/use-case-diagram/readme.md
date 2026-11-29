@@ -47,7 +47,7 @@ The script stops without writing when the tables are inconsistent. It prints the
 | Customer |  | Orders tests on the portal, pays and downloads results; includes a visitor who has not logged in and the contacts the laboratory notifies | [Customer](../../functional/ecommerce_module/features/customer.md) |
 | Sample Delivery Staff | Internal User | Collect, receive, carry and return samples and deliver reports | [Sample Delivery Staff](../../functional/laboratory_module/features/sample-delivery-staff.md) |
 | Accountant | Internal User | Manages invoices, payments and financial reports | [Accountant](../../functional/ecommerce_module/features/accountant.md) |
-| Lab Head | Internal User | Signs test reports and authorizes testers | [Lab Head](../../functional/laboratory_module/features/lab-head.md) |
+| Lab Head | Internal User | Signs test reports, authorizes testers and does the testing work of any department | [Lab Head](../../functional/laboratory_module/features/lab-head.md) |
 | Head of Department | Tester | Assigns a department's testing work and approves its results | [Head of Department](../../functional/laboratory_module/features/head-of-department.md) |
 | Tester | Internal User | Plans and performs tests and enters results | [Tester](../../functional/laboratory_module/features/tester.md) |
 | Subcontractor |  | Tests outsourced samples and enters their results | [Subcontractor](../../functional/laboratory_module/features/subcontractor.md) |
@@ -259,6 +259,7 @@ Notifications (US-C07, US-C18) repeats stories of Account and profile and of Tra
 | Authorize Testers |  | US-LH04 | [Lab Head §2](../../functional/laboratory_module/features/lab-head.md#2-parameter-authorization-us-lh04) |
 | Review Self-Approved Results |  | US-LH05 | [Lab Head §3](../../functional/laboratory_module/features/lab-head.md#3-final-review-of-self-approved-results-us-lh05) |
 | View Laboratory Statistics |  | US-LH06 | [Lab Head §4](../../functional/laboratory_module/features/lab-head.md#4-testing-statistics-us-lh06) |
+| Do Any Department's Testing Work |  | US-LH07 | [Lab Head §5](../../functional/laboratory_module/features/lab-head.md#5-testing-work-of-every-department-us-lh07) |
 
 ### Head of Department
 
