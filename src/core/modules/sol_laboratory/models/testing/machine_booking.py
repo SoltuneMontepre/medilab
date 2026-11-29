@@ -672,26 +672,21 @@ class MachineBooking(models.Model, MachineBookingBase):
             for way in ways
             if way.duration_minutes and way.method_id not in links.method_id
         ]
-        working = self._working_time(person, _round_up(now), not_after)
-        best, best_end = None, None
-        for way, machine, minutes in options:
-            length = _slot_length(minutes)
-            rooms = self._room_steps(way)
-            start = self._free_slot(
-                machine,
-                length,
-                person,
-                not_after,
-                working=working,
-                rooms=rooms,
-                way=way,
-                sample=sample,
-                planned=planned,
-                ignore=ignore,
-            )
-            if start and (best_end is None or start + length < best_end):
-                best, best_end = (way, machine, start, length), start + length
-        return best
+        rooms = {way: self._room_steps(way) for way in ways}
+        working = {person.id: self._working_time(person, _round_up(now), not_after)}
+        found = self._choose_slot(
+            [(way, machine, minutes, rooms[way]) for way, machine, minutes in options],
+            [person],
+            not_after,
+            sample=sample,
+            planned=planned,
+            ignore=ignore,
+            working=working,
+        )
+        if not found:
+            return None
+        way, machine, _person, start, length = found
+        return way, machine, start, length
 
     @api.model
     def _get_simulation_preload(self) -> SimulationPreload | None:

@@ -10,7 +10,6 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PARAMETER_AUTHORIZATION,
 )
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_MACHINE_BOOKING_APPROVED
-from odoo.addons.sol_laboratory.models.testing.machine_booking import _rooms_end
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_machine_booking as MachineBookingApprovalBase
@@ -45,8 +44,6 @@ class MachineBookingApproval(models.Model, MachineBookingApprovalBase):
             return False
         test = self.sudo().sample_test_id
         way = self._proposed_way()
-        rooms = self._room_steps(way)
-        length = end - start
         planned = self.sudo().search(
             [
                 ("department_id", "=", self.sudo().department_id.id),
@@ -55,19 +52,17 @@ class MachineBookingApproval(models.Model, MachineBookingApprovalBase):
                 ("starts_at", "!=", False),
             ]
         )
-        slot = self._free_slot(
+        return self._fits(
             self.machine_id,
-            length,
+            end - start,
             self.person_id,
-            start + max(length, _rooms_end(rooms)),
             start,
-            self,
-            rooms=rooms,
+            rooms=self._room_steps(way),
             way=way,
             sample=test.sample_id,
+            ignore=self,
             planned=planned,
         )
-        return slot == start
 
     def action_approve(self):
         """Approve a proposed slot when its tester, machine and rooms are still free, then tell the tester."""

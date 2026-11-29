@@ -17,7 +17,6 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PLAN_REVISION_MOVE,
 )
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_MACHINE_BOOKING_MOVED
-from odoo.addons.sol_laboratory.models.testing.machine_booking import _rooms_end
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_plan_revision_move as PlanRevisionMoveBase
@@ -113,30 +112,27 @@ class PlanRevisionMove(models.Model, PlanRevisionMoveBase):
             rooms = bookings._room_steps(way)
             move_start = move.starts_at
             move_end = move.ends_at
-            slot = None
             start = booking.starts_at
-            if (
+            fits = bool(
                 move_start
                 and move_end
                 and booking.status == "scheduled"
                 and not booking.is_pinned
                 and start
                 and start > now
-            ):
-                length = move_end - move_start
-                slot = bookings._free_slot(
+                and bookings._fits(
                     move.machine_id,
-                    length,
+                    move_end - move_start,
                     booking.person_id,
-                    move_start + max(length, _rooms_end(rooms)),
                     move_start,
-                    leaving,
                     rooms=rooms,
                     way=way,
                     sample=booking.sample_test_id.sample_id,
+                    ignore=leaving,
                     planned=planned,
                 )
-            if slot != move.starts_at:
+            )
+            if not fits:
                 raise UserError(
                     self.env._(
                         "The new slot of %s was taken meanwhile; open the plan revisions again for the recalculation.",

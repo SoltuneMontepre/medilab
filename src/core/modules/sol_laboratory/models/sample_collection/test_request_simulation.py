@@ -29,7 +29,6 @@ from odoo.addons.sol_laboratory.models.testing.machine_booking import (
     RoomUse,
     SimulationPreload,
     _round_up,
-    _slot_length,
 )
 
 if TYPE_CHECKING:
@@ -98,9 +97,10 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
         bookings = self.env[MODEL_MACHINE_BOOKING].sudo()
         proposed = Domain("status", "=", "proposed") & Domain("starts_at", "!=", False)
         proposed &= Domain("department_id", "in", departments.ids)
-        if urgent:
-            proposed &= Domain("sample_test_id.priority", "=", "urgent")
         initial_planned = bookings.search(proposed)
+        if urgent:
+            # The priority class is worked out, not stored.
+            initial_planned = initial_planned.filtered(lambda booking: booking.sample_test_id.priority == "urgent")
         tests = (
             self.env[MODEL_SAMPLE_TEST]
             .sudo()
@@ -262,7 +262,7 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
         way_resources, capacities, all_people, all_machines, room_steps = self._preload_way_resources(ways_rs)
         all_machines.fetch(["status", "active", "next_calibration_date", "next_maintenance_date"])
         all_machines.service_ids.fetch(["machine_id", "kind", "service_date", "downtime_start", "downtime_end"])
-        usable_until = cast(dict[int, datetime], {machine.id: machine._usable_until() for machine in all_machines})
+        usable_until = cast("dict[int, datetime]", {machine.id: machine._usable_until() for machine in all_machines})
         held_bookings = (
             bookings.search_fetch(
                 [("machine_id", "in", all_machines.ids), ("status", "=", "in_progress"), ("ends_at", "<=", now)],
@@ -273,7 +273,7 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
         )
         all_people.employee_id.fetch(["resource_calendar_id", "resource_id"])
         working = cast(
-            dict[int, list[tuple[datetime, datetime]]],
+            "dict[int, list[tuple[datetime, datetime]]]",
             {person.id: bookings._working_time(person, window_start, window_end) for person in all_people},
         )
         busy = self._preload_busy_bookings(all_machines, all_people, initial_planned, window_start, window_end)
@@ -380,29 +380,18 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
                 options.append((links.machine_id.browse(), way.duration_minutes))
             rooms = bookings._room_steps(way)
         sample = test.sample_id if test else self.env[MODEL_SAMPLE].browse()
-        best = None
-        best_end = None
-        for person in people:
-            for machine, minutes in options:
-                length = _slot_length(minutes)
-                # New work has no sample yet to count against a shared interval's capacity, so it shares none.
-                start = bookings._free_slot(
-                    machine,
-                    length,
-                    person,
-                    not_after,
-                    not_before=not_before,
-                    rooms=rooms,
-                    way=way if test else None,
-                    sample=sample,
-                    planned=planned,
-                )
-                if start and (best_end is None or start + length < best_end):
-                    best = (person, start, length, machine)
-                    best_end = start + length
-        if not best:
+        # New work has no sample yet to count against a shared interval's capacity, so it shares none.
+        found = bookings._choose_slot(
+            [(way if test else None, machine, minutes, rooms) for machine, minutes in options],
+            people,
+            not_after,
+            not_before=not_before,
+            sample=sample,
+            planned=planned,
+        )
+        if not found:
             return bookings.browse()
-        person, start, length, machine = best
+        _way, machine, person, start, length = found
         slot = bookings.new(
             {
                 "sample_test_id": test.id if test else False,

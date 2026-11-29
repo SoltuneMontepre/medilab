@@ -50,7 +50,9 @@ class MachineBookingPlan(models.Model, MachineBookingPlanBase):
                 if test.outsourcing_suggested:
                     test.outsourcing_suggested = False
                 tests |= test
-            for booking in (proposals - placed).sorted(lambda booking: booking.sample_test_id._plan_key(department)):
+            waiting = proposals - placed
+            keys = waiting.sample_test_id._plan_keys(department)
+            for booking in waiting.sorted(lambda booking: keys[booking.sample_test_id.id]):
                 test = booking.sample_test_id
                 found = self._recommend(test, booking.person_id, department, planned=placed)
                 values = {"machine_id": False, "starts_at": False, "ends_at": False}
@@ -91,15 +93,28 @@ class MachineBookingPlan(models.Model, MachineBookingPlanBase):
                 order="id",
             )
         )
+        tests = self.env[MODEL_SAMPLE_TEST].sudo().browse(tasks.mapped("document_id"))
+        tests.fetch(["parameter_id", "sample_id", "status"])
+        authorized = {
+            (authorization.person_id.id, authorization.parameter_id.id)
+            for authorization in authorizations.sudo().search_fetch(
+                [("person_id", "in", tasks.assignee_id.ids), ("parameter_id", "in", tests.parameter_id.ids)],
+                ["person_id", "parameter_id"],
+            )
+        }
         planned = {}
         for task in tasks:
-            test = self.env[MODEL_SAMPLE_TEST].sudo().browse(task.document_id)
+            test = tests.browse(task.document_id)
             if (
                 not test._awaits_plan()
                 or test._booking_refusal()
                 or test.booking_ids.filtered(lambda booking: booking.status in ACTIVE_STATUSES)
                 # Nobody is booked for a parameter they are not authorized for.
-                or (task.assignee_id and not authorizations._authorized(task.assignee_id, test.parameter_id))
+                or (
+                    task.assignee_id
+                    and test.parameter_id
+                    and (task.assignee_id.id, test.parameter_id.id) not in authorized
+                )
             ):
                 continue
             planned[test] = task
