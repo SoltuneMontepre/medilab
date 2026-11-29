@@ -205,6 +205,12 @@
     color: $white;
 }
 
+.btn-check:disabled + .o_medilab_day_chip {
+    opacity: 0.4;
+    pointer-events: none;
+    text-decoration: line-through;
+}
+
 .btn-check:focus-visible + .o_medilab_day_chip {
     outline: 2px solid $primary;
     outline-offset: 2px;

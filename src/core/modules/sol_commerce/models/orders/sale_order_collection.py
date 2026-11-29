@@ -76,6 +76,18 @@ class SaleOrderCollection(models.Model, SaleOrderCollectionBase):
         days = (first + timedelta(days=offset) for offset in range(COLLECTION_DAYS))
         return [day for day in days if day not in days_off]
 
+    def _latest_pickup_day(self):
+        """The last day the samples can be picked up for results by the requested date: the day before it; False when
+        no date is requested."""
+        self.ensure_one()
+        return self.requested_date and self.requested_date - timedelta(days=1)
+
+    def _pickup_day_allowed(self, day):
+        """Whether the customer can choose the day: a working day within the next month, not after the latest pickup."""
+        self.ensure_one()
+        latest = self._latest_pickup_day()
+        return day in self._collection_days() and not (latest and day > latest)
+
     def _prefill_collection(self):
         """Start a portal order's collection with what the customer chose on their last order, or else the pickup at
         the customer's address."""
@@ -119,7 +131,7 @@ class SaleOrderCollection(models.Model, SaleOrderCollectionBase):
         if "collection_date" in values:
             day = values["collection_date"]
             chosen = fields.Date.to_date(day) if day and day.count("-") == 2 else False
-            if not chosen or chosen in self._collection_days():
+            if not chosen or self._pickup_day_allowed(chosen):
                 vals["expected_collection_date"] = chosen
         if vals:
             self.sudo().write(vals)
@@ -136,6 +148,8 @@ class SaleOrderCollection(models.Model, SaleOrderCollectionBase):
         day = order.expected_collection_date
         if day and day not in order._collection_days():
             raise UserError(_("Choose a working day within the next month for the samples."))
+        if day and not order._pickup_day_allowed(day):
+            raise UserError(_("Choose a pickup day before the date you want the results."))
         order._check_requested_date(order.requested_date)
 
     def _collection_preference_lines(self, env):

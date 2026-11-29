@@ -62,7 +62,7 @@ class Catalog(http.Controller):
             },
         )
 
-    @http.route("/catalog/add", type="http", auth="public", methods=["POST"])
+    @http.route("/catalog/add", type="http", auth="public", methods=["POST"], **FRONTEND_PAGE)
     def add(self, product_tmpl_id, quantity="1", buy_now=None, **kwargs):
         product = request_env()[MODEL_PRODUCT_TEMPLATE].sudo().browse(int(product_tmpl_id)).exists()
         chosen = request.httprequest.form.getlist("parameter_ids")
@@ -92,7 +92,7 @@ class Catalog(http.Controller):
             },
         )
 
-    @http.route("/cart/line", type="http", auth="public", methods=["POST"])
+    @http.route("/cart/line", type="http", auth="public", methods=["POST"], **FRONTEND_PAGE)
     def update_line(self, line_id, quantity="1", **kwargs):
         order = self._cart()
         line = order._catalog_lines().filtered(lambda item: bool(item.id == int(line_id)))[:1]
@@ -109,7 +109,7 @@ class Catalog(http.Controller):
             line._lock_catalog_price()
         return request.redirect(CART_PATH)
 
-    @http.route("/cart/save", type="http", auth="public", methods=["POST"])
+    @http.route("/cart/save", type="http", auth="public", methods=["POST"], **FRONTEND_PAGE)
     def save(self, requested_date=None, **kwargs):
         order = self._cart()
         if not order:
@@ -120,7 +120,7 @@ class Catalog(http.Controller):
             return request.redirect(self._cart_error(error, requested_date))
         return request.redirect(f"{ORDERS_PATH}?saved=1")
 
-    @http.route("/cart/check", type="http", auth="public", methods=["POST"])
+    @http.route("/cart/check", type="http", auth="public", methods=["POST"], **FRONTEND_PAGE)
     def check(self, requested_date=None, **kwargs):
         """Keep the date the customer wants the results, then ask for the order's details."""
         order = self._cart()
@@ -156,7 +156,7 @@ class Catalog(http.Controller):
             },
         )
 
-    @http.route(f"{DETAILS_PATH}/save", type="http", auth="public", methods=["POST"])
+    @http.route(f"{DETAILS_PATH}/save", type="http", auth="public", methods=["POST"], **FRONTEND_PAGE)
     def save_details(self, **values):
         """Keep the details as the customer gives them, so they stay when the customer leaves and comes back."""
         order = self._cart()
@@ -165,7 +165,7 @@ class Catalog(http.Controller):
         self._keep_details(order, values)
         return request.make_response("", status=204)
 
-    @http.route("/cart/submit", type="http", auth="public", methods=["POST"])
+    @http.route("/cart/submit", type="http", auth="public", methods=["POST"], **FRONTEND_PAGE)
     def submit(self, **values):
         order = self._cart()
         if not order._catalog_lines():

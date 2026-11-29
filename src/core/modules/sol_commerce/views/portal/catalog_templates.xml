@@ -386,8 +386,9 @@
                                                 <i class="oi" data-icon="event_available" aria-hidden="true" />
                                                 <div class="fw-semibold">Flexible</div>
                                             </label>
+                                            <t t-set="latest_pickup" t-value="order._latest_pickup_day()" />
                                             <t t-foreach="collection_days" t-as="day">
-                                                <input type="radio" class="btn-check" name="collection_date" t-att-id="'collection_date_' + day.isoformat()" t-att-value="day.isoformat()" t-att-checked="order.expected_collection_date == day" />
+                                                <input type="radio" class="btn-check" name="collection_date" t-att-id="'collection_date_' + day.isoformat()" t-att-value="day.isoformat()" t-att-checked="order.expected_collection_date == day" t-att-disabled="latest_pickup and day &gt; latest_pickup or None" />
                                                 <label class="o_medilab_day_chip" t-att-for="'collection_date_' + day.isoformat()">
                                                     <span class="small" t-out="day" t-options="{'widget': 'date', 'format': 'EEE'}" />
                                                     <span class="fw-semibold" t-out="day" t-options="{'widget': 'date', 'format': 'd/M'}" />
@@ -395,6 +396,7 @@
                                             </t>
                                         </div>
                                         <div class="form-text">Flexible: Sales agrees the day with you.</div>
+                                        <div class="form-text" t-if="latest_pickup">Days after <t t-out="latest_pickup" t-options="{'widget': 'date'}" /> are too late for your results.</div>
                                     </fieldset>
                                     <fieldset class="mb-3">
                                         <legend class="form-label fs-6 mb-1">Preferred time</legend>

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 14:49+0000\n"
-"PO-Revision-Date: 2026-11-29 14:49+0000\n"
+"POT-Creation-Date: 2026-11-29 15:04+0000\n"
+"PO-Revision-Date: 2026-11-29 15:04+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -1629,6 +1629,12 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_collection.py:0
+msgid "Choose a pickup day before the date you want the results."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order.py:0
 msgid ""
 "Choose a sample type for these items before sending the quotation:\n"
@@ -2275,6 +2281,11 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_receivable_report__days_to_pay
 msgid "Days To Pay"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
+msgid "Days after"
 msgstr ""
 
 #. module: sol_commerce
@@ -7059,6 +7070,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/controllers/account.py:0
 msgid "Your tax code is registered. Contact the laboratory to change it."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
+msgid "are too late for your results."
 msgstr ""
 
 #. module: sol_commerce
