@@ -20,6 +20,8 @@ export function me(can?: Can) {
         read_handover_records: false,
         scan_samples: false,
         sign_results: false,
+        sign_reports: false,
+        sign_change_requests: false,
         ...can,
       },
     },

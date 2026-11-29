@@ -1,6 +1,6 @@
 # Medilab Mobile
 
-Medilab Mobile is the phone app of the laboratory's staff. It brings the work done away from a desk to the phone: the to-do list and its tasks, conversations, scanning sample labels and container QR codes, sample photos, the customer's signature on a handover record, and entering and signing results at the bench. It reaches MediLab through the Laboratory module's [REST API](../overview.md#laboratory-files) and receives pushes through [Firebase Cloud Messaging](../../shared.md#4-firebase-cloud-messaging-mobile-push). MediLab checks every call with the person's permissions, so the app shows and does only what the person may see and do on the web. [Medilab Mobile](../../../specs/medilab-mobile.md) specifies its routes, pushes and updates.
+Medilab Mobile is the phone app of the laboratory's staff. It brings the work done away from a desk to the phone: the to-do list and its tasks, the personal calendar, conversations, scanning sample labels and container QR codes, sample photos, the customer's signature on a handover record, entering and signing results at the bench, and signing test reports and change requests. It reaches MediLab through the Laboratory module's [REST API](../overview.md#laboratory-files) and receives pushes through [Firebase Cloud Messaging](../../shared.md#4-firebase-cloud-messaging-mobile-push). MediLab checks every call with the person's permissions, so the app shows and does only what the person may see and do on the web. [Medilab Mobile](../../../specs/medilab-mobile.md) specifies its routes, pushes and updates.
 
 ## Platforms and installation
 
@@ -20,8 +20,8 @@ The app looks and moves like the web, following [UX and UI](../../../conventions
 | ------------- | ----------- |
 | Tabs          | The bottom of the app has the tabs Tasks, Scan, Conversations and Menu. Scan shows only to a person who scans sample labels, and Conversations counts the unread messages. |
 | Navbar        | Every screen has the web's navbar: the screen's title, its actions and the notifications, marked while one is unread. A screen opened from another has a way back. |
-| Menu          | The Menu tab shows the other apps the person may use, as the web's app drawer does: the results waiting for their signature, the handover records and the support requests. Under them are the person's name and department, the server, the notification settings, the language and signing out. |
-| Records       | A record opened from a tab, a notification or a push opens over the tab and returns to it. A push that starts the app opens its record over the Tasks tab. |
+| Menu          | The Menu tab shows the other apps the person may use, as the web's app drawer does: the personal calendar, the results waiting for their signature, the test reports waiting for their signature, the change requests waiting for their approval, the handover records and the support requests. Under them are the person's name and department, the server, the notification settings, the language and signing out. |
+| Records       | A record opened from a tab, a notification or a push opens over the tab and returns to it. A push that starts the app opens its record over the Tasks tab. Test requests and test reports open read-only in the app; orders, invoices and payments open on the web. |
 | Lists         | A list is read again when pulled down and reads its next page when scrolled to the end. |
 
 ## Updates
@@ -96,6 +96,23 @@ Conversations follow [SH-12](../../shared.md#sh-12-conversations).
 | Photos           | Photos taken with the camera when a sample is collected or received are attached to the sample. Testers never see them. |
 | Handover record  | Sample delivery staff open a draft handover record of a test request and give the phone to the customer, who reads the samples listed, signs by hand on the screen and confirms. The signature, the time and the phone are recorded, and the signed PDF is emailed to the customer. A signed record is only shown. |
 
+## Signing reports and change requests (US-LH01, US-LH02, US-LH03)
+
+| Rule            | Description |
+| --------------- | ----------- |
+| Reports         | The Lab Head sees the test reports waiting for their signature in the Menu, reads each report's printed results and views its PDF, following [Test reports](../features/lab-head.md#1-test-reports-us-lh01-to-us-lh03). |
+| Signing         | Signing a report takes a deliberate action and a confirmation ([SH-04](../../shared.md#sh-04-signatures-and-digital-signing)), and issues the report as on the web. Recording a report's delivery stays on the web. |
+| Rejecting       | Rejecting a report requires a reason and choosing the printed results to check again, which return to their department's approval as on the web. |
+| Change requests | A person on a change request's approval chain sees the change requests waiting for their approval in the Menu, reads what is to change and why, and approves one with a confirmation or rejects it with a reason ([Reports and change requests](../overview.md#reports-and-change-requests)). |
+| Read only       | Anyone who may read a test request sees its code, status, expected report date, samples, tests and reports, and only people who read every test request see the customer and the customer's name for a sample. Anyone who may read a test report views its PDF; an issued report or a decided change request is only shown. |
+
+## Calendar (SH-11)
+
+| Rule    | Description |
+| ------- | ----------- |
+| Events  | Every person sees a read-only calendar by day or by week of the active events they attend, the same events they receive reminders for ([SH-11](../../shared.md#sh-11-schedules-and-reminders)): planned tasks, machine bookings, room bookings and other events. |
+| Opening | Tapping an event opens its task or related document in the app when there is one. |
+
 ## Acceptance criteria
 
 - Signing in stores a device key in the phone's secure storage and never the password.
@@ -117,6 +134,11 @@ Conversations follow [SH-12](../../shared.md#sh-12-conversations).
 - A head of department may approve their own result on the phone, as on the web; the Lab Head reviews it when signing the final report.
 - A photo taken on the phone appears on the sample on the web and not to testers.
 - A handover record signed on the phone records the phone and emails the PDF; it cannot be changed afterwards.
+- The Lab Head views a draft report's PDF and signs the report from the phone with a confirmation; the report shows as issued on the web.
+- Rejecting a report on the phone requires a reason and at least one printed result to check again, and sends the chosen results back to their department.
+- Approving or rejecting a change request on the phone applies or refuses it as on the web, and rejecting without a reason is refused.
+- Opening a test request on the phone shows its samples, tests and reports read-only, and hides the customer and the customer's sample names from testers; orders, invoices and payments open on the web.
+- The calendar shows by day and by week only the active events the person attends, and tapping one opens its task or related document.
 - An action without a connection is refused with a message and changes nothing; an unsent photo stays on the phone.
 - Container scanning is not shown when Inventory is not installed, and support requests are not shown when E-commerce is not installed.
 - A phone with an update waiting cannot be used until it has installed it.
@@ -130,6 +152,7 @@ Conversations follow [SH-12](../../shared.md#sh-12-conversations).
 - [Shared technical features](../../shared.md)
 - [Tester](../features/tester.md)
 - [Head of department](../features/head-of-department.md)
+- [Lab head](../features/lab-head.md)
 - [Sample delivery staff](../features/sample-delivery-staff.md)
 - [Inventory tester](../../inventory_module/features/tester.md)
 - [Sales](../../ecommerce_module/features/sales.md)
