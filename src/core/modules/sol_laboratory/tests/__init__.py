@@ -65,6 +65,7 @@ from . import (
     test_job_retry,
     test_job_run,
     test_job_screens,
+    test_joining_runs,
     test_lab_codes,
     test_laboratory_api_devices,
     test_laboratory_api_errors,

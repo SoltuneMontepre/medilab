@@ -182,3 +182,22 @@ class TestSimulationPlanAgreement(ScheduleInvariantsCase, LocationCase):
         simulated = self.env[MODEL_TEST_REQUEST]._simulate_items([(0, cadmium)], MONDAY, answer_date=tuesday)
 
         self.assertEqual(simulated["slots"][0][2], MONDAY + timedelta(minutes=120))
+
+    def test_an_order_joins_a_later_run_in_the_simulation_as_in_the_plan(self):
+        # ICP-MS 1 is free from now, and a run of the metals method is scheduled at noon with a place left.
+        self.authorize_only(self.tester)
+        self.load.capacity = 3
+        cadmium = self.ways[1]
+        noon = MONDAY + timedelta(hours=4)
+        run = self.order_arrives([[cadmium]]).booking_ids.filtered(lambda booking: booking.status == "proposed")
+        run._set({"status": "scheduled", "starts_at": noon, "ends_at": noon + timedelta(minutes=120)})
+
+        simulated = self.env[MODEL_TEST_REQUEST]._simulate_items([(0, cadmium)], MONDAY, answer_date=COMMITTED)
+        tests = self.order_arrives([[cadmium]])
+
+        proposal = tests.booking_ids.filtered(lambda booking: booking.status == "proposed")
+        self.assertEqual(simulated["slots"][0][2], noon)
+        self.assertEqual(
+            simulated["slots"],
+            [(proposal.machine_id, proposal.sudo().held_person_id, proposal.starts_at, proposal.ends_at)],
+        )

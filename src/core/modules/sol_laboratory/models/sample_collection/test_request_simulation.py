@@ -85,32 +85,29 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
         window_start = _round_up(now)
         window_end = max(arrivals) + timedelta(days=HORIZON_DAYS)
         way_resources, preload = self._build_simulation_preload(way_map, initial_planned, window_start, window_end, now)
-        planned = self._place_held_items(held_items, initial_planned, way_resources, preload)
-        zone_day = self.env[MODEL_SAMPLE_TEST]._local_day(start)
-        finish, returned, missing, slots = False, False, [], []
+        entries = self._held_entries(held_items)
+        due = self._answer_due(answer_date)
         samples = {}
         for key, way in input_items:
+            if way.subcontractor_id:
+                continue
+            if key not in samples:
+                samples[key] = self.env[MODEL_SAMPLE].sudo().new({})
+            entries.append((self._virtual_test(way, samples[key]), way, start, due, not urgent))
+        placed = iter(self._place_entries(entries, initial_planned, way_resources, preload)[len(held_items) :])
+        zone_day = self.env[MODEL_SAMPLE_TEST]._local_day(start)
+        finish, returned, missing, slots = False, False, [], []
+        for _key, way in input_items:
             if way.subcontractor_id:
                 day = self._date_after_working_days(zone_day, way.turnaround_days)
                 returned = max(returned or date.min, day)
                 slots.append(None)
                 continue
-            if key not in samples:
-                samples[key] = self.env[MODEL_SAMPLE].sudo().new({})
-            slot = self._place_way(
-                way,
-                start,
-                start + timedelta(days=HORIZON_DAYS),
-                planned,
-                test=self._virtual_test(way, samples[key]),
-                way_resources=way_resources,
-                preload=preload,
-            )
+            slot = next(placed)
             if not slot:
                 missing.append(way)
                 slots.append(None)
                 continue
-            planned |= slot
             ends = slot._planned_finish()
             if ends is not None and (not finish or ends > finish):
                 finish = ends
@@ -393,19 +390,75 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
 
     @api.model
     def _place_held_items(self, held_items, planned, way_resources, preload):
-        for test, way, arrival in held_items:
+        entries = self._held_entries(held_items)
+        for slot in self._place_entries(entries, planned, way_resources, preload):
+            planned |= slot
+        return planned
+
+    @api.model
+    def _held_entries(self, held_items):
+        """The held tests to place, as (test, way, arrival, internal due date or None, whether it may join a run)."""
+        return [
+            (test, way, arrival, test.due_date or None, test.priority != "urgent") for test, way, arrival in held_items
+        ]
+
+    @api.model
+    def _answer_due(self, answer_date):
+        """The internal due date of the expected return date an order answers for: the end of the day the safety
+        margin in working days before it; None without one."""
+        if not answer_date:
+            return None
+        margin = self.env[MODEL_RES_CONFIG_SETTINGS]._get_parameter("safety_margin_days")
+        return self.env[MODEL_SAMPLE_TEST]._end_of_day(
+            self._working_days_before(answer_date, margin) if margin else answer_date
+        )
+
+    @api.model
+    def _place_entries(self, entries, planned, way_resources, preload):
+        """The slot of each entry, (test, way, arrival, due, may join), in order, as the plan places its tests: a test
+        that may join a run does, unless that leaves a test late that the earliest slots finish by its due date. A slot
+        is an unsaved proposed booking, empty when there is none."""
+        joined = self._place_pass(entries, planned, way_resources, preload, join=True)
+
+        def in_time(entry, slot):
+            due = entry[3]
+            ends = slot._planned_finish() if slot else None
+            return ends is not None and (not due or ends <= due)
+
+        if all(in_time(entry, slot) for entry, slot in zip(entries, joined, strict=True)):
+            return joined
+        earliest = self._place_pass(entries, planned, way_resources, preload, join=False)
+        if any(
+            in_time(entry, first) and not in_time(entry, second)
+            for entry, first, second in zip(entries, earliest, joined, strict=True)
+        ):
+            return earliest
+        return joined
+
+    @api.model
+    def _place_pass(self, entries, planned, way_resources, preload, join):
+        """Place the entries one at a time, each holding its slot for those after it, on a copy of the preload."""
+        if preload is not None:
+            preload = preload._replace(
+                unsaved_planned=list(preload.unsaved_planned), planned_room_uses=list(preload.planned_room_uses)
+            )
+        slots = []
+        for test, way, arrival, due, may_join in entries:
+            not_after = arrival + timedelta(days=HORIZON_DAYS)
             slot = self._place_way(
                 way,
                 arrival,
-                arrival + timedelta(days=HORIZON_DAYS),
+                not_after,
                 planned,
                 test=test,
                 way_resources=way_resources,
                 preload=preload,
+                join_by=(due or not_after) if join and may_join else None,
             )
             if slot:
                 planned |= slot
-        return planned
+            slots.append(slot)
+        return slots
 
     @api.model
     def _held_bookings(self, departments, urgent, exclude):
@@ -450,10 +503,13 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
         return {requests.browse(task.document_id): task.planned_start for task in tasks}
 
     @api.model
-    def _place_way(self, way, not_before, not_after, planned, test=None, way_resources=None, preload=None):
+    def _place_way(
+        self, way, not_before, not_after, planned, test=None, way_resources=None, preload=None, join_by=None
+    ):
         """An unsaved proposed booking at the earliest end of a free slot for the way from not_before, among its
         parameter's authorized people in its department and the machines of its method, or without a machine for the
-        way's own duration; an empty one when there is none."""
+        way's own duration; an empty one when there is none. With join_by, a run the test can join that finishes by
+        join_by comes first."""
         bookings = self.env[MODEL_MACHINE_BOOKING].sudo()
         if preload is not None:
             bookings = bookings.with_context(**{SIMULATION_PRELOAD_CONTEXT: preload})
@@ -481,6 +537,7 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
             not_before=not_before,
             sample=sample,
             planned=planned,
+            join_by=join_by,
         )
         if not found:
             return bookings.browse()

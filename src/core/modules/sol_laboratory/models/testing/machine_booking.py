@@ -694,7 +694,9 @@ class MachineBooking(models.Model, MachineBookingBase):
         return way, machine, start, length
 
     @api.model
-    def _recommend_slot(self, test, people, department, planned=None, due_date=None, ignore=None, method=None):
+    def _recommend_slot(
+        self, test, people, department, planned=None, due_date=None, ignore=None, method=None, join=False
+    ):
         """The way of testing, machine, person, start and slot length that finish the test soonest by its due date,
         among the people, from the department's ways of testing that apply to the sample's type, or only the way the
         customer accepted: on each
@@ -702,7 +704,8 @@ class MachineBooking(models.Model, MachineBookingBase):
         with every bookable room of the way's steps free; None when there is no such slot. planned are the proposed
         bookings the plan being calculated has placed already, which hold their resources as scheduled ones do. The
         due date check asks what-if questions with a due_date other than the test's and with ignore, bookings that
-        count as not there; a plan revision also keeps to the testing method of the booking it moves."""
+        count as not there; a plan revision also keeps to the testing method of the booking it moves. With join, a run
+        the test can join by its due date comes before the slot that finishes first."""
         now = fields.Datetime.now()
         not_after = due_date or test.due_date or now + timedelta(days=HORIZON_DAYS)
         if not_after <= now:
@@ -744,6 +747,7 @@ class MachineBooking(models.Model, MachineBookingBase):
             planned=planned,
             ignore=ignore,
             working=working,
+            join_by=not_after if join else None,
         )
 
     @api.model

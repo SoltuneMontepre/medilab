@@ -20,12 +20,26 @@ class MachineBookingPlacement(models.Model, MachineBookingPlacementBase):
 
     @api.model
     def _choose_slot(
-        self, options, people, not_after, not_before=None, sample=None, planned=None, ignore=None, working=None
+        self,
+        options,
+        people,
+        not_after,
+        not_before=None,
+        sample=None,
+        planned=None,
+        ignore=None,
+        working=None,
+        join_by=None,
     ):
         """The slot that finishes first among the options, each (way, machine, minutes, rooms), and the people, as
         (way, machine, person, start, length); None when none has a free slot by not_after. A tie goes to the option
         listed first, the machine created first, and then to the person listed first. working gives the working
-        intervals of a person by id when the caller has them."""
+        intervals of a person by id when the caller has them. With join_by, a run the sample can join that finishes
+        by join_by comes first."""
+        if join_by is not None:
+            joined = self._join_slot(options, people, join_by, not_before, sample, planned, ignore)
+            if joined:
+                return joined
         best, best_end = None, None
         for way, machine, minutes, rooms in options:
             length = _slot_length(minutes)
@@ -46,6 +60,80 @@ class MachineBookingPlacement(models.Model, MachineBookingPlacementBase):
                 if start and (best_end is None or start + length < best_end):
                     best, best_end = (way, machine, person, start, length), start + length
         return best
+
+    @api.model
+    def _join_slot(self, options, people, due, not_before=None, sample=None, planned=None, ignore=None):
+        """The not-started interval of an option's machine and method with a place for the sample that finishes first
+        by due, its steps in a location included, as (way, machine, person, start, length); None when there is none. A
+        tie goes to the option listed first and then to the person listed first."""
+        now = fields.Datetime.now()
+        after = max(now, not_before) if not_before else now
+        candidates = []
+        for index, (way, machine, minutes, rooms) in enumerate(options):
+            if not machine or not way:
+                continue
+            length = _slot_length(minutes)
+            capacity = self._interval_capacity(machine, way)
+            for start, samples in self._open_intervals(machine, way.method_id, length, after, planned, ignore):
+                has_place = (bool(sample) and sample in samples) or len(samples) < capacity
+                if has_place and start + max(length, _rooms_end(rooms)) <= due:
+                    candidates.append((start + length, index, start, way, machine, length, rooms))
+        for _end, _index, start, way, machine, length, rooms in sorted(candidates, key=lambda item: item[:3]):
+            for person in people:
+                if self._fits(
+                    machine, length, person, start, rooms=rooms, way=way, sample=sample, ignore=ignore, planned=planned
+                ):
+                    return way, machine, person, start, length
+        return None
+
+    @api.model
+    def _interval_capacity(self, machine, way):
+        """How many samples an interval of the way's method on the machine holds."""
+        preload = self._get_simulation_preload()
+        if preload is not None:
+            return preload.capacities.get((machine.id, way.method_id.id), 1)
+        return self._capacity(machine, way)
+
+    @api.model
+    def _open_intervals(self, machine, method, length, after, planned=None, ignore=None):
+        """The intervals of the method and slot length on the machine, reserved or planned, that start after the
+        moment, as (start, the samples they hold), in start order."""
+        ignore_ids = set(ignore.ids) if ignore else set()
+        preload = self._get_simulation_preload()
+        if preload is not None:
+            bookings = [booking for booking in preload.busy if booking.id not in ignore_ids]
+            bookings += [booking for booking, _start, _end in preload.unsaved_planned]
+        else:
+            bookings = list(
+                self.sudo().search_fetch(
+                    [
+                        ("machine_id", "=", machine.id),
+                        ("method_id", "=", method.id),
+                        ("status", "=", "scheduled"),
+                        ("starts_at", ">", after),
+                        ("id", "not in", list(ignore_ids)),
+                    ],
+                    ["starts_at", "ends_at", "machine_id", "method_id", "status", "sample_test_id"],
+                )
+            )
+        bookings += list(planned or self.browse())
+        intervals, seen = {}, set()
+        for booking in bookings:
+            start, end = booking.starts_at, booking.ends_at
+            if (
+                booking in seen
+                or booking.status not in ("proposed", "scheduled")
+                or booking.machine_id != machine
+                or booking.method_id != method
+                or not isinstance(start, datetime)
+                or not isinstance(end, datetime)
+                or start <= after
+                or end - start != length
+            ):
+                continue
+            seen.add(booking)
+            intervals.setdefault(start, set()).add(booking.sample_test_id.sample_id)
+        return sorted(intervals.items(), key=lambda item: item[0])
 
     def _planned_finish(self) -> datetime | None:
         """When the booking is done with every resource: the end of its slot or of its last step in a location,
