@@ -168,7 +168,7 @@ class SampleTestPriority(models.Model, SampleTestPriorityBase):
         due_date = test.due_date
         for booking in bookings:
             finish = booking._planned_finish()
-            if not finish or (due_date and finish > due_date):
+            if finish is None or (due_date and finish > due_date):
                 return True
         return False
 

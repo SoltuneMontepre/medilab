@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import TYPE_CHECKING
 
 from odoo import api, models
@@ -44,14 +45,15 @@ class MachineBookingPlacement(models.Model, MachineBookingPlacementBase):
                     best, best_end = (way, machine, person, start, length), start + length
         return best
 
-    def _planned_finish(self):
+    def _planned_finish(self) -> datetime | None:
         """When the booking is done with every resource: the end of its slot or of its last step in a location,
-        whichever is later; False without a slot."""
+        whichever is later; None without a slot."""
         self.ensure_one()
-        if not self.starts_at or not self.ends_at:
-            return False
+        start, end = self.starts_at, self.ends_at
+        if not isinstance(start, datetime) or not isinstance(end, datetime):
+            return None
         way = self._proposed_way() if self.status == "proposed" else self.sudo().sample_test_id.parameter_method_id
-        return max(self.ends_at, self.starts_at + _rooms_end(self._room_steps(way)))
+        return max(end, start + _rooms_end(self._room_steps(way)))
 
     @api.model
     def _slot_finish(self, slot):
