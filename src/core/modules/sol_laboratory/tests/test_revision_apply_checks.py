@@ -2,6 +2,7 @@ from freezegun import freeze_time
 
 from odoo.exceptions import UserError
 from odoo.tests import tagged
+from odoo.tools import SQL
 
 from .plan_revision_case import AFTERNOON, TUESDAY, WEDNESDAY, PlanRevisionCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_PARAMETER_AUTHORIZATION
@@ -20,15 +21,33 @@ class TestRevisionApplyChecks(PlanRevisionCase):
         self.assertEqual((self.z.starts_at, self.y.starts_at), (WEDNESDAY, AFTERNOON))
 
     def test_a_tester_no_longer_authorized_refuses_the_revision(self):
-        self.env[MODEL_PARAMETER_AUTHORIZATION].search(
-            [("person_id", "=", self.tester.id), ("parameter_id", "=", self.parameter.id)]
-        ).unlink()
+        # The Lab Head removes the authorization in a transaction the recalculation has not followed yet, as when it
+        # commits while the head approves.
+        self.env.flush_all()
+        self.env.cr.execute(
+            SQL(
+                "DELETE FROM medilab_parameter_authorization WHERE person_id = %s AND parameter_id = %s",
+                self.tester.id,
+                self.parameter.id,
+            )
+        )
+        self.env.invalidate_all()
 
         with self.assertRaises(UserError):
             self.revision.with_user(self.head.user_id).action_approve()
 
         self.assertEqual((self.z.starts_at, self.y.starts_at), (WEDNESDAY, AFTERNOON))
         self.assertEqual(self.revision.status, "proposed")
+
+    def test_removing_an_authorization_recalculates_the_plan_and_drops_the_revision(self):
+        self.env[MODEL_PARAMETER_AUTHORIZATION].search(
+            [("person_id", "=", self.tester.id), ("parameter_id", "=", self.parameter.id)]
+        ).unlink()
+
+        self.assertEqual(self.revision.status, "cancelled")
+        with self.assertRaises(UserError):
+            self.revision.with_user(self.head.user_id).action_approve()
+        self.assertEqual((self.z.starts_at, self.y.starts_at), (WEDNESDAY, AFTERNOON))
 
     def test_a_booking_moved_after_the_revision_refuses_it(self):
         moved = WEDNESDAY.replace(hour=13)

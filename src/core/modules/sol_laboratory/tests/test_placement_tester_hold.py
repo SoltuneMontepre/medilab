@@ -1,9 +1,10 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from freezegun import freeze_time
 
 from odoo.tests import tagged
 
+from .assertions import assert_instance
 from .schedule_invariants_case import ScheduleInvariantsCase
 from .scheduling_case import MONDAY
 from odoo.addons.sol_laboratory.constants.models import MODEL_PARAMETER_AUTHORIZATION, MODEL_TEST_REQUEST
@@ -36,7 +37,7 @@ class TestPlacementTesterHold(ScheduleInvariantsCase):
             (booking.starts_at, booking.ends_at) for booking in tests.booking_ids
         )
         self.assertEqual(first_start, MONDAY)
-        self.assertGreaterEqual(second_start, first_end)
+        self.assertGreaterEqual(assert_instance(second_start, datetime), assert_instance(first_end, datetime))
         self.assert_schedule_invariants(tests)
 
     def test_the_simulation_finishes_queued_work_when_the_plan_does(self):

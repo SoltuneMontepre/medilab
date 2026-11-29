@@ -57,7 +57,7 @@ class MachineBookingPlan(models.Model, MachineBookingPlanBase):
                 test = booking.sample_test_id
                 # A queued task holds one authorized tester of the department, the one whose slot finishes first.
                 people = booking.person_id or authorized.get(test.parameter_id.id, booking.person_id)
-                found = people and self._recommend_slot(test, list(people), department, planned=placed)
+                found = self._recommend_slot(test, list(people), department, planned=placed) if people else None
                 values = {"machine_id": False, "starts_at": False, "ends_at": False, "held_person_id": False}
                 if found:
                     way, machine, person, start, length = found

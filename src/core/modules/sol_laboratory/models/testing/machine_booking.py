@@ -261,12 +261,15 @@ class MachineBooking(models.Model, MachineBookingBase):
         # Two transactions do not see each other's bookings, so each could take the last place of an interval, or the
         # same tester at the same time on two machines. Writing the machine rows, then the testers' rows, makes the
         # later one fail on a concurrent update, which retries its request; the fixed order keeps two from deadlocking.
-        for model, ids in ((MODEL_MACHINE, placed.machine_id.ids), (MODEL_PERSON, placed.person_id.ids)):
+        for table, ids in (
+            (self.env[MODEL_MACHINE]._table, placed.machine_id.ids),
+            (self.env[MODEL_PERSON]._table, placed.person_id.ids),
+        ):
             if ids:
                 self.env.cr.execute(
                     SQL(
                         "UPDATE %s SET write_date = write_date WHERE id IN %s",
-                        SQL.identifier(self.env[model]._table),
+                        SQL.identifier(table),
                         tuple(sorted(ids)),
                     )
                 )
