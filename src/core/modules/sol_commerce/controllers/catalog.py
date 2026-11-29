@@ -13,6 +13,8 @@ from odoo.addons.sol_laboratory.services.request_env import request_env
 
 CART_SESSION = "medilab_cart_id"
 CART_DETAILS_SESSION = "medilab_cart_details"
+# Set once the customer submits a cart, so the next item starts a new cart instead of reopening another draft.
+CART_FRESH_SESSION = "medilab_cart_fresh"
 CART_PATH = "/cart"
 CATALOG_PATH = "/catalog"
 ORDERS_PATH = "/orders"
@@ -200,6 +202,7 @@ class Catalog(http.Controller):
             return request.redirect(f"{DETAILS_PATH}?error={quote(str(error))}")
         request.session.pop(CART_SESSION, None)
         request.session.pop(CART_DETAILS_SESSION, None)
+        request.session[CART_FRESH_SESSION] = True
         return request.render("sol_commerce.order_submitted", {"order": order.sudo()})
 
     def _keep_details(self, order, values):
@@ -235,7 +238,7 @@ class Catalog(http.Controller):
         if order and order.order_status == STATUS_DRAFT and order.source == SOURCE_PORTAL:
             if user._is_public() or order._owned_by(user):
                 return order
-        if not user._is_public():
+        if not user._is_public() and not request.session.get(CART_FRESH_SESSION):
             commercial = user.partner_id.commercial_partner_id
             existing = (
                 request_env()[MODEL_SALE_ORDER]

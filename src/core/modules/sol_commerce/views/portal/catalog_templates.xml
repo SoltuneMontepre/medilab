@@ -612,13 +612,17 @@
                     </div>
                 </t>
                 <div id="order_actions" class="d-flex flex-wrap gap-2 mb-4">
+                    <form t-if="order.sudo()._is_portal_draft()" t-att-action="url_for('/orders/%s/continue' % order.id)" method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                        <button type="submit" class="btn btn-primary"><i class="oi me-1" data-icon="shopping_cart" aria-hidden="true" />Continue ordering</button>
+                    </form>
                     <button t-if="cancel_mode == 'cancel'" type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#order_cancel_dialog"><i class="oi me-1" data-icon="cancel" aria-hidden="true" />Cancel</button>
                     <button t-if="cancel_mode == 'request' and not open_request" type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#order_cancellation_dialog"><i class="oi me-1" data-icon="cancel" aria-hidden="true" />Request cancellation</button>
-                    <form t-if="open_request" t-att-action="'/orders/%s/cancellation/withdraw' % order.id" method="post">
+                    <form t-if="open_request" t-att-action="url_for('/orders/%s/cancellation/withdraw' % order.id)" method="post">
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                         <button type="submit" class="btn btn-secondary"><i class="oi me-1" data-icon="undo" aria-hidden="true" />Withdraw request</button>
                     </form>
-                    <form t-if="order.can_reorder()" t-att-action="'/orders/%s/reorder' % order.id" method="post">
+                    <form t-if="order.can_reorder()" t-att-action="url_for('/orders/%s/reorder' % order.id)" method="post">
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                         <t t-call="sol_commerce.order_filter_inputs" />
                         <button type="submit" class="btn btn-secondary"><i class="oi me-1" data-icon="repeat" aria-hidden="true" />Reorder</button>
@@ -626,7 +630,7 @@
                 </div>
                 <div t-if="cancel_mode == 'cancel'" class="modal fade" id="order_cancel_dialog" tabindex="-1" aria-labelledby="order_cancel_title" aria-hidden="true">
                     <div class="modal-dialog">
-                        <form class="modal-content" t-att-action="'/orders/%s/cancel' % order.id" method="post">
+                        <form class="modal-content" t-att-action="url_for('/orders/%s/cancel' % order.id)" method="post">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                             <div class="modal-header">
                                 <h2 class="modal-title fs-5" id="order_cancel_title">Cancel <t t-out="order.name" />?</h2>
@@ -644,7 +648,7 @@
                 </div>
                 <div t-if="cancel_mode == 'request' and not open_request" class="modal fade" id="order_cancellation_dialog" tabindex="-1" aria-labelledby="order_cancellation_title" aria-hidden="true">
                     <div class="modal-dialog">
-                        <form class="modal-content" t-att-action="'/orders/%s/cancellation' % order.id" method="post">
+                        <form class="modal-content" t-att-action="url_for('/orders/%s/cancellation' % order.id)" method="post">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                             <div class="modal-header">
                                 <h2 class="modal-title fs-5" id="order_cancellation_title">Request the cancellation of <t t-out="order.name" /></h2>
@@ -676,7 +680,7 @@
                     <p>Your rating: <t t-out="order.feedback_rating" />/5</p>
                     <p t-if="order.feedback_comment" t-out="order.feedback_comment" />
                 </div>
-                <form t-if="order.can_give_feedback()" t-att-action="'/orders/%s/feedback' % order.id" method="post" class="mb-3">
+                <form t-if="order.can_give_feedback()" t-att-action="url_for('/orders/%s/feedback' % order.id)" method="post" class="mb-3">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                     <div class="mb-2">
                         <t t-foreach="range(1, 6)" t-as="star">

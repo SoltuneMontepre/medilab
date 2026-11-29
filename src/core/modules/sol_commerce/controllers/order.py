@@ -9,7 +9,7 @@ from odoo.http import request
 from odoo.addons.portal.controllers.portal import pager as portal_pager
 from odoo.addons.sol_commerce.constants.models import MODEL_ACCOUNT_PAYMENT, MODEL_PAYMENT_TRANSACTION, MODEL_SALE_ORDER
 from odoo.addons.sol_commerce.constants.orders import PORTAL_ORDERS_PER_PAGE
-from odoo.addons.sol_commerce.controllers.catalog import CART_SESSION, ORDERS_PATH
+from odoo.addons.sol_commerce.controllers.catalog import CART_FRESH_SESSION, CART_PATH, CART_SESSION, ORDERS_PATH
 from odoo.addons.sol_commerce.controllers.portal import InvoicePortal
 from odoo.addons.sol_commerce.models.orders.sale_order_customer import CUSTOMER_STATUSES
 from odoo.addons.sol_laboratory.constants.notifications import VIETNAM_ZONE
@@ -80,6 +80,16 @@ class CustomerOrder(InvoicePortal):
             return request.redirect(f"/orders/{order.id}?error={quote(str(error))}")
         request.session[CART_SESSION] = new.id
         return request.redirect(f"/orders/{new.id}{self._filter_query(self._filters(kwargs))}")
+
+    @http.route("/orders/<int:order_id>/continue", type="http", auth="user", methods=["POST"], **FRONTEND_PAGE)
+    def continue_draft(self, order_id, **kwargs):
+        """Open a draft the customer saved as their cart."""
+        order = self._order(order_id)
+        if not order or not order.sudo()._is_portal_draft():
+            return request.not_found()
+        request.session[CART_SESSION] = order.id
+        request.session.pop(CART_FRESH_SESSION, None)
+        return request.redirect(CART_PATH)
 
     @http.route("/orders/<int:order_id>/cancellation", type="http", auth="user", methods=["POST"], **FRONTEND_PAGE)
     def cancellation(self, order_id, reason=None, **kwargs):

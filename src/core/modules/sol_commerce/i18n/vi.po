@@ -7320,3 +7320,12 @@ msgstr "Các ngày sau"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
 msgid "are too late for your results."
 msgstr "là quá muộn để kịp có kết quả."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"shopping_cart\" aria-"
+"hidden=\"true\"/>Continue ordering"
+msgstr ""
+"<i class=\"oi me-1\" data-icon=\"shopping_cart\" aria-"
+"hidden=\"true\"/>Tiếp tục đặt hàng"

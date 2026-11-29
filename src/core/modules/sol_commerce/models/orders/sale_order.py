@@ -353,6 +353,11 @@ class SaleOrder(models.Model, SaleOrderBase):
         self._catalog_lines()._lock_catalog_price()
         return self
 
+    def _is_portal_draft(self):
+        """Whether the order is a cart the customer has not submitted yet."""
+        self.ensure_one()
+        return self.order_status == STATUS_DRAFT and self.source == SOURCE_PORTAL
+
     def change_catalog_package(self, line, quantity: float, parameters):
         """Make a package already in the cart test the parameters the customer now chose, in the quantity given."""
         self.ensure_one()
