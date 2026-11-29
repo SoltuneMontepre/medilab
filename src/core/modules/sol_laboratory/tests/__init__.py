@@ -263,6 +263,7 @@ from . import (
     test_schedule_transactions,
     test_scheduling_concurrency,
     test_scheduling_http,
+    test_screen_groups,
     test_settings,
     test_shared_capacity_races,
     test_shared_intervals,

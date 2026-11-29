@@ -6,7 +6,7 @@
     "author": "Soltune Montepre",
     "license": "LGPL-3",
     "icon": "/sol_laboratory/static/description/icon.png",
-    "depends": ["base", "web", "hr", "portal", "calendar", "base_install_request"],
+    "depends": ["base", "web", "hr", "portal", "calendar", "base_install_request", "iap"],
     "data": [
         "security/res_groups_data.xml",
         "security/ir.access.csv",
@@ -94,6 +94,7 @@
         "views/system/person_views.xml",
         "views/system/user_link_views.xml",
         "views/system/res_users_views.xml",
+        "views/system/settings_screen_views.xml",
         "views/system/hr_employee_views.xml",
         "views/system/role_views.xml",
         "views/tasks/calendar_event_views.xml",

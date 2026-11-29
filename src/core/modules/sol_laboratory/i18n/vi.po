@@ -675,6 +675,11 @@ msgid "Action Needed"
 msgstr "Cần xử lý"
 
 #. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_ir_actions_act_window
+msgid "Action Window"
+msgstr "Hành động cửa sổ"
+
+#. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_ir_actions_act_window_view
 msgid "Action Window View"
 msgstr "Giao diện của hành động cửa sổ"
@@ -2718,6 +2723,7 @@ msgstr "Hiển thị báo cáo PDF mẫu hóa đơn"
 #: model:ir.model.fields,field_description:sol_laboratory.field_hr_department__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_access__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_ir_actions_act_window__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_actions_act_window_view__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_attachment__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_mail_server__display_name
@@ -3897,6 +3903,7 @@ msgstr "Hr trạng thái hiện diện"
 #: model:ir.model.fields,field_description:sol_laboratory.field_hr_department__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_hr_employee__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_access__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_ir_actions_act_window__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_actions_act_window_view__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_attachment__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_mail_server__id
@@ -9895,6 +9902,12 @@ msgid "You are not allowed to %(action)s these records: %(records)s"
 msgstr ""
 "Bạn không được phép thực hiện hành động %(action)s trên các bản ghi này: "
 "%(records)s"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/ir_actions_act_window.py:0
+msgid "You are not allowed to open this screen."
+msgstr "Bạn không được phép mở màn hình này."
 
 #. module: sol_laboratory
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_customer__vat

@@ -4,6 +4,7 @@ from . import (
     test_audit_documents,
     test_audit_pricing,
     test_balance_due,
+    test_billing_screens,
     test_cart_details,
     test_cart_page,
     test_catalog_page,
