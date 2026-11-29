@@ -57,7 +57,9 @@ class TestSalesScheduleAccess(PlanRevisionCase):
                 moves.search_read([("revision_id", "=", self.revision.id)], [field])
         with self.assertRaises(AccessError):
             self.env[MODEL_PLAN_REVISION].with_user(self.sales.user_id).browse(self.revision.id).read(["reason"])
-        self.assertTrue(moves.search_read([("revision_id", "=", self.revision.id)], ["status", "committed_date"]))
+        # Moves are listed in the order of their new start, which such a role does not read.
+        with self.assertRaises(AccessError):
+            moves.search_read([("revision_id", "=", self.revision.id)], ["status"])
 
     def test_the_head_still_reads_the_moves(self):
         values = self.revision.move_ids.with_user(self.head.user_id).read(list(SCHEDULE_FIELDS))

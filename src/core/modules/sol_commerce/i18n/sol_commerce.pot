@@ -7051,3 +7051,68 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "working days of receiving the samples"
 msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__can_perform
+msgid "Can Be Performed"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__can_perform_reason
+msgid "Can Perform Reason"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__in_time
+msgid "In Time"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__in_time_reason
+msgid "In Time Reason"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__can_perform__no
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__in_time__no
+msgid "No"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__can_perform__unknown
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__in_time__unknown
+msgid "Not yet assessable"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__unmarked_tests
+msgid "Unmarked Tests"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__waiting_agreement_count
+msgid "Waiting Agreement Count"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__waiting_agreement_day
+msgid "Waiting Agreement Day"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__can_perform__yes
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__in_time__yes
+msgid "Yes"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "tests print without the accreditation or quality registration mark."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid ""
+"tests wait for the customer's agreement to a later date; they would finish "
+"on"
+msgstr ""

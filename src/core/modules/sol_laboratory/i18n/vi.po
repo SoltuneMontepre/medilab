@@ -20502,3 +20502,13 @@ msgid ""
 "testing."
 msgstr ""
 "Đơn vị thầu phụ hiện không nhận được phép thử. Hãy chọn cách thử khác."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__waiting_agreement_count
+msgid "Waiting Agreement Count"
+msgstr "Số Chỉ Tiêu Chờ Khách Đồng Ý"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__waiting_agreement_day
+msgid "Waiting Agreement Day"
+msgstr "Ngày Hoàn Tất Khi Khách Đồng Ý"

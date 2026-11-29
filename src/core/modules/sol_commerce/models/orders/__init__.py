@@ -22,6 +22,7 @@ from . import (
     sale_order_customer,
     sale_order_dates,
     sale_order_discount,
+    sale_order_feasibility,
     sale_order_freeze,
     sale_order_line,
     sale_order_line_downpayment,

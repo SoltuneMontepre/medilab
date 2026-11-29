@@ -30,6 +30,7 @@ from . import (
     test_order_confirmation,
     test_order_dates,
     test_order_discount,
+    test_order_feasibility,
     test_order_feedback,
     test_order_form,
     test_order_freeze,

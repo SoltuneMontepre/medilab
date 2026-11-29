@@ -132,6 +132,26 @@ class TestOrderFeasibility(OrderCase):
         for name in (self.parameter.name, self.pair.display_name, self.method.name, self.machine.name):
             self.assertNotIn(name, message)
 
+    def test_the_timeline_finishes_testing_the_day_the_plan_does(self):
+        order = self.order()
+        testing = order._return_estimate()["testing"]
+        order.with_user(self.sales).action_send_quotation()
+        self.pay_advance(order)
+        order.with_user(self.sales).action_confirm_order()
+        request = order.sudo().test_request_id
+
+        # The sample arrives as the estimate counts: by the start of the day after its pickup.
+        with freeze_time(datetime(2026, 10, 13, 7, 55)):
+            request.sample_ids.with_user(self.env.ref("sol_laboratory.person_administrator").user_id).action_receive(
+                "1 bottle", "good"
+            )
+            handovers = self.env["medilab.sample.handover"].search([("sample_id", "in", request.sample_ids.ids)])
+            handovers.write({"received_at": datetime(2026, 10, 13, 7, 55)})
+            proposals = request.sample_ids.test_ids.booking_ids.filtered(lambda booking: booking.status == "proposed")
+
+        self.assertTrue(proposals.mapped("ends_at"))
+        self.assertEqual(max(proposals.mapped("ends_at")).date(), testing)
+
     def make_lab_test(self):
         """A lead test of another request, which holds the machine."""
         order = self.make_quotable_order()

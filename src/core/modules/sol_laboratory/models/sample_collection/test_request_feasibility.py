@@ -36,10 +36,11 @@ class TestRequestFeasibility(models.Model, TestRequestFeasibilityBase):
     _inherit = MODEL_TEST_REQUEST
 
     @api.model
-    def _feasibility(self, items, start, answer_date, urgent=False, exclude=None):
+    def _feasibility(self, items, start, answer_date, urgent=False, exclude=None, order_date=None):
         """Whether the laboratory can perform a test for each item, (sample key, way of testing, sample type), and
         finish them all by the internal due date of answer_date, the expected return date the order answers for, when
-        the samples arrive at start. The tests are placed as the plan would place them, after the work it holds.
+        the samples arrive at start. The tests are placed as the plan would place them, after the work it holds
+        before work of order_date, the expected return date the order will carry, answer_date when not given.
 
         Returns can_perform and in_time, each yes, no or unknown with its reason group when not yes, the earliest date
         the laboratory can return the results or False, the number of tests that print without the accreditation or
@@ -73,7 +74,11 @@ class TestRequestFeasibility(models.Model, TestRequestFeasibilityBase):
             result.update(in_time=ANSWER_UNKNOWN, in_time_reason=REASON_LAB_DATA_INCOMPLETE)
             return result
         simulated = self._simulate_items(
-            [(key, way) for key, way, _sample_type in items], start, urgent=urgent, exclude=exclude, answer_date=answer_date
+            [(key, way) for key, way, _sample_type in items],
+            start,
+            urgent=urgent,
+            exclude=exclude,
+            answer_date=answer_date if order_date is None else order_date,
         )
         for detail, slot in zip(details, simulated["slots"], strict=True):
             detail["slot"] = slot
@@ -98,7 +103,9 @@ class TestRequestFeasibility(models.Model, TestRequestFeasibilityBase):
                 )
             return _("The laboratory cannot finish before the promised date. Ask the head of department.")
         texts = {
-            REASON_NO_EQUIPMENT: _("No suitable equipment at present. Ask the head of department, or revise the quotation."),
+            REASON_NO_EQUIPMENT: _(
+                "No suitable equipment at present. Ask the head of department, or revise the quotation."
+            ),
             REASON_CANNOT_PERFORM_YET: _(
                 "A test cannot be performed yet. Ask the head of department, or revise the quotation."
             ),
@@ -157,6 +164,8 @@ class TestRequestFeasibility(models.Model, TestRequestFeasibilityBase):
             way = way.sudo()
             outside = not way.subcontractor_id and not way._applicability(sample_type).is_accredited
             own = registrations.filtered(lambda registration, way=way: way in registration.parameter_method_ids)
-            expired = bool(own) and all(registration.valid_until and registration.valid_until < today for registration in own)
+            expired = bool(own) and all(
+                registration.valid_until and registration.valid_until < today for registration in own
+            )
             count += bool(outside or expired)
         return count

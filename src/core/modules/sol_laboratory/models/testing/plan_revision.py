@@ -13,6 +13,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PLAN_REVISION,
     MODEL_PLAN_REVISION_MOVE,
 )
+from odoo.addons.sol_laboratory.constants.xml_ids import BOOKING_READER_GROUPS
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_plan_revision as PlanRevisionBase
@@ -35,7 +36,7 @@ class PlanRevision(models.Model, PlanRevisionBase):
         # The department whose plan was recalculated.
         department_id = fields.Many2one(MODEL_DEPARTMENT, required=True, ondelete="restrict", index=True, readonly=True)
         # Why the plan was recalculated: the urgent work it makes room for.
-        reason = fields.Text(required=True, readonly=True)
+        reason = fields.Text(required=True, readonly=True, groups=BOOKING_READER_GROUPS)
         # Proposed until every move to approve is approved, which applies it; rejected by a head; cancelled by a newer
         # recalculation. A proposed revision also keeps the moves held back until Sales records a customer's agreement.
         status = fields.Selection(

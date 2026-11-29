@@ -242,6 +242,7 @@ from . import (
     test_role_grants,
     test_role_lifecycle,
     test_room_finish,
+    test_sales_schedule_access,
     test_sample_collection,
     test_sample_disposal,
     test_sample_label,

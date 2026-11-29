@@ -20311,3 +20311,13 @@ msgid ""
 "The subcontractor cannot take a test at present. Choose another way of "
 "testing."
 msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__waiting_agreement_count
+msgid "Waiting Agreement Count"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__waiting_agreement_day
+msgid "Waiting Agreement Day"
+msgstr ""

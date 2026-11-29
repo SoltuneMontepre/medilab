@@ -18,6 +18,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PLAN_REVISION_MOVE,
 )
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_MACHINE_BOOKING_MOVED
+from odoo.addons.sol_laboratory.constants.xml_ids import BOOKING_READER_GROUPS
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_plan_revision_move as PlanRevisionMoveBase
@@ -45,19 +46,19 @@ class PlanRevisionMove(models.Model, PlanRevisionMoveBase):
         # The department of the booking, whose head approves the move.
         department_id = fields.Many2one(MODEL_DEPARTMENT, required=True, ondelete="restrict", index=True, readonly=True)
         # The machine the booking moves to, one linked to the same method; empty when the way needs no machine.
-        machine_id = fields.Many2one(MODEL_MACHINE, ondelete="restrict", readonly=True)
+        machine_id = fields.Many2one(MODEL_MACHINE, ondelete="restrict", readonly=True, groups=BOOKING_READER_GROUPS)
         # The machine of the slot the booking leaves; empty when the way needs no machine.
         previous_machine_id = fields.Many2one(
-            MODEL_MACHINE, string="Previous Machine", ondelete="restrict", readonly=True
+            MODEL_MACHINE, string="Previous Machine", ondelete="restrict", readonly=True, groups=BOOKING_READER_GROUPS
         )
         # Start of the slot the booking leaves.
-        previous_starts_at = fields.Datetime(string="Previous Start", readonly=True)
+        previous_starts_at = fields.Datetime(string="Previous Start", readonly=True, groups=BOOKING_READER_GROUPS)
         # End of the slot the booking leaves.
-        previous_ends_at = fields.Datetime(string="Previous End", readonly=True)
+        previous_ends_at = fields.Datetime(string="Previous End", readonly=True, groups=BOOKING_READER_GROUPS)
         # New start of the booking.
-        starts_at = fields.Datetime(string="New Start", required=True, readonly=True)
+        starts_at = fields.Datetime(string="New Start", required=True, readonly=True, groups=BOOKING_READER_GROUPS)
         # New end of the booking.
-        ends_at = fields.Datetime(string="New End", required=True, readonly=True)
+        ends_at = fields.Datetime(string="New End", required=True, readonly=True, groups=BOOKING_READER_GROUPS)
         # Proposed until the head of its department approves it, then approved and applied with its revision. Held back
         # when it would finish after the sample test's internal due date: the booking keeps its slot until Sales records
         # the customer's agreement to a new expected return date. In conflict when it would move a pinned booking,
@@ -76,11 +77,13 @@ class PlanRevisionMove(models.Model, PlanRevisionMoveBase):
             index=True,
         )
         # The head of department who approved the move.
-        approved_by_id = fields.Many2one(MODEL_PERSON, string="Approved By", ondelete="restrict", readonly=True)
+        approved_by_id = fields.Many2one(
+            MODEL_PERSON, string="Approved By", ondelete="restrict", readonly=True, groups=BOOKING_READER_GROUPS
+        )
         # The sample test of the booking.
         sample_test_id = fields.Many2one(related="booking_id.sample_test_id")
         # The tester of the booking.
-        person_id = fields.Many2one(related="booking_id.person_id")
+        person_id = fields.Many2one(related="booking_id.person_id", groups=BOOKING_READER_GROUPS)
         # The internal due date of the sample test.
         due_date = fields.Datetime(related="booking_id.sample_test_id.due_date")
         # The expected return date Sales promised the customer.
