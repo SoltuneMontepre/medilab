@@ -86,6 +86,11 @@
     }
 }
 
+// A day of the neighbouring month only fills the week, fainter than a closed day of the month.
+.o_medilab_date_outside {
+    color: $gray-300;
+}
+
 .o_medilab_date_today {
     text-decoration: underline;
     text-underline-offset: 0.2rem;
