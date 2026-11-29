@@ -7329,3 +7329,41 @@ msgid ""
 msgstr ""
 "<i class=\"oi me-1\" data-icon=\"shopping_cart\" aria-"
 "hidden=\"true\"/>Tiếp tục đặt hàng"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+msgid "<i class=\"oi me-1\" data-icon=\"info\" aria-hidden=\"true\"/>Not accredited"
+msgstr "<i class=\"oi me-1\" data-icon=\"info\" aria-hidden=\"true\"/>Chưa được công nhận"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__accreditation
+msgid "Accreditation"
+msgstr "Công Nhận"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__accredited
+msgid "Accredited"
+msgstr "Được công nhận"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__subcontractor
+msgid "Accredited by subcontractor"
+msgstr "Thầu phụ được công nhận"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__not_accredited_names
+msgid "Not Accredited Names"
+msgstr "Chỉ Tiêu Chưa Được Công Nhận"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__not_accredited
+msgid "Not accredited"
+msgstr "Chưa được công nhận"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+msgid "· Not accredited"
+msgstr "· Chưa được công nhận"

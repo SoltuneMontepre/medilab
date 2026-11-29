@@ -20387,3 +20387,9 @@ msgstr "Chỉ lịch đặt máy đề xuất mới có thể đổi máy."
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
 msgid "Return to Plan"
 msgstr "Trả Về Kế Hoạch"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method.py:0
+msgid "%(method)s states no sampling requirement for %(sample_type)s."
+msgstr "%(method)s chưa có yêu cầu lấy mẫu cho %(sample_type)s."

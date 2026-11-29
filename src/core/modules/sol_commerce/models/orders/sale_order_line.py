@@ -374,7 +374,7 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
                     "These ways of testing can no longer be offered; choose another before sending the quotation:\n%s",
                     "\n".join(
                         f"{label}: {line.parameter_method_id.display_name}. "
-                        f"{line.parameter_method_id.sudo()._unavailable_reason() or ''}".strip()
+                        f"{line.parameter_method_id.sudo()._blocked_reason(line.sample_type_id) or ''}".strip()
                         for line, label in zip(unavailable, unavailable._way_label(), strict=True)
                     ),
                 )

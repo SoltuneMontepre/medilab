@@ -538,6 +538,14 @@
                 <field name="sample_type_id" force_save="1" placeholder="Select sample type..." readonly="linked_line_id or linked_virtual_id or not offered_sample_type_ids" invisible="display_type or linked_line_id or linked_virtual_id" options="{'no_create': True}" optional="show" />
                 <field name="offered_method_ids" column_invisible="1" />
                 <field name="parameter_method_id" readonly="not offered_method_ids" options="{'no_create': True}" context="{'medilab_way_by_method': True}" />
+                <field
+                    name="accreditation"
+                    widget="badge"
+                    decoration-success="accreditation in ('accredited', 'subcontractor')"
+                    decoration-warning="accreditation == 'not_accredited'"
+                    optional="show"
+                    invisible="display_type"
+                />
                 <field name="expected_sample_count" readonly="1" optional="show" invisible="display_type or linked_line_id or linked_virtual_id" />
                 <field name="expected_sample_summary" readonly="1" optional="show" invisible="display_type or linked_line_id or linked_virtual_id" />
             </xpath>

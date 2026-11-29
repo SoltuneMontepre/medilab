@@ -21,6 +21,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PARAMETER_METHOD_SAMPLE_TYPE,
     MODEL_PERMISSION_MIXIN,
     MODEL_SAMPLE_TEST,
+    MODEL_SAMPLING_REQUIREMENT,
     MODEL_SUBCONTRACTOR,
     MODEL_TEST_PARAMETER,
     MODEL_TESTING_METHOD,
@@ -212,4 +213,22 @@ class ParameterMethod(models.Model, ParameterMethodBase):
             now = fields.Datetime.now()
             if links and not any(link.machine_id._usable_until() > now for link in links):
                 return self.env._("No machine that runs it is in use with a valid calibration.")
+        return False
+
+    def _blocked_reason(self, sample_type):
+        """Why the way cannot be offered on the sample type now, or False when it can: it is unavailable, or its method
+        states no sample to collect for the sample type, so the samples it needs could not be expected."""
+        self.ensure_one()
+        reason = self._unavailable_reason()
+        if reason:
+            return reason
+        stated = self.env[MODEL_SAMPLING_REQUIREMENT].sudo().search_count(
+            [("method_id", "=", self.method_id.id), ("sample_type_id", "=", sample_type.id)], limit=1
+        )
+        if not stated:
+            return self.env._(
+                "%(method)s states no sampling requirement for %(sample_type)s.",
+                method=self.method_id.display_name,
+                sample_type=sample_type.display_name,
+            )
         return False

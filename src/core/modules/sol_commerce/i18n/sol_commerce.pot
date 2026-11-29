@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 17:47+0000\n"
-"PO-Revision-Date: 2026-11-29 17:47+0000\n"
+"POT-Creation-Date: 2026-11-29 19:01+0000\n"
+"PO-Revision-Date: 2026-11-29 19:01+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -306,6 +306,14 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_list
 msgid "<i class=\"oi me-1\" data-icon=\"filter_alt\" aria-hidden=\"true\"/>Filter"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+msgid "<i class=\"oi me-1\" data-icon=\"info\" aria-hidden=\"true\"/>Not accredited"
 msgstr ""
 
 #. module: sol_commerce
@@ -897,6 +905,21 @@ msgstr ""
 msgid ""
 "Accounting has no sales tax for %(rate)s in %(company)s. Choose one on the "
 "rate."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__accreditation
+msgid "Accreditation"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__accredited
+msgid "Accredited"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__subcontractor
+msgid "Accredited by subcontractor"
 msgstr ""
 
 #. module: sol_commerce
@@ -3652,6 +3675,16 @@ msgstr ""
 msgid ""
 "Nobody has claimed the sample collection of order %(order)s, due at "
 "%(appointment)s."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__not_accredited_names
+msgid "Not Accredited Names"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__not_accredited
+msgid "Not accredited"
 msgstr ""
 
 #. module: sol_commerce
@@ -7172,4 +7205,9 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "working days of receiving the samples"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+msgid "· Not accredited"
 msgstr ""

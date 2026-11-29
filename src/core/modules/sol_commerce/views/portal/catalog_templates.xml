@@ -231,7 +231,7 @@
                                                 <div class="fw-semibold" t-out="line.product_id.display_name" />
                                                 <div t-if="line.linked_line_ids" class="small text-muted" t-out="', '.join(line.linked_line_ids.product_id.mapped('name'))" />
                                                 <a t-if="line.linked_line_ids" class="small" t-att-href="url_for('/catalog/packages/%s?line=%s' % (line.product_id.product_tmpl_id.id, line.id))"><i class="oi me-1" data-icon="tune" aria-hidden="true" />Choose parameters</a>
-                                                <div t-if="line.expected_sample_summary" class="small mt-1"><div class="text-muted">Samples:</div><div class="o_medilab_sample_lines" t-out="line.expected_sample_summary" /></div>
+                                                <div t-if="line.accreditation == 'not_accredited'" class="small text-warning"><i class="oi me-1" data-icon="info" aria-hidden="true" />Not accredited<t t-if="line.not_accredited_names">: <t t-out="line.not_accredited_names" /></t></div><div t-if="line.expected_sample_summary" class="small mt-1"><div class="text-muted">Samples:</div><div class="o_medilab_sample_lines" t-out="line.expected_sample_summary" /></div>
                                                 <div class="small text-muted mt-1"><t t-out="line.price_unit" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" /> each</div>
                                             </div>
                                             <div class="fw-semibold text-nowrap" t-out="line.price_unit * line.product_uom_qty" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
@@ -439,7 +439,7 @@
                                             <li class="d-flex justify-content-between gap-3 py-2 border-bottom">
                                                 <div>
                                                     <div class="fw-semibold"><t t-out="line.product_id.display_name" /><span t-if="line.product_uom_qty &gt; 1" class="text-muted"> × <t t-out="int(line.product_uom_qty)" /></span></div>
-                                                    <div t-if="line.expected_sample_summary" class="small"><div class="text-muted">Samples:</div><div class="o_medilab_sample_lines" t-out="line.expected_sample_summary" /></div>
+                                                    <div t-if="line.accreditation == 'not_accredited'" class="small text-warning"><i class="oi me-1" data-icon="info" aria-hidden="true" />Not accredited<t t-if="line.not_accredited_names">: <t t-out="line.not_accredited_names" /></t></div><div t-if="line.expected_sample_summary" class="small"><div class="text-muted">Samples:</div><div class="o_medilab_sample_lines" t-out="line.expected_sample_summary" /></div>
                                                 </div>
                                                 <span class="text-nowrap" t-out="line.price_unit * line.product_uom_qty" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
                                             </li>
@@ -577,6 +577,7 @@
                                 <tr>
                                     <td>
                                         <span t-out="line.product_id.display_name" />
+                                        <div t-if="line.accreditation == 'not_accredited'" class="small text-warning"><i class="oi me-1" data-icon="info" aria-hidden="true" />Not accredited<t t-if="line.not_accredited_names">: <t t-out="line.not_accredited_names" /></t></div>
                                         <t t-set="tested" t-value="(line.linked_line_ids or line).sudo()" />
                                         <div t-if="line.sample_type_id" class="small text-muted">
                                             <t t-out="line.sample_type_id.name" />
