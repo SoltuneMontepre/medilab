@@ -9,6 +9,7 @@ import {
   SALES,
   TESTER,
   addMember,
+  assign,
   confirmDialog,
   devices,
   foldersOfSample,
@@ -134,6 +135,8 @@ describe("WF-07 laboratory files", () => {
                   ]);
                 });
               });
+              // Giving the tester the sample's testing task lets them use its folders.
+              assign(sample);
               api(testerDevice, "GET", "/folders").then((response) => {
                 const listed = ok(response, "tester lists folders").folders.filter(({ sample: own }) => own?.id === sample.id);
                 expect(listed.map(({ id }) => id)).to.have.members(folders.map(({ id }) => id));

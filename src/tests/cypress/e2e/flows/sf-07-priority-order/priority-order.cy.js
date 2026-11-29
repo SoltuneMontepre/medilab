@@ -72,7 +72,9 @@ describe("Result dates and priority orders", () => {
       cy.signInAs("sales");
       callRefused("sale.order", "action_send_quotation", [[order.id]]).should("match", /priority|ưu tiên/i);
       cy.openRecord(order);
+      cy.intercept("POST", "**/web/dataset/call_button/sale.order/action_decline_priority*").as("declinePriority");
       cy.get(".o_statusbar_buttons button[name=action_decline_priority]:visible").click();
+      cy.wait("@declinePriority").its("response.body").should("not.have.property", "error");
       cy.readRecord(order, ["priority_request", "priority"]).should("deep.include", {
         priority_request: "declined",
         priority: false,

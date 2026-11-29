@@ -77,7 +77,8 @@ describe("WF-03 baseline assignment and scheduling", () => {
       cy.signInAs("head_of_department");
       openMenu(MENU.tasks, MENU.departmentQueue);
       search(sample.code, { grouped: true });
-      cy.contains(".o_group_header", "Chemistry").click();
+      // The queue opens each department's group under its name.
+      cy.contains(".o_group_header", "Chemistry").should("be.visible");
       step("The head assigns the sample to a tester");
       cy.contains(".o_data_row", chromium.task.name).find("button[name=action_assign_sample]").click();
       cy.get(".modal .o_field_widget[name=task_ids] .o_tag").should("have.length", 2);

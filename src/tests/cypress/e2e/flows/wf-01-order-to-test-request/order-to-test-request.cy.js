@@ -7,6 +7,7 @@ import {
   REASON,
   SAMPLING_LINES,
   clearCarts,
+  continueToDetails,
   currentRequest,
   declineQuotation,
   latestQuotation,
@@ -40,7 +41,8 @@ describe("WF-01 Order to confirmed test request", () => {
     step("Customer submits the order; sales and the laboratory choose the sample type and way of testing");
     cy.get("select[name=sample_type_id]").should("not.exist");
     cy.get("select[name=parameter_method_id]").should("not.exist");
-    cy.get("form[action='/cart/submit'] button[type=submit]").first().click();
+    continueToDetails();
+    cy.get("form[action='/cart/submit'] button[type=submit]").click();
     cy.contains("h1", "Order submitted");
     cy.contains("p", "is in the sales queue.")
       .invoke("text")
@@ -136,9 +138,8 @@ describe("WF-01 Order to confirmed test request", () => {
     newRecord("/odoo/lab-orders");
     pick("customer_id", "Công ty TNHH Nước Uống Sạch");
     pick("partner_id", "Phạm Thị Hoa");
-    cy.get(".o_field_widget[name=expected_collection_date] input").type(`${pickupDay("vi-VN")}{enter}`);
+    cy.get(".o_field_widget[name=expected_collection_date] input").type("31/12/2099{enter}");
     step("Sales adds Lead (Pb), whose price fills in, and saves the order");
-    cy.get(".o_field_widget[name=expected_collection_date] input").clear().type("31/12/2099{enter}");
     cy.get(".o_field_widget[name=product_line_ids] .o_field_x2many_list_row_add button").first().click();
     pick("product_template_id", "Chì (Pb)");
     cy.get(".o_field_widget[name=product_line_ids] .o_data_row").should("contain", "280.000");
@@ -159,9 +160,11 @@ describe("WF-01 Order to confirmed test request", () => {
     becomeVisitor();
     cy.contains(".card h3", "Lead (Pb)").closest(".card").find("button[type=submit]").click();
     step("The visitor gives a name and an e-mail address and submits the cart");
+    continueToDetails();
     cy.get("form[action='/cart/submit'] input[name=name]").type("Lê Văn Khách");
     cy.get("form[action='/cart/submit'] input[name=email]").type(email);
-    cy.get("form[action='/cart/submit'] button[type=submit]").first().click();
+    cy.get("label[for=collection_method_drop_off]").click();
+    cy.get("form[action='/cart/submit'] button[type=submit]").click();
     cy.contains("h1", "Order submitted");
     step("The order waits unclaimed in the sales queue");
     callAs("demo.head_of_sales", "sale.order", "search_read", [[["partner_id.email", "=", email]]], {

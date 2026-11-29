@@ -1,4 +1,4 @@
-import { assign, receivedSample } from "./flows/wf-03-testing-scheduling/setup";
+import { receivedSample } from "./flows/wf-03-testing-scheduling/setup";
 
 const PASSWORD = "demo";
 // The lead results of the bottled water in testing: version 1 is signed by the head of chemistry, version 2 and
@@ -21,9 +21,9 @@ function openCurrentResultVersion() {
 
 describe("Sample folders and signing file versions", () => {
   it("lets the head of department create the folders of a sample they test", () => {
-    // A sample of its own, received and assigned, so that it has no folders whatever other specs left.
+    // A sample of its own, received and not assigned yet, so that it has no folders whatever other specs left: giving its
+    // testing task to a person would create them.
     receivedSample().then((sample) => {
-      assign(sample);
       signIn("demo.head_of_department");
       cy.visit("/odoo/samples");
 
