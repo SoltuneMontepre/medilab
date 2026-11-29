@@ -152,3 +152,33 @@ class TestSimulationPlanAgreement(ScheduleInvariantsCase, LocationCase):
         self.assertEqual(starts, [MONDAY] * 4 + [MONDAY + load] * 2)
         self.assertEqual(simulated["finish"], MONDAY + 2 * load)
         self.assertFalse(simulated["missing"])
+
+    def test_an_expected_test_due_soon_is_held_before_an_order_due_soon_of_its_date(self):
+        # Promised for Tuesday, both are due at the end of Monday, within the urgency threshold: the plan places them as
+        # due soon, the expected test first since its request was confirmed before the order arrives.
+        tuesday = MONDAY.date() + timedelta(days=1)
+        self.authorize_only(self.tester)
+        self.load.capacity = 1
+        cadmium = self.ways[1]
+        request = self.env[MODEL_TEST_REQUEST].create(
+            {
+                "customer_id": self.customer.id,
+                "committed_date": tuesday,
+                "sample_ids": [
+                    Command.create(
+                        {
+                            "customer_sample_name": "Expected sample",
+                            "sample_type_id": self.sample_type.id,
+                            "physical_state": "liquid",
+                            "test_ids": [Command.create({"parameter_id": cadmium.parameter_id.id})],
+                        }
+                    )
+                ],
+            }
+        )
+        request.action_confirm()
+        self.assertEqual(request.sample_ids.test_ids.priority, "due_soon", "Precondition")
+
+        simulated = self.env[MODEL_TEST_REQUEST]._simulate_items([(0, cadmium)], MONDAY, answer_date=tuesday)
+
+        self.assertEqual(simulated["slots"][0][2], MONDAY + timedelta(minutes=120))

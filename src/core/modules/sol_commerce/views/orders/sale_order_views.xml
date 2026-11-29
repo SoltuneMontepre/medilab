@@ -381,6 +381,9 @@
                 <div class="text-warning" colspan="2" invisible="not waiting_agreement_count">
                     <field name="waiting_agreement_count" class="d-inline" /> tests wait for the customer's agreement to a later date; they would finish on <field name="waiting_agreement_day" class="d-inline" />.
                 </div>
+                <div class="text-warning" colspan="2" invisible="not confirmation_warning">
+                    Confirmed although the laboratory answered: <field name="confirmation_warning" class="d-inline" readonly="1" />
+                </div>
             </xpath>
             <!-- The order's one tax is chosen above the totals it decides. -->
             <xpath expr="//group[@name='sale_total']/field[@name='tax_totals']" position="before">

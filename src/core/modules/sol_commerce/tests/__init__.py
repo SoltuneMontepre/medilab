@@ -28,6 +28,7 @@ from . import (
     test_order_cancellation,
     test_order_cart,
     test_order_confirmation,
+    test_order_confirmation_feasibility,
     test_order_dates,
     test_order_discount,
     test_order_feasibility,

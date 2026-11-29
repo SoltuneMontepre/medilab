@@ -160,7 +160,9 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
         if order_key is not None:
             keys = {}
             for department in initial_planned.department_id:
-                held = initial_planned.filtered(lambda booking, department=department: booking.department_id == department)
+                held = initial_planned.filtered(
+                    lambda booking, department=department: booking.department_id == department
+                )
                 keys.update(held.sample_test_id._plan_keys(department))
             initial_planned = initial_planned.filtered(
                 lambda booking: booking.is_pinned or keys[booking.sample_test_id.id] < order_key
@@ -178,7 +180,9 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
                 & Domain("status", "in", ("waiting", "assigned"))
             )
         )
-        tests.fetch(["accepted_method_id", "parameter_method_id", "parameter_id", "sample_id"])
+        tests.fetch(
+            ["accepted_method_id", "parameter_method_id", "parameter_id", "sample_id", "due_date", "marked_urgent"]
+        )
         tests.sample_id.fetch(["sample_type_id", "request_id"])
         tests.sample_id.request_id.fetch(["committed_date", "priority"])
         way_cache = {}
@@ -186,7 +190,7 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
         held_tests = self.env[MODEL_SAMPLE_TEST].sudo().browse()
         for test in tests:
             sample = test.sample_id
-            if urgent and not sample.request_id.priority:
+            if urgent and test.priority != "urgent":
                 continue
             key = (
                 test.accepted_method_id.id,
@@ -210,8 +214,9 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
                 continue
             appointment = appointments.get(test.sample_id.request_id)
             arrival = appointment if isinstance(appointment, datetime) and appointment > now else now
+            # The class the plan gives the test once its sample arrives: urgent, due soon or normal.
             held_key = (
-                PRIORITY_RANKS["urgent" if test.sample_id.request_id.priority else "normal"],
+                PRIORITY_RANKS[test.priority or "normal"],
                 test.sample_id.request_id.committed_date or date.max,
                 arrival,
                 test.id,

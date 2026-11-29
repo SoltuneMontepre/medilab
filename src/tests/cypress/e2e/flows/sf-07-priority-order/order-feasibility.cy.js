@@ -1,8 +1,9 @@
-import { callAs, callRefused } from "../../../support/odoo";
+import { callAs, callRefused, refAs } from "../../../support/odoo";
 import { step } from "../../../support/steps";
 import { orderAt } from "../wf-01-order-to-test-request/setup";
 
 const SALES = "demo.sales";
+const ADMINISTRATOR = "demo.administrator";
 const ANSWERS = ["can_perform", "can_perform_reason", "in_time", "in_time_reason"];
 // A time of day, which Sales never reads in an answer.
 const TIME_OF_DAY = /\b\d{1,2}:\d{2}\b/;
@@ -14,12 +15,49 @@ function inDays(days) {
 
 // The names of the demo machines and testers, which no answer names.
 function hiddenNames() {
-  return callAs("demo.administrator", "medilab.machine", "search_read", [[]], { fields: ["name", "code"] }).then(
-    (machines) =>
-      callAs("demo.administrator", "medilab.person", "search_read", [[["department_id", "!=", false]]], {
-        fields: ["name"],
-      }).then((people) => [...machines.flatMap((machine) => [machine.name, machine.code]), ...people.map((p) => p.name)]),
+  return callAs("demo.administrator", "medilab.machine", "search_read", [[]], { fields: ["name", "code"] }).then((machines) =>
+    callAs("demo.administrator", "medilab.person", "search_read", [[["department_id", "!=", false]]], {
+      fields: ["name"],
+    }).then((people) => [...machines.flatMap((machine) => [machine.name, machine.code]), ...people.map((p) => p.name)]),
   );
+}
+
+// Sets whether confirming an order that is no longer feasible warns or refuses, as the administrator does in Settings.
+function confirmationSetting(value) {
+  return callAs(ADMINISTRATOR, "res.config.settings", "create", [{ confirmation_feasibility: value }]).then((id) =>
+    callAs(ADMINISTRATOR, "res.config.settings", "execute", [[id]]),
+  );
+}
+
+// The machines that run the methods of the demo lead's in-house ways, with their status.
+function leadMachines() {
+  return refAs(ADMINISTRATOR, "sol_demo.demo_test_parameter_lead")
+    .then(({ id }) =>
+      callAs(
+        ADMINISTRATOR,
+        "medilab.parameter.method",
+        "search_read",
+        [
+          [
+            ["parameter_id", "=", id],
+            ["subcontractor_id", "=", false],
+          ],
+        ],
+        {
+          fields: ["method_id"],
+        },
+      ),
+    )
+    .then((ways) =>
+      callAs(ADMINISTRATOR, "medilab.machine.method", "search_read", [[["method_id", "in", ways.map((way) => way.method_id[0])]]], {
+        fields: ["machine_id"],
+      }),
+    )
+    .then((links) => callAs(ADMINISTRATOR, "medilab.machine", "read", [[...new Set(links.map((link) => link.machine_id[0]))], ["name", "status"]]));
+}
+
+function orderStatus(order) {
+  return callAs(SALES, "sale.order", "read", [[order.id], ["order_status", "confirmation_warning"]]).then(([read]) => read);
 }
 
 describe("Order answers", () => {
@@ -61,5 +99,56 @@ describe("Order answers", () => {
     cy.signInAs("sales");
     callRefused("medilab.plan.revision.move", "search_read", [[]], { fields: ["starts_at"] }).should("be.a", "string");
     callRefused("medilab.plan.revision", "search_read", [[]], { fields: ["reason"] }).should("be.a", "string");
+  });
+
+  describe("Confirming an order that is no longer feasible", () => {
+    let machines = [];
+
+    beforeEach(() => {
+      leadMachines().then((found) => {
+        expect(found, "machines of the lead method").to.not.be.empty;
+        machines = found;
+      });
+    });
+
+    afterEach(() => {
+      confirmationSetting("warn");
+      cy.then(() => machines.forEach((machine) => callAs(ADMINISTRATOR, "medilab.machine", "write", [[machine.id], { status: machine.status }])));
+    });
+
+    function noMachineInUse() {
+      return callAs(ADMINISTRATOR, "medilab.machine", "write", [machines.map((machine) => machine.id), { status: "under_repair" }]);
+    }
+
+    it("TC-F59-03 refuses under Refuse an accepted order no machine can test now, naming no machine", () => {
+      orderAt("accepted").then((order) => {
+        confirmationSetting("refuse");
+        cy.then(noMachineInUse);
+        step("Sales confirms the paid order after its machines went out of use");
+        cy.signInAs("sales");
+        cy.openRecord(order);
+        cy.expectRefusal({
+          action: () => cy.get("button[name=action_confirm_order]").click(),
+          message: "Hiện chưa có thiết bị phù hợp",
+          read: () => orderStatus(order),
+        });
+        cy.contains(".o_error_dialog", "Hãy sửa báo giá với khách hàng").then(($dialog) =>
+          machines.forEach((machine) => expect($dialog.text()).not.to.contain(machine.name)),
+        );
+        orderStatus(order).its("order_status").should("eq", "claimed");
+      });
+    });
+
+    it("TC-F59-03 confirms under Warn and shows the reason it was confirmed despite", () => {
+      orderAt("accepted").then((order) => {
+        cy.then(noMachineInUse);
+        step("Sales confirms the paid order under the default setting");
+        cy.signInAs("sales");
+        cy.openRecord(order);
+        cy.get("button[name=action_confirm_order]").click();
+        cy.contains(".text-warning", "Đã xác nhận dù phòng thí nghiệm trả lời").should("contain", "Chưa có thiết bị phù hợp");
+        orderStatus(order).should("deep.include", { order_status: "confirmed", confirmation_warning: "no_equipment" });
+      });
+    });
   });
 });

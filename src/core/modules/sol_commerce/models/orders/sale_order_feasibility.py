@@ -8,9 +8,10 @@ from odoo.addons.sol_laboratory.constants.feasibility import (
     ANSWER_UNKNOWN,
     ANSWER_YES,
     REASON_LAB_DATA_INCOMPLETE,
+    REASON_NOT_BEFORE_DATE,
     REASON_ORDER_INCOMPLETE,
 )
-from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_REQUEST
+from odoo.addons.sol_laboratory.constants.models import MODEL_COMMITTED_DATE_CHANGE, MODEL_TEST_REQUEST
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_sale_order as SaleOrderFeasibilityBase
@@ -58,11 +59,12 @@ class SaleOrderFeasibility(models.Model, SaleOrderFeasibilityBase):
         "product_line_ids.product_id",
         "product_line_ids.sample_type_id",
         "product_line_ids.parameter_method_id",
+        "test_request_id",
     )
     def _compute_feasibility(self):
         requests = self.env[MODEL_TEST_REQUEST].sudo()
         for order in self:
-            answers = order._feasibility_answers() if order.state in ANSWERED_STATES else None
+            answers = order._feasibility_answers() if order.state in ANSWERED_STATES else order._changed_date_answers()
             if not answers:
                 order.update(dict.fromkeys(ANSWER_FIELDS, False) | {"unmarked_tests": 0})
                 continue
@@ -110,6 +112,24 @@ class SaleOrderFeasibility(models.Model, SaleOrderFeasibilityBase):
         if not lines or not self.expected_collection_date:
             return True
         return any(not line.sample_type_id or not line._resolved_ways() for line in lines)
+
+    def _changed_date_answers(self):
+        """In time for a confirmed order whose expected return date changed: no while a test of its request is at risk
+        of missing it; None for any other confirmed order. It never refuses anything."""
+        self.ensure_one()
+        request = self.sudo().test_request_id
+        changes = self.env[MODEL_COMMITTED_DATE_CHANGE].sudo()
+        if not request or not changes.search_count([("request_id", "=", request.id)], limit=1):
+            return None
+        late = any(request.sample_ids.test_ids.mapped("at_risk"))
+        return {
+            "can_perform": False,
+            "can_perform_reason": False,
+            "in_time": ANSWER_NO if late else ANSWER_YES,
+            "in_time_reason": REASON_NOT_BEFORE_DATE if late else False,
+            "earliest_date": False,
+            "unmarked": 0,
+        }
 
     def _feasibility_answers(self):
         """The order's answers from the laboratory's feasibility check, read as superuser."""

@@ -158,6 +158,7 @@ from . import (
     test_laboratory_upload_verification_pass,
     test_laboratory_uploads,
     test_languages,
+    test_last_place_races,
     test_legacy_task_links,
     test_location_bookings,
     test_locations,

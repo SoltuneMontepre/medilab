@@ -10,6 +10,9 @@
                     <setting id="payment_deadline_setting">
                         <field name="payment_deadline_days" class="o_light_label" />
                     </setting>
+                    <setting id="confirmation_feasibility_setting">
+                        <field name="confirmation_feasibility" widget="radio" options="{'horizontal': true}" />
+                    </setting>
                 </block>
                 <block title="Priority Orders" name="priority_setting_container">
                     <setting id="priority_orders_setting" help="Customers and Sales may ask for results earlier than the standard turnaround.">

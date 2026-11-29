@@ -2,6 +2,7 @@ from datetime import date
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
+from odoo.tools import SQL
 from odoo.tools.misc import format_date
 
 from odoo.addons.sol_laboratory.constants.feasibility import (
@@ -18,6 +19,7 @@ from odoo.addons.sol_laboratory.constants.feasibility import (
     REASON_SUBCONTRACTOR_UNAVAILABLE,
 )
 from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_DEPARTMENT,
     MODEL_PARAMETER_METHOD,
     MODEL_QUALITY_REGISTRATION,
     MODEL_RES_CONFIG_SETTINGS,
@@ -34,6 +36,20 @@ else:
 # Yêu Cầu Thử Nghiệm: whether the laboratory can perform an order's tests, and finish them by a date. It only reads.
 class TestRequestFeasibility(models.Model, TestRequestFeasibilityBase):
     _inherit = MODEL_TEST_REQUEST
+
+    @api.model
+    def _lock_departments(self, departments):
+        """Write the rows of the departments before checking work of theirs that a confirmation then holds. Two
+        transactions do not see each other's held work, so each could take the last place; the later one fails on a
+        concurrent update, which retries its request on what the first committed."""
+        if departments:
+            self.env.cr.execute(
+                SQL(
+                    "UPDATE %s SET write_date = write_date WHERE id IN %s",
+                    SQL.identifier(self.env[MODEL_DEPARTMENT]._table),
+                    tuple(sorted(departments.ids)),
+                )
+            )
 
     @api.model
     def _feasibility(self, items, start, answer_date, urgent=False, exclude=None, order_date=None):

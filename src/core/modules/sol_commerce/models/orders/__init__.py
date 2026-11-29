@@ -19,6 +19,7 @@ from . import (
     sale_order_analysis,
     sale_order_collection,
     sale_order_confirmation,
+    sale_order_confirmation_feasibility,
     sale_order_customer,
     sale_order_dates,
     sale_order_discount,
