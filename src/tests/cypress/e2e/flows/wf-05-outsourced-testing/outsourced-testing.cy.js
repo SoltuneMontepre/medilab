@@ -22,6 +22,8 @@ import {
 const SERVICE = "Viettel Post";
 const TRACKING = "VTP 8402 1157 2210";
 const FAILURE = "Xe giao mẫu hỏng giữa đường, thùng bảo quản mất lạnh.";
+// Days Northern takes to test Lead by its way of testing, which sets when a dispatch expects the results back.
+const NORTHERN_TURNAROUND = 3;
 
 // A date as an English list shows it, such as "Nov 4"; another year follows it.
 function listedDate(date) {
@@ -30,8 +32,7 @@ function listedDate(date) {
 
 describe("WF-05 Outsourced testing", () => {
   it("TC-WF05-M lets the head accept a suggestion, staff carry the dispatch, the subcontractor confirm receipt and enter the result and the head approve it", () => {
-    // Northern returns lead results six days after the samples are sent.
-    const expected = inDays(6);
+    const expected = inDays(NORTHERN_TURNAROUND);
     clearDrafts();
     suggestedTest().then((test) => {
       step("The head of department outsources the suggested test");
@@ -151,7 +152,7 @@ describe("WF-05 Outsourced testing", () => {
         expect(read.courier_id[1]).to.equal("Vo Van Tai");
         expect(read.delivery_service).to.equal(SERVICE);
         expect(read.tracking_number).to.equal(TRACKING);
-        expect(read.expected_date).to.equal(inDays(6));
+        expect(read.expected_date).to.equal(inDays(NORTHERN_TURNAROUND));
       });
     });
   });

@@ -99,10 +99,11 @@ class SchedulingCase(RequestCase, PeopleCase):
 
     @classmethod
     def testing_task(cls, test, assignee=None, department=None):
-        """The testing task a received sample gives the test, assigned to the person when one is given, who is authorized
-        for its parameter; the department has received the sample."""
+        """The testing task the department's scan of a received sample gives the test, assigned to the person when one
+        is given, who is authorized for its parameter. A test the department does not do by default gets its task in the
+        department all the same."""
         cls.receive(test.sample_id, department or cls.department)
-        task = cls.env[MODEL_TASK]._create_for_event(
+        task = test._testing_task() or cls.env[MODEL_TASK]._create_for_event(
             SAMPLE_RECEIVED_TRIGGER, document=test, department=department or cls.department, deadline=test.due_date
         )
         if assignee:

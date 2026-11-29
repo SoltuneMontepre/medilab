@@ -7,7 +7,7 @@ from odoo.tools.binary import BinaryBytes
 from odoo.tools.pdf import PdfFileWriter
 
 from .demo_orders import _xml_id
-from .demo_results import _enter
+from .demo_results import _enter, _scan
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLE_TEST,
     MODEL_SAMPLE_TYPE,
@@ -94,7 +94,7 @@ def seed_agreed_outsourcing(env):
     in_house = env.ref("sol_demo.demo_parameter_method_lead_aas")
 
     agreed = _received_tests(env, "nuoc_sach", SURFACE_WATER, "lead", AGREED_SAMPLE, BOTTLES, way=northern)
-    agreed.with_user(head)._accept_outsourcing(northern)
+    _accept(head, agreed, northern)
     changed = _received_tests(env, "nuoc_sach", SURFACE_WATER, "lead", IN_HOUSE_SAMPLE, BOTTLES, way=in_house)
     changed.outsourcing_suggested = False
     # A blank page stands for the report Northern Testing Laboratory returned.
@@ -127,8 +127,8 @@ def seed_same_method_outsourcing(env):
 
 
 def _received_tests(env, customer, kind, parameter, names, quantity, way=None):
-    """Received samples whose tests are assigned to the tester and that no machine can finish in time, on the way of
-    testing the customer accepted when one is given."""
+    """Received samples their department scanned, whose tests are assigned to the tester, on the way of testing the
+    customer accepted when one is given."""
     accepted = {"parameter_method_id": way.id, "accepted_method_id": way.id} if way else {}
     request = env[MODEL_TEST_REQUEST].create(
         {
@@ -166,6 +166,7 @@ def _received_tests(env, customer, kind, parameter, names, quantity, way=None):
     request.sample_ids.with_user(env.ref("sol_demo.demo_res_users_sample_delivery_staff")).action_receive(
         quantity, "good"
     )
+    _scan(env, request.sample_ids)
     tests = request.sample_ids.test_ids.sorted("id")
     env[MODEL_TASK].search([("document_model", "=", MODEL_SAMPLE_TEST), ("document_id", "in", tests.ids)]).write(
         {
@@ -174,13 +175,19 @@ def _received_tests(env, customer, kind, parameter, names, quantity, way=None):
             "status": "assigned",
         }
     )
-    tests.outsourcing_suggested = True
     return tests
+
+
+def _accept(head, test, way):
+    """The head of department accepts a suggestion to outsource the test, which stands for no machine finishing it in
+    time; the department's plan may have recalculated the suggestion since the test arrived."""
+    test.outsourcing_suggested = True
+    return test.with_user(head)._accept_outsourcing(way)
 
 
 def _send(head, test, way, sent_date, expected_date, **carrier):
     """The head of department accepts the suggestion and sends the test's dispatch."""
-    dispatch = test.with_user(head)._accept_outsourcing(way)
+    dispatch = _accept(head, test, way)
     dispatch.write({"sent_date": sent_date, "expected_date": expected_date, **carrier})
     dispatch.action_send()
     return dispatch

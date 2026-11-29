@@ -1,5 +1,6 @@
 import { callAs, refAs } from "../../../support/odoo";
-import { ADMINISTRATOR, HEAD, awayFromQuarterHour, ownTests, receiveInDepartments, testingTasks } from "./setup";
+import { receiveInDepartments } from "../../../support/reception";
+import { ADMINISTRATOR, HEAD, awayFromQuarterHour, ownTests, testingTasks } from "./setup";
 
 const RECEPTION = "demo.sample_delivery_staff";
 export const RUN = 4 * 3600000;

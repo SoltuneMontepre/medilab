@@ -1,4 +1,5 @@
 import { callAs, refAs } from "../../../../support/odoo";
+import { receiveInDepartments } from "../../../../support/reception";
 
 const RECEPTION = "demo.sample_delivery_staff";
 const HEAD = "demo.head_of_department";
@@ -57,12 +58,13 @@ export function enteredResult({ sent = false } = {}) {
     .then((requestId) => {
       callAs(RECEPTION, "medilab.test.request", "action_confirm", [[requestId]]);
       return callAs(RECEPTION, "medilab.sample", "search_read", [[["request_id", "=", requestId]]], {
-        fields: ["test_ids"],
+        fields: ["code", "test_ids"],
       });
     })
     .then(([sample]) => {
       ids.test = sample.test_ids[0];
       callAs(RECEPTION, "medilab.sample", "action_receive", [[sample.id], "1 chai", "good"]);
+      receiveInDepartments(sample);
       return callAs(ADMINISTRATOR, "medilab.task", "search", [
         [
           ["document_model", "=", "medilab.sample.test"],

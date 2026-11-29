@@ -1,7 +1,7 @@
 import { step } from "../../../support/steps";
 import { callAs, callRefused, refAs } from "../../../support/odoo";
 import { search } from "../../../support/form";
-import { ADMIN, BY_EMAIL, BY_POST, HEAD, LAB_HEAD, PARAMETERS, REISSUED, REPORT, STAFF, assignToTester, draftReport, personNames, reportHtml, testingTasks } from "./setup";
+import { ADMIN, BY_EMAIL, BY_POST, HEAD, LAB_HEAD, PARAMETERS, REISSUED, REPORT, STAFF, assignToTester, draftReport, personNames, reportHtml, reviewPdf, testingTasks } from "./setup";
 
 const ACTIONS = ".o_form_view .o_statusbar_buttons";
 let stalePartnerForCleanup;
@@ -288,11 +288,12 @@ describe("WF-06 Report release", () => {
           cy.signInAs("lab_head");
           listRows("reports-to-sign").should("contain.text", read.request_id[1]);
         });
-        // The replacement waits for its own prepared PDF before the lab head can sign it.
-        step("The replacement waits for its own PDF before the lab head signs it");
+        step("MediLab prepares the replacement's own PDF, which the lab head may then sign");
+        reviewPdf(replacement);
         callAs(LAB_HEAD, REPORT, "read", [[replacement.id], ["approval_can_sign"]])
           .its("0.approval_can_sign")
-          .should("eq", false);
+          .should("eq", true);
+        readAs(report, ["status"]).its("status").should("eq", "issued");
         step("The customer still downloads the issued report, not the draft replacement");
         cy.signInAs("customer");
         cy.request(`/my/test-reports/${report.id}/download`).its("headers.content-type").should("contain", "application/pdf");
@@ -338,7 +339,7 @@ describe("WF-06 Report release", () => {
             expect(task.note).to.contain(reason);
             cy.signInAs("head_of_department");
             cy.visit("/odoo/department-queue");
-            cy.contains(".o_searchview_facet", "Department").find(".o_facet_remove").click();
+            cy.contains(".o_searchview_facet", "Queue").find(".o_facet_remove").click();
             search(task.name);
             cy.contains(".o_data_row", task.name).should("be.visible");
             step("The department tests it again and approves it");
@@ -395,6 +396,8 @@ describe("WF-06 feature acceptance criteria", () => {
 
   it("TC-F43-03 refuses to reject a report without a reason or without naming a result", () => {
     draftReport().then(({ report }) => {
+      // Preparing the PDF changes the report, which the refusal must not.
+      reviewPdf(report);
       cy.signInAs("lab_head");
       cy.openRecord(report);
       cy.contains(`${ACTIONS} button`, "Reject").click();
@@ -412,6 +415,8 @@ describe("WF-06 feature acceptance criteria", () => {
 
   it("TC-F45-03 refuses to deliver an unissued report, and lets a customer download only their own reports", () => {
     draftReport().then(({ report }) => {
+      // Preparing the PDF holds the report, so delivering it before then is refused as busy.
+      reviewPdf(report);
       cy.signInAs("sample_delivery_staff");
       cy.openRecord(report);
       cy.get(`${ACTIONS} button[name=action_record_delivery]`).should("not.exist");

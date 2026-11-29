@@ -1,4 +1,5 @@
 import { callAs, refAs } from "../../../support/odoo";
+import { receiveInDepartments } from "../../../support/reception";
 
 const RECEPTION = "demo.sample_delivery_staff";
 const HEAD = "demo.head_of_department";
@@ -49,11 +50,12 @@ export function assignedTest(parameterId, { name, regulation } = {}) {
     .then((request) => {
       ids.request = request;
       callAs(RECEPTION, "medilab.test.request", "action_confirm", [[request]]);
-      return callAs(RECEPTION, "medilab.sample", "search_read", [[["request_id", "=", request]]], { fields: ["test_ids"] });
+      return callAs(RECEPTION, "medilab.sample", "search_read", [[["request_id", "=", request]]], { fields: ["code", "test_ids"] });
     })
     .then(([sample]) => {
       ids.test = sample.test_ids[0];
       callAs(RECEPTION, "medilab.sample", "action_receive", [[sample.id], "2 chai", "good"]);
+      receiveInDepartments(sample);
       return callAs(HEAD, "medilab.task", "search", [
         [
           ["document_model", "=", "medilab.sample.test"],

@@ -1,4 +1,5 @@
 import { callAs, portalPostAs, refAs } from "../../../support/odoo";
+import { receiveInDepartments } from "../../../support/reception";
 import { helper } from "../../../support/steps";
 
 const RECEPTION = "demo.sample_delivery_staff";
@@ -140,6 +141,7 @@ export const assignedTest = helper("assignedTest", function assignedTest(kind = 
     .then(([sample]) => {
       Object.assign(test, { id: sample.test_ids[0], code: sample.code, sampleName: sample.customer_sample_name });
       callAs(RECEPTION, "medilab.sample", "action_receive", [[sample.id], "1 chai", "good"]);
+      receiveInDepartments(sample);
       return callAs(ADMINISTRATOR, "medilab.task", "search", [
         [
           ["document_model", "=", test.model],

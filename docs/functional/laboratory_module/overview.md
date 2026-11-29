@@ -166,7 +166,7 @@ stateDiagram-v2
 | Insufficient    | A sample that arrives insufficient is put on hold and reported to the head of department, who asks for it to be collected again. The request schedules a sample collection task for sample delivery staff. The sample goes back to received when more sample arrives. |
 | Retention       | Whether a sample is retained and for how many days follows its sample type. A retained sample is kept until the report date plus that period. A request or sample cannot override the retention flag, period or calculated end date. |
 | Disposal        | A tester disposes of a sample that is not kept, whose retention period is over, or whose request was cancelled. Disposal records when, by whom and how; the method is the one entered on the sample, or else its sample type's disposal method, and is required. Disposal cannot be undone. Every day, testers get a to-do listing the samples whose retention ends within the reminder days, a system parameter (7 by default), or has ended, and that are not disposed of yet. |
-| Handover | A received sample is handed to each department that tests it. A person of that department records receipt time and recipient by scanning the label through the web interface; a person outside the department is refused. |
+| Handover | A received sample is handed to each department that tests it. A person of that department records receipt time and recipient by scanning the label through the web interface, which ends sample reception for the department; a person outside the department is refused. |
 
 ## Results
 
@@ -243,7 +243,7 @@ flowchart LR
 
 | Rule               | Description                                                                                                                                     |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Testing tasks      | When a sample is received, the system creates a testing task for each sample test and puts it in the queue of the department that does the work. A test the customer accepted on a subcontracted way goes to the department of its parameter's default in-house way, which outsources it. Outsourcing a test ends its open testing task, as cancelling does, and the test stays in that department; a testing task of an outsourced test cannot be started. |
+| Testing tasks      | When the department that does the work scans a sample's label, the system creates a testing task for each of the sample's tests it does and puts it in the department's queue, once. A test the customer accepted on a subcontracted way goes to the department of its parameter's default in-house way, which outsources it. Outsourcing a test ends its open testing task, as cancelling does, and the test stays in that department; a testing task of an outsourced test cannot be started. |
 | Assignment | Testing tasks queue by department, not by team. The Head of Department assigns a single task or all of a sample's tasks in that department to an authorized tester; authorized testers may claim unassigned tasks. A testing task stays in the department of its way of testing. Lab Head maintains the person-to-parameter authorization list, without start or end dates. Reassignment needs a reason. Scheduling checks membership of this list. |
 | Due date | The test request carries the customer's requested date and the expected return date; only Sales changes it, with the customer's agreement. The customer never sees an internal due date. Each sample test's internal due date is that date minus a configurable safety margin (2 days by default), at the end of the company-local day, and is met when its result is submitted. A margin change does not rewrite existing due dates. |
 | Method steps       | The person running a test sees the steps of the testing method of its way of testing, each with its number, how long it takes, what to do and its note. The steps are the same for the whole laboratory. |
@@ -348,7 +348,7 @@ stateDiagram-v2
 - [Sample delivery staff](features/sample-delivery-staff.md): collect, receive and hand over samples, and carry outsourced samples to subcontractors
 - [Tester](features/tester.md): schedules and runs tests, enters and signs results
 - [Head of department](features/head-of-department.md): assigns testing work, manages the department's schedule, approves results
-- [Lab head](features/lab-head.md): configures parameter authorizations, reviews results when signing reports and reviews laboratory-wide testing statistics
+- [Lab head](features/lab-head.md): configures parameter authorizations, reviews results when signing reports, reviews laboratory-wide testing statistics, and assigns, claims and books the testing work of every department
 - [Subcontractor](features/subcontractor.md): sees the tests sent to it and enters their results
 
 ## Related documents

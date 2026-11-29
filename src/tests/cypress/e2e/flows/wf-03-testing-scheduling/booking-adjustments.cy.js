@@ -1,4 +1,4 @@
-import { call, callAs, callRefused } from "../../../support/odoo";
+import { callAs, callRefused, refAs } from "../../../support/odoo";
 import { pick, save } from "../../../support/form";
 import { ADMIN, milliseconds, release, schedulingFixture, snapshot, typeTime } from "../../features/laboratory/scheduling/setup";
 
@@ -88,8 +88,7 @@ describe("WF-03 booking adjustments", () => {
   });
 });
 
-// These assertions describe PR #373's proposed retained-read contract, whose access-policy decision remains open.
-describe("PR #373 proposed department-transfer contract", () => {
+describe("WF-03 moving a booked task within its department", () => {
   let fixture;
   beforeEach(() => {
     fixture = undefined;
@@ -97,14 +96,19 @@ describe("PR #373 proposed department-transfer contract", () => {
   });
   afterEach(() => release(fixture));
 
-  it("TC-F23-03 retries a missing transfer reason from the task form and keeps the moved task read-only", () => {
-    const reason = "Microbiology will continue the sample's work.";
+  it("TC-F23-03 retries a missing reason from the task form, and the previous tester can no longer change the moved task", () => {
+    const reason = "Ly Van Hung will continue the sample's work.";
+    // The new tester may test the fixture's own parameter.
+    refAs(ADMIN, "sol_demo.demo_person_chemistry_tester").then(({ id }) =>
+      callAs(ADMIN, "medilab.parameter.authorization", "create", [{ person_id: id, parameter_id: fixture.parameter }]),
+    );
     snapshot(fixture).then((before) => {
       cy.signInAs("head_of_department");
       cy.openRecord({ model: "medilab.task", id: fixture.tasks[0] });
       cy.contains(".o_statusbar_buttons button", /^Assign$/).click();
-      pick("department_id", "Microbiology");
-      cy.get('.modal .o_field_widget[name="assignee_id"] input').should("have.value", "");
+      // The testing task stays in the department of its way of testing.
+      cy.get('.modal .o_field_widget[name="department_id"]').should("have.class", "o_readonly_modifier").and("contain", "Chemistry");
+      pick("assignee_id", "Ly Van Hung");
       cy.get('.modal button[name="action_confirm"]').click();
       cy.get('.modal .o_field_widget[name="reason"]').should("have.class", "o_field_invalid");
       snapshot(fixture).should("deep.equal", before);
@@ -112,30 +116,21 @@ describe("PR #373 proposed department-transfer contract", () => {
       cy.get('.modal button[name="action_confirm"]').click();
       cy.get(".modal").should("not.exist");
       cy.get(".o_error_dialog").should("not.exist");
-      cy.get(".o_form_view").should("contain", "Microbiology");
-      cy.get('button[name="action_assign_sample"]:visible').should("not.exist");
-      cy.get('button[name="action_cancel"]:visible').should("not.exist");
-      cy.get('.o_field_widget[name="note"] textarea').should("not.exist");
-      call("medilab.task", "read", [[fixture.tasks[0]], ["can_edit", "department_id", "status", "assignee_id", "moved_out_by_ids"]]).then(([task]) => {
-        expect(task.can_edit).to.equal(false);
-        expect(task.department_id[1]).to.equal("Microbiology");
-        expect(task.status).to.equal("open");
-        expect(task.assignee_id).to.equal(false);
-        expect(task.moved_out_by_ids).to.include(fixture.head);
-      });
+      cy.get('.o_form_view .o_field_widget[name="assignee_id"]').should("contain", "Ly Van Hung");
       snapshot(fixture).then((after) => {
-        expect(after.activeBookings).to.be.empty;
-        expect(after.events).to.be.empty;
-        expect(after.bookings[0].status).to.equal("cancelled");
+        // The task keeps its department, and its booking goes back to the plan for the new tester.
+        expect(after.tasks[0].department_id[1]).to.equal("Chemistry");
+        expect(after.tasks[0].status).to.equal("assigned");
+        expect(after.tasks[0].assignee_id[1]).to.equal("Ly Van Hung");
+        expect(after.tasks[0].reassign_reason).to.equal(reason);
+        expect(after.bookings[0].status).to.equal("proposed");
+        expect(after.bookings[0].person_id[1]).to.equal("Ly Van Hung");
         expect(after.bookings[0].calendar_event_id).to.equal(false);
         expect(after.bookings[0].room_event_ids).to.be.empty;
-        expect(after.tasks[0].reassign_reason).to.equal(reason);
-        expect(after.tasks[0].planned_start).to.equal(false);
-        expect(after.tasks[0].planned_end).to.equal(false);
+        expect(after.events).to.be.empty;
         expect(after.tests[0].status).not.to.equal("cancelled");
-        callRefused("medilab.task", "write", [[fixture.tasks[0]], { note: "An unauthorized change after transfer." }])
-          .should("contain", "not allowed")
-          .and("match", /edit/i);
+        cy.signInAs("tester");
+        callRefused("medilab.task", "write", [[fixture.tasks[0]], { note: "A change by the previous tester." }]).should("match", /not allowed|access/i);
         snapshot(fixture).should("deep.equal", after);
       });
     });

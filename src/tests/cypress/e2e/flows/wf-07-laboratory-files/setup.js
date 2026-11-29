@@ -2,7 +2,7 @@ import { callAs, randomId } from "../../../support/odoo";
 import { ADMINISTRATOR, HEAD, PARAMETERS, TESTER, assign, receivedSample } from "../wf-03-testing-scheduling/setup";
 import { api, ok, signInDevice } from "./device";
 
-export { ADMINISTRATOR, HEAD, OTHER_TESTER, TESTER } from "../wf-03-testing-scheduling/setup";
+export { ADMINISTRATOR, HEAD, OTHER_TESTER, TESTER, assign } from "../wf-03-testing-scheduling/setup";
 export const MICROBIOLOGY_TESTER = "demo.microbiology_tester";
 export const SALES = "demo.sales";
 
@@ -23,13 +23,10 @@ export function ownFolder(device, name) {
   );
 }
 
-// A sample received in good condition and assigned to the tester, whose department has a head of department; it has no
-// folders yet.
+// A sample received in good condition, whose department has a head of department. Its testing task is not assigned yet,
+// as giving it to a person creates the sample's folders.
 export function sampleWithoutFolders() {
-  return receivedSample([PARAMETERS.lead]).then((sample) => {
-    assign(sample);
-    return cy.then(() => sample);
-  });
+  return receivedSample([PARAMETERS.lead]);
 }
 
 // The folders of a sample as the administrator reads them, by category.
@@ -103,6 +100,7 @@ export function sharedResultFolder(tag) {
     })
     .then((sample) => {
       callAs(HEAD, "medilab.sample", "action_create_laboratory_folders", [[sample.id]]);
+      assign(sample);
       return foldersOfSample(sample);
     })
     .then((folders) => {

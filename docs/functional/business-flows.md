@@ -8,7 +8,7 @@ The core flows WF-01 to WF-06 carry a test request from order to report. The sup
 | ----- | -------------------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------- |
 | WF-01 | Order to confirmed test request        | Customer, Sales, Accountant, Head of Sales                    | F-04, F-05, F-06, F-07, F-09, F-10                         |
 | WF-02 | Sample reception and handover          | Customer, Sample delivery staff, Head of department           | F-15, F-16, F-17, F-18                                     |
-| WF-03 | Testing assignment and scheduling      | Head of department, Tester                                    | F-23, F-24, F-25, F-26                                     |
+| WF-03 | Testing assignment and scheduling      | Head of department, Lab head, Tester                          | F-23, F-24, F-25, F-26                                     |
 | WF-04 | Result entry and approval              | Tester, Head of department                                    | F-30, F-32, F-34, F-35, F-36, F-53, F-54, F-55, F-56, F-57 |
 | WF-05 | Outsourced testing                     | Head of department, Sample delivery staff, Subcontractor      | F-38, F-39, F-40                                           |
 | WF-06 | Report signing, release and delivery   | Lab head, Head of department, Sample delivery staff, Customer | F-43, F-45, F-47, F-49                                     |
@@ -131,7 +131,7 @@ flowchart TD
 
 - **Trigger:** a testing task enters the queue of its department.
 - **Result:** the test is assigned to an authorized person and booked in its agreed way once the head approves the booking, reserving required locations and a fit machine only when needed.
-- **Stories:** US-HD01, US-HD02, US-HD03, US-HD05, US-HD19, US-T01, US-T02, US-T04, US-T21.
+- **Stories:** US-HD01, US-HD02, US-HD03, US-HD05, US-HD19, US-LH07, US-LH08, US-LH09, US-T01, US-T02, US-T04, US-T21, US-T31.
 - **Features:** [F-23](../reports/feature-list/readme.md#f-23-task-assignment-and-claiming), [F-24](../reports/feature-list/readme.md#f-24-booking-proposal-and-head-approval), [F-25](../reports/feature-list/readme.md#f-25-schedules-and-reminders), [F-26](../reports/feature-list/readme.md#f-26-room-booking-with-the-machine).
 - **States:** sample test waiting → assigned → testing; booking proposed → scheduled → in progress → done, with machine reservations only when needed.
 - **Starts from:** received samples with selected ways and department tasks, authorized people and available required resources.
@@ -141,7 +141,7 @@ flowchart TD
   - WF-03-A2: A booking reserves its tester and required rooms, plus a machine only if needed. Bookings whose ways use the same method share a machine for exactly the same interval, within the capacity of the machine-and-method link. A no-machine way supplies its own duration and capacity, default capacity 1.
   - WF-03-A3: The head records planned OverTime for a tester and an outside-hours interval with a reason, without a prerequisite HR overtime shift; the tester can then be booked in that interval.
 - **Exceptions:**
-  - WF-03-E1: The assigned tester cannot do the work; the head moves the task to another person or department with a reason, approves the proposed booking, and the new tester is notified.
+  - WF-03-E1: The assigned tester cannot do the work; the head moves the task to another person of the department with a reason, approves the proposed booking, and the new tester is notified. A testing task stays in the department of its way of testing.
   - WF-03-E2: No feasible slot for the agreed way meets the due date; the head reviews viable resources and date options. SF-07 handles the expected return date, and WF-05 handles outsourcing to a subcontractor with the same method.
 - **Acceptance criteria:** See [Tester](laboratory_module/features/tester.md), [Head of department](laboratory_module/features/head-of-department.md) and [SH-10](shared.md#sh-10-tasks-and-to-do-list). A second tester claiming the same task is told it is already claimed. Claiming another department's task or a parameter the tester is not authorized for is refused. Moving a task without a reason is refused. A schedule never silently changes the accepted way. Bookings share a machine only for the same method and interval, within its capacity. A sample test whose sample its department has not received cannot be booked.
 - **Paths in other flows:** WF-05 for outsourcing; SF-05 for machine disruption; SF-07 for result dates and internal due-date changes; SF-10 for urgency, moving or cancelling bookings, reminders and plan revisions.

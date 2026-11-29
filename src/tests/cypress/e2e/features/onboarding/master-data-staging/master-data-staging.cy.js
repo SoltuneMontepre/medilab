@@ -2,8 +2,9 @@
 import { newRecord } from "../../../../support/form";
 import { call } from "../../../../support/odoo";
 
-const ORGANISATION = "Phòng Thí nghiệm Kiểm nghiệm Medilab";
 const CERTIFICATE = "VILAS 9901";
+// An organisation shows under its accreditation number.
+const ORGANISATION = `${CERTIFICATE} - Phòng Thí nghiệm Kiểm nghiệm Medilab`;
 
 // The demo keeps a run running, which would refuse starting another.
 function cancelRunningRuns() {

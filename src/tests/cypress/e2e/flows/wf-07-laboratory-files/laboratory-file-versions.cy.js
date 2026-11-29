@@ -7,6 +7,7 @@ import {
   HEAD,
   TESTER,
   addMember,
+  assign,
   confirmDialog,
   devices,
   expectEditorPage,
@@ -545,6 +546,7 @@ describe("WF-07 laboratory file versions", () => {
     person(TESTER).then((tester) =>
       sampleWithoutFolders().then((sample) => {
         callAs(HEAD, "medilab.sample", "action_create_laboratory_folders", [[sample.id]]);
+        assign(sample);
         foldersOfSample(sample).then((folders) =>
           devices(tag, HEAD, TESTER).then(([head, saver]) => {
             const raw = folders.find(({ category }) => category === "raw");

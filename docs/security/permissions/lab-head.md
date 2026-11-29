@@ -10,7 +10,9 @@ The lab head keeps the list of parameters each person may test, signs reports an
 ## Testing work
 
 - Holds each permission of the head of department on every record instead of their department's: samples, sample tests, sample handovers, results, tasks, machine bookings, OverTime, plan revisions, subcontract dispatches, laboratory file signatures and signatures.
-- Actions the system reserves for the head of the department itself stay theirs: approving its results and bookings, approving or rejecting the moves of its plan revisions, changing a due date or priority, asking for a sample again, creating a sample's folders and assessing an interrupted result.
+- Assigns the tasks of every department, and moves a task to another person or department with a reason. Claims the testing task of any department's sample test they are authorized to test. Anyone who assigns the tasks of every department claims them the same way.
+- Approves, moves and cancels the machine bookings of every department, and approves or rejects the moves of its plan revisions.
+- Actions the system reserves for the head of the department itself stay theirs: approving its results, changing a due date or priority, asking for a sample again, creating a sample's folders and assessing an interrupted result.
 
 ## Testing statistics
 
@@ -20,4 +22,5 @@ The lab head keeps the list of parameters each person may test, signs reports an
 
 - [Security](../readme.md)
 - [Head of department](head-of-department.md)
-- [Lab head](../../functional/laboratory_module/features/lab-head.md#2-parameter-authorization-us-lh04)
+- [Lab head parameter authorization](../../functional/laboratory_module/features/lab-head.md#2-parameter-authorization-us-lh04)
+- [Lab head task assignment, claiming and bookings](../../functional/laboratory_module/features/lab-head.md#5-task-assignment-claiming-and-bookings-us-lh07-to-us-lh09)

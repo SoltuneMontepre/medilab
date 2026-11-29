@@ -52,6 +52,12 @@ export function latestQuotation(orderId) {
   }).then(([quotation]) => quotation);
 }
 
+// The customer goes on from the cart to the order's details, keeping the date chosen in the cart.
+export function continueToDetails() {
+  cy.contains("button[form=o_medilab_cart_form]", "Continue").click();
+  cy.location("pathname").should("eq", "/cart/details");
+}
+
 // Cancels drafts the customer left on the portal, which would otherwise become their cart.
 export const clearCarts = helper("clearCarts", function clearCarts(customer) {
   return refAs(HEAD_OF_SALES, customer.company)

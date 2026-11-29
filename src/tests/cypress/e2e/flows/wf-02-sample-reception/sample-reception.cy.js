@@ -120,6 +120,7 @@ describe("WF-02 Sample reception and handover", () => {
       cy.intercept("POST", "/report/download").as("labels");
       cy.get(".o_statusbar_buttons button[name=action_print_labels]").click();
       cy.wait("@labels").its("response.headers.content-type").should("include", "application/pdf");
+      testingTasks(sample).should("have.length", 0);
 
       step("The head of department scans the label, which queues the sample's testing task");
       cy.signInAs("head_of_department");
@@ -241,10 +242,15 @@ describe("WF-02 Sample reception and handover", () => {
         cy.readRecord(sample, ["recollection_requested_by_id"]).its("recollection_requested_by_id.0").should("eq", head.id),
       );
 
-      step("Staff collect more sample, which is received and gets its testing task");
+      step("Staff collect more sample, which is received");
       collectAgain(sample);
       cy.readRecord(sample, ["status"]).its("status").should("eq", "received");
       cy.readRecord(request, ["status"]).its("status").should("eq", "sample_received");
+      testingTasks(sample).should("have.length", 0);
+
+      step("The head of department scans the label, which queues the sample's testing task");
+      cy.signInAs("head_of_department");
+      scanned(sample.code);
       testingTasks(sample).should("have.length", 1);
     });
   });

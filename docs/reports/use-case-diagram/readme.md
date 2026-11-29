@@ -47,7 +47,7 @@ The script stops without writing when the tables are inconsistent. It prints the
 | Customer |  | Orders tests on the portal, pays and downloads results; includes a visitor who has not logged in and the contacts the laboratory notifies | [Customer](../../functional/ecommerce_module/features/customer.md) |
 | Sample Delivery Staff | Internal User | Collect, receive, carry and return samples and deliver reports | [Sample Delivery Staff](../../functional/laboratory_module/features/sample-delivery-staff.md) |
 | Accountant | Internal User | Manages invoices, payments and financial reports | [Accountant](../../functional/ecommerce_module/features/accountant.md) |
-| Lab Head | Internal User | Signs test reports and authorizes testers | [Lab Head](../../functional/laboratory_module/features/lab-head.md) |
+| Lab Head | Internal User | Signs test reports, authorizes testers, and assigns, claims and books the work of every department | [Lab Head](../../functional/laboratory_module/features/lab-head.md) |
 | Head of Department | Tester | Assigns a department's testing work and approves its results | [Head of Department](../../functional/laboratory_module/features/head-of-department.md) |
 | Tester | Internal User | Plans and performs tests and enters results | [Tester](../../functional/laboratory_module/features/tester.md) |
 | Subcontractor |  | Tests outsourced samples and enters their results | [Subcontractor](../../functional/laboratory_module/features/subcontractor.md) |
@@ -118,7 +118,7 @@ Each use case is a scheduled job (SH-09). A story that describes a job is drawn 
 
 | Use case | Part of | Stories | Source |
 | --- | --- | --- | --- |
-| Warn of Deadline Risk |  | US-T20 | [Tester §1](../../functional/laboratory_module/features/tester.md#1-planning-us-t01-to-us-t04-us-t19-to-us-t21) |
+| Warn of Deadline Risk |  | US-T20 | [Tester §1](../../functional/laboratory_module/features/tester.md#1-planning-us-t01-to-us-t04-us-t19-to-us-t21-us-t31) |
 | Remind of Retention End |  |  | [Tester §3](../../functional/laboratory_module/features/tester.md#3-samples-us-t10) |
 | Warn of Expiring Registrations |  |  | [Laboratory Administrator §1](../../functional/laboratory_module/features/admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28) |
 | Warn of Expiring Certificate |  |  | [3. Viettel Sign (digital signature)](../../functional/shared.md#3-viettel-sign-digital-signature) |
@@ -259,6 +259,10 @@ Notifications (US-C07, US-C18) repeats stories of Account and profile and of Tra
 | Authorize Testers |  | US-LH04 | [Lab Head §2](../../functional/laboratory_module/features/lab-head.md#2-parameter-authorization-us-lh04) |
 | Review Self-Approved Results |  | US-LH05 | [Lab Head §3](../../functional/laboratory_module/features/lab-head.md#3-final-review-of-self-approved-results-us-lh05) |
 | View Laboratory Statistics |  | US-LH06 | [Lab Head §4](../../functional/laboratory_module/features/lab-head.md#4-testing-statistics-us-lh06) |
+| Step In for Departments |  |  | [Lab Head §5](../../functional/laboratory_module/features/lab-head.md#5-task-assignment-claiming-and-bookings-us-lh07-to-us-lh09) |
+| Assign Any Department's Tasks | Step In for Departments | US-LH07 |  |
+| Claim Any Department's Tests | Step In for Departments | US-LH08 |  |
+| Manage Any Department's Bookings | Step In for Departments | US-LH09 |  |
 
 ### Head of Department
 
@@ -272,7 +276,7 @@ Notifications (US-C07, US-C18) repeats stories of Account and profile and of Tra
 | View Outsourcing Suggestions | Manage Work and Schedule | US-HD05 |  |
 | Approve Urgent Plan Revision | Manage Work and Schedule | US-HD12 |  |
 | View At-Risk Tests | Manage Work and Schedule | US-HD14 |  |
-| Approve Proposed Booking | Manage Work and Schedule | US-HD19 |  |
+| Approve Proposed Booking | Manage Work and Schedule | US-HD19, US-LH09 |  |
 | Manage Samples and Results |  |  | [Head of Department §2](../../functional/laboratory_module/features/head-of-department.md#2-samples-and-results-us-hd06-to-us-hd09) |
 | Receive Handed-Over Sample | Manage Samples and Results | US-HD06 |  |
 | Request Recollection | Manage Samples and Results | US-HD07 |  |
@@ -291,10 +295,10 @@ Notifications (US-C07, US-C18) repeats stories of Account and profile and of Tra
 
 | Use case | Part of | Stories | Source |
 | --- | --- | --- | --- |
-| Plan Testing Work |  |  | [Tester §1](../../functional/laboratory_module/features/tester.md#1-planning-us-t01-to-us-t04-us-t19-to-us-t21) |
+| Plan Testing Work |  |  | [Tester §1](../../functional/laboratory_module/features/tester.md#1-planning-us-t01-to-us-t04-us-t19-to-us-t21-us-t31) |
 | View and Claim Testing Tasks | Plan Testing Work | US-T01 |  |
 | Receive Booking Approval | Plan Testing Work | US-T02 |  |
-| Move or Cancel Booking | Plan Testing Work | US-T03 |  |
+| Move or Cancel Booking | Plan Testing Work | US-T03, US-T31 |  |
 | Mark Test Urgent | Plan Testing Work | US-T19 |  |
 | Check Machine Warnings | Plan Testing Work | US-T21 |  |
 | Record Results |  |  | [Tester §2](../../functional/laboratory_module/features/tester.md#2-results-us-t05-to-us-t09-us-t17-us-t18-us-t22) |

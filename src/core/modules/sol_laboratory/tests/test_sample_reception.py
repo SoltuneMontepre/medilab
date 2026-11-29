@@ -84,6 +84,15 @@ class TestSampleReception(RequestCase):
         sample.action_receive(*args, **kwargs)
         return sample
 
+    def queued_tasks(self, sample):
+        return self.env[MODEL_TASK].search(
+            [
+                ("type_id.code", "=", SAMPLE_TEST_CODE),
+                ("document_model", "=", MODEL_SAMPLE_TEST),
+                ("document_id", "in", sample.test_ids.ids),
+            ]
+        )
+
     def test_receptionist_records_receipt_without_general_sample_edit(self):
         self.request.action_confirm()
         self.sample.physical_state = False
@@ -152,7 +161,7 @@ class TestSampleReception(RequestCase):
         self.assertEqual(sample.lock_take(), {"taken": True})
         sample.lock_release("cancelled")
 
-    def test_good_receipt_creates_a_testing_task_for_each_in_house_test(self):
+    def test_good_receipt_hands_the_sample_over_and_its_scan_queues_a_testing_task_for_each_in_house_test(self):
         subcontractor_id, _name = self.env[MODEL_SUBCONTRACTOR].name_create("Outside Lab")
         outside = self.create_parameter("Arsenic (As)", self.group)
         way = self.env[MODEL_PARAMETER_METHOD].create(
@@ -172,18 +181,18 @@ class TestSampleReception(RequestCase):
         self.assertEqual(sample.storage_location, "Fridge 2, shelf B")
         self.assertTrue(sample.received_at)
         self.assertEqual(sample.received_by_id, self.staff)
+        self.assertEqual(sample.handover_ids.department_id, self.department)
+        self.assertFalse(self.queued_tasks(sample))
+
+        insider = self.department_person("Nguyen Van An", "an.scan", self.department)
+        self.env[MODEL_SAMPLE_HANDOVER].with_user(insider.user_id).receive_by_label(sample.code)
         in_house = sample.test_ids.filtered(lambda test: test.parameter_id == self.parameter)
-        tasks = self.env[MODEL_TASK].search(
-            [
-                ("type_id.code", "=", SAMPLE_TEST_CODE),
-                ("document_model", "=", MODEL_SAMPLE_TEST),
-                ("document_id", "in", sample.test_ids.ids),
-            ]
-        )
+        tasks = self.queued_tasks(sample)
         self.assertEqual(tasks.mapped("document_id"), [in_house.id])
         self.assertEqual(tasks.status, "open")
         self.assertEqual(tasks.department_id, self.department)
-        self.assertEqual(sample.handover_ids.department_id, self.department)
+        self.env[MODEL_SAMPLE_HANDOVER].with_user(insider.user_id).receive_by_label(sample.code)
+        self.assertEqual(self.queued_tasks(sample), tasks)
 
     def test_an_unusable_sample_is_rejected_and_gets_no_testing_task(self):
         sample = self.receive("1 bottle", "unusable", condition_note="The bottle cracked and the sample leaked.")
@@ -279,7 +288,7 @@ class TestSampleReception(RequestCase):
         with self.assertRaises(UserError):
             sample.with_user(head.user_id).action_request_recollection()
 
-    def test_more_sample_receives_it_with_its_testing_tasks(self):
+    def test_more_sample_receives_it_and_hands_it_over(self):
         self.request.action_confirm()
         sample = self.receive("50 mL", "insufficient")
 
@@ -288,11 +297,10 @@ class TestSampleReception(RequestCase):
         self.assertEqual(sample.status, "received")
         self.assertEqual(sample.received_by_id, self.staff)
         self.assertEqual(self.request.status, "sample_received")
-        self.assertTrue(
-            self.env[MODEL_TASK].search(
-                [("type_id.code", "=", SAMPLE_TEST_CODE), ("document_id", "in", sample.test_ids.ids)]
-            )
-        )
+        self.assertEqual(sample.handover_ids.department_id, self.department)
+        insider = self.department_person("Nguyen Van An", "an.scan", self.department)
+        self.env[MODEL_SAMPLE_HANDOVER].with_user(insider.user_id).receive_by_label(sample.code)
+        self.assertTrue(self.queued_tasks(sample))
 
     def test_a_held_sample_is_cancelled_with_its_request_and_is_not_collected_again(self):
         sample = self.receive("50 mL", "insufficient")
@@ -332,6 +340,9 @@ class TestSampleReception(RequestCase):
         received = sample.handover_ids.filtered("received_at")
         self.assertEqual(received.department_id, self.department)
         self.assertEqual(len(sample.handover_ids), 2)
+        tasks = self.queued_tasks(sample)
+        self.assertEqual(tasks.department_id, self.department)
+        self.assertEqual(self.env[MODEL_SAMPLE_TEST].browse(tasks.mapped("document_id")).parameter_id, self.parameter)
 
     def test_only_the_department_can_scan_the_sample_label(self):
         sample = self.receive("1 L", "good")

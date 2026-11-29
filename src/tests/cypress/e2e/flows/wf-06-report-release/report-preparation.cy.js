@@ -23,7 +23,7 @@ function editingAvailable() {
 // The candidate waiting for review of the report, if any.
 const waitingCandidate = (report) =>
   callAs(ADMIN, "medilab.test.report.candidate", "search_read", [[["report_id", "=", report.id], ["status", "=", "review"]]], {
-    fields: ["report_number", "attachment_id", "docx_version_id", "template_version_id"],
+    fields: ["origin", "report_number", "attachment_id", "docx_version_id", "template_version_id"],
   }).then((rows) => rows[0]);
 
 // Opens the URL an action button opens in a new tab, in the current session.
@@ -50,7 +50,9 @@ describe("WF-06 Report preparation", () => {
         cy.readRecord(report, ["code", "status", "template_version_id", "draft_file_id"]).should((read) => {
           expect(read.code, "reserved number").to.equal(candidate.report_number);
           expect(read.status).to.equal("draft");
-          expect(read.template_version_id[0]).to.equal(candidate.template_version_id[0]);
+          // A PDF converted through ONLYOFFICE keeps the report's template version; one MediLab rendered itself has none.
+          const version = candidate.origin === "prepared" ? read.template_version_id[0] : undefined;
+          expect(candidate.template_version_id[0], "template version of the PDF").to.equal(version);
         });
         // The draft opens in no editor, and nobody holds an edit permission on a report.
         cy.readRecord(report, ["draft_file_id"]).then((read) => editorStatus(read.draft_file_id[0]).should("eq", 403));
@@ -82,6 +84,10 @@ describe("WF-06 Report preparation", () => {
   });
 
   it("TC-WF06-E4 refuses a new PDF while ONLYOFFICE is unavailable and still serves issued PDFs", function () {
+    // Without ONLYOFFICE, MediLab renders the PDF itself, so only an installation with ONLYOFFICE has an outage.
+    refAs(ADMIN, REPORT).then((report) =>
+      callAs(ADMIN, "medilab.test.report", "read", [[report.id], ["uses_templates"]]).then(([read]) => read.uses_templates || this.skip()),
+    );
     editingAvailable().then((available) => available && this.skip());
     refAs(ADMIN, REPORT).then((report) => {
       step("Preparing a PDF is refused while ONLYOFFICE is unavailable");
