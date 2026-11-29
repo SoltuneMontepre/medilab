@@ -47,7 +47,7 @@ class TestTesterQueueSlot(ScheduleInvariantsCase):
 
     def test_an_authorized_tester_sees_the_proposed_slot_of_a_queued_task(self):
         seen = self.slot_seen_by(self.tester)
-        task = self.env[MODEL_TASK].with_user(self.tester.user_id).browse(self.task.id)
+        task = self.env[MODEL_TASK].with_user(self.tester.user_id).browse(self.task.ids)
 
         self.assertEqual(seen["recommended_start"], MONDAY)
         self.assertTrue(seen["recommended_machine_id"])
@@ -56,7 +56,7 @@ class TestTesterQueueSlot(ScheduleInvariantsCase):
 
     def test_a_tester_not_authorized_sees_no_slot_and_cannot_claim(self):
         seen = self.slot_seen_by(self.other_tester)
-        task = self.env[MODEL_TASK].with_user(self.other_tester.user_id).browse(self.task.id)
+        task = self.env[MODEL_TASK].with_user(self.other_tester.user_id).browse(self.task.ids)
 
         self.assertEqual((seen["recommended_start"], seen["recommended_machine_id"]), (False, False))
         self.assertFalse(task.proposed_start)
@@ -66,7 +66,7 @@ class TestTesterQueueSlot(ScheduleInvariantsCase):
     def test_claiming_works_the_slot_out_for_the_claimer_and_tells_nobody(self):
         messages = self.env[MODEL_MAIL_MESSAGE]
         with patch.object(type(messages), "raise_event", autospec=True) as told:
-            self.env[MODEL_TASK].with_user(self.tester.user_id).browse(self.task.id).action_claim()
+            self.env[MODEL_TASK].with_user(self.tester.user_id).browse(self.task.ids).action_claim()
 
         seen = self.slot_seen_by(self.tester)
         booking = self.queued.booking_ids.filtered(lambda booking: booking.status == "proposed")
@@ -95,7 +95,7 @@ class TestTesterQueueSlot(ScheduleInvariantsCase):
         self.assertEqual(len(moved), 1)
         self.assertEqual(booking.previous_start, MONDAY)
         self.assertGreaterEqual(booking.starts_at, MONDAY + timedelta(hours=2))
-        task = self.env[MODEL_TASK].with_user(self.tester.user_id).browse(self.task.id)
+        task = self.env[MODEL_TASK].with_user(self.tester.user_id).browse(self.task.ids)
         self.assertEqual(task.proposed_previous_start, MONDAY)
 
         self.schedule(self.queued, self.tester)
@@ -112,7 +112,7 @@ class TestTesterQueueSlot(ScheduleInvariantsCase):
         self.assertEqual(booking.status, "proposed")
 
     def test_the_slot_names_no_customer(self):
-        test = self.env[MODEL_SAMPLE_TEST].with_user(self.tester.user_id).browse(self.queued.id)
+        test = self.env[MODEL_SAMPLE_TEST].with_user(self.tester.user_id).browse(self.queued.ids)
 
         with self.assertRaises(AccessError):
             test.sample_id.read(["customer_sample_name"])

@@ -102,17 +102,18 @@ class MachineBookingPlacement(models.Model, MachineBookingPlacementBase):
         zone = self.env.company.tz or "UTC"
         for booking in self.sudo():
             tester = booking.person_id.user_id
-            if not tester or not booking.starts_at:
+            start, previous = booking.starts_at, booking.previous_start
+            if not tester or not start or not previous:
                 continue
             self.env[MODEL_MAIL_MESSAGE].raise_event(
                 EVENT_MACHINE_BOOKING_PROPOSAL_MOVED,
                 booking,
-                f"machine_booking:{booking.id}:{fields.Datetime.to_string(booking.starts_at)}:proposal_moved",
+                f"machine_booking:{booking.id}:{fields.Datetime.to_string(start)}:proposal_moved",
                 self.env._(
                     "The proposed slot of %(booking)s moved from %(old)s to %(new)s.",
                     booking=booking.display_name,
-                    old=format_datetime(self.env, booking.previous_start, tz=zone),
-                    new=format_datetime(self.env, booking.starts_at, tz=zone),
+                    old=format_datetime(self.env, previous, tz=zone),
+                    new=format_datetime(self.env, start, tz=zone),
                 ),
                 subject=booking.display_name,
                 partners=tester.partner_id,
