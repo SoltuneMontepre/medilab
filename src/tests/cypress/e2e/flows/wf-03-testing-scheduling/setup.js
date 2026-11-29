@@ -1,4 +1,5 @@
 import { callAs, refAs, task } from "../../../support/odoo";
+import { receiveInDepartments } from "../../../support/reception";
 import { helper } from "../../../support/steps";
 
 const RECEPTION = "demo.sample_delivery_staff";
@@ -13,12 +14,6 @@ export const PARAMETERS = {
   ph: "sol_demo.demo_test_parameter_ph",
   coliforms: "sol_demo.demo_test_parameter_coliforms",
   chromium: "sol_demo.demo_test_parameter_chromium_vi",
-};
-
-// Who in each department scans a sample handed over to it.
-const DEPARTMENT_RECEIVERS = {
-  "sol_demo.demo_hr_department_chemistry": HEAD,
-  "sol_demo.demo_hr_department_microbiology": "demo.microbiology_tester",
 };
 
 export const PEOPLE = {
@@ -82,21 +77,6 @@ export const testingTasks = helper("testingTasks", function testingTasks(sample)
     { fields: ["name", "status", "assignee_id", "department_id", "document_id", "note"] },
   );
 });
-
-// Each department the sample is handed over to scans its label, so its tests can be booked.
-export function receiveInDepartments(sample) {
-  return callAs(ADMINISTRATOR, "medilab.sample.handover", "search_read", [[["sample_id", "=", sample.id]]], {
-    fields: ["department_id"],
-  }).then((handovers) =>
-    Object.entries(DEPARTMENT_RECEIVERS).forEach(([department, login]) =>
-      refAs(ADMINISTRATOR, department).then(({ id }) => {
-        if (handovers.some((handover) => handover.department_id[0] === id)) {
-          callAs(login, "medilab.sample.handover", "receive_by_label", [sample.code]);
-        }
-      }),
-    ),
-  );
-}
 
 // A sample received in good condition, whose tests, in the order of the parameters, wait as testing tasks in the queues
 // of their departments. Its results are promised `days` from today, so its tests are due that many days less the safety

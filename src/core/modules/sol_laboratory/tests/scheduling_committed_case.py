@@ -243,15 +243,17 @@ class SchedulingCommittedCase(TransactionCase):
         administrator = env.ref(ADMINISTRATOR_PERSON).user_id
         request.with_user(administrator).action_confirm()
         request.sample_ids.with_user(administrator).action_receive("1 vial", "good")
-        tasks = env[MODEL_TASK].search(
-            [("document_model", "=", MODEL_SAMPLE_TEST), ("document_id", "in", self.test_ids)], order="id"
+        env[MODEL_SAMPLE_HANDOVER].search([("sample_id", "in", request.sample_ids.ids)]).write(
+            {"received_at": fields.Datetime.now(), "received_by_id": people[0].id}
+        )
+        tasks = (
+            env[MODEL_TASK]
+            .search([("document_model", "=", MODEL_SAMPLE_TEST), ("document_id", "in", self.test_ids)])
+            .sorted(lambda task: self.test_ids.index(task.document_id))
         )
         self.assertEqual(len(tasks), 2)
         self.task_ids = tasks.ids
         self.owned.setdefault(MODEL_TASK, []).extend(tasks.ids)
-        env[MODEL_SAMPLE_HANDOVER].search([("sample_id", "in", request.sample_ids.ids)]).write(
-            {"received_at": fields.Datetime.now(), "received_by_id": people[0].id}
-        )
         create(
             MODEL_PARAMETER_AUTHORIZATION,
             [{"person_id": person.id, "parameter_id": parameter.id} for person in people],

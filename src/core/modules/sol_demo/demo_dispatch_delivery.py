@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from odoo import fields
 
-from .demo_dispatches import SURFACE_WATER, _received_tests
+from .demo_dispatches import SURFACE_WATER, _accept, _received_tests
 from .demo_orders import _xml_id
 from odoo.addons.sol_laboratory.constants.models import MODEL_PARAMETER_METHOD, MODEL_SUBCONTRACTOR
 
@@ -27,7 +27,7 @@ def seed_dispatch_delivery(env):
     today = fields.Date.today()
 
     failed = _received_tests(env, "nuoc_sach", SURFACE_WATER, "lead", FAILED_SAMPLE, "2 bottles")
-    dispatch = failed.with_user(head)._accept_outsourcing(northern)
+    dispatch = _accept(head, failed, northern)
     dispatch.write({"courier_id": courier.id})
     dispatch.with_user(head).action_send()
     dispatch.with_user(head)._report_failed_delivery(FAILED_REASON)
@@ -58,7 +58,7 @@ def seed_dispatch_delivery(env):
         {"parameter_method_id": way.id, "is_default": False}
     )
     lapsed = _received_tests(env, "nuoc_sach", SURFACE_WATER, "lead", LAPSED_SAMPLE, "2 bottles")
-    draft = lapsed.with_user(head)._accept_outsourcing(way)
+    draft = _accept(head, lapsed, way)
     saigon.accreditation_expiry = today - timedelta(days=1)
     _xml_id(env, "demo_subcontractor_saigon_analytical", saigon)
     _xml_id(env, "demo_parameter_method_lead_saigon", way)

@@ -41,16 +41,17 @@ class TestScheduleStateMachine(ScheduleInvariantsCase):
         self.grant(self.tester, "test_result.read.all", "test_result.create.all")
         staff = self.env.ref("sol_laboratory.person_administrator").user_id
         self.sample.with_user(staff).action_receive("2 bottles of 1 L", "good")
-        self.assertEqual(self.statuses(self.test), ("waiting", "open", None))
+        self.receive(self.sample, self.department)
+        self.assertEqual(self.statuses(self.test), ("waiting", "open", "proposed"))
         self.assert_schedule_invariants(self.test)
 
         task = self.test._testing_task()
         self.as_person(task, self.tester).action_claim()
-        self.assertEqual(self.statuses(self.test), ("assigned", "assigned", None))
+        self.assertEqual(self.statuses(self.test), ("assigned", "assigned", "proposed"))
         self.assertEqual(task.assignee_id, self.tester)
+        self.assertEqual(self.test.recommended_machine_id, self.fast)
         self.assert_schedule_invariants(self.test)
 
-        self.receive(self.sample, self.department)
         booking = self.schedule(self.test, self.tester)
         self.assertEqual(self.statuses(self.test), ("assigned", "assigned", "scheduled"))
         self.assertEqual(
