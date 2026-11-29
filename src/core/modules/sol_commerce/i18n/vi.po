@@ -2573,8 +2573,8 @@ msgstr "Nháp"
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_method__drop_off
-msgid "Drop-off at the laboratory"
-msgstr "Gửi mẫu tại phòng thí nghiệm"
+msgid "At the laboratory"
+msgstr "Tại phòng thí nghiệm"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_receivable_report__date_due
@@ -4673,8 +4673,8 @@ msgstr "Địa chỉ lấy mẫu"
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_method__pickup
-msgid "Pickup by the laboratory"
-msgstr "Phòng thí nghiệm đến lấy mẫu"
+msgid "At the customer's address"
+msgstr "Tại địa chỉ khách hàng"
 
 #. module: sol_commerce
 #: model:ir.actions.act_window,name:sol_commerce.action_medilab_sales_pipeline
@@ -4734,8 +4734,13 @@ msgstr "Phương Thức Thanh Toán Ưu Tiên"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_time
-msgid "Preferred Time"
-msgstr "Thời Gian Mong Muốn"
+msgid "Collection Time"
+msgstr "Thời Gian Lấy Mẫu"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_method
+msgid "Collect Samples At"
+msgstr "Lấy Mẫu Ở"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
@@ -5587,7 +5592,6 @@ msgid "Sample"
 msgstr "Mẫu"
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_method
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_summary
 msgid "Sample Collection"
 msgstr "Lịch lấy mẫu"

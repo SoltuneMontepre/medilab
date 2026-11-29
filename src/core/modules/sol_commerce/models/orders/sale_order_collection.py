@@ -27,11 +27,11 @@ class SaleOrderCollection(models.Model, SaleOrderCollectionBase):
 
     if not TYPE_CHECKING:
         # Whether the laboratory picks the samples up or the customer brings them.
-        collection_method = fields.Selection(COLLECTION_METHODS, string="Sample Collection", copy=False)
+        collection_method = fields.Selection(COLLECTION_METHODS, string="Collect Samples At", copy=False)
         # Where the customer wants the samples picked up.
         collection_address = fields.Text(string="Pickup Address", copy=False)
         # The part of the day the customer prefers for the pickup or the drop-off.
-        collection_time = fields.Selection(COLLECTION_TIMES, string="Preferred Time", copy=False)
+        collection_time = fields.Selection(COLLECTION_TIMES, string="Collection Time", copy=False)
         # What the customer tells collection staff, such as whom to call at the gate.
         collection_note = fields.Text(string="Collection Note", copy=False)
 

@@ -339,6 +339,9 @@
                 <field name="priority_request" invisible="1" />
                 <field name="test_request_id" readonly="1" invisible="not test_request_id" />
                 <field name="collection_summary" invisible="not collection_summary" />
+                <field name="collection_method" readonly="state != 'draft'" invisible="not collection_method" />
+                <field name="collection_address" readonly="state != 'draft'" invisible="collection_method != 'pickup'" />
+                <field name="collection_note" readonly="state != 'draft'" invisible="not collection_note" />
                 <field name="show_unpaid_warning" invisible="1" />
                 <field name="can_invoice_credit_order" invisible="1" />
                 <field name="can_record_collection" invisible="1" />
@@ -357,10 +360,7 @@
                 <field name="payment_deadline" invisible="state == 'draft' or order_status in ('confirmed', 'completed', 'cancelled')" />
                 <field name="requested_date" invisible="not requested_date and state != 'draft'" readonly="state != 'draft'" options="{'min_date': 'min_requested_date'}" />
                 <field name="expected_collection_date" required="1" readonly="state != 'draft'" options="{'min_date': 'today'}" />
-                <field name="collection_method" readonly="state != 'draft'" invisible="not collection_method" />
                 <field name="collection_time" readonly="state != 'draft'" invisible="not collection_method" />
-                <field name="collection_address" readonly="state != 'draft'" invisible="collection_method != 'pickup'" />
-                <field name="collection_note" readonly="state != 'draft'" invisible="not collection_note" />
                 <div class="text-warning" colspan="2" invisible="not turnaround_missing">
                     No standard turnaround yet: <field name="turnaround_missing" class="d-inline" />
                 </div>
