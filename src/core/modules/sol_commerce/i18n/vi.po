@@ -5587,10 +5587,14 @@ msgid "Sample"
 msgstr "Mẫu"
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_method
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_summary
 msgid "Sample Collection"
 msgstr "Lịch lấy mẫu"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_method
+msgid "Sample Collection Method"
+msgstr "Hình Thức Lấy Mẫu"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__expected_sample_count
