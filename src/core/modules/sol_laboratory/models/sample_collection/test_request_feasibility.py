@@ -1,3 +1,4 @@
+from datetime import date
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
@@ -84,12 +85,12 @@ class TestRequestFeasibility(models.Model, TestRequestFeasibilityBase):
         return result
 
     @api.model
-    def _feasibility_reason_text(self, code, earliest_date=False):
+    def _feasibility_reason_text(self, code, earliest_date=None):
         """What Sales sees for a reason group: what the order lacks and what to do, never a machine, a parameter, a
         tester or a time."""
         _ = self.env._
         if code == REASON_NOT_BEFORE_DATE:
-            if earliest_date:
+            if isinstance(earliest_date, date):
                 return _(
                     "The laboratory cannot finish before the promised date; it can return the results on %s. Offer "
                     "the customer that date.",
