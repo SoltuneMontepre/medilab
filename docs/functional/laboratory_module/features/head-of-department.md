@@ -102,7 +102,7 @@ Follows [Reception](../overview.md#reception), [Results](../overview.md#results)
 
 Acceptance criteria:
 
-- Scanning a sample's label records the handover for the scanner's department; a person outside the department is refused.
+- Scanning a sample's label records the handover for the scanner's department and puts the department's testing tasks for the sample in its queue; scanning it again adds none. A person outside the department is refused.
 - Asking for a sample to be collected again creates a sample collection task and records who asked and when.
 - The head of the department that tested a result is notified when its tester submits it for approval.
 - Rejecting a result sends its sample test back to testing, opens a new testing task for it assigned to the same tester, tells them the reason and proposes a new booking for the retest in the department's plan.
@@ -174,7 +174,7 @@ Acceptance criteria:
 | Rule | Description |
 | --- | --- |
 | Department statistics | For the chosen period show completed sample tests, the share completed on time, average receipt-to-approval time, overdue sample tests, retests and workload per person. The head sees their department; the Lab Head sees all departments. |
-| Measures | A sample test belongs to the department of its latest testing task. It is completed in the period it is first approved, which the lab head sending its result back or a correction does not move, and on time when first approved by its internal due date; the receipt-to-approval time runs from its sample's receipt to that approval. It is overdue at the end of a period when its due date is before that end, it reached its department by then and it was neither approved nor cancelled by then, so a test cancelled after the period still counts in it. A sample test reaches its department when its testing task opens on receipt; one whose sample was not received, is on hold or waits for payment has reached none. A retest is a result entered in the period for a sample test that already had one; a correction version is not. Workload per person is the bookings starting in the period, other than cancelled ones, and their booked hours. A share or average without completed tests stays empty. |
+| Measures | A sample test belongs to the department of its latest testing task. It is completed in the period it is first approved, which the lab head sending its result back or a correction does not move, and on time when first approved by its internal due date; the receipt-to-approval time runs from its sample's receipt to that approval. It is overdue at the end of a period when its due date is before that end, it reached its department by then and it was neither approved nor cancelled by then, so a test cancelled after the period still counts in it. A sample test reaches its department when its testing task opens, once the department scans the sample's label; one whose sample the department has not scanned, is on hold or waits for payment has reached none. A retest is a result entered in the period for a sample test that already had one; a correction version is not. Workload per person is the bookings starting in the period, other than cancelled ones, and their booked hours. A share or average without completed tests stays empty. |
 
 Acceptance criteria:
 

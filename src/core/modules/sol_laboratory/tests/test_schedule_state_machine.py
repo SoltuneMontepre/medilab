@@ -41,6 +41,7 @@ class TestScheduleStateMachine(ScheduleInvariantsCase):
         self.grant(self.tester, "test_result.read.all", "test_result.create.all")
         staff = self.env.ref("sol_laboratory.person_administrator").user_id
         self.sample.with_user(staff).action_receive("2 bottles of 1 L", "good")
+        self.receive(self.sample, self.department)
         self.assertEqual(self.statuses(self.test), ("waiting", "open", None))
         self.assert_schedule_invariants(self.test)
 

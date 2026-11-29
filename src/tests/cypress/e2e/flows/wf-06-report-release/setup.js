@@ -1,4 +1,5 @@
 import { callAs, refAs } from "../../../support/odoo";
+import { receiveInDepartments } from "../../../support/reception";
 import { helper } from "../../../support/steps";
 
 export const STAFF = "demo.sample_delivery_staff";
@@ -48,9 +49,10 @@ export const receiveRequest = helper("receiveRequest", function receiveRequest(r
   return callAs(STAFF, "medilab.test.request", "read", [[requestId], ["sample_ids"]])
     .then(([request]) => {
       callAs(STAFF, "medilab.sample", "action_receive", [request.sample_ids, "2 bottles", "good"]);
-      return callAs(STAFF, "medilab.sample", "read", [request.sample_ids, ["test_ids"]]);
+      return callAs(STAFF, "medilab.sample", "read", [request.sample_ids, ["code", "test_ids"]]);
     })
     .then((samples) => {
+      samples.forEach((sample) => receiveInDepartments(sample));
       tests = samples.flatMap((sample) => sample.test_ids);
       return testingTasks(tests);
     })

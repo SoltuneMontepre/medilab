@@ -31,10 +31,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_REQUEST,
 )
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_SAMPLE_INSUFFICIENT
-from odoo.addons.sol_laboratory.constants.tasks import (
-    SAMPLE_COLLECTION_CODE,
-    SAMPLE_TEST_CODE,
-)
+from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_COLLECTION_CODE
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REQUEST_READER_GROUP
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
 
@@ -603,27 +600,21 @@ class Sample(models.Model, SampleBase):
         return self.status == "retained" and bool(self.retained_until) and self.retained_until <= self._company_today()
 
     def _open_testing_work(self):
-        tasks = self.env[MODEL_TASK].sudo()
+        """Hand each sample over to the departments that test it. A department's testing tasks for the sample enter its
+        queue when it scans the sample's label, or now when it already did."""
         handovers = self.env[MODEL_SAMPLE_HANDOVER].sudo()
         for sample in self:
             departments = self.env[MODEL_DEPARTMENT]
-            for test, department in sample._department_by_test().items():
-                if not department:
-                    continue
+            for department in sample._department_by_test().values():
                 departments |= department
-                if tasks.search_count(
-                    [
-                        ("type_id.code", "=", SAMPLE_TEST_CODE),
-                        ("document_model", "=", MODEL_SAMPLE_TEST),
-                        ("document_id", "=", test.id),
-                    ]
-                ):
-                    continue
-                test._open_testing_task(department)
-            for department in departments:
-                if handovers.search_count([("sample_id", "=", sample.id), ("department_id", "=", department.id)]):
-                    continue
-                handovers.create({"sample_id": sample.id, "department_id": department.id})
+            existing = handovers.search([("sample_id", "=", sample.id), ("department_id", "in", departments.ids)])
+            handovers.create(
+                [
+                    {"sample_id": sample.id, "department_id": department.id}
+                    for department in departments - existing.department_id
+                ]
+            )
+            existing.filtered("received_at")._queue_testing()
 
     def _tell_department_heads(self):
         for sample in self:

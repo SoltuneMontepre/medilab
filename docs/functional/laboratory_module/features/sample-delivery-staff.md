@@ -73,7 +73,7 @@ Follows the reception rules and the sample lifecycle in the [Laboratory overview
 | Return estimate | The test request shows the estimated return date of its samples and parameters. |
 | Label         | The label shows the lab code, the test request's code, the date results are due and a QR code of the lab code, and nothing about the customer. |
 | Receipt       | Staff first decide the sample's condition: good, unusable or insufficient. Receipt of a sample in good condition records when and by whom it was received, its physical state (solid, liquid, gas or semi-solid), the amount received, its condition note and where it is stored; a sample without a physical state cannot be received. The system rejects an unusable sample; an insufficient one is put on hold. |
-| Testing tasks | Receiving a sample creates a testing task for each of its sample tests in the queue of the department that does the work.   |
+| Testing tasks | A testing task for each of a sample's tests enters the queue of the department that does the work when that department scans the sample's label. |
 | Handover      | The sample is handed over to each department that tests it; the department records when and by whom it received it.         |
 
 Acceptance criteria:
@@ -83,7 +83,7 @@ Acceptance criteria:
 - With E-commerce, a test request has no Confirm action for anyone.
 - The customer signs for each sample before its label is printed. For a request delivered in several collections, **Print Labels** prints the samples already covered by a signed handover record. When none has been signed for, staff see a message to obtain the signature.
 - A sample's label shows its lab code, test request code, results due date and QR code, but not the customer or the customer's name for the sample.
-- Recording the receipt of a sample in good condition sets it to received and creates its testing tasks in each department's queue; an unusable or insufficient sample is never received first.
+- Recording the receipt of a sample in good condition sets it to received and hands it over to each department that tests it, with no testing task yet; an unusable or insufficient sample is never received first.
 - A rejected sample keeps its condition note and gets no testing tasks.
 - A sample received again after a failed subcontract delivery keeps its sample tests and testing tasks and gets no new ones.
 - An insufficient sample is on hold, and its head of department is told.
