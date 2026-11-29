@@ -1,6 +1,6 @@
 # Scheduling
 
-Stories: US-T01, US-T02, US-T03, US-T19, US-T20, US-T21, US-HD03, US-HD04, US-HD05, US-HD09, US-HD12, US-HD14, US-LH04
+Stories: US-T01, US-T02, US-T03, US-T19, US-T20, US-T21, US-T32, US-HD03, US-HD04, US-HD05, US-HD09, US-HD12, US-HD14, US-HD20, US-LH04, US-S26
 
 ## Goal
 
@@ -18,7 +18,8 @@ Plan every received sample test of a department on the people, machines and room
 | No attempt counting | The system does not count or limit measurement attempts. A retest is a new result of the same sample test with a new booking. |
 | States | A booking is proposed, scheduled, in progress, done or cancelled. A proposed booking is a slot of the plan and reserves nothing; the head approving it makes it scheduled, which reserves its tester, machine and locations. |
 | Approving | The head approves a proposed booking once it has a tester. Approving it reserves its tester, machine and locations together, or nothing when any of them is taken meanwhile, and sends the `machine_booking.approved` notification to the tester, unless the tester approved it. Only a person who may edit the bookings of the department approves; neither the tester nor the head reserves a booking in any other way. |
-| Feasible booking | A proposed booking is feasible when its slot and the steps in its locations finish by the sample test's internal due date. An infeasible booking, one the plan found no such slot for, cannot be approved and goes to the head's review: it stays proposed and the plan flags its sample test at risk and suggests outsourcing it. |
+| One tester at a time | A tester is never reserved for two bookings whose intervals overlap, except bookings sharing one machine interval. Reserving a booking, by an approval, a plan revision or a reschedule, locks its machine and then its tester before checking, so two reservations of one tester at the same time cannot both succeed, whichever machines they use. |
+| Feasible booking | A proposed booking is feasible when its slot and the steps in its locations finish by the sample test's internal due date. Its planned finish is the later of the end of its slot and the end of its last step in a location. An infeasible booking, one the plan found no such slot for, cannot be approved and goes to the head's review: it stays proposed and the plan flags its sample test at risk and suggests outsourcing it. |
 | Eligibility | A sample test can be booked only once its sample is received by its department, is not held for the customer's agreement and is not cancelled. The tester must be on the Lab Head's authorization list for its parameter. |
 | Machine conditions | A machine booking needs valid calibration and cannot end after the machine's calibration validity. Planned maintenance reserves machine time; overdue maintenance blocks new bookings until completion. A machine under repair or retired gets no booking. |
 
@@ -46,7 +47,45 @@ The tester reschedules a missed booking, or the head does for the department: th
 
 Each department has a proposed plan: the system places every received, not-started sample test of the department in a proposed booking with its required resources, and a sample test whose interrupted result the head assessed as needing a retest, by the method of the interrupted measurement. While its testing task is unassigned, a proposed booking has no tester: the plan checks that an authorized tester of the department is free, without naming one, and the head can approve the booking only once its task is assigned or claimed. The plan is recalculated when work arrives, a booking changes, a resource becomes unavailable or a customer date changes. Assigning a testing task sends the `task.assigned` notification to the tester, which claiming does not. Heads approve feasible proposed bookings to schedule them; the tester is notified. Scheduled bookings move only through an approved plan revision.
 
-The plan places sample tests one at a time in priority order, each in the earliest interval where every required resource is free, so the same inputs always give the same plan and each placement can be explained. Pinned bookings are placed first, where the head put them. A proposed booking its tester or the head put in a slot by hand is pinned as well: it keeps that slot and machine until it is approved, returned to the plan or its task gets another tester. Approving a booking unpins it.
+The plan places sample tests one at a time in priority order, each in the earliest interval where every required resource is free, so the same inputs always give the same plan and each placement can be explained. While a testing task is unassigned, its slot holds one authorized tester of the department tentatively: the plan tries the department's people authorized for the parameter, in a fixed order, and holds the one whose slot finishes earliest for the rest of the calculation, without naming them on the booking. Two unassigned tests therefore never count on one tester at the same time, and a test no authorized tester can take by its internal due date has no slot. Pinned bookings are placed first, where the head put them. A proposed booking its tester or the head put in a slot by hand is pinned as well: it keeps that slot and machine until it is approved, returned to the plan or its task gets another tester. Approving a booking unpins it.
+
+### Placement rule
+
+The plan, the [feasibility check](#feasibility-check), the due date check, approval and plan revisions place work with one rule, so the same data, time, priority and constraints give the same slots.
+
+| Rule | Description |
+| --- | --- |
+| Order | Pinned bookings first, where they stand; then priority class, expected return date, arrival at the department and the order the work was created in. The feasibility check places the work the laboratory holds and the order's own work in this order too. |
+| Slot | Among the ways, machines and, for an unassigned task, authorized people that can take the test, the slot that finishes earliest. A tie goes to the machine, and then the person, created first. |
+| Planned finish | The later of the end of the slot and the end of its last step in a location. Every comparison with an internal due date uses it. |
+| Samples | Capacity counts samples. A test of a sample that already holds a place in an interval of the same machine and method joins it without taking another place. The feasibility check counts each expected sample of the order the same way. |
+| Joining a run | A normal or due-soon test takes a not-started interval of the same machine and method with places left, the one that finishes first, when its planned finish is by its internal due date. Urgent work keeps the slot that finishes earliest. The plan places every test both ways and keeps the joined placement only when no test the earliest slots would finish in time misses its internal due date. |
+
+### Combining runs
+
+A run is the scheduled bookings sharing one machine, method and interval. A recalculation of a department may propose a plan revision that combines runs: it moves the bookings of some runs into other runs of the same method, so that whole runs are emptied and the machine starts fewer times.
+
+| Rule | Description |
+| --- | --- |
+| Runs it moves | Scheduled runs of the department's own bookings that have not started, from an hour after the calculation to 14 days ahead. A run that holds a pinned booking, a booking of another department or no machine stays where it is. |
+| Where they go | Another run of the same method, on the same or another machine linked to it, with places for every sample of the run. The bookings of one sample move together. Each moved test keeps its tester, who must be free there, its rooms must be free, its machine fit to use, and its planned finish by its internal due date. |
+| Order | The run with the fewest samples first, then the later run, then the run created first. A run moves only when all of its bookings can; the calculation then starts again on the result, until no run moves or 200 bookings have moved. |
+| Result | The revision lists the moves and the runs it saves. One that stopped at 200 moves says the calculation continues: once it is applied or rejected, the next calculation goes on from there. A calculation on the result of an applied revision proposes nothing more. |
+| Approving | The head of the department or the Lab Head approves or rejects it, as the moves of any plan revision. Approving recalculates first: when the result differs, the new revision replaces it and opens for approval instead. Applying checks again that every booking is still in its run, that its tester is still authorized and free, and that every destination has its places, rooms and fit machine, and applies all moves or none. Each tester is told once, with `machine_booking.moved`. |
+| With urgent work | A department has one open plan revision. A revision for urgent work replaces an open one that combines runs, and runs are not combined while a revision for urgent work is open. A head who rejects a revision that combines runs is not asked again for the same runs while they stand where they are. |
+| Sales | Sales does not read a revision that combines runs or its moves. |
+
+The scheduled job `machine_bookings.combine_runs` makes these calculations. Each recalculation of a department's plan queues one for the state of the department's scheduled bookings, once for each state, and the job skips one whose state has changed meanwhile.
+
+### Proposed slot for testers
+
+| Rule | Description |
+| --- | --- |
+| Before the task is taken | A person of the department authorized for the parameter sees, on the queued task and its sample test, the proposed slot's start and end, its machine and how many samples its interval holds, marked as proposed and reserving nothing, to be worked out again for them when they take it. Other testers see no slot. |
+| Once the task is assigned or claimed | The plan works the slot out again on the assignee's working time, OverTime and leave. The assignee sees it, marked proposed until the head approves it; claiming shows the new slot at once. |
+| A changed slot | When a recalculation moves the proposed slot of an assigned task, the task and the sample test show that the slot changed, with the previous start, until the booking is approved or moves again, and the assignee gets one in-app notification for each change. A queued task's slot changes without a notification. |
+| What it shows | The sample's lab code, the parameter, the machine and the times. Never the customer or the customer's name for the sample. |
+| Rights | Seeing a slot or claiming a task gives no right to read other bookings, approve a booking or read a plan revision. |
 
 ### Priority
 
@@ -79,7 +118,7 @@ A booking the head places or moves by hand is pinned: plan revisions do not move
 
 A department's plan has a revision when it holds a proposed booking of urgent work and the recalculation moves a scheduled booking that has not started. The recalculation places the urgent bookings and those scheduled bookings one at a time in priority order, each in the earliest free slot of its own testing method, a scheduled booking staying in its slot while that is free, so urgent work takes only the slots it needs and the bookings it displaces move on in turn. A running or pinned booking stays where it is. A move held back stays where it is too, and the calculation starts again without it, so a revision may hold back several moves. Where a pinned booking stands in the way, the revision reports a conflict: the move the plan would make if the booking were not pinned, which is never applied.
 
-Each head approves the moves of their department, the person who may edit its bookings, as for approving a booking. The revision is applied once every move to approve is approved: the bookings leave their slots and take their new ones together, their testers are notified with `machine_booking.moved`, and the plan is recalculated so that the urgent work takes the slot it needed. The held-back moves and conflicts stay in the revision's record. A head who rejects the revision leaves the bookings in their slots; the same recalculation is not proposed again, any other is. A newer recalculation cancels a revision not yet applied, so each department has one open revision. Sales reads the held-back moves in the revision, and changing the expected return date of the test request recalculates the plan: the move is proposed in a new revision once it fits. Recording, changing or deleting OverTime recalculates the plans of the testers' departments.
+Each head approves the moves of their department, the person who may edit its bookings, as for approving a booking. The revision is applied once every move to approve is approved, exactly once even when the last two heads approve at the same time. Applying checks again that each booking is still scheduled on the machine and in the interval the revision moves it from, that its tester is still authorized and free, and that each new slot is free, fit to use and ends by its internal due date; otherwise nothing is applied. The bookings then leave their slots and take their new ones together, their testers are notified with `machine_booking.moved`, and the plan is recalculated so that the urgent work takes the slot it needed. The held-back moves and conflicts stay in the revision's record. A head who rejects the revision leaves the bookings in their slots; the same recalculation is not proposed again, any other is. A newer recalculation cancels a revision not yet applied, so each department has one open revision. Sales reads only the held-back moves of a revision for urgent work, with their sample test, expected return date and the day the move would finish, never its machine, tester or times; changing the expected return date of the test request recalculates the plan: the move is proposed in a new revision once it fits. Recording, changing or deleting OverTime recalculates the plans of the testers' departments.
 
 For example, GC-01 has two 4-hour intervals on Wednesday. Z holds the morning and Y the afternoon; both are normal tests with the expected return date Friday, so both have the internal due date Wednesday. On Tuesday at 16:00, urgent sample X arrives with the same dates. The revision proposes X on Wednesday morning, Z on Wednesday afternoon and Y on Thursday morning. Y's move passes its internal due date, so it is held back and Sales asks Y's customer for a new date. Recalculated without moving Y, X could take only Z's morning and Z would have to go to Thursday morning, past its own internal due date, so Z's move is held back too. GC-01 has no Wednesday interval left, so X gets Thursday morning and is flagged at risk. The head of chemistry records OverTime for the tester on Wednesday from 17:00 to 21:00; the recalculated revision puts X in the morning, Z in the afternoon and Y in the evening, all before Wednesday's end, and the head approves it without asking any customer.
 
@@ -97,6 +136,38 @@ The due date check of one sample test and one date answers in this order, on its
 | Earliest feasible date | The end of the earliest company-local day, within 30 days, by which one of the steps works. |
 
 The head keeps a date that fails the check only by saying so: the date is refused unless the head keeps it at risk with the reason, and the plan then flags the sample test at risk as it does any test without a free slot before its date. The check does not simulate a sample test that is outsourced.
+
+### Answers for Sales
+
+While an order is a draft or its quotation is sent, the order shows Sales two answers from one run of the feasibility check, the same run that gives its timeline.
+
+| Answer | Yes when |
+| --- | --- |
+| Can be performed | Every way of testing of the order can be done: an in-house way has a person of its department authorized for its parameter, a machine linked to its method that is in use with valid calibration when its method needs one, or a duration when it needs none, and applies to the sample type; a subcontracted way has an active subcontractor whose accreditation has not expired. |
+| In time | The check finishes every test of the order by its internal due date counted back from the date it answers for. A way no free slot is found for within 30 days is not in time. |
+
+Each answer is yes, no or not yet assessable. When it is not yes, the order gives one reason group, the first of the table that applies:
+
+| Answer | Reason group | What Sales does |
+| --- | --- | --- |
+| Can be performed | No suitable equipment at present: a way's method needs a machine and none is linked, in use and calibrated | Ask the head of department, or revise the quotation |
+| Can be performed | A test cannot be performed yet: a way has no authorized person in its department, no duration without a machine, or does not apply to the sample type | Ask the head of department, or revise the quotation |
+| Can be performed | The subcontractor cannot take a test at present: its subcontractor is archived or its accreditation has expired | Choose another way of testing |
+| In time | The laboratory cannot finish before the promised date, with the earliest date it can | Offer the customer that date |
+| In time | The promised date has passed | Agree a new date with the customer |
+| Not yet assessable | The order is incomplete: a line without a sample type or a way of testing, or no pickup day | Complete the order |
+| Not yet assessable | The laboratory's data is incomplete: a way without a standard turnaround | Ask the administrator |
+
+| Rule | Description |
+| --- | --- |
+| Date it answers for | A draft answers for the requested date, or for the expected return date when the customer gave none. A sent quotation answers for its expected return date, which stays as it was sent; when the laboratory's load changes, the answer changes and the date does not. An accepted priority order is simulated as urgent work from now. A confirmed order no longer shows the answers; its tests follow the at-risk rules. |
+| Accreditation | A way outside the laboratory's accreditation scope, and a parameter whose quality registration has expired, leave both answers unchanged; the order says how many tests print without the mark. |
+| What Sales sees | The answers, the reason group and the earliest date. Never a machine, a parameter that blocks the order, a tester or a time of day, on the order, in a refusal or through the API. The order lines still name an unavailable way and its alternatives, as [Selected ways](../functional/ecommerce_module/features/sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22) requires. |
+| Timeline | The order's timeline shows days only: the pickup day or the day samples are received from, the day testing finishes, the safety margin, the standard turnaround when it decides the date, the expected return date and whether it meets the requested date. |
+| Confirming | Confirming checks both answers again. Under the confirmation setting **Warn**, the default, an order whose answer is not yes is confirmed with a warning naming the reason group, and the order records it. Under **Refuse**, it is not confirmed and the refusal names the reason group and says to revise the quotation. Orders confirmed together are checked one after another in the order of their creation, each after those before it; one refused order refuses them all. Confirming locks each in-house department of the order's ways first, in a fixed order, so two orders confirmed at the same time are checked one after the other and cannot both take the last place. Accepting a priority request locks them the same way. |
+| An order no longer feasible | Sales revises the quotation while the order is claimed. The revision works the expected return date out again, asks only for the advance still needed after the verified money already on the order, and is confirmed once the customer agrees. |
+
+The administrator turns **Refuse** on only once the conditions of the [rollout](../decisions/order-feasibility-and-combined-runs.md#rollout) hold.
 
 ### Interruptions
 
@@ -122,9 +193,9 @@ The tables are drawn in [laboratory.prisma](../infrastructure/database/laborator
 | --- | --- |
 | `medilab_machine_method` | A machine linked to a testing method, with the booking duration and the capacity in samples |
 | `medilab_parameter_method` | The duration and capacity of a way whose method has no machine |
-| `medilab_machine_booking` | A booking: its sample test, method, tester, interval, machine when needed, state and pinned flag |
+| `medilab_machine_booking` | A booking: its sample test, method, tester, interval, machine when needed, state and pinned flag, and when the plan last moved its proposed slot with the start it had before |
 | `calendar_event` | The tester's event of a scheduled booking, and a reservation of each bookable step location |
-| `medilab_plan_revision`, `medilab_plan_revision_move` | A plan revision of a department and each booking it moves, holds back or finds in conflict, with the previous and the new interval, the approving head and the move's state |
+| `medilab_plan_revision`, `medilab_plan_revision_move` | A plan revision of a department, whether it makes room for urgent work or combines runs, the runs it saves and whether its calculation continues; each booking it moves, holds back or finds in conflict, with the previous and the new machine and interval, the approving head and the move's state |
 | `medilab_parameter_authorization` | The parameters the Lab Head authorized each person to test |
 | `medilab_overtime` | Planned OverTime of a tester, with the tester's department for the head's department scope |
 | `medilab_location_unavailability` | Intervals a location cannot be used |
@@ -133,7 +204,7 @@ The tables are drawn in [laboratory.prisma](../infrastructure/database/laborator
 | `medilab_sample_test` | The internal due date and the head's override with its reason, the urgent mark with its reason, and the at-risk flag |
 | `medilab_test_result` | The booking a result was measured in, and the head's assessment of an interrupted result |
 
-The three warning windows, the due-soon threshold and the safety margin are settings.
+The three warning windows, the due-soon threshold and the safety margin are settings, and so is whether confirming an order no longer feasible warns or refuses.
 
 ### Upgrading today's bookings
 

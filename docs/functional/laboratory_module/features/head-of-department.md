@@ -14,6 +14,7 @@ The head of department runs the testing work of one department: they assign its 
 - **US-HD12** As a head of department, I want urgent work to get the earliest feasible slot through a plan revision I approve for my department, moving bookings that have not started out of its way, so that a sample needed right away is tested right away.
 - **US-HD14** As a head of department, I want to see my department's tests at risk of missing their due date, so that I can move work, free capacity or outsource in time.
 - **US-HD19** As a head of department, I want to approve a feasible proposed booking of my department, so that it is reserved before its due date.
+- **US-HD20** As a head of department, I want the plan to measure tests of one method together and to propose combining runs for me to approve, so that machines run fewer times without missing a due date.
 
 ### Samples and results
 
@@ -88,6 +89,26 @@ Acceptance criteria:
 - A non-working day is reported according to the company calendar; a public holiday the administrator marked as a working day is accepted.
 - A feasible date is accepted when a free slot exists, or simulated moves can make room without missing other tests' due dates; checking the date moves no bookings.
 - A date with no feasible slot is reported with reasons and the earliest feasible date. Keeping it requires the head's reason and a visible risk flag.
+
+#### Combined runs (US-HD20)
+
+Follows [Combining runs](../../../specs/scheduling.md#combining-runs).
+
+| Rule | Description |
+| --- | --- |
+| Joining | The plan puts a normal or due-soon test in a not-started interval of the same machine and method with places left, when it still finishes by its internal due date and no other test is put at risk by it. |
+| Combining | A recalculation may propose a plan revision that moves the scheduled, not-started bookings of whole runs into other runs of their method, with the number of runs it saves. Pinned bookings, runs without a machine and runs holding another department's bookings stay. |
+| Approving | The head approves or rejects it, as any plan revision; the Lab Head may too. Approving recalculates first and opens the new revision when the result changed. Applying moves every booking or none, and tells each tester once. |
+| Rejecting | A rejected combination is not proposed again while its runs stand where they are. |
+
+Acceptance criteria:
+
+- Two runs of one method that fit in one are proposed as one, with one run saved; applying it leaves one run.
+- A combination never moves a pinned booking, never fills a run beyond its capacity and never moves a test past its internal due date, counting its steps in a location.
+- A booking that moved, a tester no longer authorized or a destination no longer free refuses the whole revision.
+- After a combination is applied, the next recalculation proposes none.
+- Urgent work replaces an open combination with its own revision.
+- Sales does not see a combination.
 
 ### 2. Samples and results (US-HD06 to US-HD09)
 

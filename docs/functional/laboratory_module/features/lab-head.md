@@ -96,7 +96,7 @@ Acceptance criteria:
 | --- | --- |
 | Assignment | The Lab Head assigns and reassigns the tasks of every department under the same rules as a [head of department](head-of-department.md#1-work-and-schedule-us-hd01-to-us-hd05-us-hd12-us-hd14-us-hd19): the assignee belongs to the task's department and is authorized for its parameter, and a move needs a reason. |
 | Claiming | The Lab Head claims the waiting testing task of any department's sample test whose parameter they are authorized to test, and enters its result as its tester. The result goes to the department's head for approval as any other. |
-| Bookings | The Lab Head approves, moves and cancels the bookings of every department, and approves or rejects the moves of its plan revisions, under the same rules as a head of department. A booking the Lab Head places or moves by hand is pinned. |
+| Bookings | The Lab Head approves, moves and cancels the bookings of every department, and approves or rejects the moves of its plan revisions, those that combine runs included, under the same rules as a head of department. A booking the Lab Head places or moves by hand is pinned. |
 
 Acceptance criteria:
 
