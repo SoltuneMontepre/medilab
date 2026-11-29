@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from freezegun import freeze_time
 
 from odoo.exceptions import AccessError
@@ -35,13 +37,16 @@ class TestSalesScheduleAccess(PlanRevisionCase):
         self.assertTrue(self.held, "Precondition: moves wait for the customers' agreement")
 
     def test_sales_sees_on_the_request_how_many_tests_wait_and_until_when(self):
-        request = self.env[MODEL_TEST_REQUEST].with_user(self.sales.user_id).browse(self.z_test.sample_id.request_id.id)
+        request = (
+            self.env[MODEL_TEST_REQUEST].with_user(self.sales.user_id).browse(self.z_test.sample_id.request_id.ids)
+        )
 
         values = request.read(["waiting_agreement_count", "waiting_agreement_day"])[0]
 
-        move = self.held.filtered(lambda move: move.booking_id == self.z)
+        ends = self.held.filtered(lambda move: move.booking_id == self.z).ends_at
+        assert isinstance(ends, datetime)
         self.assertEqual(values["waiting_agreement_count"], 1)
-        self.assertEqual(values["waiting_agreement_day"], move.ends_at.date())
+        self.assertEqual(values["waiting_agreement_day"], ends.date())
 
     def test_sales_reads_no_plan_revision(self):
         for model in (MODEL_PLAN_REVISION, MODEL_PLAN_REVISION_MOVE):
@@ -56,7 +61,7 @@ class TestSalesScheduleAccess(PlanRevisionCase):
             with self.subTest(field=field), self.assertRaises(AccessError):
                 moves.search_read([("revision_id", "=", self.revision.id)], [field])
         with self.assertRaises(AccessError):
-            self.env[MODEL_PLAN_REVISION].with_user(self.sales.user_id).browse(self.revision.id).read(["reason"])
+            self.env[MODEL_PLAN_REVISION].with_user(self.sales.user_id).browse(self.revision.ids).read(["reason"])
         # Moves are listed in the order of their new start, which such a role does not read.
         with self.assertRaises(AccessError):
             moves.search_read([("revision_id", "=", self.revision.id)], ["status"])
@@ -67,6 +72,6 @@ class TestSalesScheduleAccess(PlanRevisionCase):
         self.assertTrue(all(value["starts_at"] for value in values))
 
     def test_sales_reads_the_tests_of_the_request(self):
-        test = self.env[MODEL_SAMPLE_TEST].with_user(self.sales.user_id).browse(self.z_test.id)
+        test = self.env[MODEL_SAMPLE_TEST].with_user(self.sales.user_id).browse(self.z_test.ids)
 
         self.assertEqual(test.read(["status"])[0]["status"], "assigned")

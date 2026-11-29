@@ -149,8 +149,9 @@ class TestOrderFeasibility(OrderCase):
             handovers.write({"received_at": datetime(2026, 10, 13, 7, 55)})
             proposals = request.sample_ids.test_ids.booking_ids.filtered(lambda booking: booking.status == "proposed")
 
-        self.assertTrue(proposals.mapped("ends_at"))
-        self.assertEqual(max(proposals.mapped("ends_at")).date(), testing)
+        ends = max(proposals.mapped("ends_at"), default=None)
+        assert isinstance(ends, datetime)
+        self.assertEqual(ends.date(), testing)
 
     def make_lab_test(self):
         """A lead test of another request, which holds the machine."""
