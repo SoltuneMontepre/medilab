@@ -111,7 +111,8 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
                 continue
             planned |= slot
             ends = slot._planned_finish()
-            finish = max(finish or ends, ends)
+            if ends and (not finish or ends > finish):
+                finish = ends
             slots.append((slot.machine_id, slot.person_id, slot.starts_at, slot.ends_at))
         return {"finish": finish, "returned": returned, "missing": missing, "slots": slots}
 
