@@ -502,8 +502,8 @@ msgstr "<span class=\"text-muted\">Ngày muốn nhận kết quả</span>"
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
-msgid "<span class=\"text-muted\">Samples:</span>"
-msgstr "<span class=\"text-muted\">Mẫu:</span>"
+msgid "Samples:"
+msgstr "Mẫu:"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page

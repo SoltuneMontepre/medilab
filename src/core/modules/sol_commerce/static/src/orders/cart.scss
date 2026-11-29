@@ -215,3 +215,8 @@
     outline: 2px solid $primary;
     outline-offset: 2px;
 }
+
+// One container a line: how many and how much.
+.o_medilab_sample_lines {
+    white-space: pre-line;
+}

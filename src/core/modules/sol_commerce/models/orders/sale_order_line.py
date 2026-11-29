@@ -26,18 +26,19 @@ else:
     SaleOrderLineBase = object
 
 
-def _sampling_summary(rows):
-    """The amount and container of each sampling row, and the distinct preservations, each as one text or False."""
+def _sampling_summary(rows, count=1):
+    """How many containers of each sampling row, with its amount, one row a line, and the distinct preservations; each
+    False when there is none."""
     volumes = []
     preservations = []
     for row in rows:
         amount = f"{row['amount']:g} {row['unit'].name}" if row.get("unit") else f"{row['amount']:g}"
         container = row["requirements"][:1].container_type
-        volumes.append(f"{amount} ({container})" if container else amount)
+        volumes.append(f"{count} × {amount} ({container})" if container else f"{count} × {amount}")
         preservation = row["requirements"][:1].preservation
         if preservation and preservation not in preservations:
             preservations.append(preservation)
-    return ", ".join(volumes) or False, ", ".join(preservations) or False
+    return "\n".join(volumes) or False, ", ".join(preservations) or False
 
 
 # Dòng Đơn Hàng
@@ -171,8 +172,9 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
                 continue
             rows, _missing = requirements._sampling_rows(line.sample_type_id, methods)
             groups = {row["group"] for row in rows}
-            line.expected_sample_count = max(int(line.product_uom_qty), 1) * len(groups) if groups else 0
-            line.expected_sample_summary, line.sampling_preservation = _sampling_summary(rows)
+            count = max(int(line.product_uom_qty), 1)
+            line.expected_sample_count = count * len(groups) if groups else 0
+            line.expected_sample_summary, line.sampling_preservation = _sampling_summary(rows, count)
 
     @api.depends(
         "product_id",
