@@ -2559,7 +2559,7 @@ model TestReportDraftResult {
 }
 
 /// The PDF prepared from one saved DOCX of a report (bản PDF chờ duyệt), frozen for the lab head's review and signature. Only its status changes.
-/// At most one per report waits for review (a partial unique index on report_id where status is review). A prepared one keeps its template version and DOCX; a migrated one, kept from a report issued before report templates, has neither. sha256 is 64 hexadecimal digits.
+/// At most one per report waits for review (a partial unique index on report_id where status is review). A prepared one keeps its template version and DOCX; a migrated one, kept from a report issued before report templates, has neither. sha256, and stamped_sha256 when set, are 64 hexadecimal digits.
 model TestReportCandidate {
   /// Row identifier.
   id                  Int                    @id @default(autoincrement())

@@ -32,6 +32,11 @@ class TestReportCandidateStamp(models.Model, TestReportCandidateStampBase):
         # SHA-256 of the stamped PDF, in hexadecimal.
         stamped_sha256 = fields.Char(string="Stamped SHA-256", readonly=True, copy=False)
 
+    _stamped_sha256_format = models.Constraint(
+        "CHECK(stamped_sha256 IS NULL OR stamped_sha256 ~ '^[0-9a-f]{64}$')",
+        "A SHA-256 is 64 hexadecimal digits.",
+    )
+
     @api.model
     def _signature_box_values(self, report, pdf):
         """The box of the report's own signatures on a prepared PDF; refuses a PDF without it."""

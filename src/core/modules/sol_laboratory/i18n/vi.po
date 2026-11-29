@@ -1154,6 +1154,7 @@ msgstr "Một tệp DOCX chỉ thuộc về một mẫu phiếu kết quả."
 
 #. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_test_report_candidate_sha256_format
+#: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_test_report_candidate_stamped_sha256_format
 msgid "A SHA-256 is 64 hexadecimal digits."
 msgstr "Mã SHA-256 gồm 64 chữ số thập lục phân."
 
@@ -15669,7 +15670,6 @@ msgid "Reminder lead (minutes)"
 msgstr "Gửi trước (phút)"
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_my_signature_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_person_form
 msgid "Remove"
 msgstr "Xoá"
@@ -15714,11 +15714,6 @@ msgstr "Hãy gỡ vai trò rồi giao lại để đổi người giữ hoặc �
 msgid ""
 "Remove this person's signature? They cannot sign until they keep one again."
 msgstr "Xoá chữ ký của người này? Họ không thể ký cho đến khi lưu lại chữ ký."
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_my_signature_form
-msgid "Remove your signature? You cannot sign until you keep one again."
-msgstr "Xoá chữ ký của bạn? Bạn không thể ký cho đến khi lưu lại chữ ký."
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_laboratory_content__state__retention_removed
@@ -21134,12 +21129,6 @@ msgstr "Số căn cước công dân của bạn đã được đăng ký."
 #: code:addons/sol_laboratory/models/system/my_signature.py:0
 msgid "Your signature is kept."
 msgstr "Chữ ký của bạn đã được lưu."
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/system/my_signature.py:0
-msgid "Your signature is removed."
-msgstr "Chữ ký của bạn đã được xoá."
 
 #. module: sol_laboratory
 #. odoo-python

@@ -342,3 +342,10 @@ class TestMySignature(ResultCase):
     def test_a_person_without_the_right_cannot_remove_another_signature(self):
         with self.assertRaises(AccessError):
             self.head.with_user(self.tester.user_id).action_remove_signature()
+
+    def test_my_signature_lets_the_person_set_or_replace_but_not_remove(self):
+        page = self.page(self.tester)
+        view = page.get_view(view_type="form")
+
+        self.assertFalse(hasattr(page, "action_remove_signature"))
+        self.assertNotIn("action_remove_signature", view["arch"])

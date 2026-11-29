@@ -126,8 +126,3 @@ class MySignature(models.TransientModel, MySignatureBase):
         except UserError as error:
             return self._reopen(error=error.args[0])
         return self._reopen(new_signature=False, message=self.env._("Your signature is kept."))
-
-    def action_remove_signature(self):
-        self.ensure_one()
-        self._person()._signing_remove_image()
-        return self._reopen(message=self.env._("Your signature is removed."))

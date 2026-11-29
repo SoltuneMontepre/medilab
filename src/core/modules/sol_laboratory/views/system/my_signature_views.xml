@@ -74,14 +74,6 @@
                 </group>
                 <div invisible="authenticator_secret">
                     <button name="action_save_signature" type="object" string="Save Signature" class="btn-primary" />
-                    <button
-                        name="action_remove_signature"
-                        type="object"
-                        string="Remove"
-                        class="btn-link text-danger"
-                        invisible="not has_signature"
-                        confirm="Remove your signature? You cannot sign until you keep one again."
-                    />
                 </div>
                 <footer>
                     <button special="cancel" string="Close" />
