@@ -29,9 +29,10 @@ class Catalog(http.Controller):
         groups = products.catalog_filters()["groups"]
         sample = self._record(sample_types, sample_type)
         parameter_group = self._record(groups, group)
-        found = products.sudo().search(
-            products._catalog_domain(sample, parameter_group, name, price_min, price_max),
-            order="name",
+        found = (
+            products.sudo()
+            .search(products._catalog_domain(sample, parameter_group, name, price_min, price_max), order="name")
+            .filtered(lambda product: product._customer_can_order())
         )
         return request.render(
             "sol_commerce.catalog_page",
@@ -52,7 +53,7 @@ class Catalog(http.Controller):
     @http.route("/catalog/packages/<int:product_tmpl_id>", type="http", auth="public", **FRONTEND_PAGE)
     def package(self, product_tmpl_id, line=None, **kwargs):
         product = request_env()[MODEL_PRODUCT_TEMPLATE].sudo().browse(product_tmpl_id).exists()
-        if not product.sale_ok or not product.service_package_id:
+        if not product.sale_ok or not product.service_package_id or not product._customer_can_order():
             return request.redirect(CATALOG_PATH)
         cart_line = self._cart_package_line(product, line)
         offer = product._catalog_offer()
@@ -152,6 +153,7 @@ class Catalog(http.Controller):
             return request.redirect(CATALOG_PATH)
         try:
             order._set_portal_dates(requested_date)
+            order._check_customer_items()
         except UserError as error:
             return request.redirect(self._cart_error(error, requested_date))
         return request.redirect(DETAILS_PATH)

@@ -14,13 +14,14 @@ SUBCONTRACTOR_ACCREDITED = "subcontractor"
 NOT_ACCREDITED = "not_accredited"
 
 
-# Dòng Đơn Hàng: whether what the line orders is tested under an accreditation, so Sales and the customer see it.
+# Dòng Đơn Hàng: whether what the line orders is tested under an accreditation, for Sales and the laboratory.
 class SaleOrderLineAccreditation(models.Model, SaleOrderLineAccreditationBase):
     _inherit = MODEL_SALE_ORDER_LINE
 
     if not TYPE_CHECKING:
-        # Accredited by the laboratory's own certificate, by the subcontractor that tests it, or not accredited; for a
-        # package, not accredited when one of its parameters is not; empty until the line has a way and a sample type.
+        # Accredited by the laboratory's own certificate, by the subcontractor that tests it, or not accredited, which only
+        # Sales and the laboratory see; for a package, not accredited when one of its parameters is not; empty until the
+        # line has a way and a sample type.
         accreditation = fields.Selection(
             [
                 (ACCREDITED, "Accredited"),
@@ -30,8 +31,6 @@ class SaleOrderLineAccreditation(models.Model, SaleOrderLineAccreditationBase):
             compute="_compute_accreditation",
             compute_sudo=True,
         )
-        # The parameters of a package that are not accredited, for the customer to read on the package's line.
-        not_accredited_names = fields.Char(compute="_compute_accreditation", compute_sudo=True)
 
     @api.depends(
         "product_id",
@@ -42,17 +41,14 @@ class SaleOrderLineAccreditation(models.Model, SaleOrderLineAccreditationBase):
     )
     def _compute_accreditation(self):
         for line in self:
-            line.not_accredited_names = False
             if line._own_parameter():
                 line.accreditation = line._way_accreditation()
                 continue
-            states = {part: part._way_accreditation() for part in line._package_parts()}
-            if not states or not all(states.values()):
+            states = [part._way_accreditation() for part in line._package_parts()]
+            if not states or not all(states):
                 line.accreditation = False
                 continue
-            missing = [part.product_id.name for part, state in states.items() if state == NOT_ACCREDITED]
-            line.accreditation = NOT_ACCREDITED if missing else ACCREDITED
-            line.not_accredited_names = ", ".join(missing) or False
+            line.accreditation = NOT_ACCREDITED if NOT_ACCREDITED in states else ACCREDITED
 
     def _way_accreditation(self):
         """How the line's way of testing is accredited on its sample type: an in-house way by a certificate of the

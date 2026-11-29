@@ -185,6 +185,14 @@ class TestParameter(models.Model, TestParameterBase):
             offered |= (same & default) or same.filtered(lambda way: not way.subcontractor_id)[:1] or same[:1]
         return offered
 
+    def _orderable_on_any(self):
+        """Whether the parameter can be ordered on at least one of its sample types with a way offered there."""
+        self.ensure_one()
+        return any(
+            not self._order_refusal(sample_type) and self._offered_ways(sample_type)
+            for sample_type in self.sample_type_ids
+        )
+
     def _default_way(self, sample_type):
         """The way of testing the parameter is normally tested by on the sample type; empty when it has none."""
         self.ensure_one()

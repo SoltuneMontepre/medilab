@@ -463,13 +463,6 @@ msgid "<small class=\"form-text text-muted\">Required for an individual.</small>
 msgstr "<small class=\"form-text text-muted\">Bắt buộc với cá nhân.</small>"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
-msgid ""
-"<span class=\"o_medilab_date_legend o_medilab_date_legend_priority\"/> "
-"Priority, sooner than the standard turnaround"
-msgstr "<span class=\"o_medilab_date_legend o_medilab_date_legend_priority\"/> Ưu tiên, sớm hơn thời gian trả kết quả tiêu chuẩn"
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "<span class=\"text-muted\">Customer sees</span>"
 msgstr "<span class=\"text-muted\">Khách hàng thấy</span>"
@@ -636,23 +629,6 @@ msgstr "Chi phí không được âm."
 #: model:ir.model.constraint,message:sol_commerce.constraint_medilab_customer_sales_terms_customer_unique
 msgid "A customer has only one set of sales terms."
 msgstr "Mỗi khách hàng chỉ có một bộ điều khoản bán hàng."
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_priority.py:0
-msgid ""
-"A date sooner than that is a priority request, which adds %(amount)s "
-"excluding VAT (%(rate)s%%). Sales confirms whether the laboratory can meet "
-"it."
-msgstr "Ngày sớm hơn thời hạn này là yêu cầu ưu tiên, cộng thêm %(amount)s chưa gồm thuế GTGT (%(rate)s%%). Bộ phận kinh doanh xác nhận phòng thí nghiệm có đáp ứng được hay không."
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_priority.py:0
-msgid ""
-"A date sooner than that is a priority request. Sales confirms whether the "
-"laboratory can meet it."
-msgstr "Ngày sớm hơn thời hạn này là yêu cầu ưu tiên. Bộ phận kinh doanh xác nhận phòng thí nghiệm có đáp ứng được hay không."
 
 #. module: sol_commerce
 #: model:ir.model.constraint,message:sol_commerce.constraint_medilab_reconciliation_day_day_unique
@@ -6966,18 +6942,6 @@ msgid "Update your account"
 msgstr "Cập nhật tài khoản"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
-msgid "VAT is added on the quotation."
-msgstr "Thuế GTGT được cộng vào báo giá."
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
-msgid ""
-"VAT is added on the quotation. Sales confirms the samples and prices before "
-"you pay."
-msgstr "Thuế GTGT được cộng vào báo giá. Bộ phận kinh doanh xác nhận mẫu và giá trước khi bạn thanh toán."
-
-#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_price_period__valid_from
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_tax_rate__valid_from
 msgid "Valid From"
@@ -7271,13 +7235,11 @@ msgstr "đang trong hàng đợi bán hàng."
 msgid "is paid in full."
 msgstr "được thanh toán đủ."
 
-
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_line.py:0
 msgid "no sample type"
 msgstr "chưa có loại mẫu"
-
 
 #. module: sol_commerce
 #. odoo-python
@@ -7331,14 +7293,6 @@ msgstr ""
 "hidden=\"true\"/>Tiếp tục đặt hàng"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
-#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
-#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
-#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
-msgid "<i class=\"oi me-1\" data-icon=\"info\" aria-hidden=\"true\"/>Not accredited"
-msgstr "<i class=\"oi me-1\" data-icon=\"info\" aria-hidden=\"true\"/>Chưa được công nhận"
-
-#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__accreditation
 msgid "Accreditation"
 msgstr "Công Nhận"
@@ -7354,16 +7308,70 @@ msgid "Accredited by subcontractor"
 msgstr "Thầu phụ được công nhận"
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__not_accredited_names
-msgid "Not Accredited Names"
-msgstr "Chỉ Tiêu Chưa Được Công Nhận"
-
-#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__not_accredited
 msgid "Not accredited"
 msgstr "Chưa được công nhận"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
-msgid "· Not accredited"
-msgstr "· Chưa được công nhận"
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
+msgid "Next month"
+msgstr "Tháng sau"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
+msgid "Previous month"
+msgstr "Tháng trước"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
+msgid "Prices above do not include VAT. Sales will send you a detailed quotation."
+msgstr "Giá trên chưa bao gồm thuế GTGT. Bộ phận kinh doanh sẽ gửi bạn báo giá cụ thể."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority.py:0
+msgid "This date is sooner than the standard turnaround and adds a priority surcharge of %s before VAT. The laboratory needs to confirm it can meet it."
+msgstr "Ngày nhận kết quả này sớm hơn thời gian trả kết quả tiêu chuẩn, phụ thu ưu tiên %s (chưa gồm thuế GTGT). Phòng thí nghiệm cần xác nhận khả năng đáp ứng."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority.py:0
+msgid "This date is sooner than the standard turnaround. The laboratory needs to confirm it can meet it."
+msgstr "Ngày nhận kết quả này sớm hơn thời gian trả kết quả tiêu chuẩn. Phòng thí nghiệm cần xác nhận khả năng đáp ứng."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order.py:0
+msgid "These items hold tests that cannot be ordered online; choose their parameters again or remove them:\n%s"
+msgstr "Các mục sau có chỉ tiêu không thể đặt trực tuyến; hãy chọn lại chỉ tiêu hoặc xóa mục:\n%s"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
+msgid "<span class=\"o_medilab_date_legend o_medilab_date_legend_priority\"/> Priority request"
+msgstr "<span class=\"o_medilab_date_legend o_medilab_date_legend_priority\"/> Yêu cầu ưu tiên"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
+msgid "<span>Priority surcharge</span>"
+msgstr "<span>Phụ thu ưu tiên</span>"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
+msgid "Or choose a date"
+msgstr "Hoặc chọn ngày cụ thể"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_locked
+msgid "Collection Locked"
+msgstr "Đã Khóa Lấy Mẫu"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
+msgid "<span class=\"input-group-text\">–</span>"
+msgstr "<span class=\"input-group-text\">–</span>"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
+msgid "<span class=\"input-group-text\">₫</span>"
+msgstr "<span class=\"input-group-text\">₫</span>"

@@ -195,19 +195,14 @@ class ParameterMethod(models.Model, ParameterMethodBase):
 
     def _unavailable_reason(self):
         """Why the way cannot be offered now, or False when it can. Who may test a parameter is not checked yet. A
-        customer reading ways by their method is not told which subcontractor cannot test it."""
+        customer reading ways by their method is not told which subcontractor cannot test it. An expired accreditation
+        of the subcontractor does not stop the way; the order line shows it is not accredited."""
         self.ensure_one()
         subcontractor = self.subcontractor_id
-        if subcontractor and self.env.context.get(WAY_BY_METHOD) and not subcontractor._can_be_chosen():
-            return self.env._("It cannot be tested now.")
         if subcontractor and not subcontractor.active:
+            if self.env.context.get(WAY_BY_METHOD):
+                return self.env._("It cannot be tested now.")
             return self.env._("%s is archived.", subcontractor.display_name)
-        if subcontractor and subcontractor.accreditation_expired:
-            return self.env._(
-                "The accreditation of %(subcontractor)s expired on %(date)s.",
-                subcontractor=subcontractor.display_name,
-                date=format_date(self.env, subcontractor.accreditation_expiry),
-            )
         if not subcontractor:
             links = self.env[MODEL_MACHINE_METHOD].sudo().search([("method_id", "=", self.method_id.id)])
             now = fields.Datetime.now()
@@ -231,4 +226,16 @@ class ParameterMethod(models.Model, ParameterMethodBase):
                 method=self.method_id.display_name,
                 sample_type=sample_type.display_name,
             )
+        # Customers order accredited tests only; Sales and the laboratory see the accreditation on the line instead.
+        if self.env.user.share and not self._accredited_on(sample_type):
+            return self.env._("It cannot be ordered online; contact Sales.")
         return False
+
+    def _accredited_on(self, sample_type):
+        """Whether the way is accredited on the sample type: an in-house way by a certificate of the laboratory, a
+        subcontracted one by the subcontractor's own accreditation that has not expired."""
+        self.ensure_one()
+        subcontractor = self.subcontractor_id
+        if subcontractor:
+            return bool(subcontractor.accreditation_number and not subcontractor.accreditation_expired)
+        return bool(self._applicability(sample_type).is_accredited)

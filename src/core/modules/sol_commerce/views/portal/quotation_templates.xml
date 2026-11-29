@@ -61,14 +61,14 @@
                         <tbody t-if="not revising">
                             <t t-foreach="lines" t-as="line">
                                 <tr>
-                                    <td><t t-out="line.product_id.display_name" /><div t-if="line.accreditation == 'not_accredited'" class="small text-warning"><i class="oi me-1" data-icon="info" aria-hidden="true" />Not accredited<t t-if="line.not_accredited_names">: <t t-out="line.not_accredited_names" /></t></div></td>
+                                    <td t-out="line.product_id.display_name" />
                                     <td class="text-end" t-out="line.price_unit" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
                                     <td class="text-end" t-out="int(line.product_uom_qty)" />
                                     <td t-if="show_discount" class="text-end"><t t-out="line.discount" />%</td>
                                     <td class="text-end" t-out="line.price_subtotal" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
                                 </tr>
                                 <tr t-foreach="line.linked_line_ids" t-as="part">
-                                    <td class="ps-4 text-muted"><t t-out="part.product_id.display_name" /><span t-if="part.accreditation == 'not_accredited'" class="text-warning"> · Not accredited</span></td>
+                                    <td class="ps-4 text-muted" t-out="part.product_id.display_name" />
                                     <td />
                                     <td class="text-end text-muted" t-out="int(part.product_uom_qty)" />
                                     <td t-if="show_discount" />
