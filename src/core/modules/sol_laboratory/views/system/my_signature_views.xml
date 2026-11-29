@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_my_signature_form" model="ir.ui.view">
+        <field name="name">medilab.my.signature.form</field>
+        <field name="model">medilab.my.signature</field>
+        <field name="arch" type="xml">
+            <form class="o_medilab_my_signature">
+                <field name="has_signature" invisible="1" />
+                <field name="has_signing_authenticator" invisible="1" />
+                <field name="window_open" invisible="1" />
+                <div class="alert alert-danger" role="alert" invisible="not error">
+                    <field name="error" />
+                </div>
+                <div class="alert alert-success" role="status" invisible="not message">
+                    <field name="message" />
+                </div>
+                <h3>Signing Authenticator</h3>
+                <p invisible="has_signing_authenticator or authenticator_secret">
+                    Signing asks for a code from an authenticator app, such as Google Authenticator or Microsoft
+                    Authenticator, once every few minutes. It does not change how you sign in.
+                </p>
+                <p invisible="not has_signing_authenticator or authenticator_secret" class="text-success">
+                    Your signing authenticator is set up.
+                </p>
+                <div invisible="authenticator_secret">
+                    <button
+                        name="action_start_authenticator"
+                        type="object"
+                        string="Set Up"
+                        class="btn-primary"
+                        invisible="has_signing_authenticator"
+                    />
+                    <button
+                        name="action_start_authenticator"
+                        type="object"
+                        string="Replace"
+                        class="btn-secondary"
+                        invisible="not has_signing_authenticator"
+                    />
+                </div>
+                <div invisible="not authenticator_secret">
+                    <p>
+                        Scan the QR code with your authenticator app, or enter the key by hand, then enter the code it
+                        shows. The key is never shown again.
+                    </p>
+                    <group>
+                        <field name="authenticator_qr" widget="image" readonly="1" nolabel="1" colspan="2" />
+                        <field name="authenticator_secret" string="Key" />
+                        <field name="authenticator_code" placeholder="123456" />
+                        <field
+                            name="code"
+                            string="Code of the Current Authenticator"
+                            placeholder="123456"
+                            invisible="not has_signing_authenticator or window_open"
+                        />
+                    </group>
+                    <button name="action_save_authenticator" type="object" string="Save Authenticator" class="btn-primary" />
+                    <button name="action_cancel_authenticator" type="object" string="Cancel" class="btn-link" />
+                </div>
+                <separator />
+                <h3>Your Signature</h3>
+                <p invisible="has_signature">
+                    You keep no signature yet. Draw it or upload a PNG or JPEG of it, at most 1 MiB; documents you sign
+                    print it.
+                </p>
+                <group invisible="authenticator_secret">
+                    <field name="current_signature" widget="image" readonly="1" invisible="not has_signature" />
+                    <field name="new_signature" widget="signature" />
+                    <field
+                        name="code"
+                        placeholder="123456"
+                        invisible="window_open or not has_signing_authenticator"
+                    />
+                </group>
+                <div invisible="authenticator_secret">
+                    <button name="action_save_signature" type="object" string="Save Signature" class="btn-primary" />
+                    <button
+                        name="action_remove_signature"
+                        type="object"
+                        string="Remove"
+                        class="btn-link text-danger"
+                        invisible="not has_signature"
+                        confirm="Remove your signature? You cannot sign until you keep one again."
+                    />
+                </div>
+                <footer>
+                    <button special="cancel" string="Close" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_medilab_my_signature" model="ir.actions.act_window">
+        <field name="name">My Signature</field>
+        <field name="res_model">medilab.my.signature</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

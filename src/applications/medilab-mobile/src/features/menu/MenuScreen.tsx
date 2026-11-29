@@ -135,6 +135,12 @@ function Account({ person }: Readonly<{ person: Person | null }>) {
           testID="menu-notification-settings"
           onPress={() => router.push("/notification-settings")}
         />
+        <LinkRow
+          icon="draw-pen"
+          label={t("menu.mySignature")}
+          testID="menu-my-signature"
+          onPress={() => router.push("/my-signature")}
+        />
       </View>
       <View style={[styles.divided, styles.language]}>
         <Text style={shared.label}>{t("menu.language")}</Text>

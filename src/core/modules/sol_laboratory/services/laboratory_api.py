@@ -29,13 +29,14 @@ from odoo.addons.sol_laboratory.constants.laboratory_files import (
     NOT_FOUND,
     TRY_AGAIN,
 )
-from odoo.addons.sol_laboratory.constants.medilab_mobile import ACTION_REFUSED
+from odoo.addons.sol_laboratory.constants.medilab_mobile import ACTION_REFUSED, CONFIRMATION_REQUIRED
 from odoo.addons.sol_laboratory.constants.models import MODEL_LABORATORY_DEVICE, MODEL_LABORATORY_FOLDER, MODEL_RES_LANG
 from odoo.addons.sol_laboratory.constants.routes import DEVICE_KEY
 from odoo.addons.sol_laboratory.services import openapi_document
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
 from odoo.addons.sol_laboratory.services.mobile_update_http import is_mobile_update_path
 from odoo.addons.sol_laboratory.services.request_env import request_env
+from odoo.addons.sol_laboratory.services.signing_confirmation import SigningConfirmationRequired, signing_from
 from odoo.addons.sol_laboratory.services.sync_update_http import is_public_sync_path
 
 _logger = logging.getLogger(__name__)
@@ -130,11 +131,15 @@ def serve(endpoint, controller, params, declared):
 
 def serve_phone_route(endpoint, controller, device, body, path_arguments, values):
     """Serve a route of Medilab Mobile, which needs no laboratory files permission: a refusal of the model method it
-    calls answers action_refused with Odoo's message, which the app shows as it is."""
+    calls answers action_refused with Odoo's message, which the app shows as it is. Signatures use the phone's signing
+    window, and a closed one answers confirmation_required."""
     try:
-        return endpoint(controller, device, body, **path_arguments, **values)
+        with signing_from(device):
+            return endpoint(controller, device, body, **path_arguments, **values)
     except (LaboratoryFileError, AccessError, MissingError):
         raise
+    except SigningConfirmationRequired as error:
+        raise LaboratoryFileError(CONFIRMATION_REQUIRED, error.args[0]) from error
     except UserError as error:
         raise LaboratoryFileError(ACTION_REFUSED, error.args[0] if error.args else "") from error
 

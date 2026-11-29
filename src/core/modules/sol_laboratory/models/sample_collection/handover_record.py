@@ -17,6 +17,7 @@ from odoo.addons.sol_laboratory.constants.models import (
 )
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_HANDOVER_RECORD_SIGNED
 from odoo.addons.sol_laboratory.constants.xml_ids import HANDOVER_RECORD_REPORT
+from odoo.addons.sol_laboratory.services.signing_confirmation import SigningConfirmationRequired
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_handover_record as HandoverRecordBase
@@ -25,7 +26,15 @@ else:
 
 # Fields only signing sets, so a record is signed only with the customer's signature, its PDF and its email.
 SIGNING_FIELDS = frozenset(
-    {"status", "signed_at", "signature_attachment_id", "signed_device_id", "attachment_id", "sent_at"}
+    {
+        "status",
+        "signed_at",
+        "signature_attachment_id",
+        "staff_signature_attachment_id",
+        "signed_device_id",
+        "attachment_id",
+        "sent_at",
+    }
 )
 
 
@@ -64,6 +73,10 @@ class HandoverRecord(models.Model, HandoverRecordBase):
         # Image of the customer's handwritten signature.
         signature_attachment_id = fields.Many2one(
             MODEL_IR_ATTACHMENT, string="Signature", readonly=True, copy=False, ondelete="restrict"
+        )
+        # Copy of the signature image of the staff member who took the samples, when the customer signed.
+        staff_signature_attachment_id = fields.Many2one(
+            MODEL_IR_ATTACHMENT, string="Staff Signature", readonly=True, copy=False, ondelete="restrict"
         )
         # The signed-in phone the customer signed on; a phone is never deleted.
         signed_device_id = fields.Many2one(
@@ -106,6 +119,26 @@ class HandoverRecord(models.Model, HandoverRecordBase):
         for record in self:
             record._sign(signature)
 
+    def _check_staff_may_sign(self):
+        """Refuse having the customer sign unless the person is the staff member who took the samples, with a signature
+        image, a signing authenticator and an open signing window."""
+        self.ensure_one()
+        person = self.env[MODEL_PERSON]._current()
+        if person != self.sudo().received_by_id:
+            raise UserError(
+                self.env._(
+                    "Only %s, who took the samples, has the customer sign handover record %s.",
+                    self.sudo().received_by_id.name,
+                    self.code,
+                )
+            )
+        person._signing_check_ready()
+        if not person._signing_window_open():
+            raise SigningConfirmationRequired(
+                self.env._("Enter a code of your signing authenticator before the customer signs.")
+            )
+        return person
+
     def _sign(self, signature, device=None):
         self.ensure_one()
         if self.status != "draft":
@@ -113,12 +146,26 @@ class HandoverRecord(models.Model, HandoverRecordBase):
         if not self.sample_ids:
             raise UserError(self.env._("Add the samples to handover record %s before signing it.", self.code))
         self.check_access("write")
+        staff = self._check_staff_may_sign()
         attachments = self.env[MODEL_IR_ATTACHMENT]
         signature_attachment = attachments.create(
             {"name": f"{self.code}-signature.png", "raw": signature, "res_model": self._name, "res_id": self.id}
         )
+        staff_attachment = attachments.sudo().create(
+            {
+                "name": f"{self.code}-staff-signature.png",
+                "raw": bytes(staff._signing_image().raw),
+                "mimetype": "image/png",
+                "res_model": self._name,
+                "res_id": self.id,
+            }
+        )
         self.sudo().write(
-            {"signature_attachment_id": signature_attachment.id, "signed_device_id": device.id if device else False}
+            {
+                "signature_attachment_id": signature_attachment.id,
+                "staff_signature_attachment_id": staff_attachment.id,
+                "signed_device_id": device.id if device else False,
+            }
         )
         pdf, _report_type = self.env["ir.actions.report"]._render_qweb_pdf(HANDOVER_RECORD_REPORT, self.ids)
         pdf_attachment = attachments.create(

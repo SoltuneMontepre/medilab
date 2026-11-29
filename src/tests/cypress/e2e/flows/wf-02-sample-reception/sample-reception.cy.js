@@ -1,6 +1,6 @@
 import { choose, newRecord, openMenu, openRow, openTab, pick, save, search } from "../../../support/form";
 import { MENU } from "../../../support/menus";
-import { onPhone, signedInPhone } from "../../../support/mobile";
+import { confirmSigningOnPhone, onPhone, signedInPhone } from "../../../support/mobile";
 import { callAs, callRefused, refAs } from "../../../support/odoo";
 import { step } from "../../../support/steps";
 import { sentDispatch } from "../wf-05-outsourced-testing/setup";
@@ -449,8 +449,9 @@ describe("WF-02 feature acceptance criteria", () => {
       receive(sample);
       // The customer signs on the phone of sample delivery staff, which MediLab records itself.
       draftRecord(request, sample).then((id) =>
-        signedInPhone(STAFF).then((key) =>
-          onPhone(key, "POST", `/handover-records/${id}/sign`, { signature: PNG, confirmed: true }).then(({ body: signed }) => {
+        signedInPhone(STAFF).then((key) => {
+          confirmSigningOnPhone(key);
+          return onPhone(key, "POST", `/handover-records/${id}/sign`, { signature: PNG, confirmed: true }).then(({ body: signed }) => {
             cy.signInAs("sample_delivery_staff");
             cy.readRecord({ model: "medilab.handover.record", id }, ["signature_attachment_id", "signed_at", "signed_device_id", "attachment_id", "sent_at"]).should((read) => {
               expect(read.signature_attachment_id, "signature").to.be.an("array");
@@ -459,8 +460,8 @@ describe("WF-02 feature acceptance criteria", () => {
               expect(read.attachment_id, "PDF").to.be.an("array");
               expect(read.sent_at, "e-mailed").to.be.a("string");
             });
-          }),
-        ),
+          });
+        }),
       );
     });
   });

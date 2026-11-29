@@ -2,7 +2,7 @@ import { useLocalSearchParams } from "expo-router";
 import { memo, useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import type { HandoverRecord } from "../../api";
+import type { HandoverRecord, MySignature } from "../../api";
 import { useReloadOnReturn } from "../../focus";
 import { useLoad } from "../../load";
 import { useT } from "../../locale";
@@ -21,9 +21,16 @@ import { RecordHead } from "../shared/RecordHead";
 import { Screen } from "../shared/Screen";
 import { Sheet } from "../shared/Sheet";
 import { UnsentCard } from "../shared/UnsentCard";
+import { needsSigningCode, useSigningCode } from "../signature/SigningCode";
 import { formatMoment } from "../tasks/taskText";
 import { handoverStatus } from "./handoverText";
-import { discardSignature, keepSignature, sendSignature, unsentSignature } from "./signatureQueue";
+import {
+  discardSignature,
+  keepSignature,
+  sendSignature,
+  unsentSignature,
+  type UnsentSignature,
+} from "./signatureQueue";
 import { SignaturePad } from "./SignaturePad";
 import { signaturePng, type Stroke } from "./signaturePng";
 
@@ -41,6 +48,7 @@ export function HandoverRecordScreen() {
   const { load: kept, reload: reloadKept } = useLoad(useCallback(() => unsentSignature(recordId), [recordId]));
   useReloadOnReturn(reloadKept);
   const { problem, busy, run } = useAction();
+  const code = useSigningCode();
   const [step, setStep] = useState<Step>("reading");
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [pad, setPad] = useState({ width: 0, height: 0 });
@@ -67,11 +75,38 @@ export function HandoverRecordScreen() {
     });
   }
 
+  // The staff member's signature goes with the customer's, so the phone needs a signing code before the customer signs.
+  function startSigning() {
+    void run(async () => {
+      const mine = await call<MySignature>("/me/signature");
+      if (mine?.confirmed_until) {
+        setStep("signing");
+      } else {
+        code.ask(() => setStep("signing"));
+      }
+    });
+  }
+
+  function send(signature: UnsentSignature) {
+    return settle(async () => {
+      try {
+        return await sendSignature(signature, call);
+      } catch (error) {
+        // The window closed while the customer signed: the signature stays on the phone and is sent after the code.
+        if (needsSigningCode(error)) {
+          code.ask(() => void send(signature));
+          return null;
+        }
+        throw error;
+      }
+    });
+  }
+
   async function confirm() {
     const signature = await keepSignature(recordId, signaturePng(strokes, pad.width, pad.height));
     setStrokes([]);
     setStep("reading");
-    await settle(() => sendSignature(signature, call));
+    await send(signature);
   }
 
   const record = load.state === "ready" ? load.value : null;
@@ -93,7 +128,7 @@ export function HandoverRecordScreen() {
                       tone: "primary",
                       icon: "draw-pen",
                       testID: "handover-sign",
-                      onPress: () => setStep("signing"),
+                      onPress: startSigning,
                     },
                   ]
                 : []
@@ -123,7 +158,7 @@ export function HandoverRecordScreen() {
               send={t("handover.send")}
               discard={t("handover.discard")}
               busy={busy}
-              onSend={() => settle(() => sendSignature(waiting, call))}
+              onSend={() => send(waiting)}
               onDiscard={() => settle(async () => discardSignature(recordId))}
               testID="unsent-signature"
             />
@@ -163,6 +198,7 @@ export function HandoverRecordScreen() {
             />
             <Button label={t("handover.clear")} icon="eraser" onPress={() => setStep("signing")} />
           </BottomSheet>
+          {code.sheet}
         </>
       )}
     </Screen>

@@ -45,6 +45,7 @@
                             <field name="signed_device_id" />
                             <field name="sent_at" />
                             <field name="signature_attachment_id" />
+                            <field name="staff_signature_attachment_id" />
                             <field name="attachment_id" />
                         </group>
                     </group>

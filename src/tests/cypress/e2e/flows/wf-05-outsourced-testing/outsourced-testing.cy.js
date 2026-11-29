@@ -171,7 +171,7 @@ describe("WF-05 Outsourced testing", () => {
       cy.get(`${ACTIONS} button[name=action_enter_result]:visible`).click();
       cy.get(".o_field_widget[name=value] input").clear().type("3.8");
       save();
-      cy.get(`${ACTIONS} button[name=action_sign]:visible`).click();
+      cy.signRecord();
       cy.get(`${ACTIONS} button[name=action_withdraw]:visible`).should("exist");
       reportedResult(test).should((result) => {
         expect(result.entered_by_id[1]).to.equal("Dang Thi Lan");

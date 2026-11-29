@@ -10,6 +10,12 @@ ALREADY_CLAIMED = "already_claimed"
 RESULT_WARNING = "result_warning"
 # Taking a support request someone else took first.
 ALREADY_TAKEN = "already_taken"
+# Signing while the phone's signing window is closed; the app asks for a code of the signing authenticator.
+CONFIRMATION_REQUIRED = "confirmation_required"
+# A wrong or expired signing code.
+INVALID_CODE = "invalid_code"
+# Signing codes refused for a while after too many wrong ones.
+TOO_MANY_CODES = "too_many_codes"
 # The screen of a document the app has no screen of its own for: its code and title, and "Open on the web".
 WEB_SCREEN = "web"
 # The screen of a conversation, an Odoo Discuss channel.

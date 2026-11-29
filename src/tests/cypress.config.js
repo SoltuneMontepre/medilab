@@ -3,6 +3,7 @@ const { plugin: grepPlugin } = require("@cypress/grep/plugin");
 const { odooTasks } = require("./cypress/plugins/odoo");
 const { executionTasks } = require("./cypress/plugins/execution");
 const { payosTasks } = require("./cypress/plugins/payos");
+const { signingTasks } = require("./cypress/plugins/signing");
 const { appendFileSync } = require("node:fs");
 
 const demoPassword = process.env.MEDILAB_DEMO_PASSWORD || "demo";
@@ -44,6 +45,7 @@ module.exports = defineConfig({
       on("task", {
         ...backend,
         ...payosTasks(config.baseUrl),
+        ...signingTasks(),
         odooCall: execution.call,
         odooCheckpointSettings: execution.checkpoint,
         odooRestoreSettings: execution.restore,

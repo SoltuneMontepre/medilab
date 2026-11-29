@@ -60,6 +60,7 @@ class AuditEntry(models.Model, AuditEntryBase):
                 ("reject", "Reject"),
                 ("sign", "Sign"),
                 ("withdraw", "Withdraw"),
+                ("signing_code", "Signing Code"),
                 ("download", "Download"),
                 ("unlock", "Unlock"),
                 ("job", "Job Run"),

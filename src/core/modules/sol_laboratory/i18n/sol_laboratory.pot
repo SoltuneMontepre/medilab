@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 17:12+0000\n"
-"PO-Revision-Date: 2026-11-27 17:12+0000\n"
+"POT-Creation-Date: 2026-11-29 04:46+0000\n"
+"PO-Revision-Date: 2026-11-29 04:46+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -276,7 +276,8 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task_testing_department.py:0
-msgid "%(task)s is tested by %(department)s and cannot move to another department."
+msgid ""
+"%(task)s is tested by %(department)s and cannot move to another department."
 msgstr ""
 
 #. module: sol_laboratory
@@ -1725,6 +1726,19 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/controllers/laboratory_api_signature.py:0
+#: code:addons/sol_laboratory/services/signing_confirmation.py:0
+msgid "A signature image is at most 1 MiB."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/services/signing_confirmation.py:0
+msgid "A signature is a PNG or JPEG image."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/system/signature.py:0
 msgid ""
 "A signature is given in force; only withdrawing it records a withdrawal."
@@ -2285,6 +2299,14 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_task_type__route__administrator
 msgid "Administrators"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,help:sol_laboratory.field_res_config_settings__signing_confirmation_minutes
+msgid ""
+"After a good code of their signing authenticator, a person signs again in "
+"the same browser or on the same phone without another code for this many "
+"minutes."
 msgstr ""
 
 #. module: sol_laboratory
@@ -3098,6 +3120,16 @@ msgid "Audit report %(start)s - %(end)s.xlsx"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_my_signature__code
+msgid "Authenticator Code"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_my_signature__authenticator_secret
+msgid "Authenticator Secret"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign__authorization_required
 msgid "Authorization Required"
 msgstr ""
@@ -3545,6 +3577,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_audit_report_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_item_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_item_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_my_signature_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_return_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_scheduled_job_form
@@ -4049,6 +4082,11 @@ msgid "Click the map of %s where this location is."
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_my_signature_form
+msgid "Close"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_laboratory_editing_session__status__closed
 msgid "Closed"
 msgstr ""
@@ -4079,6 +4117,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__code
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role__code
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_type__code
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__code
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__code
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__code
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_type__code
@@ -4102,6 +4141,16 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_code_mixin
 msgid "Code from a Sequence"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_my_signature_form
+msgid "Code of the Current Authenticator"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_my_signature__authenticator_code
+msgid "Code of the New Authenticator"
 msgstr ""
 
 #. module: sol_laboratory
@@ -4305,6 +4354,7 @@ msgid "Configuration"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_signing_confirmation_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Confirm"
 msgstr ""
@@ -4312,6 +4362,12 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 msgid "Confirm Receipt"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/signing_confirmation.py:0
+msgid "Confirm Your Signature"
 msgstr ""
 
 #. module: sol_laboratory
@@ -4838,6 +4894,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_mobile_device__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_my_signature__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_preference__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__create_uid
@@ -4871,6 +4928,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_scheduled_job__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signature__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_certificate__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_process__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch_failure__create_uid
@@ -4942,6 +5000,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_mobile_device__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_my_signature__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_preference__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__create_date
@@ -4975,6 +5034,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_scheduled_job__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signature__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_certificate__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_process__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch_failure__create_date
@@ -5074,6 +5134,11 @@ msgid "Current Number"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_my_signature__current_signature
+msgid "Current Signature"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_version_id
 msgid "Current Version"
 msgstr ""
@@ -5084,6 +5149,7 @@ msgstr ""
 #: model:ir.model,name:sol_laboratory.model_medilab_customer
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__customer_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__customer_id
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
 msgid "Customer"
 msgstr ""
@@ -5746,6 +5812,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_due_date_change_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_outsource_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_urgent_mark_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_signing_confirmation_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_failure_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_handover_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontractor_contact_form
@@ -5904,6 +5971,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_mobile_device__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_my_signature__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_preference__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__display_name
@@ -5939,6 +6007,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_scheduled_job__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signature__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_certificate__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_process__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch_failure__display_name
@@ -6018,6 +6087,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_digital_signature__document_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_item__document_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signature__document_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__document_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_process__document_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__document_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_page
@@ -6063,6 +6133,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise__document_model
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_item__document_model
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__document_model
 msgid "Document Model"
 msgstr ""
 
@@ -6205,6 +6276,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 msgid "Draft, not digitally signed"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/my_signature.py:0
+#: code:addons/sol_laboratory/services/signing_confirmation.py:0
+msgid "Draw or upload your signature first."
 msgstr ""
 
 #. module: sol_laboratory
@@ -6993,8 +7071,39 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/system/person_signature.py:0
+msgid ""
+"Enter a code of your current signing authenticator before replacing it."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+msgid "Enter a code of your signing authenticator before the customer signs."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/person_signature.py:0
+msgid "Enter a code of your signing authenticator to change your signature."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/mixins/approval_mixin.py:0
+msgid "Enter a code of your signing authenticator to sign."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/master_data/accreditation_certificate_import.py:0
 msgid "Enter at least one scope line to import."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_signing_confirmation_form
+msgid ""
+"Enter the 6-digit code your signing authenticator app shows for MediLab."
 msgstr ""
 
 #. module: sol_laboratory
@@ -7013,6 +7122,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/sample.py:0
 msgid "Enter the amount received."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/my_signature.py:0
+msgid "Enter the code your signing authenticator shows now."
 msgstr ""
 
 #. module: sol_laboratory
@@ -7105,7 +7220,9 @@ msgid "Entry"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_my_signature__error
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_push_delivery__error
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__error
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_audit_entry__action__error
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_laboratory_editing_session__status__error
 msgid "Error"
@@ -7743,6 +7860,12 @@ msgid "Good morning, %s"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/person_signature.py:0
+msgid "Good signing code"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_chemical__grade
 msgid "Grade"
 msgstr ""
@@ -7859,6 +7982,16 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users__has_person
 msgid "Has Person"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_my_signature__has_signature
+msgid "Has Signature"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_my_signature__has_signing_authenticator
+msgid "Has Signing Authenticator"
 msgstr ""
 
 #. module: sol_laboratory
@@ -8055,6 +8188,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_mobile_device__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_my_signature__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_preference__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__id
@@ -8090,6 +8224,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_scheduled_job__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signature__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_certificate__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_process__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch_failure__id
@@ -8686,7 +8821,14 @@ msgid "Keep at Risk"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/person_signature.py:0
+msgid "Keep your signature on My Signature before signing."
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_scheduled_job__key
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_my_signature_form
 msgid "Key"
 msgstr ""
 
@@ -8977,6 +9119,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_mobile_device__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_my_signature__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_preference__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__write_uid
@@ -9010,6 +9153,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_scheduled_job__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signature__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_certificate__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_process__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch_failure__write_uid
@@ -9081,6 +9225,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_mobile_device__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_my_signature__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_preference__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__write_date
@@ -9114,6 +9259,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_scheduled_job__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signature__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_certificate__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_process__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch_failure__write_date
@@ -9844,6 +9990,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_mail_message
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_my_signature__message
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_push_delivery__message_id
 msgid "Message"
 msgstr ""
@@ -9895,6 +10042,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__method
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
 msgid "Method"
@@ -10090,6 +10238,16 @@ msgid "My Queue"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/my_signature.py:0
+#: code:addons/sol_laboratory/static/src/system/my_signature/my_signature_menu.js:0
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_my_signature
+#: model:ir.model,name:sol_laboratory.model_medilab_my_signature
+msgid "My Signature"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_task_mine
 #: model:ir.ui.menu,name:sol_laboratory.menu_task_mine
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_search
@@ -10199,6 +10357,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_committed_date_change__new_date
 msgid "New Expected Return Date"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_my_signature__new_signature
+msgid "New Signature"
 msgstr ""
 
 #. module: sol_laboratory
@@ -10765,6 +10928,13 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+msgid ""
+"Only %s, who took the samples, has the customer sign handover record %s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/laboratory_files/laboratory_file_editing.py:0
 msgid ""
 "Only Word, Excel and PowerPoint files of result and working folders are "
@@ -10835,6 +11005,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/sample_return.py:0
 msgid "Only a person can return a sample."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/controllers/laboratory_api_signature.py:0
+#: code:addons/sol_laboratory/models/system/my_signature.py:0
+msgid "Only a person of the laboratory keeps a signature."
 msgstr ""
 
 #. module: sol_laboratory
@@ -11160,6 +11337,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/laboratory_files/laboratory_folder.py:0
 msgid "Only the owner of a laboratory folder and administrators can do this."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/person_signature.py:0
+msgid "Only the person themselves signs and sets up their signature."
 msgstr ""
 
 #. module: sol_laboratory
@@ -14187,6 +14370,11 @@ msgid "Put On Hold"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_my_signature__authenticator_qr
+msgid "QR Code"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_quality_registration
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.res_config_settings_view_form_master_data
 msgid "Quality Registration"
@@ -14661,6 +14849,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__received_by_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__received_by_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__received_by_id
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 msgid "Received By"
 msgstr ""
 
@@ -14981,6 +15170,12 @@ msgid "Reminder lead (minutes)"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_my_signature_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_person_form
+msgid "Remove"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 msgid "Remove Urgent Mark"
 msgstr ""
@@ -15016,6 +15211,17 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_person_form
+msgid ""
+"Remove this person's signature? They cannot sign until they keep one again."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_my_signature_form
+msgid "Remove your signature? You cannot sign until you keep one again."
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_laboratory_content__state__retention_removed
 msgid "Removed by retention"
 msgstr ""
@@ -15033,6 +15239,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_scheduled_job__interval_number
 msgid "Repeat every x."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_my_signature_form
+msgid "Replace"
 msgstr ""
 
 #. module: sol_laboratory
@@ -15228,6 +15439,18 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
 msgid "Reschedule"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_person_form
+msgid "Reset"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_person_form
+msgid ""
+"Reset this person's signing authenticator? They set it up again before "
+"signing."
 msgstr ""
 
 #. module: sol_laboratory
@@ -15541,56 +15764,6 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_role_grant
 msgid "Role Until a Date"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_accountant
-msgid "Role: accountant"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_administrator
-msgid "Role: administrator"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_auditor
-msgid "Role: auditor"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_head_of_department
-msgid "Role: head_of_department"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_head_of_sales
-msgid "Role: head_of_sales"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_lab_head
-msgid "Role: lab_head"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_sales
-msgid "Role: sales"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_sample_delivery_staff
-msgid "Role: sample_delivery_staff"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_storekeeper
-msgid "Role: storekeeper"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_tester
-msgid "Role: tester"
 msgstr ""
 
 #. module: sol_laboratory
@@ -16040,6 +16213,16 @@ msgid "Saturday"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_my_signature_form
+msgid "Save Authenticator"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_my_signature_form
+msgid "Save Signature"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_document_lock__release_reason__saved
 msgid "Saved"
 msgstr ""
@@ -16101,6 +16284,13 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_sample_scan
 msgid "Scan Sample"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_my_signature_form
+msgid ""
+"Scan the QR code with your authenticator app, or enter the key by hand, then enter the code it\n"
+"                        shows. The key is never shown again."
 msgstr ""
 
 #. module: sol_laboratory
@@ -16241,9 +16431,27 @@ msgid "Service History"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_my_signature_form
+msgid "Set Up"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_customer__use_partner_credit_limit
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_subcontractor__use_partner_credit_limit
 msgid "Set a value greater than 0.0 to activate a credit limit check"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/my_signature.py:0
+#: code:addons/sol_laboratory/models/system/person_signature.py:0
+msgid "Set up your signing authenticator before keeping your signature."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/person_signature.py:0
+msgid "Set up your signing authenticator on My Signature before signing."
 msgstr ""
 
 #. module: sol_laboratory
@@ -16356,8 +16564,32 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_signature
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__signature_attachment_id
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 msgid "Signature"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__signature_attachment_id
+msgid "Signature Attachment"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__signature_box
+msgid "Signature Box"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__signature_box_page
+msgid "Signature Box Page"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signature__signature_attachment_id
+msgid "Signature Image"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__has_signature
+msgid "Signature Kept"
 msgstr ""
 
 #. module: sol_laboratory
@@ -16387,6 +16619,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_digital_signature__signed_at
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__signed_at
 msgid "Signed At"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "Signed By"
 msgstr ""
 
 #. module: sol_laboratory
@@ -16453,6 +16691,12 @@ msgid "Signing"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__has_signing_authenticator
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_my_signature_form
+msgid "Signing Authenticator"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_signing_certificate
 msgid "Signing Certificate"
 msgstr ""
@@ -16464,8 +16708,51 @@ msgid "Signing Certificates"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_audit_entry__action__signing_code
+msgid "Signing Code"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__signing_code_failures
+msgid "Signing Code Failures"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__signing_codes_refused_until
+msgid "Signing Codes Refused Until"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_signing_confirmation
+msgid "Signing Confirmation"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_res_config_settings__signing_confirmation_minutes
+msgid "Signing Confirmation (minutes)"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_device__signing_confirmed_until
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__signing_confirmed_until
+msgid "Signing Confirmed Until"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_signing_process
 msgid "Signing Process"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__signing_totp_secret
+msgid "Signing Totp Secret"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_my_signature_form
+msgid ""
+"Signing asks for a code from an authenticator app, such as Google Authenticator or Microsoft\n"
+"                    Authenticator, once every few minutes. It does not change how you sign in."
 msgstr ""
 
 #. module: sol_laboratory
@@ -16477,6 +16764,12 @@ msgstr ""
 #: model:ir.actions.server,name:sol_laboratory.ir_cron_digital_signing_certificates_ir_actions_server
 #: model:medilab.scheduled.job,name:sol_laboratory.scheduled_job_digital_signing_certificates
 msgid "Signing certificates"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/person_signature.py:0
+msgid "Signing codes refused after too many wrong ones"
 msgstr ""
 
 #. module: sol_laboratory
@@ -16581,6 +16874,21 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__spouse_complete_name
 msgid "Spouse Legal Name"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__staff_signature_attachment_id
+msgid "Staff Signature"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__stamped_attachment_id
+msgid "Stamped PDF"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__stamped_sha256
+msgid "Stamped SHA-256"
 msgstr ""
 
 #. module: sol_laboratory
@@ -17395,6 +17703,13 @@ msgid "The changes of laboratory files are only added, never changed."
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/person_signature.py:0
+msgid ""
+"The code is wrong or expired. Enter the code your authenticator shows now."
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_change_request_code_unique
 msgid "The code of a change request must be unique."
 msgstr ""
@@ -18142,6 +18457,14 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_candidate_stamp.py:0
+msgid ""
+"The prepared PDF has no box for the report's signatures; the template "
+"version needs its report_signatures binding as a paragraph of its own."
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
 msgid ""
 "The prepared PDF no longer matches its template or the business records. A "
@@ -18268,6 +18591,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_candidate_stamp.py:0
+msgid "The report's signatures are not stamped on its PDF yet."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/services/laboratory_api.py:0
 msgid "The request cannot be done: %s"
 msgstr ""
@@ -18351,8 +18680,15 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/controllers/laboratory_api_signature.py:0
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_mobile.py:0
 msgid "The signature is not valid base64."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/signing/res_config_settings.py:0
+msgid "The signing confirmation lasts from %(low)s to %(high)s minutes."
 msgstr ""
 
 #. module: sol_laboratory
@@ -18507,6 +18843,13 @@ msgstr ""
 #: code:addons/sol_laboratory/models/testing/sample_test_mobile.py:0
 #: code:addons/sol_laboratory/services/mobile_messages.py:0
 msgid "This Idempotency-Key was already sent with another request."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/mixins/approval_mixin.py:0
+#: code:addons/sol_laboratory/models/system/signing_confirmation.py:0
+msgid "This action does not sign."
 msgstr ""
 
 #. module: sol_laboratory
@@ -19034,6 +19377,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/laboratory_files/laboratory_sign_in_attempt.py:0
 msgid "Too many failed sign-ins with this login; try again in %s seconds."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/person_signature.py:0
+msgid "Too many wrong codes. Try again in %s minutes."
 msgstr ""
 
 #. module: sol_laboratory
@@ -19769,6 +20118,11 @@ msgid "Why the tester works outside normal hours"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_my_signature__window_open
+msgid "Window Open"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_laboratory_device__platform__windows
 msgid "Windows"
 msgstr ""
@@ -19895,6 +20249,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/system/person_signature.py:0
+msgid "Wrong signing code"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/laboratory_files/laboratory_folder_api.py:0
 msgid "You already have a folder named %s."
 msgstr ""
@@ -19966,6 +20326,13 @@ msgid "You have no signature on this document to withdraw."
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_my_signature_form
+msgid ""
+"You keep no signature yet. Draw it or upload a PNG or JPEG of it, at most 1 MiB; documents you sign\n"
+"                    print it."
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/sample_mobile.py:0
 msgid "You may not add photos to %s."
@@ -20008,9 +20375,33 @@ msgid "You saved this version, so another person must sign it."
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_my_signature_form
+msgid "Your Signature"
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/master_data/customer.py:0
 msgid "Your citizen ID is already registered."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/my_signature.py:0
+msgid "Your signature is kept."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/my_signature.py:0
+msgid "Your signature is removed."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/my_signature.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_my_signature_form
+msgid "Your signing authenticator is set up."
 msgstr ""
 
 #. module: sol_laboratory

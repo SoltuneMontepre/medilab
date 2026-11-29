@@ -2,6 +2,11 @@
 // never changes the browser's session or reloads the back office.
 
 const { settingsTasks } = require("./settings");
+const { DEMO_SECRET, totp } = require("./signing");
+
+const SIGNING_CONFIRMATION = "medilab.signing.confirmation";
+const MY_SIGNATURE = "medilab.my.signature";
+const CONFIRMATION_REQUIRED = "odoo.addons.sol_laboratory.services.signing_confirmation.SigningConfirmationRequired";
 
 function sessionCookie(response, current) {
   const cookie = response.headers.getSetCookie().find((value) => value.startsWith("session_id="));
@@ -74,6 +79,37 @@ function odooTasks(baseUrl, password) {
     return reply.result ?? null;
   }
 
+  // Opens the login's signing window by keeping the signature it has again with a code, as My Signature lets a person.
+  async function openSigningWindow(login) {
+    const id = await call({ login, model: MY_SIGNATURE, method: "create", args: [{}] });
+    const [{ current_signature }] = await call({ login, model: MY_SIGNATURE, method: "read", args: [[id], ["current_signature"]] });
+    await call({ login, model: MY_SIGNATURE, method: "write", args: [[id], { new_signature: current_signature, code: totp(DEMO_SECRET) }] });
+    await call({ login, model: MY_SIGNATURE, method: "action_save_signature", args: [[id]] });
+    const [{ error }] = await call({ login, model: MY_SIGNATURE, method: "read", args: [[id], ["error"]] });
+    if (error) throw new Error(`${login}: opening the signing window failed: ${error}`);
+  }
+
+  // A call that signs enters the demo signing code when Odoo asks for one, as the person would.
+  async function callSigning(params) {
+    let result;
+    try {
+      result = await call(params);
+    } catch (error) {
+      if (error.name !== CONFIRMATION_REQUIRED) throw error;
+      await openSigningWindow(params.login);
+      return call(params);
+    }
+    if (result?.res_model !== SIGNING_CONFIRMATION) return result;
+    const step = { login: params.login, model: SIGNING_CONFIRMATION };
+    await call({ ...step, method: "write", args: [[result.res_id], { code: totp(DEMO_SECRET) }] });
+    const signed = await call({ ...step, method: "action_confirm", args: [[result.res_id]] });
+    if (signed?.res_model === SIGNING_CONFIRMATION) {
+      const [{ error }] = await call({ ...step, method: "read", args: [[result.res_id], ["error"]] });
+      throw new Error(`${params.login}: ${params.model}.${params.method} refused the signing code: ${error}`);
+    }
+    return signed;
+  }
+
   // The portal answers a refused form with a redirect to the portal home or to a page with `error`.
   async function portalPost({ login, page, path, form = {} }) {
     const shown = await requestAs(login, page);
@@ -86,7 +122,7 @@ function odooTasks(baseUrl, password) {
     return { status: response.status, location: location.pathname };
   }
 
-  return { odooCall: call, odooPortalPost: portalPost, ...settingsTasks(call) };
+  return { odooCall: callSigning, odooPortalPost: portalPost, ...settingsTasks(call) };
 }
 
 module.exports = { odooTasks };

@@ -29,11 +29,12 @@ class PurchaseOrderApproval(models.Model, PurchaseOrderApprovalBase):
     _audit_children = ("order_line",)
 
     def action_request_approval(self):
-        """Sign the first level, which asks the next levels to sign the order."""
+        """Sign the first level, which asks the next levels to sign the order, after a signing code when the
+        person's signing window is closed."""
         self.ensure_one()
         if self.approval_status != STATE_NONE:
             raise UserError(self.env._("The approval of this order was already requested."))
-        return self.action_sign()
+        return self.action_request_sign()
 
     def action_sign(self):
         self.ensure_one()

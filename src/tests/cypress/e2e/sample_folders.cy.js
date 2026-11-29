@@ -42,11 +42,10 @@ describe("Sample folders and signing file versions", () => {
     cy.contains(".o_data_row", RESULT_FILE).should("contain", "Not Signed");
 
     openCurrentResultVersion();
-    cy.get("button[name=action_sign]").click();
-    cy.get(".modal-footer .btn-primary").click();
+    cy.signRecord("action_request_sign", { confirm: true });
 
     cy.get(".o_form_view .o_field_badge").should("contain", "Signed");
-    cy.get("button[name=action_sign]").should("not.exist");
+    cy.get("button[name=action_request_sign]").should("not.exist");
     cy.get("button[name=action_withdraw]").should("be.visible");
   });
 
@@ -55,7 +54,7 @@ describe("Sample folders and signing file versions", () => {
 
     openCurrentResultVersion();
 
-    cy.get("button[name=action_sign]").should("not.exist");
+    cy.get("button[name=action_request_sign]").should("not.exist");
     cy.get(".o_form_view").should("not.contain", "Signatures");
   });
 });

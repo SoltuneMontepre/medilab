@@ -322,10 +322,7 @@ describe("WF-07 laboratory file versions", () => {
           expect(corrected.status).to.eq("completed");
           cy.signInAs("head_of_department");
           cy.visit(`/odoo/laboratory-file-versions/${corrected.version.id}`);
-          cy.intercept("POST", "/web/dataset/call_button/medilab.laboratory.file.version/action_sign").as("signedVersion");
-          cy.get("button[name=action_sign]").click();
-          confirmDialog();
-          cy.wait("@signedVersion").its("response.body.error").should("not.exist");
+          cy.signRecord("action_request_sign", { confirm: true });
           // "Not Signed" also contains the word.
           cy.get(".o_form_view .o_field_widget[name=approval_state]")
             .invoke("text")
@@ -351,10 +348,8 @@ describe("WF-07 laboratory file versions", () => {
       upload(saver, results, `result-${tag}.xlsx`, "result-a.xlsx").then(({ upload: first }) => {
         cy.signInAs("head_of_department");
         cy.visit(`/odoo/laboratory-file-versions/${first.version.id}`);
-        cy.intercept("POST", "/web/dataset/call_button/medilab.laboratory.file.version/action_sign").as("signedVersion");
-        cy.get("button[name=action_sign]").click();
-        confirmDialog();
-        cy.wait("@signedVersion").its("response.body.error").should("not.exist");
+        cy.signRecord("action_request_sign", { confirm: true });
+        cy.get(".o_form_view .o_field_widget[name=approval_state]").invoke("text").should("match", /^\s*Signed\s*$/);
 
         upload(saver, results, `result-${tag}.xlsx`, "result-b.xlsx", { baseVersionId: first.version.id }).then(({ upload: newer }) => {
           expect(newer.status).to.eq("completed");

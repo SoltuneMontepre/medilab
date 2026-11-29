@@ -4,7 +4,7 @@
   <body>
     <div class="o_form_view">
       <div class="o_statusbar_buttons">
-        <button name="action_sign">Sign</button>
+        <button name="action_request_sign">Sign</button>
         <button name="action_send_quotation">Send quotation</button>
         <button id="reject" class="btn-danger">Reject</button>
       </div>
@@ -19,8 +19,10 @@
         notification.textContent = "Signing is not allowed.";
         document.body.append(notification);
       }
-      document.querySelector('[name="action_sign"]').onclick = () => {
-        window.record.status = "approved";
+      document.querySelector('[name="action_request_sign"]').onclick = () => {
+        fetch("/web/dataset/call_button/medilab.test.result/action_request_sign", { method: "POST" }).then(() => {
+          window.record.status = "approved";
+        });
       };
       document.querySelector('[name="action_send_quotation"]').onclick = () => {
         window.record.status = "sent";

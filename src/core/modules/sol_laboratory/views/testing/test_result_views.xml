@@ -33,14 +33,14 @@
             <form create="0" delete="0" duplicate="0">
                 <header>
                     <button
-                        name="action_sign"
+                        name="action_request_sign"
                         type="object"
                         string="Send for Approval"
                         class="btn-primary"
                         invisible="status != 'none' or not is_reported or not approval_can_sign"
                     />
                     <button
-                        name="action_sign"
+                        name="action_request_sign"
                         type="object"
                         string="Approve"
                         class="btn-success"

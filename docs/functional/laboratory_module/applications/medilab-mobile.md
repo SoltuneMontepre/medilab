@@ -20,7 +20,7 @@ The app looks and moves like the web, following [UX and UI](../../../conventions
 | ------------- | ----------- |
 | Tabs          | The bottom of the app has the tabs Tasks, Scan, Conversations and Menu. Scan shows only to a person who scans sample labels, and Conversations counts the unread messages. |
 | Navbar        | Every screen has the web's navbar: the screen's title, its actions and the notifications, marked while one is unread. A screen opened from another has a way back. |
-| Menu          | The Menu tab shows the other apps the person may use, as the web's app drawer does: the results waiting for their signature, the handover records and the support requests. Under them are the person's name and department, the server, the notification settings, the language and signing out. |
+| Menu          | The Menu tab shows the other apps the person may use, as the web's app drawer does: the results waiting for their signature, the handover records and the support requests. Under them are the person's name and department, their signature, which they draw or pick from the phone, the server, the notification settings, the language and signing out. |
 | Records       | A record opened from a tab, a notification or a push opens over the tab and returns to it. A push that starts the app opens its record over the Tasks tab. |
 | Lists         | A list is read again when pulled down and reads its next page when scrolled to the end. |
 
@@ -94,7 +94,7 @@ Conversations follow [SH-12](../../shared.md#sh-12-conversations).
 | ---------------- | ----------- |
 | Collection tasks | Sample delivery staff see their collection tasks with their time and place, and mark one done once the samples are collected, following [Collecting samples](../features/sample-delivery-staff.md#1-collecting-samples-us-sd01-to-us-sd05). |
 | Photos           | Photos taken with the camera when a sample is collected or received are attached to the sample. Testers never see them. |
-| Handover record  | Sample delivery staff open a draft handover record of a test request and give the phone to the customer, who reads the samples listed, signs by hand on the screen and confirms. The signature, the time and the phone are recorded, and the signed PDF is emailed to the customer. A signed record is only shown. |
+| Handover record  | Sample delivery staff open a draft handover record of a test request and give the phone to the customer, who reads the samples listed, signs by hand on the screen and confirms. The staff member's own stored signature is added for their side. The signatures, the time and the phone are recorded, and the signed PDF is emailed to the customer. A signed record is only shown. |
 
 ## Acceptance criteria
 

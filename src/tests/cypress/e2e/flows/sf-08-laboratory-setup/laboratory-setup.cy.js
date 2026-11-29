@@ -73,9 +73,7 @@ function orderLines(name) {
 
 // Signs the open result and waits for the signature to be saved.
 function signResult() {
-  cy.intercept("POST", "/web/dataset/call_button/medilab.test.result/action_sign").as("sign");
   cy.signRecord();
-  cy.wait("@sign");
 }
 
 // The levels a document is signed at, oldest first.
