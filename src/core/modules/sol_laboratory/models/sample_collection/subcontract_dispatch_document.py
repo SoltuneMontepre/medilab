@@ -79,7 +79,7 @@ class SubcontractDispatchDocument(models.Model, SubcontractDispatchBase):
         self.ensure_one()
         dispatch = self.sudo().with_context(lang=langs[0])
         env = dispatch.env
-        service = ", ".join(filter(None, [dispatch.delivery_service, dispatch.tracking_number]))
+        service = ", ".join(text for text in (dispatch.delivery_service or "", dispatch.tracking_number or "") if text)
         rows = [
             {
                 "lab_code": test.sample_id.code or "",
@@ -98,7 +98,7 @@ class SubcontractDispatchDocument(models.Model, SubcontractDispatchBase):
             "contact_person": dispatch.subcontractor_id.contact_person_id.name or "",
             "sent_date": format_date(env, dispatch.sent_date) if dispatch.sent_date else "",
             "expected_date": format_date(env, dispatch.expected_date) if dispatch.expected_date else "",
-            "carrier": " – ".join(filter(None, [dispatch.courier_id.name, service])),
+            "carrier": " – ".join(text for text in (dispatch.courier_id.name or "", service) if text),
             "tests": self._template_test_blocks(rows, self._template_labels_in(langs)),
         }
 

@@ -111,7 +111,7 @@ class PaymentReceiptDocument(models.Model, AccountPaymentBase):
             "payment_date": format_date(env, payment.date) if payment.date else "",
             "customer_name": partner.commercial_partner_id.name or "",
             "customer_address": ", ".join(filter(None, address)),
-            "payment_method": _side_by_side(names.get(payment.method, "") for names in methods)
+            "payment_method": _side_by_side(names.get(payment.method or "", "") for names in methods)
             or payment.payment_method_line_id.name
             or "",
             "memo": payment.memo or "",

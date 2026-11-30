@@ -108,7 +108,7 @@ class HandoverRecordDocument(models.Model, HandoverRecordBase):
                 "actual": str(line.actual_count),
                 "amount": line.quantity or "",
                 "excess": line.excess_material or "",
-                "condition": _side_by_side(names.get(line.condition, "") for names in conditions),
+                "condition": _side_by_side(names.get(line.condition or "", "") for names in conditions),
                 "note": " ".join((line.condition_note or "").split()),
             }
             for line in record.sample_ids

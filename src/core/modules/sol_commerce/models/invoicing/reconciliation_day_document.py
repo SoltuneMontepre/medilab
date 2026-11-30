@@ -100,13 +100,13 @@ class ReconciliationDayDocument(models.Model, ReconciliationDayBase):
                     "reference": transaction.payos_bank_reference or "",
                     "transfer": money(transaction.amount),
                     "payment": money(transaction.payment_id.amount or 0),
-                    "invoice": ", ".join(transaction.invoice_ids.mapped("name")),
+                    "invoice": ", ".join(invoice.name or "" for invoice in transaction.invoice_ids),
                     "note": ", ".join(filter(None, notes)),
                 }
             )
         return {
             "day": format_date(env, day.day),
-            "status": _side_by_side(names.get(day.status, "") for names in statuses),
+            "status": _side_by_side(names.get(day.status or "", "") for names in statuses),
             "transfer_total": money(day.transfer_total),
             "payment_total": money(day.payment_total),
             "difference_total": money(day.difference_total),

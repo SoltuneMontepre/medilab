@@ -122,14 +122,14 @@ class InvoiceDocument(models.Model, AccountMoveBase):
                     "item": item,
                     "quantity": formatLang(env, line.quantity, digits=0 if float(line.quantity).is_integer() else 2),
                     "unit_price": formatLang(env, line.price_unit, digits=move.currency_id.decimal_places),
-                    "taxes": ", ".join(tax.invoice_label or tax.name for tax in line.tax_ids),
+                    "taxes": ", ".join(tax.invoice_label or tax.name or "" for tax in line.tax_ids),
                     "amount": money(line.price_subtotal),
                 }
             )
         owed = move.invoice_kind in ("advance", "final")
         return {
             "invoice_number": move.name or "",
-            "invoice_kind": _side_by_side(names.get(move.invoice_kind, "") for names in kinds),
+            "invoice_kind": _side_by_side(names.get(move.invoice_kind or "", "") for names in kinds),
             "invoice_date": format_date(env, move.invoice_date) if move.invoice_date else "",
             "due_date": format_date(env, move.invoice_date_due) if move.invoice_date_due else "",
             "order_number": move.order_id.name or "",

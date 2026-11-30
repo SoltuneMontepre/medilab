@@ -234,7 +234,7 @@ class _Media:
         """The relationship id and the size of the picture, or None when the bytes are no picture MediLab prints."""
         try:
             with Image.open(io.BytesIO(data)) as picture:
-                extension, media_type = IMAGE_FORMATS[picture.format]
+                extension, media_type = IMAGE_FORMATS[picture.format or ""]
                 size = picture.size
         except (UnidentifiedImageError, KeyError, OSError, ValueError):
             return None
@@ -250,7 +250,7 @@ class _Media:
         relationships = (
             etree.fromstring(source.read(BODY_RELATIONSHIPS))
             if BODY_RELATIONSHIPS in names
-            else etree.Element(f"{{{PACKAGE_RELATIONSHIPS_NS}}}Relationships", nsmap={None: PACKAGE_RELATIONSHIPS_NS})
+            else etree.fromstring(f'<Relationships xmlns="{PACKAGE_RELATIONSHIPS_NS}"/>')
         )
         known = {relationship.get("Id") for relationship in relationships}
         for filename, relationship_id in self.pictures.items():
@@ -328,7 +328,7 @@ def _block(item, media=None):
     if kind == "details":
         return _details(*values)
     if kind == "signatures":
-        return _signatures(*values, media)
+        return _signatures(values[0], media)
     return _table(*values)
 
 

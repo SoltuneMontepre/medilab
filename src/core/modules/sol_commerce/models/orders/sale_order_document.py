@@ -9,7 +9,7 @@ from odoo.addons.sol_commerce.constants.document_templates import (
     QUOTATION_COLUMN_WEIGHTS,
     QUOTATION_RIGHT_COLUMNS,
 )
-from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER
+from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER, MODEL_SALE_ORDER_LINE
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_LABORATORY_CONTENT,
     MODEL_REPORT_TEMPLATE,
@@ -17,6 +17,7 @@ from odoo.addons.sol_laboratory.constants.models import (
 )
 from odoo.addons.sol_laboratory.models.testing.test_report import PRINT_LANGS
 from odoo.addons.sol_laboratory.services import report_docx
+from odoo.addons.sol_laboratory.services.model_lookup import record_as
 from odoo.addons.sol_laboratory.services.report_docx import CENTER, RIGHT, paragraph, table
 
 if TYPE_CHECKING:
@@ -120,7 +121,8 @@ class SaleOrderDocument(models.Model, SaleOrderBase):
         """The lines the customer is quoted, each with what its row prints. A section or a note prints its text
         alone, and the down payments of a confirmed order are left out."""
         rows = []
-        for line in self._get_order_lines_to_report().filtered(lambda line: not line.is_downpayment):
+        lines = record_as(self._get_order_lines_to_report(), self.env[MODEL_SALE_ORDER_LINE])
+        for line in lines.filtered(lambda line: not line.is_downpayment):
             item = _side_by_side(_description(line.with_context(lang=lang)) for lang in langs)
             if line.display_type:
                 rows.append({"item": item, "heading": True})
@@ -136,7 +138,7 @@ class SaleOrderDocument(models.Model, SaleOrderBase):
                     "discount": formatLang(self.env, line.discount, digits=_discount_digits(line))
                     if line.discount
                     else "",
-                    "taxes": ", ".join(tax.invoice_label or tax.name for tax in line.tax_ids),
+                    "taxes": ", ".join(tax.invoice_label or tax.name or "" for tax in line.tax_ids),
                     "amount": self._quotation_money(line.price_subtotal),
                 }
             )
