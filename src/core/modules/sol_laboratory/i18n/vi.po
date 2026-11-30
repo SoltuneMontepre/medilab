@@ -2707,6 +2707,12 @@ msgid "Dismissal Date"
 msgstr "Ngày thôi việc"
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
+msgid "Dispatch No."
+msgstr "Số phiếu gửi"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__display_certification_page
 msgid "Display Certification Page"
 msgstr "Hiển thị trang chứng chỉ"
@@ -3488,6 +3494,12 @@ msgstr "Người liên hệ mẫu"
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 msgid "Example sample delivery staff"
 msgstr "Nhân viên giao nhận mẫu (ví dụ)"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
+msgid "Example Subcontractor Co., Ltd."
+msgstr "Công ty TNHH Thầu Phụ Mẫu"
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__status__expected
@@ -7792,6 +7804,12 @@ msgstr "Duyệt xóa nội dung"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_letterhead
 msgid "Tax ID:"
 msgstr "Mã số thuế:"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
+msgid "Tests Sent"
+msgstr "Phép thử gửi đi"
 
 #. module: sol_laboratory
 #. odoo-python

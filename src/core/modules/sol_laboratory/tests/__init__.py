@@ -291,6 +291,7 @@ from . import (
     test_simulation_sharing,
     test_step_room_bookings,
     test_subcontract_dispatch,
+    test_subcontract_dispatch_template,
     test_subcontractor,
     test_subcontractor_selection,
     test_task_assignment_notice,

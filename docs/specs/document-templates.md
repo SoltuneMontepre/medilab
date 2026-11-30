@@ -16,6 +16,7 @@ A template (`medilab.report.template`) prints one document, its `document_type`,
 | --- | --- | --- |
 | Test report | Laboratory | The report's DOCX draft and the PDF prepared for review, as [Test reports](test-reports.md) says |
 | Handover record | Laboratory | The record's PDF: the one stored and emailed when the customer signs, and its print |
+| Subcontract dispatch | Laboratory | The dispatch's print |
 | Quotation | E-commerce | The quotation PDF: its preview, the PDF sent to the customer and the **Quotation / Order** print |
 
 - A module adds the documents it prints to the selection and gives each its bindings, the DOCX a new template starts from and the example values a preview prints. Uninstalling the module removes the templates of its documents.
@@ -68,7 +69,26 @@ A customer signs in the field, so a failed conversion does not refuse the signat
 
 The signature prints only as a PNG or JPEG picture in the body of the document, scaled into a room of 50 by 20 mm; in a header or a footer, or when it is no such picture, the room stays empty.
 
+### Subcontract dispatch
+
+On an installation with ONLYOFFICE, a subcontract dispatch prints from the latest available version of the first subcontract dispatch template in the language of who prints it: Vietnamese for a user whose language is Vietnamese, English for any other. Without an available template in that language it prints from a bilingual one, and without that from the built-in layout. Several dispatches printed together use the built-in layout.
+
+A failed conversion refuses the print with a message; it never falls back to the built-in layout.
+
+The template prints what the subcontractor needs to test the samples, and never the customer, the order or prices: no binding carries them.
+
+| Binding | Prints | Required |
+| --- | --- | --- |
+| `dispatch_number` | The dispatch's code | Yes |
+| `subcontractor` | The subcontractor | Yes |
+| `contact_person` | The subcontractor's contact person | No |
+| `sent_date`, `expected_date` | The day the samples were sent and the day the results are expected | No |
+| `carrier` | The sample delivery staff who take the samples, then the delivery service and its tracking number | No |
+| `tests` | A ruled table of the tests sent with numbered rows: lab code, sample type, parameter, method and due date; a paragraph of its own | Yes |
+
 ## Acceptance criteria
+
+- A subcontract dispatch printed on an installation with an available subcontract dispatch template is the template filled with the dispatch, without the customer.
 
 - A customer signs a handover record on an installation with an available handover record template; the stored and emailed PDF is the template filled with the record and the signature.
 - While ONLYOFFICE does not convert, the customer still signs and the record's PDF has the built-in layout.
