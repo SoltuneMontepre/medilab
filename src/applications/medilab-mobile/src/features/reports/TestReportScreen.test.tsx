@@ -35,6 +35,7 @@ function draftReport(overrides: Partial<TestReport> = {}): TestReport {
     issued_at: null,
     digital_signing_pending: false,
     can_view_pdf: true,
+    candidate_id: 7,
     rejection_reason: "",
     results: [
       {
@@ -91,6 +92,7 @@ describe("TestReportScreen", () => {
       status: "issued",
       status_label: "Đã phát hành",
       issued_at: "2026-11-29T09:00:00+00:00",
+      candidate_id: null,
       actions: { sign: false, reject: false },
     });
     const mediLab = fakeMediLab({ status: 200, body: draftReport() }, { status: 200, body: issued });
@@ -103,7 +105,7 @@ describe("TestReportScreen", () => {
     expect(mediLab.sent[1]).toMatchObject({
       method: "POST",
       url: `${API}/test-reports/12/sign`,
-      body: { confirmed: true },
+      body: { confirmed: true, candidate_id: 7 },
     });
     expect(await screen.findByText("Đã phát hành")).toBeOnTheScreen();
     expect(screen.getByTestId("report-read-only")).toBeOnTheScreen();

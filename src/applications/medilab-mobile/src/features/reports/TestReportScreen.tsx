@@ -96,7 +96,7 @@ export function TestReportScreen() {
             report={report}
             busy={busy}
             failure={failure}
-            onSign={() => act("/sign", { method: "POST", body: { confirmed: true } })}
+            onSign={() => act("/sign", { method: "POST", body: { confirmed: true, candidate_id: report.candidate_id } })}
             onCancel={() => setStep("reading")}
           />
           <Rejecting

@@ -16,7 +16,7 @@ const CALENDAR_EVENT_MODEL = "calendar.event";
 const SUPPORT_REQUEST_MODEL = "medilab.support.request";
 const CONVERSATION_MODEL = "discuss.channel";
 // The documents whose chatter the app shows.
-export const CHATTER_MODELS = ["medilab.task", "medilab.sample", "medilab.test.request"];
+export const CHATTER_MODELS = ["medilab.task", "medilab.test.request"];
 
 /** The app's address of a document, which its screen opens with the person's rights: a task opens on its task
  * screen, a sample on its sample screen, a sample test and a result on their bench screens, a test request on its

@@ -58,7 +58,8 @@ class TestUnitWf05Portal(HttpCase, DispatchCase):
         self.assertIn(result.value_display, shown)
         self.assertIn("Entered by Nguyen Thi Lan", shown)
         self.assertEqual(result.entered_by_id, self.northern_user)
-        self.assertEqual(result.status, "requested")
+        # The result waits for a lab QA to send it for approval.
+        self.assertEqual(result.status, "none")
 
     def test_a_result_entered_before_receipt_is_refused_and_no_value_field_is_offered(self):
         dispatch = self.send_dispatch(self.outsource())

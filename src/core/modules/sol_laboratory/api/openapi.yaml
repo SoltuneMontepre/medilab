@@ -2289,10 +2289,11 @@ paths:
     get:
       operationId: downloadTestReportPdf
       tags: [Test reports]
-      summary: Downloads the test report's PDF as the web prints it, read with the person's rights.
+      summary: Downloads the test report's PDF to read or review, read with the person's rights.
       description: |
-        Answers the stored PDF of an issued report, or renders the report with the person's rights, marked as a draft
-        while `_digital_signing_draft()` is true. An unissued report requires permission to read results; without it,
+        Answers the stored PDF of an issued report. For an unissued report, which requires permission to read results,
+        answers the prepared candidate PDF waiting for review when one exists and the person reads prepared PDFs, or
+        renders the built-in report marked as a draft while `_digital_signing_draft()` is true; without result access,
         the route answers `permission_denied`.
       responses:
         "200":
@@ -2330,16 +2331,17 @@ paths:
       tags: [Test reports]
       summary: Signs the test report with the person's signature, issuing it as on the web.
       description: |
-        `confirmed` is sent only from the app's confirmation step, so signing is a deliberate action. Runs
-        `action_sign()`, including digital signing when enabled; while this phone's signing window is closed, signing is
-        refused with `confirmation_required`, after which the app sends a code to `/signing-confirmation` and signs
-        again.
+        `confirmed` is sent only from the app's confirmation step, so signing is a deliberate action. Passes
+        `candidate_id` as `medilab_reviewed_candidate_id` when given, refusing with `action_refused` if another PDF was
+        prepared since the signer opened the report, and runs `action_sign()`, including digital signing when enabled;
+        while this phone's signing window is closed, signing is refused with `confirmation_required`, after which the
+        app sends a code to `/signing-confirmation` and signs again.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/SignatureConfirmation"
+              $ref: "#/components/schemas/TestReportSignature"
       responses:
         "200":
           description: The test report after signing.
@@ -5140,6 +5142,7 @@ components:
         - issued_at
         - digital_signing_pending
         - can_view_pdf
+        - candidate_id
         - rejection_reason
         - results
         - actions
@@ -5173,6 +5176,9 @@ components:
           type: boolean
         can_view_pdf:
           type: boolean
+        candidate_id:
+          description: The prepared PDF waiting for review, which the PDF route serves and signing names; null when none.
+          type: [integer, "null"]
         rejection_reason:
           type: string
         results:
@@ -5181,6 +5187,18 @@ components:
             $ref: "#/components/schemas/TestReportResult"
         actions:
           $ref: "#/components/schemas/TestReportActions"
+    TestReportSignature:
+      type: object
+      additionalProperties: false
+      required: [confirmed]
+      properties:
+        confirmed:
+          description: Sent only from the app's confirmation step.
+          type: boolean
+          const: true
+        candidate_id:
+          description: The prepared PDF the signer reviewed, from the report's `candidate_id`.
+          type: [integer, "null"]
     TestReportRejection:
       type: object
       additionalProperties: false
