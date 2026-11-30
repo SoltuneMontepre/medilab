@@ -156,7 +156,8 @@ class CustomerOrder(InvoicePortal):
         methods=["POST"],
         **FRONTEND_PAGE,
     )
-    def pay_request(self, order_id, payment_request_id, method=None, amount=None, received_at=None, reference=None):
+    def pay_request(self, order_id, payment_request_id, method=None, received_at=None, reference=None, **kwargs):
+        # A customer pays the whole amount still needed; any other arrangement goes through Sales.
         order = self._order(order_id)
         payment_request = order.payment_request_id if order else None
         if not payment_request or payment_request.id != payment_request_id:
@@ -165,13 +166,11 @@ class CustomerOrder(InvoicePortal):
         try:
             with request_env().cr.savepoint():
                 if method == "payos":
-                    transaction = request_env()[MODEL_PAYMENT_TRANSACTION]._portal_start_request_payos(
-                        payment_request, amount
-                    )
+                    transaction = request_env()[MODEL_PAYMENT_TRANSACTION]._portal_start_request_payos(payment_request)
                 elif method == "bank_transfer":
                     payments = request_env()[MODEL_ACCOUNT_PAYMENT]
                     payments._portal_pay_request(
-                        payment_request, amount, self._vietnam_receipt_time(received_at), reference
+                        payment_request, None, self._vietnam_receipt_time(received_at), reference
                     )
                 else:
                     return request.not_found()

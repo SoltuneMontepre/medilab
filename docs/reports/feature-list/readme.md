@@ -144,7 +144,7 @@ The script stops without writing when the tables are inconsistent or Business fl
 ### F-09 Advance invoice and online payment
 
 - TC-F09-01 Main: Sending a quotation with an advance creates exactly one posted advance invoice; paying it accepts the quotation.
-- TC-F09-02 Rule: Online payment accepts any amount up to the remaining balance; a bank transfer or cash payment counts once the accountant confirms it.
+- TC-F09-02 Rule: A customer pays the whole remaining balance on the portal; a bank transfer or cash payment counts once the accountant confirms it.
 - TC-F09-03 Exception: A repeated PayOS notification records no second payment.
 
 ### F-10 Quotation approval and order confirmation

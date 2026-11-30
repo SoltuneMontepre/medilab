@@ -203,14 +203,11 @@ class TestInvoices(InvoicingCase):
 
         html = self.env["ir.actions.report"]._render_qweb_html("account.account_invoices", invoice.ids)[0]
 
-        self.assertIn(b"medilab_laboratory_header", html)
         self.assertIn(assert_instance(self.env.company.name, str).encode(), html)
         self.assertIn(assert_instance(invoice.name, str).encode(), html)
         self.assertIn(assert_instance(self.partner.name, str).encode(), html)
         self.assertIn(b"medilab_invoice_kind", html)
         self.assertIn(b"Advance", html)
-        self.assertIn(b"medilab_subtotal", html)
-        self.assertIn(b"medilab_grand_total", html)
         self.assertIn(b"medilab_paid_amount", html)
         self.assertIn(b"medilab_amount_owed", html)
         self.assertIn(b"medilab_payment_details", html)

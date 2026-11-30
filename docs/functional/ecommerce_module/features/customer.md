@@ -246,7 +246,7 @@ Acceptance criteria:
 - The customer can decline a sent quotation with a reason; the salesperson is notified and the order is not cancelled.
 - When sales creates a new revision of a quotation, the customer sees a banner and the list of revisions.
 - The invoice list shows posted invoices only, with payment status and the amount still owed. The customer can print or download the invoice and, after payment, the payment receipt.
-- Online payment accepts any amount up to what the payment request or invoice still needs, so partial payments are possible.
+- On the portal the customer pays the whole amount the payment request or invoice still needs, with PayOS or by reporting a bank transfer to the laboratory's account; the page shows that amount and asks for none. Any other arrangement, such as paying in instalments, is agreed with Sales, who records those payments.
 
 ### 4. Tracking and results (US-C18, US-C19)
 

@@ -51,6 +51,14 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_confirmation_feasibility.py:0
+msgid ""
+"%(order)s cannot be confirmed: %(reason)s Revise the quotation with the "
+"customer."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/pricing/parameter_price.py:0
 msgid "%(parameter)s has no price on %(date)s."
 msgstr ""
@@ -247,10 +255,22 @@ msgid "<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>Accept quo
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>I have "
+"transferred it"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid ""
 "<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>Report bank "
 "transfer"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
+msgid "<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>Save changes"
 msgstr ""
 
 #. module: sol_commerce
@@ -276,8 +296,14 @@ msgid ""
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"credit_card\" aria-hidden=\"true\"/>Pay "
+"with PayOS"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "<i class=\"oi me-1\" data-icon=\"credit_card\" aria-hidden=\"true\"/>PayOS"
 msgstr ""
 
@@ -367,6 +393,13 @@ msgid "<i class=\"oi me-1\" data-icon=\"shopping_cart\" aria-hidden=\"true\"/>Ca
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"shopping_cart\" aria-"
+"hidden=\"true\"/>Continue ordering"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
 msgid ""
 "<i class=\"oi me-1\" data-icon=\"shopping_cart_checkout\" aria-"
@@ -426,6 +459,28 @@ msgid "<small class=\"form-text text-muted\">Required for an individual.</small>
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
+msgid "<span class=\"input-group-text\">Price</span>"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
+msgid "<span class=\"input-group-text\">–</span>"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
+msgid "<span class=\"input-group-text\">₫</span>"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
+msgid ""
+"<span class=\"o_medilab_date_legend o_medilab_date_legend_priority\"/> "
+"Priority request"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "<span class=\"text-muted\">Customer sees</span>"
 msgstr ""
@@ -458,18 +513,8 @@ msgid ""
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
-msgid "<span>Amount owed: </span>"
-msgstr ""
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
 msgid "<span>Difference</span>"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.report_invoice_document_laboratory
-msgid "<span>Paid</span>"
 msgstr ""
 
 #. module: sol_commerce
@@ -483,13 +528,13 @@ msgid "<span>Payment total</span>"
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.report_saleorder_document_customer_logo
-msgid "<span>Quantity</span>"
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
+msgid "<span>Priority surcharge</span>"
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.report_invoice_document_laboratory
-msgid "<span>Subtotal</span>"
+#: model_terms:ir.ui.view,arch_db:sol_commerce.report_saleorder_document_customer_logo
+msgid "<span>Quantity</span>"
 msgstr ""
 
 #. module: sol_commerce
@@ -500,7 +545,6 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
-#: model_terms:ir.ui.view,arch_db:sol_commerce.report_invoice_document_laboratory
 msgid "<span>Total</span>"
 msgstr ""
 
@@ -511,7 +555,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_invoice_document_laboratory
-msgid "<strong>Amount owed</strong>"
+msgid "<strong>Invoice Type</strong>"
 msgstr ""
 
 #. module: sol_commerce
@@ -757,6 +801,11 @@ msgid "A template selection needs a whole quantity of at least 1."
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__cannot_perform_yet
+msgid "A test cannot be performed yet"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.constraint,message:sol_commerce.constraint_medilab_parameter_price_parameter_unique
 msgid "A test parameter has only one price, archived prices included."
 msgstr ""
@@ -846,6 +895,16 @@ msgstr ""
 msgid ""
 "Accounting has no sales tax for %(rate)s in %(company)s. Choose one on the "
 "rate."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__accreditation
+msgid "Accreditation"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__accredited
+msgid "Accredited"
 msgstr ""
 
 #. module: sol_commerce
@@ -1104,8 +1163,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_request__amount
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_sampling__amount
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
-#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "Amount"
 msgstr ""
@@ -1122,8 +1179,18 @@ msgid "Amount Total"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.report_invoice_document_laboratory
+msgid "Amount owed"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.expected_sampling
 msgid "Amount per object"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
+msgid "Amount to pay"
 msgstr ""
 
 #. module: sol_commerce
@@ -1242,8 +1309,23 @@ msgid "Ask the laboratory for help and follow the conversation"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
+msgid "Ask your salesperson for the laboratory's bank account."
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__balance_due__at_collection
 msgid "At sample collection"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_method__pickup
+msgid "At the customer's address"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_method__drop_off
+msgid "At the laboratory"
 msgstr ""
 
 #. module: sol_commerce
@@ -1410,8 +1492,18 @@ msgid "Browse the catalog"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__can_perform
+msgid "Can Be Performed"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__can_invoice_credit_order
 msgid "Can Invoice Credit Order"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__can_perform_reason
+msgid "Can Perform Reason"
 msgstr ""
 
 #. module: sol_commerce
@@ -1476,6 +1568,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__order_status__cancelled
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_search
 msgid "Cancelled"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__not_before_date
+msgid "Cannot finish before the promised date"
 msgstr ""
 
 #. module: sol_commerce
@@ -1544,6 +1641,12 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_dates.py:0
+msgid "Check the pickup day"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/notifications/notification_contact.py:0
 msgid "Choose a contact of the company."
 msgstr ""
@@ -1575,6 +1678,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/order_template_line.py:0
 msgid "Choose a parameter or package from the catalog."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_collection.py:0
+msgid "Choose a pickup day before the date you want the results."
 msgstr ""
 
 #. module: sol_commerce
@@ -1669,6 +1778,11 @@ msgid "Claimed At"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_stage__assigned
+msgid "Claimed by staff"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_table
 msgid "Clear the filters"
 msgstr ""
@@ -1700,13 +1814,28 @@ msgid "Code"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_method
+msgid "Collect Samples At"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_revenue_report__collected
 msgid "Collected"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collected_at
+msgid "Collected At"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collected_samples_html
 msgid "Collected Samples"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_stage__on_the_way
+msgid "Collecting"
 msgstr ""
 
 #. module: sol_commerce
@@ -1724,6 +1853,11 @@ msgid "Collection Address"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_locked
+msgid "Collection Locked"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_account_payment__method
 #: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Collection Method"
@@ -1737,6 +1871,16 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_account_payment__collection_review
 msgid "Collection Review"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_stage
+msgid "Collection Status"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_time
+msgid "Collection Time"
 msgstr ""
 
 #. module: sol_commerce
@@ -1823,9 +1967,24 @@ msgid "Confirmed At"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__confirmation_warning
+msgid "Confirmed Despite"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Confirmed although the laboratory answered:"
+msgstr ""
+
+#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/sale_order.py:0
 msgid "Confirmed by accounting"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_res_config_settings__confirmation_feasibility
+msgid "Confirming an Order That Is No Longer Feasible"
 msgstr ""
 
 #. module: sol_commerce
@@ -2190,6 +2349,11 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_receivable_report__days_to_pay
 msgid "Days To Pay"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
+msgid "Days after"
 msgstr ""
 
 #. module: sol_commerce
@@ -2833,6 +2997,15 @@ msgid "From"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_dates.py:0
+msgid ""
+"From this pickup the results are ready on %(estimate)s at the earliest, "
+"after the expected return date %(committed)s. Agree a new return date with "
+"the customer."
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__advance_mode__full
 msgid "Full amount"
 msgstr ""
@@ -2909,6 +3082,12 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_collection.py:0
+msgid "Give the expected pickup day before sending the quotation."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/support/support_request.py:0
 msgid "Give the request a subject."
 msgstr ""
@@ -2922,6 +3101,11 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_sampling__group_number
 msgid "Group"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collected_from
+msgid "Handed Over By"
 msgstr ""
 
 #. module: sol_commerce
@@ -3043,6 +3227,16 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_price_period__is_current
 msgid "In Force"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__in_time
+msgid "In Time"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__in_time_reason
+msgid "In Time Reason"
 msgstr ""
 
 #. module: sol_commerce
@@ -3446,6 +3640,17 @@ msgid "New templates can only contain new selections."
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
+msgid "Next month"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__can_perform__no
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__in_time__no
+msgid "No"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__advance_method__none
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__advance_mode__none
 msgid "No advance"
@@ -3514,11 +3719,21 @@ msgid "No standard turnaround yet:"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__no_equipment
+msgid "No suitable equipment"
+msgstr ""
+
+#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/scheduled_job_collection.py:0
 msgid ""
 "Nobody has claimed the sample collection of order %(order)s, due at "
 "%(appointment)s."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__not_accredited
+msgid "Not accredited"
 msgstr ""
 
 #. module: sol_commerce
@@ -3538,8 +3753,19 @@ msgid "Not paid"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_stage__not_scheduled
+msgid "Not scheduled"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_search
 msgid "Not taken"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__can_perform__unknown
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__in_time__unknown
+msgid "Not yet assessable"
 msgstr ""
 
 #. module: sol_commerce
@@ -3848,6 +4074,11 @@ msgid "Opened By"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
+msgid "Or choose a date"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_account_bank_statement_line__order_id
 #: model:ir.model.fields,field_description:sol_commerce.field_account_move__order_id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cancellation_request__order_id
@@ -4069,6 +4300,7 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__payment_badge_status__paid
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__payment_status__paid
+#: model_terms:ir.ui.view,arch_db:sol_commerce.report_invoice_document_laboratory
 msgid "Paid"
 msgstr ""
 
@@ -4548,6 +4780,11 @@ msgid "Pipeline stage"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_task_place
+msgid "Place"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__source__portal
 msgid "Portal"
 msgstr ""
@@ -4618,6 +4855,11 @@ msgid "Preview PDF"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
+msgid "Previous month"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__account_payment__collection_review__previous_request
 msgid "Previous request"
 msgstr ""
@@ -4653,6 +4895,13 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.ui.menu,name:sol_commerce.menu_prices
 msgid "Prices"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
+msgid ""
+"Prices above do not include VAT. Sales will send you a detailed quotation."
 msgstr ""
 
 #. module: sol_commerce
@@ -4823,6 +5072,11 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_search
 msgid "Quotation expired"
+msgstr ""
+
+#. module: sol_commerce
+#: model:medilab.task.type,name:sol_commerce.task_type_quotation_follow_up
+msgid "Quotation follow-up"
 msgstr ""
 
 #. module: sol_commerce
@@ -5064,6 +5318,11 @@ msgid "Received At"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collected_by
+msgid "Received By"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form
 msgid "Recipient"
 msgstr ""
@@ -5138,6 +5397,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_collection__reference
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_agreement__reference
 msgid "Reference"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__res_config_settings__confirmation_feasibility__refuse
+msgid "Refuse"
 msgstr ""
 
 #. module: sol_commerce
@@ -5431,6 +5695,11 @@ msgid "Sample Collection"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_staff
+msgid "Sample Delivery Staff"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__expected_sample_count
 msgid "Sample Quantity"
 msgstr ""
@@ -5467,6 +5736,14 @@ msgid "Sample collection"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_collection.py:0
+msgid ""
+"Sample collection has started; change its appointment instead of the order's"
+" collection."
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sample_collection_start_form
 msgid ""
 "Sample delivery staff collect the samples at the time and place agreed with "
@@ -5497,6 +5774,11 @@ msgid "Samples"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_stage__collected
+msgid "Samples collected"
+msgstr ""
+
+#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sample_collection_start.py:0
 msgid ""
@@ -5522,6 +5804,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_return_timeline.py:0
 msgid "Samples received from"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
+msgid "Samples:"
 msgstr ""
 
 #. module: sol_commerce
@@ -5565,6 +5853,11 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_list
 msgid "Search"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
+msgid "Search parameters"
 msgstr ""
 
 #. module: sol_commerce
@@ -5797,6 +6090,11 @@ msgstr ""
 #: model:ir.actions.act_window,name:sol_commerce.action_medilab_subcontract_cost
 #: model:ir.ui.menu,name:sol_commerce.menu_subcontract_cost
 msgid "Subcontract Costs"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__subcontracted
+msgid "Subcontracted"
 msgstr ""
 
 #. module: sol_commerce
@@ -6123,6 +6421,11 @@ msgid ""
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__lab_data_incomplete
+msgid "The laboratory's data is incomplete"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.constraint,message:sol_commerce.constraint_medilab_quotation_code_unique
 msgid "The number of a quotation must be unique."
 msgstr ""
@@ -6138,6 +6441,11 @@ msgstr ""
 msgid ""
 "The order is cancelled and the laboratory will not work on it. This cannot "
 "be undone."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__order_incomplete
+msgid "The order is incomplete"
 msgstr ""
 
 #. module: sol_commerce
@@ -6215,6 +6523,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/order_template_line.py:0
 msgid "The product no longer represents a parameter or package."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__date_passed
+msgid "The promised date has passed"
 msgstr ""
 
 #. module: sol_commerce
@@ -6318,6 +6631,11 @@ msgid ""
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__subcontractor_unavailable
+msgid "The subcontractor cannot take a test"
+msgstr ""
+
+#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_tax.py:0
 msgid ""
@@ -6333,6 +6651,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order.py:0
 msgid "These items are no longer in the catalog and were left out: %s"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order.py:0
+msgid ""
+"These items hold tests that cannot be ordered online; choose their parameters again or remove them:\n"
+"%s"
 msgstr ""
 
 #. module: sol_commerce
@@ -6374,6 +6700,22 @@ msgstr ""
 #: code:addons/sol_commerce/models/invoicing/account_payment.py:0
 msgid ""
 "This collection needs a current payment request before it can be applied."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority.py:0
+msgid ""
+"This date is sooner than the standard turnaround and adds a priority "
+"surcharge of %s before VAT. The laboratory needs to confirm it can meet it."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority.py:0
+msgid ""
+"This date is sooner than the standard turnaround. The laboratory needs to "
+"confirm it can meet it."
 msgstr ""
 
 #. module: sol_commerce
@@ -6477,6 +6819,12 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order.py:0
+msgid "This package is no longer in the cart."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/invoicing/account_payment.py:0
 #: code:addons/sol_commerce/models/invoicing/payment_request.py:0
 msgid "This payment request no longer takes new payments."
@@ -6541,6 +6889,11 @@ msgid "To"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
+msgid "To pay in another way, talk to your salesperson first."
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_receivable_report__amount_total
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cash_flow_report_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_outstanding_report_list
@@ -6584,6 +6937,11 @@ msgid "Transfer content"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
+msgid "Transfer the amount to:"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__transfer_total
 msgid "Transfer total"
 msgstr ""
@@ -6618,6 +6976,15 @@ msgid "Unclaimed sample collections"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,help:sol_commerce.field_res_config_settings__confirmation_feasibility
+msgid ""
+"Under Warn, Sales confirms an order the laboratory can no longer perform or "
+"finish by its expected return date, and the order keeps the reason; under "
+"Refuse, it is not confirmed. Choose Refuse only once the laboratory's "
+"authorizations and the open quotations are reviewed."
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_base_module_uninstall
 msgid ""
 "Uninstalling E-commerce deletes its data and the link between orders and "
@@ -6628,6 +6995,11 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_sampling__unit_id
 msgid "Unit"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__unmarked_tests
+msgid "Unmarked Tests"
 msgstr ""
 
 #. module: sol_commerce
@@ -6643,6 +7015,11 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_parameter_price_form
 msgid "Until further notice"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
+msgid "Up to"
 msgstr ""
 
 #. module: sol_commerce
@@ -6701,8 +7078,28 @@ msgid "Waiting"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__waiting_agreement_count
+msgid "Waiting Agreement Count"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__waiting_agreement_day
+msgid "Waiting Agreement Day"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__result_status__payment_hold
 msgid "Waiting for full payment"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_stage__waiting
+msgid "Waiting for staff"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__res_config_settings__confirmation_feasibility__warn
+msgid "Warn"
 msgstr ""
 
 #. module: sol_commerce
@@ -6781,6 +7178,12 @@ msgid "Wrong phone or e-mail?"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__can_perform__yes
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__in_time__yes
+msgid "Yes"
+msgstr ""
+
+#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order.py:0
 msgid "You are not allowed to claim orders."
@@ -6819,6 +7222,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/support/support_request_mobile.py:0
 msgid "You may not answer this support request."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+msgid ""
+"You pay the amount still needed. To pay in another way, talk to your "
+"salesperson first."
 msgstr ""
 
 #. module: sol_commerce
@@ -6898,6 +7308,11 @@ msgid "Your tax code is registered. Contact the laboratory to change it."
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
+msgid "are too late for your results."
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
 msgid "each"
 msgstr ""
@@ -6959,65 +7374,6 @@ msgid ""
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
-#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
-msgid "working days of receiving the samples"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__can_perform
-msgid "Can Be Performed"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__can_perform_reason
-msgid "Can Perform Reason"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__in_time
-msgid "In Time"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__in_time_reason
-msgid "In Time Reason"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__can_perform__no
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__in_time__no
-msgid "No"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__can_perform__unknown
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__in_time__unknown
-msgid "Not yet assessable"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__unmarked_tests
-msgid "Unmarked Tests"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__waiting_agreement_count
-msgid "Waiting Agreement Count"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__waiting_agreement_day
-msgid "Waiting Agreement Day"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__can_perform__yes
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__in_time__yes
-msgid "Yes"
-msgstr ""
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "tests print without the accreditation or quality registration mark."
 msgstr ""
@@ -7030,335 +7386,7 @@ msgid ""
 msgstr ""
 
 #. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_confirmation_feasibility.py:0
-msgid ""
-"%(order)s cannot be confirmed: %(reason)s Revise the quotation with the "
-"customer."
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__cannot_perform_yet
-msgid "A test cannot be performed yet"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__not_before_date
-msgid "Cannot finish before the promised date"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__confirmation_warning
-msgid "Confirmed Despite"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
-msgid "Confirmed although the laboratory answered:"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_res_config_settings__confirmation_feasibility
-msgid "Confirming an Order That Is No Longer Feasible"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__no_equipment
-msgid "No suitable equipment"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__res_config_settings__confirmation_feasibility__refuse
-msgid "Refuse"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__lab_data_incomplete
-msgid "The laboratory's data is incomplete"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__order_incomplete
-msgid "The order is incomplete"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__date_passed
-msgid "The promised date has passed"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__subcontractor_unavailable
-msgid "The subcontractor cannot take a test"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,help:sol_commerce.field_res_config_settings__confirmation_feasibility
-msgid ""
-"Under Warn, Sales confirms an order the laboratory can no longer perform or "
-"finish by its expected return date, and the order keeps the reason; under "
-"Refuse, it is not confirmed. Choose Refuse only once the laboratory's "
-"authorizations and the open quotations are reviewed."
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__res_config_settings__confirmation_feasibility__warn
-msgid "Warn"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
-msgid "<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>Save changes"
-msgstr ""
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
-msgid ""
-"<i class=\"oi me-1\" data-icon=\"shopping_cart\" aria-"
-"hidden=\"true\"/>Continue ordering"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
-msgid "<span class=\"input-group-text\">Price</span>"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
-msgid "<span class=\"input-group-text\">–</span>"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
-msgid "<span class=\"input-group-text\">₫</span>"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
-msgid ""
-"<span class=\"o_medilab_date_legend o_medilab_date_legend_priority\"/> "
-"Priority request"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
-msgid "<span>Priority surcharge</span>"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__accreditation
-msgid "Accreditation"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__accredited
-msgid "Accredited"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_method__pickup
-msgid "At the customer's address"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_method__drop_off
-msgid "At the laboratory"
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_dates.py:0
-msgid "Check the pickup day"
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_collection.py:0
-msgid "Choose a pickup day before the date you want the results."
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_stage__assigned
-msgid "Claimed by staff"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_method
-msgid "Collect Samples At"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collected_at
-msgid "Collected At"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_stage__on_the_way
-msgid "Collecting"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_locked
-msgid "Collection Locked"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_stage
-msgid "Collection Status"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_time
-msgid "Collection Time"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
-msgid "Days after"
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_dates.py:0
-msgid ""
-"From this pickup the results are ready on %(estimate)s at the earliest, "
-"after the expected return date %(committed)s. Agree a new return date with "
-"the customer."
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_collection.py:0
-msgid "Give the expected pickup day before sending the quotation."
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collected_from
-msgid "Handed Over By"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
-msgid "Next month"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__not_accredited
-msgid "Not accredited"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_stage__not_scheduled
-msgid "Not scheduled"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
-msgid "Or choose a date"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_task_place
-msgid "Place"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
-msgid "Previous month"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
-#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
-msgid ""
-"Prices above do not include VAT. Sales will send you a detailed quotation."
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collected_by
-msgid "Received By"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_staff
-msgid "Sample Delivery Staff"
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_collection.py:0
-msgid ""
-"Sample collection has started; change its appointment instead of the order's"
-" collection."
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_stage__collected
-msgid "Samples collected"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
-#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
-msgid "Samples:"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
-msgid "Search parameters"
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order.py:0
-msgid ""
-"These items hold tests that cannot be ordered online; choose their parameters again or remove them:\n"
-"%s"
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_priority.py:0
-msgid ""
-"This date is sooner than the standard turnaround and adds a priority "
-"surcharge of %s before VAT. The laboratory needs to confirm it can meet it."
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_priority.py:0
-msgid ""
-"This date is sooner than the standard turnaround. The laboratory needs to "
-"confirm it can meet it."
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order.py:0
-msgid "This package is no longer in the cart."
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
-msgid "Up to"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_stage__waiting
-msgid "Waiting for staff"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
-msgid "are too late for your results."
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__subcontracted
-msgid "Subcontracted"
-msgstr ""
-
-#. module: sol_commerce
-#: model:medilab.task.type,name:sol_commerce.task_type_quotation_follow_up
-msgid "Quotation follow-up"
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+msgid "working days of receiving the samples"
 msgstr ""

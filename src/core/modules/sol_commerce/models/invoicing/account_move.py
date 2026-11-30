@@ -196,6 +196,10 @@ class AccountMove(models.Model, AccountMoveBase):
         return move
 
     @api.model
+    def _has_to_be_paid(self):
+        # A MediLab invoice is paid through its own PayOS and bank transfer card, not Odoo's payment providers.
+        return not self.invoice_kind and super()._has_to_be_paid()
+
     def _portal_payos_available(self):
         """Whether this customer may start PayOS. Credentials stay on the server."""
         provider = self.env.ref("sol_commerce.payment_provider_payos", raise_if_not_found=False)
@@ -229,14 +233,6 @@ class AccountMove(models.Model, AccountMoveBase):
     def _report_paid_amount(self):
         self.ensure_one()
         return self.currency_id.round(self.amount_total - self.amount_residual)
-
-    def _report_tax_amounts(self):
-        """Tax collected on this invoice, one positive amount per tax line."""
-        self.ensure_one()
-        amounts = []
-        for line in self.line_ids.filtered(lambda item: item.display_type == "tax"):
-            amounts.append((line.name, abs(line.amount_currency or line.balance)))
-        return amounts
 
     def _check_billing(self):
         if self.env.su or self.env.user.has_group(BILLING_GROUP) or self.env.user.has_group(ADMINISTRATOR_GROUP):
