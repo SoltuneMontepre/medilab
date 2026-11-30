@@ -107,6 +107,7 @@ Acceptance criteria:
 - A sample test whose parameter the Lab Head is not authorized for is not offered to them.
 - The Lab Head approves a feasible proposed booking of any department, which reserves it and notifies its tester.
 - The Lab Head books a queued testing task of any department for an authorized tester of that department with Book Machine.
+- A testing task of any department whose tester proposed a slot waits in the Lab Head's department queue for approval.
 - The Lab Head approves every move of a plan revision, whichever departments it affects.
 
 ## III. Related documents

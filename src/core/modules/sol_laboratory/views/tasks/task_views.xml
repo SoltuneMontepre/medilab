@@ -308,8 +308,9 @@
         <field name="path">department-queue</field>
         <field name="view_mode">list,form</field>
         <field name="view_id" ref="view_medilab_task_queue_list" />
-        <!-- A role's queue, such as sample collection for sample delivery staff, shows beside the departments'. -->
-        <field name="domain">[('status', '=', 'open'), '|', ('department_id', '!=', False), ('type_id.route', '=', 'role')]</field>
+        <!-- A role's queue, such as sample collection for sample delivery staff, shows beside the departments'.
+             A slot a tester proposed waits there for the head who approves it. -->
+        <field name="domain">['|', ('status', '=', 'open'), ('proposal_to_approve', '=', True), '|', ('department_id', '!=', False), ('type_id.route', '=', 'role')]</field>
         <field name="context">{'create': False, 'search_default_group_queue': 1}</field>
     </record>
 

@@ -6,7 +6,11 @@ from odoo.exceptions import UserError
 from odoo.tests import tagged
 
 from .scheduling_case import MONDAY, SchedulingCase
-from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING_BOOK, MODEL_MAIL_MESSAGE
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_MACHINE_BOOKING_BOOK,
+    MODEL_MAIL_MESSAGE,
+    MODEL_TASK,
+)
 
 LATER = MONDAY + timedelta(hours=2)
 APPROVED_EVENT = "sol_laboratory.event_machine_booking_approved"
@@ -89,6 +93,22 @@ class TestBookingBook(SchedulingCase):
             ("proposed", self.slow, LATER, True),
         )
         self.assertEqual(self.notices(PROPOSED_EVENT, booking), self.head.user_id.partner_id)
+
+    def test_a_proposed_slot_waits_in_the_head_queue(self):
+        task = self.testing_task(self.test, self.tester)
+        booking = self.test.booking_ids
+        Task = self.env[MODEL_TASK]
+        to_approve = [("proposal_to_approve", "=", True)]
+        self.assertFalse(Task.with_user(self.head.user_id).search(to_approve))
+
+        self.book(booking, self.tester.user_id, machine_id=self.slow.id, starts_at=LATER)
+
+        self.assertEqual(Task.with_user(self.head.user_id).search(to_approve), task)
+        self.assertTrue(task.with_user(self.head.user_id).proposal_to_approve)
+        self.assertFalse(Task.with_user(self.other_tester.user_id).search(to_approve))
+
+        booking.with_user(self.head.user_id).action_return_to_plan()
+        self.assertFalse(Task.with_user(self.head.user_id).search(to_approve))
 
     def test_the_tester_cannot_book_for_another_tester(self):
         self.testing_task(self.test, self.tester)

@@ -2,6 +2,7 @@ from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.fields import Domain
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING, MODEL_TASK
 
@@ -20,6 +21,8 @@ class TaskBooking(models.Model, TaskBookingBase):
         can_book_machine = fields.Boolean(compute="_compute_booking_rights")
         # True when the user is the task's tester and proposes the slot of its proposed booking for approval.
         can_propose_booking = fields.Boolean(compute="_compute_booking_rights")
+        # True when the task's tester proposed a slot that the user approves, so it waits in their department queue.
+        proposal_to_approve = fields.Boolean(compute="_compute_booking_rights", search="_search_proposal_to_approve")
 
     @api.depends_context("uid")
     def _compute_booking_rights(self):
@@ -28,6 +31,20 @@ class TaskBooking(models.Model, TaskBookingBase):
             task.can_book_machine, task.can_propose_booking = (
                 booking._booking_rights()[0] if booking else (False, False)
             )
+            task.proposal_to_approve = task.can_book_machine and booking.sudo().is_pinned
+
+    def _search_proposal_to_approve(self, operator, value):
+        if operator != "in" or True not in value:
+            return NotImplemented
+        bookings = self.env[MODEL_MACHINE_BOOKING]
+        return Domain(
+            "booking_ids",
+            "any",
+            Domain("status", "=", "proposed")
+            & Domain("is_pinned", "=", True)
+            & Domain("person_id", "!=", False)
+            & bookings._permission_domain("edit"),
+        )
 
     def _proposed_booking(self):
         """The booking the department's plan proposes for the testing task; empty when it has none."""

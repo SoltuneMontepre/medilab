@@ -21505,6 +21505,11 @@ msgid "Previous Proposed Start"
 msgstr "Giờ Bắt Đầu Đề Xuất Trước Đó"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposal_to_approve
+msgid "Proposal To Approve"
+msgstr "Đề Xuất Chờ Duyệt"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_end
 msgid "Proposed End"
 msgstr "Kết Thúc Đề Xuất"

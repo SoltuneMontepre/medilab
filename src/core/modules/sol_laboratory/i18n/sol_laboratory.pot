@@ -20835,6 +20835,11 @@ msgid "Previous Proposed Start"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposal_to_approve
+msgid "Proposal To Approve"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_end
 msgid "Proposed End"
 msgstr ""
