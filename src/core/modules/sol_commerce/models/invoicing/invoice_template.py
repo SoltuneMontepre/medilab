@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from odoo import fields, models
+from odoo import api, models
 
 from odoo.addons.sol_commerce.constants.document_templates import (
     DOCUMENT_INVOICE,
@@ -20,21 +20,13 @@ else:
     ReportTemplateBase = object
 
 
-def _remove_invoice_templates(templates):
-    """Without E-commerce nothing prints a laboratory invoice, so its templates go with the document type."""
-    templates = templates.sudo().with_context(active_test=False)
-    templates.version_ids.unlink()
-    templates.unlink()
-
-
 # Mẫu Biểu Mẫu: a template may print invoices.
 class InvoiceTemplate(models.Model, ReportTemplateBase):
     _inherit = MODEL_REPORT_TEMPLATE
 
-    if not TYPE_CHECKING:
-        document_type = fields.Selection(
-            selection_add=[(DOCUMENT_INVOICE, "Invoice")], ondelete={DOCUMENT_INVOICE: _remove_invoice_templates}
-        )
+    @api.model
+    def _document_types(self):
+        return [*super()._document_types(), (DOCUMENT_INVOICE, self.env._("Invoice"))]
 
     def _bindings(self):
         if self.document_type != DOCUMENT_INVOICE:

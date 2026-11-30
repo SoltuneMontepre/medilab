@@ -81,7 +81,9 @@ class ReconciliationDayDocument(models.Model, ReconciliationDayBase):
         day = self.with_context(lang=langs[0])
         env = day.env
         labels = self._template_labels_in(langs)
-        statuses = [dict(day._fields["status"]._description_selection(day.with_context(lang=lang).env)) for lang in langs]
+        statuses = [
+            dict(day._fields["status"]._description_selection(day.with_context(lang=lang).env)) for lang in langs
+        ]
 
         def money(amount):
             return formatLang(env, amount, currency_obj=day.currency_id)
@@ -115,7 +117,10 @@ class ReconciliationDayDocument(models.Model, ReconciliationDayBase):
     def _template_transaction_blocks(self, rows, labels):
         """The numbered table of the transactions binding."""
         columns = list(RECONCILIATION_COLUMN_WEIGHTS)
-        aligns = [CENTER if column == "no" else RIGHT if column in RECONCILIATION_RIGHT_COLUMNS else None for column in columns]
+        aligns = [
+            CENTER if column == "no" else RIGHT if column in RECONCILIATION_RIGHT_COLUMNS else None
+            for column in columns
+        ]
         return [
             table(
                 [labels[column] for column in columns],
@@ -131,7 +136,9 @@ class ReconciliationDayDocument(models.Model, ReconciliationDayBase):
         example = self.with_context(lang=langs[0]).env
         currency = self.env.company.currency_id
         labels = self._template_labels_in(langs)
-        statuses = [dict(self._fields["status"]._description_selection(self.with_context(lang=lang).env)) for lang in langs]
+        statuses = [
+            dict(self._fields["status"]._description_selection(self.with_context(lang=lang).env)) for lang in langs
+        ]
 
         def money(amount):
             return formatLang(example, amount, currency_obj=currency)

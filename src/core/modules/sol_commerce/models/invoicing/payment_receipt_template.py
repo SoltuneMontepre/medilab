@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from odoo import fields, models
+from odoo import api, models
 
 from odoo.addons.sol_commerce.constants.document_templates import (
     DOCUMENT_PAYMENT_RECEIPT,
@@ -19,22 +19,13 @@ else:
     ReportTemplateBase = object
 
 
-def _remove_receipt_templates(templates):
-    """Without E-commerce nothing prints a payment receipt, so its templates go with the document type."""
-    templates = templates.sudo().with_context(active_test=False)
-    templates.version_ids.unlink()
-    templates.unlink()
-
-
 # Mẫu Biểu Mẫu: a template may print payment receipts.
 class PaymentReceiptTemplate(models.Model, ReportTemplateBase):
     _inherit = MODEL_REPORT_TEMPLATE
 
-    if not TYPE_CHECKING:
-        document_type = fields.Selection(
-            selection_add=[(DOCUMENT_PAYMENT_RECEIPT, "Payment Receipt")],
-            ondelete={DOCUMENT_PAYMENT_RECEIPT: _remove_receipt_templates},
-        )
+    @api.model
+    def _document_types(self):
+        return [*super()._document_types(), (DOCUMENT_PAYMENT_RECEIPT, self.env._("Payment Receipt"))]
 
     def _bindings(self):
         if self.document_type != DOCUMENT_PAYMENT_RECEIPT:

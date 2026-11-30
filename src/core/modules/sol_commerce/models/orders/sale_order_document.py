@@ -110,9 +110,7 @@ class SaleOrderDocument(models.Model, SaleOrderBase):
             "amount_tax": order._quotation_money(order.amount_tax),
             "amount_total": order._quotation_money(order.amount_total),
             "lines": order._quotation_line_blocks(order._quotation_lines(langs), self._quotation_labels_in(langs)),
-            "payment_details": [
-                paragraph(_bank_account(bank)) for bank in order.company_id.partner_id.bank_ids
-            ],
+            "payment_details": [paragraph(_bank_account(bank)) for bank in order.company_id.partner_id.bank_ids],
         }
 
     def _quotation_money(self, amount):
@@ -135,7 +133,9 @@ class SaleOrderDocument(models.Model, SaleOrderBase):
                     "item": item,
                     "quantity": formatLang(self.env, line.product_uom_qty, digits=_quantity_digits(line)),
                     "unit_price": formatLang(self.env, line.price_unit, digits=self.currency_id.decimal_places),
-                    "discount": formatLang(self.env, line.discount, digits=_discount_digits(line)) if line.discount else "",
+                    "discount": formatLang(self.env, line.discount, digits=_discount_digits(line))
+                    if line.discount
+                    else "",
                     "taxes": ", ".join(tax.invoice_label or tax.name for tax in line.tax_ids),
                     "amount": self._quotation_money(line.price_subtotal),
                 }
@@ -152,7 +152,10 @@ class SaleOrderDocument(models.Model, SaleOrderBase):
             if not row.get("heading"):
                 number += 1
             cells.append(
-                [str(number) if column == "no" and not row.get("heading") else row.get(column, "") for column in columns]
+                [
+                    str(number) if column == "no" and not row.get("heading") else row.get(column, "")
+                    for column in columns
+                ]
             )
         aligns = [
             CENTER if column in QUOTATION_CENTERED_COLUMNS else RIGHT if column in QUOTATION_RIGHT_COLUMNS else None

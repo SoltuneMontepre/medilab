@@ -103,7 +103,10 @@ class InvoiceDocument(models.Model, AccountMoveBase):
         partner = move.partner_id
         company = partner.commercial_partner_id
         address = (line.strip() for line in partner._display_address(without_name=True).splitlines())
-        kinds = [dict(move._fields["invoice_kind"]._description_selection(move.with_context(lang=lang).env)) for lang in langs]
+        kinds = [
+            dict(move._fields["invoice_kind"]._description_selection(move.with_context(lang=lang).env))
+            for lang in langs
+        ]
 
         def money(amount):
             return formatLang(env, amount, currency_obj=move.currency_id)
@@ -139,7 +142,9 @@ class InvoiceDocument(models.Model, AccountMoveBase):
             "amount_owed": money(move.amount_owed) if owed else "",
             "amount_in_words": move.amount_total_words or "",
             "lines": self._invoice_line_blocks(rows, self._invoice_labels_in(langs)),
-            "taxes": [paragraph(f"{name}: {money(amount)}", align=RIGHT) for name, amount in move._report_tax_amounts()],
+            "taxes": [
+                paragraph(f"{name}: {money(amount)}", align=RIGHT) for name, amount in move._report_tax_amounts()
+            ],
             "payment_details": [paragraph(_bank_account(bank)) for bank in move.company_id.partner_id.bank_ids],
         }
 
@@ -152,7 +157,10 @@ class InvoiceDocument(models.Model, AccountMoveBase):
             if not row.get("heading"):
                 number += 1
             cells.append(
-                [str(number) if column == "no" and not row.get("heading") else row.get(column, "") for column in columns]
+                [
+                    str(number) if column == "no" and not row.get("heading") else row.get(column, "")
+                    for column in columns
+                ]
             )
         aligns = [
             CENTER if column in INVOICE_CENTERED_COLUMNS else RIGHT if column in INVOICE_RIGHT_COLUMNS else None
@@ -173,7 +181,10 @@ class InvoiceDocument(models.Model, AccountMoveBase):
         example = self.with_context(lang=langs[0]).env
         currency = self.env.company.currency_id
         today = format_date(example, fields.Date.context_today(self))
-        kinds = [dict(self._fields["invoice_kind"]._description_selection(self.with_context(lang=lang).env)) for lang in langs]
+        kinds = [
+            dict(self._fields["invoice_kind"]._description_selection(self.with_context(lang=lang).env))
+            for lang in langs
+        ]
 
         def money(amount):
             return formatLang(example, amount, currency_obj=currency)

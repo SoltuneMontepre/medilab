@@ -55,7 +55,9 @@ class TestQuotationTemplate(OrderCase):
         template = self.new_template()
         docx = self.bucket.objects[template.file_id.current_version_id.sudo().content_id.object_key]
 
-        self.assertEqual(set(report_docx.bindings(docx)), set(QUOTATION_SCALAR_BINDINGS) | set(QUOTATION_BLOCK_BINDINGS))
+        self.assertEqual(
+            set(report_docx.bindings(docx)), set(QUOTATION_SCALAR_BINDINGS) | set(QUOTATION_BLOCK_BINDINGS)
+        )
         self.assertEqual(report_docx.block_bindings(docx), set(QUOTATION_BLOCK_BINDINGS))
         self.assertEqual(template._bindings()["required"], QUOTATION_REQUIRED_BINDINGS)
 

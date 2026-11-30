@@ -31,7 +31,9 @@ class TestReportTemplates(ReportPreparationCase):
     def test_new_template_opens_with_the_letterhead_and_the_title_over_the_report_number(self):
         self.env.company.partner_id.write({"phone": "028 1234 5678", "vat": "0312345678"})
         template = self.new_template("vi", "Phiếu kết quả")
-        text = report_docx._text(report_docx._parts(self.docx_of(template.file_id.current_version_id))["word/document.xml"])
+        text = report_docx._text(
+            report_docx._parts(self.docx_of(template.file_id.current_version_id))["word/document.xml"]
+        )
 
         letterhead, title = text.split("Phiếu Kết Quả", 1)
         self.assertIn(self.env.company.name, letterhead)
@@ -51,7 +53,9 @@ class TestReportTemplates(ReportPreparationCase):
         template = self.new_template("vi", "Phiếu kết quả")
         filled = report_docx.fill(self.docx_of(template.file_id.current_version_id), values)
         body = report_docx._parts(filled)["word/document.xml"]
-        borders = [len(grid.findall("w:tblPr/w:tblBorders", report_docx.NS)) for grid in body.iter(report_docx._w("tbl"))]
+        borders = [
+            len(grid.findall("w:tblPr/w:tblBorders", report_docx.NS)) for grid in body.iter(report_docx._w("tbl"))
+        ]
         # The header details, the sample's details and the approvers have no rules; the results have.
         self.assertEqual(borders, [0, 0, 1, 0])
 

@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from odoo import fields, models
+from odoo import api, models
 
 from odoo.addons.sol_commerce.constants.document_templates import (
     DOCUMENT_RECONCILIATION_DAY,
@@ -20,22 +20,13 @@ else:
     ReportTemplateBase = object
 
 
-def _remove_reconciliation_templates(templates):
-    """Without E-commerce nothing prints a reconciliation day, so its templates go with the document type."""
-    templates = templates.sudo().with_context(active_test=False)
-    templates.version_ids.unlink()
-    templates.unlink()
-
-
 # Mẫu Biểu Mẫu: a template may print reconciliation days.
 class ReconciliationDayTemplate(models.Model, ReportTemplateBase):
     _inherit = MODEL_REPORT_TEMPLATE
 
-    if not TYPE_CHECKING:
-        document_type = fields.Selection(
-            selection_add=[(DOCUMENT_RECONCILIATION_DAY, "Reconciliation Day")],
-            ondelete={DOCUMENT_RECONCILIATION_DAY: _remove_reconciliation_templates},
-        )
+    @api.model
+    def _document_types(self):
+        return [*super()._document_types(), (DOCUMENT_RECONCILIATION_DAY, self.env._("Reconciliation Day"))]
 
     def _bindings(self):
         if self.document_type != DOCUMENT_RECONCILIATION_DAY:

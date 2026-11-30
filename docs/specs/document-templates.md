@@ -22,7 +22,7 @@ A template (`medilab.report.template`) prints one document, its `document_type`,
 | Payment receipt | E-commerce | The receipt of a customer's payment: the PDF sent when the payment is confirmed, and its print |
 | Reconciliation day | E-commerce | The day's print |
 
-- A module adds the documents it prints to the selection and gives each its bindings, the DOCX a new template starts from and the example values a preview prints. Uninstalling the module removes the templates of its documents.
+- A module adds the documents it prints to the selection and gives each its bindings, the DOCX a new template starts from and the example values a preview prints. The stored document of a template stays the laboratory's field, so uninstalling the module leaves the templates of its documents, which then print nothing.
 - One list, **Laboratory › Configuration › Document Templates**, holds the templates of every document, with their document and language.
 - The permissions of templates and template versions cover every document; there is no permission per document.
 - Versions, previews, making a version available and archiving work the same for every document. A version becomes available only while its DOCX holds every required binding of its document, names no binding the document does not fill, and places each block binding as a paragraph of its own.

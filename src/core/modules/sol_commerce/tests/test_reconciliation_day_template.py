@@ -40,7 +40,11 @@ class TestReconciliationDayTemplate(OrderCase):
             self.env[MODEL_REPORT_TEMPLATE]
             .sudo()
             .create(
-                {"name": f"Reconciliation {language}", "language": language, "document_type": DOCUMENT_RECONCILIATION_DAY}
+                {
+                    "name": f"Reconciliation {language}",
+                    "language": language,
+                    "document_type": DOCUMENT_RECONCILIATION_DAY,
+                }
             )
         )
 

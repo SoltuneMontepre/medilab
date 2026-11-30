@@ -56,7 +56,9 @@ class HandoverRecordDocument(models.Model, HandoverRecordBase):
             content = self.env[MODEL_LABORATORY_CONTENT]._store_bytes(docx)
             return self.env[MODEL_TEST_REPORT_CANDIDATE]._convert(content, f"{self.code}.docx")
         except (UserError, laboratory_bucket.BucketUnavailable):
-            _logger.warning("Handover record %s prints with the built-in layout: its template could not be converted.", self.code)
+            _logger.warning(
+                "Handover record %s prints with the built-in layout: its template could not be converted.", self.code
+            )
             return None
 
     @api.model
@@ -92,7 +94,11 @@ class HandoverRecordDocument(models.Model, HandoverRecordBase):
         record = self.sudo().with_context(lang=langs[0])
         labels = self._template_labels_in(langs)
         conditions = [
-            dict(self.env[MODEL_HANDOVER_RECORD_SAMPLE]._fields["condition"]._description_selection(record.with_context(lang=lang).env))
+            dict(
+                self.env[MODEL_HANDOVER_RECORD_SAMPLE]
+                ._fields["condition"]
+                ._description_selection(record.with_context(lang=lang).env)
+            )
             for lang in langs
         ]
         rows = [
@@ -134,10 +140,7 @@ class HandoverRecordDocument(models.Model, HandoverRecordBase):
         return [
             table(
                 [labels[column] for column in columns],
-                [
-                    [str(number), *(row[column] for column in columns[1:])]
-                    for number, row in enumerate(rows, start=1)
-                ],
+                [[str(number), *(row[column] for column in columns[1:])] for number, row in enumerate(rows, start=1)],
                 widths=[HANDOVER_COLUMN_WEIGHTS[column] for column in columns],
                 aligns=[CENTER if column in HANDOVER_CENTERED_COLUMNS else None for column in columns],
             )

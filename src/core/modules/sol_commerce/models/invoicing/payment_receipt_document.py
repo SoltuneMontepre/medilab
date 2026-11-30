@@ -56,7 +56,9 @@ class PaymentReceiptDocument(models.Model, AccountPaymentBase):
             content = self.env[MODEL_LABORATORY_CONTENT]._store_bytes(docx)
             return self.env[MODEL_TEST_REPORT_CANDIDATE]._convert(content, "receipt.docx")
         except (UserError, laboratory_bucket.BucketUnavailable):
-            _logger.warning("Payment receipt %s prints with the built-in layout: its template could not be converted.", self.id)
+            _logger.warning(
+                "Payment receipt %s prints with the built-in layout: its template could not be converted.", self.id
+            )
             return None
 
     @api.model
@@ -92,7 +94,8 @@ class PaymentReceiptDocument(models.Model, AccountPaymentBase):
         partner = payment.partner_id
         address = (line.strip() for line in partner._display_address(without_name=True).splitlines())
         methods = [
-            dict(payment._fields["method"]._description_selection(payment.with_context(lang=lang).env)) for lang in langs
+            dict(payment._fields["method"]._description_selection(payment.with_context(lang=lang).env))
+            for lang in langs
         ]
         rows = [
             {
@@ -120,7 +123,9 @@ class PaymentReceiptDocument(models.Model, AccountPaymentBase):
     def _receipt_invoice_blocks(self, rows, labels):
         """The numbered table of the invoices binding."""
         columns = list(RECEIPT_COLUMN_WEIGHTS)
-        aligns = [CENTER if column == "no" else RIGHT if column in RECEIPT_RIGHT_COLUMNS else None for column in columns]
+        aligns = [
+            CENTER if column == "no" else RIGHT if column in RECEIPT_RIGHT_COLUMNS else None for column in columns
+        ]
         return [
             table(
                 [labels[column] for column in columns],
@@ -136,7 +141,9 @@ class PaymentReceiptDocument(models.Model, AccountPaymentBase):
         example = self.with_context(lang=langs[0]).env
         currency = self.env.company.currency_id
         today = format_date(example, fields.Date.context_today(self))
-        methods = [dict(self._fields["method"]._description_selection(self.with_context(lang=lang).env)) for lang in langs]
+        methods = [
+            dict(self._fields["method"]._description_selection(self.with_context(lang=lang).env)) for lang in langs
+        ]
         rows = [
             {
                 "invoice_date": today,

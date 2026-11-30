@@ -2604,11 +2604,6 @@ msgid "Display Name"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_report_template__document_type
-msgid "Document"
-msgstr ""
-
-#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__customer_status__draft
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__order_status__draft
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__pipeline_stage__draft
@@ -3252,11 +3247,11 @@ msgstr ""
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/invoice_document.py:0
+#: code:addons/sol_commerce/models/invoicing/invoice_template.py:0
 #: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_receivable_report__name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_revenue_report__name
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__downpayment_invoice_id
-#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_report_template__document_type__invoice
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
 msgid "Invoice"
 msgstr ""
@@ -4371,7 +4366,7 @@ msgstr ""
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
-#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_report_template__document_type__payment_receipt
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_template.py:0
 msgid "Payment Receipt"
 msgstr ""
 
@@ -5115,11 +5110,11 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/orders/quotation_template.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
 #: model:ir.model,name:sol_commerce.model_medilab_quotation
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_request__quotation_id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_sampling__quotation_id
-#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_report_template__document_type__quotation
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_steps
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "Quotation"
@@ -5458,8 +5453,9 @@ msgid "Reconciliation"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day_template.py:0
 #: model:ir.model,name:sol_commerce.model_medilab_reconciliation_day
-#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_report_template__document_type__reconciliation_day
 msgid "Reconciliation Day"
 msgstr ""
 

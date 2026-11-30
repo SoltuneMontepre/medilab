@@ -66,14 +66,7 @@ class ReportTemplate(models.Model, ReportTemplateBase):
         # The document the template prints: a test report, a handover record, a subcontract dispatch, or a document
         # another module adds.
         document_type = fields.Selection(
-            [
-                (DOCUMENT_TEST_REPORT, "Test Report"),
-                (DOCUMENT_HANDOVER_RECORD, "Handover Record"),
-                (DOCUMENT_SUBCONTRACT_DISPATCH, "Subcontract Dispatch"),
-            ],
-            string="Document",
-            required=True,
-            default=DOCUMENT_TEST_REPORT,
+            selection="_document_types", string="Document", required=True, default=DOCUMENT_TEST_REPORT
         )
         # Language of the reports the template prints: Vietnamese, English or both side by side.
         language = fields.Selection(
@@ -118,6 +111,16 @@ class ReportTemplate(models.Model, ReportTemplateBase):
         if "document_type" in vals and any(template.document_type != vals["document_type"] for template in self):
             raise UserError(self.env._("A template keeps its document; create another template for another document."))
         return super().write(vals)
+
+    @api.model
+    def _document_types(self):
+        """The documents a template may print, with their names. Another module adds its documents here, so the
+        stored field stays the laboratory's."""
+        return [
+            (DOCUMENT_TEST_REPORT, self.env._("Test Report")),
+            (DOCUMENT_HANDOVER_RECORD, self.env._("Handover Record")),
+            (DOCUMENT_SUBCONTRACT_DISPATCH, self.env._("Subcontract Dispatch")),
+        ]
 
     def _bindings(self):
         """The bindings of the template's document, by what they are: the scalar ones a line of text may hold, the

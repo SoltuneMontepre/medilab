@@ -5,17 +5,17 @@ from unittest.mock import patch
 from odoo import fields
 from odoo.tools.pdf import PdfFileWriter
 
-from odoo.addons.sol_laboratory.constants.models import (
-    MODEL_IR_ACTIONS_REPORT,
-    MODEL_LABORATORY_EDITING_SESSION,
-    MODEL_REPORT_TEMPLATE,
-    MODEL_TEST_REPORT_CANDIDATE,
-)
 from odoo.addons.sol_commerce.constants.document_templates import (
     DOCUMENT_INVOICE,
     DOCUMENT_PAYMENT_RECEIPT,
     DOCUMENT_QUOTATION,
     DOCUMENT_RECONCILIATION_DAY,
+)
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_IR_ACTIONS_REPORT,
+    MODEL_LABORATORY_EDITING_SESSION,
+    MODEL_REPORT_TEMPLATE,
+    MODEL_TEST_REPORT_CANDIDATE,
 )
 from odoo.addons.sol_laboratory.constants.report_templates import (
     AVAILABLE,

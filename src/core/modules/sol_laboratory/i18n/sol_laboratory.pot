@@ -7976,10 +7976,10 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
+#: code:addons/sol_laboratory/models/testing/report_template.py:0
 #: model:ir.actions.report,name:sol_laboratory.action_report_handover_record
 #: model:ir.model,name:sol_laboratory.model_medilab_handover_record
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__record_id
-#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_report_template__document_type__handover_record
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 msgid "Handover Record"
 msgstr ""
@@ -17178,9 +17178,9 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
+#: code:addons/sol_laboratory/models/testing/report_template.py:0
 #: model:ir.actions.report,name:sol_laboratory.action_report_subcontract_dispatch
 #: model:ir.model,name:sol_laboratory.model_medilab_subcontract_dispatch
-#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_report_template__document_type__subcontract_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
 msgid "Subcontract Dispatch"
 msgstr ""
@@ -17472,10 +17472,10 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/report_template.py:0
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.actions.report,name:sol_laboratory.action_report_test_report
 #: model:ir.model,name:sol_laboratory.model_medilab_test_report
-#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_report_template__document_type__test_report
 msgid "Test Report"
 msgstr ""
 
