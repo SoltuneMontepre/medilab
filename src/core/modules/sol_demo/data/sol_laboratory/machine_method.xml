@@ -71,27 +71,6 @@
         <field name="method_id" ref="demo_testing_method_en_15662" />
         <field name="duration_minutes">120</field>
     </record>
-    <!-- The colony counts incubate their plates for a day on either incubator. -->
-    <record id="demo_machine_method_incubator_coliform_colonies" model="medilab.machine.method">
-        <field name="machine_id" ref="demo_machine_incubator" />
-        <field name="method_id" ref="demo_testing_method_iso_4832" />
-        <field name="duration_minutes">1440</field>
-    </record>
-    <record id="demo_machine_method_incubator_2_coliform_colonies" model="medilab.machine.method">
-        <field name="machine_id" ref="demo_machine_incubator_2" />
-        <field name="method_id" ref="demo_testing_method_iso_4832" />
-        <field name="duration_minutes">1440</field>
-    </record>
-    <record id="demo_machine_method_incubator_e_coli_colonies" model="medilab.machine.method">
-        <field name="machine_id" ref="demo_machine_incubator" />
-        <field name="method_id" ref="demo_testing_method_iso_16649_2" />
-        <field name="duration_minutes">1440</field>
-    </record>
-    <record id="demo_machine_method_incubator_2_e_coli_colonies" model="medilab.machine.method">
-        <field name="machine_id" ref="demo_machine_incubator_2" />
-        <field name="method_id" ref="demo_testing_method_iso_16649_2" />
-        <field name="duration_minutes">1440</field>
-    </record>
     <record id="demo_machine_method_ph_meter_water" model="medilab.machine.method">
         <field name="machine_id" ref="demo_machine_ph_meter" />
         <field name="method_id" ref="demo_testing_method_tcvn_6492" />
