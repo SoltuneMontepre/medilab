@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_signing_confirmation_form" model="ir.ui.view">
+        <field name="name">medilab.signing.confirmation.form</field>
+        <field name="model">medilab.signing.confirmation</field>
+        <field name="arch" type="xml">
+            <form>
+                <div class="alert alert-danger" role="alert" invisible="not error">
+                    <field name="error" />
+                </div>
+                <p>Enter the 6-digit code your signing authenticator app shows for MediLab.</p>
+                <group>
+                    <field name="code" placeholder="123456" required="1" default_focus="1" />
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" />
+                    <button special="cancel" string="Discard" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -246,7 +246,7 @@ class TestDocumentLocking(PeopleCase):
 
         self.assertNotIn("lock_message", buttons["action_download"])
         self.assertNotIn("lock_message", buttons["action_print_draft"])
-        self.assertTrue(buttons["action_sign"].endswith(" or lock_message"))
+        self.assertTrue(buttons["action_request_sign"].endswith(" or lock_message"))
 
     def test_every_editable_laboratory_document_is_lockable(self):
         permission_mixin = type(self.env[MODEL_PERMISSION_MIXIN])

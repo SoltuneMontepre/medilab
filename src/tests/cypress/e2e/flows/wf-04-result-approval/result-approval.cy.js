@@ -331,7 +331,7 @@ describe("WF-04 feature acceptance criteria", () => {
         enteredResult(test, { value: 0.005 });
         cy.signInAs("tester");
         cy.openRecord(first);
-        cy.get(`${ACTIONS} button[name=action_sign]`).should("not.exist");
+        cy.get(`${ACTIONS} button[name=action_request_sign]`).should("not.exist");
         callRefused("medilab.test.result", "action_sign", [[first.id]]).should(
           "eq",
           "Only the reported result of a sample test is sent for approval.",

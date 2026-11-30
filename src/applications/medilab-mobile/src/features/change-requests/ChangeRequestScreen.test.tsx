@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import type { ChangeRequest } from "../../api";
 import { fakeMediLab, kept, refusal } from "../../testing/fakeMediLab";
 import { renderSignedIn } from "../../testing/renderSignedIn";
+import { CONFIRMED } from "../../testing/signature";
 import { ChangeRequestScreen } from "./ChangeRequestScreen";
 
 jest.mock("../../config", () => ({ serverUrl: "https://lab.example" }));
@@ -62,6 +63,35 @@ describe("ChangeRequestScreen", () => {
     expect(await screen.findByText("Đã áp dụng")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("change-request-open-new"));
     expect(router.push).toHaveBeenCalledWith({ pathname: "/results/[id]", params: { id: "56" } });
+  });
+
+  it("asks for a signing code when the phone's signing window is closed, then approves", async () => {
+    const applied = openChange({
+      status: "applied",
+      status_label: "Đã áp dụng",
+      new_document: { model: "medilab.test.result", id: 56, code: "PTN.26.11.0001", screen: "test_result" },
+      actions: { sign: false, reject: false },
+    });
+    const mediLab = fakeMediLab(
+      { status: 200, body: openChange() },
+      refusal(428, "confirmation_required", "Nhập mã của bộ xác thực ký để ký."),
+      CONFIRMED,
+      { status: 200, body: applied },
+    );
+    await renderSignedIn(<ChangeRequestScreen />);
+
+    await fireEvent.press(await screen.findByTestId("change-request-approve"));
+    await fireEvent.press(screen.getByTestId("change-request-confirm-approve"));
+    await fireEvent.changeText(await screen.findByTestId("signing-code"), "654321");
+    await fireEvent.press(screen.getByTestId("signing-code-confirm"));
+
+    expect(await screen.findByText("Đã áp dụng")).toBeOnTheScreen();
+    expect(mediLab.sent.map((item) => item.url)).toEqual([
+      `${API}/change-requests/21`,
+      `${API}/change-requests/21/sign`,
+      `${API}/signing-confirmation`,
+      `${API}/change-requests/21/sign`,
+    ]);
   });
 
   it("rejects the change request with a reason", async () => {

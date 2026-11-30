@@ -1,7 +1,9 @@
+import io
 from datetime import timedelta
 
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
+from odoo.tools.pdf import PdfFileReader
 
 from .report_case import ReportCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_APPROVAL_LEVEL, MODEL_TASK
@@ -68,11 +70,12 @@ class TestTestReportSigning(ReportCase):
         self.sign()
 
         report = self.report()
-        self.assertIn("VI Lab head / Lab head", self.html(report))
-        # The heads who approved the results print their level in both languages too.
+        # Result approvers print in the HTML; the report's own signers are stamped on its prepared PDF.
+        self.assertIn("VI Head / Head", self.html(report))
         levels = [signer["level"] for signer in report._print_signers()]
         self.assertGreater(len(levels), 1)
         self.assertTrue(all(level.startswith("VI ") and " / " in level for level in levels), levels)
+        self.assertIn("VI Lab head / Lab head", levels)
 
     def test_a_vietnamese_report_prints_the_approvers_levels_in_vietnamese(self):
         self.name_levels_in_vietnamese()
@@ -82,10 +85,11 @@ class TestTestReportSigning(ReportCase):
 
         report = self.report()
 
-        self.assertIn("VI Lab head", self.html(report))
+        self.assertIn("VI Head", self.html(report))
         levels = [signer["level"] for signer in report._print_signers()]
         self.assertGreater(len(levels), 1)
         self.assertTrue(all(level.startswith("VI ") and " / " not in level for level in levels), levels)
+        self.assertIn("VI Lab head", levels)
 
     def test_the_report_prints_the_heads_and_the_lab_head_not_the_testers_and_leaves_out_cancelled_tests(self):
         arsenic = self.add_test()
@@ -93,13 +97,16 @@ class TestTestReportSigning(ReportCase):
         self.complete()
         self.sign()
 
-        printed = self.html(self.report())
+        report = self.report()
+        printed = self.html(report)
 
         self.assertIn(self.head.name, printed)
-        self.assertIn(self.lab_head.name, printed)
         self.assertNotIn(self.tester.name, printed)
         self.assertIn(self.parameter.name, printed)
         self.assertNotIn(arsenic.parameter_id.name, printed)
+        self.assertEqual([signer["name"] for signer in report._print_signers()], [self.head.name, self.lab_head.name])
+        issued_text = PdfFileReader(io.BytesIO(bytes(report.attachment_id.raw))).pages[0].extract_text()
+        self.assertIn(self.lab_head.name, issued_text)
 
     def test_a_report_with_a_result_the_head_approved_themself_waits_for_the_lab_head(self):
         self.take_task(self.head)

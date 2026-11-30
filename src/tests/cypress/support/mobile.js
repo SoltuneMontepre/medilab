@@ -28,3 +28,10 @@ export function onPhone(key, method, path, body, headers = {}) {
     failOnStatusCode: false,
   });
 }
+
+// Opens the signed-in phone's signing window with the current code of the demo authenticator.
+export function confirmSigningOnPhone(key) {
+  return cy.task("signingCode", null, { log: false }).then((code) =>
+    onPhone(key, "POST", "/signing-confirmation", { code }).its("status").should("eq", 200),
+  );
+}

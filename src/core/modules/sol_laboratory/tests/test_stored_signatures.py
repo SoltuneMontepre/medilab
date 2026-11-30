@@ -1,0 +1,351 @@
+import base64
+import io
+from datetime import datetime, timedelta
+
+from PIL import Image
+
+from odoo import fields
+from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tests import tagged
+
+from .result_case import ResultCase
+from .signing_ready import SIGNATURE_PNG, SIGNING_SECRET, signature_png, signing_code, wrong_code
+from odoo.addons.sol_laboratory.constants.approvals import SIGNING_CODE_ATTEMPTS
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_AUDIT_ENTRY,
+    MODEL_MY_SIGNATURE,
+    MODEL_RES_CONFIG_SETTINGS,
+    MODEL_SIGNATURE,
+    MODEL_SIGNING_CONFIRMATION,
+)
+from odoo.addons.sol_laboratory.services.signing_confirmation import (
+    SigningConfirmationRequired,
+    authenticator_url,
+    new_secret,
+)
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
+
+
+@tagged("post_install", "-at_install")
+class TestStoredSignatures(ResultCase):
+    """The tester and the head keep a signature and a signing authenticator; their signing window is closed unless a
+    test opens it."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        (cls.tester | cls.head).sudo().signing_confirmed_until = False
+
+    def open_window(self, person):
+        person.sudo().signing_confirmed_until = fields.Datetime.now() + timedelta(minutes=5)
+
+    def rows(self, result):
+        return self.env[MODEL_SIGNATURE].search(
+            [("document_model", "=", result._name), ("document_id", "=", result.id)], order="id"
+        )
+
+    def request_sign(self, result, person):
+        return self.as_person(result, person).action_request_sign()
+
+    def confirm(self, action, person, code):
+        step = self.env[MODEL_SIGNING_CONFIRMATION].with_user(person.user_id).browse(action["res_id"])
+        step.code = code
+        return step.action_confirm()
+
+    def entries(self, person):
+        return self.env[MODEL_AUDIT_ENTRY].search(
+            [("document_model", "=", person._name), ("document_id", "=", person.id), ("action", "=", "signing_code")],
+            order="id",
+        )
+
+    def test_the_sign_button_asks_for_a_code_and_signs_with_a_good_one(self):
+        result = self.enter()
+
+        action = self.request_sign(result, self.tester)
+
+        self.assertEqual(action["res_model"], MODEL_SIGNING_CONFIRMATION)
+        self.assertFalse(self.rows(result))
+        self.confirm(action, self.tester, signing_code())
+        self.assertEqual(self.rows(result).signer_id, self.tester)
+        self.assertTrue(self.rows(result).sudo().signature_attachment_id)
+
+    def test_a_good_code_lets_the_person_sign_again_without_a_code_within_the_window(self):
+        first, second = self.enter(), self.enter(test=self.add_test())
+        self.confirm(self.request_sign(first, self.tester), self.tester, signing_code())
+
+        self.assertFalse(self.request_sign(second, self.tester))
+
+        self.assertEqual(self.rows(second).signer_id, self.tester)
+
+    def test_the_window_lasts_the_minutes_of_the_settings(self):
+        self.env[MODEL_RES_CONFIG_SETTINGS].create({"signing_confirmation_minutes": 25}).execute()
+        before = assert_instance(fields.Datetime.now(), datetime)
+
+        self.confirm(self.request_sign(self.enter(), self.tester), self.tester, signing_code())
+
+        until = assert_instance(self.tester.sudo().signing_confirmed_until, datetime)
+        self.assertGreaterEqual(until, before + timedelta(minutes=25) - timedelta(seconds=1))
+        self.assertLessEqual(until, assert_instance(fields.Datetime.now(), datetime) + timedelta(minutes=25))
+
+    def test_the_window_minutes_stay_between_one_and_sixty(self):
+        for minutes in (0, 61):
+            with self.subTest(minutes=minutes), self.assertRaises(ValidationError):
+                self.env[MODEL_RES_CONFIG_SETTINGS].create({"signing_confirmation_minutes": minutes})
+
+    def test_an_expired_window_asks_for_a_code_again(self):
+        self.tester.sudo().signing_confirmed_until = fields.Datetime.now() - timedelta(seconds=1)
+
+        action = self.request_sign(self.enter(), self.tester)
+
+        self.assertEqual(action["res_model"], MODEL_SIGNING_CONFIRMATION)
+
+    def test_a_wrong_code_signs_nothing_and_shows_why_on_the_step(self):
+        result = self.enter()
+
+        action = self.confirm(self.request_sign(result, self.tester), self.tester, wrong_code())
+
+        self.assertEqual(action["res_model"], MODEL_SIGNING_CONFIRMATION)
+        step = self.env[MODEL_SIGNING_CONFIRMATION].browse(action["res_id"])
+        self.assertTrue(step.error)
+        self.assertFalse(step.code)
+        self.assertFalse(self.rows(result))
+        self.assertEqual(self.tester.sudo().signing_code_failures, 1)
+        self.assertEqual(self.entries(self.tester).mapped("note"), ["Wrong signing code"])
+
+    def test_too_many_wrong_codes_refuse_even_a_good_code_for_a_while(self):
+        result = self.enter()
+        action = self.request_sign(result, self.tester)
+        for _attempt in range(SIGNING_CODE_ATTEMPTS):
+            action = self.confirm(action, self.tester, wrong_code())
+
+        action = self.confirm(action, self.tester, signing_code())
+
+        error = assert_instance(self.env[MODEL_SIGNING_CONFIRMATION].browse(action["res_id"]).error, str)
+        self.assertIn("Too many wrong codes", error)
+        self.assertFalse(self.rows(result))
+        refused_until = assert_instance(self.tester.sudo().signing_codes_refused_until, datetime)
+        self.assertGreater(refused_until, assert_instance(fields.Datetime.now(), datetime))
+
+    def test_a_good_code_resets_the_count_of_wrong_ones(self):
+        action = self.request_sign(self.enter(), self.tester)
+        action = self.confirm(action, self.tester, wrong_code())
+
+        self.confirm(action, self.tester, signing_code())
+
+        self.assertEqual(self.tester.sudo().signing_code_failures, 0)
+        self.assertEqual(self.entries(self.tester).mapped("note"), ["Wrong signing code", "Good signing code"])
+
+    def test_signing_without_a_signature_image_is_refused_before_asking_a_code(self):
+        self.tester._signing_remove_image()
+
+        with self.assertRaisesRegex(UserError, "My Signature"):
+            self.request_sign(self.enter(), self.tester)
+
+    def test_signing_without_an_authenticator_is_refused_before_asking_a_code(self):
+        self.tester.sudo().signing_totp_secret = False
+
+        with self.assertRaisesRegex(UserError, "authenticator"):
+            self.request_sign(self.enter(), self.tester)
+
+    def test_a_person_who_may_not_sign_is_refused_before_asking_a_code(self):
+        result = self.enter()
+        outsider = self.create_person(
+            "Le Van Khoa", self.department, "khoa.outsider", permissions=("test_result.read.all",)
+        )
+
+        with self.assertRaises(UserError):
+            self.request_sign(result, outsider)
+
+    def test_signing_directly_with_a_closed_window_is_refused(self):
+        with self.assertRaises(SigningConfirmationRequired):
+            self.send(self.enter())
+
+    def test_the_signature_keeps_a_copy_of_the_image_that_outlives_a_new_one(self):
+        self.open_window(self.tester)
+        result = self.enter()
+        self.send(result)
+        row = self.rows(result)
+        signed = row.sudo().signature_attachment_id
+
+        self.tester.with_user(self.tester.user_id)._signing_set_image(signature_png(color=(200, 0, 0, 255)))
+
+        self.assertEqual(bytes(signed.raw), SIGNATURE_PNG)
+        self.assertNotEqual(signed, self.tester._signing_image())
+        self.assertEqual((signed.res_model, signed.res_id), (MODEL_SIGNATURE, row.id))
+
+    def test_a_rejection_needs_no_code_and_keeps_no_image(self):
+        self.open_window(self.tester)
+        result = self.enter()
+        self.send(result)
+
+        self.as_person(result, self.head).action_reject("Wrong unit.")
+
+        self.assertEqual(self.rows(result)[-1].decision, "rejected")
+        self.assertFalse(self.rows(result)[-1].sudo().signature_attachment_id)
+
+    def test_the_secret_and_the_image_are_hidden_from_everyone(self):
+        person = self.tester.with_user(self.tester.user_id)
+
+        for name in ("signing_totp_secret", "signature_attachment_id", "signing_confirmed_until"):
+            with self.subTest(field=name), self.assertRaises(AccessError):
+                person.read([name])
+        self.assertTrue(person.has_signature)
+        self.assertTrue(person.has_signing_authenticator)
+
+    def test_the_trail_masks_the_secret(self):
+        person = self.create_person("Tran Minh", self.department, "minh.trail")
+        person.sudo().signing_totp_secret = new_secret()
+        secret = person.sudo().signing_totp_secret
+        entries = self.env[MODEL_AUDIT_ENTRY].search(
+            [("document_model", "=", person._name), ("document_id", "=", person.id)]
+        )
+
+        self.assertTrue(entries)
+        self.assertNotIn(SIGNING_SECRET, str(entries.read()))
+        self.assertNotIn(secret, str(entries.read()))
+
+
+@tagged("post_install", "-at_install")
+class TestMySignature(ResultCase):
+    """The tester sets up their signing authenticator and keeps their signature on My Signature."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.newcomer = cls.create_person("Pham Van Dung", cls.department, "dung.newcomer", ready=False)
+
+    def page(self, person):
+        return self.env[MODEL_MY_SIGNATURE].with_user(person.user_id).create({})
+
+    def reopened(self, person, action):
+        return self.env[MODEL_MY_SIGNATURE].with_user(person.user_id).browse(action["res_id"])
+
+    def set_up(self, person, secret=SIGNING_SECRET):
+        page = self.page(person)
+        page.write({"authenticator_secret": secret, "authenticator_code": signing_code(secret)})
+        return self.reopened(person, page.action_save_authenticator())
+
+    def test_a_newcomer_sets_up_the_authenticator_from_a_qr_code_then_keeps_a_signature(self):
+        page = self.reopened(self.newcomer, self.page(self.newcomer).action_start_authenticator())
+        self.assertTrue(page.authenticator_qr)
+        secret = assert_instance(page.authenticator_secret, str)
+        page.authenticator_code = signing_code(secret)
+
+        page = self.reopened(self.newcomer, page.action_save_authenticator())
+
+        self.assertFalse(page.error)
+        self.assertTrue(page.has_signing_authenticator)
+        page.new_signature = base64.b64encode(SIGNATURE_PNG).decode()
+        page = self.reopened(self.newcomer, page.action_save_signature())
+        self.assertFalse(page.error)
+        self.assertTrue(page.has_signature)
+        self.assertTrue(page.current_signature)
+
+    def test_a_signature_cannot_be_kept_before_the_authenticator(self):
+        page = self.page(self.newcomer)
+        page.new_signature = base64.b64encode(SIGNATURE_PNG).decode()
+
+        page = self.reopened(self.newcomer, page.action_save_signature())
+
+        self.assertIn("authenticator", assert_instance(page.error, str))
+        self.assertFalse(self.newcomer.has_signature)
+
+    def test_the_authenticator_is_kept_only_with_a_code_of_it(self):
+        page = self.page(self.newcomer)
+        page.write({"authenticator_secret": new_secret(), "authenticator_code": "123456"})
+
+        page = self.reopened(self.newcomer, page.action_save_authenticator())
+
+        self.assertTrue(page.error)
+        self.assertFalse(self.newcomer.has_signing_authenticator)
+
+    def test_changing_the_signature_with_a_closed_window_needs_a_code(self):
+        self.tester.sudo().signing_confirmed_until = False
+        page = self.page(self.tester)
+        page.new_signature = base64.b64encode(signature_png(color=(200, 0, 0, 255))).decode()
+        old = self.tester._signing_image()
+
+        refused = self.reopened(self.tester, page.action_save_signature())
+
+        self.assertTrue(refused.error)
+        self.assertEqual(self.tester._signing_image(), old)
+        refused.write(
+            {
+                "new_signature": base64.b64encode(signature_png(color=(200, 0, 0, 255))).decode(),
+                "code": signing_code(),
+            }
+        )
+        kept = self.reopened(self.tester, refused.action_save_signature())
+        self.assertFalse(kept.error)
+        self.assertNotEqual(self.tester._signing_image(), old)
+        self.assertFalse(old.exists())
+
+    def test_an_uploaded_jpeg_is_kept_as_png(self):
+        self.set_up(self.newcomer)
+        page = self.page(self.newcomer)
+        output = io.BytesIO()
+        Image.open(io.BytesIO(SIGNATURE_PNG)).convert("RGB").save(output, format="JPEG")
+        page.new_signature = base64.b64encode(output.getvalue()).decode()
+
+        page = self.reopened(self.newcomer, page.action_save_signature())
+
+        self.assertFalse(page.error)
+        self.assertEqual(self.newcomer._signing_image().mimetype, "image/png")
+
+    def test_a_file_that_is_not_an_image_is_refused(self):
+        self.set_up(self.newcomer)
+        page = self.page(self.newcomer)
+        page.new_signature = base64.b64encode(b"%PDF-1.4 not a signature").decode()
+
+        page = self.reopened(self.newcomer, page.action_save_signature())
+
+        self.assertTrue(page.error)
+        self.assertFalse(self.newcomer.has_signature)
+
+    def test_replacing_the_authenticator_needs_a_code_of_the_old_one(self):
+        self.tester.sudo().signing_confirmed_until = False
+        secret = new_secret()
+        page = self.page(self.tester)
+        page.write({"authenticator_secret": secret, "authenticator_code": signing_code(secret)})
+
+        refused = self.reopened(self.tester, page.action_save_authenticator())
+
+        self.assertTrue(refused.error)
+        self.assertEqual(self.tester.sudo().signing_totp_secret, SIGNING_SECRET)
+        refused.write(
+            {"authenticator_secret": secret, "authenticator_code": signing_code(secret), "code": signing_code()}
+        )
+        replaced = self.reopened(self.tester, refused.action_save_authenticator())
+        self.assertFalse(replaced.error)
+        self.assertEqual(self.tester.sudo().signing_totp_secret, secret)
+
+    def test_only_the_person_sets_their_own_signature(self):
+        with self.assertRaises(UserError):
+            self.tester.with_user(self.head.user_id)._signing_set_image(SIGNATURE_PNG)
+
+    def test_the_authenticator_url_names_medilab_and_the_login(self):
+        url = authenticator_url(SIGNING_SECRET, "an.nguyen")
+
+        self.assertTrue(url.startswith("otpauth://totp/MediLab:an.nguyen?"))
+        self.assertIn(f"secret={SIGNING_SECRET}", url)
+        self.assertIn("issuer=MediLab", url)
+
+    def test_an_administrator_removes_a_signature_and_resets_an_authenticator(self):
+        self.tester.action_remove_signature()
+        self.tester.action_reset_signing_authenticator()
+
+        self.assertFalse(self.tester.has_signature)
+        self.assertFalse(self.tester.has_signing_authenticator)
+        with self.assertRaises(UserError):
+            self.as_person(self.enter(), self.tester).action_request_sign()
+
+    def test_a_person_without_the_right_cannot_remove_another_signature(self):
+        with self.assertRaises(AccessError):
+            self.head.with_user(self.tester.user_id).action_remove_signature()
+
+    def test_my_signature_lets_the_person_set_or_replace_but_not_remove(self):
+        page = self.page(self.tester)
+        view = page.get_view(view_type="form")
+
+        self.assertFalse(hasattr(page, "action_remove_signature"))
+        self.assertNotIn("action_remove_signature", view["arch"])

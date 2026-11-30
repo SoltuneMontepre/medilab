@@ -1,12 +1,16 @@
 from typing import TYPE_CHECKING
 
-from odoo import fields, models
+from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_RES_CONFIG_SETTINGS
 from odoo.addons.sol_laboratory.constants.settings import (
     DEFAULT_SIGNING_CERTIFICATE_ALERT_DAYS,
+    DEFAULT_SIGNING_CONFIRMATION_MINUTES,
     DIGITAL_SIGNING_PARAMETER,
     SIGNING_CERTIFICATE_ALERT_PARAMETER,
+    SIGNING_CONFIRMATION_LIMITS,
+    SIGNING_CONFIRMATION_PARAMETER,
 )
 
 if TYPE_CHECKING:
@@ -34,3 +38,19 @@ class ResConfigSettings(models.TransientModel, ResConfigSettingsBase):
             default=DEFAULT_SIGNING_CERTIFICATE_ALERT_DAYS,
             help="Days before the laboratory's certificate expires when administrators are alerted.",
         )
+        # Minutes a good signing code lets the person sign again without another code, in a browser or on a phone.
+        signing_confirmation_minutes = fields.Integer(
+            string="Signing Confirmation (minutes)",
+            config_parameter=SIGNING_CONFIRMATION_PARAMETER,
+            default=DEFAULT_SIGNING_CONFIRMATION_MINUTES,
+            help="After a good code of their signing authenticator, a person signs again in the same browser or on "
+            "the same phone without another code for this many minutes.",
+        )
+
+    @api.constrains("signing_confirmation_minutes")
+    def _check_signing_confirmation_minutes(self):
+        low, high = SIGNING_CONFIRMATION_LIMITS
+        if any(not low <= settings.signing_confirmation_minutes <= high for settings in self):
+            raise ValidationError(
+                self.env._("The signing confirmation lasts from %(low)s to %(high)s minutes.", low=low, high=high)
+            )

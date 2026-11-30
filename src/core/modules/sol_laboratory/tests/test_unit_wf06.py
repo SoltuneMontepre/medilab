@@ -171,7 +171,7 @@ class TestUnitWf06(HttpCase, SigningCase, ChangeRequestCase, AuditLookup):
         self.sign_reviewed(report, candidate)
 
         self.assert_issued_from(report, candidate)
-        self.assertEqual(bytes(report.attachment_id.raw), bytes(candidate.attachment_id.raw))
+        self.assertEqual(bytes(report.attachment_id.raw), candidate._signed_pdf())
         self.assertIsNone(check_pdf(bytes(report.attachment_id.raw)))
         self.assert_released_once(report)
         self.assert_signed_and_approved(report)

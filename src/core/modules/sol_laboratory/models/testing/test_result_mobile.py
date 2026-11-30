@@ -113,12 +113,16 @@ class TestResultMobile(models.Model, TestResultMobileBase):
 
     def _mobile_actions(self):
         """What the web's form lets the person do with the result now: change the draft, send or approve it, and
-        reject it. A result that is approved, or waits for someone else's signature, takes none."""
+        reject it. A result that is approved, or waits for someone else's signature, takes none. A subcontractor's
+        result the head has not assessed against the regulation yet is assessed and approved on the web."""
         self.ensure_one()
         draft = self.status == STATE_NONE
+        unassessed = self.status == STATE_REQUESTED and self.comparison_requested and not self.conclusion
         return {
             "edit": draft and bool(self._filtered_access("write")),
-            "sign": self.approval_can_sign and (self.status == STATE_REQUESTED or (draft and self.is_reported)),
+            "sign": self.approval_can_sign
+            and not unassessed
+            and (self.status == STATE_REQUESTED or (draft and self.is_reported)),
             "reject": self.status == STATE_REQUESTED and self.approval_can_reject,
         }
 

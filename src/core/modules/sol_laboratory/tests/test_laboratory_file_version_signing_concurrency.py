@@ -10,6 +10,7 @@ from odoo.addons.sol_laboratory.constants.laboratory_files import NOT_FOUND, RES
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_APPROVAL_CHAIN,
     MODEL_APPROVAL_LEVEL,
+    MODEL_IR_ATTACHMENT,
     MODEL_LABORATORY_FILE,
     MODEL_LABORATORY_FILE_VERSION,
     MODEL_LABORATORY_FOLDER,
@@ -20,6 +21,7 @@ from odoo.addons.sol_laboratory.constants.models import (
 from odoo.addons.sol_laboratory.constants.xml_ids import ADMINISTRATOR_PERSON, LABORATORY_FILES_GROUP
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
+from odoo.addons.sol_laboratory.tests.signing_ready import make_ready
 
 
 def save(file, content, user=None):
@@ -50,6 +52,8 @@ class TestLaboratoryFileVersionSigningConcurrency(LaboratoryFilesConcurrencyCase
         self.last_process_id = env.cr.fetchone()[0]
         env.cr.execute("SELECT COALESCE(MAX(id), 0) FROM medilab_document_lock")
         self.last_lock_id = env.cr.fetchone()[0]
+        env.cr.execute("SELECT COALESCE(MAX(id), 0) FROM ir_attachment")
+        self.last_attachment_id = env.cr.fetchone()[0]
         chain = env[MODEL_APPROVAL_CHAIN].search(
             [("document_model", "=", MODEL_LABORATORY_FILE_VERSION), ("purpose", "=", PURPOSE_SIGNING)]
         )
@@ -67,8 +71,16 @@ class TestLaboratoryFileVersionSigningConcurrency(LaboratoryFilesConcurrencyCase
                 }
             )
         administrator = env.ref(ADMINISTRATOR_PERSON)
+        env.cr.execute(
+            "SELECT signing_totp_secret, signature_attachment_id, signing_confirmed_until "
+            "FROM medilab_person WHERE id = %s",
+            [administrator.id],
+        )
+        self.prior_signing = env.cr.fetchone()
         added_roles = chain.level_ids.role_id - administrator.role_ids
         administrator.role_ids |= added_roles
+        # Signing needs a kept image, an authenticator and an open window. This database has no demo signatures.
+        make_ready(administrator)
         sample = self.create_sample(env)
         folder = env[MODEL_LABORATORY_FOLDER].create(
             {
@@ -98,7 +110,14 @@ class TestLaboratoryFileVersionSigningConcurrency(LaboratoryFilesConcurrencyCase
     def remove(self, env):
         # Signatures, files, versions and changes refuse deletion, so the data these tests committed is removed with SQL.
         cr = env.cr
+        administrator = env.ref(ADMINISTRATOR_PERSON)
         cr.execute("DELETE FROM medilab_signature WHERE id > %s", [self.last_signature_id])
+        cr.execute(
+            "UPDATE medilab_person SET signing_totp_secret = %s, signature_attachment_id = %s, "
+            "signing_confirmed_until = %s WHERE id = %s",
+            [*self.prior_signing, administrator.id],
+        )
+        env[MODEL_IR_ATTACHMENT].search([("id", ">", self.last_attachment_id)]).unlink()
         cr.execute("DELETE FROM medilab_signing_process WHERE id > %s", [self.last_process_id])
         cr.execute(
             "DELETE FROM medilab_audit_change WHERE entry_id IN (SELECT id FROM medilab_audit_entry WHERE id > %s)",
@@ -114,7 +133,6 @@ class TestLaboratoryFileVersionSigningConcurrency(LaboratoryFilesConcurrencyCase
         cr.execute("DELETE FROM medilab_laboratory_folder_member WHERE folder_id = %s", [self.ids["folder"]])
         cr.execute("DELETE FROM medilab_laboratory_folder WHERE id = %s", [self.ids["folder"]])
         self.remove_sample(cr, self.ids["sample"])
-        administrator = env.ref(ADMINISTRATOR_PERSON)
         administrator.role_ids -= env[MODEL_ROLE].browse(self.ids["roles"])
         if self.ids["chain"]:
             chain = env[MODEL_APPROVAL_CHAIN].browse(self.ids["chain"])

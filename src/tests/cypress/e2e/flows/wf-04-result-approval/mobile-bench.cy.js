@@ -41,11 +41,15 @@ function signedOnPhone(test) {
           expect(entered).to.eq(200);
           onPhone(key, "POST", `/results/${result.id}/sign`, { confirmed: false }).its("status").should("eq", 400);
           const signature = { confirmed: true, ...(result.warnings.length ? { warnings_acknowledged: true } : {}) };
-          return onPhone(key, "POST", `/results/${result.id}/sign`, signature).then(({ status: signed, body }) => {
-            expect(signed).to.eq(200);
-            expect(body.status).to.eq("requested");
-            expect(body.actions).to.deep.eq({ edit: false, sign: false, reject: false });
-            return body;
+          onPhone(key, "POST", `/results/${result.id}/sign`, signature).its("status").should("eq", 428);
+          return cy.task("signingCode", null, { log: false }).then((code) => {
+            onPhone(key, "POST", "/signing-confirmation", { code }).its("status").should("eq", 200);
+            return onPhone(key, "POST", `/results/${result.id}/sign`, signature).then(({ status: signed, body }) => {
+              expect(signed).to.eq(200);
+              expect(body.status).to.eq("requested");
+              expect(body.actions).to.deep.eq({ edit: false, sign: false, reject: false });
+              return body;
+            });
           });
         },
       );
@@ -70,7 +74,7 @@ describe("WF-04 Medilab Mobile testing at the bench on the web", () => {
         signIn(HEAD);
         cy.visit(`/odoo/medilab.test.result/${result.id}`);
         cy.get(".o_statusbar_status button[data-value=requested]").should("have.class", "o_arrow_button_current");
-        cy.get('.o_statusbar_buttons button[name="action_sign"]:visible').should("have.length", 1);
+        cy.get('.o_statusbar_buttons button[name="action_request_sign"]:visible').should("have.length", 1);
         cy.get(".o_notebook .nav-link[name=signatures]").click();
         cy.contains('.o_field_widget[name="signature_ids"] .o_data_row', result.entered_by).should("be.visible");
       });

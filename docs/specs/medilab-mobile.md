@@ -27,6 +27,9 @@ The phone's routes are routes of the [laboratory files API](laboratory-files.md#
 | `already_claimed` | 409 | Claiming a task someone else claimed first |
 | `already_taken` | 409 | Taking a support request someone else took first |
 | `result_warning` | 409 | Signing a result whose warnings the person did not acknowledge |
+| `confirmation_required` | 428 | Signing while the phone's signing confirmation window is closed |
+| `invalid_code` | 422 | An authenticator code that is wrong or expired |
+| `too_many_codes` | 429 | Codes refused for a while after too many wrong ones |
 | `too_large` | 413 | A file over its limit |
 | `mandatory_event` | 422 | Turning off a push of a mandatory event |
 | `update_unavailable` | 503 | The release catalog is absent, unreadable or invalid |
@@ -63,6 +66,18 @@ The Firebase token is a `medilab.mobile.device` linked to its phone's device: on
 | `GET /modules` | The installed MediLab modules, such as `sol_laboratory`, `sol_commerce` and `sol_inventory` |
 
 What the person may do comes from the same permission checks the web's buttons use, so the app hides what the web hides. `GET /modules` reads the modules' installed state with full rights and answers only their technical names.
+
+### Signature and signing confirmation
+
+| Route | Does |
+| ----- | ---- |
+| `GET /me/signature` | Whether the person has a signature image and a signing authenticator, until when this phone's confirmation window is open, and the image itself |
+| `PUT /me/signature` | Sets or replaces the person's signature image from a PNG or JPEG, at most 1 MiB, drawn in the app's signature box or picked from the phone |
+| `POST /signing-confirmation` | Checks a code of the person's authenticator and opens this phone's confirmation window |
+
+- The rules are those of [Signatures](signatures.md): setting the image needs an open window, and a person signs only with an image, a signing authenticator and an open window. The authenticator is set up on the web, which shows its QR code; the phone never receives its secret.
+- Signing a result, a report or a change request, setting the image and the staff side of a handover record are refused with `confirmation_required` while this phone's window is closed. The app then asks for a code, sends it to `POST /signing-confirmation` and repeats the call. A wrong code answers `invalid_code`, and codes refused after 5 wrong ones answer `too_many_codes` until they are accepted again.
+- A person without an image or without a signing authenticator is refused with `action_refused` and the model's message. The Menu tab offers to draw or pick their signature.
 
 ### Pushes
 
@@ -140,7 +155,7 @@ A push is created when a notification is delivered on the push channel ([SH-11](
 - A result is created and changed with the person's rights, so the unit, the copied limit, the machine and the start time are worked out as on the web; the machine and the start are corrected on the web only. Until a way of testing is chosen, the test gives the unit and decimals of the parameter's default way on the sample's type, which the result copies.
 - The person may enter a result while the web's Enter Result button lets them and the test has no draft reported result; a draft is changed with `PATCH` instead, and only the values sent change.
 - The warnings are those of the sanity check before sending ([US-T22](../functional/laboratory_module/features/tester.md#2-results-us-t05-to-us-t09-us-t17-us-t18-us-t22)): one model method that both the web's form and the route call. A draft gives the warnings its value has now; a sent result gives those it was sent with, which the result keeps for the approver in every installed language. Signing a draft with warnings needs `warnings_acknowledged`; without it, it is refused with `result_warning`.
-- Signing takes `confirmed: true`, which the app sends only from its confirmation step, so signing is a deliberate action ([SH-04](../functional/shared.md#sh-04-signatures-and-digital-signing)). The approval mixin decides the level: a tester's signature sends the result, a head of department's approves it, and a head may approve a result they entered.
+- Signing takes `confirmed: true`, which the app sends only from its confirmation step, so signing is a deliberate action ([SH-04](../functional/shared.md#sh-04-signatures-and-digital-signing)), and needs the phone's [signing confirmation](#signature-and-signing-confirmation). The approval mixin decides the level: a tester's signature sends the result, a head of department's approves it, and a head may approve a result they entered. A subcontractor's result whose requested regulation comparison the head has not assessed yet offers no signing: the head assesses and approves it on the web.
 - Rejecting needs a reason; an empty or blank one is refused by `action_reject()` with `action_refused`.
 - The results waiting for the person are the results awaiting approval that they may read, kept when `approval_can_sign` is true for them; it is computed, not stored, so the route filters them before paging. A result that is approved or waits for someone else's signature answers that nothing can be done with it.
 - `GET /me` says with `sign_results` whether results can wait for the person's signature: they may sign results and hold the role of a level of the results' signing chain after the first. The app offers the results to sign only then.
@@ -150,16 +165,16 @@ A push is created when a notification is delivered on the push channel ([SH-11](
 | Route | Does |
 | ----- | ---- |
 | `GET /test-reports?awaiting=me&after=&limit=` | The test reports waiting for the person's signature |
-| `GET /test-reports/{report_id}` | The report's code, test request, version, language, status, printed results and what the person may do with it |
-| `GET /test-reports/{report_id}/pdf` | Downloads the report's PDF as the web prints it, read with the person's rights |
-| `POST /test-reports/{report_id}/sign` | Signs the report through `action_sign()`, with `confirmed: true` |
+| `GET /test-reports/{report_id}` | The report's code, test request, version, language, status, prepared `candidate_id`, printed results and what the person may do with it |
+| `GET /test-reports/{report_id}/pdf` | Downloads the report's PDF to read or review, read with the person's rights |
+| `POST /test-reports/{report_id}/sign` | Signs the report through `action_sign()`, with `confirmed: true` and the reviewed `candidate_id` |
 | `POST /test-reports/{report_id}/reject` | Rejects the report with `reason` and `result_ids`, through `action_reject()` |
 
 - `GET /me` says with `sign_reports` whether reports can wait for the person's signature: they may sign reports and hold the role of a level of the reports' signing chain. The app offers the reports to sign only then.
 - The waiting list reads the draft and signing reports the person may read, kept when `approval_can_sign` is true for them, oldest first, and pages them as `GET /results?awaiting=me` does.
-- A report gives its printed `result_ids` when the person reads results, and the customer only when they read every test request. Recording a report's delivery stays on the web.
-- `GET /test-reports/{report_id}/pdf` answers the stored PDF of an issued report, or renders the report through Odoo's report action with the person's rights, marked as a draft while `_digital_signing_draft()` is true; an unissued report requires permission to read results, as on the web.
-- Signing calls `action_sign()` with `confirmed: true`; Viettel Sign runs as on the web. Rejecting calls `action_reject(reason, results)`: a blank `reason` or empty `result_ids` is refused with `action_refused`, and lacking permission to sign is refused with `permission_denied`.
+- A report gives its printed `result_ids` when the person reads results, its `candidate_id` when a prepared PDF waits for review and they read both results and prepared PDFs, and the customer only when they read every test request. Recording a report's delivery stays on the web.
+- `GET /test-reports/{report_id}/pdf` answers the stored PDF of an issued report; for an unissued report, which requires permission to read results, it answers the prepared candidate PDF waiting for review when the person reads prepared PDFs, or renders the built-in report marked as a draft while `_digital_signing_draft()` is true.
+- Signing calls `action_sign()` with `confirmed: true` and passes `candidate_id` as `medilab_reviewed_candidate_id` when given, so signing refuses with `action_refused` if another PDF was prepared since the signer opened the report; Viettel Sign runs as on the web. Rejecting calls `action_reject(reason, results)`: a blank `reason` or empty `result_ids` is refused with `action_refused`, and lacking permission to sign is refused with `permission_denied`.
 
 ### Change requests
 
@@ -190,7 +205,7 @@ A push is created when a notification is delivered on the push channel ([SH-11](
 | `GET /calendar?start=&end=` | The active calendar events the person attends between `start` and `end` |
 
 - Lists active `calendar.event` records whose attendees (`partner_ids`) include the person's partner and that overlap `[start, end)`, ordered by start time. The range must have `end` after `start` and span at most 31 days; a wider or inverted range is refused with `invalid_request`.
-- Each event gives its name, start, stop, whether it is all day, its location, its kind (`task`, `machine_booking`, `location_booking` or `event`) and its related document when the person may read it, such as the task of a planned task or the sample test of a machine booking, so tapping it opens the document through `documentPath`. Every internal staff member sees the calendar in the Menu.
+- Each event gives its name, start, stop, whether it is all day, its location, its kind (`task`, `machine_booking`, `location_booking` or `event`) and its related document when the person may read it, such as the task of a planned task or the sample test of a machine booking, the person's own booking on a combined machine run, so tapping it opens the document through `documentPath`. Every internal staff member sees the calendar in the Menu.
 
 ### Collecting samples and photos
 
@@ -211,9 +226,10 @@ A push is created when a notification is delivered on the push channel ([SH-11](
 | ----- | ---- |
 | `GET /handover-records?status=draft\|signed&after=&limit=` | The handover records of the status the person may read, latest handover first |
 | `GET /handover-records/{record_id}` | The record's code, test request, who handed the samples over and who took them, the samples it lists with what was handed over against what was expected, their amount, excess material and condition, and when and on which phone it was signed |
-| `POST /handover-records/{record_id}/sign` | Records the customer's signature through `_sign()` |
+| `POST /handover-records/{record_id}/sign` | Records the customer's signature and the receiving staff member's signature through `_sign()` |
 
-- `GET /me` says with `read_handover_records` whether the person reads handover records, so the app shows them only then. A record's answer says with `can_sign` whether it waits for the customer's signature, lists samples and the person may edit it, which signing needs; the app offers signing only then. A person who may not edit it is refused with `permission_denied`.
+- `GET /me` says with `read_handover_records` whether the person reads handover records, so the app shows them only then. A record's answer says with `can_sign` whether it waits for the customer's signature, lists samples, the person may edit it and is the staff member who took the samples, which signing needs; the app offers signing only then. A person who may not edit it is refused with `permission_denied`, and another staff member with `action_refused`.
+- The staff member's side follows [Signatures](signatures.md#printing-signatures): before handing the phone to the customer, the app checks that the window is open and asks for a code when it is not, so the customer's signature is not refused afterwards.
 - The test request, the people and the samples' codes and types are named as the web's form names them; the customer's name for a sample comes only to a person who reads every test request, as on a [sample](#scanning-sample-labels).
 - Signing takes the signature as a PNG, at most 1 MiB, and `confirmed: true`. The route signs through the record's `_sign()` with the phone of the key, which is recorded as the device the record was signed on; neither the app nor any caller of `action_sign()` names the device, and `action_sign()` records none.
 - A signed record is only shown. Signing it again from the phone that signed it answers the signed record, so a signature sent again after a lost answer is not refused; from any other phone it is refused with `action_refused`.
@@ -335,7 +351,7 @@ Like the Sync updates route, these two are plain `auth='none'` HTTP routes, outs
 
 - Every route has an `HttpCase` through `LaboratoryApiCase`, which checks its answers against the OpenAPI document, including refusals for a portal user, a revoked phone and a person without the permission the route needs.
 - The app's screens are tested with Jest and React Native Testing Library ([Testing](../conventions/testing.md)).
-- Maestro flows on an Android emulator sign `demo.tester` in, scan a sample's label, claim its task, enter the result and sign it, sign `demo.sample_delivery_staff` in to have the customer sign the demo draft handover record of Trần Văn Bình, whose signature box and buttons are on the screen without scrolling, and sign `demo.lab_head` in to sign a demo draft test report. The flows are in `src/applications/medilab-mobile/.maestro`; they run locally ([Running Medilab Mobile](../workflows/running-mobile-app.md)) and every night in the `maestro` job of [ci-mobile-app](../infrastructure/pipelines.md#ci-mobile-app), not as a required check of pull requests. A flow finds what it taps or waits for by the element's `testID` and scrolls to it first, since a field's label and its input share the same text and a long screen hides its buttons below the fold.
+- Maestro flows on an Android emulator sign `demo.tester` in, scan a sample's label, claim its task, enter the result and sign it, sign `demo.sample_delivery_staff` in to have the customer sign the demo draft handover record of Trần Văn Bình, whose signature box and buttons are on the screen without scrolling, and sign `demo.lab_head` in to sign a demo draft test report. Each enters a signing code of the [demo secret](../conventions/demo_data.md), which a script of the flows computes. The flows are in `src/applications/medilab-mobile/.maestro`; they run locally ([Running Medilab Mobile](../workflows/running-mobile-app.md)) and every night in the `maestro` job of [ci-mobile-app](../infrastructure/pipelines.md#ci-mobile-app), not as a required check of pull requests. A flow finds what it taps or waits for by the element's `testID` and scrolls to it first, since a field's label and its input share the same text and a long screen hides its buttons below the fold.
 - A Cypress test of each feature checks on the web what the phone did, such as a result waiting for `demo.head_of_department` or a test report signed by `demo.lab_head` showing as issued.
 
 ## Related documents
@@ -343,5 +359,6 @@ Like the Sync updates route, these two are plain `auth='none'` HTTP routes, outs
 - [Medilab Mobile](../functional/laboratory_module/applications/medilab-mobile.md)
 - [Shared technical features](../functional/shared.md)
 - [Laboratory files](laboratory-files.md)
+- [Signatures](signatures.md)
 - [Sync updates](sync-updates.md)
 - [Running Medilab Mobile](../workflows/running-mobile-app.md)

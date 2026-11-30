@@ -74,10 +74,24 @@
                     </tr>
                 </tbody>
             </table>
-            <div t-if="record.signature_attachment_id" style="margin-top: 10mm">
-                <div>Signature</div>
-                <img t-att-src="image_data_uri(record.signature_attachment_id.raw)" style="max-height: 30mm" />
-            </div>
+            <table t-if="record.signature_attachment_id" style="width: 100%; margin-top: 10mm">
+                <tr>
+                    <td style="width: 50%; vertical-align: top">
+                        <div>Customer</div>
+                        <img t-att-src="image_data_uri(record.signature_attachment_id.raw)" style="max-height: 30mm" />
+                        <div t-field="record.handed_over_by_name" />
+                    </td>
+                    <td style="width: 50%; vertical-align: top">
+                        <div>Received By</div>
+                        <img
+                            t-if="record.staff_signature_attachment_id"
+                            t-att-src="image_data_uri(record.staff_signature_attachment_id.raw)"
+                            style="max-height: 30mm"
+                        />
+                        <div t-field="record.received_by_id" />
+                    </td>
+                </tr>
+            </table>
         </div>
     </template>
 </odoo>

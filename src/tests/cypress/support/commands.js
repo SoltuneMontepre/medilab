@@ -3,6 +3,7 @@ import { assertNoPriorRefusal, assertRefusalOutcome } from "./refusal";
 import { quietly } from "./steps";
 
 const ACTIONS = ".o_form_view .o_statusbar_buttons";
+const SIGNING_CONFIRMATION = "medilab.signing.confirmation";
 const REFUSAL_MESSAGES = ".o_error_dialog, .o_notification, .modal .alert";
 const REFUSALS = new Set(["odoo.exceptions.UserError", "odoo.exceptions.ValidationError", "odoo.exceptions.AccessError"]);
 
@@ -29,7 +30,31 @@ Cypress.Commands.add("openRecord", (record) => {
 
 Cypress.Commands.add("readRecord", readRecord);
 
-Cypress.Commands.add("signRecord", (action = "action_sign") => clickAction(action));
+// Enters the demo signing code in the open code dialog, which then signs.
+Cypress.Commands.add("enterSigningCode", () => {
+  const alias = `signingCode_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  cy.intercept("POST", `/web/dataset/call_button/${SIGNING_CONFIRMATION}/action_confirm`).as(alias);
+  cy.task("signingCode", null, { log: false }).then((code) => {
+    cy.get(".modal:visible").last().within(() => {
+      cy.get('[name="code"] input').clear().type(code);
+      cy.get('button[name="action_confirm"]').click();
+    });
+  });
+  cy.wait(`@${alias}`);
+  return cy.get('.modal [name="code"]').should("not.exist");
+});
+
+// Signs and, when the session's signing window is closed, enters the code the server asks for. `confirm` accepts the
+// dialog a button asks to confirm in first.
+Cypress.Commands.add("signRecord", (action = "action_request_sign", { confirm = false } = {}) => {
+  const alias = `signing_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  cy.intercept("POST", `/web/dataset/call_button/*/${action}`).as(alias);
+  clickAction(action);
+  if (confirm) cy.get(".modal-footer .btn-primary").click();
+  return cy.wait(`@${alias}`).then(({ response }) => {
+    if (response.body?.result?.res_model === SIGNING_CONFIRMATION) cy.enterSigningCode();
+  });
+});
 Cypress.Commands.add("sendRecord", (action = "action_send") => clickAction(action));
 
 // Sends the open order's quotation through its dialog.

@@ -583,7 +583,6 @@ class TestUnitWf05(DispatchCase):
 
     def test_a_lab_qa_enters_and_sends_a_result_once_the_subcontractor_result_is_rejected(self):
         rejected = self.enter_on_portal(self.received_dispatch(), "0.008")
-        self.send_portal_result(rejected)
         self.as_person(rejected, self.head).action_reject("The blank was contaminated.")
         self.assertTrue(self.offered(self.test, self.tester, "Enter Result"))
 
@@ -607,7 +606,7 @@ class TestUnitWf05(DispatchCase):
 
     def test_a_lab_qa_enters_no_result_for_an_approved_outsourced_test(self):
         result = self.enter_on_portal(self.received_dispatch(), "0.008")
-        self.send_portal_result(result)
+        self.as_person(result, self.head).conclusion = "pass"
         self.approve(result)
         self.assertEqual(self.test.status, "approved")
 

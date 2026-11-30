@@ -1,4 +1,4 @@
-import { newRecord, openMenu, openRow, pick, save } from "../../../support/form";
+import { newRecord, openMenu, openRow, pick, save, saveAndWait } from "../../../support/form";
 import { MENU } from "../../../support/menus";
 import { step } from "../../../support/steps";
 import { approveAsHead } from "../wf-04-result-approval/setup";
@@ -18,6 +18,21 @@ import {
   sentDispatch,
   suggestedTest,
 } from "./setup";
+
+// A sample of bottled water compared with QCVN 6-1, which limits lead to 10 µg/L.
+const COMPARED_WATER = { regulation: "sol_demo.demo_regulation_qcvn_6_1" };
+
+// Closes the dialog that shows a refused action.
+function closeRefusal() {
+  cy.get(".o_error_dialog .btn-close").click();
+  cy.get(".o_error_dialog").should("not.exist");
+}
+
+// Chooses an assessment of the open result and saves it.
+function assess(label) {
+  cy.get(".o_field_widget[name=conclusion]").contains("label", label).click();
+  save();
+}
 
 const SERVICE = "Viettel Post";
 const TRACKING = "VTP 8402 1157 2210";
@@ -59,8 +74,10 @@ describe("WF-05 Outsourced testing", () => {
           ),
         ),
       );
+      cy.intercept("POST", "/web/dataset/call_kw/medilab.subcontract.dispatch/lock_take").as("lockTaken");
       pick("courier_id", "Vo Van Tai");
-      save();
+      cy.wait("@lockTaken");
+      saveAndWait("medilab.subcontract.dispatch");
       // Only the sample delivery staff of the dispatch hand it over.
       cy.contains(`${ACTIONS} button`, "Hand Over").should("not.exist");
       cy.location("pathname").then((path) => {
@@ -108,23 +125,25 @@ describe("WF-05 Outsourced testing", () => {
             cy.get("input[name=value]").type("4.6");
             cy.get("button[type=submit]").click();
           });
-          cy.contains("tr", test.code).should("contain", "4.6").and("contain", "Entered by");
+          cy.contains("tr", test.code)
+            .should("contain", "4.6")
+            .and("contain", "Entered by")
+            .and("contain", "Awaiting Approval");
         });
         reportedResult(test).then((result) => {
           expect(result.entered_by_id[1]).to.equal("Nguyen Thi Lan");
-          step("The tester sends the subcontractor's result for approval");
+          expect(result.status).to.equal("requested");
+          step("The tester cannot enter another result or send the subcontractor's result");
           cy.signInAs("tester");
           // Outsourcing ended the tester's testing task, so the test is no longer theirs to work on.
           openMenu(MENU.laboratory, MENU.samples, MENU.sampleTests);
           cy.contains(".o_data_row", test.code).should("not.exist");
-          // The subcontractor's result waiting to be sent comes before any other.
+          // While the subcontractor's result waits for approval, a lab QA cannot enter another or sign it.
           cy.openRecord(test);
           cy.get(`${ACTIONS} button[name=action_enter_result]`).should("not.exist");
-          openMenu(MENU.laboratory, MENU.results, MENU.testResults);
-          openRow(test.code);
-          cy.signRecord();
-          cy.get(`${ACTIONS} button[name=action_withdraw]:visible`).should("exist");
-          cy.readRecord(result, ["status"]).its("status").should("eq", "requested");
+          cy.openRecord(result);
+          cy.get(`${ACTIONS} button[name=action_sign]:visible`).should("not.exist");
+          cy.get(`${ACTIONS} button[name=action_withdraw]:visible`).should("not.exist");
           step("The head of department approves the result");
           approveAsHead(test, result);
         });
@@ -172,7 +191,7 @@ describe("WF-05 Outsourced testing", () => {
       cy.get(`${ACTIONS} button[name=action_enter_result]:visible`).click();
       cy.get(".o_field_widget[name=value] input").clear().type("3.8");
       save();
-      cy.get(`${ACTIONS} button[name=action_sign]:visible`).click();
+      cy.signRecord();
       cy.get(`${ACTIONS} button[name=action_withdraw]:visible`).should("exist");
       reportedResult(test).should((result) => {
         expect(result.entered_by_id[1]).to.equal("Dang Thi Lan");
@@ -230,8 +249,37 @@ describe("WF-05 Outsourced testing", () => {
       cy.contains("tr", test.code).should("contain", "4.4");
       reportedResult(test).should((reported) => {
         expect(reported.id).not.to.equal(result.id);
-        expect(reported.status).to.equal("none");
+        expect(reported.status).to.equal("requested");
       });
+    });
+  });
+
+  it("TC-WF05-E5 lets the head assess a compared subcontractor result before approving it, never as a pass outside the limit", () => {
+    resultAwaitingApproval("lead", { sample: COMPARED_WATER, value: "46" }).then(({ result }) => {
+      step("The subcontractor's result waits for approval with its warning and no assessment");
+      expect(result.status).to.equal("requested");
+      cy.signInAs("head_of_department");
+      cy.openRecord(result);
+      cy.get(".o_field_widget[name=check_warning]").should("contain", "above the regulation limit");
+      step("The head cannot approve it before assessing it");
+      cy.expectRefusal({
+        read: () => cy.readRecord(result, ["status", "conclusion"]),
+        action: () => cy.signRecord(),
+        message: "Assess the result against the regulation as pass, fail or insufficient basis before approving it.",
+      });
+      closeRefusal();
+      step("A value outside the limit cannot pass; the head assesses it as fail and approves it");
+      assess("Pass");
+      cy.expectRefusal({
+        read: () => cy.readRecord(result, ["status"]),
+        action: () => cy.signRecord(),
+        message: "is outside the regulation limit, so it cannot pass",
+      });
+      closeRefusal();
+      assess("Fail");
+      cy.signRecord();
+      cy.get(`${ACTIONS} button[name=action_sign]`).should("not.exist");
+      cy.readRecord(result, ["status", "conclusion"]).should("deep.include", { status: "approved", conclusion: "fail" });
     });
   });
 

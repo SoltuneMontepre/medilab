@@ -36,6 +36,7 @@ dev = [
     "psycopg2-binary==2.9.9",
     "pylint-odoo>=10.0.12",
     "pyright>=1.1.400",
+    "reportlab==4.1.0",
     "requests==2.31.0",
     "ruff>=0.15.0",
     "werkzeug==3.0.1",
