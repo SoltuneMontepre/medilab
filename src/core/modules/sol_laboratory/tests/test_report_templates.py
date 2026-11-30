@@ -56,8 +56,9 @@ class TestReportTemplates(ReportPreparationCase):
         borders = [
             len(grid.findall("w:tblPr/w:tblBorders", report_docx.NS)) for grid in body.iter(report_docx._w("tbl"))
         ]
-        # The header details, the sample's details and the approvers have no rules; the results have.
-        self.assertEqual(borders, [0, 0, 1, 0])
+        # The header details, the sample's details and the approvers have no rules; the results and the box of the
+        # report's own signatures have.
+        self.assertEqual(borders, [0, 0, 1, 0, 1])
 
     def test_missing_binding_prevents_availability(self):
         template = self.new_template()
