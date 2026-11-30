@@ -145,7 +145,9 @@ class TestSubcontractDispatch(DispatchCase):
             self.as_person(result, self.head).value = 0.007
         with self.assertRaisesRegex(UserError, r"Assess the result against the regulation"):
             self.approve(result)
+        self.assertFalse(self.as_person(result, self.head)._mobile_actions()["sign"])
         self.as_person(result, self.head).conclusion = "pass"
+        self.assertTrue(self.as_person(result, self.head)._mobile_actions()["sign"])
         self.approve(result)
         self.assertEqual(result.status, "approved")
         self.assertEqual(self.test.status, "approved")

@@ -18,7 +18,7 @@ Follows [Testing work and scheduling](../overview.md#testing-work-and-scheduling
 | Access       | A subcontractor's people sign in to the portal with Odoo users linked to their contacts. They see only the sent and received dispatches of their subcontractor and those dispatches' sample tests. |
 | Anonymity    | They see samples by lab code, sample type and parameters only, never the customer or the customer's name for the sample.         |
 | Receipt      | The subcontractor confirms receipt of a sent dispatch, which marks it received and notifies the head of department. |
-| Entering     | Once its dispatch is received, the results of an outsourced sample test are entered either by the subcontractor or by a lab QA of the laboratory; each result records who entered it. |
+| Entering     | Once its dispatch is received, the results of an outsourced sample test are entered either by the subcontractor or by a lab QA of the laboratory; each result records who entered it. A number the subcontractor types with more decimals than the way of testing shows keeps them. |
 | Cancelled    | A test cancelled after its dispatch was sent shows as cancelled on the dispatch, and no result can be entered for it. |
 | Approval     | A result entered by a subcontractor goes to the head of department for approval as soon as it is entered, and the head is notified; when a regulation comparison is requested, the head assesses it against the copied limit before approving it, and approves it like the laboratory's own results. |
 | First say    | While a result the subcontractor entered waits for approval, a lab QA cannot enter another result for the test. |
@@ -30,6 +30,7 @@ Acceptance criteria:
 - A subcontractor user never sees a sample's customer.
 - A result entered by a subcontractor user shows that user as the one who entered it, and waits for approval like any other result.
 - A lab QA cannot enter a result for a test whose subcontractor's result waits for approval.
+- When a regulation comparison is requested, the head cannot approve a subcontractor's result before assessing it, and cannot assess a value outside the limit as a pass.
 - A subcontractor user sees their rejected result and the reason on the dispatch page.
 - Results cannot be entered before the dispatch is received.
 - A cancelled test of a sent dispatch takes no result.
