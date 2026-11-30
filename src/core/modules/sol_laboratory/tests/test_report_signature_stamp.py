@@ -32,14 +32,14 @@ class TestReportSignatureStamp(ReportPreparationCase):
         report, _candidate = self.prepared()
 
         with zipfile.ZipFile(io.BytesIO(self.draft_docx(report))) as docx:
-            media = [name for name in docx.namelist() if name.startswith("word/media/rIdMediLabSignature")]
+            media = [name for name in docx.namelist() if name.startswith("word/media/medilab-")]
             body = docx.read("word/document.xml").decode()
             relationships = docx.read("word/_rels/document.xml.rels").decode()
             images = [docx.read(name) for name in media]
         self.assertTrue(media)
         self.assertEqual(set(images), {SIGNATURE_PNG})
-        self.assertIn("<w:drawing ", body)
-        self.assertIn("rIdMediLabSignature", relationships)
+        self.assertIn("<w:drawing>", body)
+        self.assertIn("rIdMedilab", relationships)
         self.assertIn(report._signature_box_marker(), body)
 
     def test_preparing_records_the_box_of_the_report_signatures(self):

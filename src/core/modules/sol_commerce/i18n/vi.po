@@ -1589,14 +1589,6 @@ msgstr ""
 "tuyến qua đường dẫn đã gửi, hoặc bộ phận kinh doanh ghi nhận tiền mặt."
 
 #. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
-msgid ""
-"Balance due before collection: %(amount)s is still unpaid. The customer pays"
-" it online from the link we sent them, or Sales records a cash payment."
-msgstr "Phần còn lại cần thu trước khi lấy mẫu: %(amount)s vẫn chưa được thanh toán. Khách hàng thanh toán trực tuyến qua đường dẫn đã gửi, hoặc bộ phận kinh doanh ghi nhận tiền mặt."
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Balance payment request"
 msgstr "Yêu cầu thanh toán số dư"
@@ -1639,11 +1631,6 @@ msgstr "Chuyển khoản"
 #: code:addons/sol_commerce/models/invoicing/payment_collection.py:0
 msgid "Bank transfer QR"
 msgstr "Mã QR chuyển khoản"
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__balance_due__before_collection
-msgid "Before sample collection"
-msgstr "Trước khi thu mẫu"
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__balance_due__before_report
@@ -3746,6 +3733,11 @@ msgid "Liquid"
 msgstr "Lỏng"
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__listed_at
+msgid "Listed At"
+msgstr "Ngày Đơn Hàng"
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
 msgid "Lock"
 msgstr "Khóa"
@@ -4761,15 +4753,6 @@ msgstr "Thanh toán"
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
 msgid ""
-"Pay the remaining %(amount)s for order %(order)s before its samples are "
-"collected."
-msgstr ""
-"Thanh toán số tiền còn lại %(amount)s cho đơn %(order)s trước khi thu mẫu."
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
-msgid ""
 "Pay the remaining %(amount)s for order %(order)s when its samples are "
 "collected, online or to our staff. Its report is released once the order is "
 "paid in full."
@@ -5334,11 +5317,6 @@ msgid "Priority Surcharge (%)"
 msgstr "Phụ phí ưu tiên (%)"
 
 #. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_badge__declined
-msgid "Priority declined"
-msgstr "Từ chối ưu tiên"
-
-#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_badge__requested
 msgid "Priority requested"
 msgstr "Yêu cầu ưu tiên"
@@ -5349,7 +5327,6 @@ msgid "Priority surcharge"
 msgstr "Phụ phí ưu tiên"
 
 #. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__customer_status__processing
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__result_status__in_progress
 msgid "Processing"
 msgstr "Đang xử lý"
@@ -6482,11 +6459,6 @@ msgstr "Khách hàng khớp với đơn hàng gốc"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_template__source_order_id
 msgid "Source Order"
 msgstr "Đơn hàng gốc"
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_badge__standard
-msgid "Standard"
-msgstr "Tiêu chuẩn"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__standard_return_date
@@ -7638,12 +7610,6 @@ msgstr "Xác nhận đủ số tiền tạm ứng trước khi xác nhận đơn
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
-msgid "Verify the order balance before collecting its samples."
-msgstr "Xác nhận đã thanh toán số dư đơn hàng trước khi thu mẫu."
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
 msgid "Verify the order's advance before collecting its samples."
 msgstr "Xác nhận khoản tạm ứng của đơn hàng trước khi thu mẫu."
 
@@ -8010,6 +7976,18 @@ msgstr "Còn phải thu"
 #: model:ir.model,name:sol_commerce.model_medilab_overview
 msgid "Overview"
 msgstr "Bảng thông tin"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_dates.py:0
+msgid "%s has passed. Agree a pickup day still to come with the customer before sending the quotation."
+msgstr "%s đã qua. Hãy thống nhất với khách hàng một ngày lấy mẫu chưa qua trước khi gửi báo giá."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order.py:0
+msgid "Enter a valid e-mail address."
+msgstr "Nhập địa chỉ thư điện tử hợp lệ."
 
 #. module: sol_commerce
 #. odoo-python

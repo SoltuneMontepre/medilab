@@ -20,7 +20,6 @@ from odoo.addons.sol_commerce.constants.orders import (
     ADVANCE_NONE,
     ADVANCE_PAID_STATES,
     BALANCE_AT_COLLECTION,
-    BALANCE_BEFORE_COLLECTION,
     QUOTATION_ACCEPTED,
     QUOTATION_REPLACED,
     QUOTATION_SENT,
@@ -265,9 +264,6 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
             or (legacy_invoice and legacy_invoice.payment_state not in ADVANCE_PAID_STATES)
         ):
             return self.env._("Verify the order's advance before collecting its samples.")
-        # An unpaid, non-credit order sent without an advance still owes its first payment on the agreed terms.
-        if not (advance or legacy_invoice) and self.balance_due == BALANCE_BEFORE_COLLECTION:
-            return self.env._("Verify the order balance before collecting its samples.")
         return False
 
     def _withholds_report(self):
@@ -407,11 +403,7 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
         self.sudo().payment_request_id = request
         order = self.with_context(lang=self._get_lang())
         values = {"amount": order.currency_id.format(amount), "order": order.name}
-        if self.balance_due == BALANCE_BEFORE_COLLECTION and self._collection_hold():
-            body = order.env._(
-                "Pay the remaining %(amount)s for order %(order)s before its samples are collected.", **values
-            )
-        elif self.balance_due == BALANCE_AT_COLLECTION:
+        if self.balance_due == BALANCE_AT_COLLECTION:
             body = order.env._(
                 "Pay the remaining %(amount)s for order %(order)s when its samples are collected, online or to our "
                 "staff. Its report is released once the order is paid in full.",
@@ -491,17 +483,11 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
         due = order.payment_request_id
         if (
             order.on_credit
-            or order.balance_due not in (BALANCE_BEFORE_COLLECTION, BALANCE_AT_COLLECTION)
+            or order.balance_due != BALANCE_AT_COLLECTION
             or due.kind != "balance"
             or not due.remaining_amount
         ):
             return False
-        if order.balance_due == BALANCE_BEFORE_COLLECTION:
-            return env._(
-                "Balance due before collection: %(amount)s is still unpaid. The customer pays it online from the link "
-                "we sent them, or Sales records a cash payment.",
-                amount=order.currency_id.format(due.remaining_amount),
-            )
         return env._(
             "Balance due at collection: %(amount)s. The customer pays it online from the link we sent them, or Sales "
             "records a cash payment.",

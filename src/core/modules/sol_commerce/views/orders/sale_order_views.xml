@@ -20,7 +20,6 @@
                     class="o_medilab_priority_badge"
                     decoration-danger="priority_badge == 'priority'"
                     decoration-warning="priority_badge == 'requested'"
-                    decoration-muted="priority_badge in ('standard', 'declined')"
                     optional="show"
                 />
                 <field name="customer_id" />
@@ -34,7 +33,7 @@
                     widget="badge"
                     decoration-success="customer_status == 'completed'"
                     decoration-warning="customer_status == 'waiting'"
-                    decoration-info="customer_status in ('processing', 'testing')"
+                    decoration-info="customer_status == 'testing'"
                     decoration-danger="customer_status == 'cancelled'"
                 />
                 <field
@@ -70,7 +69,6 @@
                     class="o_medilab_priority_badge"
                     decoration-danger="priority_badge == 'priority'"
                     decoration-warning="priority_badge == 'requested'"
-                    decoration-muted="priority_badge in ('standard', 'declined')"
                 />
                 <field name="customer_id" />
                 <field name="partner_id" string="Contact" context="{'partner_display_name_hide_company': True}" />
@@ -269,7 +267,7 @@
                         <field
                             name="customer_status"
                             widget="badge"
-                            decoration-info="customer_status in ('quoted', 'processing', 'testing')"
+                            decoration-info="customer_status in ('quoted', 'testing')"
                             decoration-warning="customer_status == 'waiting'"
                             decoration-success="customer_status == 'completed'"
                             decoration-danger="customer_status == 'cancelled'"

@@ -97,6 +97,15 @@ class TestCartDetails(OrderCase):
         order.expected_collection_date = date(2026, 12, 14)
         self.assertIsNone(order._onchange_pickup_on_working_day())
 
+    def test_sales_are_warned_of_a_pickup_day_that_has_passed_before_sending(self):
+        order = self.make_order([(self.lead_product, 1)])
+
+        order.expected_collection_date = date(2026, 12, 4)
+        warning = order._onchange_pickup_on_working_day()
+        self.assertIn("has passed", (warning or {}).get("warning", {}).get("message", ""))
+        order.expected_collection_date = date(2026, 12, 8)
+        self.assertIsNone(order._onchange_pickup_on_working_day())
+
     def test_collection_staff_get_the_customer_s_place_time_and_note(self):
         self.route_collection_to_delivery_staff()
         order = self.make_quotable_order()

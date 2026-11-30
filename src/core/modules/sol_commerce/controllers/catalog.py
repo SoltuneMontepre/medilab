@@ -8,6 +8,7 @@ from odoo.http import request
 from odoo.addons.sol_commerce.constants.models import MODEL_PRODUCT_TEMPLATE, MODEL_SALE_ORDER
 from odoo.addons.sol_commerce.constants.orders import SOURCE_PORTAL, STATUS_DRAFT
 from odoo.addons.sol_commerce.constants.xml_ids import PUBLIC_PARTNER
+from odoo.addons.sol_commerce.controllers.portal_error import pop_error, redirect_with_error
 from odoo.addons.sol_laboratory.constants.models import MODEL_CUSTOMER, MODEL_TEST_PARAMETER
 from odoo.addons.sol_laboratory.constants.routes import FRONTEND_PAGE
 from odoo.addons.sol_laboratory.services.request_env import request_env
@@ -39,6 +40,7 @@ class Catalog(http.Controller):
             "sol_commerce.catalog_page",
             {
                 "groups": self._groups(found.filtered("parameter_id")),
+                "error": pop_error(),
                 "packages": found.filtered("service_package_id"),
                 "sample_types": sample_types,
                 "parameter_groups": groups,
@@ -70,6 +72,7 @@ class Catalog(http.Controller):
                 "added": added,
                 "cart_line": cart_line,
                 "chosen": chosen,
+                "error": pop_error(),
                 "cart_quantity": int(sum(self._cart()._catalog_lines().mapped("product_uom_qty"))),
             },
         )
@@ -102,21 +105,20 @@ class Catalog(http.Controller):
             self._get_or_create_cart().add_catalog_product(product, self._quantity(quantity), parameters)
         except UserError as error:
             back = f"{CATALOG_PATH}/packages/{product.id}" if parameters is not None else CATALOG_PATH
-            editing = f"line={cart_line.id}&" if cart_line else ""
-            return request.redirect(f"{back}?{editing}error={quote(str(error))}")
+            return redirect_with_error(f"{back}?line={cart_line.id}" if cart_line else back, error)
         if parameters is not None and not buy_now:
             return request.redirect(f"{CATALOG_PATH}/packages/{product.id}?added=1")
         return request.redirect(CART_PATH)
 
     @http.route(CART_PATH, type="http", auth="public", **FRONTEND_PAGE)
-    def cart(self, error=None, **kwargs):
+    def cart(self, **kwargs):
         order = self._cart()
         return request.render(
             "sol_commerce.cart_page",
             {
                 "order": order,
                 "lines": order._catalog_lines(),
-                "error": error,
+                "error": pop_error(),
             },
         )
 
@@ -129,7 +131,7 @@ class Catalog(http.Controller):
         try:
             qty = self._quantity(quantity, allow_zero=True)
         except UserError as error:
-            return request.redirect(f"{CART_PATH}?error={quote(str(error))}")
+            return redirect_with_error(CART_PATH, error)
         if qty == 0:
             line.sudo().unlink()
         else:
@@ -145,7 +147,7 @@ class Catalog(http.Controller):
         try:
             order._set_portal_dates(requested_date)
         except UserError as error:
-            return request.redirect(self._cart_error(error, requested_date))
+            return redirect_with_error(self._cart_back(requested_date), error)
         return request.redirect(f"{ORDERS_PATH}?saved=1")
 
     @http.route("/cart/check", type="http", auth="public", methods=["POST"], **FRONTEND_PAGE)
@@ -158,11 +160,11 @@ class Catalog(http.Controller):
             order._set_portal_dates(requested_date)
             order._check_customer_items()
         except UserError as error:
-            return request.redirect(self._cart_error(error, requested_date))
+            return redirect_with_error(self._cart_back(requested_date), error)
         return request.redirect(DETAILS_PATH)
 
     @http.route(DETAILS_PATH, type="http", auth="public", methods=["GET"], **FRONTEND_PAGE)
-    def details(self, error=None, **kwargs):
+    def details(self, **kwargs):
         """The order's contact and sample collection, filled with what the customer chose before, beside the order."""
         order = self._cart()
         if not order._catalog_lines():
@@ -176,7 +178,7 @@ class Catalog(http.Controller):
             {
                 "order": dated,
                 "lines": dated._catalog_lines(),
-                "error": error,
+                "error": pop_error(),
                 "public": request_env().user._is_public(),
                 "visitor": stored.get("visitor", {}) if stored.get("order_id") == order.id else {},
                 "contacts": contacts,
@@ -204,7 +206,7 @@ class Catalog(http.Controller):
             order._check_portal_collection()
             order.action_submit(visitor)
         except UserError as error:
-            return request.redirect(f"{DETAILS_PATH}?error={quote(str(error))}")
+            return redirect_with_error(DETAILS_PATH, error)
         request.session.pop(CART_SESSION, None)
         request.session.pop(CART_DETAILS_SESSION, None)
         request.session[CART_FRESH_SESSION] = True
@@ -300,9 +302,9 @@ class Catalog(http.Controller):
             return records.browse()
         return records.browse(record_id).exists()
 
-    def _cart_error(self, error, requested_date):
-        # Back to the cart with the error, keeping the date the customer entered.
-        return f"{CART_PATH}?error={quote(str(error))}&requested_date={quote(requested_date or '')}"
+    def _cart_back(self, requested_date):
+        # Back to the cart, keeping the date the customer entered.
+        return f"{CART_PATH}?requested_date={quote(requested_date or '')}"
 
     def _id(self, value):
         # A posted record id, or None when the field was not posted or is not a number.

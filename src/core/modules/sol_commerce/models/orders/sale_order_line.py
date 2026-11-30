@@ -342,19 +342,16 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
         return self._template()._orderable_sample_types(self.order_id.partner_id)
 
     def _preselect_sample_type(self):
-        """Give a line new in the cart a sample type to start from, so the expected samples show at once: the one the
-        cart's other items are already tested on when this item can be too, else the first it can be ordered on. The
-        customer can change it in the cart."""
+        """Fill in the sample type of a line new in the cart when it can be ordered on only one; otherwise Sales
+        chooses it before sending the quotation."""
         self.ensure_one()
         choices = self._sample_type_choices()
-        if self.sample_type_id or not choices:
-            return
-        used = self.order_id._catalog_lines().filtered("sample_type_id").sample_type_id
-        self.sudo().sample_type_id = (used & choices)[:1] or choices[:1]
+        if not self.sample_type_id and len(choices) == 1:
+            self.sudo().sample_type_id = choices
 
     def _repeat(self, original):
         """Give a reordered line the sample type and, for a package, the parameters of the line it repeats, as far as
-        they can still be ordered; a sample type that cannot falls back to the cart's choice."""
+        they can still be ordered; a sample type that cannot is filled in only when one applies."""
         self.ensure_one()
         line = self.sudo()
         original = original.sudo()

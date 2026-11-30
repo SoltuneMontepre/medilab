@@ -67,9 +67,9 @@ class TestSalesSchedulingAndPriority(OrderCase):
         accepted = self.make_priority_order()
         self.accept(accepted)
 
-        self.assertEqual((standard.priority_badge, standard.is_priority_attention), ("standard", False))
+        self.assertEqual((standard.priority_badge, standard.is_priority_attention), (False, False))
         self.assertEqual((requested.priority_badge, requested.is_priority_attention), ("requested", True))
-        self.assertEqual((declined.priority_badge, declined.is_priority_attention), ("declined", False))
+        self.assertEqual((declined.priority_badge, declined.is_priority_attention), (False, False))
         self.assertEqual((accepted.priority_badge, accepted.is_priority_attention), ("priority", True))
 
         searched = self.env[MODEL_SALE_ORDER].search([("id", "in", (standard | declined | requested | accepted).ids)])

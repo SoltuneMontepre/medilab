@@ -188,7 +188,8 @@ class TestCustomerPortal(HttpCase, OrderCase):
         self.assertEqual(bytes(order._latest_quotation().attachment_id.raw), issued)
 
         refused = self.post("/my/logo", {}, files={"logo": ("logo.gif", GIF, "image/gif")})
-        self.assertIn("error=", refused.headers["Location"])
+        self.assertNotIn("error=", refused.headers["Location"])
+        self.assertIn("alert alert-danger", self.url_open(refused.headers["Location"]).text)
 
         self.post("/my/logo/remove", {})
         self.assertFalse(self.customer.image_128)
@@ -220,7 +221,8 @@ class TestCustomerPortal(HttpCase, OrderCase):
         identity = self.post("/my/identity", {"citizen_id": "079012345678"})
         self.assertIn("/my/account", self.location(identity))
         empty = self.post("/my/logo", {})
-        self.assertIn("/my/account?error=", self.location(empty))
+        self.assertTrue(self.location(empty).endswith("/my/account"))
+        self.assertIn("Choose a logo to upload.", self.url_open(self.location(empty)).text)
 
     def test_a_cart_line_is_changed_or_ignored_when_it_is_not_in_the_cart(self):
         self.authenticate(self.portal.login, PASSWORD)
