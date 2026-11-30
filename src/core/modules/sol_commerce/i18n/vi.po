@@ -7779,7 +7779,6 @@ msgstr ""
 "chỉ tiêu đang chờ khách hàng đồng ý ngày trả muộn hơn; dự kiến hoàn tất vào"
 
 #. module: sol_commerce
-<<<<<<< HEAD
 #. odoo-python
 #: code:addons/sol_commerce/models/system/overview.py:0
 msgid "Left to pay"
@@ -7789,11 +7788,6 @@ msgstr "Còn phải thu"
 #: model:ir.model,name:sol_commerce.model_medilab_overview
 msgid "Overview"
 msgstr "Bảng thông tin"
-=======
-#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
-#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
-msgid "working days of receiving the samples"
-msgstr "ngày làm việc kể từ khi nhận mẫu"
 
 #. module: sol_commerce
 #. odoo-python
@@ -7824,4 +7818,3 @@ msgstr "ngày lấy mẫu"
 #: code:addons/sol_commerce/models/orders/sale_order_feasibility.py:0
 msgid "The order is incomplete: choose %s."
 msgstr "Đơn hàng còn thiếu thông tin: hãy chọn %s."
->>>>>>> origin/main
