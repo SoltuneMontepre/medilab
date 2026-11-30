@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <template id="report_saleorder_document_customer_logo" inherit_id="sale.report_saleorder_document">
+        <!-- The document prints under the laboratory's letterhead, not in Odoo's document layout. -->
+        <xpath expr="//t[@t-call='web.external_layout']" position="attributes">
+            <attribute name="t-call">sol_laboratory.report_document_layout</attribute>
+        </xpath>
         <xpath expr="//t[@t-set='address']/*[1]" position="before">
             <img
                 t-if="doc.partner_id.commercial_partner_id.image_128"
@@ -54,4 +58,12 @@
             </div>
         </xpath>
     </template>
+
+    <record id="sale.action_report_saleorder" model="ir.actions.report">
+        <field name="paperformat_id" ref="sol_laboratory.paperformat_document" />
+    </record>
+
+    <record id="sale.action_report_pro_forma_invoice" model="ir.actions.report">
+        <field name="paperformat_id" ref="sol_laboratory.paperformat_document" />
+    </record>
 </odoo>

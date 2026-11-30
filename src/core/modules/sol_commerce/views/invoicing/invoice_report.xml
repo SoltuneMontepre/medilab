@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <template id="report_invoice_document_laboratory" inherit_id="account.report_invoice_document">
+        <!-- The document prints under the laboratory's letterhead, not in Odoo's document layout. -->
+        <xpath expr="//t[@t-call='web.external_layout']" position="attributes">
+            <attribute name="t-call">sol_laboratory.report_document_layout</attribute>
+        </xpath>
         <xpath expr="//t[@t-set='layout_document_title']" position="after">
             <div t-if="o.invoice_kind" class="medilab_laboratory_invoice" name="medilab_laboratory_invoice">
                 <div class="medilab_laboratory_header">
@@ -60,4 +64,12 @@
             />
         </xpath>
     </template>
+
+    <record id="account.account_invoices" model="ir.actions.report">
+        <field name="paperformat_id" ref="sol_laboratory.paperformat_document" />
+    </record>
+
+    <record id="account.account_invoices_without_payment" model="ir.actions.report">
+        <field name="paperformat_id" ref="sol_laboratory.paperformat_document" />
+    </record>
 </odoo>

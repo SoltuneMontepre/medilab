@@ -40,6 +40,7 @@
             .medilab_signatures .medilab_signer { font-weight: bold; }
             .medilab_draft { border: 2px solid #c00; color: #c00; text-align: center; font-weight: bold; padding: 2mm; margin-bottom: 4mm; }
             .medilab_footnote { margin-top: 6mm; font-size: 8pt; }
+            .medilab_recipient { margin: 0 0 5mm 55%; }
         </style>
     </template>
 
@@ -71,5 +72,24 @@
             </tr>
         </table>
         <div class="medilab_rule" />
+    </template>
+
+    <!-- Stands in for Odoo's document layout on the prints Odoo ships, such as the quotation and the invoice: the
+         laboratory's letterhead, the document's title, the recipient's address, then the document itself. -->
+    <template id="report_document_layout">
+        <t t-set="printed" t-value="o or doc" />
+        <div
+            class="article medilab_document"
+            t-att-data-oe-model="printed and printed._name"
+            t-att-data-oe-id="printed and printed.id"
+            t-att-data-oe-lang="printed and printed.env.context.get('lang')"
+        >
+            <t t-call="sol_laboratory.report_document_style" />
+            <t t-call="sol_laboratory.report_letterhead" />
+            <h2 t-if="layout_document_title" class="medilab_title" t-out="layout_document_title" />
+            <div t-if="address" class="medilab_recipient" t-out="address" />
+            <div t-if="information_block" t-out="information_block" />
+            <t t-out="0" />
+        </div>
     </template>
 </odoo>
