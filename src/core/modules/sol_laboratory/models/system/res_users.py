@@ -24,7 +24,7 @@ class ResUsers(models.Model, ResUsersBase):
         has_person = fields.Boolean(compute="_compute_has_person", search="_search_has_person")
         # Department of the person who signs in as the user.
         person_department_id = fields.Many2one(
-            MODEL_DEPARTMENT, string="Department", compute="_compute_person_work", compute_sudo=True
+            MODEL_DEPARTMENT, string="Own Department", compute="_compute_person_work", compute_sudo=True
         )
         # Team of the person who signs in as the user; empty when they belong to no team.
         person_team_id = fields.Many2one(

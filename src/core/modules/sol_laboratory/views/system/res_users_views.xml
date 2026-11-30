@@ -64,7 +64,7 @@
             <xpath expr="//*[hasclass('o_form_header_details')]" position="inside">
                 <field name="has_person" invisible="1" />
                 <div name="work" class="o_medilab_user_work" invisible="not has_person">
-                    <label for="person_department_id" />
+                    <label for="person_department_id" string="Department" />
                     <field name="person_department_id" options="{'no_open': True}" />
                     <label for="person_team_id" invisible="not person_team_id" />
                     <field name="person_team_id" options="{'no_open': True}" invisible="not person_team_id" />

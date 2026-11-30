@@ -5734,7 +5734,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_handover_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_search
-#: model:ir.model.fields,field_description:sol_laboratory.field_res_users__person_department_id
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_users_form_preferences_work
 msgid "Department"
 msgstr ""
 
@@ -20666,4 +20666,9 @@ msgstr ""
 #. module: sol_laboratory
 #: model:mail.template,subject:sol_laboratory.mail_template_task_reminder
 msgid "{{ object.name }}"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_res_users__person_department_id
+msgid "Own Department"
 msgstr ""

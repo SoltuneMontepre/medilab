@@ -2621,7 +2621,7 @@ msgstr "Ghi chú gửi phiếu"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__department_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_plan_revision_search
-#: model:ir.model.fields,field_description:sol_laboratory.field_res_users__person_department_id
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_users_form_preferences_work
 msgid "Department"
 msgstr "Phòng Ban"
 
@@ -20805,3 +20805,8 @@ msgstr "Kết quả bị từ chối"
 #: code:addons/sol_laboratory/models/system/overview.py:0
 msgid "Samples expected"
 msgstr "Mẫu chờ nhận"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_res_users__person_department_id
+msgid "Own Department"
+msgstr "Phòng Ban Của Tôi"
