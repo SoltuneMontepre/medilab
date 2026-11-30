@@ -110,6 +110,48 @@ class TestBookingBook(SchedulingCase):
         booking.with_user(self.head.user_id).action_return_to_plan()
         self.assertFalse(Task.with_user(self.head.user_id).search(to_approve))
 
+    def test_book_machine_opens_the_dialog_with_the_choices_of_the_booking(self):
+        task = self.testing_task(self.test, self.tester)
+
+        action = task.with_user(self.head.user_id).action_book_machine()
+        self.assertEqual((action["res_model"], action["name"]), (MODEL_MACHINE_BOOKING_BOOK, "Book Machine"))
+        self.assertEqual(task.with_user(self.tester.user_id).action_book_machine()["name"], "Propose Booking")
+
+        dialog = (
+            self.env[MODEL_MACHINE_BOOKING_BOOK]
+            .with_user(self.head.user_id)
+            .with_context(**action["context"])
+            .create({"person_id": self.other_tester.id})
+        )
+        # As superuser: the head of this case reads no people.
+        self.assertEqual(dialog.sudo().authorized_person_ids, self.tester | self.other_tester | self.head)
+        self.assertEqual(dialog.available_machine_ids, self.fast | self.slow)
+        self.assertTrue(dialog.reason_required)
+        dialog.person_id = self.tester
+        self.assertFalse(dialog.reason_required)
+
+    def test_a_booking_without_its_tester_or_machine_is_refused(self):
+        task = self.testing_task(self.test)
+        booking = self.test.booking_ids
+
+        with self.assertRaisesRegex(UserError, "Choose who tests"):
+            self.book(booking, self.head.user_id, machine_id=self.slow.id, starts_at=LATER)
+        with self.assertRaisesRegex(UserError, "Choose a machine"):
+            self.book(booking, self.head.user_id, person_id=self.tester.id, machine_id=False, starts_at=LATER)
+        self.assertEqual((booking.status, task.status), ("proposed", "open"))
+
+    def test_only_a_proposed_booking_is_booked_or_returned_to_the_plan(self):
+        task = self.testing_task(self.test)
+        booking = self.test.booking_ids.with_user(self.head.user_id)
+        self.book(booking, self.head.user_id, person_id=self.tester.id, machine_id=self.slow.id, starts_at=LATER)
+
+        with self.assertRaisesRegex(UserError, "Only a proposed booking takes"):
+            booking.action_book()
+        with self.assertRaisesRegex(UserError, "Only a proposed booking returns"):
+            booking.action_return_to_plan()
+        with self.assertRaisesRegex(UserError, "has no proposed booking"):
+            task.with_user(self.head.user_id).action_book_machine()
+
     def test_the_tester_cannot_book_for_another_tester(self):
         self.testing_task(self.test, self.tester)
         booking = self.test.booking_ids
