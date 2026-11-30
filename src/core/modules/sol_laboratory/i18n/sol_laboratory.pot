@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 04:46+0000\n"
-"PO-Revision-Date: 2026-11-29 04:46+0000\n"
+"POT-Creation-Date: 2026-11-30 13:26+0000\n"
+"PO-Revision-Date: 2026-11-30 13:26+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -25,6 +25,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__supplier_invoice_count
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__supplier_invoice_count
 msgid "# Vendor Bills"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/plan_revision_move.py:0
+msgid "%(booking)s from %(old)s to %(new)s"
 msgstr ""
 
 #. module: sol_laboratory
@@ -68,6 +74,12 @@ msgid "%(booking)s, planned from %(start)s, went back to the plan. %(reason)s"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/views/trend/trend_renderer.js:0
+msgid "%(change)s vs %(period)s"
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task_reassign.py:0
 msgid "%(count)s tasks go to %(holder)s."
@@ -107,6 +119,18 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_machine.py:0
+msgid "%(machine)s is not free for the measurement of %(result)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
+msgid "%(machine)s is not linked to the testing method of %(booking)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_interruptions.py:0
 msgid ""
 "%(machine)s stopped during %(booking)s, so its measurement ended. Record the"
@@ -118,6 +142,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_conditions.py:0
 msgid "%(machine)s was repaired on %(date)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method.py:0
+msgid "%(method)s states no sampling requirement for %(sample_type)s."
 msgstr ""
 
 #. module: sol_laboratory
@@ -332,6 +362,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking.py:0
+msgid "%(tester)s already has %(booking)s at that time."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/system/user_link.py:0
 msgid ""
 "%(user)s already has the employee %(employee)s; leave the person empty to "
@@ -460,6 +496,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
+msgid "%s cannot be chosen: it is archived."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_result.py:0
 msgid ""
 "%s cannot be negative; enter a measurement below the LOD as a text, such as "
@@ -470,6 +512,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking.py:0
 msgid "%s cannot join an interval that has started."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/plan_revision_move.py:0
+msgid ""
+"%s changed since the revision was proposed; open the plan revisions again "
+"for the recalculation."
 msgstr ""
 
 #. module: sol_laboratory
@@ -530,12 +580,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/sample_test_claim.py:0
 msgid "%s has no testing task to claim."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/test_request_estimate.py:0
-msgid "%s has no turnaround."
 msgstr ""
 
 #. module: sol_laboratory
@@ -1835,6 +1879,14 @@ msgstr ""
 msgid ""
 "A template version is created from its template or from an available "
 "version."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"A test cannot be performed yet. Ask the head of department, or revise the "
+"quotation."
 msgstr ""
 
 #. module: sol_laboratory
@@ -3174,6 +3226,12 @@ msgid "Available Invoice Template Pdf Report"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__available_machine_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__available_machine_ids
+msgid "Available Machines"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__available_result_ids
 msgid "Available Result"
 msgstr ""
@@ -3339,6 +3397,22 @@ msgid "Blacklisted Phone is Phone"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_book_machine_form
+msgid "Book"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_test_result_book_machine
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "Book a Machine"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_test_result_book_machine
+msgid "Book a Machine for a Test Result"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_location__is_bookable
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_location_search
 msgid "Bookable"
@@ -3501,6 +3575,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__can_assess_interruption
 msgid "Can Assess Interruption"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__can_book_machine
+msgid "Can Book Machine"
 msgstr ""
 
 #. module: sol_laboratory
@@ -3887,6 +3966,12 @@ msgid "Change the expected return date with Change Return Date."
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/views/trend/trend_view.xml:0
+msgid "Change the filters to show other periods."
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_entry__change_ids
 msgid "Changes"
 msgstr ""
@@ -3970,6 +4055,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
+msgid "Choose a machine for %s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/notifications/notification_event_recipient.py:0
 msgid "Choose a role or a department, not both and not neither."
 msgstr ""
@@ -4010,6 +4101,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task_type.py:0
 msgid "Choose the role whose holders receive tasks of %s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
+msgid "Choose when %s starts."
 msgstr ""
 
 #. module: sol_laboratory
@@ -4212,6 +4309,31 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__color
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__color
 msgid "Color Index"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.actions.server,name:sol_laboratory.ir_cron_machine_bookings_combine_runs_ir_actions_server
+#: model:medilab.scheduled.job,name:sol_laboratory.scheduled_job_machine_bookings_combine_runs
+msgid "Combine machine runs"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_plan_revision__kind__combine
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_plan_revision_search
+msgid "Combined Runs"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/plan_revision_move.py:0
+msgid "Combined runs"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_combine.py:0
+msgid ""
+"Combines runs of the same method, so the machines start %s times fewer."
 msgstr ""
 
 #. module: sol_laboratory
@@ -4484,6 +4606,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_laboratory_content_verified_sha256_unique
 msgid "Content with this SHA-256 is already stored."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__continues
+msgid "Continues"
 msgstr ""
 
 #. module: sol_laboratory
@@ -4948,6 +5075,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_field__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__create_uid
@@ -4955,7 +5083,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_uid
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -5055,6 +5182,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_field__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__create_date
@@ -5062,7 +5190,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_date
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__create_date
 msgid "Created on"
 msgstr ""
 
@@ -5823,10 +5950,10 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_reassign_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_reject_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_template_change_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_book_machine_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_reject_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_period_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_user_link_form
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_book_machine_form
 msgid "Discard"
 msgstr ""
 
@@ -6019,6 +6146,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_field__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__display_name
@@ -6037,7 +6165,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__display_name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -6224,8 +6351,8 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.actions.act_url,name:sol_laboratory.action_medilab_sync_download
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form_laboratory_files
 #: model:ir.ui.menu,name:sol_laboratory.menu_medilab_sync_download
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form_laboratory_files
 msgid "Download Medilab Sync"
 msgstr ""
 
@@ -8018,6 +8145,11 @@ msgid "Held Back"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__held_person_id
+msgid "Held Person"
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/mixins/audit_mixin.py:0
 msgid "History"
@@ -8238,6 +8370,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_field__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__id
@@ -8256,7 +8389,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__id
 msgid "ID"
 msgstr ""
 
@@ -8729,13 +8861,31 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/master_data/parameter_method.py:0
+msgid "It cannot be ordered online; contact Sales."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method.py:0
 msgid "It cannot be tested now."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method_feasibility.py:0
+msgid "It does not apply to the sample type."
 msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_interruptions.py:0
 msgid "It is now planned from %s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method_feasibility.py:0
+msgid "It needs no machine and has no duration yet."
 msgstr ""
 
 #. module: sol_laboratory
@@ -8834,11 +8984,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_document_lock__kind
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_sync_rule__kind
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__kind
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__kind
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic__kind
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_archive_file_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_sync_rule_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_search
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__kind
 msgid "Kind"
 msgstr ""
 
@@ -9169,6 +9319,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_field__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__write_uid
@@ -9176,7 +9327,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_uid
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -9276,6 +9426,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_field__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__write_date
@@ -9283,7 +9434,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_date
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -9643,9 +9793,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__machine_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__machine_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__machine_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__machine_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__machine_id
 msgid "Machine"
 msgstr ""
 
@@ -10200,6 +10350,11 @@ msgid "Move to Another Subcontractor"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
+msgid "Moved From"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__moved_out_by_ids
 msgid "Moved Out By"
 msgstr ""
@@ -10480,11 +10635,23 @@ msgid "Next up"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/views/trend/trend_model.js:0
+msgid "No"
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/test_request_estimate.py:0
 msgid ""
 "No authorized person and machine has a free slot for %(way)s in the next "
 "%(days)s days."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/views/trend/trend_view.xml:0
+msgid "No data"
 msgstr ""
 
 #. module: sol_laboratory
@@ -10543,6 +10710,13 @@ msgstr ""
 msgid ""
 "No machine can finish this test before its due date. Outsource it through a "
 "subcontracted way of testing."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_book_machine_form
+msgid ""
+"No machine linked to the testing method is fit to use and free from the "
+"result's start."
 msgstr ""
 
 #. module: sol_laboratory
@@ -10606,6 +10780,14 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"No suitable equipment at present. Ask the head of department, or revise the "
+"quotation."
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_test_reports
 msgid "No test report has been issued for your requests yet."
 msgstr ""
@@ -10618,8 +10800,15 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method_feasibility.py:0
+msgid "Nobody of %s is authorized to test its parameter."
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/views/timeline/timeline_model.js:0
+#: code:addons/sol_laboratory/static/src/views/trend/trend_model.js:0
 msgid "None"
 msgstr ""
 
@@ -11043,6 +11232,24 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking.py:0
+msgid "Only a proposed booking changes machine."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
+msgid "Only a proposed booking returns to the plan."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
+msgid "Only a proposed booking takes a slot of your choice."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/plan_revision.py:0
 msgid "Only a proposed plan revision can be approved."
 msgstr ""
@@ -11398,6 +11605,14 @@ msgstr ""
 msgid ""
 "Only the tester of %s or the head of the department testing it marks it "
 "urgent, while it is open."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_machine.py:0
+msgid ""
+"Only the tester who entered a draft result without a machine books a machine"
+" for it."
 msgstr ""
 
 #. module: sol_laboratory
@@ -14188,6 +14403,16 @@ msgid "Previous End"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__previous_machine_id
+msgid "Previous Machine"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__previous_start
+msgid "Previous Proposed Start"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__previous_starts_at
 msgid "Previous Start"
 msgstr ""
@@ -14331,6 +14556,44 @@ msgid "Proposed"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_end
+msgid "Proposed End"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_machine_id
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_awaiting_list
+msgid "Proposed Machine"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_previous_start
+msgid "Proposed Previous Start"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_run_size
+msgid "Proposed Run Size"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_start
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_awaiting_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
+msgid "Proposed Start"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_machine_booking_proposal_moved
+msgid "Proposed slot moved"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "Proposed: it reserves nothing until the head approves it."
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__birthday_public_display_string
 msgid "Public Date of Birth"
 msgstr ""
@@ -14382,6 +14645,12 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 msgid "Put On Hold"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/views/trend/trend_renderer.js:0
+msgid "Q%(quarter)s %(year)s"
 msgstr ""
 
 #. module: sol_laboratory
@@ -14921,6 +15190,16 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__recommended_method_id
 msgid "Recommended Method"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__recommended_previous_start
+msgid "Recommended Previous Start"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__recommended_run_size
+msgid "Recommended Run Size"
 msgstr ""
 
 #. module: sol_laboratory
@@ -15495,10 +15774,10 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__value_display
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__result_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__result_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__result_id
 msgid "Result"
 msgstr ""
 
@@ -15693,6 +15972,11 @@ msgid "Return %s"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+msgid "Return to Plan"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__kind
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__status__returned
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_return_search
@@ -15774,6 +16058,51 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_role_grant
 msgid "Role Until a Date"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_accountant
+msgid "Role: accountant"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_administrator
+msgid "Role: administrator"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_auditor
+msgid "Role: auditor"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_head_of_department
+msgid "Role: head_of_department"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_head_of_sales
+msgid "Role: head_of_sales"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_lab_head
+msgid "Role: lab_head"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_sales
+msgid "Role: sales"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_sample_delivery_staff
+msgid "Role: sample_delivery_staff"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_tester
+msgid "Role: tester"
 msgstr ""
 
 #. module: sol_laboratory
@@ -15889,6 +16218,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_scheduled_job__run_ids
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_scheduled_job_form
 msgid "Runs"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__runs_saved
+msgid "Runs Saved"
 msgstr ""
 
 #. module: sol_laboratory
@@ -16179,6 +16513,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 msgid "Samples and Results"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "Samples in the Run"
 msgstr ""
 
 #. module: sol_laboratory
@@ -16574,7 +16913,6 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_signature
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__signature_attachment_id
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 msgid "Signature"
 msgstr ""
 
@@ -17274,7 +17612,6 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__vat
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__vat
-#: model:res.country,vat_label:base.vn
 msgid "Tax ID"
 msgstr ""
 
@@ -17527,6 +17864,7 @@ msgstr ""
 #: model:ir.ui.menu,name:sol_laboratory.menu_testing_statistic
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_graph
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_pivot
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_trend
 msgid "Testing Statistics"
 msgstr ""
 
@@ -17651,6 +17989,18 @@ msgstr ""
 msgid ""
 "The booking's end has passed: enter its result or mark the measurement "
 "finished to free %s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_combine.py:0
+msgid "The calculation goes on once this revision is decided."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/calendar_event_mobile.py:0
+msgid "The calendar range must end after it starts and span at most %s days."
 msgstr ""
 
 #. module: sol_laboratory
@@ -18119,6 +18469,22 @@ msgid "The lab head rejected the report."
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"The laboratory cannot finish before the promised date. Ask the head of "
+"department."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"The laboratory cannot finish before the promised date; it can return the "
+"results on %s. Offer the customer that date."
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_due_date_change_form
 msgid "The laboratory cannot meet this date."
 msgstr ""
@@ -18182,6 +18548,12 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
 msgid "The laboratory has sent you no dispatch."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid "The laboratory's data is incomplete. Ask the administrator."
 msgstr ""
 
 #. module: sol_laboratory
@@ -18347,6 +18719,14 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"The order is incomplete: give every line a sample type and a way of testing,"
+" and the pickup day."
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_laboratory_folder_owner_root_unique
 msgid "The owner already has a folder with this name; choose another name."
 msgstr ""
@@ -18369,6 +18749,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/services/laboratory_api.py:0
 msgid "The parameter %(name)s does not match the API: %(error)s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/calendar_event_mobile.py:0
+msgid "The parameter %s must be an ISO 8601 date and time."
 msgstr ""
 
 #. module: sol_laboratory
@@ -18433,6 +18819,16 @@ msgid "The photo is not valid base64."
 msgstr ""
 
 #. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_proposal_moved
+msgid "The plan moved the proposed slot of your task"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "The plan moved this proposed slot; it started at"
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
 msgid ""
@@ -18476,6 +18872,18 @@ msgstr ""
 msgid ""
 "The process of the document is completed, so a signature cannot be "
 "withdrawn."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid "The promised date has passed. Agree a new date with the customer."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_placement.py:0
+msgid "The proposed slot of %(booking)s moved from %(old)s to %(new)s."
 msgstr ""
 
 #. module: sol_laboratory
@@ -18625,6 +19033,14 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/plan_revision.py:0
+msgid ""
+"The runs changed since the revision was proposed; it was worked out again "
+"for approval."
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_laboratory_folder_sample_category_unique
 msgid "The sample already has a folder of this category."
 msgstr ""
@@ -18693,6 +19109,14 @@ msgstr ""
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_subcontractor__property_stock_supplier
 msgid ""
 "The stock location used as source when receiving goods from this contact."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"The subcontractor cannot take a test at present. Choose another way of "
+"testing."
 msgstr ""
 
 #. module: sol_laboratory
@@ -19402,6 +19826,12 @@ msgid "Tracking Number"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__ir_actions_act_window_view__view_mode__trend
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__ir_ui_view__type__trend
+msgid "Trends"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_type__trigger
 msgid "Trigger"
 msgstr ""
@@ -19614,6 +20044,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__urgent_reason
 msgid "Urgent Reason"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_plan_revision__kind__urgent
+msgid "Urgent Work"
 msgstr ""
 
 #. module: sol_laboratory
@@ -19918,6 +20353,12 @@ msgid "Visa No"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/views/trend/trend_renderer.js:0
+msgid "W%(week)s"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__wage
 msgid "Wage"
 msgstr ""
@@ -19925,6 +20366,16 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_test__status__waiting
 msgid "Waiting"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__waiting_agreement_count
+msgid "Waiting Agreement Count"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__waiting_agreement_day
+msgid "Waiting Agreement Day"
 msgstr ""
 
 #. module: sol_laboratory
@@ -20048,6 +20499,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/views/timeline/timeline_renderer.js:0
 msgid "Week"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/views/trend/trend_renderer.js:0
+msgid "Week %(week)s, %(year)s"
 msgstr ""
 
 #. module: sol_laboratory
@@ -20229,6 +20686,12 @@ msgid "Wrong signing code"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/views/trend/trend_model.js:0
+msgid "Yes"
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/laboratory_files/laboratory_folder_api.py:0
 msgid "You already have a folder named %s."
@@ -20356,6 +20819,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/plan_revision_move.py:0
+msgid "Your bookings moved to combined runs: %s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/master_data/customer.py:0
 msgid "Your citizen ID is already registered."
 msgstr ""
@@ -20469,430 +20938,4 @@ msgstr ""
 #. module: sol_laboratory
 #: model:mail.template,subject:sol_laboratory.mail_template_task_reminder
 msgid "{{ object.name }}"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_accountant
-msgid "Role: accountant"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_administrator
-msgid "Role: administrator"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_auditor
-msgid "Role: auditor"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_head_of_department
-msgid "Role: head_of_department"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_head_of_sales
-msgid "Role: head_of_sales"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_lab_head
-msgid "Role: lab_head"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_sales
-msgid "Role: sales"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_sample_delivery_staff
-msgid "Role: sample_delivery_staff"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_storekeeper
-msgid "Role: storekeeper"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_tester
-msgid "Role: tester"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_result_machine.py:0
-msgid "%(machine)s is not free for the measurement of %(result)s."
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__available_machine_ids
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__available_machine_ids
-msgid "Available Machines"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_book_machine_form
-msgid "Book"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_test_result_book_machine
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-msgid "Book a Machine"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.model,name:sol_laboratory.model_medilab_test_result_book_machine
-msgid "Book a Machine for a Test Result"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__can_book_machine
-msgid "Can Book Machine"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_book_machine_form
-msgid ""
-"No machine linked to the testing method is fit to use and free from the "
-"result's start."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_result_machine.py:0
-msgid ""
-"Only the tester who entered a draft result without a machine books a machine"
-" for it."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
-msgid "Only a proposed booking takes a slot of your choice."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
-msgid "Choose when %s starts."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
-msgid "%(machine)s is not linked to the testing method of %(booking)s."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
-msgid "Choose a machine for %s."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
-msgid "Only a proposed booking returns to the plan."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking.py:0
-msgid "Only a proposed booking changes machine."
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
-msgid "Return to Plan"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking.py:0
-msgid "%(tester)s already has %(booking)s at that time."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/plan_revision_move.py:0
-msgid ""
-"%s changed since the revision was proposed; open the plan revisions again "
-"for the recalculation."
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__held_person_id
-msgid "Held Person"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__previous_machine_id
-msgid "Previous Machine"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
-msgid ""
-"A test cannot be performed yet. Ask the head of department, or revise the "
-"quotation."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/master_data/parameter_method_feasibility.py:0
-msgid "It does not apply to the sample type."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/master_data/parameter_method_feasibility.py:0
-msgid "It needs no machine and has no duration yet."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
-msgid ""
-"No suitable equipment at present. Ask the head of department, or revise the "
-"quotation."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/master_data/parameter_method_feasibility.py:0
-msgid "Nobody of %s is authorized to test its parameter."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
-msgid ""
-"The laboratory cannot finish before the promised date. Ask the head of "
-"department."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
-msgid ""
-"The laboratory cannot finish before the promised date; it can return the "
-"results on %s. Offer the customer that date."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
-msgid "The laboratory's data is incomplete. Ask the administrator."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
-msgid ""
-"The order is incomplete: give every line a sample type and a way of testing,"
-" and the pickup day."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
-msgid "The promised date has passed. Agree a new date with the customer."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
-msgid ""
-"The subcontractor cannot take a test at present. Choose another way of "
-"testing."
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__waiting_agreement_count
-msgid "Waiting Agreement Count"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__waiting_agreement_day
-msgid "Waiting Agreement Day"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
-msgid "Moved From"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__previous_start
-msgid "Previous Proposed Start"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_end
-msgid "Proposed End"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_machine_id
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_awaiting_list
-msgid "Proposed Machine"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_previous_start
-msgid "Proposed Previous Start"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_run_size
-msgid "Proposed Run Size"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_start
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_awaiting_list
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
-msgid "Proposed Start"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:mail.message.subtype,name:sol_laboratory.event_machine_booking_proposal_moved
-msgid "Proposed slot moved"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
-msgid "Proposed: it reserves nothing until the head approves it."
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__recommended_previous_start
-msgid "Recommended Previous Start"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__recommended_run_size
-msgid "Recommended Run Size"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
-msgid "Samples in the Run"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_proposal_moved
-msgid "The plan moved the proposed slot of your task"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
-msgid "The plan moved this proposed slot; it started at"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking_placement.py:0
-msgid "The proposed slot of %(booking)s moved from %(old)s to %(new)s."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/plan_revision_move.py:0
-msgid "%(booking)s from %(old)s to %(new)s"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.actions.server,name:sol_laboratory.ir_cron_machine_bookings_combine_runs_ir_actions_server
-#: model:medilab.scheduled.job,name:sol_laboratory.scheduled_job_machine_bookings_combine_runs
-msgid "Combine machine runs"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_plan_revision__kind__combine
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_plan_revision_search
-msgid "Combined Runs"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/plan_revision_move.py:0
-msgid "Combined runs"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking_combine.py:0
-msgid ""
-"Combines runs of the same method, so the machines start %s times fewer."
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__continues
-msgid "Continues"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__runs_saved
-msgid "Runs Saved"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking_combine.py:0
-msgid "The calculation goes on once this revision is decided."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/plan_revision.py:0
-msgid ""
-"The runs changed since the revision was proposed; it was worked out again "
-"for approval."
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_plan_revision__kind__urgent
-msgid "Urgent Work"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/plan_revision_move.py:0
-msgid "Your bookings moved to combined runs: %s."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/tasks/calendar_event_mobile.py:0
-msgid "The calendar range must end after it starts and span at most %s days."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/tasks/calendar_event_mobile.py:0
-msgid "The parameter %s must be an ISO 8601 date and time."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/master_data/parameter_method.py:0
-msgid "%(method)s states no sampling requirement for %(sample_type)s."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
-msgid "%s cannot be chosen: it is archived."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/master_data/parameter_method.py:0
-msgid "It cannot be ordered online; contact Sales."
 msgstr ""

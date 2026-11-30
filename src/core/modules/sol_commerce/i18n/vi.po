@@ -1654,6 +1654,7 @@ msgstr "Tiền mặt"
 #: model:ir.ui.menu,name:sol_commerce.menu_reports_cash_flow
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cash_flow_report_graph
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cash_flow_report_pivot
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cash_flow_report_trend
 msgid "Cash Flow"
 msgstr "Dòng Tiền"
 
@@ -1901,6 +1902,7 @@ msgstr "Đang đi lấy mẫu"
 #: model:ir.ui.menu,name:sol_commerce.menu_reports_collection
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_collection_report_graph
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_collection_report_pivot
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_collection_report_trend
 msgid "Collection"
 msgstr "Hiệu Quả Thu Tiền"
 
@@ -4724,6 +4726,7 @@ msgstr "Khoản thanh toán bị từ chối: %(reason)s"
 #. module: sol_commerce
 #: model:ir.actions.act_window,name:sol_commerce.action_medilab_payment
 #: model:ir.ui.menu,name:sol_commerce.menu_payment
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cash_flow_report_trend
 msgid "Payments"
 msgstr "Thanh toán"
 
@@ -4821,6 +4824,7 @@ msgstr "Phần trăm"
 #: model:ir.ui.menu,name:sol_commerce.menu_sales_performance
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sales_performance_graph
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sales_performance_pivot
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sales_performance_trend
 msgid "Performance"
 msgstr "Hiệu quả bán hàng"
 
@@ -5409,6 +5413,11 @@ msgid "Receivables"
 msgstr "Công Nợ Phải Thu"
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cash_flow_report_trend
+msgid "Received"
+msgstr "Đã nhận"
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_account_payment__received_at
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_collection__received_at
 msgid "Received At"
@@ -5657,6 +5666,7 @@ msgstr "Tiến Trình Trả Kết Quả"
 #: model:ir.ui.menu,name:sol_commerce.menu_revenue_report
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_revenue_report_graph
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_revenue_report_pivot
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_revenue_report_trend
 msgid "Revenue"
 msgstr "Doanh Thu"
 

@@ -312,6 +312,23 @@ Acceptance criteria:
 - A message in a group conversation is pushed to every member except its author and those who muted it.
 - A record discussion does not grant access to records the participant cannot read.
 
+#### SH-15 Report trends
+
+A report whose measures change over time opens on its trends: one small line chart per measure, by month, so the measures are read together although their units differ.
+
+- **Cards.** Each measure is a card with its name, its value in the latest month, the change from the month before and a line chart of its months with its own scale. Hovering a month shows its value. The cards fill a grid of up to three columns on a wide window and one on a phone.
+- **Better or worse.** The change is green when the measure moved the way its report calls better, such as fewer overdue tests, red when it moved the other way, and grey when it did not change or its report calls neither way better. An arrow and the sign of the change say the same.
+- **Period.** Without a filter on the report's date, the trends show the last six months, the current one included. A filter on that date shows its months instead, up to the current one unless later months have records. Grouping by that date by day, week, quarter or year shows those periods instead of months.
+- **Filters and groupings.** The trends count only the records the search's filters keep. Grouping by anything else draws one line per group in each card, and the card's value and change stay those of all the groups together.
+- **Empty months.** A month without records counts zero, and an average without records, such as the days to pay, leaves the month empty.
+- **Details.** Clicking a card opens the report's graph of that measure by the same periods, filters and groupings. The pivot table, the graph and the list stay in the view switcher.
+
+Acceptance criteria:
+
+- A filter on one customer changes every card to that customer's figures.
+- A fall in overdue tests shows green and a fall in completed tests shows red.
+- Grouping by department draws one line per department in every card.
+
 ## II. External systems integration
 
 All integrations are optional and enabled in the settings. Credentials come from configuration files (SH-03), never from the database. Every call is logged in the audit trail (SH-05), and a provider outage never loses a business action: it is queued and retried (SH-09).

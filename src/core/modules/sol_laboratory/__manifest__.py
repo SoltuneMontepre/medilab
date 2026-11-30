@@ -147,6 +147,7 @@
             "sol_laboratory/static/src/views/control_panel/*",
             "sol_laboratory/static/src/views/form/*",
             "sol_laboratory/static/src/views/timeline/*",
+            "sol_laboratory/static/src/views/trend/*",
             "sol_laboratory/static/src/tasks/dashboard/*",
             "sol_laboratory/static/src/testing/*",
             "sol_laboratory/static/src/system/my_signature/*",

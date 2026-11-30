@@ -194,13 +194,15 @@ Acceptance criteria:
 
 | Rule | Description |
 | --- | --- |
-| Department statistics | For the chosen period show completed sample tests, the share completed on time, average receipt-to-approval time, overdue sample tests, retests and workload per person. The head sees their department; the Lab Head sees all departments. |
-| Measures | A sample test belongs to the department of its latest testing task. It is completed in the period it is first approved, which the lab head sending its result back or a correction does not move, and on time when first approved by its internal due date; the receipt-to-approval time runs from its sample's receipt to that approval. It is overdue at the end of a period when its due date is before that end, it reached its department by then and it was neither approved nor cancelled by then, so a test cancelled after the period still counts in it. A sample test reaches its department when its testing task opens, once the department scans the sample's label; one whose sample the department has not scanned, is on hold or waits for payment has reached none. A retest is a result entered in the period for a sample test that already had one; a correction version is not. Workload per person is the bookings starting in the period, other than cancelled ones, and their booked hours. A share or average without completed tests stays empty. |
+| Department statistics | For the chosen period show completed sample tests, the share completed on time, average receipt-to-approval time, overdue sample tests, retests and workload per person. Without a chosen period they cover the last six months, the current one included. The head sees their department; the Lab Head sees all departments. |
+| Trends | The statistics open on their [trends](../../shared.md#sh-15-report-trends), by month of the date each row counts on. More completed tests and a higher on-time share are better; more overdue tests, more retests and a longer receipt-to-approval time are worse; bookings and booked hours are neither. |
+| Measures | A sample test belongs to the department of its latest testing task. It is completed in the period it is first approved, which the lab head sending its result back or a correction does not move, and on time when first approved by its internal due date; the receipt-to-approval time runs from its sample's receipt to that approval. It is overdue at the end of each month of the period, and at the end of the period, when its due date is before that moment, it reached its department by then and it was neither approved nor cancelled by then, so a test cancelled after a month still counts in it; for the current month that moment is now. A test overdue at several month ends counts once at each, so a total over months adds them up. A sample test reaches its department when its testing task opens, once the department scans the sample's label; one whose sample the department has not scanned, is on hold or waits for payment has reached none. A retest is a result entered in the period for a sample test that already had one; a correction version is not. Workload per person is the bookings starting in the period, other than cancelled ones, and their booked hours. A share or average without completed tests stays empty. |
 
 Acceptance criteria:
 
 - Department filtering applies to all six measures and the underlying records.
 - The Lab Head can compare the same period across departments.
+- A test due in March and still open at the end of May counts as overdue in March, April and May.
 
 ## III. Related documents
 

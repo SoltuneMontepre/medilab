@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 19:52+0000\n"
-"PO-Revision-Date: 2026-11-29 19:52+0000\n"
+"POT-Creation-Date: 2026-11-30 13:28+0000\n"
+"PO-Revision-Date: 2026-11-30 13:28+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -1603,6 +1603,7 @@ msgstr ""
 #: model:ir.ui.menu,name:sol_commerce.menu_reports_cash_flow
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cash_flow_report_graph
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cash_flow_report_pivot
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cash_flow_report_trend
 msgid "Cash Flow"
 msgstr ""
 
@@ -1844,6 +1845,7 @@ msgstr ""
 #: model:ir.ui.menu,name:sol_commerce.menu_reports_collection
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_collection_report_graph
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_collection_report_pivot
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_collection_report_trend
 msgid "Collection"
 msgstr ""
 
@@ -4629,6 +4631,7 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.actions.act_window,name:sol_commerce.action_medilab_payment
 #: model:ir.ui.menu,name:sol_commerce.menu_payment
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cash_flow_report_trend
 msgid "Payments"
 msgstr ""
 
@@ -4726,6 +4729,7 @@ msgstr ""
 #: model:ir.ui.menu,name:sol_commerce.menu_sales_performance
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sales_performance_graph
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sales_performance_pivot
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sales_performance_trend
 msgid "Performance"
 msgstr ""
 
@@ -5312,6 +5316,11 @@ msgid "Receivables"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cash_flow_report_trend
+msgid "Received"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_account_payment__received_at
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_collection__received_at
 msgid "Received At"
@@ -5560,6 +5569,7 @@ msgstr ""
 #: model:ir.ui.menu,name:sol_commerce.menu_revenue_report
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_revenue_report_graph
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_revenue_report_pivot
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_revenue_report_trend
 msgid "Revenue"
 msgstr ""
 
@@ -6450,6 +6460,18 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_feasibility.py:0
+msgid "The order is incomplete: add a parameter or service package."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_feasibility.py:0
+msgid "The order is incomplete: choose %s."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
 msgid "The order must be confirmed before the samples are collected."
 msgstr ""
@@ -7308,6 +7330,18 @@ msgid "Your tax code is registered. Contact the laboratory to change it."
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_feasibility.py:0
+msgid "a sample type for %s line(s)"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_feasibility.py:0
+msgid "a way of testing for %s line(s)"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
 msgid "are too late for your results."
 msgstr ""
@@ -7386,37 +7420,13 @@ msgid ""
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
-#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
-msgid "working days of receiving the samples"
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_feasibility.py:0
-msgid "The order is incomplete: add a parameter or service package."
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_feasibility.py:0
-msgid "a sample type for %s line(s)"
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_feasibility.py:0
-msgid "a way of testing for %s line(s)"
-msgstr ""
-
-#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_feasibility.py:0
 msgid "the pickup day"
 msgstr ""
 
 #. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_feasibility.py:0
-msgid "The order is incomplete: choose %s."
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+msgid "working days of receiving the samples"
 msgstr ""

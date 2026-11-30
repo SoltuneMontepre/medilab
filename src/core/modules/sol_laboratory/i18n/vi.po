@@ -73,6 +73,12 @@ msgstr ""
 "%(booking)s, dự kiến từ %(start)s, đã được trả về kế hoạch. %(reason)s"
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/views/trend/trend_renderer.js:0
+msgid "%(change)s vs %(period)s"
+msgstr "%(change)s so với %(period)s"
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task_reassign.py:0
 msgid "%(count)s tasks go to %(holder)s."
@@ -1156,7 +1162,6 @@ msgstr "Mã SHA-256 gồm 64 chữ số thập lục phân."
 #. odoo-python
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_laboratory_content_sha256_format
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_laboratory_upload_claimed_sha256_format
-#: code:addons/sol_laboratory/models/laboratory_files/laboratory_content.py:0
 msgid "A SHA-256 is 64 lowercase hexadecimal digits."
 msgstr "SHA-256 gồm 64 chữ số thập lục phân viết thường."
 
@@ -1231,7 +1236,6 @@ msgstr "Một sự kiện lịch chỉ hiển thị một lịch đặt máy."
 
 #. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_approval_level_active_sequence_unique
-#: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_approval_level_sequence_unique
 msgid "A chain cannot have two levels in the same position."
 msgstr "Một chuỗi không thể có hai cấp ở cùng một vị trí."
 
@@ -1277,7 +1281,6 @@ msgstr "Nội dung luôn giữ khóa đối tượng của nó."
 #. module: sol_laboratory
 #. odoo-python
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_laboratory_content_size_positive
-#: code:addons/sol_laboratory/models/laboratory_files/laboratory_content.py:0
 msgid "A content's size cannot be negative."
 msgstr "Kích thước của nội dung không thể âm."
 
@@ -1374,7 +1377,6 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_laboratory_upload_claimed_size_range
-#: code:addons/sol_laboratory/models/laboratory_files/laboratory_upload.py:0
 msgid "A file uploaded is at most 5 GiB."
 msgstr "Tệp tải lên tối đa 5 GiB."
 
@@ -2071,7 +2073,6 @@ msgstr "Mỗi phiên bản chỉ do một phiên chỉnh sửa lưu."
 #. module: sol_laboratory
 #. odoo-python
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_laboratory_upload_version_unique
-#: code:addons/sol_laboratory/models/laboratory_files/laboratory_upload.py:0
 msgid "A version is stored by one upload only."
 msgstr "Một phiên bản chỉ được lưu bởi một lần tải lên."
 
@@ -2231,7 +2232,6 @@ msgstr "Dòng phạm vi công nhận"
 #. odoo-python
 #: code:addons/sol_laboratory/models/master_data/parameter_method_sample_type.py:0
 #: code:addons/sol_laboratory/models/testing/sample_test.py:0
-#: code:addons/sol_laboratory/models/master_data/parameter_method.py:0
 msgid "Accreditation is computed from certificates; it cannot be set by hand."
 msgstr "Công nhận được tính từ giấy chứng nhận; không thể gán thủ công."
 
@@ -2267,7 +2267,6 @@ msgstr "Hành động"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__message_needaction
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__message_needaction
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__message_needaction
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__message_needaction
 msgid "Action Needed"
 msgstr "Cần xử lý"
 
@@ -2645,7 +2644,6 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_laboratory_content_object_key_format
-#: code:addons/sol_laboratory/models/laboratory_files/laboratory_content.py:0
 msgid "An object key is 32 lowercase hexadecimal digits."
 msgstr "Khóa đối tượng gồm 32 chữ số thập lục phân viết thường."
 
@@ -2698,7 +2696,6 @@ msgstr "Bắt Đầu Phân Tích"
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_laboratory_device__platform__android
-#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_mobile_device__platform__android
 msgid "Android"
 msgstr "Android"
 
@@ -3258,7 +3255,6 @@ msgstr "Tệp Đính Kèm"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__message_attachment_count
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__message_attachment_count
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__message_attachment_count
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__message_attachment_count
 msgid "Attachment Count"
 msgstr "Số tệp đính kèm"
 
@@ -3381,8 +3377,8 @@ msgid "Automatically post bills for this trusted partner"
 msgstr "Tự động vào sổ hoá đơn đối với đối tác tin cậy này"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,help:sol_laboratory.field_medilab_subcontractor__receipt_reminder_email
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_customer__receipt_reminder_email
+#: model:ir.model.fields,help:sol_laboratory.field_medilab_subcontractor__receipt_reminder_email
 msgid ""
 "Automatically send a confirmation email to the vendor X days before the "
 "expected receipt date, asking him to confirm the exact date."
@@ -3663,8 +3659,8 @@ msgid "Built-in"
 msgstr "Tích Hợp Sẵn"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__buyer_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__buyer_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__buyer_id
 msgid "Buyer"
 msgstr "Bên mua"
 
@@ -4121,6 +4117,12 @@ msgstr "Chỉ đổi ngày trả kết quả dự kiến sau khi khách hàng đ
 #: code:addons/sol_laboratory/models/sample_collection/test_request_plan.py:0
 msgid "Change the expected return date with Change Return Date."
 msgstr "Đổi ngày trả kết quả dự kiến bằng Đổi Ngày Trả Kết Quả."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/views/trend/trend_view.xml:0
+msgid "Change the filters to show other periods."
+msgstr "Đổi bộ lọc để xem các kỳ khác."
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_entry__change_ids
@@ -4741,7 +4743,6 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_laboratory_content_verified_sha256_unique
-#: code:addons/sol_laboratory/models/laboratory_files/laboratory_content.py:0
 msgid "Content with this SHA-256 is already stored."
 msgstr "Nội dung có SHA-256 này đã được lưu."
 
@@ -5207,6 +5208,7 @@ msgstr "Tạo từ máy tính"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_field__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__create_uid
@@ -5214,7 +5216,6 @@ msgstr "Tạo từ máy tính"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_uid
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__create_uid
 msgid "Created by"
 msgstr "Người tạo"
 
@@ -5314,6 +5315,7 @@ msgstr "Người tạo"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_field__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__create_date
@@ -5321,7 +5323,6 @@ msgstr "Người tạo"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_date
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__create_date
 msgid "Created on"
 msgstr "Ngày tạo"
 
@@ -5423,8 +5424,8 @@ msgid "Customer Contact"
 msgstr "Liên Hệ Khách Hàng"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__property_stock_customer
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__property_stock_customer
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__property_stock_customer
 msgid "Customer Location"
 msgstr "Vị trí khách hàng"
 
@@ -5544,8 +5545,8 @@ msgid "Day"
 msgstr "Ngày"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__reminder_date_before_receipt
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__reminder_date_before_receipt
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__reminder_date_before_receipt
 msgid "Days Before Receipt"
 msgstr "Ngày trước khi nhận hàng"
 
@@ -6112,10 +6113,10 @@ msgstr "Cấp dưới trực tiếp"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_reassign_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_reject_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_template_change_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_book_machine_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_reject_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_period_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_user_link_form
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_book_machine_form
 msgid "Discard"
 msgstr "Hủy"
 
@@ -6308,6 +6309,7 @@ msgstr "Hiển thị báo cáo PDF mẫu hóa đơn"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_field__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__display_name
@@ -6326,7 +6328,6 @@ msgstr "Hiển thị báo cáo PDF mẫu hóa đơn"
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__display_name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
 
@@ -6511,8 +6512,8 @@ msgstr "Tải Xuống"
 
 #. module: sol_laboratory
 #: model:ir.actions.act_url,name:sol_laboratory.action_medilab_sync_download
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form_laboratory_files
 #: model:ir.ui.menu,name:sol_laboratory.menu_medilab_sync_download
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form_laboratory_files
 msgid "Download Medilab Sync"
 msgstr "Tải Medilab Sync"
 
@@ -6639,7 +6640,6 @@ msgstr "Sao chép đối tác ngân hàng"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_run__duration
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_scheduled_job__last_run_duration
 msgid "Duration"
 msgstr "Thời Lượng"
 
@@ -6680,7 +6680,6 @@ msgstr "Mỗi tác vụ định kỳ có cron riêng."
 #. module: sol_laboratory
 #. odoo-python
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_laboratory_content_object_key_unique
-#: code:addons/sol_laboratory/models/laboratory_files/laboratory_content.py:0
 msgid "Each object of the bucket is one content."
 msgstr "Mỗi đối tượng trong kho lưu trữ là một nội dung."
 
@@ -7168,7 +7167,6 @@ msgstr "Mã xác nhận email"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.res_config_settings_view_form_audit
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.res_config_settings_view_form
 msgid "Email Delivery"
 msgstr "Gửi email"
 
@@ -7573,8 +7571,6 @@ msgstr "Đang chờ mẫu"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__expected_date
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__expected_date
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__committed_date
 msgid "Expected Date"
 msgstr "Ngày hẹn trả kết quả"
 
@@ -7921,7 +7917,6 @@ msgstr "Có thời hạn"
 #. module: sol_laboratory
 #: model:ir.actions.server,name:sol_laboratory.ir_cron_laboratory_folder_retention_review_ir_actions_server
 #: model:medilab.scheduled.job,name:sol_laboratory.scheduled_job_laboratory_folder_retention_review
-#: model:ir.cron,name:sol_laboratory.ir_cron_laboratory_folder_retention_review
 msgid "Flag expired laboratory folders for review"
 msgstr "Đánh dấu thư mục phòng thí nghiệm quá hạn để rà soát"
 
@@ -7966,7 +7961,6 @@ msgstr "Thư mục"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__message_follower_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__message_follower_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__message_follower_ids
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__message_follower_ids
 msgid "Followers"
 msgstr "Người theo dõi"
 
@@ -7978,7 +7972,6 @@ msgstr "Người theo dõi"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__message_partner_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__message_partner_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__message_partner_ids
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__message_partner_ids
 msgid "Followers (Partners)"
 msgstr "Người theo dõi (liên hệ)"
 
@@ -8277,7 +8270,6 @@ msgstr "Bàn giao"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__has_message
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__has_message
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__has_message
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__has_message
 msgid "Has Message"
 msgstr "Có tin nhắn"
 
@@ -8557,6 +8549,7 @@ msgstr "Hr trạng thái hiện diện"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_field__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__id
@@ -8575,7 +8568,6 @@ msgstr "Hr trạng thái hiện diện"
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__id
 msgid "ID"
 msgstr "ID"
 
@@ -8643,7 +8635,6 @@ msgstr "Phiên chỉnh sửa không hoạt động (giờ)"
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_subcontractor__message_needaction
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_task__message_needaction
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_test_request__message_needaction
-#: model:ir.model.fields,help:sol_laboratory.field_medilab_sample__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr "Nếu chọn, tin nhắn mới cần bạn chú ý."
 
@@ -8662,8 +8653,6 @@ msgstr "Nếu chọn, tin nhắn mới cần bạn chú ý."
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_task__message_has_sms_error
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_test_request__message_has_error
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_test_request__message_has_sms_error
-#: model:ir.model.fields,help:sol_laboratory.field_medilab_sample__message_has_error
-#: model:ir.model.fields,help:sol_laboratory.field_medilab_sample__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Nếu chọn, một số tin nhắn bị lỗi gửi."
 
@@ -8877,8 +8866,8 @@ msgid "Integration"
 msgstr "Tích Hợp"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,help:sol_laboratory.field_medilab_subcontractor__purchase_incoterm_id
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_customer__purchase_incoterm_id
+#: model:ir.model.fields,help:sol_laboratory.field_medilab_subcontractor__purchase_incoterm_id
 msgid ""
 "International Commercial Terms are a series of predefined commercial terms "
 "used in international transactions."
@@ -8963,7 +8952,6 @@ msgstr "Là chức danh tùy chỉnh"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__message_is_follower
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__message_is_follower
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__message_is_follower
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__message_is_follower
 msgid "Is Follower"
 msgstr "Đang theo dõi"
 
@@ -9096,10 +9084,6 @@ msgstr "Cần bật JavaScript để mở trình chỉnh sửa."
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__job_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_item__job_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_run__job_id
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_item_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_run_search
 msgid "Job"
 msgstr "Chức vụ"
 
@@ -9178,11 +9162,11 @@ msgstr "Khóa"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_document_lock__kind
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_sync_rule__kind
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__kind
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__kind
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic__kind
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_archive_file_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_sync_rule_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_search
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__kind
 msgid "Kind"
 msgstr "Loại"
 
@@ -9520,6 +9504,7 @@ msgstr "Lần thấy gần nhất"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_field__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__write_uid
@@ -9527,7 +9512,6 @@ msgstr "Lần thấy gần nhất"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_uid
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__write_uid
 msgid "Last Updated by"
 msgstr "Cập nhật lần cuối bởi"
 
@@ -9627,6 +9611,7 @@ msgstr "Cập nhật lần cuối bởi"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_field__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__write_date
@@ -9634,7 +9619,6 @@ msgstr "Cập nhật lần cuối bởi"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_date
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__write_date
 msgid "Last Updated on"
 msgstr "Cập nhật lần cuối vào"
 
@@ -9807,7 +9791,6 @@ msgstr "Đang tải trình chỉnh sửa..."
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__location_display
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method_step__location_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_location_search
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__location
 msgid "Location"
 msgstr "Vị trí"
 
@@ -9974,7 +9957,6 @@ msgstr "Khóa"
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_partner__log_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__log_ids
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_run_form
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 msgid "Log"
 msgstr "Nhật Ký"
 
@@ -9997,9 +9979,9 @@ msgstr "Kinh độ"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__machine_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__machine_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__machine_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__machine_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__machine_id
 msgid "Machine"
 msgstr "Máy"
 
@@ -10149,7 +10131,6 @@ msgstr "Bắt buộc"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_config_settings__mandatory_email_retry_count
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.res_config_settings_view_form
 msgid "Mandatory Email Retries"
 msgstr "Số lần thử gửi lại email bắt buộc"
 
@@ -10361,7 +10342,6 @@ msgstr "Tin nhắn"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__message_has_error
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__message_has_error
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__message_has_error
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__message_has_error
 msgid "Message Delivery error"
 msgstr "Lỗi gửi tin nhắn"
 
@@ -10376,14 +10356,14 @@ msgid "Message Subtype"
 msgstr "Loại tin nhắn"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__purchase_warn_msg
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__purchase_warn_msg
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__purchase_warn_msg
 msgid "Message for Purchase Order"
 msgstr "Tin nhắn cho đơn mua hàng"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__picking_warn_msg
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__picking_warn_msg
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__picking_warn_msg
 msgid "Message for Stock Picking"
 msgstr "Thông báo về lấy hàng"
 
@@ -10395,7 +10375,6 @@ msgstr "Thông báo về lấy hàng"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__message_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__message_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__message_ids
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__message_ids
 msgid "Messages"
 msgstr "Tin nhắn"
 
@@ -10494,7 +10473,6 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
 msgid "Missed"
 msgstr "Bị lỡ"
 
@@ -10848,6 +10826,12 @@ msgid "Next up"
 msgstr "Việc tiếp theo"
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/views/trend/trend_model.js:0
+msgid "No"
+msgstr "Không"
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/test_request_estimate.py:0
 msgid ""
@@ -10856,6 +10840,12 @@ msgid ""
 msgstr ""
 "Không có người được phân quyền và máy nào còn trống cho %(way)s trong "
 "%(days)s ngày tới."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/views/trend/trend_view.xml:0
+msgid "No data"
+msgstr "Không có dữ liệu"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_due_date_change_form
@@ -11009,6 +10999,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/views/timeline/timeline_model.js:0
+#: code:addons/sol_laboratory/static/src/views/trend/trend_model.js:0
 msgid "None"
 msgstr "Không có"
 
@@ -11195,13 +11186,12 @@ msgstr "Số"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__message_needaction_counter
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__message_needaction_counter
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__message_needaction_counter
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__message_needaction_counter
 msgid "Number of Actions"
 msgstr "Số việc cần xử lý"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,help:sol_laboratory.field_medilab_subcontractor__reminder_date_before_receipt
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_customer__reminder_date_before_receipt
+#: model:ir.model.fields,help:sol_laboratory.field_medilab_subcontractor__reminder_date_before_receipt
 msgid "Number of days to send reminder email before the promised receipt date"
 msgstr "Số ngày gửi email nhắc nhở trước ngày nhận hàng đã thỏa thuận"
 
@@ -11213,7 +11203,6 @@ msgstr "Số ngày gửi email nhắc nhở trước ngày nhận hàng đã th�
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__message_has_error_counter
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__message_has_error_counter
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__message_has_error_counter
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__message_has_error_counter
 msgid "Number of errors"
 msgstr "Số lỗi"
 
@@ -11225,7 +11214,6 @@ msgstr "Số lỗi"
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_subcontractor__message_needaction_counter
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_task__message_needaction_counter
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_test_request__message_needaction_counter
-#: model:ir.model.fields,help:sol_laboratory.field_medilab_sample__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr "Số tin nhắn cần xử lý"
 
@@ -11237,7 +11225,6 @@ msgstr "Số tin nhắn cần xử lý"
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_subcontractor__message_has_error_counter
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_task__message_has_error_counter
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_test_request__message_has_error_counter
-#: model:ir.model.fields,help:sol_laboratory.field_medilab_sample__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr "Số tin nhắn bị lỗi gửi"
 
@@ -14805,8 +14792,8 @@ msgid "Public Holidays"
 msgstr "Ngày Lễ"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__purchase_order_count
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__purchase_order_count
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__purchase_order_count
 msgid "Purchase Order Count"
 msgstr "Số đơn mua hàng"
 
@@ -14841,6 +14828,12 @@ msgstr "Đã đẩy thông báo tới %(user)s trên %(platform)s"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 msgid "Put On Hold"
 msgstr "Tạm Giữ Mẫu"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/views/trend/trend_renderer.js:0
+msgid "Q%(quarter)s %(year)s"
+msgstr "Q%(quarter)s %(year)s"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_my_signature__authenticator_qr
@@ -14895,14 +14888,13 @@ msgid "Raised by Me"
 msgstr "Do tôi tạo"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__rating_ids
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__rating_ids
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__rating_ids
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__rating_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_chatter_mixin__rating_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__rating_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__rating_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_scheduled_job__rating_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__rating_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__rating_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__rating_ids
 msgid "Ratings"
 msgstr "Đánh giá"
 
@@ -15284,8 +15276,8 @@ msgid "Receipt"
 msgstr "Tiếp nhận"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__receipt_reminder_email
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__receipt_reminder_email
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__receipt_reminder_email
 msgid "Receipt Reminder"
 msgstr "Nhắc nhở nhận hàng"
 
@@ -15960,10 +15952,10 @@ msgstr "Khôi phục từ"
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__value_display
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__result_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__result_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__result_id
 msgid "Result"
 msgstr "Kết quả"
 
@@ -16382,7 +16374,6 @@ msgstr "Dấu vân tay SHA-256"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__message_has_sms_error
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__message_has_sms_error
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__message_has_sms_error
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr "Lỗi gửi SMS"
 
@@ -16462,7 +16453,6 @@ msgstr "Mẫu %s cần có cách hủy mẫu, trên mẫu hoặc trên loại m�
 #. module: sol_laboratory
 #: code:addons/sol_laboratory/models/sample_collection/test_request_collection.py:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
-#: model:ir.ui.menu,name:sol_laboratory.menu_sample_collection_root
 msgid "Sample Collection"
 msgstr "Giao Nhận Mẫu"
 
@@ -16785,7 +16775,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_location_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_form_bookings
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_scheduled_job_form
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 msgid "Schedule"
 msgstr "Lịch"
 
@@ -17057,7 +17046,6 @@ msgstr "Ký phiên bản của tệp phòng thí nghiệm"
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_signature
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__signature_attachment_id
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 msgid "Signature"
 msgstr "Chữ Ký"
 
@@ -17483,7 +17471,6 @@ msgstr "Thống kê"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_search
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_scheduled_job__last_run_status
 msgid "Status"
 msgstr "Trạng thái"
 
@@ -17644,7 +17631,6 @@ msgstr "Văn Bản Đề Xuất"
 #. module: sol_laboratory
 #: model:ir.actions.server,name:sol_laboratory.ir_cron_sample_tests_at_risk_summary_ir_actions_server
 #: model:medilab.scheduled.job,name:sol_laboratory.scheduled_job_sample_tests_at_risk_summary
-#: code:addons/sol_laboratory/models/system/machine_booking_scheduled_job.py:0
 msgid "Summary of sample tests at risk"
 msgstr "Tổng hợp chỉ tiêu của mẫu có nguy cơ trễ hạn"
 
@@ -17654,8 +17640,8 @@ msgid "Sunday"
 msgstr "Chủ nhật"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__property_purchase_currency_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__property_purchase_currency_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__property_purchase_currency_id
 msgid "Supplier Currency"
 msgstr "Tiền tệ của nhà cung cấp"
 
@@ -17765,7 +17751,6 @@ msgid "Tasks of %s are created by the system."
 msgstr "Nhiệm vụ của %s do hệ thống tạo."
 
 #. module: sol_laboratory
-#: model:res.country,vat_label:base.vn
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__vat
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__vat
 msgid "Tax ID"
@@ -18023,6 +18008,7 @@ msgstr "Lịch thử nghiệm"
 #: model:ir.ui.menu,name:sol_laboratory.menu_testing_statistic
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_graph
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_pivot
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_trend
 msgid "Testing Statistics"
 msgstr "Thống Kê Thử Nghiệm"
 
@@ -18970,7 +18956,6 @@ msgstr "Kỳ báo cáo phải kết thúc vào hoặc sau ngày bắt đầu."
 
 #. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_parameter_authorization_person_parameter_unique
-#: model:medilab.permission,name:sol_laboratory.permission_overtime_create_all
 msgid "The person is already authorized to test this parameter."
 msgstr "Nhân sự đã được phép thử chỉ tiêu này."
 
@@ -19288,23 +19273,22 @@ msgstr "Thời gian xác nhận ký từ %(low)s đến %(high)s phút."
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_approval.py:0
-#: code:addons/sol_laboratory/models/testing/machine_booking_plan.py:0
 msgid ""
 "The slot of %s was taken meanwhile; open the plan again for its new slot."
 msgstr ""
 "Khung giờ của %s vừa bị chiếm; hãy mở lại kế hoạch để xem khung giờ mới."
 
 #. module: sol_laboratory
-#: model:ir.model.fields,help:sol_laboratory.field_medilab_subcontractor__property_stock_customer
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_customer__property_stock_customer
+#: model:ir.model.fields,help:sol_laboratory.field_medilab_subcontractor__property_stock_customer
 msgid ""
 "The stock location used as destination when sending goods to this contact."
 msgstr ""
 "Vị trí tồn kho được dùng làm vị trí đích khi giao hàng tới liên hệ này."
 
 #. module: sol_laboratory
-#: model:ir.model.fields,help:sol_laboratory.field_medilab_subcontractor__property_stock_supplier
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_customer__property_stock_supplier
+#: model:ir.model.fields,help:sol_laboratory.field_medilab_subcontractor__property_stock_supplier
 msgid ""
 "The stock location used as source when receiving goods from this contact."
 msgstr ""
@@ -19491,14 +19475,12 @@ msgstr "Máy tính này đã tạo một thư mục với Idempotency-Key này."
 #. module: sol_laboratory
 #. odoo-python
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_laboratory_file_version_device_idempotency_key_unique
-#: code:addons/sol_laboratory/models/laboratory_files/laboratory_file_version.py:0
 msgid "This computer already made a version with this Idempotency-Key."
 msgstr "Máy tính này đã tạo một phiên bản với Idempotency-Key này."
 
 #. module: sol_laboratory
 #. odoo-python
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_laboratory_upload_device_idempotency_key_unique
-#: code:addons/sol_laboratory/models/laboratory_files/laboratory_upload.py:0
 msgid "This computer already prepared an upload with this Idempotency-Key."
 msgstr "Máy tính này đã chuẩn bị một lần tải lên với Idempotency-Key này."
 
@@ -19535,8 +19517,8 @@ msgid "This content is no longer available for a new version."
 msgstr "Nội dung này không còn khả dụng để tạo phiên bản mới."
 
 #. module: sol_laboratory
-#: model:ir.model.fields,help:sol_laboratory.field_medilab_subcontractor__property_purchase_currency_id
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_customer__property_purchase_currency_id
+#: model:ir.model.fields,help:sol_laboratory.field_medilab_subcontractor__property_purchase_currency_id
 msgid "This currency will be used for purchases from the current partner"
 msgstr "Tiền tệ này sẽ được sử dụng để mua hàng từ nhà đối tác hiện tại"
 
@@ -20065,6 +20047,12 @@ msgid "Tracking Number"
 msgstr "Mã vận đơn"
 
 #. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__ir_actions_act_window_view__view_mode__trend
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__ir_ui_view__type__trend
+msgid "Trends"
+msgstr "Xu hướng"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_type__trigger
 msgid "Trigger"
 msgstr "Sự kiện tạo"
@@ -20278,8 +20266,6 @@ msgstr "Ngưỡng khẩn (giờ)"
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_test__priority__urgent
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__is_urgent
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__is_urgent
 msgid "Urgent"
 msgstr "Khẩn"
 
@@ -20418,20 +20404,20 @@ msgid "Value"
 msgstr "Giá trị"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__purchase_incoterm_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__purchase_incoterm_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__purchase_incoterm_id
 msgid "Vendor Incoterm"
 msgstr "Incoterm của nhà cung cấp"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__purchase_incoterm_location
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__purchase_incoterm_location
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__purchase_incoterm_location
 msgid "Vendor Incoterm Location"
 msgstr "Địa điểm Incoterm của nhà cung cấp"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__property_stock_supplier
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__property_stock_supplier
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__property_stock_supplier
 msgid "Vendor Location"
 msgstr "Vị trí nhà cung cấp"
 
@@ -20449,7 +20435,6 @@ msgstr "Đã xác minh"
 #. module: sol_laboratory
 #. odoo-python
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_laboratory_content_computed_once_settled
-#: code:addons/sol_laboratory/models/laboratory_files/laboratory_content.py:0
 msgid "Verified content has the size and SHA-256 the server computed."
 msgstr "Nội dung đã xác minh có kích thước và SHA-256 do máy chủ tính."
 
@@ -20600,6 +20585,12 @@ msgid "Visa No"
 msgstr "Số Visa"
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/views/trend/trend_renderer.js:0
+msgid "W%(week)s"
+msgstr "T%(week)s"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__wage
 msgid "Wage"
 msgstr "Lương"
@@ -20616,8 +20607,6 @@ msgstr "Chờ Duyệt"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__check_preview
-#: code:addons/sol_laboratory/models/testing/machine_booking_capacity.py:0
-#: code:addons/sol_laboratory/models/master_data/parameter_authorization.py:0
 msgid "Warning"
 msgstr "Cảnh báo"
 
@@ -20701,7 +20690,6 @@ msgstr "Cách Thử"
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_parameter__method_ids
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_parameter_form
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__parameter_method_ids
 msgid "Ways of Testing"
 msgstr "Cách Thử"
 
@@ -20736,6 +20724,12 @@ msgstr "Thứ Tư"
 #: code:addons/sol_laboratory/static/src/views/timeline/timeline_renderer.js:0
 msgid "Week"
 msgstr "Tuần"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/views/trend/trend_renderer.js:0
+msgid "Week %(week)s, %(year)s"
+msgstr "Tuần %(week)s, %(year)s"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__description
@@ -20922,6 +20916,12 @@ msgstr "Ghi lúc"
 #: code:addons/sol_laboratory/models/system/person_signature.py:0
 msgid "Wrong signing code"
 msgstr "Mã ký sai"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/views/trend/trend_model.js:0
+msgid "Yes"
+msgstr "Có"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -21136,7 +21136,6 @@ msgstr "giờ tổng cộng; lượt đặt này chỉ giữ máy trong thời g
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_laboratory_device__platform__ios
-#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_mobile_device__platform__ios
 msgid "iOS"
 msgstr "iOS"
 
