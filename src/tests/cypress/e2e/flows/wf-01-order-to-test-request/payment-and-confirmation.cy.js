@@ -1,6 +1,6 @@
 import { openTab } from "../../../support/form";
 import { callAs, callRefused } from "../../../support/odoo";
-import { CUSTOMERS, SAMPLING_LINES, orderAt, payAdvance } from "./setup";
+import { CUSTOMERS, SAMPLING_LINES, orderAt } from "./setup";
 
 describe("WF-01 order confirmation and test request (F-10)", () => {
   it("TC-F10-01 carries the accepted quotation's expected samples to the test request", () => {
@@ -35,21 +35,6 @@ describe("WF-01 order confirmation and test request (F-10)", () => {
       cy.get(".modal").should("not.exist");
       cy.get(".o_statusbar_buttons button[name=action_start_sample_collection]").should("not.exist");
       cy.readRecord(order, ["order_status"]).its("order_status").should("eq", "confirmed");
-    });
-  });
-
-  it("TC-F10-02 holds an unpaid portal order sent without an advance or credit when the balance is due before collection", () => {
-    orderAt("confirmed", { advance: false }).then((order) => {
-      cy.signInAs("sales");
-      cy.openRecord(order);
-      cy.readRecord(order, ["payment_status", "balance_due"]).should((read) => {
-        expect(read.payment_status).not.to.equal("paid");
-        expect(read.balance_due).to.equal("before_collection");
-      });
-      cy.get(".o_statusbar_buttons button[name=action_start_sample_collection]").should("not.exist");
-      payAdvance(order);
-      cy.openRecord(order);
-      cy.get(".o_statusbar_buttons button[name=action_start_sample_collection]:visible").should("exist");
     });
   });
 });

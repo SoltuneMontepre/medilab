@@ -1476,14 +1476,6 @@ msgstr ""
 "tuyến qua đường dẫn đã gửi, hoặc bộ phận kinh doanh ghi nhận tiền mặt."
 
 #. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
-msgid ""
-"Balance due before collection: %(amount)s is still unpaid. The customer pays"
-" it online from the link we sent them, or Sales records a cash payment."
-msgstr "Phần còn lại cần thu trước khi lấy mẫu: %(amount)s vẫn chưa được thanh toán. Khách hàng thanh toán trực tuyến qua đường dẫn đã gửi, hoặc bộ phận kinh doanh ghi nhận tiền mặt."
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Balance payment request"
 msgstr "Yêu cầu thanh toán số dư"
@@ -1526,11 +1518,6 @@ msgstr "Chuyển khoản"
 #: code:addons/sol_commerce/models/invoicing/payment_collection.py:0
 msgid "Bank transfer QR"
 msgstr "Mã QR chuyển khoản"
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__balance_due__before_collection
-msgid "Before sample collection"
-msgstr "Trước khi thu mẫu"
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__balance_due__before_report
@@ -4483,15 +4470,6 @@ msgstr "Thanh toán"
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
 msgid ""
-"Pay the remaining %(amount)s for order %(order)s before its samples are "
-"collected."
-msgstr ""
-"Thanh toán số tiền còn lại %(amount)s cho đơn %(order)s trước khi thu mẫu."
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
-msgid ""
 "Pay the remaining %(amount)s for order %(order)s when its samples are "
 "collected, online or to our staff. Its report is released once the order is "
 "paid in full."
@@ -7212,12 +7190,6 @@ msgstr "Các khoản đã xác nhận"
 #: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
 msgid "Verify the full requested advance before confirming the order."
 msgstr "Xác nhận đủ số tiền tạm ứng trước khi xác nhận đơn hàng."
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
-msgid "Verify the order balance before collecting its samples."
-msgstr "Xác nhận đã thanh toán số dư đơn hàng trước khi thu mẫu."
 
 #. module: sol_commerce
 #. odoo-python
