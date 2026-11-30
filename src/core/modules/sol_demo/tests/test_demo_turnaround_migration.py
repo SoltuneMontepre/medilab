@@ -7,21 +7,17 @@ from odoo.addons.sol_laboratory.constants.models import MODEL_PARAMETER_METHOD
 from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 
 POST_MIGRATE = Path(__file__).resolve().parents[1] / "migrations" / "20.0.1.46.0" / "post-migrate.py"
+# The ways the migration lists that the demo data still seeds; it skips the others.
 TURNAROUNDS = {
     "lead_aas": 5,
-    "lead_icpms": 5,
     "lead_subcontracted": 6,
     "coliforms_mpn": 5,
     "coliforms_colony": 4,
     "e_coli_membrane": 4,
     "e_coli_colony": 4,
     "ph_water": 2,
-    "ph_soil": 3,
     "chlorpyrifos_quechers": 7,
     "chlorpyrifos_ug": 9,
-    "chromium_vi_colorimetry": 3,
-    "cadmium_icpms": 5,
-    "arsenic_icpms": 5,
 }
 
 

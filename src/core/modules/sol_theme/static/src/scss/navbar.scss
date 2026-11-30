@@ -144,6 +144,12 @@
             }
         }
 
+        @media (max-width: 767.98px) {
+            .o_user_menu.d-none {
+                display: none !important;
+            }
+        }
+
         .o_notification_counter,
         .badge,
         .o-mail-ActivityMenu-counter,
@@ -365,14 +371,13 @@
     iconify-icon {
         color: inherit;
     }
-}
 
-.ml_app_tile:nth-child(6n + 1) .ml_app_tile_icon { background: $ml-tint-1; }
-.ml_app_tile:nth-child(6n + 2) .ml_app_tile_icon { background: $ml-tint-2; }
-.ml_app_tile:nth-child(6n + 3) .ml_app_tile_icon { background: $ml-tint-3; }
-.ml_app_tile:nth-child(6n + 4) .ml_app_tile_icon { background: $ml-tint-4; }
-.ml_app_tile:nth-child(6n + 5) .ml_app_tile_icon { background: $ml-tint-5; }
-.ml_app_tile:nth-child(6n + 6) .ml_app_tile_icon { background: $ml-tint-6; }
+    &[data-tint="2"] { background: $ml-tint-2; }
+    &[data-tint="3"] { background: $ml-tint-3; }
+    &[data-tint="4"] { background: $ml-tint-4; }
+    &[data-tint="5"] { background: $ml-tint-5; }
+    &[data-tint="6"] { background: $ml-tint-6; }
+}
 
 .ml_app_tile_current .ml_app_tile_icon {
     box-shadow:

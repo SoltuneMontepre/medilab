@@ -31,7 +31,7 @@ describe("Planned OverTime", () => {
 
     cy.signInAs("head_of_department");
     newRecord("/odoo/overtimes");
-    pick("person_id", "Dang Thi Lan");
+    pick("person_id", "Đặng Thị Lan");
     typeTime(evening, fixture.displayZone);
     typeTime(night, fixture.displayZone, "ends_at");
     cy.get('.o_field_widget[name="reason"] textarea').type("Urgent lead results are due before the internal due date.");

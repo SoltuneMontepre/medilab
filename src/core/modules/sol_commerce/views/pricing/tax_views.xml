@@ -57,6 +57,7 @@
         <field name="name">Taxes</field>
         <field name="res_model">medilab.tax</field>
         <field name="path">lab-taxes</field>
+        <field name="group_ids" eval="[Command.set([ref('sol_laboratory.group_permission_tax_read_all')])]" />
         <field name="view_mode">list,form</field>
     </record>
 </odoo>

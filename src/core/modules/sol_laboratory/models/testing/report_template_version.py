@@ -13,16 +13,9 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERMISSION_MIXIN,
     MODEL_REPORT_TEMPLATE,
     MODEL_REPORT_TEMPLATE_VERSION,
-    MODEL_TEST_REPORT,
     MODEL_TEST_REPORT_CANDIDATE,
 )
-from odoo.addons.sol_laboratory.constants.report_templates import (
-    ARCHIVED,
-    AVAILABLE,
-    BLOCK_BINDINGS,
-    DRAFT,
-    REQUIRED_BINDINGS,
-)
+from odoo.addons.sol_laboratory.constants.report_templates import ARCHIVED, AVAILABLE, DRAFT
 from odoo.addons.sol_laboratory.services import laboratory_bucket, report_docx
 
 if TYPE_CHECKING:
@@ -31,7 +24,7 @@ else:
     ReportTemplateVersionBase = object
 
 
-# Phiên Bản Mẫu Phiếu Kết Quả
+# Phiên Bản Mẫu Biểu Mẫu
 class ReportTemplateVersion(models.Model, ReportTemplateVersionBase):
     _name = MODEL_REPORT_TEMPLATE_VERSION
     _inherit = [MODEL_PERMISSION_MIXIN, MODEL_LOCK_MIXIN, MODEL_AUDIT_MIXIN]
@@ -48,6 +41,8 @@ class ReportTemplateVersion(models.Model, ReportTemplateVersionBase):
         )
         # Language of the template, which reports choose versions by.
         language = fields.Selection(related="template_id.language", store=True)
+        # Document of the template, which documents choose versions by.
+        document_type = fields.Selection(related="template_id.document_type", store=True)
         # Number of the version within its template, 1 for the first.
         number = fields.Integer(required=True, readonly=True)
         # draft while edited, available for new reports, archived once no new report may use it.
@@ -141,7 +136,7 @@ class ReportTemplateVersion(models.Model, ReportTemplateVersionBase):
         try:
             data = docx.content_id._read_bytes()
             self._check_bindings(data)
-            example = self.env[MODEL_TEST_REPORT]._example_binding_values(version.template_id.language)
+            example = version.template_id._example_binding_values()
             content = self.env[MODEL_LABORATORY_CONTENT]._store_bytes(report_docx.fill(data, example))
         except laboratory_bucket.BucketUnavailable:
             raise UserError(
@@ -231,9 +226,10 @@ class ReportTemplateVersion(models.Model, ReportTemplateVersionBase):
             blocks = report_docx.block_bindings(docx)
         except report_docx.ReportDocumentInvalid:
             raise UserError(self.env._("The template is not a DOCX document that can be read.")) from None
-        missing = [name for name in REQUIRED_BINDINGS if name not in found]
-        unknown = sorted(set(found) - set(REQUIRED_BINDINGS))
-        inline = [name for name in BLOCK_BINDINGS if name in found and name not in blocks]
+        names = self.sudo().template_id._bindings()
+        missing = [name for name in names["required"] if name not in found]
+        unknown = sorted(set(found) - set(names["scalar"]) - set(names["block"]))
+        inline = [name for name in names["block"] if name in found and name not in blocks]
         if missing:
             raise UserError(self.env._("The template misses required bindings: %s", ", ".join(missing)))
         if unknown:
