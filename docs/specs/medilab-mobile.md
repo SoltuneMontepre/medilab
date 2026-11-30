@@ -205,7 +205,7 @@ A push is created when a notification is delivered on the push channel ([SH-11](
 | `GET /calendar?start=&end=` | The active calendar events the person attends between `start` and `end` |
 
 - Lists active `calendar.event` records whose attendees (`partner_ids`) include the person's partner and that overlap `[start, end)`, ordered by start time. The range must have `end` after `start` and span at most 31 days; a wider or inverted range is refused with `invalid_request`.
-- Each event gives its name, start, stop, whether it is all day, its location, its kind (`task`, `machine_booking`, `location_booking` or `event`) and its related document when the person may read it, such as the task of a planned task or the sample test of a machine booking, so tapping it opens the document through `documentPath`. Every internal staff member sees the calendar in the Menu.
+- Each event gives its name, start, stop, whether it is all day, its location, its kind (`task`, `machine_booking`, `location_booking` or `event`) and its related document when the person may read it, such as the task of a planned task or the sample test of a machine booking, the person's own booking on a combined machine run, so tapping it opens the document through `documentPath`. Every internal staff member sees the calendar in the Menu.
 
 ### Collecting samples and photos
 
