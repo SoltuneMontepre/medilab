@@ -50,7 +50,7 @@
     </template>
 
     <template id="customer_account" name="Customer account">
-        <p t-if="request.params.get('error')" class="alert alert-danger" t-out="request.params.get('error')" />
+        <p t-if="medilab_error" class="alert alert-danger" t-out="medilab_error" />
         <div class="row mt-4">
             <div class="col-md-9">
                 <dl class="row">

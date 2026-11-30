@@ -1,5 +1,5 @@
 from datetime import UTC, datetime
-from urllib.parse import quote, urlencode
+from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
 from odoo import http
@@ -11,6 +11,7 @@ from odoo.addons.sol_commerce.constants.models import MODEL_ACCOUNT_PAYMENT, MOD
 from odoo.addons.sol_commerce.constants.orders import PORTAL_ORDERS_PER_PAGE
 from odoo.addons.sol_commerce.controllers.catalog import CART_FRESH_SESSION, CART_PATH, CART_SESSION, ORDERS_PATH
 from odoo.addons.sol_commerce.controllers.portal import InvoicePortal
+from odoo.addons.sol_commerce.controllers.portal_error import pop_error, redirect_with_error
 from odoo.addons.sol_commerce.models.orders.sale_order_customer import CUSTOMER_STATUSES
 from odoo.addons.sol_laboratory.constants.notifications import VIETNAM_ZONE
 from odoo.addons.sol_laboratory.constants.routes import FRONTEND_PAGE
@@ -55,6 +56,7 @@ class CustomerOrder(InvoicePortal):
                 "support_requests": order.support_request_ids,
                 "filters": filters,
                 "orders_url": ORDERS_PATH + self._filter_query(filters),
+                "error": pop_error(),
             },
         )
 
@@ -66,7 +68,7 @@ class CustomerOrder(InvoicePortal):
         try:
             order.action_customer_cancel()
         except UserError as error:
-            return request.redirect(f"/orders/{order.id}?error={quote(str(error))}")
+            return redirect_with_error(f"/orders/{order.id}", error)
         return request.redirect(f"/orders/{order.id}")
 
     @http.route("/orders/<int:order_id>/reorder", type="http", auth="user", methods=["POST"], **FRONTEND_PAGE)
@@ -77,7 +79,7 @@ class CustomerOrder(InvoicePortal):
         try:
             new = order.action_reorder()
         except UserError as error:
-            return request.redirect(f"/orders/{order.id}?error={quote(str(error))}")
+            return redirect_with_error(f"/orders/{order.id}", error)
         request.session[CART_SESSION] = new.id
         return request.redirect(f"/orders/{new.id}{self._filter_query(self._filters(kwargs))}")
 
@@ -99,7 +101,7 @@ class CustomerOrder(InvoicePortal):
         try:
             order.action_request_cancellation(reason)
         except UserError as error:
-            return request.redirect(f"/orders/{order.id}?error={quote(str(error))}")
+            return redirect_with_error(f"/orders/{order.id}", error)
         return request.redirect(f"/orders/{order.id}")
 
     @http.route("/orders/<int:order_id>/cancellation/withdraw", type="http", auth="user", methods=["POST"], **FRONTEND_PAGE)
@@ -111,7 +113,7 @@ class CustomerOrder(InvoicePortal):
         try:
             request_.action_withdraw()
         except UserError as error:
-            return request.redirect(f"/orders/{order.id}?error={quote(str(error))}")
+            return redirect_with_error(f"/orders/{order.id}", error)
         return request.redirect(f"/orders/{order.id}")
 
     @http.route("/orders/<int:order_id>/feedback", type="http", auth="user", methods=["POST"], **FRONTEND_PAGE)
@@ -122,7 +124,7 @@ class CustomerOrder(InvoicePortal):
         try:
             order.action_give_feedback(rating, comment)
         except UserError as error:
-            return request.redirect(f"/orders/{order.id}?error={quote(str(error))}")
+            return redirect_with_error(f"/orders/{order.id}", error)
         return request.redirect(f"/orders/{order.id}")
 
     @http.route("/orders/<int:order_id>/quotation", type="http", auth="user", **FRONTEND_PAGE)
@@ -146,6 +148,7 @@ class CustomerOrder(InvoicePortal):
                 "payment_request": advance,
                 "legacy_invoice": legacy_invoice,
                 "legacy_invoice_url": legacy_invoice.get_portal_url() if legacy_invoice else False,
+                "error": pop_error(),
             },
         )
 
@@ -175,7 +178,7 @@ class CustomerOrder(InvoicePortal):
                 else:
                     return request.not_found()
         except UserError as error:
-            return request.redirect(f"{back}?error={quote(str(error))}")
+            return redirect_with_error(back, error)
         if method == "payos":
             payment_path = f"/orders/{order.id}/payment-requests/{payment_request.id}/pay"
             return self._payos_checkout_page(transaction, back, payment_path)
@@ -200,7 +203,7 @@ class CustomerOrder(InvoicePortal):
         try:
             current.action_accept()
         except UserError as error:
-            return request.redirect(f"/orders/{order.id}/quotation?error={quote(str(error))}")
+            return redirect_with_error(f"/orders/{order.id}/quotation", error)
         return request.redirect(f"/orders/{order.id}/quotation")
 
     @http.route("/orders/<int:order_id>/quotation/decline", type="http", auth="user", methods=["POST"], **FRONTEND_PAGE)
@@ -212,7 +215,7 @@ class CustomerOrder(InvoicePortal):
         try:
             current.action_decline(reason)
         except UserError as error:
-            return request.redirect(f"/orders/{order.id}/quotation?error={quote(str(error))}")
+            return redirect_with_error(f"/orders/{order.id}/quotation", error)
         return request.redirect(f"/orders/{order.id}/quotation")
 
     @http.route("/orders/<int:order_id>/quotation/<int:quotation_id>/pdf", type="http", auth="user")

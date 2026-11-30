@@ -6,6 +6,7 @@ from odoo.http import request
 
 from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER, MODEL_SUPPORT_REQUEST
 from odoo.addons.sol_commerce.constants.support import SUPPORT_CLOSED
+from odoo.addons.sol_commerce.controllers.portal_error import pop_error, redirect_with_error
 from odoo.addons.sol_laboratory.constants.routes import FRONTEND_PAGE
 from odoo.addons.sol_laboratory.services.request_env import request_env
 
@@ -25,7 +26,7 @@ class CustomerSupport(http.Controller):
                 "orders": request_env()[MODEL_SALE_ORDER]._portal_orders(request_env().user),
                 "order_id": int(order_id) if order_id and order_id.isdigit() else 0,
                 "subject": kwargs.get("subject", ""),
-                "error": kwargs.get("error", ""),
+                "error": pop_error(),
             },
         )
 
@@ -36,8 +37,8 @@ class CustomerSupport(http.Controller):
         try:
             opened = request_env()[MODEL_SUPPORT_REQUEST].portal_open(subject, order_id or None, body, attachments)
         except UserError as error:
-            query = f"error={quote(str(error))}&subject={quote(subject or '')}&order_id={quote(order_id or '')}"
-            return request.redirect(f"/support/new?{query}")
+            query = f"subject={quote(subject or '')}&order_id={quote(order_id or '')}"
+            return redirect_with_error(f"/support/new?{query}", error)
         return request.redirect(f"/support/{opened.id}")
 
     @http.route("/support/<int:request_id>", type="http", auth="user", **FRONTEND_PAGE)
