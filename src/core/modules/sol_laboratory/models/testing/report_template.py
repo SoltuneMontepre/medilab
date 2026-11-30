@@ -101,10 +101,13 @@ class ReportTemplate(models.Model, ReportTemplateBase):
         self.ensure_one()
         reports = self.env[MODEL_TEST_REPORT]
         labels = reports._labels_in(PRINT_LANGS[self.language or ""])
+        number, *scalars = [(name, labels[BINDING_LABELS[name]]) for name in SCALAR_BINDINGS]
         return report_docx.starter(
             labels["title"],
-            {name: labels[BINDING_LABELS[name]] for name in SCALAR_BINDINGS},
-            {name: labels[BINDING_LABELS[name]] for name in BLOCK_BINDINGS},
+            reports._letterhead(labels),
+            number,
+            scalars,
+            [(name, labels[BINDING_LABELS[name]]) for name in BLOCK_BINDINGS],
         )
 
     def _draft_version(self):

@@ -49,6 +49,7 @@
         "views/master_data/testing_field_views.xml",
         "views/master_data/testing_method_views.xml",
         "views/master_data/unit_category_views.xml",
+        "views/system/report_document_templates.xml",
         "views/sample_collection/handover_record_report.xml",
         "views/sample_collection/handover_record_views.xml",
         "views/sample_collection/sample_handover_views.xml",

@@ -4,7 +4,7 @@ Stories: US-AD36, US-LH01, US-LH02, US-LH03, US-SD14, SH-04, SH-07, SH-08
 
 ## Goal
 
-ONLYOFFICE is optional. On an installation with ONLYOFFICE, administrators edit report templates in it, and MediLab generates a DOCX from approved business data and converts it to a read-only PDF. Without ONLYOFFICE, MediLab renders the read-only PDF with its built-in report. Either way the Lab Head reviews that PDF before signing. Nobody edits a report draft. Customers receive the issued PDF. The template, data and files behind an issued version remain traceable and unchanged.
+ONLYOFFICE is optional. On an installation with ONLYOFFICE, administrators edit report templates in it, and MediLab generates a DOCX from approved business data and converts it to a read-only PDF. Without ONLYOFFICE, MediLab renders the read-only PDF with its built-in report, laid out like a new template and opening with the laboratory's logo. Either way the Lab Head reviews that PDF before signing. Nobody edits a report draft. Customers receive the issued PDF. The template, data and files behind an issued version remain traceable and unchanged.
 
 ## Design
 
@@ -34,7 +34,7 @@ New reports of a language use the latest available version of the first template
 
 #### Bindings
 
-A binding is a content control whose tag is `medilab:` followed by the binding's name, in the body, a header or a footer. A new template holds every binding after its label. MediLab fills each one and locks it against deletion and editing (`sdtContentLocked`); the editor keeps the lock, and the server still checks every value.
+A binding is a content control whose tag is `medilab:` followed by the binding's name, in the body, a header or a footer. A new template opens with the laboratory's letterhead (its name, address, phone and tax number), then the centered title over the report number, the other one-line bindings in a table of labels and values, and the `samples` and `approvers` bindings under their headings. MediLab fills each one and locks it against deletion and editing (`sdtContentLocked`); the editor keeps the lock, and the server still checks every value.
 
 | Binding | Prints |
 | --- | --- |
@@ -43,8 +43,8 @@ A binding is a content control whose tag is `medilab:` followed by the binding's
 | `request_code` | The test request's code |
 | `customer_name`, `customer_address` | The customer's name and address |
 | `received_dates` | The first and last day the reported samples were received |
-| `samples` | For each sample: its name and lab code, sample type, amount received, condition, first recorded analysis start, conclusion, and a table of parameter, result, unit, limit and method; a paragraph of its own |
-| `approvers` | The approvers of the reported results and their levels; a paragraph of its own |
+| `samples` | For each sample: its name and lab code, sample type, amount received, condition, first recorded analysis start, conclusion, one per line beside its label, and a ruled table with a shaded header row whose rows are numbered: parameter, result, unit, limit and method; a paragraph of its own |
+| `approvers` | The approvers of the reported results side by side, three to a row: each level over the room to sign and the approver's name; a paragraph of its own |
 
 A template version cannot become available while it misses one of these bindings, names a `medilab:` binding MediLab does not fill, or places `samples` or `approvers` inside a line of text.
 
