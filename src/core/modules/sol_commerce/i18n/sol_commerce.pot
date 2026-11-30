@@ -1423,6 +1423,8 @@ msgid "Bank"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
 msgid "Bank reference"
@@ -2238,6 +2240,8 @@ msgid "Date you want the results"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__day
 msgid "Day"
 msgstr ""
@@ -2419,6 +2423,8 @@ msgid "Details"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_invoice_adjustment__difference
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__difference_total
 msgid "Difference"
@@ -3161,6 +3167,8 @@ msgid "Increase the quantity"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_receivable_report__name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_revenue_report__name
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__downpayment_invoice_id
@@ -3505,6 +3513,8 @@ msgid "Missing Turnaround"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
 msgid "Missing payment"
 msgstr ""
@@ -3631,6 +3641,7 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
 msgid "No."
 msgstr ""
@@ -3665,6 +3676,8 @@ msgid "Not taken"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
 msgid "Note"
 msgstr ""
@@ -4163,6 +4176,8 @@ msgid "Overdue reminders"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
 msgid "Overpayment"
 msgstr ""
@@ -4399,6 +4414,8 @@ msgid "PayOS webhook refused: the signature does not match"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: model:ir.model,name:sol_commerce.model_account_payment
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_request__payment_ids
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_receivable_report__timing
@@ -4514,6 +4531,8 @@ msgid "Payment request"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__payment_total
 msgid "Payment total"
 msgstr ""
@@ -5236,6 +5255,8 @@ msgid "Recipient"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: model:ir.actions.act_window,name:sol_commerce.action_medilab_reconciliation_day
 #: model:ir.ui.menu,name:sol_commerce.menu_reconciliation
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
@@ -5244,6 +5265,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model,name:sol_commerce.model_medilab_reconciliation_day
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_report_template__document_type__reconciliation_day
 msgid "Reconciliation Day"
 msgstr ""
 
@@ -5292,6 +5314,8 @@ msgid "Recorded Payments Html"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
 msgid "Recorded after lock"
 msgstr ""
@@ -5944,6 +5968,7 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cancellation_request__status
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cash_flow_report__status
@@ -6771,6 +6796,14 @@ msgid "Transaction"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
+msgid "Transactions"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
 msgid "Transfer"
 msgstr ""
@@ -6782,6 +6815,8 @@ msgid "Transfer content"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__transfer_total
 msgid "Transfer total"
 msgstr ""

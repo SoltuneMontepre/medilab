@@ -11,7 +11,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_REPORT_TEMPLATE,
     MODEL_TEST_REPORT_CANDIDATE,
 )
-from odoo.addons.sol_commerce.constants.document_templates import DOCUMENT_QUOTATION
+from odoo.addons.sol_commerce.constants.document_templates import DOCUMENT_QUOTATION, DOCUMENT_RECONCILIATION_DAY
 from odoo.addons.sol_laboratory.constants.report_templates import (
     AVAILABLE,
     DOCUMENT_HANDOVER_RECORD,
@@ -35,6 +35,8 @@ TEMPLATES = (
     ("handover_english", DOCUMENT_HANDOVER_RECORD, "Handover record", "en", 1),
     ("dispatch_vietnamese", DOCUMENT_SUBCONTRACT_DISPATCH, "Phiếu gửi thầu phụ", "vi", 1),
     ("dispatch_english", DOCUMENT_SUBCONTRACT_DISPATCH, "Subcontract dispatch", "en", 1),
+    ("reconciliation_vietnamese", DOCUMENT_RECONCILIATION_DAY, "Đối soát ngày", "vi", 1),
+    ("reconciliation_english", DOCUMENT_RECONCILIATION_DAY, "Reconciliation day", "en", 1),
 )
 DRAFTS = ("bilingual",)
 
@@ -46,12 +48,13 @@ def seed_report_templates(env):
 
 
 def seed_document_templates(env):
-    """Vietnamese and English templates of the quotation, of the handover record and of the subcontract dispatch,
-    with an available version each. They are seeded once the demo's quotations are sent and its handover records
+    """Vietnamese and English templates of the quotation, of the handover record, of the subcontract dispatch and of
+    the reconciliation day, with an available version each. They are seeded once the demo's quotations are sent and its handover records
     signed: ONLYOFFICE does not run while the demo installs, so nothing could print from them."""
     _seed_templates(env, DOCUMENT_QUOTATION)
     _seed_templates(env, DOCUMENT_HANDOVER_RECORD)
     _seed_templates(env, DOCUMENT_SUBCONTRACT_DISPATCH)
+    _seed_templates(env, DOCUMENT_RECONCILIATION_DAY)
 
 
 def _seed_templates(env, seeded_type):
