@@ -113,14 +113,14 @@ class SaleOrderFeasibility(models.Model, SaleOrderFeasibilityBase):
         parameters and packages count, not the discount or surcharge lines. Before the quotation is sent, a pickup day
         that has passed counts as none."""
         self.ensure_one()
-        lines = self._estimation_lines().filtered(lambda line: not line.display_type and line._parameters())
+        lines = self._estimation_lines().filtered(lambda line: not line.display_type and bool(line._parameters()))
         if not lines:
             return self.env._("The order is incomplete: add a parameter or service package.")
         missing = []
         without_type = len(lines.filtered(lambda line: not line.sample_type_id))
         if without_type:
             missing.append(self.env._("a sample type for %s line(s)", without_type))
-        without_way = len(lines.filtered(lambda line: line.sample_type_id and not line._resolved_ways()))
+        without_way = len(lines.filtered(lambda line: bool(line.sample_type_id) and not line._resolved_ways()))
         if without_way:
             missing.append(self.env._("a way of testing for %s line(s)", without_way))
         day = self.expected_collection_date

@@ -8670,6 +8670,7 @@ msgstr ""
 #: model:ir.model,name:sol_laboratory.model_medilab_signature
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__signature_attachment_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_test_report_document
 msgid "Signature"
 msgstr "Chữ Ký"
 
