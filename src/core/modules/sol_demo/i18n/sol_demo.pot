@@ -74,7 +74,7 @@ msgstr ""
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_aas_bottled_water
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_aas_surface_water
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_icpms_bottled_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_icpms_surface_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_metals_icpoes_surface_water
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_metals_icpoes_bottled_water
 msgid "Acidified with HNO₃ to pH below 2"
 msgstr ""
@@ -201,7 +201,7 @@ msgstr ""
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_e_coli_membrane_surface_water
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_aas_cabbage
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_aas_lettuce
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_icpms_cabbage
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_metals_icpoes_cabbage
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_membrane_bottled_water
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_ph_water_bottled_water
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_ph_water_surface_water
@@ -745,7 +745,7 @@ msgstr ""
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_chlorpyrifos_cabbage
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_cabbage
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_lettuce
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_icpms_cabbage
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_metals_icpoes_cabbage
 msgid "Polyethylene bag"
 msgstr ""
 
@@ -755,7 +755,7 @@ msgstr ""
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_bottled_water
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_surface_water
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_icpms_bottled_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_icpms_surface_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_metals_icpoes_surface_water
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_metals_icpoes_bottled_water
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_ph_water_bottled_water
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_ph_water_surface_water
