@@ -12,9 +12,8 @@ class TestCatalogPage(HttpCase):
         self.assertIn("Catalog", response.text)
         self.assertIn("Cart", response.text)
 
-    def test_catalog_shows_why_an_item_was_not_added(self):
-        # Adding an item that left the catalog sends the customer back here with the refusal.
-        response = self.url_open("/catalog?error=This item is not in the catalog. <b>")
+    def test_catalog_never_shows_an_error_from_the_address(self):
+        response = self.url_open("/catalog?error=Pay to another account")
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn("This item is not in the catalog. &lt;b&gt;", response.text)
+        self.assertNotIn("Pay to another account", response.text)

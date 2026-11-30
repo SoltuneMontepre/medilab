@@ -70,7 +70,7 @@ class TestUnitWf01(HttpCase, OrderCase):
         """The answer sends the customer back with the message, which the page it leads to shows."""
         self.assertEqual(response.status_code, 303)
         location = response.headers["Location"]
-        self.assertIn(message, unquote(location))
+        self.assertNotIn(message, unquote(location))
         self.assertIn(message, self.url_open(location).text)
 
     def plain(self, html):
