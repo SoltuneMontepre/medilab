@@ -19383,16 +19383,6 @@ msgstr "Báo cáo của thầu phụ được giữ lại; đính kèm tệp kh�
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/testing/sample_test.py:0
-msgid ""
-"The subcontractor's result of %s waits to be sent; send it, or have it "
-"rejected, before entering another."
-msgstr ""
-"Kết quả của thầu phụ cho %s đang chờ gửi; hãy gửi hoặc cho từ chối kết quả "
-"đó trước khi nhập kết quả khác."
-
-#. module: sol_laboratory
-#. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_result.py:0
 msgid ""
 "The system sets the sample test, entry, status and copied catalog values of "
@@ -21616,3 +21606,34 @@ msgstr "Khoảng thời gian lịch phải kết thúc sau thời điểm bắt 
 #: code:addons/sol_laboratory/models/tasks/calendar_event_mobile.py:0
 msgid "The parameter %s must be an ISO 8601 date and time."
 msgstr "Tham số %s phải là ngày giờ theo định dạng ISO 8601."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid ""
+"Assess the result against the regulation as pass, fail or insufficient basis "
+"before approving it."
+msgstr ""
+"Hãy đánh giá kết quả theo quy chuẩn là đạt, không đạt hoặc không đủ căn cứ "
+"trước khi phê duyệt."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid "Only a draft result can change its measured value or start time."
+msgstr "Chỉ kết quả nháp mới sửa được giá trị đo hoặc thời điểm bắt đầu."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid ""
+"Only a draft result, or a subcontractor's result waiting for your approval, "
+"can be assessed."
+msgstr ""
+"Chỉ đánh giá được kết quả nháp hoặc kết quả của thầu phụ đang chờ bạn phê "
+"duyệt."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__can_assess_conclusion
+msgid "Can Assess Conclusion"
+msgstr "Được Đánh Giá Kết Luận"

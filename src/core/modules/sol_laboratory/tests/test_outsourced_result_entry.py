@@ -26,9 +26,10 @@ class TestOutsourcedResultEntry(DispatchCase):
         self.assertTrue(self.as_person(self.test, self.tester).can_enter_result)
         self.assertEqual(self.enter().entered_by_id, self.tester.user_id)
 
-    def test_the_subcontractor_result_waiting_to_be_sent_comes_before_a_lab_qa_result(self):
+    def test_the_subcontractor_result_awaiting_approval_comes_before_a_lab_qa_result(self):
         result = self.enter_on_portal(self.receive_dispatch(self.outsource()), "0.008")
 
+        self.assertEqual(result.status, "requested")
         self.assertFalse(self.as_person(self.test, self.tester).can_enter_result)
         with self.assertRaises(UserError):
             self.enter()
@@ -37,7 +38,6 @@ class TestOutsourcedResultEntry(DispatchCase):
 
     def test_a_lab_qa_enters_a_new_result_once_the_subcontractor_result_is_rejected(self):
         result = self.enter_on_portal(self.receive_dispatch(self.outsource()), "0.008")
-        self.send_portal_result(result)
         self.as_person(result, self.head).action_reject("The blank was contaminated.")
 
         self.assertTrue(self.as_person(self.test, self.tester).can_enter_result)

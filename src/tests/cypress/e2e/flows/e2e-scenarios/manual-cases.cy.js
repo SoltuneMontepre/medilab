@@ -288,7 +288,7 @@ describe("Cross-workflow end-to-end scenarios", () => {
           portalPostAs(SUBCONTRACTOR, page, `${page}/receive`, {});
           statuses(dispatch.model, [dispatch.id]).should("deep.equal", ["received"]);
           subcontractorResult({ test, dispatch }, "0.004").then((result) => {
-            callAs(TESTER, "medilab.test.result", "action_sign", [[result.id]]);
+            expect(result.status).to.equal("requested");
             approveResult(result);
             statuses("medilab.test.result", [result.id]).should("deep.equal", ["approved"]);
           });
@@ -372,7 +372,7 @@ describe("Cross-workflow end-to-end scenarios", () => {
             portalPostAs(SUBCONTRACTOR, page, `${page}/receive`, {});
             statuses(dispatch.model, [dispatch.id]).should("deep.equal", ["received"]);
             subcontractorResult({ test, dispatch }, "0.004").then((result) => {
-              callAs(TESTER, "medilab.test.result", "action_sign", [[result.id]]);
+              expect(result.status).to.equal("requested");
               approveResult(result);
               statuses("medilab.test.result", [result.id]).should("deep.equal", ["approved"]);
             });
