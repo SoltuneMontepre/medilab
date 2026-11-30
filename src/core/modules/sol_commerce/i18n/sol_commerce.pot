@@ -7393,6 +7393,12 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order.py:0
+msgid "Enter a valid e-mail address."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_feasibility.py:0
 msgid "The order is incomplete: add a parameter or service package."
 msgstr ""

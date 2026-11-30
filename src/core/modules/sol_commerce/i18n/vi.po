@@ -7564,6 +7564,12 @@ msgstr "ngày làm việc kể từ khi nhận mẫu"
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order.py:0
+msgid "Enter a valid e-mail address."
+msgstr "Nhập địa chỉ thư điện tử hợp lệ."
+
+#. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_feasibility.py:0
 msgid "The order is incomplete: add a parameter or service package."
 msgstr "Đơn hàng còn thiếu thông tin: hãy thêm chỉ tiêu hoặc gói dịch vụ."

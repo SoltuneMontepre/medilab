@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.fields import Command
-from odoo.tools import format_list
+from odoo.tools import email_normalize, format_list
 
 from odoo.addons.sol_commerce.constants.models import (
     MODEL_CANCELLATION_REQUEST,
@@ -426,6 +426,8 @@ class SaleOrder(models.Model, SaleOrderBase):
         email = (visitor.get("email") or "").strip()
         if not email:
             raise UserError(self.env._("Enter an e-mail address."))
+        if not email_normalize(email):
+            raise UserError(self.env._("Enter a valid e-mail address."))
         if not name:
             raise UserError(self.env._("Enter your name."))
         partner = (
