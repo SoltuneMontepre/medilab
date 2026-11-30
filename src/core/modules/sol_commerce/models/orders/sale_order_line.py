@@ -102,7 +102,7 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
             return super()._get_sale_order_line_multiline_description_sale()
         parts: list[str] = [self._get_sale_order_line_multiline_description_variants() or ""]
         if self.product_id.description_sale:
-            parts.insert(0, self.product_id.get_product_multiline_description_sale(with_display_name=False) or "")
+            parts.insert(0, str(self.product_id.get_product_multiline_description_sale(with_display_name=False)))
         return "\n".join(part for part in parts if part)
 
     def _is_catalog_line(self):
