@@ -71,30 +71,31 @@ def seed_results(env):
 
 def seed_assessments(env):
     """Results assessed against a requested regulation: a lead value below the LOD whose suggested text the tester
-    entered as its text, keeping the measured value, and a lead result on lettuce, on which QCVN 8-2:2011/BYT sets no limit, sent
-    as insufficient basis."""
+    entered as its text, keeping the measured value, and an arsenic result on cabbage, on which QCVN 8-2:2011/BYT sets no limit,
+    sent as insufficient basis."""
     if env.ref("sol_demo.demo_test_result_below_lod", raise_if_not_found=False):
         return
     tester = env.ref(TESTER)
     lead = env.ref(LEAD)
     customer = env.ref("sol_demo.demo_customer_green_farm")
     water = _received_request(env, customer, [("Nước suối Green Farm 500 mL lô 1103", (lead,))])
-    below_lod = _enter(env, tester, _test(water.sample_ids, lead), value=0.003)
+    below_lod = _enter(env, tester, _test(water.sample_ids, lead), value=0.0005)
     below_lod.with_user(tester).value_text = below_lod.value_suggestion
     langs = [code for code, _name in env["res.lang"].get_installed()]
     below_lod.update_field_translations(
         "value_text", {lang: below_lod._below_threshold_text(below_lod.with_context(lang=lang).env) for lang in langs}
     )
     below_lod.with_user(tester).conclusion = "pass"
-    lettuce = _received_request(
+    arsenic = env.ref("sol_demo.demo_test_parameter_arsenic")
+    cabbage = _received_request(
         env,
         customer,
-        [("Xà lách Green Farm lô 1104", (lead,))],
-        sample_type="sol_demo.demo_sample_type_lettuce",
+        [("Bắp cải Green Farm lô 1104", (arsenic,))],
+        sample_type="sol_demo.demo_sample_type_cabbage",
         physical_state="solid",
         regulation="sol_demo.demo_regulation_qcvn_8_2",
     )
-    no_limit = _enter(env, tester, _test(lettuce.sample_ids, lead), value=0.12, conclusion="insufficient")
+    no_limit = _enter(env, tester, _test(cabbage.sample_ids, arsenic), value=0.25, conclusion="insufficient")
     no_limit.with_user(tester).action_sign()
 
     env[MODEL_IR_MODEL_DATA]._update_xmlids(

@@ -153,7 +153,7 @@
                 font-weight: 700;
                 letter-spacing: 0.04em;
                 text-transform: uppercase;
-                padding: 1.35rem 1.5rem 0.55rem !important;
+                padding: 1.25rem 1.5rem 0.75rem !important;
                 margin: 0 !important;
                 border-bottom: none;
             }
@@ -165,12 +165,20 @@
             }
 
             .o_settings_container {
+                $setting-gap: 0.85rem;
+
                 max-width: none !important;
                 width: 100%;
                 padding: 0 1.5rem !important;
-                margin-bottom: 0.5rem !important;
-                row-gap: 0.85rem;
-                column-gap: 0.85rem;
+                margin: 0 0 0.5rem !important;
+                gap: $setting-gap;
+
+                // Two boxes and the gap between them share one row.
+                @include media-breakpoint-up(lg) {
+                    > .col-lg-6 {
+                        width: calc(50% - #{$setting-gap} / 2);
+                    }
+                }
 
                 .o_setting_box {
                     background: $ml-surface;
@@ -179,7 +187,6 @@
                     box-shadow: $ml-shadow-sm;
                     padding: 1.1rem 1.15rem !important;
                     margin: 0 !important;
-                    min-height: 7.5rem;
                     overflow: hidden;
                     transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
@@ -202,6 +209,13 @@
                         }
                     }
 
+                    // A box without a checkbox starts its text at the box edge.
+                    .o_setting_left_pane:empty + .o_setting_right_pane {
+                        margin-left: 0;
+                        border-left: none !important;
+                        padding-left: 0 !important;
+                    }
+
                     .o_setting_right_pane {
                         margin-left: 1.75rem;
                         border-left: 1px solid $ml-border !important;
@@ -221,6 +235,17 @@
 
                         .mt16 {
                             margin-top: 0.65rem !important;
+                        }
+
+                        > .mt16:first-child {
+                            margin-top: 0 !important;
+                        }
+
+                        // Read-only values flow as text, so the line breaks after them add no empty lines.
+                        .o_field_widget.o_readonly_modifier {
+                            display: inline-block;
+                            min-height: 0;
+                            padding: 0;
                         }
 
                         .btn-link,
@@ -322,11 +347,6 @@
     #active_user_setting,
     #languages_setting,
     #companies_setting {
-        .o_setting_right_pane {
-            border-left-color: transparent !important;
-            padding-left: 0.35rem !important;
-        }
-
         .fa-users,
         .fa-lg {
             display: inline-flex;
@@ -360,10 +380,13 @@
         }
 
         .btn-link {
-            margin-top: 0.65rem;
             display: inline-flex;
             align-items: center;
             gap: 0.25rem;
+        }
+
+        br + .btn-link {
+            margin-top: 0.65rem;
         }
     }
 

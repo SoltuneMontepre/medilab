@@ -9,12 +9,12 @@
         <field name="location_id" ref="demo_location_chemistry_bench_2" />
         <field name="maintenance_interval_days">180</field>
     </record>
-    <record id="demo_machine_icpms" model="medilab.machine">
-        <field name="code">ICPMS-01</field>
-        <field name="name">ICP-MS 1</field>
-        <field name="model">7900</field>
+    <record id="demo_machine_icpoes" model="medilab.machine">
+        <field name="code">ICPOES-01</field>
+        <field name="name">ICP-OES 1</field>
+        <field name="model">5800</field>
         <field name="manufacturer">Agilent</field>
-        <field name="serial_number">JP-7900-2231</field>
+        <field name="serial_number">MY-5800-2231</field>
         <field name="location_id" ref="demo_location_chemistry_bench_1" />
     </record>
     <record id="demo_machine_incubator" model="medilab.machine">

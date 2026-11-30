@@ -1,5 +1,5 @@
 import { call, callRefused } from "../../../support/odoo";
-import { assignedChromium, releaseFixtures, resetFixtures } from "../wf-03-testing-scheduling/setup";
+import { assignedNitrite, releaseFixtures, resetFixtures } from "../wf-03-testing-scheduling/setup";
 import { HEAD, TESTER, inEnglish } from "./setup";
 
 const REASON = "Khách hàng cần kết quả trong buổi sáng; giữ ngày này dù máy chưa kịp.";
@@ -28,7 +28,7 @@ describe("Due date check", () => {
   afterEach(releaseFixtures);
 
   it("TC-F179-1 shows the head why a due date cannot be met and the earliest feasible date, and keeps it at risk with a reason", () => {
-    assignedChromium().then(({ test }) => {
+    assignedNitrite().then(({ test }) => {
       cy.signInAs("head_of_department");
       cy.openRecord(test);
       cy.get(CHANGE).should("have.length", 1).click();
@@ -51,7 +51,7 @@ describe("Due date check", () => {
   });
 
   it("TC-F179-2 refuses a due date no resource can meet unless the head keeps it at risk, and refuses a tester", () => {
-    assignedChromium().then(({ test }) => {
+    assignedNitrite().then(({ test }) => {
       const values = { sample_test_id: test.id, due_date: soonStored(), reason: REASON };
       cy.signInAs("head_of_department");
       cy.readRecord(test, ["due_date"]).then(({ due_date: before }) => {

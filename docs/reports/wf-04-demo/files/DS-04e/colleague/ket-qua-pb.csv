@@ -1,6 +1,6 @@
 Instrument,AAS-01 PerkinElmer PinAAcle 900Z (graphite furnace)
-Method,TCVN 7602:2007 - Pb 283.3 nm
-Analyst,Dang Thi Lan; reviewed by Ly Van Hung
+Method,SMEWW 3113B:2023 - Pb 283.3 nm
+Analyst,Đặng Thị Lan; reviewed by Lý Văn Hùng
 Run date,23/11/2026 13:40
 Unit,mg/L
 
@@ -23,4 +23,4 @@ S-01 mean (mg/L),0.005
 RSD (%),2.0
 QC recovery (%),101
 Dilution factor,1
-Note,Ly Van Hung: QC re-read after lamp warm-up; result unchanged
+Note,Lý Văn Hùng: QC re-read after lamp warm-up; result unchanged

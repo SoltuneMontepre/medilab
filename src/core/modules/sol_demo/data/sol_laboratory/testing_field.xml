@@ -2,10 +2,14 @@
 <odoo noupdate="1">
     <record id="demo_testing_field_chemistry" model="medilab.testing.field">
         <field name="code">HH</field>
-        <field name="name">Chemistry</field>
+        <field name="name">Chemical</field>
     </record>
     <record id="demo_testing_field_microbiology" model="medilab.testing.field">
         <field name="code">VS</field>
-        <field name="name">Microbiology</field>
+        <field name="name">Biological</field>
+    </record>
+    <record id="demo_testing_field_pharmaceutical" model="medilab.testing.field">
+        <field name="code">DU</field>
+        <field name="name">Pharmaceutical</field>
     </record>
 </odoo>

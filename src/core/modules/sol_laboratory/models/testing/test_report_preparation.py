@@ -24,6 +24,7 @@ from odoo.addons.sol_laboratory.constants.report_templates import (
     AVAILABLE,
     CANDIDATE_PRINT_CONTEXT,
     CANDIDATE_REVIEW,
+    DOCUMENT_TEST_REPORT,
     ISSUE_BINDINGS,
     REPORT_GENERATION_CONTEXT,
     REQUIRED_BINDINGS,
@@ -34,15 +35,18 @@ from odoo.addons.sol_laboratory.models.testing.test_report import ISSUED_STATUSE
 from odoo.addons.sol_laboratory.services import laboratory_bucket, report_docx, report_stamp
 from odoo.addons.sol_laboratory.services.editing_service_health import is_editing_service_configured
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
-from odoo.addons.sol_laboratory.services.report_docx import paragraph, signature, signature_box, table
+from odoo.addons.sol_laboratory.services.report_docx import CENTER, details, paragraph, signature_box, signatures, table
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_test_report as TestReportBase
 else:
     TestReportBase = object
 
-# The details printed under a sample's heading, by their label keys.
-SAMPLE_DETAILS = ("sample_type", "amount", "condition", "analysis_started")
+# The details printed under a sample's heading, by their label keys; the sample's values use code for lab_code.
+SAMPLE_DETAILS = ("lab_code", "sample_type", "amount", "condition", "analysis_started", "conclusion")
+# The share of the page width each column of a results table takes, and the columns printed centered.
+COLUMN_WEIGHTS = {"no": 8, "parameter": 23, "result": 12, "unit": 9, "limit": 13, "conclusion": 13, "method": 18}
+CENTERED_COLUMNS = ("no", "result", "unit", "limit", "conclusion")
 # The bindings MediLab checks against business records before preparing the PDF.
 BUSINESS_BINDINGS = tuple(name for name in REQUIRED_BINDINGS if name not in ISSUE_BINDINGS)
 
@@ -139,18 +143,19 @@ class TestReport(models.Model, TestReportBase):
         return (
             self.env[MODEL_REPORT_TEMPLATE_VERSION]
             .sudo()
-            .search([("state", "=", AVAILABLE), ("language", "=", self.sudo().language)])
+            .search(
+                [
+                    ("state", "=", AVAILABLE),
+                    ("document_type", "=", DOCUMENT_TEST_REPORT),
+                    ("language", "=", self.sudo().language),
+                ]
+            )
         )
 
     def _default_template_version(self):
         """The latest available version of the first template of the report's language that has one."""
         self.ensure_one()
-        templates = self.env[MODEL_REPORT_TEMPLATE].sudo().search([("language", "=", self.sudo().language)])
-        for template in templates:
-            versions = template.version_ids.filtered(lambda version: version.state == AVAILABLE)
-            if versions:
-                return versions.sorted("number")[-1]
-        return self.env[MODEL_REPORT_TEMPLATE_VERSION]
+        return self.env[MODEL_REPORT_TEMPLATE]._available_version(DOCUMENT_TEST_REPORT, [self.sudo().language])
 
     def action_prepare_pdf(self):
         """The lab head has the PDF prepared again from the report's template version and the current business records;
@@ -305,7 +310,7 @@ class TestReport(models.Model, TestReportBase):
         records."""
         try:
             saved = report_docx.bindings(docx)
-            expected = report_docx.bindings(report_docx.fill(docx, values))
+            expected = report_docx.bindings(report_docx.fill(docx, values, self._binding_images()))
         except report_docx.ReportDocumentInvalid:
             raise UserError(self.env._("The draft is not a DOCX document that can be read.")) from None
         missing = [name for name in REQUIRED_BINDINGS if name not in saved]
@@ -347,10 +352,7 @@ class TestReport(models.Model, TestReportBase):
             "received_dates": header["received"],
             "samples": report._sample_blocks(report._binding_samples(), labels),
             # The report's own signatures come after its PDF is prepared, so they are stamped in its box later.
-            "approvers": [
-                signature(f"{signer['name']}, {signer['level']}", signer["image"].checksum or "")
-                for signer in report._print_signers(report_signers=False)
-            ],
+            "approvers": report._approver_blocks(report._print_signers(report_signers=False)),
             "report_signatures": [signature_box(report._signature_box_marker())],
         }
 
@@ -360,7 +362,7 @@ class TestReport(models.Model, TestReportBase):
         return report_stamp.marker(self.id)
 
     def _binding_images(self):
-        """The signature images the approvers binding prints, by the key its blocks name them with."""
+        """The signature images the approvers binding prints, by the key its block names them with."""
         self.ensure_one()
         return {
             signer["image"].checksum: bytes(signer["image"].raw)
@@ -408,22 +410,40 @@ class TestReport(models.Model, TestReportBase):
         """The paragraphs and tables of the samples binding: each sample's heading, details, conclusion and results."""
         blocks = []
         for sample in samples:
-            blocks.append(
-                paragraph(f"{labels['sample']}: {sample['name']} ({labels['lab_code']}: {sample['code']})", bold=True)
-            )
-            details = [f"{labels[key]}: {sample[key]}" for key in SAMPLE_DETAILS if sample.get(key)]
-            if details:
-                blocks.append(paragraph("; ".join(details)))
-            if sample["conclusion"]:
-                blocks.append(paragraph(f"{labels['conclusion']}: {sample['conclusion']}"))
-            columns = list(sample["rows"][0])
+            values = {**sample, "lab_code": sample["code"]}
+            blocks.append(paragraph(f"{labels['sample']}: {sample['name']}", bold=True))
+            blocks.append(details([labels[key], values[key]] for key in SAMPLE_DETAILS if values.get(key)))
+            # Two tables in a row would join into one.
+            blocks.append(paragraph(""))
+            columns = ["no", *sample["rows"][0]]
             blocks.append(
                 table(
                     [labels[column] for column in columns],
-                    [[row[column] for column in columns] for row in sample["rows"]],
+                    [
+                        [str(number), *(row[column] for column in columns[1:])]
+                        for number, row in enumerate(sample["rows"], start=1)
+                    ],
+                    widths=[COLUMN_WEIGHTS[column] for column in columns],
+                    aligns=[CENTER if column in CENTERED_COLUMNS else None for column in columns],
                 )
             )
+            blocks.append(paragraph(""))
         return blocks
+
+    @api.model
+    def _approver_blocks(self, signers):
+        """The blocks of the approvers binding: the approvers side by side, each level over the image of the approver's
+        signature, or the room to sign without one, and the approver's name."""
+        return (
+            [
+                signatures(
+                    (signer["level"], signer["name"], signer["image"].checksum if signer.get("image") else None)
+                    for signer in signers
+                )
+            ]
+            if signers
+            else []
+        )
 
     @api.model
     def _example_binding_values(self, language):
@@ -468,6 +488,8 @@ class TestReport(models.Model, TestReportBase):
             "customer_address": example._("12 Nguyen Hue, District 1, Ho Chi Minh City"),
             "received_dates": format_date(example, today),
             "samples": self._sample_blocks([sample], labels),
-            "approvers": [paragraph(example._("Example approver, Head of Department"))],
+            "approvers": self._approver_blocks(
+                [{"name": example._("Example approver"), "level": example._("Head of Department")}]
+            ),
             "report_signatures": [signature_box(report_stamp.marker(0))],
         }
