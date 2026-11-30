@@ -70,7 +70,7 @@ class TestUnitWf01(HttpCase, OrderCase):
         """The answer sends the customer back with the message, which the page it leads to shows."""
         self.assertEqual(response.status_code, 303)
         location = response.headers["Location"]
-        self.assertIn(message, unquote(location))
+        self.assertNotIn(message, unquote(location))
         self.assertIn(message, self.url_open(location).text)
 
     def plain(self, html):
@@ -200,6 +200,20 @@ class TestUnitWf01(HttpCase, OrderCase):
 
     def test_a_visitor_with_an_email_of_spaces_only_is_asked_for_an_email(self):
         self.assert_visitor_refused("Enter an e-mail address.", name="Le Van Khach", email="   ")
+
+    def test_a_visitor_with_an_invalid_email_is_asked_for_a_valid_one(self):
+        self.assert_visitor_refused("Enter a valid e-mail address.", name="Le Van Khach", email="not-an-email")
+
+    def test_a_cart_quantity_that_is_not_a_whole_number_is_refused(self):
+        refused = self.post("/catalog/add", "/catalog", product_tmpl_id=self.lead_product.id, quantity="1.5")
+        self.refused_with(refused, "A catalog line needs a whole number of tests.")
+        self.assertFalse(self.visitor_cart().order_line)
+
+        self.post("/catalog/add", "/catalog", product_tmpl_id=self.lead_product.id)
+        line = self.visitor_cart()._catalog_lines()
+        refused = self.post("/cart/line", "/cart", line_id=line.id, quantity="2.5")
+        self.refused_with(refused, "A catalog line needs a whole number of tests.")
+        self.assertEqual(line.product_uom_qty, 1)
 
     def test_a_visitor_without_a_name_is_asked_for_their_name(self):
         self.assert_visitor_refused("Enter your name.", name="", email="khach@example.com")

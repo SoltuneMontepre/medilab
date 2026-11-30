@@ -1460,14 +1460,6 @@ msgid ""
 msgstr ""
 
 #. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
-msgid ""
-"Balance due before collection: %(amount)s is still unpaid. The customer pays"
-" it online from the link we sent them, or Sales records a cash payment."
-msgstr ""
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Balance payment request"
 msgstr ""
@@ -1511,11 +1503,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/payment_collection.py:0
 msgid "Bank transfer QR"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__balance_due__before_collection
-msgid "Before sample collection"
 msgstr ""
 
 #. module: sol_commerce
@@ -3610,6 +3597,11 @@ msgid "Liquid"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__listed_at
+msgid "Listed At"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
 msgid "Lock"
 msgstr ""
@@ -4606,14 +4598,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
 msgid ""
-"Pay the remaining %(amount)s for order %(order)s before its samples are "
-"collected."
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
-msgid ""
 "Pay the remaining %(amount)s for order %(order)s when its samples are "
 "collected, online or to our staff. Its report is released once the order is "
 "paid in full."
@@ -5178,11 +5162,6 @@ msgid "Priority Surcharge (%)"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_badge__declined
-msgid "Priority declined"
-msgstr ""
-
-#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_badge__requested
 msgid "Priority requested"
 msgstr ""
@@ -5193,7 +5172,6 @@ msgid "Priority surcharge"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__customer_status__processing
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__result_status__in_progress
 msgid "Processing"
 msgstr ""
@@ -6293,11 +6271,6 @@ msgid "Source Order"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_badge__standard
-msgid "Standard"
-msgstr ""
-
-#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__standard_return_date
 msgid "Standard Return Date"
 msgstr ""
@@ -7383,12 +7356,6 @@ msgstr ""
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
-msgid "Verify the order balance before collecting its samples."
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
 msgid "Verify the order's advance before collecting its samples."
 msgstr ""
 
@@ -7714,6 +7681,18 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "working days of receiving the samples"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_dates.py:0
+msgid "%s has passed. Agree a pickup day still to come with the customer before sending the quotation."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order.py:0
+msgid "Enter a valid e-mail address."
 msgstr ""
 
 #. module: sol_commerce

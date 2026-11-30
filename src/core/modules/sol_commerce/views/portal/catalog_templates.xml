@@ -7,7 +7,7 @@
                     <h1>Catalog</h1>
                     <a class="btn btn-primary" href="/cart"><i class="oi me-1" data-icon="shopping_cart" aria-hidden="true" />Cart (<t t-out="cart_quantity" />)</a>
                 </div>
-                <p t-if="request.params.get('error')" class="text-danger" t-out="request.params.get('error')" />
+                <p t-if="error" class="text-danger" t-out="error" />
                 <form method="get" action="/catalog" class="row g-2 mb-4">
                     <div class="col-md-3">
                         <select name="sample_type" class="form-select o_medilab_catalog_filter" aria-label="Sample type">
@@ -118,7 +118,7 @@
                     <a href="/catalog" class="btn btn-secondary"><i class="oi me-1" data-icon="arrow_back" aria-hidden="true" />Catalog</a>
                     <a class="btn btn-primary" href="/cart"><i class="oi me-1" data-icon="shopping_cart" aria-hidden="true" />Cart (<t t-out="cart_quantity" />)</a>
                 </div>
-                <p t-if="request.params.get('error')" class="alert alert-danger" t-out="request.params.get('error')" />
+                <p t-if="error" class="alert alert-danger" t-out="error" />
                 <p t-if="request.params.get('added')" class="alert alert-success">The package is in the cart.</p>
                 <form t-att-action="url_for('/catalog/add')" method="post" class="row g-4">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
@@ -539,7 +539,7 @@
             <t t-set="quotation" t-value="order._latest_quotation()" />
             <div class="container py-4">
                 <a t-att-href="orders_url" class="d-inline-block mb-2"><i class="oi me-1" data-icon="arrow_back" aria-hidden="true" />My orders</a>
-                <p t-if="request.params.get('error')" class="text-danger" t-out="request.params.get('error')" />
+                <p t-if="error" class="text-danger" t-out="error" />
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                     <h1 class="mb-0" t-out="order.name" />
                     <t t-call="sol_commerce.order_status" />
