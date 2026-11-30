@@ -70,6 +70,11 @@ class SaleOrderTax(models.Model, SaleOrderTaxBase):
         return result
 
     def action_send_quotation(self):
+        # An order quoted for the first time is dated the day it is quoted, so its lines take that day's catalog prices
+        # and tax; the dialog shows them before Sales sends it.
+        self.filtered(lambda order: order.state == "draft" and not order.sudo().quotation_ids).write(
+            {"date_order": fields.Datetime.now()}
+        )
         # A cart line whose tax had no rate when the customer added it gets its tax before the quotation is sent.
         self._catalog_lines().filtered(lambda line: not line.tax_ids)._refresh_catalog_taxes()
         return super().action_send_quotation()

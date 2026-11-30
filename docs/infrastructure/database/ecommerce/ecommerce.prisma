@@ -613,6 +613,8 @@ model SaleOrderLine {
   product_uom_qty Decimal         @db.Decimal
   /// Catalog price of one unit, excluding VAT, copied when the line is priced.
   price_unit      Decimal         @db.Decimal
+  /// True when Sales set the price by hand; the line then keeps it instead of the catalog price.
+  manual_price    Boolean         @default(false)
   /// Discount on the line in percent.
   discount        Decimal         @default(0) @db.Decimal
   /// Line total excluding VAT, after its discount.
