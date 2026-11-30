@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 from unittest.mock import patch
 
 from freezegun import freeze_time
@@ -42,7 +42,7 @@ class TestTesterQueueSlot(ScheduleInvariantsCase):
         self.task = self.testing_task(self.queued)
 
     def slot_seen_by(self, person, test=None):
-        test = self.env[MODEL_SAMPLE_TEST].with_user(person.user_id).browse((test or self.queued).id)
+        test = self.env[MODEL_SAMPLE_TEST].with_user(person.user_id).browse((test or self.queued).ids)
         return test.read(SLOT_FIELDS)[0]
 
     def test_an_authorized_tester_sees_the_proposed_slot_of_a_queued_task(self):
@@ -94,7 +94,9 @@ class TestTesterQueueSlot(ScheduleInvariantsCase):
         moved = [call for call in told.call_args_list if call.args[1] == EVENT_MACHINE_BOOKING_PROPOSAL_MOVED]
         self.assertEqual(len(moved), 1)
         self.assertEqual(booking.previous_start, MONDAY)
-        self.assertGreaterEqual(booking.starts_at, MONDAY + timedelta(hours=2))
+        starts = booking.starts_at
+        assert isinstance(starts, datetime)
+        self.assertGreaterEqual(starts, MONDAY + timedelta(hours=2))
         task = self.env[MODEL_TASK].with_user(self.tester.user_id).browse(self.task.ids)
         self.assertEqual(task.proposed_previous_start, MONDAY)
 
@@ -118,5 +120,5 @@ class TestTesterQueueSlot(ScheduleInvariantsCase):
             test.sample_id.read(["customer_sample_name"])
         self.assertNotIn(
             self.customer.name,
-            self.env[MODEL_MACHINE_BOOKING].sudo().search([("sample_test_id", "=", self.queued.id)]).display_name,
+            str(self.env[MODEL_MACHINE_BOOKING].sudo().search([("sample_test_id", "=", self.queued.id)]).display_name),
         )
