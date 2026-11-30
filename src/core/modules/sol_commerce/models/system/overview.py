@@ -24,7 +24,14 @@ else:
 CUSTOMER_INVOICE = Domain("move_type", "=", "out_invoice")
 POSTED_INVOICE = CUSTOMER_INVOICE & Domain("state", "=", "posted")
 INVOICE_STATE_TONES = {"draft": TONE_MUTED, "cancel": TONE_DANGER}
-PAYMENT_STATE_TONES = {"not_paid": TONE_WARNING, "partial": TONE_INFO, "paid": TONE_SUCCESS}
+PAYMENT_STATE_TONES = {
+    "not_paid": TONE_WARNING,
+    "partial": TONE_INFO,
+    "in_payment": TONE_INFO,
+    "paid": TONE_SUCCESS,
+    "reversed": TONE_MUTED,
+    "blocked": TONE_DANGER,
+}
 ORDER_ICON = "shopping_cart"
 INVOICE_ICON = "receipt_long"
 

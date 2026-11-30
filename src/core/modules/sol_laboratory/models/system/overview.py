@@ -73,6 +73,10 @@ SAMPLE_TONES = {
     "awaiting_approval": TONE_WARNING,
     "completed": TONE_SUCCESS,
     "reported": TONE_SUCCESS,
+    "retained": TONE_SUCCESS,
+    "disposed": TONE_SUCCESS,
+    "returned": TONE_SUCCESS,
+    "cancelled": TONE_DANGER,
 }
 SAMPLE_TEST_TONES = {
     "waiting": TONE_WARNING,
