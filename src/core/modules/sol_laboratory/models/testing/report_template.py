@@ -38,6 +38,7 @@ BINDING_LABELS = {
     "received_dates": "received",
     "samples": "results",
     "approvers": "signatures",
+    "report_signatures": "signed",
 }
 
 

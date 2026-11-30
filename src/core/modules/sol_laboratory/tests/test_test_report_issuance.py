@@ -4,7 +4,6 @@ from odoo.exceptions import UserError
 from odoo.tests import tagged
 
 from .change_request_case import ChangeRequestCase
-from .report_case import PDF
 from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_REPORT, MODEL_TEST_RESULT
 from odoo.addons.sol_laboratory.constants.report_templates import REVIEWED_CANDIDATE_CONTEXT
 from odoo.addons.sol_laboratory.constants.settings import DIGITAL_SIGNING_PARAMETER
@@ -45,10 +44,13 @@ class TestTestReportIssuance(ChangeRequestCase):
 
         self.assertEqual(report.status, "issued")
         self.assertEqual(report.code, candidate.report_number)
-        self.assertEqual(bytes(report.attachment_id.raw), PDF)
+        self.assertEqual(bytes(report.attachment_id.raw), bytes(candidate.stamped_attachment_id.raw))
+        self.assertNotEqual(bytes(report.attachment_id.raw), self.prepared_pdf(report))
         self.assertEqual(report.attachment_id.res_model, MODEL_TEST_REPORT)
         self.assertEqual(candidate.status, "issued")
-        self.assertEqual(self.standing_signatures(report).document_hash, hashlib.sha256(PDF).hexdigest())
+        self.assertEqual(
+            self.standing_signatures(report).document_hash, hashlib.sha256(self.prepared_pdf(report)).hexdigest()
+        )
         self.assertEqual(len(self.issued_messages(report)), 1)
 
     def test_a_pdf_out_of_date_with_the_records_cannot_be_signed(self):

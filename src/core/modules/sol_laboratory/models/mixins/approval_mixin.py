@@ -23,9 +23,11 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERMISSION_MIXIN,
     MODEL_PERSON,
     MODEL_SIGNATURE,
+    MODEL_SIGNING_CONFIRMATION,
     MODEL_SIGNING_PROCESS,
 )
 from odoo.addons.sol_laboratory.services.model_lookup import record_as
+from odoo.addons.sol_laboratory.services.signing_confirmation import SigningConfirmationRequired
 from odoo.addons.sol_laboratory.services.translations import in_every_language
 
 if TYPE_CHECKING:
@@ -40,6 +42,8 @@ class ApprovalMixin(models.AbstractModel, ApprovalMixinBase):
     # Every signed document is audited, and its signatures are entries of its own.
     _inherit = [MODEL_AUDIT_MIXIN]
     _description = "Approval by Signatures"
+    # Methods the signing code step may run once the code is good.
+    _signing_methods = ("action_sign",)
 
     if not TYPE_CHECKING:
         # Version of the document that the next signature records; it grows when every signature is withdrawn.
@@ -70,8 +74,36 @@ class ApprovalMixin(models.AbstractModel, ApprovalMixinBase):
         with self.env[MODEL_DOCUMENT_LOCK]._operation(self):
             self._approval_sign()
 
+    def action_request_sign(self):
+        """The Sign button: signs at once while the person's signing window is open, otherwise asks for a code of
+        their signing authenticator first."""
+        return self._signing_request("action_sign")
+
+    def _signing_request(self, method):
+        """Run a method that signs, such as action_sign, or first ask for a signing code when the window is closed.
+        What refuses the signature anyway is refused before the code is asked."""
+        self.ensure_one()
+        if method not in self._signing_methods:
+            raise UserError(self.env._("This action does not sign."))
+        if method == "action_sign":
+            self._approval_check_actor()
+        person = self.env[MODEL_PERSON]._current()
+        person._signing_check_ready()
+        if person._signing_window_open():
+            return getattr(self, method)()
+        return self.env[MODEL_SIGNING_CONFIRMATION]._open(self, method)
+
+    def _approval_check_signing(self):
+        """Refuse a signature of a person without a signature image, a signing authenticator or an open signing
+        window."""
+        person = self.env[MODEL_PERSON]._current()
+        person._signing_check_ready()
+        if not person._signing_window_open():
+            raise SigningConfirmationRequired(self.env._("Enter a code of your signing authenticator to sign."))
+
     def _approval_sign(self):
         level = self._approval_check_actor()
+        self._approval_check_signing()
         self._approval_record(level, DECISION_SIGNED)
         self._audit("sign", level.name)
         is_last = not self._approval_levels().filtered(lambda other: other.sequence > level.sequence)
@@ -316,7 +348,9 @@ class ApprovalMixin(models.AbstractModel, ApprovalMixinBase):
         person = self.env[MODEL_PERSON]._current()
         role = self._approval_signer_role(level, person)
         self._approval_start()
-        self.env[MODEL_SIGNATURE].sudo().create(
+        signatures = self.env[MODEL_SIGNATURE].sudo()
+        image = signatures._image_copy(person) if decision == DECISION_SIGNED else signatures.signature_attachment_id
+        signatures.create(
             {
                 "document_model": self._name,
                 "document_id": self.id,
@@ -329,5 +363,6 @@ class ApprovalMixin(models.AbstractModel, ApprovalMixinBase):
                 "level_name": in_every_language(self.env, lambda lang: level.with_context(lang=lang).name),
                 "decision": decision,
                 "reason": reason,
+                "signature_attachment_id": image.id,
             }
         )

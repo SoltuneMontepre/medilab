@@ -4,14 +4,14 @@ from odoo.tests import tagged
 
 from .laboratory_files_case import PASSWORD
 from .mobile_phones import PhoneCalls
-from .report_case import PDF, ReportCase
+from .report_case import ReportCase
 from odoo.addons.sol_laboratory.constants.laboratory_files import (
     INVALID_KEY,
     INVALID_REQUEST,
     NOT_FOUND,
     PERMISSION_DENIED,
 )
-from odoo.addons.sol_laboratory.constants.medilab_mobile import ACTION_REFUSED
+from odoo.addons.sol_laboratory.constants.medilab_mobile import ACTION_REFUSED, CONFIRMATION_REQUIRED
 from odoo.addons.sol_laboratory.constants.models import MODEL_LABORATORY_DEVICE
 
 CONFIRMED = {"confirmed": True}
@@ -80,13 +80,13 @@ class TestMedilabMobileTestReports(ReportCase, PhoneCalls):
 
         candidate_pdf = self.on_phone(self.lab_head, "GET", f"/test-reports/{unprepared.id}/pdf")
         self.assertEqual(candidate_pdf.status_code, 200)
-        self.assertEqual(candidate_pdf.content, PDF)
+        self.assertEqual(candidate_pdf.content, self.prepared_pdf(unprepared))
         self.assertEqual(candidate.status, "review")
 
         self.sign(unprepared)
         issued_pdf = self.on_phone(self.courier, "GET", f"/test-reports/{unprepared.id}/pdf")
         self.assertEqual(issued_pdf.status_code, 200)
-        self.assertEqual(issued_pdf.content, PDF)
+        self.assertEqual(issued_pdf.content, bytes(unprepared.attachment_id.raw))
 
     def test_signing_requires_confirmation_reviewed_candidate_and_authorization_and_issues_the_report(self):
         report, _result = self.prepared_report()
@@ -114,6 +114,11 @@ class TestMedilabMobileTestReports(ReportCase, PhoneCalls):
 
         second_candidate = self.prepare(report)
         self.assertNotEqual(first_candidate, second_candidate)
+        reviewed = {"confirmed": True, "candidate_id": second_candidate.id}
+        self.assertApiRefused(
+            CONFIRMATION_REQUIRED, self.on_phone(self.lab_head, "POST", f"/test-reports/{report.id}/sign", reviewed)
+        )
+        self.answered(self.confirm_signing(self.lab_head))
         stale = self.on_phone(
             self.lab_head,
             "POST",
@@ -122,14 +127,7 @@ class TestMedilabMobileTestReports(ReportCase, PhoneCalls):
         )
         self.assertApiRefused(ACTION_REFUSED, stale)
 
-        signed = self.answered(
-            self.on_phone(
-                self.lab_head,
-                "POST",
-                f"/test-reports/{report.id}/sign",
-                {"confirmed": True, "candidate_id": second_candidate.id},
-            )
-        )
+        signed = self.answered(self.on_phone(self.lab_head, "POST", f"/test-reports/{report.id}/sign", reviewed))
         self.assertEqual((signed["status"], report.status), ("issued", "issued"))
         self.assertIsNone(signed["candidate_id"])
         self.assertEqual(signed["actions"], {"sign": False, "reject": False})

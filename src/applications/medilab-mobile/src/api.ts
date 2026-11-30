@@ -121,6 +121,15 @@ export interface MediLabDocument extends DocumentReference {
   url: string;
 }
 
+/** The signature the person keeps, and until when this phone signs without another code. */
+export interface MySignature {
+  has_signature: boolean;
+  has_authenticator: boolean;
+  confirmed_until: string | null;
+  /** The PNG in base64. */
+  image: string | null;
+}
+
 /** The person signed in and what they may do, as the web's buttons show it. */
 export interface Me {
   name: string;

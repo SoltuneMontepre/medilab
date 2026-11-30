@@ -1,5 +1,5 @@
 import { callAs, signIn } from "../../../../support/odoo";
-import { onPhone, signedInPhone } from "../../../../support/mobile";
+import { confirmSigningOnPhone, onPhone, signedInPhone } from "../../../../support/mobile";
 import { LAB_HEAD, PARAMETERS, draftReport } from "../../../flows/wf-06-report-release/setup";
 
 // Waits until the background preparation job has stored the report's current PDF candidate.
@@ -37,6 +37,7 @@ describe("Medilab Mobile test report signing on the web", () => {
     preparedDraftReport().then((reportId) => {
       reviewedCandidate(reportId).then((candidate) => {
         signedInPhone(LAB_HEAD).then((key) => {
+          const reviewed = { confirmed: true, candidate_id: candidate.id };
           onPhone(key, "GET", "/me").then(({ status, body: me }) => {
             expect(status).to.eq(200);
             expect(me.can.sign_reports).to.eq(true);
@@ -53,7 +54,12 @@ describe("Medilab Mobile test report signing on the web", () => {
             expect(headers["content-type"]).to.eq("application/pdf");
             expect(body).not.to.contain("Draft, not digitally signed");
           });
-          onPhone(key, "POST", `/test-reports/${reportId}/sign`, { confirmed: true, candidate_id: candidate.id }).then(({ status, body: issued }) => {
+          onPhone(key, "POST", `/test-reports/${reportId}/sign`, reviewed).then(({ status, body }) => {
+            expect(status).to.eq(428);
+            expect(body.error.code).to.eq("confirmation_required");
+          });
+          confirmSigningOnPhone(key);
+          onPhone(key, "POST", `/test-reports/${reportId}/sign`, reviewed).then(({ status, body: issued }) => {
             expect(status).to.eq(200);
             expect(issued.status).to.eq("issued");
             expect(issued.candidate_id).to.eq(null);
@@ -63,7 +69,7 @@ describe("Medilab Mobile test report signing on the web", () => {
             cy.visit(`/odoo/test-reports/${reportId}`);
             cy.get(".o_statusbar_status button[data-value=issued]").should("have.class", "o_arrow_button_current");
             cy.get(".o_field_widget[name=attachment_id]").should("contain", `${issued.code}.pdf`);
-            cy.get(".o_form_view .o_statusbar_buttons button[name=action_sign]:visible").should("not.exist");
+            cy.get(".o_form_view .o_statusbar_buttons button[name=action_request_sign]:visible").should("not.exist");
           });
         });
       });

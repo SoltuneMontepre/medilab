@@ -23,6 +23,7 @@ import { LinkRow } from "../shared/LinkRow";
 import { RecordHead } from "../shared/RecordHead";
 import { Screen } from "../shared/Screen";
 import { Sheet } from "../shared/Sheet";
+import { needsSigningCode, useSigningCode } from "../signature/SigningCode";
 import { Fact } from "../tasks/TaskRow";
 import { formatMoment } from "../tasks/taskText";
 import { openReportPdf } from "./openPdf";
@@ -39,14 +40,23 @@ export function TestReportScreen() {
   const path = `/test-reports/${encodeURIComponent(id)}`;
   const { load, setLoad, reload, refresh } = useRecord<TestReport>(path);
   const { problem, busy, run } = useAction();
+  const code = useSigningCode();
   const [step, setStep] = useState<Step>("reading");
 
   function act(suffix: string, request: Omit<Call, "key">) {
     void run(async () => {
-      const updated = await call<TestReport>(path + suffix, request);
-      if (updated) {
-        setLoad({ state: "ready", value: updated });
-        setStep("reading");
+      try {
+        const updated = await call<TestReport>(path + suffix, request);
+        if (updated) {
+          setLoad({ state: "ready", value: updated });
+          setStep("reading");
+        }
+      } catch (error) {
+        if (needsSigningCode(error)) {
+          code.ask(() => act(suffix, request));
+          return;
+        }
+        throw error;
       }
     });
   }
@@ -82,7 +92,7 @@ export function TestReportScreen() {
             </>
           )}
           <Signing
-            visible={step === "signing"}
+            visible={step === "signing" && !code.asking}
             report={report}
             busy={busy}
             failure={failure}
@@ -99,6 +109,7 @@ export function TestReportScreen() {
             }
             onCancel={() => setStep("reading")}
           />
+          {code.sheet}
         </>
       )}
     </Screen>

@@ -50,8 +50,8 @@ class LaboratoryDevice(models.Model, LaboratoryDeviceBase):
     _order = "last_seen_at desc, id desc"
     # Signing in creates a device and revoking it is editing it; it is never deleted, as its versions name it.
     _permission_actions = ("read", "edit")
-    # Every call of the device moves it.
-    _audit_exclude = ("last_seen_at",)
+    # Every call of the device moves it, and every signing code opens its signing window.
+    _audit_exclude = ("last_seen_at", "signing_confirmed_until")
 
     if not TYPE_CHECKING:
         # The user the device signs in as.
@@ -68,6 +68,8 @@ class LaboratoryDevice(models.Model, LaboratoryDeviceBase):
         last_seen_at = fields.Datetime(string="Last Seen", readonly=True)
         # When the device was revoked; empty while it can sign in.
         revoked_at = fields.Datetime(string="Revoked At", readonly=True, copy=False)
+        # Until when the phone's person signs on it without another signing code; signing in or out closes it.
+        signing_confirmed_until = fields.Datetime(readonly=True, copy=False, groups=fields.NO_ACCESS)
         # signed_in while its key exists, signed_out once it is gone, revoked for good once revoked.
         status = fields.Selection(
             [("signed_in", "Signed In"), ("signed_out", "Signed Out"), ("revoked", "Revoked")],
@@ -165,6 +167,8 @@ class LaboratoryDevice(models.Model, LaboratoryDeviceBase):
 
     def write(self, vals):
         result = super().write(vals)
+        if "api_key_id" in vals:
+            self.sudo().signing_confirmed_until = False
         if "api_key_id" in vals and not vals["api_key_id"]:
             self._turn_push_token_off()
         return result

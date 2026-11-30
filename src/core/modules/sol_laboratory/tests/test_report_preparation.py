@@ -4,7 +4,6 @@ from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
-from .report_case import PDF
 from .report_preparation_case import ReportPreparationCase
 from odoo.addons.sol_laboratory.constants.laboratory_files import EDITED_ONLINE, GENERATED, PERMISSION_DENIED
 from odoo.addons.sol_laboratory.constants.models import (
@@ -72,7 +71,8 @@ class TestReportPreparation(ReportPreparationCase):
         self.assertEqual(candidate.report_number, report.code)
         self.assertEqual(candidate.template_version_id, self.template.version_ids)
         self.assertEqual(candidate.docx_version_id, report.draft_file_id.current_version_id)
-        self.assertEqual(bytes(candidate.attachment_id.raw), PDF)
+        self.assertEqual(bytes(candidate.attachment_id.raw), self.prepared_pdf(report))
+        self.assertEqual(candidate.signature_box_page, 0)
         self.assertEqual(len(candidate.sha256 or ""), 64)
         self.assertEqual(candidate.result_ids, report.result_ids)
         self.assertTrue(candidate._is_current())
@@ -232,7 +232,7 @@ class TestReportPreparation(ReportPreparationCase):
         self.assertEqual((item.status, item.attempts), ("pending", 1))
         self.assertFalse(report.candidate_ids)
 
-        self.conversion.side_effect = None
+        self.conversion.side_effect = self.convert
         item.next_attempt_at = fields.Datetime.now()
         self.run_preparation()
         self.assertTrue(report._candidate())

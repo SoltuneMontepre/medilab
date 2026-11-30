@@ -17,7 +17,7 @@ SCALAR_BINDINGS = (
     "received_dates",
 )
 # Bindings holding paragraphs and tables, which a template places as paragraphs of their own.
-BLOCK_BINDINGS = ("samples", "approvers")
+BLOCK_BINDINGS = ("samples", "approvers", "report_signatures")
 # Every binding an available template version must hold.
 REQUIRED_BINDINGS = SCALAR_BINDINGS + BLOCK_BINDINGS
 # Bindings filled when the PDF is prepared, from the reserved number and the day of preparation; a draft leaves them

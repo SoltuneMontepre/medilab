@@ -149,7 +149,8 @@ Use [Cypress Tap and AI Skills](../workflows/cypress-tap.md) when an agent write
 | `cy.signInAs(role)` | Sign in as `demo.<role>`, for example `tester`, `head_of_department` or `customer`. Read the password from `MEDILAB_DEMO_PASSWORD`, default `demo`. Cache and validate the session within this spec file, then open the backend or portal as appropriate. |
 | `cy.openRecord(record)` | Open the backend form of a record given by a full demo external ID such as `sol_demo.demo_test_result_retest`, or as `{ model, id }`, and yield `{ model, id }`. The current user's permissions apply. |
 | `cy.readRecord(record, fields)` | Read the named fields of that record in the current session and yield its values. `fields` must be a nonempty array. |
-| `cy.signRecord(action)` | Click the visible form button named `action`, default `action_sign`. |
+| `cy.signRecord(action, { confirm })` | Click the visible form button named `action`, default `action_request_sign`; with `confirm`, accept the dialog the button opens first. When the session's signing window is closed, enter the demo signing code the server asks for. |
+| `cy.enterSigningCode()` | Enter the current code of the demo signing authenticator in the open code dialog and wait for it to close. The `signingCode` task computes the code from `MEDILAB_DEMO_SIGNING_SECRET` with `plugins/signing.js`. |
 | `cy.rejectRecord(reason, options)` | Open the rejection wizard, fill its reason, confirm and wait for it to close. `options.button` selects the opener, default the form's visible danger button; set it when there is more than one. `options.reasonField` defaults to `[name="reason"] textarea` and `options.action` to `action_reject`. |
 | `cy.sendRecord(action)` | Click the visible form button named `action`, default `action_send`; pass `action_send_quotation`, `action_send_invoice` or another document's action when needed. |
 | `cy.expectRefusal({ action, message, read, messageSelector })` | Take a snapshot with `read()`, run `action()`, require the visible refusal message, then compare another snapshot. Fail if that message was already present. |
@@ -170,7 +171,7 @@ cy.expectRefusal({
 
 | Function | Use |
 | --- | --- |
-| `callAs(login, model, method, args, kwargs)` | Call a model method as a login, such as `demo.sales` or `portal.anphu`, and yield its result. |
+| `callAs(login, model, method, args, kwargs)` | Call a model method as a login, such as `demo.sales` or `portal.anphu`, and yield its result. A call that signs enters the demo signing code when Odoo asks for one, so a refusal of signing without a code is checked in the interface or with `callRefused`. |
 | `refAs(login, xmlId, kwargs)` | Resolve a full demo external ID as a login and yield `{ model, id }`. Optional `kwargs` carries context, such as `active_test: false` for an inactive record. |
 | `portalPostAs(login, page, path, form)` | Submit a portal form as a login, with the CSRF token of `page`. |
 | `callRefused(model, method, args, kwargs)` | Call a model method that must be refused and yield the server's message, in the signed-in user's language. Use it with a check that the screen does not offer the action. |

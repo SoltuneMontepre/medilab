@@ -24,8 +24,10 @@ from . import (
     job_run,
     mobile_device,
     mobile_release_settings,
+    my_signature,
     permission,
     person,
+    person_signature,
     res_config_settings,
     res_currency,
     res_groups,
@@ -36,6 +38,7 @@ from . import (
     role_grant,
     scheduled_job,
     signature,
+    signing_confirmation,
     signing_process,
     user_link,
 )

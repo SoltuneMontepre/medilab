@@ -2,8 +2,9 @@ import io
 import logging
 from unittest.mock import patch
 
+from reportlab.pdfgen import canvas
+
 from odoo import fields
-from odoo.tools.pdf import PdfFileWriter
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_IR_ACTIONS_REPORT,
@@ -88,9 +89,10 @@ def _report_pdf(env, report):
     content, report_type = env[MODEL_IR_ACTIONS_REPORT]._render_qweb_pdf(TEST_REPORT_REPORT, report.ids)
     if report_type == "pdf":
         return content
-    # Tests render reports as HTML, so a blank page stands in for the PDF there.
-    writer = PdfFileWriter()
-    writer.add_blank_page(width=595, height=842)
+    # Tests render reports as HTML, so a page with only the box of the report's signatures stands in for the PDF.
     stream = io.BytesIO()
-    writer.write(stream)
+    page = canvas.Canvas(stream, pagesize=(595, 842))
+    page.setFont("Helvetica", 2)
+    page.drawString(60, 300, report._signature_box_marker())
+    page.save()
     return stream.getvalue()

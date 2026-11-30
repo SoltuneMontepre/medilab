@@ -17,7 +17,7 @@ class TestLaboratoryFileSigningBackOffice(LaboratorySigningCase):
     def test_the_version_form_signs_rejects_and_withdraws(self):
         arch = self.arch(MODEL_LABORATORY_FILE_VERSION, self.head.user_id)
 
-        for name in ("action_sign", "action_withdraw", "approval_state", "signature_ids"):
+        for name in ("action_request_sign", "action_withdraw", "approval_state", "signature_ids"):
             with self.subTest(name=name):
                 self.assertIn(f'name="{name}"', arch)
         self.assertIn(str(self.env.ref("sol_laboratory.action_medilab_laboratory_file_version_reject").id), arch)

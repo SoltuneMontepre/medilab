@@ -10,8 +10,10 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_REQUEST,
 )
 from odoo.addons.sol_laboratory.constants.settings import SAFETY_MARGIN_PARAMETER
+from odoo.addons.sol_laboratory.constants.xml_ids import ADMINISTRATOR_PERSON
 from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
+from odoo.addons.sol_laboratory.tests.signing_ready import make_ready
 
 
 class RequestCase(MasterDataCase):
@@ -50,13 +52,21 @@ class RequestCase(MasterDataCase):
 
     @classmethod
     def handover_for(cls, sample):
-        return cls.env[MODEL_HANDOVER_RECORD].create(
-            {
-                "request_id": sample.request_id.id,
-                "handed_over_by_name": "Tran Van Khach",
-                "received_by_id": cls.env.ref("sol_laboratory.person_administrator").id,
-                "sample_ids": [Command.create({"sample_id": sample.id, "quantity": "1 bottle", "condition": "good"})],
-            }
+        """A draft handover record of the sample, taken by the administrator, who has the customer sign it."""
+        staff = make_ready(cls.env.ref(ADMINISTRATOR_PERSON))
+        return (
+            cls.env[MODEL_HANDOVER_RECORD]
+            .create(
+                {
+                    "request_id": sample.request_id.id,
+                    "handed_over_by_name": "Tran Van Khach",
+                    "received_by_id": staff.id,
+                    "sample_ids": [
+                        Command.create({"sample_id": sample.id, "quantity": "1 bottle", "condition": "good"})
+                    ],
+                }
+            )
+            .with_user(staff.user_id)
         )
 
     def head_of(self, department):

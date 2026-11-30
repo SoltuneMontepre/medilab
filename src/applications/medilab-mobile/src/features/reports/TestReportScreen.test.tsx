@@ -7,6 +7,7 @@ import type { TestReport } from "../../api";
 import { fakeMediLab, kept, refusal } from "../../testing/fakeMediLab";
 import { memoryDownloads, memoryFiles } from "../../testing/memoryFiles";
 import { renderSignedIn } from "../../testing/renderSignedIn";
+import { CONFIRMED } from "../../testing/signature";
 import { TestReportScreen } from "./TestReportScreen";
 
 jest.mock("../../config", () => ({ serverUrl: "https://lab.example" }));
@@ -108,6 +109,35 @@ describe("TestReportScreen", () => {
     });
     expect(await screen.findByText("Đã phát hành")).toBeOnTheScreen();
     expect(screen.getByTestId("report-read-only")).toBeOnTheScreen();
+  });
+
+  it("asks for a signing code when the phone's signing window is closed, then signs", async () => {
+    const issued = draftReport({
+      status: "issued",
+      status_label: "Đã phát hành",
+      issued_at: "2026-11-29T09:00:00+00:00",
+      actions: { sign: false, reject: false },
+    });
+    const mediLab = fakeMediLab(
+      { status: 200, body: draftReport() },
+      refusal(428, "confirmation_required", "Nhập mã của bộ xác thực ký để ký."),
+      CONFIRMED,
+      { status: 200, body: issued },
+    );
+    await renderSignedIn(<TestReportScreen />);
+
+    await fireEvent.press(await screen.findByTestId("report-sign"));
+    await fireEvent.press(screen.getByTestId("report-confirm-sign"));
+    await fireEvent.changeText(await screen.findByTestId("signing-code"), "654321");
+    await fireEvent.press(screen.getByTestId("signing-code-confirm"));
+
+    expect(await screen.findByText("Đã phát hành")).toBeOnTheScreen();
+    expect(mediLab.sent.map((item) => item.url)).toEqual([
+      `${API}/test-reports/12`,
+      `${API}/test-reports/12/sign`,
+      `${API}/signing-confirmation`,
+      `${API}/test-reports/12/sign`,
+    ]);
   });
 
   it("rejects the report with a reason and the selected results to check again", async () => {
