@@ -212,7 +212,7 @@ class TestSampleTypeApplicability(MasterDataCase):
         )
         self.offer(self.parameter, self.cabbage, outside)
         self.offer(self.parameter, self.cabbage, self.icp_ms)
-        subcontractor.active = False
+        self.archive_in_use(subcontractor)
 
         notice = assert_instance(self.parameter._default_way_notice(self.cabbage), str)
         self.assertIn("is unavailable", notice)
@@ -264,7 +264,7 @@ class TestSampleTypeApplicability(MasterDataCase):
         self.assertFalse(outside._unavailable_reason())
         self.assertFalse(self.parameter._order_refusal(self.water))
 
-        subcontractor.active = False
+        self.archive_in_use(subcontractor)
         self.assertIn("archived", assert_instance(outside._unavailable_reason(), str))
 
 

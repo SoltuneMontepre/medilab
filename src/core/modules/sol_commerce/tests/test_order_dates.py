@@ -76,10 +76,10 @@ class TestOrderDates(OrderCase):
         assert isinstance(requested, date)
         self.assertGreater(committed, requested)
 
-    def test_without_an_advance_the_turnaround_counts_from_today(self):
+    def test_without_an_advance_the_turnaround_counts_from_the_pickup(self):
         order = self.make_quotable_order()
         requests = self.env[MODEL_TEST_REQUEST]
-        requested = requests._date_after_working_days(self.today(), order.turnaround_days)
+        requested = requests._date_after_working_days(order.expected_collection_date, order.turnaround_days)
         order.write({"advance_method": "none", "user_id": self.head.id, "requested_date": requested})
 
         order.with_user(self.head).action_send_quotation()
