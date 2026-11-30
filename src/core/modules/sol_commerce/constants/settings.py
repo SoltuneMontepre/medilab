@@ -15,3 +15,7 @@ DEFAULT_PRIORITY_SURCHARGE = 0.0
 CONFIRMATION_FEASIBILITY_PARAMETER = "sol_commerce.confirmation_feasibility"
 CONFIRMATION_WARN = "warn"
 CONFIRMATION_REFUSE = "refuse"
+# The quotation discount, in percent, and total with VAT, in VND, above which the Head of Sales approves a quotation
+# before it is sent; 0 sets no threshold.
+APPROVAL_DISCOUNT_PARAMETER = "sol_commerce.quotation_approval_discount"
+APPROVAL_TOTAL_PARAMETER = "sol_commerce.quotation_approval_total"

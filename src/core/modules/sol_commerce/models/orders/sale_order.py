@@ -43,7 +43,7 @@ from odoo.addons.sol_commerce.constants.orders import (
 )
 from odoo.addons.sol_commerce.constants.settings import DEFAULT_PAYMENT_DEADLINE_DAYS, PAYMENT_DEADLINE_PARAMETER
 from odoo.addons.sol_commerce.constants.xml_ids import QUOTATION_REPORT
-from odoo.addons.sol_laboratory.constants.models import MODEL_AUDIT_MIXIN, MODEL_MAIL_MESSAGE, MODEL_PERMISSION_MIXIN
+from odoo.addons.sol_laboratory.constants.models import MODEL_APPROVAL_MIXIN, MODEL_MAIL_MESSAGE, MODEL_PERMISSION_MIXIN
 from odoo.addons.sol_laboratory.services.translations import in_every_language
 
 if TYPE_CHECKING:
@@ -60,8 +60,8 @@ QUOTATION_DIALOG = "medilab_quotation_dialog"
 # Đơn Hàng
 class SaleOrder(models.Model, SaleOrderBase):
     _name = MODEL_SALE_ORDER
-    _inherit = [MODEL_SALE_ORDER, MODEL_PERMISSION_MIXIN, MODEL_AUDIT_MIXIN]
-    _permission_actions = ("read", "create", "edit", "delete", "invoice")
+    _inherit = [MODEL_SALE_ORDER, MODEL_PERMISSION_MIXIN, MODEL_APPROVAL_MIXIN]
+    _permission_actions = ("read", "create", "edit", "delete", "invoice", "sign")
     _audit_children = (
         "order_line",
         "quotation_ids",

@@ -67,6 +67,7 @@ from . import (
     test_portal_navigation,
     test_pricing_access,
     test_quotation_advance,
+    test_quotation_approval,
     test_quotation_decline,
     test_quotation_expiry,
     test_quotation_freeze,
