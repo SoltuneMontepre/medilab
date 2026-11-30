@@ -9,7 +9,7 @@ import re
 from contextvars import ContextVar
 from urllib.parse import quote, urlencode
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 from odoo.exceptions import UserError
 
@@ -20,6 +20,10 @@ from odoo.addons.sol_laboratory.constants.medilab_mobile import SIGNATURE_MAX_BY
 SIGNING_DEVICE = ContextVar("medilab_signing_device", default=None)
 CODE = re.compile(r"^\d{6}$")
 ISSUER = "MediLab"
+# Largest pixel count decoded from an uploaded signature image, checked before decompressing its pixels, and the box a
+# larger signature is shrunk into.
+MAX_SIGNATURE_PIXELS = 16_000_000
+MAX_SIGNATURE_SIZE = (1200, 600)
 
 
 class SigningConfirmationRequired(UserError):
@@ -54,12 +58,17 @@ def new_secret():
     return base64.b32encode(os.urandom(TOTP_SECRET_SIZE // 8)).decode()
 
 
-def code_matches(secret, code):
-    """True when the code is a current code of the secret."""
+def matched_counter(secret, code):
+    """The 30-second step the code matches for the secret, or None when it matches none."""
     code = re.sub(r"\s", "", code or "")
     if not secret or not CODE.match(code):
-        return False
-    return TOTP(base64.b32decode(secret)).match(int(code)) is not None
+        return None
+    return TOTP(base64.b32decode(secret)).match(int(code))
+
+
+def code_matches(secret, code):
+    """True when the code is a current code of the secret."""
+    return matched_counter(secret, code) is not None
 
 
 def authenticator_url(secret, account):
@@ -72,7 +81,8 @@ def authenticator_url(secret, account):
 
 
 def signature_png(data, env):
-    """The PNG of a signature image given as PNG or JPEG bytes; refuses anything else and images over the limit."""
+    """The PNG of a signature image given as PNG or JPEG bytes; refuses anything else and images over the limit, turns
+    photographs upright and shrinks large images."""
     if not data:
         raise UserError(env._("Draw or upload your signature first."))
     if len(data) > SIGNATURE_MAX_BYTES:
@@ -80,11 +90,18 @@ def signature_png(data, env):
     try:
         image = Image.open(io.BytesIO(data))
         image_format = image.format
+        if image_format not in ("PNG", "JPEG"):
+            raise UserError(env._("A signature is a PNG or JPEG image."))
+        width, height = image.size
+        if width <= 0 or height <= 0 or width * height > MAX_SIGNATURE_PIXELS:
+            raise UserError(env._("The signature image has too many pixels; use a smaller image."))
         image.load()
+        image = ImageOps.exif_transpose(image)
+    except Image.DecompressionBombError as error:
+        raise UserError(env._("The signature image has too many pixels; use a smaller image.")) from error
     except OSError as error:
         raise UserError(env._("A signature is a PNG or JPEG image.")) from error
-    if image_format not in ("PNG", "JPEG"):
-        raise UserError(env._("A signature is a PNG or JPEG image."))
+    image.thumbnail(MAX_SIGNATURE_SIZE, Image.Resampling.LANCZOS)
     if image.mode not in ("RGBA", "LA", "L", "RGB"):
         image = image.convert("RGBA")
     output = io.BytesIO()

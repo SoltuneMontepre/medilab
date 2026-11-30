@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { memo, useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -46,13 +46,19 @@ export function HandoverRecordScreen() {
   const recordId = Number(id);
   const { load, setLoad, reload } = useRecord<HandoverRecord>(`/handover-records/${encodeURIComponent(id)}`);
   const { load: kept, reload: reloadKept } = useLoad(useCallback(() => unsentSignature(recordId), [recordId]));
-  useReloadOnReturn(reloadKept);
   const { problem, busy, run } = useAction();
   const code = useSigningCode();
   const [step, setStep] = useState<Step>("reading");
+  const [signatureNeeded, setSignatureNeeded] = useState<"authenticator" | "signature" | null>(null);
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [pad, setPad] = useState({ width: 0, height: 0 });
   const signed = load.state === "ready" && load.value.status === "signed";
+  useReloadOnReturn(
+    useCallback(() => {
+      setSignatureNeeded(null);
+      void reloadKept();
+    }, [reloadKept]),
+  );
 
   // A signature kept for a record that is signed now, on this phone or another, has nothing left to do.
   useEffect(() => {
@@ -75,11 +81,20 @@ export function HandoverRecordScreen() {
     });
   }
 
-  // The staff member's signature goes with the customer's, so the phone needs a signing code before the customer signs.
+  // The staff member's signature goes with the customer's, so the phone needs a kept signature, an authenticator and a
+  // signing code before the customer signs.
   function startSigning() {
     void run(async () => {
       const mine = await call<MySignature>("/me/signature");
-      if (mine?.confirmed_until) {
+      if (!mine) {
+        return;
+      }
+      if (!mine.has_authenticator || !mine.has_signature) {
+        setSignatureNeeded(mine.has_authenticator ? "signature" : "authenticator");
+        return;
+      }
+      setSignatureNeeded(null);
+      if (mine.confirmed_until) {
         setStep("signing");
       } else {
         code.ask(() => setStep("signing"));
@@ -151,6 +166,20 @@ export function HandoverRecordScreen() {
                 {t("handover.readOnly")}
               </Text>
             </View>
+          )}
+          {signatureNeeded && step === "reading" && (
+            <Sheet title={t("menu.mySignature")}>
+              <Text accessibilityRole="alert" style={shared.error}>
+                {t(signatureNeeded === "authenticator" ? "handover.noAuthenticator" : "handover.noSignature")}
+              </Text>
+              <Button
+                label={t("handover.openMySignature")}
+                icon="draw-pen"
+                tone="primary"
+                onPress={() => router.push("/my-signature")}
+                testID="handover-open-my-signature"
+              />
+            </Sheet>
           )}
           {waiting && (
             <UnsentCard

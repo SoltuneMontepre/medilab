@@ -17,6 +17,7 @@ from . import (
     ir_attachment,
     ir_binary,
     ir_config_parameter,
+    ir_http,
     ir_mail_server,
     ir_sequence,
     ir_ui_menu,

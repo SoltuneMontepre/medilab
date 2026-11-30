@@ -1,13 +1,23 @@
 import io
 import zipfile
+from unittest.mock import patch
+
+from lxml import etree
 
 from odoo.exceptions import UserError
 from odoo.tests import tagged
+from odoo.tools import SQL
 from odoo.tools.pdf import PdfFileReader
 
 from .report_pdfs import report_pdf
 from .report_preparation_case import ReportPreparationCase
 from .signing_ready import SIGNATURE_PNG
+from odoo.addons.sol_laboratory.constants.laboratory_files import GENERATED
+from odoo.addons.sol_laboratory.constants.models import MODEL_IR_ACTIONS_REPORT, MODEL_LABORATORY_CONTENT
+from odoo.addons.sol_laboratory.constants.report_templates import CANDIDATE_PRINT_CONTEXT, REPORT_GENERATION_CONTEXT
+from odoo.addons.sol_laboratory.constants.signing import UNSIGNED_PRINT_CONTEXT
+from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REPORT_REPORT
+from odoo.addons.sol_laboratory.services import report_stamp
 from odoo.addons.sol_laboratory.services.report_stamp import box_size
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
@@ -30,6 +40,7 @@ class TestReportSignatureStamp(ReportPreparationCase):
 
     def test_the_draft_prints_the_signature_image_of_each_result_approver(self):
         report, _candidate = self.prepared()
+        approver = report._print_signers(report_signers=False)[0]
 
         with zipfile.ZipFile(io.BytesIO(self.draft_docx(report))) as docx:
             media = [name for name in docx.namelist() if name.startswith("word/media/medilab-")]
@@ -40,7 +51,15 @@ class TestReportSignatureStamp(ReportPreparationCase):
         self.assertEqual(set(images), {SIGNATURE_PNG})
         self.assertIn("<w:drawing>", body)
         self.assertIn("rIdMedilab", relationships)
+        self.assertIn(approver["signed_on"], body)
         self.assertIn(report._signature_box_marker(), body)
+        html, _format = (
+            self.env[MODEL_IR_ACTIONS_REPORT]
+            .sudo()
+            .with_context(**{UNSIGNED_PRINT_CONTEXT: True, CANDIDATE_PRINT_CONTEXT: True})
+            ._render_qweb_html(TEST_REPORT_REPORT, report.ids)
+        )
+        self.assertIn(approver["signed_on"], html.decode())
 
     def test_preparing_records_the_box_of_the_report_signatures(self):
         _report, candidate = self.prepared()
@@ -67,6 +86,7 @@ class TestReportSignatureStamp(ReportPreparationCase):
         self.assertEqual(bytes(report.attachment_id.raw), stamped)
         self.assertIn(self.lab_head.name, self.text_of(stamped))
         self.assertIn("Lab head", self.text_of(stamped))
+        self.assertNotIn(report_stamp.MARKER_PREFIX, self.text_of(stamped))
         self.assertNotIn(self.lab_head.name, self.text_of(bytes(candidate.attachment_id.raw)))
 
     def test_the_stamp_keeps_the_reviewed_pdf_as_it_was(self):
@@ -86,3 +106,71 @@ class TestReportSignatureStamp(ReportPreparationCase):
             self.as_person(report, self.lab_head).action_request_sign()
         self.assertFalse(candidate.stamped_attachment_id)
         self.assertNotEqual(report.status, "issued")
+
+    def test_a_candidate_without_a_signature_box_is_refused_until_prepared_again(self):
+        report, candidate = self.prepared()
+        self.env.cr.execute(
+            SQL("UPDATE medilab_test_report_candidate SET signature_box = NULL WHERE id = %s", candidate.id)
+        )
+        candidate.invalidate_recordset(["signature_box"])
+
+        self.assertFalse(candidate._is_current())
+        with self.assertRaisesRegex(UserError, "prepare the PDF again"):
+            self.as_person(report, self.lab_head).action_request_sign()
+        with self.assertRaisesRegex(UserError, "prepare the PDF again"):
+            candidate._stamp(report._report_signers())
+        with self.assertRaisesRegex(UserError, "prepare the PDF again"):
+            candidate._signed_pdf()
+        self.assertNotEqual(report.status, "issued")
+
+    def test_a_draft_generated_before_the_signature_box_prepares_its_pdf(self):
+        report = self.report()
+        report._generate_draft()
+        current = report.draft_file_id.current_version_id
+        with zipfile.ZipFile(io.BytesIO(self.docx_of(current))) as archive:
+            root = etree.fromstring(archive.read("word/document.xml"))
+            ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+            for control in list(root.findall(".//w:sdt", ns)):
+                tag = control.find("w:sdtPr/w:tag", ns)
+                if tag is not None and tag.get(f"{{{ns['w']}}}val") == "medilab:report_signatures":
+                    control.getparent().remove(control)
+            rebuilt = io.BytesIO()
+            with zipfile.ZipFile(rebuilt, "w", zipfile.ZIP_DEFLATED) as target:
+                for info in archive.infolist():
+                    data = (
+                        etree.tostring(root, xml_declaration=True, encoding="UTF-8")
+                        if info.filename == "word/document.xml"
+                        else archive.read(info)
+                    )
+                    target.writestr(info, data)
+        old_content = self.env[MODEL_LABORATORY_CONTENT]._store_bytes(rebuilt.getvalue())
+        report.draft_file_id.with_context(**{REPORT_GENERATION_CONTEXT: True})._add_version(
+            content=old_content, source=GENERATED, user=self.env.user
+        )
+
+        candidate = report._prepare_candidate()
+
+        self.assertTrue(candidate.signature_box)
+
+    def test_a_stamping_failure_raises_a_user_error_on_signing(self):
+        report, candidate = self.prepared()
+
+        with (
+            patch.object(report_stamp, "stamp", side_effect=report_stamp.ReportStampFailed("corrupt pdf")),
+            self.assertRaisesRegex(UserError, "could not be stamped"),
+        ):
+            self.sign(report)
+        self.assertFalse(candidate.stamped_attachment_id)
+        self.assertNotEqual(report.status, "issued")
+
+    def test_a_long_line_of_the_stamp_is_printed_smaller_before_it_is_cut(self):
+        font = report_stamp._font()
+        level = "Trưởng Phòng Thí Nghiệm / Lab head"
+
+        text, size = report_stamp._fit(level, font, 9.0, 126.0)
+        self.assertEqual(text, level)
+        self.assertLess(size, 9.0)
+
+        text, size = report_stamp._fit(level * 4, font, 9.0, 126.0)
+        self.assertTrue(text.endswith("…"))
+        self.assertEqual(size, report_stamp.MIN_FONT_SIZE)

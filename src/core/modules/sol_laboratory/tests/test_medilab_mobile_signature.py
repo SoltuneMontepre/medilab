@@ -1,9 +1,11 @@
 import base64
+import time
 
 from odoo.tests import tagged
 
 from .mobile_phones import PhoneCalls, phone_person
-from .signing_ready import SIGNATURE_PNG, signature_png, wrong_code
+from .signing_ready import SIGNATURE_PNG, signature_png, signing_code, wrong_code
+from odoo.addons.auth_totp.models.totp import TIMESTEP
 from odoo.addons.sol_laboratory.constants.approvals import SIGNING_CODE_ATTEMPTS
 from odoo.addons.sol_laboratory.constants.medilab_mobile import (
     ACTION_REFUSED,
@@ -94,3 +96,21 @@ class TestMedilabMobileSignature(PhoneCalls):
         self.signed_in_key(self.person.user_id, f"phone-{self.person.id}", name="Pixel 8", platform="android")
 
         self.assertFalse(phone.sudo().signing_confirmed_until)
+
+    def test_the_phone_refuses_a_replayed_signing_code(self):
+        code = signing_code()
+        self.answered(self.confirm_signing(self.person, code))
+        second_key = self.signed_in_key(
+            self.person.user_id, f"second-phone-{self.person.id}", name="Pixel 9", platform="android"
+        )
+
+        replayed = self.api("POST", "/signing-confirmation", {"code": code}, key=second_key)
+        next_step = self.api(
+            "POST",
+            "/signing-confirmation",
+            {"code": signing_code(moment=time.time() + TIMESTEP)},
+            key=second_key,
+        )
+
+        self.assertApiRefused(INVALID_CODE, replayed)
+        self.assertTrue(self.answered(next_step)["confirmed_until"])

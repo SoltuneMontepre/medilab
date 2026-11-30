@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING, cast
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
-from odoo.tools import format_date
+from odoo.tools import format_date, format_datetime
 
 from odoo.addons.sol_laboratory.constants.laboratory_files import FILE_READ, GENERATED, PERMISSION_DENIED
 from odoo.addons.sol_laboratory.constants.models import (
@@ -270,12 +270,14 @@ class TestReport(models.Model, TestReportBase):
         number = report.code or cast("str", self.env["ir.sequence"].next_by_code(MODEL_TEST_REPORT))
         day = report._laboratory_day(fields.Datetime.now())
         try:
-            docx = current.content_id._read_bytes()
+            docx = report._with_signature_box(current.content_id._read_bytes(), business)
             report._check_draft_matches(docx, business)
             final = report_docx.fill(
                 docx, {"report_number": number, "report_date": format_date(report._print_env(), day)}
             )
             content = self.env[MODEL_LABORATORY_CONTENT]._store_bytes(final)
+        except report_docx.ReportDocumentInvalid:
+            raise UserError(self.env._("The draft is not a DOCX document that can be read.")) from None
         except laboratory_bucket.BucketUnavailable:
             raise UserError(self.env._("The laboratory files storage is unavailable; prepare the PDF later.")) from None
         # The number is reserved for this version of the report; issuing it makes it official.
@@ -304,6 +306,13 @@ class TestReport(models.Model, TestReportBase):
         )
         no_docx = self.env[MODEL_LABORATORY_FILE_VERSION]
         return self.env[MODEL_TEST_REPORT_CANDIDATE]._store(report, no_docx, pdf, business, report.code, day)
+
+    def _with_signature_box(self, docx, values):
+        """Give a draft generated before the box of the report's own signatures that block and its marker."""
+        if "report_signatures" in report_docx.bindings(docx):
+            return docx
+        with_box = report_docx.with_block(docx, "report_signatures", self._print_labels()["signed"])
+        return report_docx.fill(with_box, {"report_signatures": values["report_signatures"]})
 
     def _check_draft_matches(self, docx, values):
         """Refuse a draft whose template misses bindings or whose business bindings do not print the business
@@ -433,11 +442,16 @@ class TestReport(models.Model, TestReportBase):
     @api.model
     def _approver_blocks(self, signers):
         """The blocks of the approvers binding: the approvers side by side, each level over the image of the approver's
-        signature, or the room to sign without one, and the approver's name."""
+        signature, or the room to sign without one, and the approver's name and signing time."""
         return (
             [
                 signatures(
-                    (signer["level"], signer["name"], signer["image"].checksum if signer.get("image") else None)
+                    (
+                        signer["level"],
+                        signer["name"],
+                        signer["image"].checksum if signer.get("image") else None,
+                        signer.get("signed_on"),
+                    )
                     for signer in signers
                 )
             ]
@@ -489,7 +503,13 @@ class TestReport(models.Model, TestReportBase):
             "received_dates": format_date(example, today),
             "samples": self._sample_blocks([sample], labels),
             "approvers": self._approver_blocks(
-                [{"name": example._("Example approver"), "level": example._("Head of Department")}]
+                [
+                    {
+                        "name": example._("Example approver"),
+                        "level": example._("Head of Department"),
+                        "signed_on": format_datetime(example, fields.Datetime.now(), dt_format="short"),
+                    }
+                ]
             ),
             "report_signatures": [signature_box(report_stamp.marker(0))],
         }
