@@ -13,6 +13,8 @@ from odoo.addons.sol_laboratory.services.request_env import request_env
 
 CART_SESSION = "medilab_cart_id"
 CART_DETAILS_SESSION = "medilab_cart_details"
+# Set once the customer submits a cart, so the next item starts a new cart instead of reopening another draft.
+CART_FRESH_SESSION = "medilab_cart_fresh"
 CART_PATH = "/cart"
 CATALOG_PATH = "/catalog"
 ORDERS_PATH = "/orders"
@@ -27,9 +29,10 @@ class Catalog(http.Controller):
         groups = products.catalog_filters()["groups"]
         sample = self._record(sample_types, sample_type)
         parameter_group = self._record(groups, group)
-        found = products.sudo().search(
-            products._catalog_domain(sample, parameter_group, name, price_min, price_max),
-            order="name",
+        found = (
+            products.sudo()
+            .search(products._catalog_domain(sample, parameter_group, name, price_min, price_max), order="name")
+            .filtered(lambda product: product._customer_can_order())
         )
         return request.render(
             "sol_commerce.catalog_page",
@@ -48,21 +51,38 @@ class Catalog(http.Controller):
         )
 
     @http.route("/catalog/packages/<int:product_tmpl_id>", type="http", auth="public", **FRONTEND_PAGE)
-    def package(self, product_tmpl_id, **kwargs):
+    def package(self, product_tmpl_id, line=None, **kwargs):
         product = request_env()[MODEL_PRODUCT_TEMPLATE].sudo().browse(product_tmpl_id).exists()
-        if not product.sale_ok or not product.service_package_id:
+        if not product.sale_ok or not product.service_package_id or not product._customer_can_order():
             return request.redirect(CATALOG_PATH)
+        cart_line = self._cart_package_line(product, line)
+        offer = product._catalog_offer()
+        extras = product._package_extras()
+        chosen = cart_line._package_parameter_ids() if cart_line else None
+        added = extras.filtered(lambda extra: extra.parameter_id in chosen) if chosen is not None else extras.browse()
         return request.render(
             "sol_commerce.catalog_package_page",
             {
                 "product": product,
-                "offer": product._catalog_offer(),
-                "extras": product._package_extras(),
+                "offer": offer,
+                "extras": extras - added,
+                "added": added,
+                "cart_line": cart_line,
+                "chosen": chosen,
                 "cart_quantity": int(sum(self._cart()._catalog_lines().mapped("product_uom_qty"))),
             },
         )
 
-    @http.route("/catalog/add", type="http", auth="public", methods=["POST"])
+    def _cart_package_line(self, product, line_id):
+        """The cart's line of the package the customer is changing; empty when they are adding it."""
+        if not line_id or not str(line_id).isdigit():
+            return request_env()["sale.order.line"]
+        variant = product.product_variant_ids[:1]
+        return self._cart()._catalog_lines().filtered(
+            lambda item: bool(item.id == int(line_id) and item.product_id == variant)
+        )[:1]
+
+    @http.route("/catalog/add", type="http", auth="public", methods=["POST"], **FRONTEND_PAGE)
     def add(self, product_tmpl_id, quantity="1", buy_now=None, **kwargs):
         product = request_env()[MODEL_PRODUCT_TEMPLATE].sudo().browse(int(product_tmpl_id)).exists()
         chosen = request.httprequest.form.getlist("parameter_ids")
@@ -71,11 +91,16 @@ class Catalog(http.Controller):
             if product.service_package_id and "parameters_chosen" in kwargs
             else None
         )
+        cart_line = self._cart_package_line(product, kwargs.get("line_id")) if parameters is not None else None
         try:
+            if cart_line:
+                self._cart().change_catalog_package(cart_line, self._quantity(quantity), parameters)
+                return request.redirect(CART_PATH)
             self._get_or_create_cart().add_catalog_product(product, self._quantity(quantity), parameters)
         except UserError as error:
             back = f"{CATALOG_PATH}/packages/{product.id}" if parameters is not None else CATALOG_PATH
-            return request.redirect(f"{back}?error={quote(str(error))}")
+            editing = f"line={cart_line.id}&" if cart_line else ""
+            return request.redirect(f"{back}?{editing}error={quote(str(error))}")
         if parameters is not None and not buy_now:
             return request.redirect(f"{CATALOG_PATH}/packages/{product.id}?added=1")
         return request.redirect(CART_PATH)
@@ -92,7 +117,7 @@ class Catalog(http.Controller):
             },
         )
 
-    @http.route("/cart/line", type="http", auth="public", methods=["POST"])
+    @http.route("/cart/line", type="http", auth="public", methods=["POST"], **FRONTEND_PAGE)
     def update_line(self, line_id, quantity="1", **kwargs):
         order = self._cart()
         line = order._catalog_lines().filtered(lambda item: bool(item.id == int(line_id)))[:1]
@@ -109,7 +134,7 @@ class Catalog(http.Controller):
             line._lock_catalog_price()
         return request.redirect(CART_PATH)
 
-    @http.route("/cart/save", type="http", auth="public", methods=["POST"])
+    @http.route("/cart/save", type="http", auth="public", methods=["POST"], **FRONTEND_PAGE)
     def save(self, requested_date=None, **kwargs):
         order = self._cart()
         if not order:
@@ -120,7 +145,7 @@ class Catalog(http.Controller):
             return request.redirect(self._cart_error(error, requested_date))
         return request.redirect(f"{ORDERS_PATH}?saved=1")
 
-    @http.route("/cart/check", type="http", auth="public", methods=["POST"])
+    @http.route("/cart/check", type="http", auth="public", methods=["POST"], **FRONTEND_PAGE)
     def check(self, requested_date=None, **kwargs):
         """Keep the date the customer wants the results, then ask for the order's details."""
         order = self._cart()
@@ -128,6 +153,7 @@ class Catalog(http.Controller):
             return request.redirect(CATALOG_PATH)
         try:
             order._set_portal_dates(requested_date)
+            order._check_customer_items()
         except UserError as error:
             return request.redirect(self._cart_error(error, requested_date))
         return request.redirect(DETAILS_PATH)
@@ -156,7 +182,7 @@ class Catalog(http.Controller):
             },
         )
 
-    @http.route(f"{DETAILS_PATH}/save", type="http", auth="public", methods=["POST"])
+    @http.route(f"{DETAILS_PATH}/save", type="http", auth="public", methods=["POST"], **FRONTEND_PAGE)
     def save_details(self, **values):
         """Keep the details as the customer gives them, so they stay when the customer leaves and comes back."""
         order = self._cart()
@@ -165,7 +191,7 @@ class Catalog(http.Controller):
         self._keep_details(order, values)
         return request.make_response("", status=204)
 
-    @http.route("/cart/submit", type="http", auth="public", methods=["POST"])
+    @http.route("/cart/submit", type="http", auth="public", methods=["POST"], **FRONTEND_PAGE)
     def submit(self, **values):
         order = self._cart()
         if not order._catalog_lines():
@@ -178,6 +204,7 @@ class Catalog(http.Controller):
             return request.redirect(f"{DETAILS_PATH}?error={quote(str(error))}")
         request.session.pop(CART_SESSION, None)
         request.session.pop(CART_DETAILS_SESSION, None)
+        request.session[CART_FRESH_SESSION] = True
         return request.render("sol_commerce.order_submitted", {"order": order.sudo()})
 
     def _keep_details(self, order, values):
@@ -213,7 +240,7 @@ class Catalog(http.Controller):
         if order and order.order_status == STATUS_DRAFT and order.source == SOURCE_PORTAL:
             if user._is_public() or order._owned_by(user):
                 return order
-        if not user._is_public():
+        if not user._is_public() and not request.session.get(CART_FRESH_SESSION):
             commercial = user.partner_id.commercial_partner_id
             existing = (
                 request_env()[MODEL_SALE_ORDER]

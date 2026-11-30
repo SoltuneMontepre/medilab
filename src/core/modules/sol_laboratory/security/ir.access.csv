@@ -33,6 +33,8 @@ access_medilab_task_reassign_user,medilab.task.reassign user,medilab.task.reassi
 access_medilab_test_result_book_machine_user,medilab.test.result.book.machine user,medilab.test.result.book.machine,base.group_user,crud,
 access_medilab_machine_booking_book_user,medilab.machine.booking.book user,medilab.machine.booking.book,base.group_user,crud,
 access_medilab_test_result_reject_user,medilab.test.result.reject user,medilab.test.result.reject,base.group_user,crud,
+access_medilab_signing_confirmation_user,medilab.signing.confirmation user,medilab.signing.confirmation,base.group_user,crud,
+access_medilab_my_signature_user,medilab.my.signature user,medilab.my.signature,base.group_user,crud,
 access_medilab_test_report_reject_user,medilab.test.report.reject user,medilab.test.report.reject,base.group_user,crud,
 access_medilab_test_report_template_change_user,medilab.test.report.template.change user,medilab.test.report.template.change,base.group_user,crud,
 access_medilab_sample_test_cancel_user,medilab.sample.test.cancel user,medilab.sample.test.cancel,base.group_user,crud,

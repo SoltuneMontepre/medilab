@@ -7,8 +7,14 @@ from odoo.tests import tagged
 
 from .mobile_phones import PhoneCalls, phone_person
 from .request_case import RequestCase
+from .signing_ready import SIGNATURE_PNG
 from odoo.addons.sol_laboratory.constants.laboratory_files import INVALID_REQUEST, NOT_FOUND, PERMISSION_DENIED
-from odoo.addons.sol_laboratory.constants.medilab_mobile import ACTION_REFUSED, SIGNATURE_MAX_BYTES, TOO_LARGE
+from odoo.addons.sol_laboratory.constants.medilab_mobile import (
+    ACTION_REFUSED,
+    CONFIRMATION_REQUIRED,
+    SIGNATURE_MAX_BYTES,
+    TOO_LARGE,
+)
 from odoo.addons.sol_laboratory.constants.models import MODEL_HANDOVER_RECORD, MODEL_LABORATORY_DEVICE
 
 # The customer's handwritten signature as the phone draws it: a PNG.
@@ -63,7 +69,10 @@ class TestMedilabMobileHandover(PhoneCalls, RequestCase):
             }
         )
 
-    def sign(self, person, body=None):
+    def sign(self, person, body=None, confirmed=True):
+        """Have the customer sign on the person's phone, once the person entered a signing code there."""
+        if confirmed:
+            self.answered(self.confirm_signing(person))
         return self.on_phone(person, "POST", f"/handover-records/{self.record.id}/sign", body or signature_body())
 
     def phone_of(self, person):
@@ -133,6 +142,35 @@ class TestMedilabMobileHandover(PhoneCalls, RequestCase):
 
         self.assertFalse(record["can_sign"])
         self.assertApiRefused(PERMISSION_DENIED, refused)
+        self.assertEqual(self.record.status, "draft")
+
+    def test_the_customer_signs_only_once_the_staff_member_entered_a_code_on_the_phone(self):
+        refused = self.sign(self.staff, confirmed=False)
+
+        self.assertApiRefused(CONFIRMATION_REQUIRED, refused)
+        self.assertEqual(refused.status_code, 428)
+        self.assertEqual(self.record.status, "draft")
+        self.answered(self.sign(self.staff))
+        self.assertEqual(self.record.status, "signed")
+        self.assertEqual(bytes(self.record.sudo().staff_signature_attachment_id.raw), SIGNATURE_PNG)
+
+    def test_a_code_entered_on_one_phone_does_not_let_another_phone_sign(self):
+        self.answered(self.confirm_signing(self.staff))
+        other = self.signed_in_key(self.staff.user_id, "another-phone", name="Galaxy A55", platform="android")
+
+        refused = self.api("POST", f"/handover-records/{self.record.id}/sign", signature_body(), key=other)
+
+        self.assertApiRefused(CONFIRMATION_REQUIRED, refused)
+        self.assertEqual(self.record.status, "draft")
+
+    def test_only_the_staff_member_who_took_the_samples_has_them_signed(self):
+        colleague = phone_person(self.env, "Do Van Nam", "nam.handover", None, STAFF_PERMISSIONS)
+
+        record = self.answered(self.on_phone(colleague, "GET", f"/handover-records/{self.record.id}"))
+        refused = self.sign(colleague)
+
+        self.assertFalse(record["can_sign"])
+        self.assertApiRefused(ACTION_REFUSED, refused)
         self.assertEqual(self.record.status, "draft")
 
     def test_a_person_without_handover_records_sees_none(self):

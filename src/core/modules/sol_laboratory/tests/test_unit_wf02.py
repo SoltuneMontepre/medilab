@@ -165,6 +165,7 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
         )
 
     def sign_on_phone(self, record):
+        self.answered(self.confirm_signing(self.tai))
         body = {"signature": base64.b64encode(SIGNATURE).decode(), "confirmed": True}
         return self.on_phone(self.tai, "POST", f"/handover-records/{record.id}/sign", body)
 

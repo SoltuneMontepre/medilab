@@ -57,6 +57,30 @@
                         <group groups="sol_laboratory.group_role_administrator">
                             <field name="login" />
                             <field name="user_id" readonly="1" />
+                            <label for="has_signature" />
+                            <div class="o_row">
+                                <field name="has_signature" readonly="1" />
+                                <button
+                                    name="action_remove_signature"
+                                    type="object"
+                                    string="Remove"
+                                    class="btn-link"
+                                    invisible="not has_signature"
+                                    confirm="Remove this person's signature? They cannot sign until they keep one again."
+                                />
+                            </div>
+                            <label for="has_signing_authenticator" />
+                            <div class="o_row">
+                                <field name="has_signing_authenticator" readonly="1" />
+                                <button
+                                    name="action_reset_signing_authenticator"
+                                    type="object"
+                                    string="Reset"
+                                    class="btn-link"
+                                    invisible="not has_signing_authenticator"
+                                    confirm="Reset this person's signing authenticator? They set it up again before signing."
+                                />
+                            </div>
                         </group>
                     </group>
                     <notebook>

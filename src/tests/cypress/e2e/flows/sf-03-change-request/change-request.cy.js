@@ -41,8 +41,7 @@ function raiseRequest(change, reason) {
 
 // The lab head approves the open change request, the chain's only level, and confirms it.
 function approveRequest() {
-  cy.signRecord();
-  cy.get(".modal:visible .modal-footer .btn-primary").click();
+  cy.signRecord("action_request_sign", { confirm: true });
   cy.get(".o_field_widget[name=status] .o_arrow_button_current").should("contain", "Applied");
 }
 
@@ -152,7 +151,7 @@ describe("SF-03 Change request on a signed document", () => {
           cy.rejectRecord(reason);
           cy.get(".o_field_widget[name=status] .o_arrow_button_current").should("contain", "Rejected");
           cy.get(".o_field_widget[name=rejection_reason]").should("contain", reason);
-          cy.get(`${BUTTONS} button[name=action_sign]`).should("not.exist");
+          cy.get(`${BUTTONS} button[name=action_request_sign]`).should("not.exist");
           cy.readRecord(request, ["status", "rejection_reason", "new_document_id"]).should((read) => {
             expect(read.status).to.equal("rejected");
             expect(read.rejection_reason).to.equal(reason);

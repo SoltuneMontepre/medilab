@@ -19,10 +19,13 @@ from odoo.addons.sol_laboratory.constants.models import (
 from odoo.addons.sol_laboratory.constants.report_templates import AVAILABLE
 from odoo.addons.sol_laboratory.services import laboratory_bucket
 from odoo.addons.sol_laboratory.services.model_lookup import reference_as
+from odoo.addons.sol_laboratory.services.report_stamp import marker
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
+from odoo.addons.sol_laboratory.tests.report_pdfs import docx_marker, report_pdf
 
-# The PDF ONLYOFFICE answers with in tests.
-PDF = b"%PDF-1.7\n% prepared report\n"
+# Where the in-memory bucket's objects are addressed.
+BUCKET_ADDRESS = "https://bucket.lab.example/"
+
 # Where the conversion is asked for.
 CONVERSION = "odoo.addons.sol_laboratory.models.testing.test_report_candidate.convert_to_pdf"
 ISSUED_EVENT = "sol_laboratory.event_test_report_issued"
@@ -57,7 +60,7 @@ class MemoryBucket:
         yield iter([self.objects[key]])
 
     def _read_address(self, key, seconds, filename):
-        return f"https://bucket.lab.example/{key}"
+        return f"{BUCKET_ADDRESS}{key}"
 
 
 class ReportCase(ResultCase):
@@ -99,9 +102,18 @@ class ReportCase(ResultCase):
         super().setUp()
         self.bucket = MemoryBucket(self)
         self.health_check = use_editing_service(self)
-        self.conversion = self.enterContext(patch(CONVERSION, return_value=PDF))
+        self.conversion = self.enterContext(patch(CONVERSION, side_effect=self.convert))
         # The available template made for each report language.
         self.templates = {}
+
+    def convert(self, url, sha256, title):
+        """The PDF ONLYOFFICE renders from the DOCX at the address, with the signature box the DOCX keeps."""
+        return report_pdf(docx_marker(self.bucket.objects[url.removeprefix(BUCKET_ADDRESS)]))
+
+    @staticmethod
+    def prepared_pdf(report):
+        """The PDF prepared for review of the report."""
+        return report_pdf(marker(report.id))
 
     @classmethod
     def portal_user(cls):

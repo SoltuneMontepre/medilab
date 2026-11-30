@@ -37,7 +37,10 @@ class TestSubcontractDispatch(DispatchCase):
         self.assertEqual(self.outsource(other, other_way), dispatch)
         self.assertEqual(dispatch.sample_test_ids, self.test | other)
 
-    def test_a_subcontractor_with_an_expired_accreditation_cannot_be_chosen(self):
+    def test_an_archived_subcontractor_cannot_be_chosen(self):
+        self.archive_in_use(self.coastal)
+        self.test.invalidate_recordset(["subcontracted_method_ids"])
+
         self.assertNotIn(self.coastal_way, self.test.subcontracted_method_ids)
         with self.assertRaises(UserError):
             self.outsource(way=self.coastal_way)
@@ -114,24 +117,57 @@ class TestSubcontractDispatch(DispatchCase):
         self.assertEqual(dispatches._portal_dispatches(self.southern_user), southern)
 
     def test_a_subcontractor_result_records_its_user_and_waits_for_approval_like_any_other(self):
+        self.department.manager_id = self.head.employee_id
+        self.head.user_id.notification_type = "inbox"
         dispatch = self.receive_dispatch(self.outsource())
-        portal = self.env[MODEL_SUBCONTRACT_DISPATCH].with_user(self.northern_user)
+        portal = self.env[MODEL_SUBCONTRACT_DISPATCH]
 
         result = portal._portal_dispatches(self.northern_user)._portal_enter_result(self.test.id, "0,008", "")
 
         self.assertEqual(result.entered_by_id, self.northern_user)
         self.assertEqual(result.value, 0.008)
-        self.assertEqual(result.status, "none")
+        self.assertEqual(result.status, "requested")
         self.assertFalse(result.machine_id)
-        self.assertEqual(self.test.status, "outsourced")
-        with self.assertRaises(UserError):
-            dispatch._portal_enter_result(self.test.id, "0.009", "")
-        self.as_person(result, self.tester).conclusion = "pass"
-        self.send(result)
         self.assertEqual(self.test.status, "result_entered")
+        sent_notice = self.env["mail.message"].search(
+            [
+                ("model", "=", result._name),
+                ("res_id", "=", result.id),
+                ("subtype_id", "=", self.env.ref("sol_laboratory.event_test_result_sent").id),
+            ]
+        )
+        self.assertEqual(sent_notice.notification_ids.res_partner_id, self.head.user_id.partner_id)
+        with self.assertRaisesRegex(UserError, r"already entered"):
+            dispatch._portal_enter_result(self.test.id, "0.009", "")
+        self.assertFalse(self.as_person(result, self.tester).approval_can_sign)
+        with self.assertRaises(UserError):
+            self.send(result)
+        with self.assertRaises(UserError):
+            self.as_person(result, self.tester).conclusion = "pass"
+        with self.assertRaises(UserError):
+            self.as_person(result, self.head).value = 0.007
+        with self.assertRaisesRegex(UserError, r"Assess the result against the regulation"):
+            self.approve(result)
+        self.assertFalse(self.as_person(result, self.head)._mobile_actions()["sign"])
+        self.as_person(result, self.head).conclusion = "pass"
+        self.assertTrue(self.as_person(result, self.head)._mobile_actions()["sign"])
         self.approve(result)
         self.assertEqual(result.status, "approved")
         self.assertEqual(self.test.status, "approved")
+
+    def test_an_out_of_limit_subcontractor_result_keeps_its_warning_and_cannot_be_approved_as_pass(self):
+        dispatch = self.receive_dispatch(self.outsource())
+
+        result = self.enter_on_portal(dispatch, "4.6")
+
+        self.assertEqual(result.status, "requested")
+        self.assertIn("above the regulation limit", result.check_warning or "")
+        self.as_person(result, self.head).conclusion = "pass"
+        with self.assertRaisesRegex(UserError, r"outside the regulation limit"):
+            self.approve(result)
+        self.as_person(result, self.head).conclusion = "fail"
+        self.approve(result)
+        self.assertEqual(result.status, "approved")
 
     def test_a_tester_enters_an_outsourced_result_only_once_the_dispatch_is_received(self):
         dispatch = self.outsource()

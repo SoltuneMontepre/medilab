@@ -32,8 +32,11 @@ if TYPE_CHECKING:
 else:
     TestReportCandidateBase = object
 
-# What changes on a candidate once it is stored: its status, and why and when it became obsolete.
-STATUS_FIELDS = frozenset({"status", "invalidated_reason", "invalidated_at"})
+# What changes on a candidate once it is stored: its status, why and when it became obsolete, and its PDF with the
+# report's signatures stamped.
+CHANGING_FIELDS = frozenset(
+    {"status", "invalidated_reason", "invalidated_at", "stamped_attachment_id", "stamped_sha256"}
+)
 
 
 # Bản PDF Chờ Duyệt: the PDF prepared from one saved DOCX of a report, frozen for the lab head's review and signature.
@@ -114,7 +117,7 @@ class TestReportCandidate(models.Model, TestReportCandidateBase):
             candidate.display_name = f"{candidate.report_id.display_name}, {statuses.get(candidate.status or '', '')}"
 
     def write(self, vals):
-        if set(vals) - STATUS_FIELDS:
+        if set(vals) - CHANGING_FIELDS:
             raise UserError(self.env._("A prepared PDF never changes; prepare the report's PDF again instead."))
         return super().write(vals)
 
@@ -157,6 +160,7 @@ class TestReportCandidate(models.Model, TestReportCandidateBase):
                 "report_date": report_date,
                 "result_ids": report.sudo().result_ids.ids,
                 "snapshot": _jsonable(snapshot),
+                **self._signature_box_values(report, pdf),
             }
         )
         attachment.write({"res_id": candidate.id})

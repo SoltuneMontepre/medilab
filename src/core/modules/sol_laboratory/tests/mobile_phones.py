@@ -7,6 +7,7 @@ from odoo.fields import Command
 
 from .laboratory_api_case import LaboratoryApiCase
 from .laboratory_files_case import PASSWORD
+from .signing_ready import make_ready, signing_code
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_LABORATORY_DEVICE,
     MODEL_MOBILE_DEVICE,
@@ -52,7 +53,7 @@ def phone_person(env, name, login, department, permissions):
         }
     )
     person.user_id.password = PASSWORD
-    return person
+    return make_ready(person, window=False)
 
 
 class PhoneCalls(LaboratoryApiCase):
@@ -68,6 +69,10 @@ class PhoneCalls(LaboratoryApiCase):
                 person.user_id, f"phone-{person.id}", name="Pixel 8", platform="android"
             )
         return self.api(method, path, body, key=self.keys[person], headers=headers)
+
+    def confirm_signing(self, person, code=None):
+        """Enter a code of the person's signing authenticator on their phone, which lets the phone sign for a while."""
+        return self.on_phone(person, "POST", "/signing-confirmation", {"code": code or signing_code()})
 
     def answered(self, response) -> dict:
         self.assertEqual(response.status_code, 200, response.text)

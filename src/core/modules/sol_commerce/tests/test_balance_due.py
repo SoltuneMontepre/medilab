@@ -15,9 +15,18 @@ class TestBalanceDue(OrderCase):
     """Sales sets on the quotation when the balance after a 30 % advance is due; the report waits for it whatever the
     choice."""
 
-    def confirmed(self, balance_due):
+    def confirmed(self, balance_due, pickup_days=0):
+        """A confirmed order with a 30 % advance, whose samples are expected after the first pickup day and the given
+        number of working days."""
         order = self.make_quotable_order()
-        order.write({"advance_mode": "percentage", "advance_value": 30, "balance_due": balance_due})
+        order.write(
+            {
+                "advance_mode": "percentage",
+                "advance_value": 30,
+                "balance_due": balance_due,
+                "expected_collection_date": order._collection_days()[pickup_days],
+            }
+        )
         order.with_user(self.sales).action_send_quotation()
         self.pay_advance(order)
         order.with_user(self.sales).action_confirm_order()
@@ -121,7 +130,7 @@ class TestBalanceDue(OrderCase):
 
     def test_a_collection_due_later_is_not_raised(self):
         self.route_collection_to_delivery_staff()
-        order = self.confirmed("before_report")
+        order = self.confirmed("before_report", pickup_days=5)
         order.with_user(self.sales).action_start_sample_collection(appointment=datetime.now() + timedelta(days=3))
 
         self.env[MODEL_SCHEDULED_JOB]._queue_collections_unclaimed()

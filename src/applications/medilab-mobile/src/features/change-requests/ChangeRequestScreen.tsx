@@ -22,6 +22,7 @@ import { LinkRow } from "../shared/LinkRow";
 import { RecordHead } from "../shared/RecordHead";
 import { Screen } from "../shared/Screen";
 import { Sheet } from "../shared/Sheet";
+import { needsSigningCode, useSigningCode } from "../signature/SigningCode";
 import { Fact } from "../tasks/TaskRow";
 import { formatMoment } from "../tasks/taskText";
 
@@ -36,14 +37,23 @@ export function ChangeRequestScreen() {
   const path = `/change-requests/${encodeURIComponent(id)}`;
   const { load, setLoad, reload, refresh } = useRecord<ChangeRequest>(path);
   const { problem, busy, run } = useAction();
+  const code = useSigningCode();
   const [step, setStep] = useState<Step>("reading");
 
   function act(suffix: string, request: Omit<Call, "key">) {
     void run(async () => {
-      const updated = await call<ChangeRequest>(path + suffix, request);
-      if (updated) {
-        setLoad({ state: "ready", value: updated });
-        setStep("reading");
+      try {
+        const updated = await call<ChangeRequest>(path + suffix, request);
+        if (updated) {
+          setLoad({ state: "ready", value: updated });
+          setStep("reading");
+        }
+      } catch (error) {
+        if (needsSigningCode(error)) {
+          code.ask(() => act(suffix, request));
+          return;
+        }
+        throw error;
       }
     });
   }
@@ -71,7 +81,7 @@ export function ChangeRequestScreen() {
             </View>
           )}
           <Approving
-            visible={step === "approving"}
+            visible={step === "approving" && !code.asking}
             change={change}
             busy={busy}
             failure={failure}
@@ -85,6 +95,7 @@ export function ChangeRequestScreen() {
             onReject={(reason) => act("/reject", { method: "POST", body: { reason } })}
             onCancel={() => setStep("reading")}
           />
+          {code.sheet}
         </>
       )}
     </Screen>
@@ -135,7 +146,7 @@ function Details({ change }: Readonly<{ change: ChangeRequest }>) {
           ]}
         />
       </Sheet>
-      {(change.document_name || change.document || change.new_document) && (
+      {Boolean(change.document_name || change.document || change.new_document) && (
         <Sheet title={t("changeRequest.document")}>
           {change.document ? (
             <LinkRow

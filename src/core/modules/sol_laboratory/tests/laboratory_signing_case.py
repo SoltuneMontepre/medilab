@@ -48,7 +48,8 @@ class LaboratorySigningCase(LaboratoryFilesCase, RequestCase, PeopleCase):
             [("document_model", "=", MODEL_LABORATORY_FILE_VERSION), ("purpose", "=", PURPOSE_SIGNING)]
         )
         if chain:
-            chain.level_ids.role_id = role
+            # Demo levels require the same department; the case has no testing task, so that check stays off.
+            chain.level_ids.write({"role_id": role.id, "same_department": False})
             return chain
         chain = chains.create(
             {"document_model": MODEL_LABORATORY_FILE_VERSION, "purpose": PURPOSE_SIGNING, "name": "File signing"}

@@ -61,7 +61,6 @@ class TestOutsourcedTestingTask(DispatchCase):
 
     def test_a_rejected_subcontractor_result_opens_no_testing_task(self):
         result = self.enter_on_portal(self.receive_dispatch(self.outsource()), "0.008")
-        self.send_portal_result(result)
 
         self.as_person(result, self.head).action_reject("The blank was contaminated.")
 

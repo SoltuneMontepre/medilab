@@ -327,11 +327,13 @@ class SaleOrder(models.Model, SaleOrderBase):
         product = product.sudo()
         if not product.sale_ok or not (product.parameter_id or product.service_package_id):
             raise UserError(self.env._("This item is not in the catalog."))
+        if not product._customer_can_order():
+            raise UserError(self.env._("This item is not in the catalog."))
         if quantity < 1:
             raise UserError(self.env._("A catalog line needs a quantity of at least 1."))
         variant = product.product_variant_ids[:1]
         if parameters is None and product.service_package_id:
-            parameters = product.service_package_id.line_ids.parameter_id
+            parameters = product._sold_parameters()
         elif parameters is not None:
             product.service_package_id._check_chosen_parameters(parameters)
         line = self._catalog_lines().filtered(
@@ -353,6 +355,29 @@ class SaleOrder(models.Model, SaleOrderBase):
         self._catalog_lines()._lock_catalog_price()
         return self
 
+    def _is_portal_draft(self):
+        """Whether the order is a cart the customer has not submitted yet."""
+        self.ensure_one()
+        return self.order_status == STATUS_DRAFT and self.source == SOURCE_PORTAL
+
+    def change_catalog_package(self, line, quantity: float, parameters):
+        """Make a package already in the cart test the parameters the customer now chose, in the quantity given."""
+        self.ensure_one()
+        if self.order_status != STATUS_DRAFT:
+            raise UserError(self.env._("Only a draft order can be changed."))
+        line = self._catalog_lines() & line
+        package = line.product_id.product_tmpl_id.sudo().service_package_id
+        if not line or not package:
+            raise UserError(self.env._("This package is no longer in the cart."))
+        if quantity < 1:
+            raise UserError(self.env._("A catalog line needs a quantity of at least 1."))
+        package._check_chosen_parameters(parameters)
+        line = line.sudo()
+        line._set_package_parameters(parameters.sudo())
+        line.product_uom_qty = quantity
+        self._catalog_lines()._lock_catalog_price()
+        return self
+
     def action_submit(self, visitor=None):
         """Put the cart in the sales queue. A visitor gives their details and e-mail address first."""
         for order in self:
@@ -360,11 +385,40 @@ class SaleOrder(models.Model, SaleOrderBase):
                 raise UserError(self.env._("Only a draft order can be submitted."))
             if not order._catalog_lines():
                 raise UserError(self.env._("Add at least one parameter or service package."))
+            order._check_customer_items()
             order.sudo()._catalog_lines()._lock_catalog_price()
             if not order.customer_id:
                 order.sudo()._attach_visitor(visitor or {})
         self.sudo()._set_status(STATUS_SUBMITTED, {"submitted_at": fields.Datetime.now(), "user_id": False})
         return True
+
+    def _check_customer_items(self):
+        """Refuse a customer's cart that holds a test they can no longer order online, such as one put in the cart
+        before its certificate stopped covering it, naming each item and its tests."""
+        self.ensure_one()
+        if not self.env.user.share:
+            return
+        problems = []
+        for line in self.sudo()._catalog_lines():
+            sample_type = line.sample_type_id
+            held = line._package_parameter_ids() if line.linked_line_ids else line._own_parameter()
+            blocked = held.filtered(
+                lambda parameter, sample_type=sample_type: (
+                    bool(parameter._order_refusal(sample_type) or not parameter._offered_ways(sample_type))
+                    if sample_type
+                    else not parameter._orderable_on_any()
+                )
+            )
+            if blocked:
+                problems.append(f"{line.product_id.display_name}: {', '.join(name or '' for name in blocked.mapped('name'))}")
+        if problems:
+            raise UserError(
+                self.env._(
+                    "These items hold tests that cannot be ordered online; choose their parameters again or remove "
+                    "them:\n%s",
+                    "\n".join(problems),
+                )
+            )
 
     def _attach_visitor(self, visitor):
         self.ensure_one()
@@ -473,14 +527,16 @@ class SaleOrder(models.Model, SaleOrderBase):
         if not self.can_reorder():
             raise UserError(self.env._("A draft is changed in the cart, not reordered."))
         omitted = []
+        kept = self.env["sale.order.line"]
         commands = []
         for line in self._catalog_lines():
             product = line.product_id.product_tmpl_id
             if not product.sale_ok:
                 omitted.append(product.display_name)
                 continue
+            kept |= line
             commands.append(Command.create({"product_id": line.product_id.id, "product_uom_qty": line.product_uom_qty}))
-        return self.sudo().create(
+        draft = self.sudo().create(
             {
                 "partner_id": self.partner_id.id,
                 "customer_id": self.customer_id.id,
@@ -492,6 +548,9 @@ class SaleOrder(models.Model, SaleOrderBase):
                 "order_line": commands,
             }
         )
+        for original, line in zip(kept, draft._catalog_lines(), strict=True):
+            line._repeat(original)
+        return draft
 
     def _reorder_note(self, omitted):
         if not omitted:

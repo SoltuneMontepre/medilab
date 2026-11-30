@@ -1,3 +1,4 @@
+from odoo.exceptions import UserError
 from odoo.tests import tagged
 
 from .order_case import OrderCase
@@ -6,7 +7,6 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MEASUREMENT_UNIT,
     MODEL_PARAMETER_METHOD,
     MODEL_RES_LANG,
-    MODEL_SAMPLING_REQUIREMENT,
     MODEL_TEST_REQUEST,
     MODEL_TESTING_METHOD,
 )
@@ -35,15 +35,13 @@ class TestExpectedSampling(OrderCase):
 
     @classmethod
     def require(cls, method, amount, container, preservation, unit=None):
-        return cls.env[MODEL_SAMPLING_REQUIREMENT].create(
-            {
-                "method_id": method.id,
-                "sample_type_id": cls.sample_type.id,
-                "amount": amount,
-                "unit_id": (unit or cls.ml).id,
-                "container_type": container,
-                "preservation": preservation,
-            }
+        return cls.require_sampling(
+            method,
+            cls.sample_type,
+            amount=amount,
+            unit_id=(unit or cls.ml).id,
+            container_type=container,
+            preservation=preservation,
         )
 
     def entry(self, order):
@@ -117,18 +115,16 @@ class TestExpectedSampling(OrderCase):
         self.assertEqual(entry["expected"], 2)
         self.assertEqual(entry["groups"][0]["amounts"], [(500, self.ml), (250, grams)])
 
-    def test_a_method_without_requirement_forms_no_group_and_is_listed(self):
-        self.cadmium_requirement.unlink()
+    def test_a_method_whose_requirement_was_removed_is_listed_and_stops_the_quotation(self):
         order = self.make_quotable_order([(self.lead_product, 2), (self.cadmium_product, 3)])
+        self.cadmium_requirement.unlink()
 
         entry = self.entry(order)
 
         self.assertEqual(entry["missing"], self.cadmium_method)
         self.assertEqual(entry["expected"], 3)
-        order.with_user(self.sales).action_send_quotation()
-        kept = order._latest_quotation().sampling_ids
-        self.assertEqual(kept.filtered(lambda row: not row.group_number).method_ids, self.cadmium_method)
-        self.assertEqual(self.entry(order)["missing"], self.cadmium_method)
+        with self.assertRaisesRegex(UserError, "can no longer be offered"):
+            order.with_user(self.sales).action_send_quotation()
 
     def test_accepted_quotation_keeps_its_sampling_when_the_catalog_changes(self):
         self.env[MODEL_RES_LANG]._activate_lang("vi_VN")

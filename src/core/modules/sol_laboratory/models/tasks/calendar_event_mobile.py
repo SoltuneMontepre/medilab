@@ -63,7 +63,9 @@ class CalendarEventMobile(models.Model, CalendarEventMobileBase):
         if linked.medilab_task_id:
             return "task", linked.medilab_task_id
         if linked.medilab_booking_ids:
-            return "machine_booking", linked.medilab_booking_ids.sorted("id")[0].sample_test_id
+            bookings = linked.medilab_booking_ids.sorted("id")
+            own = bookings.filtered(lambda booking: booking.person_id.user_id == self.env.user)
+            return "machine_booking", (own or bookings)[0].sample_test_id
         if linked.location_id:
             if linked.machine_booking_id:
                 return "location_booking", linked.machine_booking_id.sample_test_id

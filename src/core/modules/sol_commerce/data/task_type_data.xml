@@ -27,6 +27,14 @@
         <field name="role_id" ref="sol_laboratory.role_administrator" />
         <field name="deadline_hours">24</field>
     </record>
+    <record id="task_type_quotation_follow_up" model="medilab.task.type">
+        <field name="code">quotation_follow_up</field>
+        <field name="name">Quotation follow-up</field>
+        <field name="trigger">quotation_sent</field>
+        <field name="document_model">sale.order</field>
+        <field name="action">follow_up</field>
+        <field name="route">person</field>
+    </record>
     <record id="task_type_invoice_posting" model="medilab.task.type">
         <field name="code">invoice_posting</field>
         <field name="name">Invoice posting</field>

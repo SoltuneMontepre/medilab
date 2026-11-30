@@ -8,6 +8,7 @@ from odoo.fields import Domain
 from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER
 from odoo.addons.sol_commerce.constants.orders import (
     COLLECTION_DAYS,
+    COLLECTION_FIELDS,
     COLLECTION_DROP_OFF,
     COLLECTION_METHODS,
     COLLECTION_PICKUP,
@@ -27,13 +28,44 @@ class SaleOrderCollection(models.Model, SaleOrderCollectionBase):
 
     if not TYPE_CHECKING:
         # Whether the laboratory picks the samples up or the customer brings them.
-        collection_method = fields.Selection(COLLECTION_METHODS, string="Sample Collection", copy=False)
+        collection_method = fields.Selection(
+            COLLECTION_METHODS, string="Collect Samples At", copy=False, tracking=True
+        )
         # Where the customer wants the samples picked up.
-        collection_address = fields.Text(string="Pickup Address", copy=False)
+        collection_address = fields.Text(string="Pickup Address", copy=False, tracking=True)
         # The part of the day the customer prefers for the pickup or the drop-off.
-        collection_time = fields.Selection(COLLECTION_TIMES, string="Preferred Time", copy=False)
+        collection_time = fields.Selection(
+            COLLECTION_TIMES, string="Collection Time", default="any", copy=False, tracking=True
+        )
         # What the customer tells collection staff, such as whom to call at the gate.
-        collection_note = fields.Text(string="Collection Note", copy=False)
+        collection_note = fields.Text(string="Collection Note", copy=False, tracking=True)
+        # Whether sample collection has started, after which the collection details no longer change on the order.
+        collection_locked = fields.Boolean(compute="_compute_collection_locked", compute_sudo=True)
+
+    def _compute_collection_locked(self):
+        for order in self:
+            order.collection_locked = bool(
+                order.state == "cancel"
+                or order.has_open_collection
+                or (order.test_request_id and not order.expects_samples)
+            )
+
+    def _quotation_missing_field_errors(self, lines):
+        missing = super()._quotation_missing_field_errors(lines)
+        if not self.collection_method:
+            missing.append(self.env._("Choose how the samples reach the laboratory."))
+        elif self.collection_method == COLLECTION_PICKUP and not (self.collection_address or "").strip():
+            missing.append(self.env._("Give the address the samples are picked up from."))
+        if not self.expected_collection_date:
+            missing.append(self.env._("Give the expected pickup day before sending the quotation."))
+        return missing
+
+    def write(self, vals):
+        if COLLECTION_FIELDS & set(vals) and self.filtered("collection_locked"):
+            raise UserError(
+                self.env._("Sample collection has started; change its appointment instead of the order's collection.")
+            )
+        return super().write(vals)
 
     def _collection_days(self):
         """The working days the customer can choose for the pickup or the drop-off: from tomorrow to a month ahead."""
@@ -43,6 +75,18 @@ class SaleOrderCollection(models.Model, SaleOrderCollectionBase):
         days_off = set(self._days_off(first, last))
         days = (first + timedelta(days=offset) for offset in range(COLLECTION_DAYS))
         return [day for day in days if day not in days_off]
+
+    def _latest_pickup_day(self):
+        """The last day the samples can be picked up for results by the requested date: the day before it; False when
+        no date is requested."""
+        self.ensure_one()
+        return self.requested_date and self.requested_date - timedelta(days=1)
+
+    def _pickup_day_allowed(self, day):
+        """Whether the customer can choose the day: a working day within the next month, not after the latest pickup."""
+        self.ensure_one()
+        latest = self._latest_pickup_day()
+        return day in self._collection_days() and not (latest and day > latest)
 
     def _prefill_collection(self):
         """Start a portal order's collection with what the customer chose on their last order, or else the pickup at
@@ -87,7 +131,7 @@ class SaleOrderCollection(models.Model, SaleOrderCollectionBase):
         if "collection_date" in values:
             day = values["collection_date"]
             chosen = fields.Date.to_date(day) if day and day.count("-") == 2 else False
-            if not chosen or chosen in self._collection_days():
+            if not chosen or self._pickup_day_allowed(chosen):
                 vals["expected_collection_date"] = chosen
         if vals:
             self.sudo().write(vals)
@@ -104,6 +148,8 @@ class SaleOrderCollection(models.Model, SaleOrderCollectionBase):
         day = order.expected_collection_date
         if day and day not in order._collection_days():
             raise UserError(_("Choose a working day within the next month for the samples."))
+        if day and not order._pickup_day_allowed(day):
+            raise UserError(_("Choose a pickup day before the date you want the results."))
         order._check_requested_date(order.requested_date)
 
     def _collection_preference_lines(self, env):

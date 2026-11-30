@@ -61,7 +61,7 @@ class TestOrderOffering(OrderCase):
         )
         self.offer(self.parameter, self.cabbage, outside)
         self.offer(self.parameter, self.cabbage, self.pair)
-        subcontractor.accreditation_expiry = fields.Date.today() - timedelta(days=1)
+        self.archive_in_use(subcontractor)
         order = self.make_order([(self.lead_product, 1)])
 
         order._catalog_lines().sample_id = self.cabbage_sample(order)

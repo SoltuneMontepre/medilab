@@ -64,7 +64,7 @@ The script stops without writing when the tables are inconsistent or Business fl
 | [F-34](#f-34-result-entry-and-approval)                                 | Result entry and approval                                  | Tester, Head of department                | WF-04      | Yes       | Đinh Gia Huy        |
 | [F-35](#f-35-unusual-result-warning)                                    | Unusual result warning                                     | Tester                                    | WF-04      | Yes       | Đinh Gia Huy        |
 | [F-36](#f-36-sample-test-cancellation)                                  | Sample test cancellation                                   | Head of department                        | WF-04      | Yes       | Đinh Gia Huy        |
-| [F-37](#f-37-subcontractors-and-accreditation-renewal)                  | Subcontractors and accreditation renewal                   | Administrator                             | SF-06      | No        |                     |
+| [F-37](#f-37-subcontractors)                                            | Subcontractors                                             | Administrator                             | SF-06      | No        |                     |
 | [F-38](#f-38-outsourcing-suggestions-urgent-outsourcing-and-dispatches) | Outsourcing suggestions, urgent outsourcing and dispatches | Head of department, Sample delivery staff | WF-05      | Yes       | Lê Nguyễn Hoàng Anh |
 | [F-39](#f-39-direct-outsourcing)                                        | Direct outsourcing                                         | Head of department                        | WF-05      | No        |                     |
 | [F-40](#f-40-subcontractor-results)                                     | Subcontractor results                                      | Subcontractor                             | WF-05      | Yes       | Lê Nguyễn Hoàng Anh |
@@ -144,7 +144,7 @@ The script stops without writing when the tables are inconsistent or Business fl
 ### F-09 Advance invoice and online payment
 
 - TC-F09-01 Main: Sending a quotation with an advance creates exactly one posted advance invoice; paying it accepts the quotation.
-- TC-F09-02 Rule: Online payment accepts any amount up to the remaining balance; a bank transfer or cash payment counts once the accountant confirms it.
+- TC-F09-02 Rule: A customer pays the whole remaining balance on the portal; a bank transfer or cash payment counts once the accountant confirms it.
 - TC-F09-03 Exception: A repeated PayOS notification records no second payment.
 
 ### F-10 Quotation approval and order confirmation
@@ -310,11 +310,11 @@ The script stops without writing when the tables are inconsistent or Business fl
 - TC-F36-02 Rule: A sample whose remaining tests are approved completes; a cancelled test is left out of the report.
 - TC-F36-03 Exception: Cancelling without a reason, or a test with an approved result, is refused.
 
-### F-37 Subcontractors and accreditation renewal
+### F-37 Subcontractors
 
-- TC-F37-01 Main: A subcontractor with a valid accreditation is chosen on a way of testing.
-- TC-F37-02 Rule: A pair keeps its subcontractor after the accreditation expires; renewing the date makes it selectable again.
-- TC-F37-03 Exception: An archived subcontractor, or one whose accreditation expired, cannot be chosen.
+- TC-F37-01 Main: A subcontractor in use is chosen on a way of testing, under its contract.
+- TC-F37-02 Rule: Its accreditation number and expiry are recorded; an expiry date in the past does not stop it being chosen.
+- TC-F37-03 Exception: An archived subcontractor cannot be chosen.
 
 ### F-38 Outsourcing suggestions, urgent outsourcing and dispatches
 

@@ -5,7 +5,8 @@ from odoo import fields
 from odoo.modules.module import load_script
 from odoo.tests import tagged
 
-from .report_case import PDF, ReportCase
+from .report_case import ReportCase
+from .report_pdfs import report_pdf
 from odoo.addons.sol_laboratory.constants.report_templates import CANDIDATE_ISSUED, CANDIDATE_MIGRATED
 
 POST_MIGRATE = Path(__file__).resolve().parents[1] / "migrations" / "20.0.1.33.0" / "post-migrate.py"
@@ -18,7 +19,7 @@ class TestReportCandidateMigration(ReportCase):
         report = self.report()
         # A report issued before report templates: its PDF printed when it was issued, with no prepared candidate.
         attachment = self.env["ir.attachment"].create(
-            {"name": "PKQ.2025.0001.pdf", "raw": PDF, "mimetype": "application/pdf", "res_model": report._name}
+            {"name": "PKQ.2025.0001.pdf", "raw": report_pdf(), "mimetype": "application/pdf", "res_model": report._name}
         )
         report.sudo().write(
             {

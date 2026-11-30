@@ -1,0 +1,107 @@
+import hashlib
+from typing import TYPE_CHECKING
+
+from odoo import api, fields, models
+from odoo.exceptions import UserError
+from odoo.tools import format_datetime
+
+from odoo.addons.sol_laboratory.constants.models import MODEL_IR_ATTACHMENT, MODEL_TEST_REPORT_CANDIDATE
+from odoo.addons.sol_laboratory.services import report_stamp
+
+if TYPE_CHECKING:
+    from medilab_model_types import Model_medilab_test_report_candidate as TestReportCandidateStampBase
+else:
+    TestReportCandidateStampBase = object
+
+
+# Bản PDF Chờ Duyệt: the box of the report's own signatures on the PDF, and the PDF with them stamped in it once the
+# report's last level signs.
+class TestReportCandidateStamp(models.Model, TestReportCandidateStampBase):
+    _name = MODEL_TEST_REPORT_CANDIDATE
+    _inherit = MODEL_TEST_REPORT_CANDIDATE
+
+    if not TYPE_CHECKING:
+        # Index, from 0, of the page holding the box of the report's own signatures; empty for a migrated PDF.
+        signature_box_page = fields.Integer(readonly=True)
+        # The box on that page, in points from the page's bottom left corner: left,bottom,right,top.
+        signature_box = fields.Char(readonly=True)
+        # The PDF with the report's signatures stamped in the box, which is digitally signed and issued.
+        stamped_attachment_id = fields.Many2one(
+            MODEL_IR_ATTACHMENT, string="Stamped PDF", readonly=True, copy=False, ondelete="restrict"
+        )
+        # SHA-256 of the stamped PDF, in hexadecimal.
+        stamped_sha256 = fields.Char(string="Stamped SHA-256", readonly=True, copy=False)
+
+    _stamped_sha256_format = models.Constraint(
+        "CHECK(stamped_sha256 IS NULL OR stamped_sha256 ~ '^[0-9a-f]{64}$')",
+        "A SHA-256 is 64 hexadecimal digits.",
+    )
+
+    @api.model
+    def _signature_box_values(self, report, pdf):
+        """The box of the report's own signatures on a prepared PDF; refuses a PDF without it."""
+        try:
+            page, box = report_stamp.find_box(pdf, report_stamp.marker(report.id))
+        except report_stamp.SignatureBoxMissing:
+            raise UserError(
+                self.env._(
+                    "The prepared PDF has no box for the report's signatures; the template version needs its "
+                    "report_signatures binding as a paragraph of its own."
+                )
+            ) from None
+        return {"signature_box_page": page, "signature_box": ",".join(str(value) for value in box)}
+
+    def _stamp(self, signers):
+        """Stamp the signers in the box of the candidate's PDF, in order, and keep the result as its stamped PDF. A PDF
+        without a box, migrated from before signature images, is issued as it is."""
+        self.ensure_one()
+        candidate = self.sudo()
+        candidate._clear_stamp()
+        if not candidate.signature_box:
+            return
+        report = candidate.report_id
+        env = report._print_env()
+        tz = self.env.company.tz or "UTC"
+        rows = [
+            {
+                "image": bytes(signer["image"].raw) if signer["image"] else None,
+                "lines": [
+                    signer["name"],
+                    signer["level"],
+                    format_datetime(env, signer["signed_at"], tz=tz, dt_format="short") if signer["signed_at"] else "",
+                ],
+            }
+            for signer in signers
+        ]
+        box = tuple(float(value) for value in candidate.signature_box.split(","))
+        pdf = report_stamp.stamp(bytes(candidate.attachment_id.raw), candidate.signature_box_page, box, rows)
+        attachment = (
+            self.env[MODEL_IR_ATTACHMENT]
+            .sudo()
+            .create(
+                {
+                    "name": f"{candidate.report_number}-signed.pdf",
+                    "raw": pdf,
+                    "mimetype": "application/pdf",
+                    "res_model": self._name,
+                    "res_id": candidate.id,
+                }
+            )
+        )
+        candidate.write({"stamped_attachment_id": attachment.id, "stamped_sha256": hashlib.sha256(pdf).hexdigest()})
+
+    def _clear_stamp(self):
+        """The stamped PDF no longer applies, such as once a signature is withdrawn."""
+        stamped = self.sudo().filtered("stamped_attachment_id")
+        if stamped:
+            attachments = stamped.stamped_attachment_id
+            stamped.write({"stamped_attachment_id": False, "stamped_sha256": False})
+            attachments.unlink()
+
+    def _signed_pdf(self):
+        """The PDF to digitally sign and issue: the stamped one, or the PDF itself when it has no box."""
+        self.ensure_one()
+        candidate = self.sudo()
+        if candidate.signature_box and not candidate.stamped_attachment_id:
+            raise UserError(self.env._("The report's signatures are not stamped on its PDF yet."))
+        return bytes((candidate.stamped_attachment_id or candidate.attachment_id).raw)

@@ -70,12 +70,26 @@
                 <strong t-out="labels['signatures']" />
                 <table style="width: 100%; margin-top: 2mm">
                     <tr>
-                        <td t-foreach="report._print_signers(report_signers=not report._print_for_review())" t-as="signer" style="vertical-align: top">
+                        <td t-foreach="report._print_signers(report_signers=False)" t-as="signer" style="vertical-align: top">
                             <div t-out="signer['level']" />
-                            <div style="margin-top: 12mm; font-weight: bold" t-out="signer['name']" />
+                            <div style="height: 14mm">
+                                <img
+                                    t-if="signer['image']"
+                                    t-att-src="image_data_uri(signer['image'].raw)"
+                                    style="max-height: 14mm; max-width: 40mm"
+                                />
+                            </div>
+                            <div style="font-weight: bold" t-out="signer['name']" />
                         </td>
                     </tr>
                 </table>
+            </div>
+            <!-- The report's own signatures are stamped here once its last level signs; the marker locates the box. -->
+            <div style="margin-top: 6mm; page-break-inside: avoid">
+                <strong t-out="labels['signed']" />
+                <div style="height: 48mm; width: 90mm; padding-left: 2mm; margin-top: 2mm">
+                    <span style="color: #fff; font-size: 2pt" t-out="report._signature_box_marker()" />
+                </div>
             </div>
             <div
                 t-if="not report._print_draft_mark() and report._digital_signing_enabled()"

@@ -1,7 +1,6 @@
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
-from odoo.fields import Domain
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ARCHIVE_MIXIN,
@@ -55,14 +54,11 @@ class Subcontractor(models.Model, SubcontractorBase):
         contact_person_archived = fields.Boolean(compute="_compute_contact_people")
         # The subcontractor's own contact people, in use.
         contact_ids = fields.Many2many(RES_PARTNER, string="Contact People", compute="_compute_contact_people")
-        # Number of the subcontractor's accreditation certificate, such as VILAS 123.
+        # Number of the subcontractor's accreditation certificate, such as VILAS 123, kept for the record; the contract
+        # governs outsourcing.
         accreditation_number = fields.Char()
-        # Date the accreditation certificate expires; empty when it does not expire.
+        # Date the accreditation certificate expires, kept for the record; empty when it does not expire.
         accreditation_expiry = fields.Date()
-        # True while the expiry date is in the past; such a subcontractor cannot be chosen on a way of testing.
-        accreditation_expired = fields.Boolean(
-            compute="_compute_accreditation_expired", search="_search_accreditation_expired"
-        )
         # Reference of the contract between the laboratory and the subcontractor.
         contract_reference = fields.Char()
         # Free notes about working with the subcontractor.
@@ -81,21 +77,6 @@ class Subcontractor(models.Model, SubcontractorBase):
             subcontractor.contact_person_archived = bool(contact) and not contact.active
             subcontractor.contact_ids = company.partner_id.child_ids.filtered(lambda partner: not partner.is_company)
 
-    @api.depends("accreditation_expiry")
-    def _compute_accreditation_expired(self):
-        today = fields.Date.context_today(self)
-        for subcontractor in self:
-            expiry = subcontractor.accreditation_expiry
-            subcontractor.accreditation_expired = bool(expiry and expiry < today)
-
-    def _search_accreditation_expired(self, operator, value):
-        # Odoo rewrites a boolean comparison as "in" or "not in" {True} before calling a search method.
-        if operator not in ("in", "not in") or True not in value:
-            return NotImplemented
-        expired = Domain("accreditation_expiry", "<", fields.Date.context_today(self))
-        return expired if operator == "in" else ~expired
-
     def _can_be_chosen(self):
-        """True for a subcontractor in use whose accreditation has not expired; False for none."""
-        subcontractor = self.sudo()
-        return bool(subcontractor.active) and not subcontractor.accreditation_expired
+        """True for a subcontractor in use, which its contract lets the laboratory outsource to; False for none."""
+        return bool(self.sudo().active)

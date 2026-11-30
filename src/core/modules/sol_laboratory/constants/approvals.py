@@ -16,3 +16,9 @@ STATE_APPLIED = "applied"
 
 # Context key that lets the system write content fields of a document that has a standing signature.
 APPROVAL_SYSTEM_CONTEXT = "medilab_approval_system"
+
+# Wrong signing codes in a row after which codes are refused, and for how long.
+SIGNING_CODE_ATTEMPTS = 5
+SIGNING_CODE_LOCK_MINUTES = 15
+# Key of the web session holding until when its person may sign without another code.
+SIGNING_SESSION_KEY = "medilab_signing_confirmed"

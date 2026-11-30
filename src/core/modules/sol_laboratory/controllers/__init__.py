@@ -24,6 +24,7 @@ from . import (
     laboratory_api_results,
     laboratory_api_samples,
     laboratory_api_sign_in,
+    laboratory_api_signature,
     laboratory_api_status,
     laboratory_api_tasks,
     laboratory_api_test_reports,

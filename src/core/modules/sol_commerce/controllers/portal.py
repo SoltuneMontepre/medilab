@@ -36,23 +36,23 @@ class InvoicePortal(PortalAccount):
 
     @http.route("/my/invoices/<int:invoice_id>/pay", type="http", auth="user", methods=["POST"], **FRONTEND_PAGE)
     def portal_pay_invoice(self, invoice_id, method="bank_transfer", **kwargs):
-        # The posted amount is checked on the server. A forged value cannot change a payment already stored.
+        # A customer pays the whole amount still due; any other arrangement goes through Sales.
         try:
             invoice = self._document_check_access(MODEL_ACCOUNT_MOVE, invoice_id)
         except (AccessError, MissingError):
             return request.redirect("/my")
         if method == "payos":
-            return self._portal_payos(invoice, kwargs.get("amount"))
+            return self._portal_payos(invoice)
         try:
-            request_env()[MODEL_ACCOUNT_PAYMENT].portal_pay_invoice(invoice, kwargs.get("amount"))
+            request_env()[MODEL_ACCOUNT_PAYMENT].portal_pay_invoice(invoice)
         except (AccessError, UserError):
             return request.redirect("/my")
         return request.redirect(f"/my/invoices/{invoice_id}")
 
-    def _portal_payos(self, invoice, amount=None):
+    def _portal_payos(self, invoice):
         """Start or reuse the PayOS link. The network call happens after the invoice lock is released."""
         try:
-            transaction = request_env()[MODEL_PAYMENT_TRANSACTION].portal_start_payos(invoice, amount)
+            transaction = request_env()[MODEL_PAYMENT_TRANSACTION].portal_start_payos(invoice)
         except (AccessError, UserError) as error:
             return self._payos_page(f"/my/invoices/{invoice.id}", failed=True, message=str(error))
         return self._payos_checkout_page(transaction, f"/my/invoices/{invoice.id}")

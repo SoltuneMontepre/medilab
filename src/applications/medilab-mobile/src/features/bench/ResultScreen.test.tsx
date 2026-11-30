@@ -4,6 +4,7 @@ import { useLocalSearchParams } from "expo-router";
 import { result, sent } from "../../testing/bench";
 import { fakeMediLab, kept, refusal } from "../../testing/fakeMediLab";
 import { renderSignedIn } from "../../testing/renderSignedIn";
+import { CONFIRMED } from "../../testing/signature";
 import { ResultScreen } from "./ResultScreen";
 
 jest.mock("../../config", () => ({ serverUrl: "https://lab.example" }));
@@ -40,6 +41,40 @@ describe("ResultScreen", () => {
       screen.getByText("Kết quả đã được duyệt hoặc đang chờ người khác ký, nên bạn chỉ xem được."),
     ).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Gửi duyệt" })).toBeNull();
+  });
+
+  it("asks for a signing code when the phone's window is closed, then signs again", async () => {
+    const mediLab = fakeMediLab(
+      { status: 200, body: result() },
+      refusal(428, "confirmation_required", "Nhập mã xác thực ký để ký."),
+      CONFIRMED,
+      { status: 200, body: sent() },
+    );
+    await renderSignedIn(<ResultScreen />);
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Gửi duyệt" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Ký" }));
+    await fireEvent.changeText(await screen.findByLabelText("Mã 6 số"), "654321");
+    await fireEvent.press(screen.getByRole("button", { name: "Xác nhận" }));
+
+    expect(await screen.findByText("Chờ duyệt")).toBeOnTheScreen();
+    expect(mediLab.sent[2]).toMatchObject({ method: "POST", url: `${API}/signing-confirmation`, body: { code: "654321" } });
+    expect(mediLab.sent[3]).toMatchObject({ method: "POST", url: `${API}/results/31/sign`, body: { confirmed: true } });
+  });
+
+  it("signs nothing when the person cancels the signing code", async () => {
+    const mediLab = fakeMediLab(
+      { status: 200, body: result() },
+      refusal(428, "confirmation_required", "Nhập mã xác thực ký để ký."),
+    );
+    await renderSignedIn(<ResultScreen />);
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Gửi duyệt" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Ký" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Huỷ" }));
+
+    expect(mediLab.sent).toHaveLength(2);
+    expect(screen.queryByLabelText("Mã 6 số")).toBeNull();
   });
 
   it("asks the tester to acknowledge the warnings before signing", async () => {

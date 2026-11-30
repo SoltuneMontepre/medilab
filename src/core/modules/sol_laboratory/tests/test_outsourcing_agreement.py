@@ -66,7 +66,7 @@ class TestOutsourcingAgreement(DispatchCase):
     def test_a_suggestion_goes_to_any_subcontractor_with_the_accepted_method(self):
         test = self.accepted_test(self.southern_way)
 
-        self.assertEqual(test.outsourcing_method_ids, self.northern_way | self.southern_way)
+        self.assertEqual(test.outsourcing_method_ids, self.northern_way | self.southern_way | self.coastal_way)
         dispatch = self.wizard(test, self.northern_way).action_outsource()
 
         self.assertEqual(dispatch["res_model"], MODEL_SUBCONTRACT_DISPATCH)
@@ -77,7 +77,7 @@ class TestOutsourcingAgreement(DispatchCase):
     def test_a_test_accepted_in_house_is_outsourced_straight_away_with_the_same_method(self):
         test = self.accepted_test(self.pair, suggested=False)
 
-        self.assertEqual(test.outsourcing_method_ids, self.northern_way | self.southern_way)
+        self.assertEqual(test.outsourcing_method_ids, self.northern_way | self.southern_way | self.coastal_way)
         dispatch = self.as_person(test, self.head)._outsource_now(self.southern_way, REASON)
 
         self.assertEqual(dispatch.subcontractor_id, self.southern)

@@ -8,13 +8,13 @@ from odoo.addons.sol_laboratory.constants.models import MODEL_PARAMETER_METHOD, 
 
 FAILED_SAMPLE = ("Nước sông Đồng Nai trạm bơm Hóa An",)
 FAILED_REASON = "Xe giao mẫu hỏng giữa đường, thùng bảo quản mất lạnh; mẫu được mang về phòng thí nghiệm."
-LAPSED_SAMPLE = ("Nước kênh Nhiêu Lộc cầu Thị Nghè",)
+DRAFT_SAMPLE = ("Nước kênh Nhiêu Lộc cầu Thị Nghè",)
 TURNAROUNDS = {"demo_parameter_method_lead_subcontracted": 6, "demo_parameter_method_chlorpyrifos_ug": 9}
 
 
 def seed_dispatch_delivery(env):
     """The turnaround of the subcontracted ways, a sent lead dispatch to Northern whose delivery failed, and a draft
-    dispatch to Saigon Analytical Laboratory, whose accreditation lapsed after the head put a lead test in it."""
+    dispatch to Saigon Analytical Laboratory holding a lead test."""
     if env.ref("sol_demo.demo_subcontract_dispatch_failed_delivery", raise_if_not_found=False):
         return
     for xml_id, days in TURNAROUNDS.items():
@@ -57,9 +57,8 @@ def seed_dispatch_delivery(env):
     env.ref("sol_demo.demo_parameter_method_sample_type_lead_subcontracted_surface_water").copy(
         {"parameter_method_id": way.id, "is_default": False}
     )
-    lapsed = _received_tests(env, "nuoc_sach", SURFACE_WATER, "lead", LAPSED_SAMPLE, "2 bottles")
-    draft = _accept(head, lapsed, way)
-    saigon.accreditation_expiry = today - timedelta(days=1)
+    outsourced = _received_tests(env, "nuoc_sach", SURFACE_WATER, "lead", DRAFT_SAMPLE, "2 bottles")
+    draft = _accept(head, outsourced, way)
     _xml_id(env, "demo_subcontractor_saigon_analytical", saigon)
     _xml_id(env, "demo_parameter_method_lead_saigon", way)
-    _xml_id(env, "demo_subcontract_dispatch_accreditation_lapsed", draft)
+    _xml_id(env, "demo_subcontract_dispatch_saigon_draft", draft)

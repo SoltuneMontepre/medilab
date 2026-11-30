@@ -29,7 +29,7 @@
             <form create="0" delete="0" duplicate="0">
                 <header>
                     <button
-                        name="action_sign"
+                        name="action_request_sign"
                         type="object"
                         string="Approve"
                         class="btn-success"

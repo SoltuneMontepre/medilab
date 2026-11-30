@@ -1,8 +1,8 @@
 # Approval and signing chain
 
 - **Approving is signing.** Both mean "I allow this to proceed and I take responsibility for it". There is one concept, not two.
-- For the user, signing is one click of a button.
-- When a document or report is generated, the signatures of the people its approval rules name are attached automatically.
+- For the user, signing is one click of a button. The signer's stored signature image is applied; they never draw it again. An authenticator code confirms the click at most once per confirmation window on the same browser or phone.
+- When a document or report is generated, the signatures of the people its approval rules name are attached automatically, each with the image it copied when it was given. Signatures given after a test report's PDF was prepared are stamped on that PDF once its last level signs.
 - A signed document is locked: it cannot be changed or discarded, even by its owner.
 - Until the document's process is completed, a signer at any level, the final level included, can withdraw their own signature, even after losing the permission or the role of their level. Withdrawing follows the timeline: it is refused only while a signature given after theirs stands.
 - Once a result, report or quotation completes its process, no signature can be withdrawn; changes use a change request producing a linked version. The one exception is the Lab Head's rejection of an unissued report, which withdraws the approvals of the results it names.
@@ -19,3 +19,4 @@
 ## Related documents
 
 - [Shared technical features](../functional/shared.md): SH-04 signatures and digital signing, SH-07 signed documents are locked
+- [Signatures](../specs/signatures.md)

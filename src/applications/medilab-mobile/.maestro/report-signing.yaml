@@ -5,6 +5,7 @@ name: Test report signing
 env:
   LOGIN: demo.lab_head
   PASSWORD: demo
+  SIGNING_SECRET: MEDILABDEMOSIGNINGKEY234567ABCDE
 ---
 - launchApp:
     clearState: true
@@ -51,6 +52,21 @@ env:
     timeout: 30000
 - tapOn:
     id: "report-confirm-sign"
+# The phone has no signing window yet, so signing asks for a code first.
+- extendedWaitUntil:
+    visible:
+      id: "signing-code"
+    timeout: 30000
+- runScript:
+    file: scripts/signing-code.js
+    env:
+      SIGNING_SECRET: ${SIGNING_SECRET}
+- tapOn:
+    id: "signing-code"
+- inputText: ${output.signingCode}
+- hideKeyboard
+- tapOn:
+    id: "signing-code-confirm"
 - scrollUntilVisible:
     element:
       id: "report-read-only"

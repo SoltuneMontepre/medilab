@@ -26,18 +26,19 @@ else:
     SaleOrderLineBase = object
 
 
-def _sampling_summary(rows):
-    """The amount and container of each sampling row, and the distinct preservations, each as one text or False."""
+def _sampling_summary(rows, count=1):
+    """How many containers of each sampling row, with its amount, one row a line, and the distinct preservations; each
+    False when there is none."""
     volumes = []
     preservations = []
     for row in rows:
         amount = f"{row['amount']:g} {row['unit'].name}" if row.get("unit") else f"{row['amount']:g}"
         container = row["requirements"][:1].container_type
-        volumes.append(f"{amount} ({container})" if container else amount)
+        volumes.append(f"{count} × {amount} ({container})" if container else f"{count} × {amount}")
         preservation = row["requirements"][:1].preservation
         if preservation and preservation not in preservations:
             preservations.append(preservation)
-    return ", ".join(volumes) or False, ", ".join(preservations) or False
+    return "\n".join(volumes) or False, ", ".join(preservations) or False
 
 
 # Dòng Đơn Hàng
@@ -171,8 +172,9 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
                 continue
             rows, _missing = requirements._sampling_rows(line.sample_type_id, methods)
             groups = {row["group"] for row in rows}
-            line.expected_sample_count = max(int(line.product_uom_qty), 1) * len(groups) if groups else 0
-            line.expected_sample_summary, line.sampling_preservation = _sampling_summary(rows)
+            count = max(int(line.product_uom_qty), 1)
+            line.expected_sample_count = count * len(groups) if groups else 0
+            line.expected_sample_summary, line.sampling_preservation = _sampling_summary(rows, count)
 
     @api.depends(
         "product_id",
@@ -277,8 +279,9 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
             )
             line.default_way_notice = " ".join(notice for notice in notices if isinstance(notice, str)) or False
 
-    @api.constrains("sample_type_id", "product_id")
     def _check_offered_on_sample(self):
+        """Refuse a parameter its sample type cannot be ordered on. It is checked when the line is ordered, not when a
+        stored field is recomputed, since availability changes after an order is placed."""
         for line in self._catalog_lines().filtered("sample_type_id"):
             sample_type = line.sample_type_id
             refusals = [
@@ -339,6 +342,21 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
         used = self.order_id._catalog_lines().filtered("sample_type_id").sample_type_id
         self.sudo().sample_type_id = (used & choices)[:1] or choices[:1]
 
+    def _repeat(self, original):
+        """Give a reordered line the sample type and, for a package, the parameters of the line it repeats, as far as
+        they can still be ordered; a sample type that cannot falls back to the cart's choice."""
+        self.ensure_one()
+        line = self.sudo()
+        original = original.sudo()
+        if original.sample_type_id and original.sample_type_id in line._sample_type_choices():
+            line.sample_type_id = original.sample_type_id
+        else:
+            line._preselect_sample_type()
+        if original.linked_line_ids and line._package_of():
+            sold = original.linked_line_ids.product_id.product_tmpl_id.filtered("sale_ok").parameter_id
+            if sold:
+                line._set_package_parameters(sold)
+
     def _check_ways_can_be_sent(self):
         """Refuse sending while a parameter has no way of testing or its way can no longer be offered."""
         missing = self.filtered(lambda line: not line.parameter_method_id)
@@ -356,7 +374,7 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
                     "These ways of testing can no longer be offered; choose another before sending the quotation:\n%s",
                     "\n".join(
                         f"{label}: {line.parameter_method_id.display_name}. "
-                        f"{line.parameter_method_id.sudo()._unavailable_reason() or ''}".strip()
+                        f"{line.parameter_method_id.sudo()._blocked_reason(line.sample_type_id) or ''}".strip()
                         for line, label in zip(unavailable, unavailable._way_label(), strict=True)
                     ),
                 )
@@ -393,11 +411,21 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
             if line.display_type or line.is_downpayment:
                 continue
             if line._own_parameter():
-                if line.parameter_method_id:
-                    ways.append(line.parameter_method_id)
+                way = line.parameter_method_id or line._offered_default_way()
+                if way:
+                    ways.append(way)
                 continue
             ways += line._package_default_ways()
         return ways
+
+    def _offered_default_way(self):
+        """The parameter's default way on the line's sample type while it can be ordered; a line whose way was not
+        offered when it got its sample type has none chosen."""
+        self.ensure_one()
+        parameter = self._own_parameter()
+        if not parameter or not self.sample_type_id:
+            return self.env[MODEL_PARAMETER_METHOD]
+        return parameter._default_way(self.sample_type_id) & self._offered_ways()
 
     def _package_default_ways(self):
         """The default ways of testing, when offered on the line's sample type, of the parameters of a package line that
@@ -437,6 +465,7 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
             # The packages read their parameter lines while being created, before these existed.
             lines.invalidate_recordset(["linked_line_ids"])
         lines._add_package_parts()
+        lines._check_offered_on_sample()
         return lines
 
     def unlink(self):
@@ -490,6 +519,8 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
         parts = self.linked_line_ids if "sample_id" in vals else self.browse()
         if parts:
             parts.write({"sample_id": vals["sample_id"]})
+        if {"product_id", "sample_type_id", "sample_id", "linked_line_id"} & set(vals):
+            self._check_offered_on_sample()
         return result
 
     def _check_write_content_freeze(self, vals):

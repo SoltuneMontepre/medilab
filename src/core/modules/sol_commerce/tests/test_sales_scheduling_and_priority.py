@@ -5,10 +5,10 @@ from freezegun import freeze_time
 from lxml import etree
 
 from odoo import fields
-from odoo.tools import html2plaintext
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form, tagged
 from odoo.tests.form import O2MProxy
+from odoo.tools import html2plaintext
 
 from .order_case import OrderCase
 from odoo.addons.sol_commerce.constants.models import (
@@ -16,6 +16,7 @@ from odoo.addons.sol_commerce.constants.models import (
     MODEL_SALE_ORDER,
     MODEL_SAMPLE_COLLECTION_START,
 )
+from odoo.addons.sol_commerce.constants.orders import COLLECTION_DROP_OFF
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLE_TYPE,
     MODEL_TASK,
@@ -110,7 +111,14 @@ class TestSalesSchedulingAndPriority(OrderCase):
             order = form.save()
 
         self.assertEqual(order._catalog_lines().sample_type_id, surface_water)
-        order.write({"advance_method": "cash", "advance_mode": "full", "user_id": self.sales.id})
+        order.write(
+            {
+                "advance_method": "cash",
+                "advance_mode": "full",
+                "user_id": self.sales.id,
+                "collection_method": COLLECTION_DROP_OFF,
+            }
+        )
         order._catalog_lines().sample_id = self.env[MODEL_ORDER_SAMPLE].create(
             {
                 "order_id": order.id,
