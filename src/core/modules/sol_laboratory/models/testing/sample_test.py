@@ -24,6 +24,7 @@ from odoo.addons.sol_laboratory.constants.models import (
 )
 from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_RECEIVED_TRIGGER, TESTING_ACTION
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
+from odoo.addons.sol_laboratory.services.translations import in_every_language
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_sample_test as SampleTestBase
@@ -394,7 +395,10 @@ class SampleTest(models.Model, SampleTestBase):
             document=self,
             department=department,
             deadline=self.due_date,
-            name=f"{self.sample_id.code}: {self.parameter_id.display_name}",
+            name=in_every_language(
+                self.env,
+                lambda lang: f"{self.sample_id.code}: {self.parameter_id.with_context(lang=lang).display_name}",
+            ),
             note=note,
         )
 

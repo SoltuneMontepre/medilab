@@ -8,6 +8,7 @@ from odoo.addons.sol_commerce.constants.tasks import PAYMENT_REVIEW_ACTION, PAYM
 from odoo.addons.sol_commerce.models.invoicing.account_move import ADMINISTRATOR_GROUP, BILLING_GROUP
 from odoo.addons.sol_laboratory.constants.models import MODEL_TASK, MODEL_TASK_TYPE
 from odoo.addons.sol_laboratory.services.staff_language import staff_env
+from odoo.addons.sol_laboratory.services.translations import in_every_language
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_account_payment as AccountPaymentBase
@@ -16,6 +17,8 @@ else:
 
 # Methods the accountant confirms by checking the bank account or the cash box.
 REVIEWED_METHODS = ("bank_transfer", "cash")
+# Fields the review task's name shows.
+REVIEW_NAME_FIELDS = {"amount", "currency_id", "memo", "partner_id"}
 
 
 # Phiếu thu: the task that asks the accountant to confirm a cash or transfer payment someone else recorded, and the
@@ -28,6 +31,15 @@ class AccountPaymentTask(models.Model, AccountPaymentBase):
         payments = super().create(vals_list)
         payments._create_review_task()
         return payments
+
+    def write(self, vals):
+        result = super().write(vals)
+        if REVIEW_NAME_FIELDS & set(vals):
+            # The review task names the payment as it is now, such as the amount the accountant corrected.
+            tasks = self.env[MODEL_TASK].sudo()
+            for payment in self.sudo():
+                tasks._system_tasks_of(payment, PAYMENT_REVIEW_ACTION).write({"name": payment._review_task_name()})
+        return result
 
     def action_post(self):
         result = super().action_post()
@@ -75,11 +87,18 @@ class AccountPaymentTask(models.Model, AccountPaymentBase):
         tasks = self.env[MODEL_TASK].sudo()
         for payment in self.sudo().filtered(lambda item: item.state == "draft" and item.method in REVIEWED_METHODS):
             if not tasks._system_tasks_of(payment, PAYMENT_REVIEW_ACTION):
-                env = staff_env(self.env)
-                task_type = env[MODEL_TASK_TYPE].sudo().search([("trigger", "=", PAYMENT_REVIEW_TRIGGER)], limit=1)
-                # A draft payment has no number yet; the task names what the accountant looks for in the bank account.
-                amount = formatLang(env, payment.amount, currency_obj=payment.currency_id)
-                reference = payment.memo or payment.partner_id.name
-                tasks._create_for_event(
-                    PAYMENT_REVIEW_TRIGGER, payment, name=f"{task_type.name}: {reference}, {amount}"
-                )
+                tasks._create_for_event(PAYMENT_REVIEW_TRIGGER, payment, name=payment._review_task_name())
+
+    def _review_task_name(self):
+        """The review task's name in each language. A draft payment has no number yet; the name says what the
+        accountant looks for in the bank account."""
+        self.ensure_one()
+        task_type = self.env[MODEL_TASK_TYPE].sudo().search([("trigger", "=", PAYMENT_REVIEW_TRIGGER)], limit=1)
+        reference = self.memo or self.partner_id.name
+
+        def name(lang):
+            env = self.with_context(lang=lang).env
+            amount = formatLang(env, self.amount, currency_obj=self.currency_id)
+            return f"{task_type.with_env(env).name}: {reference}, {amount}"
+
+        return in_every_language(self.env, name)

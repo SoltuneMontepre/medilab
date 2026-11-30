@@ -92,6 +92,11 @@ msgstr "Xử lý sau"
 msgid "Post-processed"
 msgstr "Đã xử lý sau"
 
+#. module: sale
+#: model:ir.model.fields,field_description:sale.field_sale_order__commitment_date
+msgid "Promised Delivery"
+msgstr "Ngày giao hàng cam kết"
+
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.address_form_additional_identifiers
 msgid "Remove"

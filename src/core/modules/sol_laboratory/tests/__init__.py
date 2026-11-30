@@ -304,6 +304,7 @@ from . import (
     test_task_dashboard,
     test_task_document,
     test_task_document_link,
+    test_task_language,
     test_task_lifecycle,
     test_task_reassigning,
     test_task_todo_list,

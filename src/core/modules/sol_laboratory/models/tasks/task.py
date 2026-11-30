@@ -25,10 +25,12 @@ from odoo.addons.sol_laboratory.constants.models import (
 from odoo.addons.sol_laboratory.constants.scheduling import CALENDAR_SYNC_CONTEXT, CALENDAR_SYNC_TOKEN
 from odoo.addons.sol_laboratory.constants.tasks import FINAL_STATUSES, MANUAL_TRIGGER, TESTING_ACTION
 from odoo.addons.sol_laboratory.constants.xml_ids import ADMINISTRATOR_ROLE, TASK_EDITOR_GROUP
+from odoo.addons.sol_laboratory.fields.written_text import WrittenChar, WrittenText
 from odoo.addons.sol_laboratory.services.document_code import document_code
 from odoo.addons.sol_laboratory.services.model_lookup import dynamic_model
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
 from odoo.addons.sol_laboratory.services.staff_language import staff_env
+from odoo.addons.sol_laboratory.services.translations import in_every_language
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -61,10 +63,10 @@ class Task(models.Model, TaskBase):
     if not TYPE_CHECKING:
         # The kind of task.
         type_id = fields.Many2one(MODEL_TASK_TYPE, string="Type", required=True, ondelete="restrict", index=True)
-        # Short description of the work, such as "Test lead on sample PTN-0042".
-        name = fields.Char(required=True)
-        # Details of the work.
-        note = fields.Text()
+        # Short description of the work, such as "Test lead on sample PTN-0042", in each reader's language.
+        name = WrittenChar(required=True, translate=True)
+        # Details of the work, in each reader's language.
+        note = WrittenText(translate=True)
         # Technical name of the document the task opens.
         document_model = fields.Char(string="Document Type")
         # Id of the document the task opens.
@@ -462,9 +464,11 @@ class Task(models.Model, TaskBase):
                     event.with_context(**{CALENDAR_SYNC_CONTEXT: CALENDAR_SYNC_TOKEN}).unlink()
                 continue
             stop = task.planned_end or task.planned_start + timedelta(hours=1)
+            # The event is the assignee's, in their language.
+            own = task.with_env(staff_env(task.env, user))
             values = {
-                "name": task.name,
-                "description": task.note or False,
+                "name": own.name,
+                "description": own.note or False,
                 "start": task.planned_start,
                 "stop": stop,
                 "user_id": user.id,
@@ -521,16 +525,22 @@ class Task(models.Model, TaskBase):
 
         Features call this when their event happens. values may give department, assignee, deadline, planned_start,
         planned_end, name and note; department and assignee are records, used when the type's route asks for them.
-        Returns the tasks created.
+        A name or note the system writes is given in every language. Returns the tasks created.
         """
         department = values.pop("department", None)
         assignee = values.pop("assignee", None)
-        # Task names are read by staff; a customer acting on the portal does not set their language.
-        task_types = staff_env(self.env)[MODEL_TASK_TYPE].sudo().search([("trigger", "=", trigger)])
+        task_types = self.env[MODEL_TASK_TYPE].sudo().search([("trigger", "=", trigger)])
         vals_list = [
             {
                 "type_id": task_type.id,
-                "name": task_type.name if not document else f"{task_type.name}: {document.display_name}",
+                "name": in_every_language(
+                    self.env,
+                    lambda lang, task_type=task_type: (
+                        f"{task_type.with_context(lang=lang).name}: {document.with_context(lang=lang).display_name}"
+                        if document
+                        else task_type.with_context(lang=lang).name
+                    ),
+                ),
                 "document_model": document._name if document else task_type.document_model,
                 "document_id": document.id if document else False,
                 "department_id": department.id if department and task_type.route == "department" else False,

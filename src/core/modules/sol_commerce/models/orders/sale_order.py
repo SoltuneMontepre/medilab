@@ -44,6 +44,7 @@ from odoo.addons.sol_commerce.constants.orders import (
 from odoo.addons.sol_commerce.constants.settings import DEFAULT_PAYMENT_DEADLINE_DAYS, PAYMENT_DEADLINE_PARAMETER
 from odoo.addons.sol_commerce.constants.xml_ids import QUOTATION_REPORT
 from odoo.addons.sol_laboratory.constants.models import MODEL_AUDIT_MIXIN, MODEL_MAIL_MESSAGE, MODEL_PERMISSION_MIXIN
+from odoo.addons.sol_laboratory.services.translations import in_every_language
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_sale_order as SaleOrderBase
@@ -676,7 +677,13 @@ class SaleOrder(models.Model, SaleOrderBase):
             sample = self.sample_ids.filtered(lambda item, sample_type=sample_type: item.sample_type_id == sample_type)[
                 :1
             ] or samples.create(
-                {"order_id": self.id, "customer_sample_name": sample_type.name, "sample_type_id": sample_type.id}
+                {
+                    "order_id": self.id,
+                    "customer_sample_name": in_every_language(
+                        self.env, lambda lang, sample_type=sample_type: sample_type.with_context(lang=lang).name
+                    ),
+                    "sample_type_id": sample_type.id,
+                }
             )
             lines.filtered(lambda line, sample_type=sample_type: line.sample_type_id == sample_type).sudo().write(
                 {"sample_id": sample.id}

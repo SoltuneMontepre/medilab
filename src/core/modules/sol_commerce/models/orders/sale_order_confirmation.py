@@ -37,7 +37,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_REQUEST,
 )
 from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_COLLECTION_CODE
-from odoo.addons.sol_laboratory.services.staff_language import staff_env
+from odoo.addons.sol_laboratory.services.translations import in_every_language
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_sale_order as SaleOrderConfirmationBase
@@ -440,13 +440,13 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
         text = given or self.customer_id._display_address()
         return ", ".join(line.strip() for line in text.splitlines() if line.strip())
 
-    def _collection_note(self):
-        """What collection staff need beyond the time and the place, in the staff language: whom to contact, expected
+    def _collection_note(self, lang):
+        """What collection staff need beyond the time and the place, in the language: whom to contact, expected
         samples and containers, when Sales asked for the balance at collection, the amount still due, and what the
         customer asked for the collection."""
         self.ensure_one()
         order = self.sudo()
-        env = staff_env(self.env)
+        env = self.with_context(lang=lang).env
         contact = order.partner_id
         lines = [
             env._(
@@ -557,11 +557,16 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
             tasks.create(
                 {
                     "type_id": task_type.id,
-                    "name": f"{task_type.with_env(staff_env(self.env)).name}: {order.name}, {order.customer_id.name}",
+                    "name": in_every_language(
+                        self.env,
+                        lambda lang, order=order: (
+                            f"{task_type.with_context(lang=lang).name}: {order.name}, {order.customer_id.name}"
+                        ),
+                    ),
                     "document_model": request._name,
                     "document_id": request.id,
                     "place": order._collection_place(address),
-                    "note": order._collection_note(),
+                    "note": in_every_language(self.env, order._collection_note),
                     "deadline": appointment,
                     "planned_start": appointment,
                     "planned_end": planned_end,

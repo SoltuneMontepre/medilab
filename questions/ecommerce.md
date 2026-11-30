@@ -27,6 +27,7 @@
   - A support request about no order, waiting in the queue until a salesperson takes it (US-S20).
   - An account flagged as a possible duplicate, waiting for sales to clear or merge it (US-S04).
   - A day of PayOS transactions, waiting for the accountant to reconcile and lock it (US-A13).
+- **Language of customer notices in the chatter.** A notice to the customer, such as "Order S00110 was claimed by the laboratory.", is one chatter message written in the customer's language, so Sales whose language differs read it in the customer's. Should staff read such notices in their own language, for example with a second internal note in the laboratory's language, or is the customer's wording what the order's history should keep? Tracking values, such as a changed total, already show in each reader's language and format. (SH-08, US-S01)
 - **Whole quantities on orders.** An order template line is a whole number of parameters or packages, but the order form and the cart only refuse a quantity below 1, so an order can still carry 1.5 tests and cannot then be saved as a template. Must an order line also be a whole number? (US-S09)
 - **Portal tab title.** Every portal page's browser tab says "Odoo", Odoo's title for a page that sets none, while the back office's tab shows the screen's name, such as "Quotations". What should a portal page's tab show: the page's name, the laboratory's name, "MediLab", or a combination?
 

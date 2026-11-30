@@ -26,7 +26,6 @@ from odoo.addons.sol_laboratory.constants.models import (
 from odoo.addons.sol_laboratory.constants.notifications import VIETNAM_ZONE
 from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_COLLECTION_CODE, SAMPLE_TEST_CODE
 from odoo.addons.sol_laboratory.models.sample_collection.test_request_estimate import TestRequestEstimate
-from odoo.addons.sol_laboratory.services.staff_language import staff_env
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 
@@ -239,7 +238,7 @@ class TestSalesSchedulingAndPriority(OrderCase):
         self.assertEqual(created_task.planned_end, tuesday_morning + timedelta(minutes=90))
         self.assertEqual(created_task.location_display, "Gate B, 99 Pasteur")
         self.assertIn("Pham Thi Hoa", created_task.note or "")
-        self.assertIn(order._collection_balance_line(staff_env(self.env)), created_task.note or "")
+        self.assertIn(order._collection_balance_line(self.env), created_task.note or "")
 
         # Add an unclaimed overlap on a second available order at the same Tuesday window (1 available staff, 1 open).
         order2 = self.make_confirmed_order()
