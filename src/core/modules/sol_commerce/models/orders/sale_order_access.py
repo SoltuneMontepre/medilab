@@ -96,7 +96,12 @@ class SaleOrder(models.Model, SaleOrderBase):
         if view_type != "form":
             return arch, view
         for node in arch.xpath("//sheet//field[not(ancestor::field)]"):
-            node.set("readonly", self._or_locked(node.get("readonly")))
+            readonly = node.get("readonly")
+            field = self._fields.get(node.get("name"))
+            # A field the model makes read-only stays so; a condition here would make it editable.
+            if readonly is None and field is not None and field.readonly:
+                continue
+            node.set("readonly", self._or_locked(readonly))
         for node in arch.xpath("//header/button"):
             if node.get("name") not in READER_ACTIONS and node.get("id") not in READER_BUTTON_IDS:
                 node.set("invisible", self._or_locked(node.get("invisible")))

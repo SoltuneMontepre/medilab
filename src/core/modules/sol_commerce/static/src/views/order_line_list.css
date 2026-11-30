@@ -36,6 +36,22 @@
     flex-shrink: 0;
 }
 
+/* Headers and names wrap, so the lines fit a laptop window without scrolling sideways or cutting words. */
+.o_form_view .o_sale_order_line_o2m .o_list_table thead th .text-truncate {
+    white-space: normal !important;
+}
+
+.o_form_view .o_sale_order_line_o2m .o_list_table tbody tr.o_data_row:not(.o_selected_row) > td.o_data_cell:is(.o_list_many2one, [name="product_and_description"]) {
+    white-space: normal !important;
+}
+
+/* The theme's 2.5rem actions column is wider than the list reserves for it, which pushed the table past its edge; it
+   takes the space the other columns leave instead. */
+.o_form_view .o_field_one2many.o_sale_order_line_o2m .o_list_renderer .o_list_table :is(.o_list_actions_header, .o_list_record_remove) {
+    width: auto !important;
+    min-width: 0 !important;
+}
+
 /* The expected samples of a line list every container on a line of its own, instead of cutting them off. */
 .o_form_view .o_sale_order_line_o2m .o_list_table tbody tr.o_data_row > td.o_data_cell.o_field_cell.o_list_char.o_readonly_modifier[name="expected_sample_summary"][class] {
     white-space: pre-line !important;
