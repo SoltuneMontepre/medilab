@@ -8,6 +8,7 @@ from odoo.addons.sol_commerce.constants.orders import STATUS_COMPLETED, STATUS_C
 from odoo.addons.sol_commerce.constants.xml_ids import INVOICE_ACTION, ORDER_ACTION
 from odoo.addons.sol_laboratory.constants.models import MODEL_OVERVIEW
 from odoo.addons.sol_laboratory.models.system.overview import (
+    GROUP_EXTRA,
     TONE_DANGER,
     TONE_INFO,
     TONE_MUTED,
@@ -41,14 +42,7 @@ class Overview(models.AbstractModel, OverviewBase):
         labels = dict(self.env[MODEL_SALE_ORDER]._fields["order_status"]._description_selection(self.env))
         confirmed = [("order_status", "=", STATUS_CONFIRMED)]
         tiles = [
-            self._tile(
-                "total",
-                self.env._("Total"),
-                TONE_MUTED,
-                ORDER_ACTION,
-                [("order_status", "in", (STATUS_CONFIRMED, STATUS_COMPLETED))],
-                icon=ORDER_ICON,
-            ),
+            self._total_tile(ORDER_ACTION, [("order_status", "in", (STATUS_CONFIRMED, STATUS_COMPLETED))]),
             self._tile(STATUS_CONFIRMED, labels[STATUS_CONFIRMED], TONE_INFO, ORDER_ACTION, confirmed),
             self._tile(
                 STATUS_COMPLETED,
@@ -64,13 +58,14 @@ class Overview(models.AbstractModel, OverviewBase):
     @api.model
     def _invoice_section(self):
         left_to_pay = POSTED_INVOICE & Domain("amount_residual", ">", 0)
-        tiles = self._status_tiles(MODEL_ACCOUNT_MOVE, "state", INVOICE_STATE_TONES, INVOICE_ACTION, CUSTOMER_INVOICE)
-        tiles[1:1] = self._status_tiles(
+        tiles = [self._total_tile(INVOICE_ACTION, CUSTOMER_INVOICE)]
+        tiles += self._status_tiles(MODEL_ACCOUNT_MOVE, "state", INVOICE_STATE_TONES, INVOICE_ACTION, CUSTOMER_INVOICE)
+        tiles[2:2] = self._status_tiles(
             MODEL_ACCOUNT_MOVE, "payment_state", PAYMENT_STATE_TONES, INVOICE_ACTION, POSTED_INVOICE
         )
         tiles.append(
             self._tile(
-                "left_to_pay", self.env._("Left to pay"), TONE_WARNING, INVOICE_ACTION, left_to_pay, icon="payments"
+                "left_to_pay", self.env._("Left to pay"), TONE_WARNING, INVOICE_ACTION, left_to_pay, group=GROUP_EXTRA
             )
         )
         tiles += self._deadline_tiles("invoice_date_due", INVOICE_ACTION, left_to_pay, timed=False)
