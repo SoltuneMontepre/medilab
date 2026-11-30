@@ -2980,6 +2980,8 @@ msgstr "Hiển thị báo cáo PDF mẫu hóa đơn"
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_ir_qweb_field_date__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_ir_qweb_field_datetime__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
 
@@ -4244,6 +4246,8 @@ msgstr "Hr trạng thái hiện diện"
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_ir_qweb_field_date__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_ir_qweb_field_datetime__id
 msgid "ID"
 msgstr "ID"
 
@@ -6883,6 +6887,11 @@ msgid "Permission: order.invoice.all"
 msgstr "Quyền: order.invoice.all"
 
 #. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_order_sign_all
+msgid "Permission: order.sign.all"
+msgstr "Quyền: order.sign.all"
+
+#. module: sol_laboratory
 #: model:res.groups,name:sol_laboratory.group_permission_order_read_all
 msgid "Permission: order.read.all"
 msgstr "Quyền: order.read.all"
@@ -7672,6 +7681,16 @@ msgstr "Số lần thử"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_search
 msgid "Queue"
 msgstr "Hàng Đợi"
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_ir_qweb_field_date
+msgid "Qweb Field Date"
+msgstr "Trường ngày QWeb"
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_ir_qweb_field_datetime
+msgid "Qweb Field Datetime"
+msgstr "Trường ngày giờ QWeb"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_chatter_mixin__rating_ids
@@ -8705,6 +8724,7 @@ msgstr ""
 #: model:ir.model,name:sol_laboratory.model_medilab_signature
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__signature_attachment_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_test_report_document
 msgid "Signature"
 msgstr "Chữ Ký"
 
