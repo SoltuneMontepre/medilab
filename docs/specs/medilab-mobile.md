@@ -76,7 +76,7 @@ What the person may do comes from the same permission checks the web's buttons u
 | `POST /signing-confirmation` | Checks a code of the person's authenticator and opens this phone's confirmation window |
 
 - The rules are those of [Signatures](signatures.md): setting the image needs an open window, and a person signs only with an image, a signing authenticator and an open window. The authenticator is set up on the web, which shows its QR code; the phone never receives its secret.
-- Signing a result, a report or a change request, setting the image and the staff side of a handover record are refused with `confirmation_required` while this phone's window is closed. The app then asks for a code, sends it to `POST /signing-confirmation` and repeats the call with the same `Idempotency-Key`. A wrong code answers `invalid_code`, and codes refused after 5 wrong ones answer `too_many_codes` until they are accepted again.
+- Signing a result, a report or a change request, setting the image and the staff side of a handover record are refused with `confirmation_required` while this phone's window is closed. The app then asks for a code, sends it to `POST /signing-confirmation` and repeats the call. A wrong code answers `invalid_code`, and codes refused after 5 wrong ones answer `too_many_codes` until they are accepted again.
 - A person without an image or without a signing authenticator is refused with `action_refused` and the model's message. The Menu tab offers to draw or pick their signature.
 
 ### Pushes

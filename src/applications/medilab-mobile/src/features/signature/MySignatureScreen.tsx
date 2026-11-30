@@ -19,7 +19,7 @@ import { Sheet } from "../shared/Sheet";
 import { needsSigningCode, useSigningCode } from "./SigningCode";
 
 // MediLab keeps a signature of at most 1 MiB; base64 takes four characters for every three bytes.
-const MAX_BASE64 = Math.floor((1024 * 1024 * 4) / 3);
+const MAX_BASE64 = 4 * Math.ceil((1024 * 1024) / 3);
 const PICKED_QUALITY = 0.6;
 
 type Step = "reading" | "drawing";
