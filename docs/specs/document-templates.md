@@ -31,6 +31,8 @@ A template (`medilab.report.template`) prints one document, its `document_type`,
 
 On an installation without ONLYOFFICE no template applies: each document prints with its built-in layout, and the layout is not configurable.
 
+The built-in layouts of the test report, the handover record, the subcontract dispatch, the reconciliation day and the audit report share one look: the laboratory's letterhead with its logo, a centered title over the document's number or period, labels beside their values, and ruled tables with a shaded header row and numbered rows. The quotation, the invoice and the payment receipt keep Odoo's document layout as their built-in one.
+
 ### Quotation
 
 On an installation with ONLYOFFICE, a quotation prints from the latest available version of the first quotation template in the contact's language: Vietnamese for a contact whose language is Vietnamese, English for any other. Without an available template in that language it prints from a bilingual one, and without that from the built-in layout. A quotation prints one at a time from a template.

@@ -19639,31 +19639,6 @@ msgstr ""
 " nhập kết quả.</span>"
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
-msgid "<strong>Carrier</strong>"
-msgstr "<strong>Người vận chuyển</strong>"
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
-msgid "<strong>Contact Person</strong>"
-msgstr "<strong>Người liên hệ</strong>"
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
-msgid "<strong>Date Sent</strong>"
-msgstr "<strong>Ngày gửi</strong>"
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
-msgid "<strong>Results Expected</strong>"
-msgstr "<strong>Ngày dự kiến có kết quả</strong>"
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
-msgid "<strong>Subcontractor</strong>"
-msgstr "<strong>Thầu phụ</strong>"
-
-#. module: sol_laboratory
 #: model:mail.message.subtype,description:sol_laboratory.event_subcontract_dispatch_received
 msgid "A subcontractor confirmed receipt of a dispatch"
 msgstr "Thầu phụ đã xác nhận nhận phiếu gửi"

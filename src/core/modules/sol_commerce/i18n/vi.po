@@ -518,11 +518,6 @@ msgid "<span>Amount owed: </span>"
 msgstr "<span>Số còn nợ: </span>"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
-msgid "<span>Difference</span>"
-msgstr "<span>Chênh lệch</span>"
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_invoice_document_laboratory
 msgid "<span>Paid</span>"
 msgstr "<span>Đã thanh toán</span>"
@@ -531,11 +526,6 @@ msgstr "<span>Đã thanh toán</span>"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_saleorder_document_customer_logo
 msgid "<span>Parameter or package</span>"
 msgstr "<span>Chỉ tiêu hoặc gói</span>"
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
-msgid "<span>Payment total</span>"
-msgstr "<span>Tổng thanh toán</span>"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_saleorder_document_customer_logo
@@ -558,11 +548,6 @@ msgstr "<span>Tổng chưa gồm thuế GTGT</span>"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_invoice_document_laboratory
 msgid "<span>Total</span>"
 msgstr "<span>Tổng cộng</span>"
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
-msgid "<span>Transfer total</span>"
-msgstr "<span>Tổng chuyển khoản</span>"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_invoice_document_laboratory
