@@ -110,27 +110,28 @@ class SaleOrderAdvance(models.Model, SaleOrderAdvanceBase):
             }
         )
 
+    def _quotation_sent_text(self, code, advance, deadline):
+        """The quotation e-mail's text in the contact's language: the advance to pay, if any, and the deadline, with
+        money and time written as that language writes them."""
+        self.ensure_one()
+        order = self.with_context(lang=self._get_lang())
+        when = format_datetime(order.env, deadline, dt_format="short")
+        if advance:
+            return order.env._(
+                "Quotation %(code)s is ready. Pay the advance of %(amount)s before %(deadline)s.",
+                code=code,
+                amount=order.currency_id.format(advance),
+                deadline=when,
+            )
+        return order.env._("Quotation %(code)s is ready. Accept it before %(deadline)s.", code=code, deadline=when)
+
     def _notify_quotation_sent(self, quotation, request):
         """Tell the order's contact about the quotation in the contact's language, with its PDF attached."""
         self.ensure_one()
         order = self.with_context(lang=self._get_lang())
-        deadline = format_datetime(order.env, order.payment_deadline)
-        if request and request.amount:
-            body = order.env._(
-                "Quotation %(code)s is ready. Pay the advance of %(amount)s before %(deadline)s.",
-                code=quotation.code,
-                amount=order.currency_id.format(request.amount),
-                deadline=deadline,
-            )
-        else:
-            body = order.env._(
-                "Quotation %(code)s is ready. Accept it before %(deadline)s.",
-                code=quotation.code,
-                deadline=deadline,
-            )
-        custom_body = self.env.context.get("medilab_quotation_email_body")
-        if custom_body:
-            body = custom_body
+        body = self.env.context.get("medilab_quotation_email_body") or self._quotation_sent_text(
+            quotation.code, request and request.amount, order.payment_deadline
+        )
         order.env[MODEL_MAIL_MESSAGE].raise_event(
             EVENT_QUOTATION_SENT,
             order.sudo(),

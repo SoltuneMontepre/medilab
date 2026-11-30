@@ -62,6 +62,7 @@ from . import (
     test_payments,
     test_payos,
     test_portal_amounts,
+    test_portal_dates,
     test_portal_home,
     test_portal_language,
     test_portal_navigation,

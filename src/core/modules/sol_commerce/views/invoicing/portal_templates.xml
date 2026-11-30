@@ -52,7 +52,7 @@
                 <dt t-if="payment_request.state == 'open'" class="col-7">Still needed</dt>
                 <dd t-if="payment_request.state == 'open'" class="col-5 text-end" id="payment_request_remaining"><span t-field="payment_request.remaining_amount" /></dd>
                 <dt t-if="payment_request.deadline" class="col-7">Payment deadline</dt>
-                <dd t-if="payment_request.deadline" class="col-5 text-end"><span t-field="payment_request.deadline" t-options="{'hide_seconds': True}" /></dd>
+                <dd t-if="payment_request.deadline" class="col-5 text-end"><span t-field="payment_request.deadline" /></dd>
             </dl>
             <form t-if="payment_request._takes_payments()" t-attf-action="/orders/#{order.id}/payment-requests/#{payment_request.id}/pay" method="post">
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />

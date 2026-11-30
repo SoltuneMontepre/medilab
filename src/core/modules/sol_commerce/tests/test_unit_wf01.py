@@ -263,7 +263,7 @@ class TestUnitWf01(HttpCase, OrderCase):
         self.assertEqual(len(notice), 1)
         self.assertEqual(notice.attachment_ids, quotation.attachment_id)
         localized = order.with_user(user).with_context(lang=order._get_lang())
-        return quotation, notice, format_datetime(localized.env, order.payment_deadline)
+        return quotation, notice, format_datetime(localized.env, order.payment_deadline, dt_format="short")
 
     def test_sales_sends_a_full_percentage_advance_with_its_pdf_and_one_open_request(self):
         order = self.make_quotable_order()

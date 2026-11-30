@@ -3,7 +3,6 @@ from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import format_datetime
 
 from odoo.addons.sol_commerce.constants.models import MODEL_QUOTATION_SEND, MODEL_SALE_ORDER
 from odoo.addons.sol_commerce.constants.orders import (
@@ -105,9 +104,6 @@ class QuotationSend(models.TransientModel, QuotationSendBase):
             if not order or not wizard.payment_deadline:
                 wizard.email_body = False
                 continue
-            localized = order.with_context(lang=order._get_lang())
-            deadline = format_datetime(localized.env, wizard.payment_deadline)
-            code = order.name
             if wizard.on_credit or wizard.advance_mode == ADVANCE_NONE:
                 advance_amount = 0
             elif wizard.advance_mode == ADVANCE_FULL:
@@ -118,19 +114,7 @@ class QuotationSend(models.TransientModel, QuotationSendBase):
                 advance_amount = min(wizard.advance_value, order.amount_total)
             else:
                 advance_amount = 0
-            if advance_amount > 0:
-                wizard.email_body = localized.env._(
-                    "Quotation %(code)s is ready. Pay the advance of %(amount)s before %(deadline)s.",
-                    code=code,
-                    amount=order.currency_id.format(advance_amount),
-                    deadline=deadline,
-                )
-            else:
-                wizard.email_body = localized.env._(
-                    "Quotation %(code)s is ready. Accept it before %(deadline)s.",
-                    code=code,
-                    deadline=deadline,
-                )
+            wizard.email_body = order._quotation_sent_text(order.name, max(advance_amount, 0), wizard.payment_deadline)
 
     @api.depends("partner_id", "partner_id.email", "partner_id.phone")
     def _compute_partner_contact(self):

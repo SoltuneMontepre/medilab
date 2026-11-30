@@ -6,6 +6,7 @@ from odoo import api, fields, models
 from odoo.tools.misc import format_date
 
 from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER
+from odoo.addons.sol_laboratory.services.date_formats import day_month_format
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_sale_order as SaleOrderReturnTimelineBase
@@ -41,7 +42,7 @@ class SaleOrderReturnTimeline(models.Model, SaleOrderReturnTimelineBase):
         _ = self.env._
 
         def day(value):
-            return format_date(self.env, value, date_format="EEE dd/MM")
+            return format_date(self.env, value, date_format=f"EEE {day_month_format(self.env)}")
 
         steps = [
             (

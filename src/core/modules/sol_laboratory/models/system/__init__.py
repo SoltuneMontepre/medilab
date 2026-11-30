@@ -18,6 +18,7 @@ from . import (
     ir_binary,
     ir_config_parameter,
     ir_mail_server,
+    ir_qweb_field,
     ir_sequence,
     ir_ui_menu,
     ir_ui_view,
