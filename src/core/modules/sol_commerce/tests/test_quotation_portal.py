@@ -1,8 +1,11 @@
 import re
 
+from lxml import html
+
 from odoo.tests import HttpCase, tagged
 
 from .order_case import OrderCase
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 from odoo.addons.sol_laboratory.tests.audit_case import AuditLookup
 
 PASSWORD = "portal-quotation-pass-1"
@@ -88,6 +91,30 @@ class TestQuotationPortal(AuditLookup, HttpCase, OrderCase):
 
         self.assertIn("Advance payment request", response.text)
         self.assertNotIn('name="method" value="bank_transfer"', response.text)
+        # Its superseded request needs nothing more.
+        self.assertEqual(self.order.payment_request_id.state, "superseded")
+        self.assertNotIn("Still needed", response.text)
+
+    def test_an_expired_request_needs_nothing_more(self):
+        self.order.payment_request_id.sudo().state = "expired"
+
+        self.assertNotIn("Still needed", self.page().text)
+
+    def test_a_declined_revision_stays_declined_in_the_revisions(self):
+        self.post_decline("Too expensive")
+        self.order.with_user(self.sales).action_revise_quotation()
+        self.order.with_user(self.sales).action_send_quotation()
+
+        found = html.fromstring(self.page().text).xpath("//h2[.='Revisions']/following-sibling::div[1]//tbody/tr")
+        if not isinstance(found, list):
+            self.fail("The page lists no revisions.")
+        rows = [
+            (row.findtext("td[1]"), row.findtext("td[3]"))
+            for row in (assert_instance(item, html.HtmlElement) for item in found)
+        ]
+
+        self.assertEqual(self.quotation.status, "replaced")
+        self.assertEqual(rows, [("2", "Sent"), ("1", "Declined")])
 
     def test_a_revision_shows_the_replaced_banner_and_the_list(self):
         self.order.with_user(self.sales).action_revise_quotation()
@@ -144,12 +171,14 @@ class TestQuotationPortal(AuditLookup, HttpCase, OrderCase):
         self.assertEqual(self.quotation.status, "accepted")
         self.assertEqual(self.order.order_status, "claimed")
         self.assertFalse(self.order.test_request_id)
+        self.assertNotIn("Accept the quotation before", self.page().text)
 
     def test_accept_is_offered_only_without_an_advance(self):
         self.assertNotIn("Accept quotation", self.page().text)
         self.send_without_an_advance()
 
         self.assertIn("Accept quotation", self.page().text)
+        self.assertIn("Accept the quotation before", self.page().text)
 
     def test_accept_follows_the_payment_request_of_the_quotation(self):
         self.order.with_user(self.sales).action_revise_quotation()

@@ -49,8 +49,8 @@
                 <dd t-if="payment_request.verified_amount" class="col-5 text-end" id="payment_request_verified"><span t-field="payment_request.verified_amount" /></dd>
                 <dt t-if="payment_request.pending_amount" class="col-7">Pending verification</dt>
                 <dd t-if="payment_request.pending_amount" class="col-5 text-end" id="payment_request_pending"><span t-field="payment_request.pending_amount" /></dd>
-                <dt class="col-7">Still needed</dt>
-                <dd class="col-5 text-end" id="payment_request_remaining"><span t-field="payment_request.remaining_amount" /></dd>
+                <dt t-if="payment_request.state == 'open'" class="col-7">Still needed</dt>
+                <dd t-if="payment_request.state == 'open'" class="col-5 text-end" id="payment_request_remaining"><span t-field="payment_request.remaining_amount" /></dd>
                 <dt t-if="payment_request.deadline" class="col-7">Payment deadline</dt>
                 <dd t-if="payment_request.deadline" class="col-5 text-end"><span t-field="payment_request.deadline" t-options="{'hide_seconds': True}" /></dd>
             </dl>

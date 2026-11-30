@@ -70,7 +70,8 @@
                                 <span class="fs-5 fw-semibold text-nowrap" t-out="offer['price']" t-options="{'widget': 'monetary', 'display_currency': currency}" />
                             </div>
                             <t t-if="offer['lines']">
-                                <span class="badge text-bg-light border align-self-start"><t t-out="len(offer['lines'])" /> parameters</span>
+                                <span t-if="len(offer['lines']) == 1" class="badge text-bg-light border align-self-start">1 parameter</span>
+                                <span t-else="" class="badge text-bg-light border align-self-start"><t t-out="len(offer['lines'])" /> parameters</span>
                                 <ul class="list-unstyled small mb-0">
                                     <t t-foreach="offer['lines'][:5]" t-as="part" t-call="sol_commerce.catalog_package_part" />
                                 </ul>
@@ -565,7 +566,8 @@
                         <dt class="fw-normal text-muted">Priority</dt>
                         <dd class="mb-0" t-out="dict(order._fields['priority_request']._description_selection(order.env))[order.priority_request]" />
                     </div>
-                    <t t-set="committed" t-value="order.test_request_id.sudo().committed_date or order.committed_date" />
+                    <!-- Before the quotation is sent, the order's return date is only an estimate, which the customer does not see. -->
+                    <t t-set="committed" t-value="order.test_request_id.sudo().committed_date or (order._frozen_by_quotation() and order.committed_date)" />
                     <div t-if="committed" class="d-flex gap-2">
                         <dt class="fw-normal text-muted">Expected return date</dt>
                         <dd class="mb-0" t-out="committed" t-options="{'widget': 'date'}" />

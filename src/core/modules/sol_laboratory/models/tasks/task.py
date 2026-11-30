@@ -417,6 +417,11 @@ class Task(models.Model, TaskBase):
             if not task._claimable_by(person):
                 raise UserError(self.env._("%s waits in a queue you do not belong to.", task.name))
         tasks.write({"assignee_id": person.id, "assigned_by_id": person.id, "status": "assigned"})
+        return self._claimed_action()
+
+    def _claimed_action(self):
+        """Claiming one task goes on to its document, as opening it from the to-do list does."""
+        return self.action_open_document() if len(self) == 1 else True
 
     def action_start(self):
         tasks = self._own_tasks()

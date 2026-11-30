@@ -610,6 +610,11 @@
       visibility: hidden;
     }
 
+    // The symbol beside the input only keeps its width; hidden, the page text and screen readers read it once.
+    > div > span.opacity-0 {
+      visibility: hidden;
+    }
+
     &:hover:not(:focus-within) {
       border-color: $ml-border-control !important;
     }
