@@ -289,10 +289,9 @@ class TestSalesSchedulingAndPriority(OrderCase):
     def test_sunday_expected_collection_defaults_to_monday_morning_within_committed_date(self):
         self.env.company.tz = VIETNAM_ZONE
         self.route_collection_to_delivery_staff()
+        self.allow_credit()
         order = self.make_quotable_order()
-        order.write(
-            {"expected_collection_date": date(2026, 11, 29), "advance_method": "none", "balance_due": "before_report"}
-        )
+        order.write({"expected_collection_date": date(2026, 11, 29), "advance_method": "none"})
         order.with_user(self.head).action_send_quotation()
         order._latest_quotation()._accept()
         order.with_user(self.sales).action_confirm_order()

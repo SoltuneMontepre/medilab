@@ -319,6 +319,23 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
             payment_request.kind == "advance" and payment_request.state != "funded"
         ) or latest.sudo().advance_invoice_id.amount_residual:
             raise UserError(self.env._("Verify the full requested advance before confirming the order."))
+        if self.advance_method == ADVANCE_NONE and not self._allows_credit():
+            raise UserError(
+                self.env._(
+                    "%s is not allowed to order on credit. Revise the quotation with an advance before confirming the "
+                    "order.",
+                    self.customer_id.name,
+                )
+            )
+
+    def _allows_credit(self):
+        """Whether the Head of Sales allowed the order's customer to order on credit."""
+        self.ensure_one()
+        return bool(
+            self.env[MODEL_CUSTOMER_SALES_TERMS]
+            .sudo()
+            .search_count([("customer_id.partner_id", "=", self.customer_id.id), ("allow_credit", "=", True)], limit=1)
+        )
 
     def _confirms_without_acceptance(self):
         """Whether Sales may confirm the sent quotation of an order Sales created and sent without an advance: the

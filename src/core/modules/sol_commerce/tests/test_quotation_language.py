@@ -37,6 +37,7 @@ class TestQuotationLanguage(OrderCase):
         self.assertIn("is ready", (self.notice(order).body or ""))
 
     def test_the_notice_without_an_advance_follows_the_customer_language(self):
+        self.allow_credit()
         order = self.make_quotable_order()
         order.advance_method = "none"
         self.head.lang = "en_US"

@@ -33,7 +33,7 @@ def seed_quotations(env):
     accepted = _quotable_order(env, lead, vat8, quantity=2, advance_method="bank_transfer", advance_mode="full")
     declined = _quotable_order(env, lead, vat10)
     expired = _quotable_order(env, lead, vat8)
-    revised = _quotable_order(env, lead, vat10, quantity=3, advance_method="none")
+    revised = _credit_order(env, lead, vat10, quantity=3)
     for order in (sent, accepted, declined, expired):
         _as(order, sales).action_send_quotation()
     _pay_current_request(env, accepted)
@@ -99,7 +99,7 @@ def seed_sampling(env):
     )
     orders = []
     for _name in ("sent", "confirmed"):
-        order = _quotable_order(env, lead, _sales_tax(env, 10), quantity=2, advance_method="none")
+        order = _credit_order(env, lead, _sales_tax(env, 10), quantity=2)
         order.write(
             {"order_line": [Command.create({"product_id": package.product_variant_ids.id, "product_uom_qty": 3})]}
         )
@@ -252,9 +252,15 @@ def _quotable_order(
     return order
 
 
+def _credit_order(env, product, tax, **values):
+    """A quotable order without an advance of An Phú, the customer allowed to order on credit."""
+    credit = env.ref("sol_demo.demo_res_partner_an_phu")
+    return _quotable_order(env, product, tax, advance_method="none", partner=credit, company=credit, **values)
+
+
 def _confirmed_order(env, product, tax, sales, head):
     """An order the Head of Sales quoted without an advance, the customer accepted and sales confirmed."""
-    order = _quotable_order(env, product, tax, advance_method="none")
+    order = _credit_order(env, product, tax)
     _as(order, head).action_send_quotation()
     order._latest_quotation()._accept()
     order.with_user(sales).action_confirm_order()
