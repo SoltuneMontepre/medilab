@@ -2,8 +2,8 @@
 <odoo>
     <template id="report_payment_receipt_method" inherit_id="account.report_payment_receipt_document">
         <!-- The document prints under the laboratory's letterhead, not in Odoo's document layout. -->
-        <xpath expr="//t[@t-call='web.external_layout']" position="attributes">
-            <attribute name="t-call">sol_laboratory.report_document_layout</attribute>
+        <xpath expr="//t[@t-call='web.external_layout']" position="before">
+            <t t-set="laboratory_document_layout" t-value="True" />
         </xpath>
         <xpath expr="//div[@name='payment_method']" position="after">
             <div t-if="o.method" class="medilab_payment_method">

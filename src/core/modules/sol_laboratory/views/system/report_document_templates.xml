@@ -75,7 +75,9 @@
     </template>
 
     <!-- Stands in for Odoo's document layout on the prints Odoo ships, such as the quotation and the invoice: the
-         laboratory's letterhead, the document's title, the recipient's address, then the document itself. -->
+         laboratory's letterhead, the document's title, the recipient's address, then the document itself. A print
+         asks for it by setting laboratory_document_layout before it calls Odoo's layout, so the call stays where the
+         views of other modules look for it. -->
     <template id="report_document_layout">
         <t t-set="printed" t-value="o or doc" />
         <div
@@ -91,5 +93,17 @@
             <div t-if="information_block" t-out="information_block" />
             <t t-out="0" />
         </div>
+    </template>
+
+    <template id="external_layout_laboratory" inherit_id="web.external_layout">
+        <xpath expr="//t[@t-if='company.external_report_layout_id']" position="attributes">
+            <attribute name="t-if" />
+            <attribute name="t-elif">company.external_report_layout_id</attribute>
+        </xpath>
+        <xpath expr="//t[@t-elif='company.external_report_layout_id']" position="before">
+            <t t-if="laboratory_document_layout" t-call="sol_laboratory.report_document_layout">
+                <t t-out="0" />
+            </t>
+        </xpath>
     </template>
 </odoo>

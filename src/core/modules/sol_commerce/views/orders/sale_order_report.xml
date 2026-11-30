@@ -2,8 +2,8 @@
 <odoo>
     <template id="report_saleorder_document_customer_logo" inherit_id="sale.report_saleorder_document">
         <!-- The document prints under the laboratory's letterhead, not in Odoo's document layout. -->
-        <xpath expr="//t[@t-call='web.external_layout']" position="attributes">
-            <attribute name="t-call">sol_laboratory.report_document_layout</attribute>
+        <xpath expr="//t[@t-call='web.external_layout']" position="before">
+            <t t-set="laboratory_document_layout" t-value="True" />
         </xpath>
         <xpath expr="//t[@t-set='address']/*[1]" position="before">
             <img
