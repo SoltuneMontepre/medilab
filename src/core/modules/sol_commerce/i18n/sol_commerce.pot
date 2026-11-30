@@ -7366,6 +7366,12 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_dates.py:0
+msgid "%s has passed. Agree a pickup day still to come with the customer before sending the quotation."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order.py:0
 msgid "Enter a valid e-mail address."
 msgstr ""
