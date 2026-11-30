@@ -1,0 +1,187 @@
+from datetime import date
+from typing import TYPE_CHECKING
+
+from odoo import api, fields, models
+from odoo.tools import SQL
+from odoo.tools.misc import format_date
+
+from odoo.addons.sol_laboratory.constants.feasibility import (
+    ANSWER_NO,
+    ANSWER_UNKNOWN,
+    ANSWER_YES,
+    PERFORM_REASONS,
+    REASON_CANNOT_PERFORM_YET,
+    REASON_DATE_PASSED,
+    REASON_LAB_DATA_INCOMPLETE,
+    REASON_NO_EQUIPMENT,
+    REASON_NOT_BEFORE_DATE,
+    REASON_ORDER_INCOMPLETE,
+    REASON_SUBCONTRACTOR_UNAVAILABLE,
+)
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_DEPARTMENT,
+    MODEL_PARAMETER_METHOD,
+    MODEL_QUALITY_REGISTRATION,
+    MODEL_RES_CONFIG_SETTINGS,
+    MODEL_SAMPLE_TEST,
+    MODEL_TEST_REQUEST,
+)
+
+if TYPE_CHECKING:
+    from medilab_model_types import Model_medilab_test_request as TestRequestFeasibilityBase
+else:
+    TestRequestFeasibilityBase = object
+
+
+# Yêu Cầu Thử Nghiệm: whether the laboratory can perform an order's tests, and finish them by a date. It only reads.
+class TestRequestFeasibility(models.Model, TestRequestFeasibilityBase):
+    _inherit = MODEL_TEST_REQUEST
+
+    @api.model
+    def _lock_departments(self, departments):
+        """Write the rows of the departments before checking work of theirs that a confirmation then holds. Two
+        transactions do not see each other's held work, so each could take the last place; the later one fails on a
+        concurrent update, which retries its request on what the first committed."""
+        if departments:
+            self.env.cr.execute(
+                SQL(
+                    "UPDATE %s SET write_date = write_date WHERE id IN %s",
+                    SQL.identifier(self.env[MODEL_DEPARTMENT]._table),
+                    tuple(sorted(departments.ids)),
+                )
+            )
+
+    @api.model
+    def _feasibility(self, items, start, answer_date, urgent=False, exclude=None, order_date=None):
+        """Whether the laboratory can perform a test for each item, (sample key, way of testing, sample type), and
+        finish them all by the internal due date of answer_date, the expected return date the order answers for, when
+        the samples arrive at start. The tests are placed as the plan would place them, after the work it holds
+        before work of order_date, the expected return date the order will carry, answer_date when not given.
+
+        Returns can_perform and in_time, each yes, no or unknown with its reason group when not yes, the earliest date
+        the laboratory can return the results or False, the number of tests that print without the accreditation or
+        quality registration mark, and for each item its reason groups and slot. Nothing names a machine, a parameter,
+        a tester or a time."""
+        today = fields.Date.context_today(self)
+        details = []
+        perform = set()
+        for key, way, sample_type in items:
+            reasons = [code for code, _message in way._unavailable_reasons(sample_type)]
+            perform.update(reasons)
+            details.append({"key": key, "way": way, "reasons": reasons, "slot": None})
+        missing_turnaround = any(way.subcontractor_id and not way.sudo().turnaround_days for _key, way, _t in items)
+        result = {
+            "can_perform": ANSWER_YES,
+            "can_perform_reason": False,
+            "in_time": ANSWER_YES,
+            "in_time_reason": False,
+            "earliest_date": False,
+            "unmarked": self._unmarked_count(items),
+            "items": details,
+        }
+        if perform:
+            result.update(
+                can_perform=ANSWER_NO,
+                can_perform_reason=next(code for code in PERFORM_REASONS if code in perform),
+                in_time=ANSWER_UNKNOWN,
+            )
+            return result
+        if missing_turnaround:
+            result.update(in_time=ANSWER_UNKNOWN, in_time_reason=REASON_LAB_DATA_INCOMPLETE)
+            return result
+        simulated = self._simulate_items(
+            [(key, way) for key, way, _sample_type in items],
+            start,
+            urgent=urgent,
+            exclude=exclude,
+            answer_date=answer_date if order_date is None else order_date,
+        )
+        for detail, slot in zip(details, simulated["slots"], strict=True):
+            detail["slot"] = slot
+        result["earliest_date"] = self._earliest_simulated_return(simulated)
+        if answer_date and answer_date < today:
+            result.update(in_time=ANSWER_NO, in_time_reason=REASON_DATE_PASSED)
+        elif simulated["missing"] or not self._finishes_by(simulated, answer_date):
+            result.update(in_time=ANSWER_NO, in_time_reason=REASON_NOT_BEFORE_DATE)
+        return result
+
+    @api.model
+    def _feasibility_reason_text(self, code, earliest_date=None):
+        """What Sales sees for a reason group: what the order lacks and what to do, never a machine, a parameter, a
+        tester or a time."""
+        _ = self.env._
+        if code == REASON_NOT_BEFORE_DATE:
+            if isinstance(earliest_date, date):
+                return _(
+                    "The laboratory cannot finish before the promised date; it can return the results on %s. Offer "
+                    "the customer that date.",
+                    format_date(self.env, earliest_date),
+                )
+            return _("The laboratory cannot finish before the promised date. Ask the head of department.")
+        texts = {
+            REASON_NO_EQUIPMENT: _(
+                "No suitable equipment at present. Ask the head of department, or revise the quotation."
+            ),
+            REASON_CANNOT_PERFORM_YET: _(
+                "A test cannot be performed yet. Ask the head of department, or revise the quotation."
+            ),
+            REASON_SUBCONTRACTOR_UNAVAILABLE: _(
+                "The subcontractor cannot take a test at present. Choose another way of testing."
+            ),
+            REASON_DATE_PASSED: _("The promised date has passed. Agree a new date with the customer."),
+            REASON_ORDER_INCOMPLETE: _(
+                "The order is incomplete: give every line a sample type and a way of testing, and the pickup day."
+            ),
+            REASON_LAB_DATA_INCOMPLETE: _("The laboratory's data is incomplete. Ask the administrator."),
+        }
+        return texts.get(code, False)
+
+    @api.model
+    def _earliest_simulated_return(self, simulated):
+        """The earliest return date of a simulation: its latest finish, or its latest subcontracted return, plus the
+        safety margin in working days; False when a test has no slot within the planning horizon."""
+        if simulated["missing"]:
+            return False
+        tests = self.env[MODEL_SAMPLE_TEST]
+        days = [simulated["returned"]] if simulated["returned"] else []
+        if simulated["finish"]:
+            days.append(tests._local_day(simulated["finish"]))
+        if not days:
+            return False
+        margin = self.env[MODEL_RES_CONFIG_SETTINGS]._get_parameter("safety_margin_days")
+        return self._date_after_working_days(max(days), margin) if margin else max(days)
+
+    @api.model
+    def _finishes_by(self, simulated, answer_date):
+        """True when every test of the simulation finishes by the internal due date of answer_date."""
+        if not answer_date:
+            return True
+        tests = self.env[MODEL_SAMPLE_TEST]
+        margin = self.env[MODEL_RES_CONFIG_SETTINGS]._get_parameter("safety_margin_days")
+        due_day = self._working_days_before(answer_date, margin) if margin else answer_date
+        due = tests._end_of_day(due_day)
+        finish = simulated["finish"]
+        returned = simulated["returned"]
+        return (not finish or finish <= due) and (not returned or returned <= due_day)
+
+    @api.model
+    def _unmarked_count(self, items):
+        """How many of the tests print without the laboratory's accreditation mark or the quality registration mark of
+        their way: outside the accreditation scope, or with a registration that has expired."""
+        today = fields.Date.context_today(self)
+        ways = self.env[MODEL_PARAMETER_METHOD].concat(*(way for _key, way, _sample_type in items))
+        registrations = (
+            self.env[MODEL_QUALITY_REGISTRATION]
+            .sudo()
+            .search_fetch([("parameter_method_ids", "in", ways.ids)], ["parameter_method_ids", "valid_until"])
+        )
+        count = 0
+        for _key, way, sample_type in items:
+            way = way.sudo()
+            outside = not way.subcontractor_id and not way._applicability(sample_type).is_accredited
+            own = registrations.filtered(lambda registration, way=way: way in registration.parameter_method_ids)
+            expired = bool(own) and all(
+                registration.valid_until and registration.valid_until < today for registration in own
+            )
+            count += bool(outside or expired)
+        return count

@@ -748,7 +748,9 @@ model Machine {
   /// Bookings of the machine.
   bookings              MachineBooking[]
   /// Plan revision moves that move a booking to the machine.
-  revision_moves        PlanRevisionMove[]
+  revision_moves        PlanRevisionMove[] @relation("MoveMachine")
+  /// Plan revision moves that move a booking off the machine.
+  revision_moves_from   PlanRevisionMove[] @relation("MovePreviousMachine")
   /// Results measured on the machine.
   results               TestResult[]
 
@@ -1383,7 +1385,9 @@ model Person {
   /// Sample tests the person marked urgent.
   urgent_marked_sample_tests SampleTest[] @relation("SampleTestUrgencyMarker")
   /// Machine bookings the person runs.
-  bookings      MachineBooking[]
+  bookings      MachineBooking[] @relation("BookingTester")
+  /// Proposed bookings of unassigned tasks whose plan holds the person's time.
+  held_bookings MachineBooking[] @relation("BookingHeldTester")
   /// Samples the person received.
   received_samples Sample[]       @relation("SampleReceiver")
   /// Samples the person asked to be collected again.
@@ -2080,6 +2084,10 @@ model MachineBooking {
   department_id    Int?
   /// Tester who runs the test, authorized for its parameter; empty on a proposed booking while its testing task is unassigned, which the head cannot approve until it has a tester.
   person_id        Int?
+  /// Authorized tester of the department whose time the plan holds for a proposed booking while its testing task is unassigned; nobody is named on the booking.
+  held_person_id   Int?
+  /// The start the proposed slot had before the plan last moved it, until the booking is approved or moves again.
+  previous_start   DateTime?
   /// Start of the interval; empty on a proposed booking the plan found no slot for.
   starts_at        DateTime?
   /// End of the interval: the start plus the duration, rounded up to 15-minute slots. A booking still in progress after it keeps its machine busy.
@@ -2103,7 +2111,9 @@ model MachineBooking {
   /// The department of the testing task.
   department       Department? @relation(fields: [department_id], references: [id], onDelete: SetNull)
   /// Tester who runs the test.
-  person           Person?    @relation(fields: [person_id], references: [id], onDelete: Restrict)
+  person           Person?    @relation("BookingTester", fields: [person_id], references: [id], onDelete: Restrict)
+  /// Tester whose time the plan holds for the booking.
+  held_person      Person?    @relation("BookingHeldTester", fields: [held_person_id], references: [id], onDelete: SetNull)
   /// Calendar events booking the locations of the method's steps for this booking.
   room_events      CalendarEvent[] @relation("BookingRoomEvents")
   /// Results measured in the booking.
@@ -2124,8 +2134,14 @@ model PlanRevision {
   id            Int                @id @default(autoincrement())
   /// The department whose plan was recalculated.
   department_id Int
-  /// Why the plan was recalculated, such as the urgent sample test it makes room for.
+  /// Why the plan was recalculated, such as the urgent sample test it makes room for or the runs it combines.
   reason        String             @db.Text
+  /// urgent, for urgent work that needs the slots of scheduled bookings, or combine, for moving whole runs into other runs of their method.
+  kind          String             @db.VarChar
+  /// How many runs a combination empties; 0 for urgent work.
+  runs_saved    Int?
+  /// True when a combination stopped at its limit of moves, so the next calculation goes on from its result.
+  continues     Boolean?
   /// proposed, applied, rejected or cancelled; a department has one proposed revision, and a newer recalculation cancels a revision not yet applied. A head rejects a proposed revision, and the same recalculation is not proposed again.
   status        String             @db.VarChar
   /// The department whose plan was recalculated.
@@ -2149,6 +2165,8 @@ model PlanRevisionMove {
   department_id  Int
   /// The machine the booking moves to, one linked to the same method; empty when the way needs no machine.
   machine_id     Int?
+  /// The machine of the slot the booking leaves; empty when the way needs no machine.
+  previous_machine_id Int?
   /// Start of the slot the booking leaves.
   previous_starts_at DateTime?
   /// End of the slot the booking leaves.
@@ -2168,7 +2186,9 @@ model PlanRevisionMove {
   /// The department whose head approves the move.
   department     Department     @relation(fields: [department_id], references: [id], onDelete: Restrict)
   /// The machine the booking moves to.
-  machine        Machine?       @relation(fields: [machine_id], references: [id], onDelete: Restrict)
+  machine        Machine?       @relation("MoveMachine", fields: [machine_id], references: [id], onDelete: Restrict)
+  /// The machine of the slot the booking leaves.
+  previous_machine Machine?     @relation("MovePreviousMachine", fields: [previous_machine_id], references: [id], onDelete: Restrict)
   /// The head of department who approved the move.
   approved_by    Person?        @relation(fields: [approved_by_id], references: [id], onDelete: Restrict)
 

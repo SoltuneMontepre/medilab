@@ -1,17 +1,15 @@
-from odoo import api
-from odoo.api import SUPERUSER_ID
+from odoo.tools import SQL
 
-# The job that held draft dispatches when a subcontractor's accreditation lapsed stops for good, since the
-# subcontractor's contract governs outsourcing instead; the job stays with its runs, which the audit trail records.
-CRON = "sol_laboratory.ir_cron_subcontract_dispatches_accreditation_lapsed"
-EVENT = "sol_laboratory.event_subcontract_dispatch_accreditation_lapsed"
+# The moves of open plan revisions leave the machine their booking holds; applying a move checks it.
+OPEN_MOVE_STATUSES = ("proposed", "approved", "held_back", "conflict")
 
 
 def migrate(cr, _version):
-    env = api.Environment(cr, SUPERUSER_ID, {})
-    cron = env.ref(CRON, raise_if_not_found=False)
-    if cron:
-        cron.write({"active": False})
-    event = env.ref(EVENT, raise_if_not_found=False)
-    if event:
-        event.unlink()
+    cr.execute(
+        SQL(
+            "UPDATE medilab_plan_revision_move move SET previous_machine_id = booking.machine_id"
+            " FROM medilab_machine_booking booking"
+            " WHERE booking.id = move.booking_id AND move.previous_machine_id IS NULL AND move.status IN %s",
+            OPEN_MOVE_STATUSES,
+        )
+    )

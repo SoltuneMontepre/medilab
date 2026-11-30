@@ -21,8 +21,11 @@ from . import (
     subcontract_dispatch_failure,
     subcontract_dispatch_handover,
     test_request,
+    test_request_agreement,
     test_request_collection,
     test_request_estimate,
+    test_request_feasibility,
+    test_request_mobile,
     test_request_plan,
     test_request_simulation,
 )

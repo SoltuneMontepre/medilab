@@ -157,6 +157,10 @@ class SampleTest(models.Model, SampleTestBase):
         recommended_start = fields.Datetime(compute="_compute_recommendation")
         # End of the proposed slot.
         recommended_end = fields.Datetime(compute="_compute_recommendation")
+        # How many samples the proposed slot's interval holds.
+        recommended_run_size = fields.Integer(compute="_compute_recommendation")
+        # The start the proposed slot had before the plan last moved it; empty when it has not moved since.
+        recommended_previous_start = fields.Datetime(compute="_compute_recommendation")
 
     _quantity_positive = models.Constraint("CHECK(quantity >= 1)", "A parameter is tested at least once on a sample.")
 
@@ -378,11 +382,15 @@ class SampleTest(models.Model, SampleTestBase):
                 test.recommended_machine_id = False
                 test.recommended_start = False
                 test.recommended_end = False
+                test.recommended_run_size = 0
+                test.recommended_previous_start = False
                 continue
             test.recommended_method_id = proposal._proposed_way()
             test.recommended_machine_id = proposal.machine_id
             test.recommended_start = proposal.starts_at
             test.recommended_end = proposal.ends_at
+            test.recommended_run_size = len(proposal._run_samples())
+            test.recommended_previous_start = proposal.previous_start
 
     def _testing_task(self):
         self.ensure_one()

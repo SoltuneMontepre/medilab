@@ -1,11 +1,13 @@
 from typing import TYPE_CHECKING
 
-from odoo import models
+from odoo import api, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
 
 from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_MACHINE_BOOKING,
     MODEL_PARAMETER_AUTHORIZATION,
+    MODEL_PERSON,
     MODEL_SAMPLE_HANDOVER,
     MODEL_SAMPLE_TEST,
 )
@@ -54,22 +56,56 @@ class SampleTestEligibility(models.Model, SampleTestEligibilityBase):
                 self.env[MODEL_PARAMETER_AUTHORIZATION]._check_authorized(assignee, test.parameter_id)
         return super().action_approve_booking()
 
+    @api.depends_context("uid")
     def _compute_recommendation(self):
-        """Only a bookable test is recommended a slot, and only to an assignee authorized for its parameter."""
-        authorizations = self.env[MODEL_PARAMETER_AUTHORIZATION]
-        bookable = self.filtered(
-            lambda test: (
-                not test._booking_refusal()
-                and authorizations._authorized(test._testing_task().assignee_id, test.parameter_id)
-            )
-        )
-        result = super(SampleTestEligibility, bookable)._compute_recommendation()
-        (self - bookable).update(
+        """Only a bookable test is recommended a slot, and only to whom may take or adjust its testing task: its
+        assignee authorized for its parameter; while the task waits in its department's queue, a person of the
+        department authorized for it; and whoever reads the department's bookings, such as its head."""
+        reader = self._slot_reader()
+        shown = self.filtered(lambda test: test.sudo()._shows_slot_to(*reader))
+        result = super(SampleTestEligibility, shown)._compute_recommendation()
+        (self - shown).update(
             {
                 "recommended_method_id": False,
                 "recommended_machine_id": False,
                 "recommended_start": False,
                 "recommended_end": False,
+                "recommended_run_size": 0,
+                "recommended_previous_start": False,
             }
         )
         return result
+
+    @api.model
+    def _slot_reader(self):
+        """Who reads proposed slots: the current person, and the domain of the bookings they read, None when they read
+        every booking."""
+        if self.env.su:
+            return self.env[MODEL_PERSON], None
+        bookings = self.env[MODEL_MACHINE_BOOKING]
+        domain = None if "all" in bookings._user_scopes("read") else bookings._permission_domain("read")
+        return self.env[MODEL_PERSON]._current(), domain
+
+    def _shows_slot_to(self, person, readable):
+        """True when the test's proposed slot shows to the person who reads the bookings of the readable domain."""
+        self.ensure_one()
+        if self._booking_refusal():
+            return False
+        authorizations = self.env[MODEL_PARAMETER_AUTHORIZATION]
+        task = self._testing_task()
+        assignee = task.assignee_id
+        if assignee and not authorizations._authorized(assignee, self.parameter_id):
+            return False
+        if readable is None or (person and assignee == person):
+            return True
+        if (
+            not assignee
+            and person
+            and person.department_id == task.department_id
+            and authorizations._authorized(person, self.parameter_id)
+        ):
+            return True
+        proposal = self._proposed_booking()
+        return bool(proposal) and bool(
+            self.env[MODEL_MACHINE_BOOKING].sudo().search_count(Domain("id", "=", proposal.id) & readable)
+        )

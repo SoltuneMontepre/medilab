@@ -22,6 +22,7 @@ Sales is the laboratory's salesperson. Sales turns customer orders into quotatio
 - **US-S10** As a salesperson, I want to see whether the customer has paid, declined or let the quotation expire, so that I know when to follow up.
 - **US-S21** As a salesperson, I want to see the estimated date results can be returned while preparing a quotation, so that I can tell the customer when to expect them.
 - **US-S22** As a salesperson, I want to check whether the laboratory can meet an earlier date the customer asks for, so that I only promise a priority order the laboratory can deliver.
+- **US-S26** As a salesperson, I want to see whether the laboratory can perform an order and finish it by the date, and what to do when it cannot, so that I only close orders the laboratory can deliver.
 
 ### Payment collection
 
@@ -147,6 +148,31 @@ Acceptance criteria:
 - A requested date earlier than the standard return date makes the order a priority request; changing a way of testing or the pickup day so that it no longer is, tells Sales.
 - Accepting priority with a 20% surcharge on lines worth 1,000,000 VND after discounts adds a Priority surcharge line of 200,000 VND; declining it adds none.
 
+#### Order answers (US-S26)
+
+While the order is a draft or its quotation is sent, it shows two answers from the laboratory's [feasibility check](../../../specs/scheduling.md#answers-for-sales): **Can be performed** and **In time**. Each is yes, no or not yet assessable.
+
+| Rule | Description |
+| --- | --- |
+| Reason group | An answer that is not yes gives one reason group and what to do: no suitable equipment at present, a test cannot be performed yet, the subcontractor cannot take a test at present, the laboratory cannot finish before the promised date with the earliest date it can, the promised date has passed, the order is incomplete, or the laboratory's data is incomplete. |
+| Date | A draft answers for the requested date, or for the expected return date when the customer gave none; a sent quotation for its expected return date, which does not change when the answer does. |
+| Not shown | No machine, no parameter that blocks the order, no tester and no time of day, on the order, in a refusal or through the API. The order lines keep naming an unavailable way and its alternatives. |
+| Waiting for agreement | Once confirmed, the order shows how many of its tests a plan revision holds back until the customer agrees to a later date, and the day the last would finish. Sales reads no plan revision. |
+| Changed date | Once confirmed, the order shows In time again when its expected return date changes: no while one of its tests is at risk of missing it. It never refuses anything. |
+| Accreditation | Tests outside the laboratory's accreditation scope, or whose quality registration expired, do not change the answers; the order says how many print without the mark. |
+| Timeline | The order's timeline shows days only: pickup or receipt, testing finished, the safety margin, the standard turnaround when it decides the date, the expected return date and whether it meets the requested date. |
+
+Acceptance criteria:
+
+- An order the laboratory can do by its date shows yes to both answers.
+- An order with a way whose method has no machine in use with valid calibration shows no to Can be performed, with the reason that there is no suitable equipment at present.
+- An order with a way no person of its department is authorized for shows no to Can be performed, with the reason that a test cannot be performed yet.
+- An order whose tests cannot finish by the date shows no to In time, with the earliest date the laboratory can.
+- An order without a pickup day, or with a line without a sample type or way, is not yet assessable and says what is missing.
+- When the laboratory's load changes after the quotation is sent, In time changes and the expected return date does not.
+- A confirmed order whose expected return date changed shows In time no while one of its tests is at risk, and yes otherwise.
+- Neither the answers nor a refusal names a machine, a parameter, a tester or a time of day, and Sales cannot read them through the API.
+
 #### Order templates (US-S09)
 
 Sales saves an accessible order as a named template from **Save as template**. Templates belong to that order's customer and retain its source order. **Sales → Order templates** lists the saved selections.
@@ -200,6 +226,7 @@ stateDiagram-v2
 | Test request   | Confirming creates a test request, which the system confirms at once, with at least one expected sample, calculated from the accepted order's sampling requirements, and each sample's tests with their required selected ways. The request carries the committed return date and pure laboratory statuses without payment or order-number fields on screen; Sales sets the report language, delivery method and recipient. Collection staff record the actual handover, including extra samples and excess material. Fewer samples wait for another collection or Sales cancels the missing part. A sample's request, name, sample type, regulation and tests are those agreed on the order and cannot be changed on the sample. |
 | Agreed scope   | Testing stays within the agreed scope. Extra samples and excess material add no test and change no order; they stay with the sample and are [returned](../../laboratory_module/features/sample-delivery-staff.md#5-returning-samples-us-sd15) only when the customer asks. |
 | Confirm        | Sales confirms an order once its quotation is accepted: its advance is verified in full, or the customer is allowed to order on credit and accepted it without an advance. A confirmed order needs no approval. |
+| Feasibility at confirmation | Confirming checks the [order answers](#order-answers-us-s26) again. Under the warning setting, the default, an order whose answer is not yes is confirmed, and the order shows the reason group it was confirmed despite. Under the refusing setting it is not confirmed: Sales revises the quotation, which works the expected return date out again and asks only for the advance still needed after the verified money already on the order, and confirms once the customer agrees. A subcontractor that became unavailable after the quotation was sent only warns, under either setting. Orders confirmed together are checked one after another, and two orders confirmed at the same time cannot both take the laboratory's last place. |
 | Online payments | A payment the customer makes online is verified by PayOS, so it needs no confirmation; the order's salesperson is told on the order. |
 | Credit gate    | Confirming the order has the system confirm its test request; nobody confirms it by hand, and payment status remains on the order. No sample is collected or received while an order payment hold applies. The balance payment request holds back neither sample collection nor testing: it is collected in [SF-01 Invoicing and payment collection](../../business-flows.md#sf-01-invoicing-and-payment-collection), in one or several payments, while the samples are collected and tested, and the issued report reaches the customer, in the portal or sent by staff, only once the order is paid in full. A customer marked as allowed to order on credit gets no payment request: the order records `On credit` and the final invoice follows testing. A payment sales records counts once the accountant confirms it. Only the Head of Sales sets that flag. |
 | Frozen content | From confirmation, the order's customer, prices, validity date, parameters and methods change only through a revised quotation the customer accepts. Once the order is completed, a [change request](../../shared.md#sh-07-signed-documents-are-locked) is needed. |
@@ -209,6 +236,9 @@ Acceptance criteria:
 
 - The content of a confirmed order cannot be edited directly; a change needs a revised quotation the customer accepts.
 - An order whose advance is not verified in full cannot be confirmed.
+- Under the refusing setting, an order the laboratory can no longer perform or finish by its expected return date cannot be confirmed, and the refusal names the reason group; under the warning setting it is confirmed with that warning.
+- Of two orders that both need the laboratory's last place, only one can be confirmed, whether they are confirmed together or at the same time.
+- An order with a verified advance that is no longer feasible is revised, keeps the money received, and is confirmed once the customer agrees.
 - Confirming an order confirms its test request at once while payment/credit tracking stays on the order, and sample collection can start once any collection payment hold is clear; nobody confirms a test request by hand.
 - The balance being unpaid holds back neither sample collection nor testing.
 - Extra samples and excess material recorded at handover add no sample test to the order.

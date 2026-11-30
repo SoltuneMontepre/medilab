@@ -91,18 +91,32 @@ class SampleTestPriority(models.Model, SampleTestPriorityBase):
         """Where the test goes in the department's plan: by priority class, then the earlier expected return date,
         then the earlier arrival in the department."""
         self.ensure_one()
-        test = self.sudo()
-        handover = (
+        return self._plan_keys(department)[self.id]
+
+    def _plan_keys(self, department):
+        """The plan key of each test, by id, reading the department's handovers of their samples at once."""
+        tests = self.sudo()
+        handovers = (
             self.env[MODEL_SAMPLE_HANDOVER]
             .sudo()
-            .search(Domain("sample_id", "=", test.sample_id.id) & Domain("department_id", "=", department.id), limit=1)
+            .search_fetch(
+                Domain("sample_id", "in", tests.sample_id.ids) & Domain("department_id", "=", department.id),
+                ["sample_id", "received_at"],
+                order="id",
+            )
         )
-        return (
-            PRIORITY_RANKS[test.priority or "normal"],
-            test.sample_id.request_id.committed_date or date.max,
-            handover.received_at or datetime.max,
-            test.id,
-        )
+        arrivals = {}
+        for handover in handovers:
+            arrivals.setdefault(handover.sample_id.id, handover.received_at)
+        return {
+            test.id: (
+                PRIORITY_RANKS[test.priority or "normal"],
+                test.sample_id.request_id.committed_date or date.max,
+                arrivals.get(test.sample_id.id) or datetime.max,
+                test.id,
+            )
+            for test in tests
+        }
 
     @api.depends_context("uid")
     @api.depends("status")
@@ -151,7 +165,12 @@ class SampleTestPriority(models.Model, SampleTestPriorityBase):
         if test.status not in OPEN_STATUSES:
             return False
         bookings = test.booking_ids.filtered(lambda booking: booking.status in OPEN_BOOKING_STATUSES)
-        return any(not booking.ends_at or (test.due_date and booking.ends_at > test.due_date) for booking in bookings)
+        due_date = test.due_date
+        for booking in bookings:
+            finish = booking._planned_finish()
+            if finish is None or (due_date and finish > due_date):
+                return True
+        return False
 
     def _refresh_risk(self):
         """Work out again which tests are at risk; tell the tester and head of those that just became so."""

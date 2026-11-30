@@ -1,6 +1,6 @@
 # Feature list
 
-The features of MediLab, F-01 to F-58. A feature is one capability of the system, built and tested as one piece. Its three acceptance criteria are its test cases: Main is `TC-Fnn-01`, Rule is `TC-Fnn-02` and Exception is `TC-Fnn-03`.
+The features of MediLab, F-01 to F-61. A feature is one capability of the system, built and tested as one piece. Its three acceptance criteria are its test cases: Main is `TC-Fnn-01`, Rule is `TC-Fnn-02` and Exception is `TC-Fnn-03`.
 
 The mandatory features are the 25 of section 3 of the [Review 2 commitment (BM04) v1.1](../BM04_hoang/SWP490_GFA26SE153_R2_Commitment_v1.1.pdf). Their name, actor, criteria, workflow and owner are the text of that section.
 
@@ -86,6 +86,9 @@ The script stops without writing when the tables are inconsistent or Business fl
 | [F-56](#f-56-file-locks)                                                | File locks                                                 | Tester, Administrator                     | WF-04      | No        |                     |
 | [F-57](#f-57-sample-folders-and-signing-file-versions)                  | Sample folders and signing file versions                   | Head of department                        | WF-04      | Yes       | Đinh Gia Huy        |
 | [F-58](#f-58-devices-and-folder-administration)                         | Devices and folder administration                          | Administrator                             | SF-11      | No        |                     |
+| [F-59](#f-59-order-feasibility-answers)                                 | Order feasibility answers                                  | Sales, Administrator                      | SF-07      | No        |                     |
+| [F-60](#f-60-proposed-slot-for-testers)                                 | Proposed slot for testers                                  | Tester                                    | WF-03      | No        |                     |
+| [F-61](#f-61-combined-machine-runs)                                     | Combined machine runs                                      | Head of department, Lab head              | SF-10      | No        |                     |
 
 ## Acceptance criteria
 
@@ -437,6 +440,24 @@ The script stops without writing when the tables are inconsistent or Business fl
 - TC-F58-01 Main: Revoking a device stops it at once, and the person's other devices keep working.
 - TC-F58-02 Rule: Changing a folder's owner keeps the previous owner as a member; archiving sets its retention date.
 - TC-F58-03 Exception: A turned-off folder refuses every upload and still allows downloads.
+
+### F-59 Order feasibility answers
+
+- TC-F59-01 Main: An order the laboratory can do by its date shows yes to Can be performed and In time.
+- TC-F59-02 Rule: An order whose tests cannot finish by its date shows no to In time with the earliest date, and names no machine, parameter, tester or time.
+- TC-F59-03 Exception: Under the refusing setting, an order that is no longer feasible cannot be confirmed; of two orders needing the last place, only one is confirmed.
+
+### F-60 Proposed slot for testers
+
+- TC-F60-01 Main: A tester authorized for the parameter sees the proposed slot of a queued task, claims it and sees the slot worked out for them.
+- TC-F60-02 Rule: When a recalculation moves the proposed slot of a tester's task, the task shows the change and the tester is notified once.
+- TC-F60-03 Exception: A tester not authorized for the parameter sees no slot and cannot claim the task; no tester can approve a booking.
+
+### F-61 Combined machine runs
+
+- TC-F61-01 Main: Two runs of one method that fit in one are proposed as one; the head approves it and one run remains.
+- TC-F61-02 Rule: A combination never moves a pinned booking, never exceeds a capacity and never moves a test past its internal due date.
+- TC-F61-03 Exception: A booking that moved or a destination no longer free refuses the whole revision; after a combination is applied, none is proposed.
 
 ## Related documents
 

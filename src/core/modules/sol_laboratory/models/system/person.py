@@ -9,6 +9,7 @@ from odoo.addons.sol_laboratory.constants.departments import DEPARTMENT_DOMAIN
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ARCHIVE_MIXIN,
     MODEL_AUDIT_MIXIN,
+    MODEL_CHANGE_REQUEST,
     MODEL_DEPARTMENT,
     MODEL_EMPLOYEE,
     MODEL_HANDOVER_RECORD,
@@ -22,6 +23,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SIGNATURE,
     MODEL_TASK,
     MODEL_TASK_TYPE,
+    MODEL_TEST_REPORT,
     MODEL_TEST_RESULT,
 )
 from odoo.addons.sol_laboratory.constants.xml_ids import ADMINISTRATOR_GROUP, ADMINISTRATOR_PERSON, ADMINISTRATOR_ROLE
@@ -298,6 +300,8 @@ class Person(models.Model, PersonBase):
             # Scanning a label records a receipt or hands a sample over, which both need to edit handovers.
             "scan_samples": self.env[MODEL_SAMPLE_HANDOVER]._has_permission("edit"),
             "sign_results": self.env[MODEL_TEST_RESULT]._may_sign_awaiting(),
+            "sign_reports": self.env[MODEL_TEST_REPORT]._may_sign_awaiting(),
+            "sign_change_requests": self.env[MODEL_CHANGE_REQUEST]._may_sign_awaiting(),
         }
 
     def _administrator(self):

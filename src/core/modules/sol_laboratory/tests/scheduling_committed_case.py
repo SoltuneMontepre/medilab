@@ -309,7 +309,7 @@ class SchedulingCommittedCase(TransactionCase):
 
     def assert_committed_invariants(self, env):
         """The committed scheduling state of the fixture's tests, machine and room keeps the rules every schedule keeps
-        (plan invariants P1-P5 and P8 in SQL, P7 and P9 on records), read on the given cursor."""
+        (plan invariants P1-P5, P8 and P12 in SQL, P7 and P9 on records), read on the given cursor."""
         active = ("scheduled", "in_progress")
         checks = {
             "P1: bookings of the machine overlap": SQL(
@@ -349,6 +349,16 @@ class SchedulingCommittedCase(TransactionCase):
                 " WHERE b.sample_test_id = ANY(%s) AND b.status IN ('proposed', 'scheduled', 'in_progress')"
                 " AND s.status IN ('cancelled', 'outsourced', 'approved', 'result_entered')",
                 self.test_ids,
+            ),
+            "P12: a person holds two reserved bookings at once outside one shared interval": SQL(
+                "SELECT a.id FROM medilab_machine_booking a JOIN medilab_machine_booking b ON a.person_id = b.person_id"
+                " AND a.id < b.id AND tsrange(a.starts_at, a.ends_at) && tsrange(b.starts_at, b.ends_at)"
+                " AND NOT (a.machine_id IS NOT DISTINCT FROM b.machine_id AND a.method_id = b.method_id"
+                " AND a.starts_at = b.starts_at AND a.ends_at = b.ends_at)"
+                " WHERE a.person_id = ANY(%s) AND a.status IN %s AND b.status IN %s",
+                self.person_ids,
+                active,
+                active,
             ),
         }
         for message, query in checks.items():

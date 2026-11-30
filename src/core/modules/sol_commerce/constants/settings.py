@@ -11,3 +11,7 @@ PRIORITY_MIN_DAYS_PARAMETER = "sol_commerce.priority_min_turnaround_days"
 DEFAULT_PRIORITY_MIN_DAYS = 1
 PRIORITY_SURCHARGE_PARAMETER = "sol_commerce.priority_surcharge_percent"
 DEFAULT_PRIORITY_SURCHARGE = 0.0
+# Whether confirming an order the laboratory can no longer perform in time warns or refuses.
+CONFIRMATION_FEASIBILITY_PARAMETER = "sol_commerce.confirmation_feasibility"
+CONFIRMATION_WARN = "warn"
+CONFIRMATION_REFUSE = "refuse"

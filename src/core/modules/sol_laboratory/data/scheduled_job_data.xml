@@ -113,4 +113,11 @@
         <field name="batch_size">100</field>
         <field name="max_attempts">3</field>
     </record>
+    <record id="scheduled_job_machine_bookings_combine_runs" model="medilab.scheduled.job">
+        <field name="key">machine_bookings.combine_runs</field>
+        <field name="name">Combine machine runs</field>
+        <field name="cron_id" ref="ir_cron_machine_bookings_combine_runs" />
+        <field name="batch_size">10</field>
+        <field name="max_attempts">3</field>
+    </record>
 </odoo>

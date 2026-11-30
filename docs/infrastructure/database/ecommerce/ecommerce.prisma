@@ -506,6 +506,8 @@ model SaleOrder {
   payment_request_id Int?
   /// True when this order was confirmed on approved credit terms.
   on_credit         Boolean?
+  /// The reason group of the laboratory's answer that was not yes when Sales confirmed the order under the warning setting; empty when both were yes.
+  confirmation_warning String?            @db.VarChar
   /// The order this one was reordered from.
   reordered_from_id Int?
   /// The customer.
