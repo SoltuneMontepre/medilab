@@ -2863,6 +2863,7 @@ msgstr "Bỏ qua"
 #. module: sol_commerce
 #: model:product.template,name:sol_commerce.product_quotation_discount_product_template
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 msgid "Discount"
 msgstr "Chiết khấu"
 
@@ -7752,11 +7753,13 @@ msgstr "Tổng tiền trên"
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_table
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quoted_totals
 msgid "Total excluding VAT"
 msgstr "Tổng chưa gồm thuế GTGT"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quoted_totals
 msgid "Total including VAT"
 msgstr "Tổng đã gồm thuế GTGT"
 
@@ -8670,3 +8673,8 @@ msgstr "VietQR"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "I have transferred it"
 msgstr "Tôi đã chuyển khoản"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quoted_totals
+msgid "VAT"
+msgstr "Thuế GTGT"
