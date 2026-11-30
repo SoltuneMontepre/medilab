@@ -1209,10 +1209,22 @@ msgid "Amount Due"
 msgstr "Còn phải trả"
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/invoice_document.py:0
+msgid "Amount in Words"
+msgstr "Số tiền bằng chữ"
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_account_bank_statement_line__amount_owed
 #: model:ir.model.fields,field_description:sol_commerce.field_account_move__amount_owed
 msgid "Amount Owed"
 msgstr "Số Tiền Còn Nợ"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/invoice_document.py:0
+msgid "Amount owed"
+msgstr "Còn phải trả"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation__amount_total
@@ -3279,6 +3291,12 @@ msgstr "Ngày hóa đơn"
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/invoicing/invoice_document.py:0
+msgid "Invoice No."
+msgstr "Số hóa đơn"
+
+#. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
 msgid "Invoice Number"
 msgstr "Số hóa đơn"
@@ -3302,6 +3320,12 @@ msgstr "Hóa đơn đã gửi"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_revenue_report__invoiced
 msgid "Invoiced"
 msgstr "Đã xuất hóa đơn"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/invoice_document.py:0
+msgid "Invoiced Parameters and Packages"
+msgstr "Chỉ tiêu và gói được lập hóa đơn"
 
 #. module: sol_commerce
 #: model:ir.actions.act_window,name:sol_commerce.action_medilab_invoice
@@ -5641,6 +5665,12 @@ msgid "Route the %s task type to the role of sample delivery staff first."
 msgstr ""
 "Hãy đặt nơi nhận của loại nhiệm vụ %s là vai trò nhân viên giao nhận mẫu "
 "trước."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/invoice_document.py:0
+msgid "Seven hundred and seventy thousand dong"
+msgstr "Bảy trăm bảy mươi nghìn đồng"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_support_request__message_has_sms_error

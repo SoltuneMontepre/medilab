@@ -1,5 +1,5 @@
-"""The quotation, the payment receipt and the reconciliation day as documents a template prints, and their data
-bindings."""
+"""The quotation, the invoice, the payment receipt and the reconciliation day as documents a template prints, and
+their data bindings."""
 
 # The document type of the templates that print quotations.
 DOCUMENT_QUOTATION = "quotation"
@@ -76,3 +76,42 @@ RECEIPT_REQUIRED_BINDINGS = ("receipt_number", "customer_name", "amount")
 # The share of the page width each column of the paid invoices takes, and the columns printed right-aligned.
 RECEIPT_COLUMN_WEIGHTS = {"no": 8, "invoice_date": 20, "invoice": 28, "invoice_amount": 22, "due": 22}
 RECEIPT_RIGHT_COLUMNS = ("invoice_amount", "due")
+
+# The document type of the templates that print invoices.
+DOCUMENT_INVOICE = "invoice"
+# The bindings of an invoice holding one line of text, by the key of their label.
+INVOICE_SCALAR_BINDINGS = {
+    "invoice_number": "number",
+    "invoice_kind": "kind",
+    "invoice_date": "date",
+    "due_date": "due_date",
+    "order_number": "order",
+    "customer_name": "customer",
+    "customer_address": "address",
+    "customer_tax_id": "tax_id",
+    "amount_untaxed": "untaxed",
+    "amount_total": "total",
+    "amount_paid": "paid",
+    "amount_owed": "owed",
+    "amount_in_words": "words",
+}
+# The bindings of an invoice holding paragraphs and tables, by the key of their label.
+INVOICE_BLOCK_BINDINGS = {"lines": "lines", "taxes": "taxes", "payment_details": "payment"}
+# The bindings an available invoice template must hold; a laboratory leaves out any of the others.
+INVOICE_REQUIRED_BINDINGS = ("invoice_number", "customer_name", "lines", "amount_total")
+# The bindings a new template prints beside their labels above the lines.
+INVOICE_HEADER_BINDINGS = (
+    "invoice_number",
+    "invoice_kind",
+    "invoice_date",
+    "due_date",
+    "order_number",
+    "customer_name",
+    "customer_address",
+    "customer_tax_id",
+)
+# The share of the page width each column of the invoiced lines takes, and the columns printed centered or
+# right-aligned.
+INVOICE_COLUMN_WEIGHTS = {"no": 8, "item": 40, "quantity": 10, "unit_price": 15, "taxes": 10, "amount": 17}
+INVOICE_CENTERED_COLUMNS = ("no", "quantity", "taxes")
+INVOICE_RIGHT_COLUMNS = ("unit_price", "amount")

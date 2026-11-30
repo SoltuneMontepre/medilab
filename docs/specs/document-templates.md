@@ -18,6 +18,7 @@ A template (`medilab.report.template`) prints one document, its `document_type`,
 | Handover record | Laboratory | The record's PDF: the one stored and emailed when the customer signs, and its print |
 | Subcontract dispatch | Laboratory | The dispatch's print |
 | Quotation | E-commerce | The quotation PDF: its preview, the PDF sent to the customer and the **Quotation / Order** print |
+| Invoice | E-commerce | The PDF of a laboratory invoice (advance, final or adjustment): the one emailed to the customer, the portal download and its print |
 | Payment receipt | E-commerce | The receipt of a customer's payment: the PDF sent when the payment is confirmed, and its print |
 | Reconciliation day | E-commerce | The day's print |
 
@@ -118,7 +119,33 @@ A receipt is sent as soon as a payment is confirmed, also by the payment gateway
 | `amount` | The amount paid, with the currency | Yes |
 | `invoices` | A ruled table of the invoices the payment settles, with numbered rows: invoice date, invoice number, invoice amount and the amount still due; a paragraph of its own | No |
 
+### Invoice
+
+On an installation with ONLYOFFICE, a laboratory invoice, one with an invoice kind, prints from the latest available version of the first invoice template in the customer's language: Vietnamese for a customer whose language is Vietnamese, English for any other. Without an available template in that language it prints from a bilingual one, and without that from the built-in layout. Several invoices printed together, and a journal entry that is no laboratory invoice, use the built-in layout. Both of Odoo's invoice prints, with and without payments, use the template.
+
+An invoice is posted and sent when a payment is verified, also by the payment gateway, so a failed conversion does not refuse it: the invoice then prints with the built-in layout, and the failure is logged.
+
+A PDF printed from a template carries no embedded electronic invoice file, which the built-in layout embeds.
+
+| Binding | Prints | Required |
+| --- | --- | --- |
+| `invoice_number` | The invoice's number | Yes |
+| `invoice_kind` | Advance, final or adjustment | No |
+| `invoice_date`, `due_date` | The day of the invoice and the day it is due | No |
+| `order_number` | The order the invoice bills | No |
+| `customer_name` | The customer's company | Yes |
+| `customer_address`, `customer_tax_id` | The customer's address and the company's tax number | No |
+| `lines` | A ruled table of the invoiced lines with numbered rows: parameter or package, quantity, unit price, taxes and amount. A section or a note prints its text alone; a paragraph of its own | Yes |
+| `amount_untaxed`, `amount_total` | The totals, with the currency | Only `amount_total` |
+| `taxes` | The tax collected, one right-aligned line per tax; a paragraph of its own | No |
+| `amount_paid`, `amount_owed` | What was paid on the invoice and, for an advance or a final invoice, what is still owed | No |
+| `amount_in_words` | The total in words, in the customer's language | No |
+| `payment_details` | The laboratory's bank accounts, one per line; a paragraph of its own | No |
+
 ## Acceptance criteria
+
+- A laboratory invoice emailed or printed on an installation with an available invoice template is the template filled with the invoice.
+- While ONLYOFFICE does not convert, the invoice is still posted and sent and its PDF has the built-in layout.
 
 - The receipt of a confirmed customer payment on an installation with an available payment receipt template is the template filled with the payment and its invoices.
 - While ONLYOFFICE does not convert, the payment is still confirmed and its receipt has the built-in layout.
