@@ -64,25 +64,33 @@ export const sentQuotation = helper("sentQuotation", function sentQuotation({ cu
 
 // The test request of an order with its samples, each with its code, status and sample tests.
 export const orderRequest = helper("orderRequest", function orderRequest(order) {
-  return readAs(order, ["test_request_id"]).then(({ test_request_id: requestRef }) => {
-    expect(requestRef, "test request of the order").to.be.an("array");
-    const request = { model: "medilab.test.request", id: requestRef[0], code: requestRef[1] };
-    return readAs(request, ["code", "status", "sample_ids"]).then((read) => {
-      request.code = read.code;
-      request.status = read.status;
-      return callAs(ADMIN, "medilab.sample", "read", [read.sample_ids, ["code", "status", "test_ids"]]).then((samples) => {
-        request.samples = samples.map((sample) => ({
-          model: "medilab.sample",
-          id: sample.id,
-          code: sample.code,
-          status: sample.status,
-          tests: sample.test_ids.map((id) => ({ model: "medilab.sample.test", id, kind: "lead" })),
-        }));
-        return request;
-      });
+  const request = { model: "medilab.test.request" };
+  return readAs(order, ["test_request_id"])
+    .then(({ test_request_id: requestRef }) => {
+      expect(requestRef, "test request of the order").to.be.an("array");
+      Object.assign(request, { id: requestRef[0], code: requestRef[1] });
+      return readAs(request, ["code", "status", "sample_ids"]);
+    })
+    .then((read) => {
+      Object.assign(request, { code: read.code, status: read.status });
+      return callAs(ADMIN, "medilab.sample", "read", [read.sample_ids, ["code", "status", "test_ids"]]);
+    })
+    .then((samples) => {
+      request.samples = samples.map(requestSample);
+      return request;
     });
-  });
 });
+
+// A sample of a test request as `orderRequest` yields it, with its lead tests.
+function requestSample(sample) {
+  return {
+    model: "medilab.sample",
+    id: sample.id,
+    code: sample.code,
+    status: sample.status,
+    tests: sample.test_ids.map((id) => ({ model: "medilab.sample.test", id, kind: "lead" })),
+  };
+}
 
 // A portal order for lead whose full advance the customer paid by bank transfer and the accountant verified, and which
 // Sales confirmed. Yields `{ order, request }`.
@@ -179,17 +187,19 @@ export function preparedPdf(report) {
 
 // The lab head opens the draft report, reviews the PDF MediLab prepared and signs it, which issues it.
 export function labHeadIssues(report) {
-  return preparedPdf(report).then((candidate) => {
-    cy.signInAs("lab_head");
-    cy.openRecord(report);
-    cy.window().then((win) => cy.stub(win, "open").as("reviewPdf"));
-    cy.get(`${ACTIONS} button[name=action_open_candidate]`).click();
-    cy.get("@reviewPdf").should("have.been.called");
-    cy.signRecord();
-    cy.get(".modal:visible .modal-footer .btn-primary").click();
-    cy.get(`${ACTIONS} button[name=action_sign]`).should("not.exist");
-    return cy.wrap(candidate, { log: false });
+  let prepared;
+  preparedPdf(report).then((candidate) => {
+    prepared = candidate;
   });
+  cy.signInAs("lab_head");
+  cy.openRecord(report);
+  cy.window().then((win) => cy.stub(win, "open").as("reviewPdf"));
+  cy.get(`${ACTIONS} button[name=action_open_candidate]`).click();
+  cy.get("@reviewPdf").should("have.been.called");
+  cy.signRecord();
+  cy.get(".modal:visible .modal-footer .btn-primary").click();
+  cy.get(`${ACTIONS} button[name=action_sign]`).should("not.exist");
+  return cy.then(() => cy.wrap(prepared, { log: false }));
 }
 
 // The message MediLab raised for a report by its event, `issued` or `delivered`, with the partners it notified.
