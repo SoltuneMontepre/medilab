@@ -50,7 +50,7 @@
     </template>
 
     <template id="customer_account" name="Customer account">
-        <p t-if="request.params.get('error')" class="alert alert-danger" t-out="request.params.get('error')" />
+        <p t-if="medilab_error" class="alert alert-danger" t-out="medilab_error" />
         <div class="row mt-4">
             <div class="col-md-9">
                 <dl class="row">
@@ -117,7 +117,7 @@
     </template>
 
     <template id="order_status" name="Order status">
-        <t t-set="status_classes" t-value="{'submitted': 'text-bg-warning', 'quoted': 'text-bg-warning', 'processing': 'text-bg-info', 'waiting': 'text-bg-warning', 'testing': 'text-bg-info', 'completed': 'text-bg-success', 'cancelled': 'text-bg-danger'}" />
+        <t t-set="status_classes" t-value="{'submitted': 'text-bg-warning', 'quoted': 'text-bg-warning', 'waiting': 'text-bg-warning', 'testing': 'text-bg-info', 'completed': 'text-bg-success', 'cancelled': 'text-bg-danger'}" />
         <span t-attf-class="badge #{status_classes.get(order.customer_status, 'text-bg-secondary')}" t-field="order.customer_status" />
     </template>
 
@@ -147,9 +147,9 @@
                             <td>
                                 <a t-att-href="'/orders/%s%s' % (order.id, filter_query)" t-out="order.name" />
                                 <div class="small text-muted" t-out="order.portal_summary()" />
-                                <div class="small text-muted d-md-none" t-out="order.submitted_at or order.create_date" t-options="{'widget': 'date'}" />
+                                <div class="small text-muted d-md-none" t-out="order.listed_at" t-options="{'widget': 'date'}" />
                             </td>
-                            <td class="text-nowrap d-none d-md-table-cell" t-out="order.submitted_at or order.create_date" t-options="{'widget': 'date'}" />
+                            <td class="text-nowrap d-none d-md-table-cell" t-out="order.listed_at" t-options="{'widget': 'date'}" />
                             <td><t t-call="sol_commerce.order_status" /></td>
                             <td class="text-end text-nowrap" t-out="order.catalog_total" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
                             <td class="text-end">
