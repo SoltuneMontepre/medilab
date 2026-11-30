@@ -79,7 +79,7 @@ def seed_assessments(env):
     lead = env.ref(LEAD)
     customer = env.ref("sol_demo.demo_customer_green_farm")
     water = _received_request(env, customer, [("Nước suối Green Farm 500 mL lô 1103", (lead,))])
-    below_lod = _enter(env, tester, _test(water.sample_ids, lead), value=0.003)
+    below_lod = _enter(env, tester, _test(water.sample_ids, lead), value=0.0005)
     below_lod.with_user(tester).value_text = below_lod.value_suggestion
     langs = [code for code, _name in env["res.lang"].get_installed()]
     below_lod.update_field_translations(

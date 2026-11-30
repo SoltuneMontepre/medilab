@@ -26,7 +26,7 @@ describe("F-38 Outsourcing suggestions, urgent outsourcing and dispatches", () =
       cy.sendRecord("action_receive");
       cy.get(`${ACTIONS} button[name=action_receive]`).should("not.exist");
       cy.get(".o_field_widget[name=report_file] input[type=file]").selectFile(
-        { contents: Cypress.Buffer.from("%PDF-1.4 Northern Testing report"), fileName: REPORT, mimeType: "application/pdf" },
+        { contents: Cypress.Buffer.from("%PDF-1.4 Phuong Bac report"), fileName: REPORT, mimeType: "application/pdf" },
         { force: true },
       );
       cy.get(".o_field_widget[name=report_file] input:not([type=file])").should("have.value", REPORT);
