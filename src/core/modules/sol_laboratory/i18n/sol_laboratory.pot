@@ -16982,6 +16982,7 @@ msgstr ""
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__vat
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__vat
+#: model:res.country,vat_label:base.vn
 msgid "Tax ID"
 msgstr ""
 
