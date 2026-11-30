@@ -146,7 +146,7 @@ function Details({ change }: Readonly<{ change: ChangeRequest }>) {
           ]}
         />
       </Sheet>
-      {(change.document_name || change.document || change.new_document) && (
+      {Boolean(change.document_name || change.document || change.new_document) && (
         <Sheet title={t("changeRequest.document")}>
           {change.document ? (
             <LinkRow

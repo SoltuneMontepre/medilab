@@ -151,7 +151,7 @@ def starter(title, labels, block_labels):
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("[Content_Types].xml", CONTENT_TYPES)
         archive.writestr("_rels/.rels", PACKAGE_RELATIONSHIPS)
-        archive.writestr("word/document.xml", _xml(document))
+        archive.writestr(BODY_PART, _xml(document))
     return buffer.getvalue()
 
 
@@ -172,7 +172,7 @@ def _parts(docx):
                 parts[info.filename] = etree.fromstring(archive.read(info), parser)
     except (zipfile.BadZipFile, etree.XMLSyntaxError, KeyError, ValueError) as error:
         raise ReportDocumentInvalid(str(error)) from None
-    if "word/document.xml" not in parts:
+    if BODY_PART not in parts:
         raise ReportDocumentInvalid("The file has no document body.")
     return parts
 
