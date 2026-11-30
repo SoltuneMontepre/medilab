@@ -150,16 +150,16 @@ A push is created when a notification is delivered on the push channel ([SH-11](
 | Route | Does |
 | ----- | ---- |
 | `GET /test-reports?awaiting=me&after=&limit=` | The test reports waiting for the person's signature |
-| `GET /test-reports/{report_id}` | The report's code, test request, version, language, status, printed results and what the person may do with it |
-| `GET /test-reports/{report_id}/pdf` | Downloads the report's PDF as the web prints it, read with the person's rights |
-| `POST /test-reports/{report_id}/sign` | Signs the report through `action_sign()`, with `confirmed: true` |
+| `GET /test-reports/{report_id}` | The report's code, test request, version, language, status, prepared `candidate_id`, printed results and what the person may do with it |
+| `GET /test-reports/{report_id}/pdf` | Downloads the report's PDF to read or review, read with the person's rights |
+| `POST /test-reports/{report_id}/sign` | Signs the report through `action_sign()`, with `confirmed: true` and the reviewed `candidate_id` |
 | `POST /test-reports/{report_id}/reject` | Rejects the report with `reason` and `result_ids`, through `action_reject()` |
 
 - `GET /me` says with `sign_reports` whether reports can wait for the person's signature: they may sign reports and hold the role of a level of the reports' signing chain. The app offers the reports to sign only then.
 - The waiting list reads the draft and signing reports the person may read, kept when `approval_can_sign` is true for them, oldest first, and pages them as `GET /results?awaiting=me` does.
-- A report gives its printed `result_ids` when the person reads results, and the customer only when they read every test request. Recording a report's delivery stays on the web.
-- `GET /test-reports/{report_id}/pdf` answers the stored PDF of an issued report, or renders the report through Odoo's report action with the person's rights, marked as a draft while `_digital_signing_draft()` is true; an unissued report requires permission to read results, as on the web.
-- Signing calls `action_sign()` with `confirmed: true`; Viettel Sign runs as on the web. Rejecting calls `action_reject(reason, results)`: a blank `reason` or empty `result_ids` is refused with `action_refused`, and lacking permission to sign is refused with `permission_denied`.
+- A report gives its printed `result_ids` when the person reads results, its `candidate_id` when a prepared PDF waits for review and they read both results and prepared PDFs, and the customer only when they read every test request. Recording a report's delivery stays on the web.
+- `GET /test-reports/{report_id}/pdf` answers the stored PDF of an issued report; for an unissued report, which requires permission to read results, it answers the prepared candidate PDF waiting for review when the person reads prepared PDFs, or renders the built-in report marked as a draft while `_digital_signing_draft()` is true.
+- Signing calls `action_sign()` with `confirmed: true` and passes `candidate_id` as `medilab_reviewed_candidate_id` when given, so signing refuses with `action_refused` if another PDF was prepared since the signer opened the report; Viettel Sign runs as on the web. Rejecting calls `action_reject(reason, results)`: a blank `reason` or empty `result_ids` is refused with `action_refused`, and lacking permission to sign is refused with `permission_denied`.
 
 ### Change requests
 
@@ -190,7 +190,7 @@ A push is created when a notification is delivered on the push channel ([SH-11](
 | `GET /calendar?start=&end=` | The active calendar events the person attends between `start` and `end` |
 
 - Lists active `calendar.event` records whose attendees (`partner_ids`) include the person's partner and that overlap `[start, end)`, ordered by start time. The range must have `end` after `start` and span at most 31 days; a wider or inverted range is refused with `invalid_request`.
-- Each event gives its name, start, stop, whether it is all day, its location, its kind (`task`, `machine_booking`, `location_booking` or `event`) and its related document when the person may read it, such as the task of a planned task or the sample test of a machine booking, so tapping it opens the document through `documentPath`. Every internal staff member sees the calendar in the Menu.
+- Each event gives its name, start, stop, whether it is all day, its location, its kind (`task`, `machine_booking`, `location_booking` or `event`) and its related document when the person may read it, such as the task of a planned task or the sample test of a machine booking, the person's own booking on a combined machine run, so tapping it opens the document through `documentPath`. Every internal staff member sees the calendar in the Menu.
 
 ### Collecting samples and photos
 
