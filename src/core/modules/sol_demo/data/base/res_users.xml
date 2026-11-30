@@ -67,6 +67,12 @@
         <field name="partner_id" ref="demo_res_partner_head_of_department" />
         <field name="group_ids" eval="[Command.set([ref('base.group_user')])]" />
     </record>
+    <record id="demo_res_users_head_of_microbiology" model="res.users">
+        <field name="login">demo.head_of_microbiology</field>
+        <field name="tz">Asia/Ho_Chi_Minh</field>
+        <field name="partner_id" ref="demo_res_partner_head_of_microbiology" />
+        <field name="group_ids" eval="[Command.set([ref('base.group_user')])]" />
+    </record>
     <record id="demo_res_users_lab_head" model="res.users">
         <field name="login">demo.lab_head</field>
         <field name="tz">Asia/Ho_Chi_Minh</field>

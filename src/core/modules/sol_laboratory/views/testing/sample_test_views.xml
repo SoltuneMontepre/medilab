@@ -386,6 +386,10 @@
         <field name="name">Outsourcing Suggestions</field>
         <field name="res_model">medilab.sample.test</field>
         <field name="path">outsourcing-suggestions</field>
+        <field
+            name="group_ids"
+            eval="[Command.set([ref('group_permission_machine_booking_read_all'), ref('group_permission_machine_booking_read_own_department')])]"
+        />
         <field name="view_mode">list,form</field>
         <field name="view_id" ref="view_medilab_sample_test_outsourcing_list" />
         <field name="domain">[('outsourcing_suggested', '=', True), ('status', 'in', ('waiting', 'assigned'))]</field>

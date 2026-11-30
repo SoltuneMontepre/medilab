@@ -6,7 +6,7 @@ const ADMINISTRATOR = "demo.administrator";
 const SALES = "demo.sales";
 const CHLORPYRIFOS = "sol_demo.demo_test_parameter_chlorpyrifos";
 
-// A new narrower type of Vegetables, so each run configures a sample type nothing else uses.
+// A new narrower type of Fruit, vegetables and products, so each run configures a sample type nothing else uses.
 function newVegetable(name) {
   return refAs(ADMINISTRATOR, "sol_demo.demo_sample_type_vegetables").then(({ id }) =>
     callAs(ADMINISTRATOR, "medilab.sample.type", "create", [{ name, parent_id: id }]),

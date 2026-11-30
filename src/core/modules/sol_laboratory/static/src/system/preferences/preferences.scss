@@ -1,0 +1,14 @@
+// The person's work details sit beside the contact fields of their preferences, under their name.
+.o_medilab_user_work {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: map-get($spacers, 2) map-get($spacers, 3);
+    align-items: baseline;
+
+    @include media-breakpoint-up(md) {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: calc(50% - #{map-get($spacers, 3)});
+    }
+}
