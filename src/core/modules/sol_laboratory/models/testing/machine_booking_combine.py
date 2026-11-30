@@ -52,9 +52,15 @@ class MachineBookingCombine(models.Model, MachineBookingCombineBase):
                 limit=1,
             )
         )
-        state = [
-            (booking.id, booking.machine_id.id, str(booking.starts_at), str(booking.ends_at), booking.person_id.id)
-            + (booking.is_pinned,)
+        state: list[tuple[object, ...]] = [
+            (
+                booking.id,
+                booking.machine_id.id,
+                str(booking.starts_at),
+                str(booking.ends_at),
+                booking.person_id.id,
+                booking.is_pinned,
+            )
             for booking in bookings
         ]
         state.append(("rejected", rejected.id))

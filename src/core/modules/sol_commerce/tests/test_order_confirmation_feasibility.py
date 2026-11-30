@@ -194,7 +194,7 @@ class TestOrderConfirmationFeasibility(OrderCase):
         order.with_user(self.sales).action_send_quotation()
 
         revised = order.committed_date
-        assert isinstance(revised, date)
+        assert isinstance(revised, date) and isinstance(promised, date)
         self.assertGreater(revised, promised)
         self.assertEqual(order.sudo().payment_request_id.remaining_amount, 0)
         self.assertEqual(order.sudo()._verified_order_amount(), paid)

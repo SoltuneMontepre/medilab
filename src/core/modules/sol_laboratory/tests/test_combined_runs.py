@@ -4,6 +4,7 @@ from unittest.mock import patch
 from freezegun import freeze_time
 
 from odoo.exceptions import UserError
+from odoo.fields import Domain
 from odoo.tests import tagged
 from odoo.tools import SQL
 
@@ -84,7 +85,7 @@ class TestCombinedRuns(SchedulingCase):
         self.assertEqual(self.slots(early | late), [(self.fast, TEN, "scheduled")] * 4)
         messages = self.env[MODEL_MAIL_MESSAGE].search([("notification_key", "like", f"plan_revision:{revision.id}:%")])
         self.assertEqual(len(messages), 1, "The tester of both moved bookings is told once")
-        self.assertTrue(all(booking.display_name in str(messages.body) for booking in late))
+        self.assertTrue(all(str(booking.display_name) in str(messages.body) for booking in late))
 
     def test_a_pinned_booking_never_moves(self):
         self.run_of(TEN, self.other_tester, self.head)
@@ -159,10 +160,9 @@ class TestCombinedRuns(SchedulingCase):
     def test_the_same_state_queues_one_calculation(self):
         self.run_of(TEN, self.other_tester)
         items = self.env[MODEL_JOB_ITEM].sudo()
-        job_items = [
-            ("job_id.key", "=", MACHINE_BOOKINGS_COMBINE_RUNS_JOB),
-            ("item_key", "like", f"combine:{self.department.id}:%"),
-        ]
+        job_items = Domain("job_id.key", "=", MACHINE_BOOKINGS_COMBINE_RUNS_JOB) & Domain(
+            "item_key", "like", f"combine:{self.department.id}:%"
+        )
 
         before = items.search_count(job_items)
 
