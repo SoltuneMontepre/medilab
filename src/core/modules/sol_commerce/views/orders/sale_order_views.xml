@@ -564,7 +564,7 @@
                     decoration-success="accreditation == 'accredited'"
                     decoration-info="accreditation == 'subcontracted'"
                     decoration-warning="accreditation == 'not_accredited'"
-                    optional="show"
+                    optional="hide"
                     invisible="display_type"
                 />
                 <field name="expected_sample_count" readonly="1" optional="show" invisible="display_type or linked_line_id or linked_virtual_id" />
