@@ -8,7 +8,6 @@ from odoo.tests import tagged
 from .order_case import OrderCase
 from odoo.addons.sol_commerce.constants.models import MODEL_SAMPLE_COLLECTION_START
 from odoo.addons.sol_laboratory.constants.notifications import VIETNAM_ZONE
-from odoo.addons.sol_laboratory.services.staff_language import staff_env
 
 
 @tagged("post_install", "-at_install")
@@ -129,8 +128,9 @@ class TestCartDetails(OrderCase):
         wizard.action_start()
         task = self.collection_tasks(order)
         self.assertEqual(task.place, "Gate 2, 45 Le Loi")
-        for line in order._collection_preference_lines(staff_env(self.env)):
-            self.assertIn(line, task.note or "")
+        for lang, _name in self.env["res.lang"].get_installed():
+            for line in order._collection_preference_lines(self.env(context=dict(self.env.context, lang=lang))):
+                self.assertIn(line, task.with_context(lang=lang).note or "")
         english = order._collection_preference_lines(self.env(context=dict(self.env.context, lang="en_US")))
         self.assertEqual(english, ["Preferred time: Afternoon", "Customer note: Call Ms Lan"])
 
