@@ -1,4 +1,5 @@
-"""The quotation and the reconciliation day as documents a template prints, and their data bindings."""
+"""The quotation, the payment receipt and the reconciliation day as documents a template prints, and their data
+bindings."""
 
 # The document type of the templates that print quotations.
 DOCUMENT_QUOTATION = "quotation"
@@ -55,3 +56,23 @@ RECONCILIATION_TOTAL_BINDINGS = ("transfer_total", "payment_total", "difference_
 # The share of the page width each column of the transactions takes, and the columns printed right-aligned.
 RECONCILIATION_COLUMN_WEIGHTS = {"no": 7, "reference": 22, "transfer": 16, "payment": 16, "invoice": 19, "note": 20}
 RECONCILIATION_RIGHT_COLUMNS = ("transfer", "payment")
+
+# The document type of the templates that print payment receipts.
+DOCUMENT_PAYMENT_RECEIPT = "payment_receipt"
+# The bindings of a payment receipt holding one line of text, by the key of their label.
+RECEIPT_SCALAR_BINDINGS = {
+    "receipt_number": "number",
+    "payment_date": "date",
+    "customer_name": "customer",
+    "customer_address": "address",
+    "payment_method": "method",
+    "memo": "memo",
+    "amount": "amount",
+}
+# The binding of a payment receipt holding a table, by the key of its label.
+RECEIPT_BLOCK_BINDINGS = {"invoices": "invoices"}
+# The bindings an available payment receipt template must hold; a laboratory leaves out any of the others.
+RECEIPT_REQUIRED_BINDINGS = ("receipt_number", "customer_name", "amount")
+# The share of the page width each column of the paid invoices takes, and the columns printed right-aligned.
+RECEIPT_COLUMN_WEIGHTS = {"no": 8, "invoice_date": 20, "invoice": 28, "invoice_amount": 22, "due": 22}
+RECEIPT_RIGHT_COLUMNS = ("invoice_amount", "due")

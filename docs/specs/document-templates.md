@@ -18,6 +18,7 @@ A template (`medilab.report.template`) prints one document, its `document_type`,
 | Handover record | Laboratory | The record's PDF: the one stored and emailed when the customer signs, and its print |
 | Subcontract dispatch | Laboratory | The dispatch's print |
 | Quotation | E-commerce | The quotation PDF: its preview, the PDF sent to the customer and the **Quotation / Order** print |
+| Payment receipt | E-commerce | The receipt of a customer's payment: the PDF sent when the payment is confirmed, and its print |
 | Reconciliation day | E-commerce | The day's print |
 
 - A module adds the documents it prints to the selection and gives each its bindings, the DOCX a new template starts from and the example values a preview prints. Uninstalling the module removes the templates of its documents.
@@ -100,7 +101,27 @@ A failed conversion refuses the print with a message; it never falls back to the
 | `transactions` | A ruled table of the day's PayOS transactions with numbered rows: bank reference, transfer, payment, invoices and a note for a missing payment, an overpayment or a payment recorded after the lock; a paragraph of its own | Yes |
 | `transfer_total`, `payment_total`, `difference_total` | The totals of the transfers and of the payments and their difference, with the currency | Only `difference_total` |
 
+### Payment receipt
+
+On an installation with ONLYOFFICE, the receipt of a customer's payment prints from the latest available version of the first payment receipt template in the customer's language: Vietnamese for a customer whose language is Vietnamese, English for any other. Without an available template in that language it prints from a bilingual one, and without that from the built-in layout. Several receipts printed together, and the receipt of a payment to a vendor, use the built-in layout.
+
+A receipt is sent as soon as a payment is confirmed, also by the payment gateway, so a failed conversion does not refuse it: the receipt then prints with the built-in layout, and the failure is logged.
+
+| Binding | Prints | Required |
+| --- | --- | --- |
+| `receipt_number` | The payment's number | Yes |
+| `payment_date` | The day of the payment | No |
+| `customer_name` | The customer's company | Yes |
+| `customer_address` | The customer's address | No |
+| `payment_method` | The collection method: online, bank transfer or cash | No |
+| `memo` | The payment's memo | No |
+| `amount` | The amount paid, with the currency | Yes |
+| `invoices` | A ruled table of the invoices the payment settles, with numbered rows: invoice date, invoice number, invoice amount and the amount still due; a paragraph of its own | No |
+
 ## Acceptance criteria
+
+- The receipt of a confirmed customer payment on an installation with an available payment receipt template is the template filled with the payment and its invoices.
+- While ONLYOFFICE does not convert, the payment is still confirmed and its receipt has the built-in layout.
 
 - A reconciliation day printed on an installation with an available reconciliation day template is the template filled with the day's transactions and totals.
 
