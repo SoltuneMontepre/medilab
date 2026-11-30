@@ -54,6 +54,7 @@ class TestReport(models.Model, TestReportBase):
     _inherit = [MODEL_PERMISSION_MIXIN, MODEL_LOCK_MIXIN, MODEL_DIGITAL_SIGNING_MIXIN]
     _description = "Test Report"
     _order = "id desc"
+    _mobile_screen = "test_report"
     # The system drafts, prepares and issues a report; nobody edits it. People sign it and record its delivery.
     _permission_actions = ("read", "sign", "deliver")
     _lock_free_buttons = ("action_download", "action_print_draft", "action_open_candidate")

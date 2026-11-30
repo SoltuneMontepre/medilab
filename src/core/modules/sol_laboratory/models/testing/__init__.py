@@ -1,5 +1,6 @@
 from . import (
     change_request,
+    change_request_mobile,
     change_request_raise,
     change_request_reject,
     machine_booking,
@@ -37,6 +38,7 @@ from . import (
     test_report_document,
     test_report_draft,
     test_report_issue,
+    test_report_mobile,
     test_report_preparation,
     test_report_reject,
     test_report_scheduled_job,
