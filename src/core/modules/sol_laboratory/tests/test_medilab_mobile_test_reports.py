@@ -80,7 +80,7 @@ class TestMedilabMobileTestReports(ReportCase, PhoneCalls):
 
         candidate_pdf = self.on_phone(self.lab_head, "GET", f"/test-reports/{unprepared.id}/pdf")
         self.assertEqual(candidate_pdf.status_code, 200)
-        self.assertEqual(candidate_pdf.content, PDF)
+        self.assertEqual(candidate_pdf.content, self.prepared_pdf(unprepared))
         self.assertEqual(candidate.status, "review")
 
         self.sign(unprepared)
