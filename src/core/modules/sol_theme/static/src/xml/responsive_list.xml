@@ -1,13 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates xml:space="preserve">
+    <t t-name="sol_theme.SelectionPager" t-inherit="web.Pager" t-inherit-mode="extension">
+        <xpath expr="//nav[hasclass('o_pager')]" position="attributes">
+            <attribute name="t-att-class">{ 'o_ml_single_page': this.isSinglePage }</attribute>
+        </xpath>
+    </t>
+    <t t-name="sol_theme.ClearSelectionLabel" t-inherit="web.SelectionBox" t-inherit-mode="extension">
+        <xpath expr="//button[hasclass('o_unselect_all')]" position="attributes">
+            <attribute name="aria-label">Unselect All</attribute>
+        </xpath>
+    </t>
+
+    <t t-name="sol_theme.RecordLayoutToggle">
+        <button t-if="layout.available" type="button" class="btn btn-secondary o_ml_layout_toggle d-print-none"
+                t-on-click="() => { layout.preferTable = !layout.preferTable; }">
+            <t t-if="layout.preferTable"><i class="oi" data-icon="view_kanban" aria-hidden="true"/>Cards</t>
+            <t t-else=""><i class="oi" data-icon="table_rows" aria-hidden="true"/>Table</t>
+        </button>
+    </t>
+
+    <t t-name="sol_theme.ListLayoutNavigation" t-inherit="web.ListView" t-inherit-mode="extension">
+        <xpath expr="//t[@t-set-slot='control-panel-navigation-additional']/t[1]" position="before">
+            <t t-call="sol_theme.RecordLayoutToggle" layout="this.recordLayout"/>
+        </xpath>
+    </t>
+
     <t t-name="sol_theme.ResponsiveList" t-inherit="web.ListRenderer" t-inherit-mode="extension">
         <xpath expr="//table[@t-ref='this.tableRef']" position="before">
-            <button t-if="this.canShowRecordCards" type="button"
-                    class="btn btn-secondary btn-sm o_ml_layout_toggle d-print-none"
-                    t-on-click="this.toggleRecordTable">
-                <span class="o_ml_show_table"><i class="oi me-1" data-icon="table_rows" aria-hidden="true"/>Table</span>
-                <span class="o_ml_show_cards"><i class="oi me-1" data-icon="view_agenda" aria-hidden="true"/>Cards</span>
-            </button>
+            <div t-if="this.canShowRecordCards and !this.env.medilabRecordLayout and this.recordLayout.available"
+                 class="o_ml_layout_toolbar">
+                <t t-call="sol_theme.RecordLayoutToggle" layout="this.recordLayout"/>
+            </div>
         </xpath>
         <xpath expr="//tfoot//td[@t-foreach]" position="attributes">
             <attribute name="t-att-data-card-label">column.label</attribute>

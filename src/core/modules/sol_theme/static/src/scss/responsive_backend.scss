@@ -1,24 +1,20 @@
-.o_list_renderer {
-    .o_ml_layout_toggle {
-        display: none;
-        position: sticky;
-        inset-inline-start: 0.5rem;
-        min-height: 2.5rem;
-        padding-inline: 0.8rem;
-        margin: 0.25rem 0 0.6rem;
-    }
+.o_ml_layout_toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    gap: 0.375rem;
+    min-height: 2.5rem;
+    padding-inline: 0.75rem;
+    border-radius: $ml-radius;
+    font-size: $ml-font-size-base;
+    font-weight: 600;
+}
 
-    &.o_ml_layout_choice > .o_ml_layout_toggle {
-        display: inline-block;
-    }
-
-    .o_ml_show_table,
-    &:has(> .o_ml_record_cards) .o_ml_show_cards {
-        display: none;
-    }
-    &:has(> .o_ml_record_cards) .o_ml_show_table {
-        display: inline;
-    }
+.o_ml_layout_toolbar {
+    position: sticky;
+    inset-inline-start: 0;
+    padding: 0.75rem 1rem;
 }
 
 @media screen {
@@ -39,11 +35,17 @@
             gap: 0.6rem 1rem;
             padding: 0.9rem 1rem;
             box-shadow: $ml-shadow-sm;
+
+            @media (max-width: 359.98px) {
+                grid-template-columns: minmax(0, 1fr);
+            }
         }
         > tbody > tr.o_data_row > td {
             border: none !important;
             padding: 0 !important;
+            color: $ml-text;
             background: transparent !important;
+            box-shadow: none;
         }
         > tbody > tr.o_data_row > td:empty,
         > tbody > tr.o_data_row > td[data-card-empty="1"]:not(:has(button, input, a, select)),
@@ -52,7 +54,7 @@
         }
         > tbody > tr.o_data_row_selected {
             background: $ml-primary-light;
-            border-color: $ml-accent;
+            border-color: $ml-accent-dark;
         }
         > tbody > .o_data_row > td.o_data_cell[name] {
             &, span:not(.oi) {
@@ -91,10 +93,59 @@
         .o_list_record_selector {
             position: absolute;
             inset-inline-end: 0;
-            top: 0.5rem;
+            top: 0.25rem;
+            min-height: 2.75rem;
+            display: grid;
+            place-content: center;
         }
-        .o_group_header > :empty {
-            display: none;
+        .o_list_button .btn {
+            min-height: 2.5rem;
+            max-width: 100%;
+            padding-inline: 0.75rem;
+            border-radius: $ml-radius;
+            white-space: normal;
+        }
+        > tbody > tr.o_group_header {
+            height: auto;
+            min-height: 2.75rem;
+            align-content: center;
+            align-items: center;
+            grid-template-columns: minmax(0, 1fr) auto;
+            padding: 0.5rem 1rem;
+
+            > th, > td {
+                padding: 0;
+                background: transparent;
+                border: 0;
+                box-shadow: none;
+            }
+            > :empty { display: none; }
+            > td { grid-column: 1 / -1; }
+            > th:has(.o_group_config) {
+                grid-area: 1 / 2;
+                margin-inline-start: 0.375rem;
+            }
+
+            .o_group_name {
+                grid-area: 1 / 1;
+                white-space: normal;
+                overflow-wrap: anywhere;
+            }
+            .o_group_name > .d-flex {
+                flex-wrap: wrap;
+                row-gap: 0.25rem;
+            }
+            .o_group_caret { flex: none; }
+            .o_group_caret + span {
+                flex: 1 1 8rem;
+                min-width: 0;
+
+                > .text-muted {
+                    display: inline-block;
+                    margin-inline: 0.5rem 0 !important;
+                    white-space: nowrap;
+                }
+            }
         }
     }
 }
@@ -126,6 +177,56 @@
 }
 
 @media (max-width: 767.98px) {
+    // Odoo normally pins the selection count over a dimmed navbar on phones.
+    .o_web_client:has(.o_control_panel .o_selection_container) header.o_navbar {
+        opacity: 1;
+    }
+    .o_control_panel_main:has(.o_selection_container) {
+        @media (max-width: 359.98px) {
+            column-gap: 0.25rem !important;
+        }
+        .o_control_panel_actions {
+            order: -1 !important;
+            width: auto !important;
+        }
+        .o_cp_pager:has(.o_ml_single_page) {
+            display: none;
+        }
+    }
+    .o_control_panel .o_selection_container {
+        position: static;
+        margin: 0 !important;
+        max-width: 100%;
+
+        .o_selection_box {
+            flex-wrap: wrap;
+            align-items: center;
+            margin: 0 !important;
+
+            > .list-group-item.active {
+                min-height: 2.5rem;
+                padding-inline-start: 0.75rem;
+                color: $ml-primary;
+                background: $ml-primary-light;
+                border: 1px solid $ml-border-strong;
+                border-radius: $ml-radius !important;
+                box-shadow: none !important;
+            }
+            .o_unselect_all {
+                display: grid;
+                place-items: center;
+                min-width: 2.5rem;
+                min-height: 2.5rem;
+                padding: 0;
+                color: $ml-primary;
+            }
+            .o_select_domain {
+                min-height: 2.5rem;
+                border-radius: $ml-radius;
+                box-shadow: none !important;
+            }
+        }
+    }
     .o_form_view .o_form_renderer .o_inner_group:not(.oe_subtotal_footer) .o_wrap_label:has(+ .o_cell:not(.o_no_box)) {
         display: block;
 

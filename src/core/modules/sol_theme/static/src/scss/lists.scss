@@ -49,9 +49,7 @@
             --bs-table-bg: #{$ml-surface};
             margin-bottom: 0 !important;
 
-            .o_list_button,
-            th.o_list_button,
-            td.o_list_button {
+            &:not(.o_ml_record_cards) .o_list_button {
                 width: 1%;
                 white-space: nowrap;
 
@@ -120,7 +118,7 @@
                 }
             }
 
-            tbody {
+            &:not(.o_ml_record_cards) > tbody {
                 tr.o_data_row {
                     transition: background-color 0.15s ease;
                     cursor: pointer;

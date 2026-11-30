@@ -39,6 +39,8 @@ Each staff role can complete its desktop workflows on a phone or tablet, includi
 - On a phone, lookup lists show records as cards. Keep the record identifier, status and actions readable, and preserve the destination of each record link.
 - On a tablet, use the available space. Keep the table when the identifier, status and main actions fit. Switch lookup results to cards when these would be clipped.
 - Data-entry and comparison tables and timelines scroll within their own region. Keep the page and its main actions within the viewport.
+- Keep the list layout switch and selection count in the control panel, clear of the navbar and the scrolling table. Highlight the whole selected card.
+- On phones, the app and account menu headers match the navbar's colour and height, including when the page title wraps. Each app uses the same icon and background colour in the desktop drawer, filtered search results and mobile menu. The app menu identifies the current section.
 - Check phone and tablet viewport sizes against the desktop layout. Include data entry, approval and signing for roles that have those actions, with enough room for the active field and its controls.
 
 ## Medilab Mobile

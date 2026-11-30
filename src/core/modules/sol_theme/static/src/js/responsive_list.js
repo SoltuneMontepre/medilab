@@ -1,26 +1,51 @@
-import { onMounted, onPatched, onWillPatch, onWillUnmount } from "@odoo/owl";
+import { onMounted, onPatched, onWillPatch, onWillUnmount, proxy, useOnChange } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
+import { useSubEnv } from "@web/owl2/utils";
+import { ListController } from "@web/views/list/list_controller";
 import { ListRenderer } from "@web/views/list/list_renderer";
 import { needsRecordCards, observeTableWidth } from "./record_cards";
+
+function createRecordLayout() {
+    return proxy({ available: false, preferTable: false });
+}
+
+patch(ListController.prototype, {
+    setup() {
+        super.setup(...arguments);
+        this.recordLayout = createRecordLayout();
+        useSubEnv({ medilabRecordLayout: this.props.display.controlPanel ? this.recordLayout : null });
+    },
+});
 
 patch(ListRenderer.prototype, {
     setup() {
         super.setup(...arguments);
+        this.recordLayout = this.env.medilabRecordLayout || createRecordLayout();
+        if (!this.canShowRecordCards) {
+            return;
+        }
         let disconnect;
         onMounted(() => {
-            if (this.tableRef() && this.canShowRecordCards) {
+            if (this.tableRef()) {
                 disconnect = observeTableWidth(this.rootRef(), () => this.updateRecordCards());
                 this.updateRecordCards();
             }
         });
-        // Odoo measures native header widths when columns or records change.
-        onWillPatch(() => this.tableRef()?.classList.remove("o_ml_record_cards"));
-        onPatched(() => {
-            if (disconnect) {
+        useOnChange(() => [this.recordLayout.preferTable], (preferTable) => {
+            if (this.tableRef()) {
                 this.updateRecordCards();
+                if (preferTable) {
+                    this.columnWidths.resetWidths();
+                }
             }
         });
-        onWillUnmount(() => disconnect?.());
+        // Odoo measures native header widths when columns or records change.
+        onWillPatch(() => this.tableRef()?.classList.remove("o_ml_record_cards"));
+        onPatched(() => this.updateRecordCards());
+        onWillUnmount(() => {
+            disconnect?.();
+            this.recordLayout.available = false;
+        });
     },
 
     get canShowRecordCards() {
@@ -45,15 +70,7 @@ patch(ListRenderer.prototype, {
             cell.classList.contains("o_list_button")
         );
         const compact = root.clientWidth > 0 && !this.props.list.editedRecord && needsRecordCards(table, root, keys);
-        root.classList.toggle("o_ml_layout_choice", compact);
-        table.classList.toggle("o_ml_record_cards", compact && !this.preferRecordTable);
-    },
-
-    toggleRecordTable() {
-        this.preferRecordTable = !this.preferRecordTable;
-        this.updateRecordCards();
-        if (this.preferRecordTable) {
-            this.columnWidths.resetWidths();
-        }
+        table.classList.toggle("o_ml_record_cards", compact && !this.recordLayout.preferTable);
+        this.recordLayout.available = compact;
     },
 });
