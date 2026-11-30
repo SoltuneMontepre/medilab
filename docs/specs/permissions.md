@@ -83,7 +83,7 @@ A permission is refused when its document type does not list its action in `_per
 
 A role holds permissions. Creating a role creates its group, `sol_laboratory.group_role_<code>`, named `Role: <code>`; changing the role's permissions replaces the group's implied groups by the groups of those permissions; deleting the role deletes the group. A role code is lowercase letters, digits and underscores, starting with a letter, and cannot change once the role exists, because it names the role's group; the name can change.
 
-The **administrator** role ships with the module. Its group, `sol_laboratory.group_role_administrator`, implies Odoo's settings group and the manager group of Odoo's Employees app, so a person holding the role also configures Odoo and manages its employees. E-commerce adds Odoo's Billing group, which opens invoices, payments and reconciliation days. Every permission a module creates is added to the administrator role, so its group implies every permission group, including those of features added later. The role cannot be deleted or renamed, and no permission can be removed from it.
+The **administrator** role ships with the module. Its group, `sol_laboratory.group_role_administrator`, implies Odoo's settings group and the manager group of Odoo's Employees app, so a person holding the role also configures Odoo and manages its employees. Every permission a module creates is added to the administrator role, so its group implies every permission group, including those of features added later. The role cannot be deleted or renamed, and no permission can be removed from it.
 
 The administrator person delegates to the employee of Odoo's default administrator, the user created with the database: the employee Odoo's demo data gives that user, or otherwise one the module creates. They hold the administrator role, and they cannot be archived or deleted, lose the role or be given another user, also from Odoo's Employees app.
 
@@ -122,16 +122,11 @@ There is no administrator bypass in the mixin: the administrator holds every per
 | Element                         | Hidden by                                                                                     |
 | ------------------------------- | --------------------------------------------------------------------------------------------- |
 | Menu                            | Odoo hides a menu whose action opens a model the user cannot read.                            |
-| Screen                          | The groups of its window action, counted as for a menu, also when it is opened by its address. |
 | Record                          | The domains of the accesses: it is neither listed, found by search nor opened by its address. |
 | Create, Delete buttons          | The view's root attributes, which Odoo sets from the accesses.                                |
 | Edit                            | The same attribute, which the mixin also sets off when the edit permission is missing.        |
 | Archive                         | The Archive action appears only while `active` is writable for the user.                      |
 | Field, button, other view parts | `groups="sol_laboratory.group_permission_<code>"` on the view node.                               |
-
-Odoo reads a window action with full rights when the interface loads it, from a menu, a button or the address, and uses its groups only to list it in the Action menu of a record. The laboratory module refuses loading a window action with groups to a user who holds none of them, counted as Odoo counts the groups of a menu: Technical Features count only in developer mode. Restoring breadcrumbs from an address goes through the same check, so a refused screen gives no name either. A button whose method returns the action gets it without the check; reloading that page checks it.
-
-A screen whose menu has groups carries the same groups when someone can read its records without holding them, such as Invoices, Parameter Prices, the Audit Trail or Reports to Sign, so its address does not open a screen whose menu is hidden. A screen whose menus are archived, such as those of Inventory and Purchase, keeps opening from its address. Odoo's Settings screens for users, companies, apps, devices, sessions and IAP accounts carry the groups of their Settings menus. Email Templates stays open to every internal user, because Odoo's email composer opens it for them to manage their own templates.
 
 ### Field access
 

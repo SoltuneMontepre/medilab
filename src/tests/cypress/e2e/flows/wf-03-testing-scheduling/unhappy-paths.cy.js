@@ -7,9 +7,8 @@ import {
   TESTER,
   PARAMETERS,
   PEOPLE,
-  WATERS,
   assign,
-  assignedNitrite,
+  assignedChromium,
   book,
   openBooking,
   receivedSample,
@@ -23,7 +22,7 @@ afterEach(releaseFixtures);
 
 describe("WF-03 current permission and validation boundaries", () => {
   it("TC-F23-03 RPC refuses reassignment by a tester and leaves all reservations with their owner", () => {
-    assignedNitrite().then(({ sample, test }) => {
+    assignedChromium().then(({ sample, test }) => {
       book(test);
       cy.signInAs("tester");
       scheduleState(test).then((before) =>
@@ -45,7 +44,7 @@ describe("WF-03 current permission and validation boundaries", () => {
   });
 
   it("TC-F24-03 RPC refuses approval by another tester and by the assignee, and lets the head use Approve Booking", () => {
-    assignedNitrite().then(({ test }) => {
+    assignedChromium().then(({ test }) => {
       cy.signInAs("chemistry_tester");
       scheduleState(test).then((before) => {
         callRefused("medilab.sample.test", "action_approve_booking", [[test.id]]).should("match", /not allowed|access/i);
@@ -77,7 +76,7 @@ describe("WF-03 current permission and validation boundaries", () => {
   });
 
   it("TC-F24-03 RPC refuses an unassigned test and a duplicate approval without creating extra events", () => {
-    receivedSample([PARAMETERS.nitrite], { water: WATERS.domestic }).then((sample) => {
+    receivedSample([PARAMETERS.chromium]).then((sample) => {
       const [test] = sample.tests;
       cy.signInAs("head_of_department");
       scheduleState(test).then((before) => {
@@ -98,7 +97,7 @@ describe("WF-03 current permission and validation boundaries", () => {
   });
 
   it("TC-WF03-E2 partial flags a test no machine can finish before its due date for the head's review, hides Approve Booking and refuses RPC", () => {
-    assignedNitrite({ days: 0 }).then(({ sample, test }) => {
+    assignedChromium({ days: 0 }).then(({ sample, test }) => {
       step("The head of department opens a test no machine can finish before its due date");
       cy.signInAs("head_of_department");
       cy.openRecord(test);
@@ -125,14 +124,14 @@ describe("WF-03 current permission and validation boundaries", () => {
   });
 
   it("TC-F23-03 keeps a booked task unchanged when it moves to another tester without a reason, and permits a retry with one", () => {
-    const reason = "Lý Văn Hùng will take over this sample.";
-    assignedNitrite().then(({ sample, test }) =>
+    const reason = "Ly Van Hung will take over this sample.";
+    assignedChromium().then(({ sample, test }) =>
       book(test).then((booking) => {
         cy.signInAs("head_of_department");
         cy.visit("/odoo/all-tasks");
         search(sample.code);
         cy.contains(".o_data_row", test.task.name).find("button[name=action_assign_sample]").click();
-        pick("assignee_id", "Lý Văn Hùng");
+        pick("assignee_id", "Ly Van Hung");
         scheduleState(test).then((before) => {
           cy.get(".modal button[name=action_confirm]").click();
           cy.get(".modal .o_field_widget[name=reason]").should("have.class", "o_field_invalid");
@@ -152,9 +151,9 @@ describe("WF-03 current permission and validation boundaries", () => {
         scheduleState(test).should((after) => {
           expect(after.tasks[0].department_id[1]).to.equal("Chemistry");
           expect(after.tasks[0].status).to.equal("assigned");
-          expect(after.tasks[0].assignee_id[1]).to.equal("Lý Văn Hùng");
+          expect(after.tasks[0].assignee_id[1]).to.equal("Ly Van Hung");
           expect(after.tasks[0].reassign_reason).to.equal(reason);
-          expect(after.bookings.map(({ id, status, person_id }) => [id, status, person_id[1]])).to.deep.equal([[booking.id, "proposed", "Lý Văn Hùng"]]);
+          expect(after.bookings.map(({ id, status, person_id }) => [id, status, person_id[1]])).to.deep.equal([[booking.id, "proposed", "Ly Van Hung"]]);
           expect(after.bookings[0].calendar_event_id).to.equal(false);
           expect(after.events).to.be.empty;
         });
@@ -164,7 +163,7 @@ describe("WF-03 current permission and validation boundaries", () => {
   });
 
   it("TC-F24-03 rejects Start from a stale cancelled booking form and lets the head approve a new booking", () => {
-    assignedNitrite().then(({ test }) =>
+    assignedChromium().then(({ test }) =>
       book(test).then((booking) => {
         cy.signInAs("tester");
         cy.visit(`/odoo/machine-schedule/${booking.id}`);

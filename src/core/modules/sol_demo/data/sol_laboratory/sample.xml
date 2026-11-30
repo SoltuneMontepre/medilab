@@ -203,7 +203,7 @@
     </record>
     <record id="demo_sample_reception_damaged" model="medilab.sample">
         <field name="request_id" ref="demo_test_request_reception" />
-        <field name="customer_sample_name">Nước khoáng Phan Thiết chai nứt</field>
+        <field name="customer_sample_name">Nước mắm Phan Thiết chai nứt</field>
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="physical_state">liquid</field>
         <field name="container_type">500 mL glass bottle</field>
@@ -304,7 +304,7 @@
     </record>
     <record id="demo_sample_lead_tomorrow" model="medilab.sample">
         <field name="request_id" ref="demo_test_request_reception" />
-        <field name="customer_sample_name">Nước khoáng có ga Thạch Tuyền 330 mL</field>
+        <field name="customer_sample_name">Nước khoáng có ga Thạch Bích 330 mL</field>
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="physical_state">liquid</field>
         <field name="status">testing</field>
@@ -337,7 +337,7 @@
     </record>
     <record id="demo_sample_lead_due_soon" model="medilab.sample">
         <field name="request_id" ref="demo_test_request_reception" />
-        <field name="customer_sample_name">Nước khoáng Vĩnh An 500 mL</field>
+        <field name="customer_sample_name">Nước khoáng Vĩnh Hảo 500 mL</field>
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="physical_state">liquid</field>
         <field name="status">received</field>
@@ -370,7 +370,7 @@
     </record>
     <record id="demo_sample_lead_room_booked" model="medilab.sample">
         <field name="request_id" ref="demo_test_request_reception" />
-        <field name="customer_sample_name">Nước uống đóng chai Gia Lâm 1 L</field>
+        <field name="customer_sample_name">Nước giếng khoan Gia Lâm 1 L</field>
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="physical_state">liquid</field>
         <field name="status">testing</field>
@@ -381,7 +381,7 @@
     </record>
     <record id="demo_sample_lead_room_waiting" model="medilab.sample">
         <field name="request_id" ref="demo_test_request_reception" />
-        <field name="customer_sample_name">Nước uống đóng chai Đông Anh 1 L</field>
+        <field name="customer_sample_name">Nước giếng khoan Đông Anh 1 L</field>
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="physical_state">liquid</field>
         <field name="status">testing</field>
@@ -392,7 +392,7 @@
     </record>
     <record id="demo_sample_lead_overtime" model="medilab.sample">
         <field name="request_id" ref="demo_test_request_reception" />
-        <field name="customer_sample_name">Nước uống đóng chai Suối Trong 500 mL</field>
+        <field name="customer_sample_name">Nước uống đóng chai Aquafina 500 mL</field>
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="physical_state">liquid</field>
         <field name="status">testing</field>
@@ -403,7 +403,7 @@
     </record>
     <record id="demo_sample_due_date" model="medilab.sample">
         <field name="request_id" ref="demo_test_request_due_date" />
-        <field name="customer_sample_name">Nước khoáng Vĩnh An 500 mL</field>
+        <field name="customer_sample_name">Nước khoáng Vĩnh Hảo 500 mL</field>
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="physical_state">liquid</field>
         <field name="status">received</field>
@@ -412,9 +412,9 @@
         <field name="received_quantity">2 bottles</field>
         <field name="condition">good</field>
     </record>
-    <record id="demo_sample_icpoes_metals_1" model="medilab.sample">
+    <record id="demo_sample_icpms_metals_1" model="medilab.sample">
         <field name="request_id" ref="demo_test_request_reception" />
-        <field name="customer_sample_name">Nước uống đóng chai Sóc Sơn 1 L</field>
+        <field name="customer_sample_name">Nước giếng khoan Sóc Sơn 1 L</field>
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="physical_state">liquid</field>
         <field name="status">testing</field>
@@ -423,9 +423,9 @@
         <field name="received_quantity">2 bottles</field>
         <field name="condition">good</field>
     </record>
-    <record id="demo_sample_icpoes_metals_2" model="medilab.sample">
+    <record id="demo_sample_icpms_metals_2" model="medilab.sample">
         <field name="request_id" ref="demo_test_request_reception" />
-        <field name="customer_sample_name">Nước uống đóng chai Mê Linh 1 L</field>
+        <field name="customer_sample_name">Nước giếng khoan Mê Linh 1 L</field>
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="physical_state">liquid</field>
         <field name="status">testing</field>
@@ -451,7 +451,7 @@
     </record>
     <record id="demo_sample_lead_overrun" model="medilab.sample">
         <field name="request_id" ref="demo_test_request_reception" />
-        <field name="customer_sample_name">Nước uống đóng chai Sóc Sơn 1 L</field>
+        <field name="customer_sample_name">Nước giếng khoan Sóc Sơn 1 L</field>
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="physical_state">liquid</field>
         <field name="status">testing</field>
@@ -462,7 +462,7 @@
     </record>
     <record id="demo_sample_lead_overrun_next" model="medilab.sample">
         <field name="request_id" ref="demo_test_request_reception" />
-        <field name="customer_sample_name">Nước uống đóng chai Mê Linh 1 L</field>
+        <field name="customer_sample_name">Nước giếng khoan Mê Linh 1 L</field>
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="physical_state">liquid</field>
         <field name="status">testing</field>
@@ -473,7 +473,7 @@
     </record>
     <record id="demo_sample_lead_interrupted" model="medilab.sample">
         <field name="request_id" ref="demo_test_request_reception" />
-        <field name="customer_sample_name">Nước uống đóng chai Phúc Thọ 1 L</field>
+        <field name="customer_sample_name">Nước giếng khoan Phúc Thọ 1 L</field>
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="physical_state">liquid</field>
         <field name="status">testing</field>
@@ -484,7 +484,7 @@
     </record>
     <record id="demo_sample_lead_leave" model="medilab.sample">
         <field name="request_id" ref="demo_test_request_reception" />
-        <field name="customer_sample_name">Nước uống đóng chai Ba Vì 1 L</field>
+        <field name="customer_sample_name">Nước giếng khoan Ba Vì 1 L</field>
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="physical_state">liquid</field>
         <field name="status">testing</field>
@@ -493,9 +493,9 @@
         <field name="received_quantity">2 bottles</field>
         <field name="condition">good</field>
     </record>
-    <record id="demo_sample_icpoes_metals_3" model="medilab.sample">
+    <record id="demo_sample_icpms_metals_3" model="medilab.sample">
         <field name="request_id" ref="demo_test_request_reception" />
-        <field name="customer_sample_name">Nước uống đóng chai Thạch Thất 1 L</field>
+        <field name="customer_sample_name">Nước giếng khoan Thạch Thất 1 L</field>
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="physical_state">liquid</field>
         <field name="status">testing</field>

@@ -1,133 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
     <record id="demo_testing_method_tcvn_6187_1" model="medilab.testing.method">
-        <field name="code">TCVN 6187-1:2019</field>
-        <field name="name">Water quality — Enumeration of Escherichia coli and coliform bacteria — Membrane filtration method</field>
+        <field name="code">TCVN 6187-1:2009</field>
+        <field name="name">Water quality — Enumeration of Escherichia coli and coliform bacteria — Part 1: Membrane filtration method</field>
         <field name="field_id" ref="demo_testing_field_microbiology" />
     </record>
     <record id="demo_testing_method_tcvn_6187_2" model="medilab.testing.method">
         <field name="code">TCVN 6187-2:1996</field>
-        <field name="name">Water quality — Detection and enumeration of coliform organisms — Multiple tube (most probable number) method</field>
+        <field name="name">Water quality — Detection and enumeration of coliform organisms — Part 2: Multiple tube (most probable number) method</field>
         <field name="field_id" ref="demo_testing_field_microbiology" />
     </record>
-    <record id="demo_testing_method_tcvn_6848" model="medilab.testing.method">
-        <field name="code">TCVN 6848:2007 (ISO 4832:2007)</field>
-        <field name="name">Enumeration of coliforms — Colony-count technique</field>
+    <record id="demo_testing_method_iso_4832" model="medilab.testing.method">
+        <field name="code">ISO 4832:2006</field>
+        <field name="name">Microbiology of food and animal feeding stuffs — Enumeration of coliforms — Colony-count technique</field>
         <field name="field_id" ref="demo_testing_field_microbiology" />
     </record>
-    <record id="demo_testing_method_tcvn_7924_2" model="medilab.testing.method">
-        <field name="code">TCVN 7924-2:2008 (ISO 16649-2:2001)</field>
-        <field name="name">Enumeration of β-glucuronidase-positive Escherichia coli — Colony-count technique at 44 °C</field>
+    <record id="demo_testing_method_iso_16649_2" model="medilab.testing.method">
+        <field name="code">ISO 16649-2:2001</field>
+        <field name="name">Microbiology of food and animal feeding stuffs — Enumeration of β-glucuronidase-positive Escherichia coli — Part 2: Colony-count technique at 44 °C</field>
         <field name="field_id" ref="demo_testing_field_microbiology" />
     </record>
-    <record id="demo_testing_method_tcvn_4882" model="medilab.testing.method">
-        <field name="code">TCVN 4882:2007 (ISO 4831:2006)</field>
-        <field name="name">Detection and enumeration of coliforms — Most probable number technique</field>
-        <field name="field_id" ref="demo_testing_field_microbiology" />
+    <record id="demo_testing_method_tcvn_7602" model="medilab.testing.method">
+        <field name="code">TCVN 7602:2007</field>
+        <field name="name">Foodstuffs — Determination of lead content by atomic absorption spectrophotometry</field>
+        <field name="field_id" ref="demo_testing_field_chemistry" />
     </record>
-    <record id="demo_testing_method_tcvn_10780_1" model="medilab.testing.method">
-        <field name="code">TCVN 10780-1:2017</field>
-        <field name="name">Detection of Salmonella spp.</field>
-        <field name="field_id" ref="demo_testing_field_microbiology" />
-    </record>
-    <record id="demo_testing_method_usp_2022" model="medilab.testing.method">
-        <field name="code">USP-NF 2023 &lt;2022&gt;</field>
-        <field name="name">Health supplements — Detection of Escherichia coli</field>
-        <field name="field_id" ref="demo_testing_field_microbiology" />
-    </record>
-    <record id="demo_testing_method_tcvn_11039_3" model="medilab.testing.method">
-        <field name="code">TCVN 11039-3:2015</field>
-        <field name="name">Food additives — Detection and enumeration of Escherichia coli and coliforms — Most probable number technique</field>
-        <field name="field_id" ref="demo_testing_field_microbiology" />
-    </record>
-    <record id="demo_testing_method_tcvn_13638" model="medilab.testing.method">
-        <field name="code">TCVN 13638:2023 (ISO 21149:2017/Amd1:2022)</field>
-        <field name="name">Cosmetics — Enumeration of aerobic mesophilic bacteria — Colony-count technique</field>
-        <field name="field_id" ref="demo_testing_field_microbiology" />
-    </record>
-    <record id="demo_testing_method_tcvn_12974" model="medilab.testing.method">
-        <field name="code">TCVN 12974:2020</field>
-        <field name="name">Cosmetics — Detection of Escherichia coli</field>
-        <field name="field_id" ref="demo_testing_field_microbiology" />
+    <record id="demo_testing_method_iso_17294_2" model="medilab.testing.method">
+        <field name="code">ISO 17294-2:2016</field>
+        <field name="name">Water quality — Application of inductively coupled plasma mass spectrometry — Part 2: Determination of selected elements</field>
+        <field name="field_id" ref="demo_testing_field_chemistry" />
     </record>
     <record id="demo_testing_method_tcvn_6492" model="medilab.testing.method">
-        <field name="code">TCVN 6492:2011 (ISO 10523:2008)</field>
+        <field name="code">TCVN 6492:2011</field>
         <field name="name">Water quality — Determination of pH</field>
         <field name="field_id" ref="demo_testing_field_chemistry" />
     </record>
-    <record id="demo_testing_method_smeww_3112b" model="medilab.testing.method">
-        <field name="code">SMEWW 3112B:2023</field>
-        <field name="name">Water — Determination of mercury — CV-AAS method</field>
-        <field name="field_id" ref="demo_testing_field_chemistry" />
-    </record>
-    <record id="demo_testing_method_tcvn_6178" model="medilab.testing.method">
-        <field name="code">TCVN 6178:1996 (ISO 6777:1984)</field>
-        <field name="name">Water quality — Determination of nitrite — Molecular absorption spectrometric method</field>
-        <field name="field_id" ref="demo_testing_field_chemistry" />
-    </record>
-    <record id="demo_testing_method_smeww_3113b" model="medilab.testing.method">
-        <field name="code">SMEWW 3113B:2023</field>
-        <field name="name">Water — Determination of lead and cadmium — GF-AAS method</field>
-        <field name="field_id" ref="demo_testing_field_chemistry" />
-    </record>
-    <record id="demo_testing_method_smeww_3120" model="medilab.testing.method">
-        <field name="code">SMEWW 3120:2023</field>
-        <field name="name">Water — Determination of metals — ICP-OES method</field>
-        <field name="field_id" ref="demo_testing_field_chemistry" />
-    </record>
-    <record id="demo_testing_method_tcvn_8122" model="medilab.testing.method">
-        <field name="code">TCVN 8122:2009</field>
-        <field name="name">Fruit, vegetables and products — Determination of benzoic acid and sorbic acid — HPLC-DAD method</field>
-        <field name="field_id" ref="demo_testing_field_chemistry" />
-    </record>
-    <record id="demo_testing_method_aoac_999_11" model="medilab.testing.method">
-        <field name="code">AOAC 999.11</field>
-        <field name="name">Food — Determination of lead and cadmium — GF-AAS method</field>
-        <field name="field_id" ref="demo_testing_field_chemistry" />
-    </record>
-    <record id="demo_testing_method_h157" model="medilab.testing.method">
-        <field name="code">H157:2022 (Ref. TCVN 10912:2015)</field>
-        <field name="name">Food — Determination of lead, cadmium, arsenic and mercury — ICP-OES method</field>
-        <field name="field_id" ref="demo_testing_field_chemistry" />
-    </record>
-    <record id="demo_testing_method_h114" model="medilab.testing.method">
-        <field name="code">H114:2022 (Ref. AOAC 2007.01:2019)</field>
-        <field name="name">Food — Determination of organochlorine pesticide residues — GC/MS method</field>
-        <field name="field_id" ref="demo_testing_field_chemistry" />
-    </record>
-    <record id="demo_testing_method_h170" model="medilab.testing.method">
-        <field name="code">H170:2023 (Ref. TCVN 10912:2015)</field>
-        <field name="name">Food and health supplements — Determination of lead, cadmium, arsenic and mercury — ICP-OES method</field>
-        <field name="field_id" ref="demo_testing_field_chemistry" />
-    </record>
-    <record id="demo_testing_method_tcvn_8900_8" model="medilab.testing.method">
-        <field name="code">TCVN 8900-8:2012</field>
-        <field name="name">Food additives — Determination of lead and cadmium — GF-AAS method</field>
-        <field name="field_id" ref="demo_testing_field_chemistry" />
-    </record>
-    <record id="demo_testing_method_acm_tha_005" model="medilab.testing.method">
-        <field name="code">ACM THA 005:2006</field>
-        <field name="name">Cosmetics — Determination of lead and cadmium — GF-AAS method</field>
-        <field name="field_id" ref="demo_testing_field_chemistry" />
-    </record>
-    <record id="demo_testing_method_tcvn_4326" model="medilab.testing.method">
-        <field name="code">TCVN 4326:2001</field>
-        <field name="name">Animal feed — Determination of moisture content</field>
-        <field name="field_id" ref="demo_testing_field_chemistry" />
-    </record>
-    <record id="demo_testing_method_tcvn_4328_1" model="medilab.testing.method">
-        <field name="code">TCVN 4328-1:2007</field>
-        <field name="name">Animal feed — Determination of nitrogen content</field>
-        <field name="field_id" ref="demo_testing_field_chemistry" />
-    </record>
-    <record id="demo_testing_method_qcvn_12_1" model="medilab.testing.method">
-        <field name="code">QCVN 12-1:2011/BYT</field>
-        <field name="name">Synthetic resin food-contact packaging — Determination of lead and cadmium — GF-AAS method</field>
-        <field name="field_id" ref="demo_testing_field_chemistry" />
-    </record>
-    <record id="demo_testing_method_qcvn_12_4" model="medilab.testing.method">
-        <field name="code">QCVN 12-4:2015/BYT</field>
-        <field name="name">Glass, ceramic and enamelled food-contact packaging — Determination of lead and cadmium migration in 4% acetic acid — GF-AAS method</field>
+    <record id="demo_testing_method_tcvn_5979" model="medilab.testing.method">
+        <field name="code">TCVN 5979:2007</field>
+        <field name="name">Soil quality — Determination of pH</field>
         <field name="field_id" ref="demo_testing_field_chemistry" />
     </record>
     <record id="demo_testing_method_en_15662" model="medilab.testing.method">
@@ -135,9 +45,9 @@
         <field name="name">Foods of plant origin — Multimethod for the determination of pesticide residues using GC- and LC-based analysis following acetonitrile extraction (QuEChERS)</field>
         <field name="field_id" ref="demo_testing_field_chemistry" />
     </record>
-    <record id="demo_testing_method_ddvn_v_6_2" model="medilab.testing.method">
-        <field name="code">DĐVN V, Phụ lục 6.2</field>
-        <field name="name">Vietnamese Pharmacopoeia V — Determination of pH</field>
-        <field name="field_id" ref="demo_testing_field_pharmaceutical" />
+    <record id="demo_testing_method_chromium_vi_colorimetry" model="medilab.testing.method">
+        <field name="code">LAB-CR6-01</field>
+        <field name="name">Water quality — Determination of chromium(VI) by colorimetry</field>
+        <field name="field_id" ref="demo_testing_field_chemistry" />
     </record>
 </odoo>

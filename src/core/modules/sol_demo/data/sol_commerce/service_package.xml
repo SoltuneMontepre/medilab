@@ -7,7 +7,7 @@
         <field
             name="line_ids"
             eval="[
-                Command.create({'parameter_id': ref('demo_test_parameter_cadmium')}),
+                Command.create({'parameter_id': ref('demo_test_parameter_ph')}),
                 Command.create({'parameter_id': ref('demo_test_parameter_coliforms')}),
                 Command.create({'parameter_id': ref('demo_test_parameter_lead')}),
             ]"

@@ -8,7 +8,6 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_LABORATORY_EDITING_SESSION,
     MODEL_REPORT_TEMPLATE,
     MODEL_REPORT_TEMPLATE_VERSION,
-    MODEL_TEST_REPORT,
 )
 from odoo.addons.sol_laboratory.constants.report_templates import ARCHIVED, AVAILABLE, DRAFT, REQUIRED_BINDINGS
 from odoo.addons.sol_laboratory.services import report_docx
@@ -27,37 +26,6 @@ class TestReportTemplates(ReportPreparationCase):
         docx = template.file_id.current_version_id
         self.assertEqual(docx.source, GENERATED)
         self.assertEqual(set(report_docx.bindings(self.docx_of(docx))), set(REQUIRED_BINDINGS))
-
-    def test_new_template_opens_with_the_letterhead_and_the_title_over_the_report_number(self):
-        self.env.company.partner_id.write({"phone": "028 1234 5678", "vat": "0312345678"})
-        template = self.new_template("vi", "Phiếu kết quả")
-        text = report_docx._text(
-            report_docx._parts(self.docx_of(template.file_id.current_version_id))["word/document.xml"]
-        )
-
-        letterhead, title = text.split("Phiếu Kết Quả", 1)
-        self.assertIn(self.env.company.name, letterhead)
-        self.assertIn("Điện thoại: 028 1234 5678 – Mã số thuế: 0312345678", letterhead)
-        self.assertTrue(title.strip().startswith("Số phiếu:"))
-
-    def test_samples_print_their_details_over_a_numbered_ruled_table_and_approvers_side_by_side(self):
-        reports = self.env[MODEL_TEST_REPORT]
-        values = reports._example_binding_values("vi")
-        sample = [kind for kind, *_rest in values["samples"]]
-        self.assertEqual(sample, ["paragraph", "details", "paragraph", "table", "paragraph"])
-        header, rows = values["samples"][3][1:3]
-        self.assertEqual(header[0], "STT")
-        self.assertEqual([row[0] for row in rows], ["1", "2"])
-        self.assertEqual([kind for kind, *_rest in values["approvers"]], ["signatures"])
-
-        template = self.new_template("vi", "Phiếu kết quả")
-        filled = report_docx.fill(self.docx_of(template.file_id.current_version_id), values)
-        body = report_docx._parts(filled)["word/document.xml"]
-        borders = [
-            len(grid.findall("w:tblPr/w:tblBorders", report_docx.NS)) for grid in body.iter(report_docx._w("tbl"))
-        ]
-        # The header details, the sample's details and the approvers have no rules; the results have.
-        self.assertEqual(borders, [0, 0, 1, 0])
 
     def test_missing_binding_prevents_availability(self):
         template = self.new_template()

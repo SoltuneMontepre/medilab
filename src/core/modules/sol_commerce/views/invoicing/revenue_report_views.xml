@@ -4,7 +4,7 @@
         <field name="name">medilab.revenue.report.list</field>
         <field name="model">medilab.revenue.report</field>
         <field name="arch" type="xml">
-            <list class="o_medilab_comparison">
+            <list>
                 <field name="date" />
                 <field name="name" />
                 <field name="partner_id" />

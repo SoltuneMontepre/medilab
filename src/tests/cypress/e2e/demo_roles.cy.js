@@ -9,7 +9,6 @@ const ROLES = [
   "chemistry_tester",
   "microbiology_tester",
   "head_of_department",
-  "head_of_microbiology",
   "lab_head",
   "subcontractor",
   "customer",

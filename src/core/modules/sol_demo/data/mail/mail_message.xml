@@ -31,7 +31,7 @@
         <field name="subtype_id" ref="mail.mt_note" />
         <field name="author_id" ref="demo_res_partner_head_of_department" />
         <field name="partner_ids" eval="[Command.set([ref('demo_res_partner_tester')])]" />
-        <field name="body"><![CDATA[<p>@Đặng Thị Lan Mẫu này cần đồng nhất lại trước khi cân, lá ngoài còn ướt.</p>]]></field>
+        <field name="body"><![CDATA[<p>@Dang Thi Lan Mẫu này cần đồng nhất lại trước khi cân, lá ngoài còn ướt.</p>]]></field>
     </record>
     <record id="demo_mail_message_results_waiting" model="mail.message">
         <field name="model">medilab.support.request</field>

@@ -17,7 +17,6 @@ import {
   pricedParameter,
   taxedPackage,
   unique,
-  unpricedParameter,
 } from "./setup";
 
 const BUTTONS = ".o_form_view .o_statusbar_buttons";
@@ -113,13 +112,13 @@ describe("SF-08 Laboratory setup", () => {
     pick("main_group_id", "Heavy metals");
     openTab("methods");
     addRow("method_ids");
-    pick("method_id", "SMEWW 3113B:2023");
+    pick("method_id", "TCVN 7602:2007");
     pick("department_id", "Chemistry");
     save();
     openTab("sample_types");
     addRow("applicability_ids");
     pick("sample_type_id", "Bottled water");
-    pick("parameter_method_id", "SMEWW 3113B:2023");
+    pick("parameter_method_id", "TCVN 7602:2007");
     pick("unit_id", "mg/L");
     typeInRow("loq", "0.003");
     cy.get(".o_selected_row .o_field_widget[name=is_default] input").check();
@@ -338,10 +337,8 @@ describe("SF-08 Laboratory setup", () => {
       cy.visit(`/catalog?name=${encodeURIComponent(parameter.name)}`);
       cy.contains(".card h3", parameter.name).should("not.exist");
       // A parameter that never had a price is not offered either.
-      unpricedParameter(unique("Antimony (Sb)")).then((unpriced) => {
-        cy.visit(`/catalog?name=${encodeURIComponent(unpriced.name)}`);
-        cy.contains(".card h3", unpriced.name).should("not.exist");
-      });
+      cy.visit("/catalog?name=Chromium");
+      cy.contains(".card h3", "Chromium (VI)").should("not.exist");
       catalogProduct("parameter_id", parameter.id).then((product) =>
         callAs(ADMINISTRATOR, "product.template", "read", [[product], ["sale_ok"]], { context: { active_test: false } })
           .its("0.sale_ok")

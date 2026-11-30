@@ -5,7 +5,6 @@
         <field name="model">medilab.handover.record</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">sol_laboratory.report_handover_record</field>
-        <field name="paperformat_id" ref="paperformat_document" />
         <field name="print_report_name">'Handover record %s' % object.code</field>
         <field name="group_ids" eval="[Command.set([ref('group_permission_handover_record_read_all')])]" />
         <field name="binding_model_id" ref="model_medilab_handover_record" />
@@ -27,80 +26,69 @@
     </template>
 
     <template id="report_handover_record_document">
-        <div class="page medilab_document">
-            <t t-call="sol_laboratory.report_document_style" />
-            <t t-call="sol_laboratory.report_letterhead" />
-            <h2 class="medilab_title">Handover Record</h2>
-            <div class="medilab_number">No.: <span t-field="record.code" /></div>
-            <table class="medilab_details">
-                <tr>
-                    <td class="medilab_label">Test Request</td>
-                    <td><span t-field="record.request_id.code" /></td>
-                </tr>
-                <tr>
-                    <td class="medilab_label">Handed Over At</td>
-                    <td><span t-field="record.handed_over_at" /></td>
-                </tr>
-                <tr>
-                    <td class="medilab_label">Handed Over By</td>
-                    <td><span t-field="record.handed_over_by_name" /></td>
-                </tr>
-                <tr>
-                    <td class="medilab_label">Received By</td>
-                    <td><span t-field="record.received_by_id" /></td>
-                </tr>
-            </table>
-            <table class="medilab_ruled" style="margin-top: 6mm">
+        <div class="page" style="font-family: sans-serif; font-size: 11pt">
+            <h2>Handover Record</h2>
+            <p>
+                <strong>Code</strong>
+                <span t-field="record.code" />
+            </p>
+            <p>
+                <strong>Test Request</strong>
+                <span t-field="record.request_id.code" />
+            </p>
+            <p>
+                <strong>Handed Over At</strong>
+                <span t-field="record.handed_over_at" />
+            </p>
+            <p>
+                <strong>Handed Over By</strong>
+                <span t-field="record.handed_over_by_name" />
+            </p>
+            <p>
+                <strong>Received By</strong>
+                <span t-field="record.received_by_id" />
+            </p>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 8mm">
                 <thead>
                     <tr>
-                        <th style="width: 6%">No.</th>
-                        <th style="width: 17%">Sample</th>
-                        <th style="width: 11%">Expected Samples</th>
-                        <th style="width: 11%">Actual Samples</th>
-                        <th style="width: 15%">Amount</th>
-                        <th style="width: 12%">Excess Material</th>
-                        <th style="width: 11%">Condition</th>
-                        <th>Note</th>
+                        <th style="text-align: left; border-bottom: 1px solid #000">Sample</th>
+                        <th style="text-align: right; border-bottom: 1px solid #000">Expected Samples</th>
+                        <th style="text-align: right; border-bottom: 1px solid #000">Actual Samples</th>
+                        <th style="text-align: left; border-bottom: 1px solid #000">Amount</th>
+                        <th style="text-align: left; border-bottom: 1px solid #000">Excess Material</th>
+                        <th style="text-align: left; border-bottom: 1px solid #000">Condition</th>
+                        <th style="text-align: left; border-bottom: 1px solid #000">Note</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr t-foreach="record.sample_ids" t-as="line">
-                        <td class="medilab_center" t-out="line_index + 1" />
-                        <td><span t-field="line.sample_id.code" /></td>
-                        <td class="medilab_center">
+                        <td style="padding-top: 2mm"><span t-field="line.sample_id.code" /></td>
+                        <td style="padding-top: 2mm; text-align: right">
                             <span t-if="line.expected_count" t-field="line.expected_count" />
                         </td>
-                        <td class="medilab_center"><span t-field="line.actual_count" /></td>
-                        <td><span t-field="line.quantity" /></td>
-                        <td><span t-field="line.excess_material" /></td>
-                        <td class="medilab_center"><span t-field="line.condition" /></td>
-                        <td><span t-field="line.condition_note" /></td>
+                        <td style="padding-top: 2mm; text-align: right"><span t-field="line.actual_count" /></td>
+                        <td style="padding-top: 2mm"><span t-field="line.quantity" /></td>
+                        <td style="padding-top: 2mm"><span t-field="line.excess_material" /></td>
+                        <td style="padding-top: 2mm"><span t-field="line.condition" /></td>
+                        <td style="padding-top: 2mm"><span t-field="line.condition_note" /></td>
                     </tr>
                 </tbody>
             </table>
-            <table class="medilab_signatures">
+            <table t-if="record.signature_attachment_id" style="width: 100%; margin-top: 10mm">
                 <tr>
-                    <td style="width: 50%">
-                        <div class="medilab_role">Handed Over By</div>
-                        <div class="medilab_signature">
-                            <img
-                                t-if="record.signature_attachment_id"
-                                t-att-src="image_data_uri(record.signature_attachment_id.raw)"
-                                alt="Signature"
-                            />
-                        </div>
-                        <div class="medilab_signer" t-field="record.handed_over_by_name" />
+                    <td style="width: 50%; vertical-align: top">
+                        <div>Customer</div>
+                        <img t-att-src="image_data_uri(record.signature_attachment_id.raw)" style="max-height: 30mm" />
+                        <div t-field="record.handed_over_by_name" />
                     </td>
-                    <td style="width: 50%">
-                        <div class="medilab_role">Received By</div>
-                        <div class="medilab_signature">
-                            <img
-                                t-if="record.staff_signature_attachment_id"
-                                t-att-src="image_data_uri(record.staff_signature_attachment_id.raw)"
-                                alt="Signature"
-                            />
-                        </div>
-                        <div class="medilab_signer" t-field="record.received_by_id" />
+                    <td style="width: 50%; vertical-align: top">
+                        <div>Received By</div>
+                        <img
+                            t-if="record.staff_signature_attachment_id"
+                            t-att-src="image_data_uri(record.staff_signature_attachment_id.raw)"
+                            style="max-height: 30mm"
+                        />
+                        <div t-field="record.received_by_id" />
                     </td>
                 </tr>
             </table>

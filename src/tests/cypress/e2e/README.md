@@ -37,7 +37,6 @@ src/tests/
         theme/chatter-resize/
         theme/navbar-more-menu/
         theme/audit-log-panel/
-        theme/responsive-web/
         laboratory/unlinked-users/
         laboratory/shared-intervals/
         ecommerce/mandatory-notices/
@@ -137,7 +136,6 @@ Not covered because the feature is not built: a notice to the tester and head wh
 | Prepare a solution from scanned bottles; verify the resulting stock movements and container. | [#181](https://github.com/SoltuneMontepre/medilab/issues/181) | `features/inventory/solution-preparation/` | `solution-preparation.cy.js` |
 | Resize and collapse the chatter that sits beside a form, keep its width and state, and open it ready to send a message without moving the focus. | [#282](https://github.com/SoltuneMontepre/medilab/issues/282) | `features/theme/chatter-resize/` | `chatter-resize.cy.js` |
 | Move the menu bar sections that do not fit a narrow window into the More menu, in every app. | [#393](https://github.com/SoltuneMontepre/medilab/issues/393) | `features/theme/navbar-more-menu/` | `navbar-more-menu.cy.js` |
-| Use the app and account menus, whose headers match the navbar and keep each app's colour; select and open task cards; switch layouts from the toolbar; fit a tablet list to a narrowing viewport; collapse a department queue group; and enter a sample code on a phone. | [Responsive staff web client](../../../../docs/conventions/ux-ui.md#responsive-staff-web-client) | `features/theme/responsive-web/` | `responsive-web.cy.js` |
 | Move a booking into another sample's machine interval of the same method, which books its room once, and refuse a sample once the interval is full. | [#420](https://github.com/SoltuneMontepre/medilab/issues/420) | `features/laboratory/shared-intervals/` | `shared-intervals.cy.js` |
 | See that a booking whose end passed still holds its machine and puts the next booking on it at risk, which stays where it is. | [#424](https://github.com/SoltuneMontepre/medilab/issues/424) | `features/laboratory/machine-conditions/` | `machine-conditions.cy.js` |
 | Assess the interrupted result a machine failure keeps as usable, needing a retest or needing more sample, as the head of the department that tested it; the tester cannot. | [#425](https://github.com/SoltuneMontepre/medilab/issues/425) | `features/laboratory/interruptions/` | `interruptions.cy.js` |

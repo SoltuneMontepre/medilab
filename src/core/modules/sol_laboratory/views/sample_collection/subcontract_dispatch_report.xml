@@ -5,7 +5,6 @@
         <field name="model">medilab.subcontract.dispatch</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">sol_laboratory.report_subcontract_dispatch</field>
-        <field name="paperformat_id" ref="paperformat_document" />
         <field name="print_report_name">'Dispatch %s' % object.code</field>
         <field name="group_ids" eval="[Command.set([ref('group_permission_subcontract_dispatch_read_all')])]" />
         <field name="binding_model_id" ref="model_medilab_subcontract_dispatch" />
@@ -25,57 +24,48 @@
     </template>
 
     <template id="report_subcontract_dispatch_document">
-        <div class="page medilab_document">
-            <t t-call="sol_laboratory.report_document_style" />
-            <t t-call="sol_laboratory.report_letterhead" />
-            <h2 class="medilab_title">Subcontract Dispatch</h2>
-            <div class="medilab_number">No.: <span t-field="dispatch.code" /></div>
-            <table class="medilab_details">
-                <tr>
-                    <td class="medilab_label">Subcontractor</td>
-                    <td><span t-field="dispatch.subcontractor_id.name" /></td>
-                </tr>
-                <tr t-if="dispatch.subcontractor_id.contact_person_id">
-                    <td class="medilab_label">Contact Person</td>
-                    <td><span t-field="dispatch.subcontractor_id.contact_person_id.name" /></td>
-                </tr>
-                <tr>
-                    <td class="medilab_label">Date Sent</td>
-                    <td><span t-field="dispatch.sent_date" /></td>
-                </tr>
-                <tr>
-                    <td class="medilab_label">Results Expected</td>
-                    <td><span t-field="dispatch.expected_date" /></td>
-                </tr>
-                <tr>
-                    <td class="medilab_label">Carrier</td>
-                    <td>
-                        <span t-if="dispatch.courier_id" t-field="dispatch.courier_id.name" />
-                        <t t-if="dispatch.delivery_service">
-                            <span t-field="dispatch.delivery_service" />, <span t-field="dispatch.tracking_number" />
-                        </t>
-                    </td>
-                </tr>
-            </table>
-            <table class="medilab_ruled" style="margin-top: 6mm">
+        <div class="page" style="font-family: sans-serif; font-size: 11pt">
+            <h2>Subcontract Dispatch <span t-field="dispatch.code" /></h2>
+            <p>
+                <strong>Subcontractor</strong>
+                <span t-field="dispatch.subcontractor_id.name" />
+            </p>
+            <p t-if="dispatch.subcontractor_id.contact_person_id">
+                <strong>Contact Person</strong>
+                <span t-field="dispatch.subcontractor_id.contact_person_id.name" />
+            </p>
+            <p>
+                <strong>Date Sent</strong>
+                <span t-field="dispatch.sent_date" />
+            </p>
+            <p>
+                <strong>Results Expected</strong>
+                <span t-field="dispatch.expected_date" />
+            </p>
+            <p>
+                <strong>Carrier</strong>
+                <span t-if="dispatch.courier_id" t-field="dispatch.courier_id.name" />
+                <t t-if="dispatch.delivery_service">
+                    <span t-field="dispatch.delivery_service" />, <span t-field="dispatch.tracking_number" />
+                </t>
+            </p>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 8mm">
                 <thead>
                     <tr>
-                        <th style="width: 6%">No.</th>
-                        <th style="width: 19%">Lab Code</th>
-                        <th style="width: 20%">Sample Type</th>
-                        <th>Parameter</th>
-                        <th style="width: 18%">Method</th>
-                        <th style="width: 13%">Due Date</th>
+                        <th style="text-align: left; border-bottom: 1px solid #000">Lab Code</th>
+                        <th style="text-align: left; border-bottom: 1px solid #000">Sample Type</th>
+                        <th style="text-align: left; border-bottom: 1px solid #000">Parameter</th>
+                        <th style="text-align: left; border-bottom: 1px solid #000">Method</th>
+                        <th style="text-align: left; border-bottom: 1px solid #000">Due Date</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr t-foreach="dispatch.sample_test_ids" t-as="test">
-                        <td class="medilab_center" t-out="test_index + 1" />
-                        <td><span t-field="test.sample_id.code" /></td>
-                        <td><span t-field="test.sample_id.sample_type_id.name" /></td>
-                        <td><span t-field="test.parameter_id.name" /></td>
-                        <td><span t-field="test.parameter_method_id.method_id.code" /></td>
-                        <td class="medilab_center"><span t-field="test.due_date" /></td>
+                        <td style="padding-top: 2mm"><span t-field="test.sample_id.code" /></td>
+                        <td style="padding-top: 2mm"><span t-field="test.sample_id.sample_type_id.name" /></td>
+                        <td style="padding-top: 2mm"><span t-field="test.parameter_id.name" /></td>
+                        <td style="padding-top: 2mm"><span t-field="test.parameter_method_id.method_id.code" /></td>
+                        <td style="padding-top: 2mm"><span t-field="test.due_date" /></td>
                     </tr>
                 </tbody>
             </table>

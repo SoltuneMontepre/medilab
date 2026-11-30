@@ -2,7 +2,7 @@ import { callAs } from "../../../../support/odoo";
 import {
   ADMINISTRATOR,
   TESTER,
-  assignedNitrite,
+  assignedChromium,
   notices,
   openBooking,
   partnerOf,
@@ -18,7 +18,7 @@ describe("Department plan", () => {
   afterEach(releaseFixtures);
 
   it("TC-F422-1 lets the head approve the booking the plan proposes, which then reserves the machine and the calendar and tells the tester", () => {
-    assignedNitrite().then(({ test }) => {
+    assignedChromium().then(({ test }) => {
       openBooking(test).then((proposed) => {
         expect(proposed.status).to.equal("proposed");
         expect(proposed.starts_at, "the plan placed it").to.be.a("string");
@@ -46,7 +46,7 @@ describe("Department plan", () => {
   });
 
   it("TC-F422-2 lets the tester mark their test urgent with a reason, which shows on the test", () => {
-    assignedNitrite().then(({ test }) => {
+    assignedChromium().then(({ test }) => {
       cy.signInAs("tester");
       cy.openRecord(test);
       cy.get(".o_statusbar_buttons button").contains("Mark Urgent").click();

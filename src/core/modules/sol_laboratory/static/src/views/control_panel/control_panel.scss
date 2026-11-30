@@ -13,15 +13,3 @@
 .o_control_panel .o_control_panel_breadcrumbs:has(.o_cp_switch_buttons_left) .o_breadcrumb {
     flex-shrink: 0;
 }
-
-@media (max-width: 1199.98px) {
-    .o_control_panel .o_control_panel_breadcrumbs:has(.o_cp_switch_buttons_left) {
-        flex-wrap: wrap;
-
-        .o_breadcrumb, .o_cp_switch_buttons_left {
-            min-width: 0;
-            max-width: 100%;
-            flex-shrink: 1;
-        }
-    }
-}

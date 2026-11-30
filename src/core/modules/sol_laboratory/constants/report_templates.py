@@ -5,50 +5,6 @@ and the context key naming the one a signer reviewed."""
 DRAFT = "draft"
 AVAILABLE = "available"
 ARCHIVED = "archived"
-# The type of document a template prints. Other modules add the types of their own documents.
-DOCUMENT_TEST_REPORT = "test_report"
-DOCUMENT_HANDOVER_RECORD = "handover_record"
-DOCUMENT_SUBCONTRACT_DISPATCH = "subcontract_dispatch"
-# The bindings of a subcontract dispatch holding one line of text, by the key of their label.
-DISPATCH_SCALAR_BINDINGS = {
-    "dispatch_number": "number",
-    "subcontractor": "subcontractor",
-    "contact_person": "contact",
-    "sent_date": "sent",
-    "expected_date": "expected",
-    "carrier": "carrier",
-}
-# The binding of a subcontract dispatch holding a table, by the key of its label.
-DISPATCH_BLOCK_BINDINGS = {"tests": "tests"}
-# The bindings an available subcontract dispatch template must hold; a laboratory leaves out any of the others.
-DISPATCH_REQUIRED_BINDINGS = ("dispatch_number", "subcontractor", "tests")
-# The share of the page width each column of a dispatch's tests takes, and the columns printed centered.
-DISPATCH_COLUMN_WEIGHTS = {"no": 7, "lab_code": 19, "sample_type": 20, "parameter": 24, "method": 17, "due": 13}
-DISPATCH_CENTERED_COLUMNS = ("no", "due")
-# The bindings of a handover record holding one line of text, by the key of their label.
-HANDOVER_SCALAR_BINDINGS = {
-    "record_number": "number",
-    "request_code": "request",
-    "handed_over_at": "handed_over_at",
-    "handed_over_by": "handed_over_by",
-    "received_by": "received_by",
-}
-# The bindings of a handover record holding tables, by the key of their label.
-HANDOVER_BLOCK_BINDINGS = {"samples": "samples", "signatures": "signatures"}
-# The bindings an available handover record template must hold; a laboratory leaves out any of the others.
-HANDOVER_REQUIRED_BINDINGS = ("record_number", "samples", "signatures")
-# The share of the page width each column of a handover record's samples takes, and the columns printed centered.
-HANDOVER_COLUMN_WEIGHTS = {
-    "no": 7,
-    "sample": 18,
-    "expected": 13,
-    "actual": 11,
-    "amount": 15,
-    "excess": 12,
-    "condition": 13,
-    "note": 19,
-}
-HANDOVER_CENTERED_COLUMNS = ("no", "expected", "actual", "condition")
 # A binding is a content control whose tag is the prefix followed by the binding's name, such as medilab:customer_name.
 BINDING_TAG_PREFIX = "medilab:"
 # Bindings holding one line of text, which a template may place inside a paragraph.

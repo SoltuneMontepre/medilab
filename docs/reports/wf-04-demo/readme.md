@@ -16,9 +16,9 @@ The script for presenting [WF-04 Result entry and approval](../../functional/bus
 
    | Login                      | Person         | Plays                                       |
    | -------------------------- | -------------- | ------------------------------------------- |
-   | `demo.tester`              | Đặng Thị Lan   | Tester of Chemistry, assigned every test    |
-   | `demo.head_of_department`  | Hoàng Văn Minh | Head of Chemistry, owner of sample folders  |
-   | `demo.chemistry_tester`    | Lý Văn Hùng    | The colleague of DS-04e, through `seed.py`  |
+   | `demo.tester`              | Dang Thi Lan   | Tester of Chemistry, assigned every test    |
+   | `demo.head_of_department`  | Hoang Van Minh | Head of Chemistry, owner of sample folders  |
+   | `demo.chemistry_tester`    | Ly Van Hung    | The colleague of DS-04e, through `seed.py`  |
 
 3. Start Medilab Sync with `task sync:dev`, sign in as `demo.tester` and, on the Folders tab, choose an empty `C:\MediLab` as the folder for your samples. The folders of every seeded sample appear inside it, as `C:\MediLab\<lab code>\Raw Data` and `C:\MediLab\<lab code>\Results`; the steps below copy files into the Results folder of DS-04a, DS-04e, DS-04f and DS-04g.
 4. Keep [files](files) open in the file explorer. Each file is copied into a bound folder under the name it has here, so its later versions replace it under the same name.
@@ -30,14 +30,14 @@ The script for presenting [WF-04 Result entry and approval](../../functional/bus
 | ---------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------- | ------------- |
 | [DS-04a/ket-qua-pb.csv](files/DS-04a/ket-qua-pb.csv)                         | DS-04a   | AAS-01 run of lead: calibration, QC check 0.010 mg/L, three replicates            | 0.006 mg/L    |
 | [DS-04e/ket-qua-pb.csv](files/DS-04e/ket-qua-pb.csv)                         | DS-04e   | The version both testers start from                                               | 0.005 mg/L    |
-| [DS-04e/colleague/ket-qua-pb.csv](files/DS-04e/colleague/ket-qua-pb.csv)     | DS-04e   | Lý Văn Hùng's change: a reviewer and a note                                       |               |
-| [DS-04e/mine/ket-qua-pb.csv](files/DS-04e/mine/ket-qua-pb.csv)               | DS-04e   | Đặng Thị Lan's change of the same version: a spiked recovery note                 |               |
+| [DS-04e/colleague/ket-qua-pb.csv](files/DS-04e/colleague/ket-qua-pb.csv)     | DS-04e   | Ly Van Hung's change: a reviewer and a note                                       |               |
+| [DS-04e/mine/ket-qua-pb.csv](files/DS-04e/mine/ket-qua-pb.csv)               | DS-04e   | Dang Thi Lan's change of the same version: a spiked recovery note                 |               |
 | [DS-04f/ket-qua-pb.csv](files/DS-04f/ket-qua-pb.csv)                         | DS-04f   | A wrong export: replicates in µg/L, mean labelled mg/L, no QC check               |               |
 | [DS-04f/corrected/ket-qua-pb.csv](files/DS-04f/corrected/ket-qua-pb.csv)     | DS-04f   | The corrected export in mg/L with its QC check                                    | 0.004 mg/L    |
 | [DS-04g/so-ket-qua-pb.xlsx](files/DS-04g/so-ket-qua-pb.xlsx)                 | DS-04g   | The tester's lead workbook: three replicates and their mean                       | 0.007 mg/L    |
 | [DS-04g/edited/so-ket-qua-pb.xlsx](files/DS-04g/edited/so-ket-qua-pb.xlsx)   | DS-04g   | The workbook after a fourth replicate, saved in Excel                             |               |
 
-Every sample is bottled water compared with QCVN 6-1:2010/BYT, which limits lead to at most 0.01 mg/L. Lead by SMEWW 3113B:2023 on bottled water reports in mg/L with 3 decimals, an LOD of 0.001 and an LOQ of 0.003, so every result of this script is above the LOQ.
+Every sample is bottled water compared with QCVN 6-1:2010/BYT, which limits lead to at most 0.01 mg/L. Lead by TCVN 7602:2007 on bottled water reports in mg/L with 3 decimals, an LOD of 0.005 and an LOQ of 0.015, so every result below 0.015 is offered the text `<0.015 mg/L (below LOQ)`; keep the number.
 
 The back-office paths below are in the Laboratory app. A sample test opens from Samples › Sample Tests or from the tester's Tasks › My Tasks.
 
@@ -76,7 +76,7 @@ The sample: `DS-04c unusual result`.
 | 2   | Tester | Send for Approval anyway                                          | The warning is kept on the result                                                                                                                                                                    |
 | 3   | Head   | Open the result                                                   | Sent With Warning shows the same text; Approve                                                                                                                                                       |
 
-The spread warning needs at least 10 approved results of lead by SMEWW 3113B:2023 on bottled water; the minimum, the 3 standard deviations and the 10% margin are settings. Without that history only the limit warning shows.
+The spread warning needs at least 10 approved results of lead by TCVN 7602:2007 on bottled water; the minimum, the 3 standard deviations and the 10% margin are settings. Without that history only the limit warning shows.
 
 ## DS-04d Cancelled test
 
@@ -90,12 +90,12 @@ The sample: `DS-04d cancel`, with pH approved and lead assigned with a booking.
 
 ## DS-04e Conflict
 
-The sample: `DS-04e conflict`, whose folders have Lý Văn Hùng as a member too. `seed.py colleague` stands for his computer: it signs in as `demo.chemistry_tester` and saves through the API Medilab Sync uses.
+The sample: `DS-04e conflict`, whose folders have Ly Van Hung as a member too. `seed.py colleague` stands for his computer: it signs in as `demo.chemistry_tester` and saves through the API Medilab Sync uses.
 
 | #   | Who       | Do                                                                                                                    | Show                                                                                                                       |
 | --- | --------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | 1   | Tester    | Copy `DS-04e/ket-qua-pb.csv` into the bound Results folder                                                            | Version 1                                                                                                                  |
-| 2   | Colleague | `python docs/reports/wf-04-demo/seed.py colleague <results folder id> docs/reports/wf-04-demo/files/DS-04e/colleague/ket-qua-pb.csv` | It prints `completed, version 2`: version 2 by Lý Văn Hùng from computer PC-HOA-02                       |
+| 2   | Colleague | `python docs/reports/wf-04-demo/seed.py colleague <results folder id> docs/reports/wf-04-demo/files/DS-04e/colleague/ket-qua-pb.csv` | It prints `completed, version 2`: version 2 by Ly Van Hung from computer PC-HOA-02                       |
 | 3   | Tester    | Replace the local `ket-qua-pb.csv` with `DS-04e/mine/ket-qua-pb.csv`                                                  | Medilab Sync shows Conflict: the change was made from version 1; the server keeps it as version 3, Conflict, not current    |
 | 4   | Tester    | In Medilab Sync's status, choose Dùng phiên bản máy chủ                                                               | The local file is backed up and version 2 downloaded                                                                       |
 | 5   | Head      | Documents › File Versions, filter on the folder                                                                       | Versions 1 and 2 synced and version 3 conflict, all kept; version 3 has no Sign                                            |
@@ -132,12 +132,12 @@ The `EDGE` samples of the seed are there for these; the messages are the ones th
 | --- | ------------------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | E1  | Sending a regulated result without an assessment  | Any sample with QCVN 6-1       | Enter a value, Send for Approval                                                         | `Assess the result against the regulation as pass, fail or insufficient basis before sending it.`                                             |
 | E2  | A negative value                                  | `EDGE entry checks`            | Enter -0.001                                                                             | `… cannot be negative; enter a measurement below the LOD as a text, such as "< LOD".`                                                          |
-| E3  | A value below the LOD                             | `EDGE entry checks`            | Enter 0.0005                                                                             | Suggested text `<0.001 mg/L (below LOD)`; the measured number is kept, never zero                                                             |
+| E3  | A value below the LOD                             | `EDGE entry checks`            | Enter 0.003                                                                              | Suggested text `<0.005 mg/L (below LOD)`; the measured number is kept, never zero                                                             |
 | E4  | Only the latest result is sent                    | `EDGE entry checks`            | Enter 0.003, then a second result 0.004; open the first                                  | No Send for Approval on it; sending it is refused with `Only the reported result of a sample test is sent for approval.`                       |
 | E5  | A signed result is locked                         | `EDGE withdraw`                | As the tester, change the sent value                                                     | `The document has signatures; withdraw them before changing it.`                                                                              |
 | E6  | The entrant cannot approve                        | `EDGE withdraw`                | As the tester, open the sent result                                                      | No Approve; approving is refused with `Only people with the role Head of department, or the role of a later level, can act at this level.`     |
 | E7  | Withdrawing before the head acts                  | `EDGE withdraw`                | As the tester, Withdraw Signature                                                        | The result is editable again and the testing task is back with the tester                                                                      |
-| E8  | No limit for the sample's exact type              | `EDGE no limit` (arsenic on cabbage, QCVN 8-2:2011/BYT) | Enter 0.25, assess Pass                                                  | `The regulation sets no limit for … on the sample's type, so it can only be assessed as insufficient basis.`; Insufficient Basis is accepted  |
+| E8  | No limit for the sample's exact type              | `EDGE no limit` (lettuce, QCVN 8-2:2011/BYT) | Enter 0.12, assess Pass                                                    | `The regulation sets no limit for … on the sample's type, so it can only be assessed as insufficient basis.`; Insufficient Basis is accepted  |
 | E9  | No regulation and a text result                   | `EDGE no regulation`           | Enter the text `Không phát hiện` and send                                                | No assessment is asked; the result shows `Không phát hiện`                                                                                     |
 | E10 | Rejecting without a reason                        | DS-04b result, DS-04f version  | Reject with a blank reason                                                               | `A rejection needs a reason.`                                                                                                                  |
 | E11 | Cancelling without a reason                       | DS-04d lead test               | Cancel Test with a blank reason                                                          | `Give a reason for cancelling the test.`                                                                                                       |

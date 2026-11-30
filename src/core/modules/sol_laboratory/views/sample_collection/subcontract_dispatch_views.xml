@@ -189,7 +189,6 @@
         <field name="name">Subcontract Dispatches</field>
         <field name="res_model">medilab.subcontract.dispatch</field>
         <field name="path">subcontract-dispatches</field>
-        <field name="group_ids" eval="[Command.set([ref('group_permission_subcontract_dispatch_read_all')])]" />
         <field name="view_mode">list,form</field>
     </record>
 
@@ -197,7 +196,6 @@
         <field name="name">Outsourcing Schedule</field>
         <field name="res_model">medilab.subcontract.dispatch</field>
         <field name="path">outsourcing-schedule</field>
-        <field name="group_ids" eval="[Command.set([ref('group_permission_subcontract_dispatch_read_all')])]" />
         <field name="view_mode">calendar,list,form</field>
         <field name="domain">[('status', 'in', ('sent', 'received'))]</field>
         <field name="context">{'create': False}</field>

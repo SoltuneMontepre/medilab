@@ -176,12 +176,10 @@
         flex: 0 0 auto !important;
     }
 
-    @media (min-width: 768px) {
-        .o_control_panel_breadcrumbs_actions {
-            .btn,
-            .o_form_button_create {
-                display: none !important;
-            }
+    .o_control_panel_breadcrumbs_actions {
+        .btn,
+        .o_form_button_create {
+            display: none !important;
         }
     }
 

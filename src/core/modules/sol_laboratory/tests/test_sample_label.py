@@ -1,11 +1,9 @@
-import re
-
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 from odoo.tools import format_date
 
 from .request_case import RequestCase
-from odoo.addons.sol_laboratory.constants.xml_ids import HANDOVER_RECORD_REPORT, SAMPLE_LABEL_REPORT
+from odoo.addons.sol_laboratory.constants.xml_ids import SAMPLE_LABEL_REPORT
 
 
 @tagged("post_install", "-at_install")
@@ -21,21 +19,6 @@ class TestSampleLabel(RequestCase):
         self.assertIn(f'alt="Barcode {self.sample.code}"', html)
         self.assertNotIn(self.customer.name, html)
         self.assertNotIn(self.sample.customer_sample_name, html)
-
-    def test_handover_record_prints_the_letterhead_numbered_samples_and_both_parties(self):
-        record = self.handover_for(self.sample)
-        record.action_sign(b"signature-bytes")
-        html = self.env["ir.actions.report"]._render_qweb_html(HANDOVER_RECORD_REPORT, record.ids)[0].decode()
-        text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
-
-        self.assertIn(self.env.company.name, text.split("Handover Record")[0])
-        self.assertIn(f"No.: {record.code}", text)
-        self.assertIn(f"1 {self.sample.code}", text)
-        parties = text.split("Note")[-1]
-        self.assertIn("Handed Over By", parties)
-        self.assertIn("Tran Van Khach", parties)
-        self.assertIn("Received By", parties)
-        self.assertIn(record.received_by_id.name, parties)
 
     def test_printing_waits_for_the_same_samples_signed_handover(self):
         draft = self.handover_for(self.sample)

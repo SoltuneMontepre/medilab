@@ -1,7 +1,7 @@
 import { NavBar } from "@web/webclient/navbar/navbar";
 import { patch } from "@web/core/utils/patch";
 import { useBus } from "@web/core/utils/hooks";
-import { proxy, signal, useEffect, useOnChange } from "@odoo/owl";
+import { proxy, signal, useOnChange } from "@odoo/owl";
 
 const APP_ICONS_BY_XMLID = {
   "sol_laboratory.menu_laboratory_root": "mdi:flask",
@@ -55,20 +55,6 @@ patch(NavBar.prototype, {
     this.navHighlight = proxy({ actionId: false, actionPath: false });
     this.syncNavHighlight();
     useBus(this.env.bus, "ACTION_MANAGER:UI-UPDATED", () => this.syncNavHighlight());
-    // Both mobile drawers are mounted on the body. The navbar can grow when its title wraps.
-    useEffect(() => {
-      const navbar = this.root();
-      if (!navbar) return;
-      const { body } = navbar.ownerDocument;
-      const observer = new ResizeObserver(([entry]) => {
-        body.style.setProperty("--ml-navbar-block-size", `${entry.borderBoxSize[0].blockSize}px`);
-      });
-      observer.observe(navbar, { box: "border-box" });
-      return () => {
-        observer.disconnect();
-        body.style.removeProperty("--ml-navbar-block-size");
-      };
-    });
     useOnChange(
       () => [this.appDrawer.open, this.appSearchRef()],
       (open, search) => {
@@ -83,11 +69,6 @@ patch(NavBar.prototype, {
     const query = normalizeSearch(this.appDrawer.query);
     const apps = this.menuService.getApps();
     return query ? apps.filter((app) => normalizeSearch(app.name).includes(query)) : apps;
-  },
-
-  // Use the full desktop order even when search hides some tiles.
-  get appTints() {
-    return new Map(this.menuService.getApps().map((app, index) => [app.id, (index % 6) + 1]));
   },
 
   get currentAppId() {

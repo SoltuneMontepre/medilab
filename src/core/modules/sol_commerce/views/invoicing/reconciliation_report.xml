@@ -5,45 +5,33 @@
         <field name="model">medilab.reconciliation.day</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">sol_commerce.report_reconciliation_day</field>
-        <field name="paperformat_id" ref="sol_laboratory.paperformat_document" />
         <field name="print_report_name">'Reconciliation %s' % object.day</field>
     </record>
 
     <template id="report_reconciliation_day">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="day">
-                <!-- The PDF engine only declares UTF-8 when it wraps an article. A bare page is read as Latin-1. -->
-                <div class="article" t-att-data-oe-model="day._name" t-att-data-oe-id="day.id">
-                    <div class="page medilab_document medilab_reconciliation_day">
-                        <t t-call="sol_laboratory.report_document_style" />
-                        <t t-call="sol_laboratory.report_letterhead" />
-                        <h2 class="medilab_title">Reconciliation</h2>
-                        <div class="medilab_number"><span t-field="day.day" /></div>
-                        <table class="medilab_details">
-                            <tr>
-                                <td class="medilab_label">Status</td>
-                                <td class="medilab_reconciliation_status"><span t-field="day.status" /></td>
-                            </tr>
-                        </table>
-                        <table class="medilab_ruled" style="margin-top: 6mm">
+                <t t-call="web.external_layout">
+                    <div class="page medilab_reconciliation_day">
+                        <h2>Reconciliation <span t-field="day.day" /></h2>
+                        <div class="medilab_reconciliation_status">
+                            <span t-field="day.status" />
+                        </div>
+                        <table class="table">
                             <thead>
                                 <tr>
-                                    <th style="width: 6%">No.</th>
                                     <th>Bank reference</th>
-                                    <th style="width: 17%">Transfer</th>
-                                    <th style="width: 17%">Payment</th>
-                                    <th style="width: 19%">Invoice</th>
-                                    <th style="width: 20%">Note</th>
+                                    <th>Transfer</th>
+                                    <th>Payment</th>
+                                    <th>Invoice</th>
+                                    <th>Note</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr t-foreach="day.transaction_ids" t-as="tx">
-                                    <td class="medilab_center" t-out="tx_index + 1" />
                                     <td class="medilab_bank_reference"><span t-out="tx.payos_bank_reference or ''" /></td>
-                                    <td class="medilab_transfer_amount" style="text-align: right"><span t-field="tx.amount" /></td>
-                                    <td class="medilab_payment_amount" style="text-align: right">
-                                        <span t-out="tx.payment_id.amount or 0" t-options='{"widget": "monetary", "display_currency": day.currency_id}' />
-                                    </td>
+                                    <td class="medilab_transfer_amount"><span t-field="tx.amount" /></td>
+                                    <td class="medilab_payment_amount"><span t-out="tx.payment_id.amount or 0" /></td>
                                     <td class="medilab_invoice_names"><span t-out="', '.join(tx.invoice_ids.mapped('name'))" /></td>
                                     <td>
                                         <span t-if="tx.state == 'done' and not tx.payment_id">Missing payment</span>
@@ -53,22 +41,20 @@
                                 </tr>
                             </tbody>
                         </table>
-                        <table class="medilab_details" style="margin-top: 4mm; width: 50%; margin-left: 50%">
-                            <tr class="medilab_transfer_total">
-                                <td class="medilab_label" style="width: 55%">Transfer total</td>
-                                <td style="text-align: right"><span t-field="day.transfer_total" /></td>
-                            </tr>
-                            <tr class="medilab_payment_total">
-                                <td class="medilab_label" style="width: 55%">Payment total</td>
-                                <td style="text-align: right"><span t-field="day.payment_total" /></td>
-                            </tr>
-                            <tr class="medilab_difference_total">
-                                <td class="medilab_label" style="width: 55%">Difference</td>
-                                <td style="text-align: right"><span t-field="day.difference_total" /></td>
-                            </tr>
-                        </table>
+                        <div class="medilab_transfer_total">
+                            <span>Transfer total</span>
+                            <span t-field="day.transfer_total" />
+                        </div>
+                        <div class="medilab_payment_total">
+                            <span>Payment total</span>
+                            <span t-field="day.payment_total" />
+                        </div>
+                        <div class="medilab_difference_total">
+                            <span>Difference</span>
+                            <span t-field="day.difference_total" />
+                        </div>
                     </div>
-                </div>
+                </t>
             </t>
         </t>
     </template>

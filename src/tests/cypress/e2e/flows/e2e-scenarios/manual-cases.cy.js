@@ -1,10 +1,10 @@
 import { openMenu, search } from "../../../support/form";
 import { MENU, PORTAL_MENU } from "../../../support/menus";
 import { callAs, callRefused, portalPostAs, refAs, signIn } from "../../../support/odoo";
-import { receiveInDepartments } from "../../../support/reception";
 import { step } from "../../../support/steps";
 import { CUSTOMERS, clearCarts, continueToDetails, currentRequest, latestQuotation, pickupDay } from "../wf-01-order-to-test-request/setup";
 import { orderRequest as expectingRequest, receive, testingTasks } from "../wf-02-sample-reception/setup";
+import { receiveInDepartments } from "../wf-03-testing-scheduling/setup";
 import { REASON, clearDrafts, outsourceDialog, subcontractorResult } from "../wf-05-outsourced-testing/setup";
 import { reportHtml } from "../wf-06-report-release/setup";
 import { notifyPayos, openRequestPayosLink, transfer } from "../sf-01-payment-collection/setup";
@@ -260,7 +260,7 @@ describe("Cross-workflow end-to-end scenarios", () => {
 
   it("MTC-E2E-003 runs an outsourced lead test to the issued report while the customer never sees the outsourcing", () => {
     clearDrafts("lead");
-    step("The customer orders Lead (Pb), which Sales quotes by ICP-OES, pays the advance, and Sales confirms the order");
+    step("The customer orders Lead (Pb), which Sales quotes by ICP-MS, pays the advance, and Sales confirms the order");
     confirmedOrder({ way: LEAD_WAYS.sameMethod }).then(({ order, request }) => {
       const [sample] = request.samples;
       const test = sample.tests[0];

@@ -7,7 +7,6 @@ How the `sol_demo` module seeds data for demos and browser checks.
 - Every feature adds demo data to `src/core/modules/sol_demo` in the same change as the feature, so it can be shown and checked in the browser right after it is built.
 - Demo data covers the feature's flows: at least one record in each status of its lifecycle, and the cases its acceptance criteria name, such as an expired lot or an overdue calibration.
 - Records are realistic for a Vietnamese testing laboratory, in Vietnamese and English where the field is translatable. They never contain real customers' or people's data.
-- People, companies and addresses are written in Vietnamese with diacritics, such as Đặng Thị Lan and Công ty TNHH Kiểm nghiệm Phương Bắc. Accreditation numbers are fictional and start at VILAS 9000, above the numbers BoA has issued.
 - A `demo.<role>` user exists for every role, to check that role's screens. Their password is `demo`; a deployed environment can set another one with the `MEDILAB_DEMO_PASSWORD` environment variable at install.
 - Every demo person keeps a signature of their name written by hand and a [signing authenticator](../specs/signatures.md) of the demo secret `MEDILABDEMOSIGNINGKEY234567ABCDE`. Add it as a key in an authenticator app, such as Google Authenticator, to sign as any demo user; browser checks compute its codes. A deployed environment can set another secret with the `MEDILAB_DEMO_SIGNING_SECRET` environment variable at install. The laboratory's own people never get the demo secret or a generated signature.
 - Demo data creates departments, people and roles and gives them shipped permissions; it never creates a permission ([Module structure](module_structure.md#permissions)).
@@ -23,12 +22,7 @@ How the `sol_demo` module seeds data for demos and browser checks.
 
 Use 20 to 30 factual scope lines from VILAS 677 across Sinh and Hóa, a three-level sample-type example and at least one sample test outside the accreditation scope. Keep standard codes, analytes and LOQs; do not bundle the source PDF or real contact details.
 
-- A scope line keeps the method, analytes and materials of its VILAS 677 row, so a way of testing is accredited only on those materials. Two lines differ from their row: lead and cadmium by SMEWW 3113B and pH by TCVN 6492 also cover bottled water, the sample type of most demo flows.
-- A way of testing a sample type uses the method the scope lists for that material: SMEWW methods for water, AOAC 999.11 and the H-coded methods for food. Its LOQ is the scope's; its LOD is one third of the LOQ, because the scope states none.
-- Ways outside the scope are chlorpyrifos by EN 15662, in-house and subcontracted, pH of veterinary drugs by the Vietnamese Pharmacopoeia, and arsenic and lead by SMEWW 3120.
-- A regulation limit is the value its regulation prints. A limit that cannot be read from the regulation's text is not seeded. The result without a limit is arsenic on cabbage, on which QCVN 8-2:2011/BYT sets none.
-
-Sample-type roots cover food, health supplements (TPBVSK), food additives, animal feed, water, cosmetics, food-contact packaging and veterinary drugs. These are sample types, not a separate product-group entity, and the model has no fixed tree depth. Bottled water is under Water › Drinking water. Testing fields use the VILAS names Sinh, Hóa and Dược; Dược and veterinary drugs have no scope line.
+Sample-type roots cover food, health supplements (TPBVSK), food additives, animal feed, water, cosmetics, food-contact packaging and veterinary drugs. These are sample types, not a separate product-group entity, and the model has no fixed tree depth. Testing fields use the VILAS names Sinh, Hóa and Dược.
 
 ## Related documents
 

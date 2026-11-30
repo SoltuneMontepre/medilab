@@ -11,7 +11,7 @@ import {
   shownDate,
   wayParts,
 } from "../wf-05-outsourced-testing/setup";
-import { ADMIN, BY_EMAIL, PARAMETERS, draftReport, reportHtml } from "../wf-06-report-release/setup";
+import { ADMIN, BY_EMAIL, PARAMETERS, reportHtml } from "../wf-06-report-release/setup";
 
 // A new accreditation certificate valid until `validUntil`.
 function newCertificate(validUntil = "2099-12-31") {
@@ -26,14 +26,14 @@ describe("SF-06 subcontractors, accreditation and registrations (F-37, F-41, F-4
       cy.signInAs("administrator");
       cy.openRecord(parameter);
       cy.get(".o_field_widget[name=method_ids] .o_field_x2many_list_row_add button").click();
-      pick("method_id", "SMEWW 3120");
+      pick("method_id", "ISO 17294-2");
       // With nothing typed, the suggestions start from the first subcontractor codes, the seeded ones.
       cy.get(".o_selected_row .o_field_widget[name=subcontractor_id] input").click();
-      cy.get(".o-autocomplete--dropdown-menu").should("contain", "Phương Bắc").and("not.contain", "Duyên Hải").and("not.contain", "Mekong");
-      cy.contains(".o-autocomplete--dropdown-item a", "Phương Bắc").click();
+      cy.get(".o-autocomplete--dropdown-menu").should("contain", "Northern").and("not.contain", "Coastal").and("not.contain", "Mekong");
+      cy.contains(".o-autocomplete--dropdown-item a", "Northern").click();
       save();
       call("medilab.parameter.method", "search_read", [[["parameter_id", "=", parameter.id]]], { fields: ["subcontractor_id"] }).should(([way]) =>
-        expect(way.subcontractor_id[1]).to.contain("Phương Bắc"),
+        expect(way.subcontractor_id[1]).to.contain("Northern"),
       );
     });
   });
@@ -79,11 +79,11 @@ describe("SF-06 subcontractors, accreditation and registrations (F-37, F-41, F-4
         refAs(ADMINISTRATOR, EXPIRED_SUBCONTRACTOR).then((expired) =>
           callRefused("medilab.parameter.method", "create", [way(expired)]).should(
             "match",
-            /^The accreditation of Công ty CP Phân tích Duyên Hải expired on .+\. Renew it before choosing this subcontractor\.$/,
+            /^The accreditation of Coastal .+ expired on .+\. Renew it before choosing this subcontractor\.$/,
           ),
         );
         archivedSubcontractor().then((archived) =>
-          callRefused("medilab.parameter.method", "create", [way(archived)]).should("eq", "Công ty TNHH Kiểm nghiệm Thực phẩm Mekong is archived and cannot be chosen."),
+          callRefused("medilab.parameter.method", "create", [way(archived)]).should("eq", "Mekong Food Testing is archived and cannot be chosen."),
         );
         call("medilab.parameter.method", "search_count", [[["parameter_id", "=", parameter.id]]]).should("eq", 0);
       }),
@@ -92,7 +92,7 @@ describe("SF-06 subcontractors, accreditation and registrations (F-37, F-41, F-4
 
   it("TC-F37-01 lets a person with the subcontractor permission add its contact people", () => {
     const name = `Người liên hệ ${Date.now()}`;
-    refAs(ADMINISTRATOR, "sol_demo.demo_subcontractor_southern_residue").then((subcontractor) => {
+    refAs(ADMINISTRATOR, "sol_demo.demo_subcontractor_southern_micro").then((subcontractor) => {
       step("The administrator adds a contact person to the subcontractor");
       cy.signInAs("administrator");
       cy.openRecord(subcontractor);
@@ -111,7 +111,7 @@ describe("SF-06 subcontractors, accreditation and registrations (F-37, F-41, F-4
     const stamp = Date.now();
     newCertificate().then((certificate) =>
       refAs(ADMIN, "sol_demo.demo_testing_field_chemistry").then((field) =>
-        refAs(ADMIN, "sol_demo.demo_testing_method_smeww_3113b").then((first) =>
+        refAs(ADMIN, "sol_demo.demo_testing_method_tcvn_7602").then((first) =>
           refAs(ADMIN, "sol_demo.demo_testing_method_tcvn_6187_1").then((second) =>
             refAs(ADMIN, PARAMETERS.lead).then((lead) =>
               refAs(ADMIN, "sol_demo.demo_sample_type_bottled_water").then((water) =>
@@ -164,14 +164,14 @@ describe("SF-06 subcontractors, accreditation and registrations (F-37, F-41, F-4
     refAs(ADMIN, "sol_demo.demo_quality_registration_expired").then((registration) =>
       callAs(ADMIN, "medilab.quality.registration", "read", [[registration.id], ["valid_until", "report_mark"]]).then(([expired]) => {
         expect(new Date(expired.valid_until), "last valid day").to.be.below(new Date());
-        // The expired registration covers pH, which no issued demo report holds.
-        draftReport({ samples: [[PARAMETERS.lead, PARAMETERS.ph]] }).then(({ report }) => {
-          cy.signInAs("lab_head");
+        cy.signInAs("lab_head");
+        // The expired registration covers pH.
+        refAs(ADMIN, BY_EMAIL).then((report) =>
           reportHtml(report).should((html) => {
             expect(html).to.contain("pH");
             expect(html).not.to.contain(expired.report_mark);
-          });
-        });
+          }),
+        );
       }),
     );
   });

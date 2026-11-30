@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
     <record id="demo_discuss_channel_tester_head" model="discuss.channel">
-        <field name="name">Đặng Thị Lan, Hoàng Văn Minh</field>
+        <field name="name">Dang Thi Lan, Hoang Van Minh</field>
         <field name="channel_type">chat</field>
         <field
             name="channel_member_ids"

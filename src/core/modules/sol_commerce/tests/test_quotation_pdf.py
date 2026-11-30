@@ -43,21 +43,6 @@ class TestQuotationPdf(OrderCase):
         self.assertNotIn("Contact", self.html(order))
         self.assertIn("Salesperson", self.html(order))
 
-    def test_lines_are_numbered_and_the_bank_account_is_printed(self):
-        order = self.make_quotable_order()
-        self.env["res.partner.bank"].create(
-            {
-                "partner_id": order.company_id.partner_id.id,
-                "bank_name": "Vietcombank",
-                "account_number": "0071000123456",
-            }
-        )
-
-        text = self.html(order)
-
-        self.assertRegex(text, r"Amount 1 ")
-        self.assertIn("Payment details Vietcombank 0071000123456", text)
-
     def test_quantity_has_no_unit(self):
         order = self.make_quotable_order()
 

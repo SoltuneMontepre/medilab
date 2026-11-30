@@ -2,35 +2,37 @@
 medilab:customer_name, in the body, a header or a footer. MediLab fills each binding from business records and locks
 it, and reads the bindings back to check that a saved document still prints the values of the records."""
 
-import hashlib
 import io
 import re
 import zipfile
+from typing import cast
 
 from lxml import etree
-from PIL import Image, UnidentifiedImageError
+from PIL import Image
 
 from odoo.addons.sol_laboratory.constants.report_templates import BINDING_TAG_PREFIX
 from odoo.addons.sol_laboratory.services.report_stamp import BOX_HEIGHT_TWIPS, BOX_WIDTH_TWIPS, MARKER_HALF_POINTS
 
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 NS = {"w": W}
-R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
-WP = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
-A = "http://schemas.openxmlformats.org/drawingml/2006/main"
-PIC = "http://schemas.openxmlformats.org/drawingml/2006/picture"
-PACKAGE_RELATIONSHIPS_NS = "http://schemas.openxmlformats.org/package/2006/relationships"
-CONTENT_TYPES_NS = "http://schemas.openxmlformats.org/package/2006/content-types"
-IMAGE_RELATIONSHIP = f"{R}/image"
-# Only the body holds pictures: its relationships are the ones filled.
-BODY = "word/document.xml"
+XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
+BODY_PART = "word/document.xml"
 BODY_RELATIONSHIPS = "word/_rels/document.xml.rels"
 CONTENT_TYPES_PART = "[Content_Types].xml"
-# The picture formats a signature is stored in, by what Pillow calls them, with their file extension and media type.
-IMAGE_FORMATS = {"PNG": ("png", "image/png"), "JPEG": ("jpeg", "image/jpeg")}
-# The room a signature takes, in English Metric Units: 50 by 20 mm.
-SIGNATURE_BOX = (1800000, 720000)
-XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
+CONTENT_TYPES_NS = "http://schemas.openxmlformats.org/package/2006/content-types"
+RELATIONSHIPS = "http://schemas.openxmlformats.org/package/2006/relationships"
+IMAGE_TYPE = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image"
+DRAWING_NS = {
+    "wp": "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing",
+    "a": "http://schemas.openxmlformats.org/drawingml/2006/main",
+    "pic": "http://schemas.openxmlformats.org/drawingml/2006/picture",
+    "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+}
+# A signature image prints 1.2 cm high and at most 4 cm wide, in EMU.
+SIGNATURE_HEIGHT_EMU = 432000
+SIGNATURE_MAX_WIDTH_EMU = 1440000
+# Ids of the drawings MediLab adds, far above those an editor gives.
+DRAWING_ID_BASE = 90000
 # The parts of a document that print text: its body, headers and footers.
 TEXT_PARTS = re.compile(r"word/(document|header\d*|footer\d*)\.xml\Z")
 # The largest part read, uncompressed, so a crafted file cannot exhaust memory.
@@ -40,15 +42,6 @@ LOCKED = "sdtContentLocked"
 # A4 with 2 cm margins, in twentieths of a point.
 PAGE = {"w": "11906", "h": "16838"}
 MARGIN = "1134"
-# The width between the margins, which the columns of a table share.
-CONTENT_WIDTH = 9638
-LABEL_WIDTH = 3000
-HEADER_FILL = "D9D9D9"
-TITLE_SIZE = "32"
-CENTER = "center"
-RIGHT = "right"
-# How many approvers sign side by side before the next row.
-SIGNERS_PER_ROW = 3
 CONTENT_TYPES = (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
     '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
@@ -56,8 +49,6 @@ CONTENT_TYPES = (
     '<Default Extension="xml" ContentType="application/xml"/>'
     '<Override PartName="/word/document.xml" '
     'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
-    '<Override PartName="/word/styles.xml" '
-    'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'
     "</Types>"
 )
 PACKAGE_RELATIONSHIPS = (
@@ -68,51 +59,26 @@ PACKAGE_RELATIONSHIPS = (
     'Target="word/document.xml"/>'
     "</Relationships>"
 )
-DOCUMENT_RELATIONSHIPS = (
-    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-    '<Relationship Id="rId1" '
-    'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" '
-    'Target="styles.xml"/>'
-    "</Relationships>"
-)
-# The font, size and line spacing every paragraph starts from.
-STYLES = (
-    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-    f'<w:styles xmlns:w="{W}"><w:docDefaults>'
-    '<w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" '
-    'w:eastAsia="Times New Roman"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:rPrDefault>'
-    '<w:pPrDefault><w:pPr><w:spacing w:after="60" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault>'
-    "</w:docDefaults></w:styles>"
-)
 
 
 class ReportDocumentInvalid(Exception):
     """The file is not a DOCX document MediLab can read."""
 
 
-def paragraph(text, bold=False, align=None):
+def paragraph(text, bold=False):
     """A block of a block binding: one paragraph."""
-    return ("paragraph", text, bold, align)
+    return ("paragraph", text, bold)
 
 
-def table(header, rows, widths=None, aligns=None):
-    """A block of a block binding: a bordered table with a shaded header row. widths shares the page width between
-    the columns by weight and aligns names each column's alignment; without them the columns are equal and
-    left-aligned."""
-    return ("table", list(header), [list(row) for row in rows], widths, aligns)
+def table(header, rows):
+    """A block of a block binding: a table with a bold header row."""
+    return ("table", list(header), [list(row) for row in rows])
 
 
-def details(rows):
-    """A block of a block binding: label and value pairs, one per line, without borders."""
-    return ("details", [list(row) for row in rows])
-
-
-def signatures(signers):
-    """A block of a block binding: each signer's level over the room to sign and the signer's name, side by side. A
-    signer is (level, name), or (level, name, picture) with the signature to print in that room: its bytes, or its key
-    in the images fill() gets."""
-    return ("signatures", [tuple(signer) for signer in signers])
+def signature(text, image_key):
+    """A block of a block binding: a signature image, named by its key in the images fill() gets, above its text. The
+    image prints only in the document's body; elsewhere, or without the image, only the text prints."""
+    return ("signature", text, image_key)
 
 
 def signature_box(marker):
@@ -138,14 +104,14 @@ def block_bindings(docx):
 
 def fill(docx, values, images=None):
     """The document with each binding named in values holding its value, locked: a text for a scalar binding, a list
-    of paragraph(), table(), details(), signatures() and signature_box() blocks for a block binding. images gives the
-    bytes of each picture a signatures() block names by a key."""
+    of paragraph(), table(), signature() and signature_box() blocks for a block binding. images gives the PNG of each
+    signature() image key."""
     parts = _parts(docx)
-    media = _Media(images or {})
-    for filename, root in parts.items():
+    media = _Media(docx, images or {})
+    for part_name, root in parts.items():
         for name, control in list(_controls(root)):
             if name in values:
-                _set(control, values[name], media if filename == BODY else None)
+                _set(control, values[name], media if part_name == BODY_PART else None)
     return _write(docx, parts, media)
 
 
@@ -154,7 +120,7 @@ def with_block(docx, name, label):
     parts = _parts(docx)
     if any(found == name for root in parts.values() for found, _control in _controls(root)):
         return docx
-    body = parts[BODY].find("w:body", NS)
+    body = parts[BODY_PART].find("w:body", NS)
     section = body.find("w:sectPr", NS)
     for element in (_paragraph(label, bold=True), _control(name, _paragraph(f"[{label}]"))):
         if section is not None:
@@ -164,36 +130,18 @@ def with_block(docx, name, label):
     return _write(docx, parts)
 
 
-def starter(title, letterhead, number, labels, sections):
-    """A first template: the laboratory's letterhead, the title over the document's number, each other scalar
-    binding beside its label, then the sections in order, every binding locked against deletion. number and the items
-    of labels are (binding name, label) pairs. A section is ("block", name, label) for a block binding under its
-    heading, ("plain", name, label) for a block binding without a heading, or ("line", name, label) for a scalar
-    binding after its label on a right-aligned line."""
+def starter(title, labels, block_labels):
+    """A first template: the title, then each scalar binding after its label, then each block binding under its
+    heading, every binding locked against deletion."""
     body = etree.Element(_w("body"))
-    for index, line in enumerate(letterhead):
-        body.append(_paragraph(line, bold=not index))
-    body.append(_paragraph(""))
-    body.append(_paragraph(title, bold=True, align=CENTER, size=TITLE_SIZE))
-    body.append(_bound_line(*number, align=CENTER))
-    body.append(_paragraph(""))
-    widths = [LABEL_WIDTH, CONTENT_WIDTH - LABEL_WIDTH]
-    grid = _grid(widths)
-    for name, label in labels:
-        line = etree.SubElement(grid, _w("tr"))
-        _cell(line, widths[0]).append(_paragraph(label, bold=True))
-        value = _paragraph("")
-        value.append(_control(name, _run(f"[{label}]")))
-        _cell(line, widths[1]).append(value)
-    body.append(grid)
-    for kind, name, label in sections:
-        if kind == "line":
-            body.append(_bound_line(name, label, align=RIGHT))
-            continue
-        if kind == "block":
-            body.append(_paragraph(""))
-            body.append(_paragraph(label, bold=True))
-        body.append(_control(name, _paragraph(f"[{label}]", align=RIGHT if kind == "plain" else None)))
+    body.append(_paragraph(title, bold=True))
+    for name, label in labels.items():
+        line = _paragraph(f"{label}: ")
+        line.append(_control(name, _run(f"[{label}]")))
+        body.append(line)
+    for name, label in block_labels.items():
+        body.append(_paragraph(label, bold=True))
+        body.append(_control(name, _paragraph(f"[{label}]")))
     section = etree.SubElement(body, _w("sectPr"))
     etree.SubElement(section, _w("pgSz"), {_w(key): value for key, value in PAGE.items()})
     etree.SubElement(section, _w("pgMar"), {_w(side): MARGIN for side in ("top", "right", "bottom", "left")})
@@ -203,9 +151,7 @@ def starter(title, letterhead, number, labels, sections):
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("[Content_Types].xml", CONTENT_TYPES)
         archive.writestr("_rels/.rels", PACKAGE_RELATIONSHIPS)
-        archive.writestr("word/_rels/document.xml.rels", DOCUMENT_RELATIONSHIPS)
-        archive.writestr("word/styles.xml", STYLES)
-        archive.writestr("word/document.xml", _xml(document))
+        archive.writestr(BODY_PART, _xml(document))
     return buffer.getvalue()
 
 
@@ -226,78 +172,72 @@ def _parts(docx):
                 parts[info.filename] = etree.fromstring(archive.read(info), parser)
     except (zipfile.BadZipFile, etree.XMLSyntaxError, KeyError, ValueError) as error:
         raise ReportDocumentInvalid(str(error)) from None
-    if BODY not in parts:
+    if BODY_PART not in parts:
         raise ReportDocumentInvalid("The file has no document body.")
     return parts
 
 
 def _write(docx, parts, media=None):
     buffer = io.BytesIO()
+    added = media.files() if media else {}
     with zipfile.ZipFile(io.BytesIO(docx)) as source, zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as target:
-        added = media.files(source) if media and media.pictures else {}
         for info in source.infolist():
             if info.filename in added:
                 continue
             data = _xml(parts[info.filename]) if info.filename in parts else source.read(info)
             target.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED)
-        for filename, data in added.items():
-            target.writestr(filename, data, compress_type=zipfile.ZIP_DEFLATED)
+        for name, data in added.items():
+            target.writestr(name, data, compress_type=zipfile.ZIP_DEFLATED)
     return buffer.getvalue()
 
 
 class _Media:
-    """The pictures a filled body prints, each stored once, with the relationship that names it."""
+    """The images fill() adds to the document's body: each one a part, a relationship of the body and the PNG type."""
 
-    def __init__(self, images):
-        # The bytes of the pictures the blocks name by a key.
+    def __init__(self, docx, images):
+        self.docx = docx
         self.images = images
-        # Relationship id of each picture, by its file name in the package.
-        self.pictures = {}
-        self._data = {}
-        self._types = {}
+        self.used = {}
+        self.drawings = 0
 
-    def add(self, data):
-        """The relationship id and the size of the picture, or None when the bytes are no picture MediLab prints."""
-        try:
-            with Image.open(io.BytesIO(data)) as picture:
-                extension, media_type = IMAGE_FORMATS[picture.format or ""]
-                size = picture.size
-        except (UnidentifiedImageError, KeyError, OSError, ValueError):
+    def relationship(self, key):
+        """The relationship id of the image of the key, or None when there is no such image."""
+        if not self.images.get(key):
             return None
-        filename = f"word/media/medilab-{hashlib.sha256(data).hexdigest()[:16]}.{extension}"
-        self._data[filename] = data
-        self._types[extension] = media_type
-        return self.pictures.setdefault(filename, f"rIdMedilab{len(self.pictures) + 1}"), size
+        if key not in self.used:
+            self.used[key] = f"rIdMediLabSignature{len(self.used) + 1}"
+        return self.used[key]
 
-    def files(self, source):
-        """The parts to add to or replace in the package: the pictures, the body's relationships naming them and the
-        content types of their formats."""
-        names = source.namelist()
-        relationships = (
-            etree.fromstring(source.read(BODY_RELATIONSHIPS))
-            if BODY_RELATIONSHIPS in names
-            else etree.fromstring(f'<Relationships xmlns="{PACKAGE_RELATIONSHIPS_NS}"/>')
+    def files(self):
+        if not self.used:
+            return {}
+        with zipfile.ZipFile(io.BytesIO(self.docx)) as archive:
+            names = set(archive.namelist())
+            types = archive.read(CONTENT_TYPES_PART) if CONTENT_TYPES_PART in names else CONTENT_TYPES.encode()
+            relationships = archive.read(BODY_RELATIONSHIPS) if BODY_RELATIONSHIPS in names else None
+        parser = etree.XMLParser(resolve_entities=False, no_network=True)
+        root = (
+            etree.fromstring(relationships, parser)
+            if relationships
+            else etree.Element(f"{{{RELATIONSHIPS}}}Relationships", nsmap=cast("dict", {None: RELATIONSHIPS}))
         )
-        known = {relationship.get("Id") for relationship in relationships}
-        for filename, relationship_id in self.pictures.items():
-            if relationship_id not in known:
-                etree.SubElement(
-                    relationships,
-                    f"{{{PACKAGE_RELATIONSHIPS_NS}}}Relationship",
-                    {"Id": relationship_id, "Type": IMAGE_RELATIONSHIP, "Target": filename.removeprefix("word/")},
-                )
-        types = etree.fromstring(source.read(CONTENT_TYPES_PART))
-        declared = {default.get("Extension", "").lower() for default in types}
-        for extension, media_type in self._types.items():
-            if extension not in declared:
-                etree.SubElement(
-                    types, f"{{{CONTENT_TYPES_NS}}}Default", {"Extension": extension, "ContentType": media_type}
-                )
-        return {
-            **{filename: data for filename, data in self._data.items() if filename not in names},
-            BODY_RELATIONSHIPS: _xml(relationships),
-            CONTENT_TYPES_PART: _xml(types),
-        }
+        for old in [item for item in root if item.get("Id") in self.used.values()]:
+            root.remove(old)
+        files = {}
+        for key, relationship in self.used.items():
+            target = f"media/{relationship}.png"
+            files[f"word/{target}"] = self.images[key]
+            etree.SubElement(
+                root, f"{{{RELATIONSHIPS}}}Relationship", {"Id": relationship, "Type": IMAGE_TYPE, "Target": target}
+            )
+        files[BODY_RELATIONSHIPS] = _xml(root)
+        content_types = etree.fromstring(types, parser)
+        if not any((item.get("Extension") or "").lower() == "png" for item in content_types):
+            etree.SubElement(
+                content_types, f"{{{CONTENT_TYPES_NS}}}Default", {"Extension": "png", "ContentType": "image/png"}
+            )
+        files[CONTENT_TYPES_PART] = _xml(content_types)
+        return files
 
 
 def _xml(root):
@@ -351,93 +291,77 @@ def _block(item, media=None):
     kind, *values = item
     if kind == "paragraph":
         return _paragraph(*values)
-    if kind == "details":
-        return _details(*values)
-    if kind == "signatures":
-        return _signatures(values[0], media)
+    if kind == "signature":
+        text, image_key = values
+        return _signature(text, image_key, media)
     if kind == "signature_box":
         return _signature_box(*values)
-    return _table(*values)
-
-
-def _table(header, rows, widths, aligns):
-    widths = _shares(widths or [1] * len(header))
-    aligns = aligns or [None] * len(header)
-    grid = _grid(widths, borders=True)
-    line = etree.SubElement(grid, _w("tr"))
-    etree.SubElement(etree.SubElement(line, _w("trPr")), _w("tblHeader"))
-    for cell, width in zip(header, widths, strict=True):
-        _cell(line, width, fill=HEADER_FILL).append(_paragraph(cell, bold=True, align=CENTER))
-    for row in rows:
+    header, rows = values
+    grid = etree.Element(_w("tbl"))
+    properties = etree.SubElement(grid, _w("tblPr"))
+    etree.SubElement(properties, _w("tblW"), {_w("w"): "5000", _w("type"): "pct"})
+    borders = etree.SubElement(properties, _w("tblBorders"))
+    for side in ("top", "left", "bottom", "right", "insideH", "insideV"):
+        etree.SubElement(borders, _w(side), {_w("val"): "single", _w("sz"): "4", _w("space"): "0", _w("color"): "auto"})
+    columns = etree.SubElement(grid, _w("tblGrid"))
+    for _column in header:
+        etree.SubElement(columns, _w("gridCol"), {_w("w"): str(9638 // max(len(header), 1))})
+    for cells, bold in [(header, True)] + [(row, False) for row in rows]:
         line = etree.SubElement(grid, _w("tr"))
-        for cell, width, align in zip(row, widths, aligns, strict=True):
-            _cell(line, width).append(_paragraph(cell, align=align))
+        for cell in cells:
+            column = etree.SubElement(line, _w("tc"))
+            column.append(_paragraph(cell, bold))
     return grid
 
 
-def _details(rows):
-    widths = [LABEL_WIDTH, CONTENT_WIDTH - LABEL_WIDTH]
-    grid = _grid(widths)
-    for label, value in rows:
-        line = etree.SubElement(grid, _w("tr"))
-        _cell(line, widths[0]).append(_paragraph(label, bold=True))
-        _cell(line, widths[1]).append(_paragraph(value))
-    return grid
-
-
-def _signatures(signers, media=None):
-    widths = _shares([1] * min(len(signers), SIGNERS_PER_ROW))
-    grid = _grid(widths)
-    for start in range(0, len(signers), SIGNERS_PER_ROW):
-        line = etree.SubElement(grid, _w("tr"))
-        etree.SubElement(etree.SubElement(line, _w("trPr")), _w("cantSplit"))
-        for (level, name, *picture), width in zip(signers[start : start + SIGNERS_PER_ROW], widths, strict=False):
-            cell = _cell(line, width)
-            cell.append(_paragraph(level, bold=True, align=CENTER))
-            data = picture[0] if picture else None
-            if media and isinstance(data, str):
-                data = media.images.get(data)
-            signed = _picture(data, media) if data and media else None
-            if signed is not None:
-                cell.append(signed)
-            else:
-                # The room a handwritten signature takes.
-                for _line in range(3):
-                    cell.append(_paragraph(""))
-            cell.append(_paragraph(name, bold=True, align=CENTER))
-    return grid
-
-
-def _picture(data, media):
-    """A centered paragraph printing the picture within the room of a signature, or None when it cannot print."""
-    stored = media.add(data)
-    if not stored:
-        return None
-    relationship_id, (width, height) = stored
-    scale = min(SIGNATURE_BOX[0] / max(width, 1), SIGNATURE_BOX[1] / max(height, 1))
-    size = {"cx": str(int(width * scale)), "cy": str(int(height * scale))}
-    line = _paragraph("", align=CENTER)
-    drawing = etree.SubElement(etree.SubElement(line, _w("r")), _w("drawing"))
-    inline = etree.SubElement(
-        drawing, f"{{{WP}}}inline", {"distT": "0", "distB": "0", "distL": "0", "distR": "0"}, nsmap={"wp": WP}
-    )
-    etree.SubElement(inline, f"{{{WP}}}extent", size)
-    etree.SubElement(inline, f"{{{WP}}}docPr", {"id": "1", "name": "Signature"})
-    graphic = etree.SubElement(inline, f"{{{A}}}graphic", nsmap={"a": A})
-    data_node = etree.SubElement(graphic, f"{{{A}}}graphicData", {"uri": PIC})
-    picture = etree.SubElement(data_node, f"{{{PIC}}}pic", nsmap={"pic": PIC})
-    properties = etree.SubElement(picture, f"{{{PIC}}}nvPicPr")
-    etree.SubElement(properties, f"{{{PIC}}}cNvPr", {"id": "0", "name": "Signature"})
-    etree.SubElement(properties, f"{{{PIC}}}cNvPicPr")
-    fill_node = etree.SubElement(picture, f"{{{PIC}}}blipFill")
-    etree.SubElement(fill_node, f"{{{A}}}blip", {f"{{{R}}}embed": relationship_id}, nsmap={"r": R})
-    etree.SubElement(etree.SubElement(fill_node, f"{{{A}}}stretch"), f"{{{A}}}fillRect")
-    shape = etree.SubElement(picture, f"{{{PIC}}}spPr")
-    transform = etree.SubElement(shape, f"{{{A}}}xfrm")
-    etree.SubElement(transform, f"{{{A}}}off", {"x": "0", "y": "0"})
-    etree.SubElement(transform, f"{{{A}}}ext", size)
-    etree.SubElement(etree.SubElement(shape, f"{{{A}}}prstGeom", {"prst": "rect"}), f"{{{A}}}avLst")
+def _signature(text, image_key, media):
+    # One paragraph: the image, a line break and the text, so the text reads back as the paragraph's text.
+    line = etree.Element(_w("p"))
+    relationship = media.relationship(image_key) if media else None
+    if relationship:
+        image = media.images[image_key]
+        width, height = _image_size(image)
+        run = etree.SubElement(line, _w("r"))
+        media.drawings += 1
+        run.append(_drawing(relationship, width, height, media.drawings))
+        etree.SubElement(run, _w("br"))
+    line.append(_run(text))
     return line
+
+
+def _image_size(image):
+    # In EMU: 1.2 cm high, at most 4 cm wide, keeping the image's proportions.
+    with Image.open(io.BytesIO(image)) as opened:
+        pixels_wide, pixels_high = opened.size
+    height = SIGNATURE_HEIGHT_EMU
+    width = round(height * pixels_wide / max(pixels_high, 1))
+    if width > SIGNATURE_MAX_WIDTH_EMU:
+        width, height = SIGNATURE_MAX_WIDTH_EMU, round(SIGNATURE_MAX_WIDTH_EMU * pixels_high / max(pixels_wide, 1))
+    return width, height
+
+
+def _drawing(relationship, width, height, number):
+    wp, a, pic = (f"{{{DRAWING_NS[name]}}}" for name in ("wp", "a", "pic"))
+    drawing = etree.Element(_w("drawing"), nsmap={"wp": DRAWING_NS["wp"], "a": DRAWING_NS["a"]})
+    inline = etree.SubElement(drawing, f"{wp}inline", {"distT": "0", "distB": "0", "distL": "0", "distR": "0"})
+    etree.SubElement(inline, f"{wp}extent", {"cx": str(width), "cy": str(height)})
+    picture_id = str(DRAWING_ID_BASE + number)
+    etree.SubElement(inline, f"{wp}docPr", {"id": picture_id, "name": f"Signature {number}"})
+    graphic = etree.SubElement(inline, f"{a}graphic")
+    data = etree.SubElement(graphic, f"{a}graphicData", {"uri": DRAWING_NS["pic"]})
+    picture = etree.SubElement(data, f"{pic}pic", nsmap={"pic": DRAWING_NS["pic"]})
+    names = etree.SubElement(picture, f"{pic}nvPicPr")
+    etree.SubElement(names, f"{pic}cNvPr", {"id": picture_id, "name": f"signature-{number}.png"})
+    etree.SubElement(names, f"{pic}cNvPicPr")
+    fill = etree.SubElement(picture, f"{pic}blipFill")
+    etree.SubElement(fill, f"{a}blip", {f"{{{DRAWING_NS['r']}}}embed": relationship}, nsmap={"r": DRAWING_NS["r"]})
+    etree.SubElement(etree.SubElement(fill, f"{a}stretch"), f"{a}fillRect")
+    shape = etree.SubElement(picture, f"{pic}spPr")
+    transform = etree.SubElement(shape, f"{a}xfrm")
+    etree.SubElement(transform, f"{a}off", {"x": "0", "y": "0"})
+    etree.SubElement(transform, f"{a}ext", {"cx": str(width), "cy": str(height)})
+    etree.SubElement(etree.SubElement(shape, f"{a}prstGeom", {"prst": "rect"}), f"{a}avLst")
+    return drawing
 
 
 def _signature_box(marker):
@@ -471,67 +395,19 @@ def _signature_box(marker):
     return grid
 
 
-def _shares(weights):
-    """The page width shared between columns by weight, in twentieths of a point."""
-    return [CONTENT_WIDTH * weight // sum(weights) for weight in weights]
-
-
-def _grid(widths, borders=False):
-    grid = etree.Element(_w("tbl"))
-    properties = etree.SubElement(grid, _w("tblPr"))
-    etree.SubElement(properties, _w("tblW"), {_w("w"): "5000", _w("type"): "pct"})
-    if borders:
-        lines = etree.SubElement(properties, _w("tblBorders"))
-        for side in ("top", "left", "bottom", "right", "insideH", "insideV"):
-            etree.SubElement(
-                lines, _w(side), {_w("val"): "single", _w("sz"): "4", _w("space"): "0", _w("color"): "auto"}
-            )
-    etree.SubElement(properties, _w("tblLayout"), {_w("type"): "fixed"})
-    margins = etree.SubElement(properties, _w("tblCellMar"))
-    for side, space in (("top", "40"), ("left", "80"), ("bottom", "40"), ("right", "80")):
-        etree.SubElement(margins, _w(side), {_w("w"): space, _w("type"): "dxa"})
-    columns = etree.SubElement(grid, _w("tblGrid"))
-    for width in widths:
-        etree.SubElement(columns, _w("gridCol"), {_w("w"): str(width)})
-    return grid
-
-
-def _cell(line, width, fill=None):
-    cell = etree.SubElement(line, _w("tc"))
-    properties = etree.SubElement(cell, _w("tcPr"))
-    etree.SubElement(properties, _w("tcW"), {_w("w"): str(width), _w("type"): "dxa"})
-    if fill:
-        etree.SubElement(properties, _w("shd"), {_w("val"): "clear", _w("color"): "auto", _w("fill"): fill})
-    return cell
-
-
-def _bound_line(name, label, align=None):
-    """A paragraph holding a scalar binding after its label."""
-    line = _paragraph(f"{label}: ", align=align)
-    line.append(_control(name, _run(f"[{label}]")))
-    return line
-
-
-def _paragraph(text, bold=False, align=None, size=None):
+def _paragraph(text, bold=False):
     line = etree.Element(_w("p"))
-    if align:
-        etree.SubElement(etree.SubElement(line, _w("pPr")), _w("jc"), {_w("val"): align})
     if text:
-        line.append(_run(text, bold=bold, size=size))
+        line.append(_run(text, bold=bold))
     return line
 
 
-def _run(text, style=None, bold=False, size=None):
+def _run(text, style=None, bold=False):
     run = etree.Element(_w("r"))
     if style is not None:
         run.append(etree.fromstring(etree.tostring(style)))
-    elif bold or size:
-        properties = etree.SubElement(run, _w("rPr"))
-        if bold:
-            etree.SubElement(properties, _w("b"))
-        if size:
-            etree.SubElement(properties, _w("sz"), {_w("val"): size})
-            etree.SubElement(properties, _w("szCs"), {_w("val"): size})
+    elif bold:
+        etree.SubElement(etree.SubElement(run, _w("rPr")), _w("b"))
     node = etree.SubElement(run, _w("t"))
     node.text = text
     node.set(XML_SPACE, "preserve")

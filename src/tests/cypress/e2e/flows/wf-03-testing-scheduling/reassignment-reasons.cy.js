@@ -49,7 +49,7 @@ describe("Task reassignment reasons", () => {
     cy.then(() => cy.openRecord(task));
     cy.contains(".o_statusbar_buttons button", /^Assign$/).click();
     cy.get(".modal .o_field_widget[name=assignee_id]").should("be.visible");
-    pick("assignee_id", "Lý Văn Hùng");
+    pick("assignee_id", "Ly Van Hung");
     cy.get(".modal .o_field_widget[name=reason] textarea").type("   ");
     cy.get(".modal:visible").then(($dialog) => {
       const dialog = $dialog[0];
@@ -61,12 +61,12 @@ describe("Task reassignment reasons", () => {
       cy.get(".o_error_dialog button.btn-primary").click();
       cy.get(".o_error_dialog").should("not.exist");
       cy.get(".modal:visible").should(($current) => expect($current[0]).to.equal(dialog));
-      cy.get(".modal .o_field_widget[name=reason] textarea").clear().type("Lý Văn Hùng will finish this task.");
+      cy.get(".modal .o_field_widget[name=reason] textarea").clear().type("Ly Van Hung will finish this task.");
       cy.get(".modal button[name=action_confirm]").click();
       cy.get(".modal").should("not.exist");
       snapshot(task).should(({ task: saved, events }) => {
-        expect(saved.assignee_id[1]).to.equal("Lý Văn Hùng");
-        expect(saved.reassign_reason).to.equal("Lý Văn Hùng will finish this task.");
+        expect(saved.assignee_id[1]).to.equal("Ly Van Hung");
+        expect(saved.reassign_reason).to.equal("Ly Van Hung will finish this task.");
         expect(saved.status).to.equal("assigned");
         expect(saved.department_id[1]).to.equal("Chemistry");
         expect(events).to.be.empty;

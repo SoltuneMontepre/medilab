@@ -8,19 +8,12 @@ export const TESTER = "demo.tester";
 export const OTHER_TESTER = "demo.chemistry_tester";
 export const ADMINISTRATOR = "demo.administrator";
 
-// Parameters that sol_demo seeds: lead runs on the Chemistry machines, pH in Chemistry without one, coliforms in
-// Microbiology, and nitrite on the UV-Vis spectrophotometer alone, on domestic or ground water.
+// Parameters that sol_demo seeds: lead runs on the Chemistry machines, pH in Chemistry without one, coliforms in Microbiology.
 export const PARAMETERS = {
   lead: "sol_demo.demo_test_parameter_lead",
   ph: "sol_demo.demo_test_parameter_ph",
   coliforms: "sol_demo.demo_test_parameter_coliforms",
-  nitrite: "sol_demo.demo_test_parameter_nitrite",
-};
-
-// Sample types that sol_demo seeds, with the name a customer gives such a sample.
-export const WATERS = {
-  bottled: { sampleType: "sol_demo.demo_sample_type_bottled_water", name: "Nước đóng chai" },
-  domestic: { sampleType: "sol_demo.demo_sample_type_domestic_water", name: "Nước sinh hoạt" },
+  chromium: "sol_demo.demo_test_parameter_chromium_vi",
 };
 
 export const PEOPLE = {
@@ -85,17 +78,14 @@ export const testingTasks = helper("testingTasks", function testingTasks(sample)
   );
 });
 
-// A sample of the water, bottled by default, received in good condition, whose tests, in the order of the parameters,
-// wait as testing tasks in the queues of their departments. Its results are promised `days` from today, so its tests
-// are due that many days less the safety margin.
-export const receivedSample = helper("receivedSample", function receivedSample(
-  parameters = [PARAMETERS.lead],
-  { days = 30, water = WATERS.bottled } = {},
-) {
+// A sample received in good condition, whose tests, in the order of the parameters, wait as testing tasks in the queues
+// of their departments. Its results are promised `days` from today, so its tests are due that many days less the safety
+// margin.
+export const receivedSample = helper("receivedSample", function receivedSample(parameters = [PARAMETERS.lead], { days = 30 } = {}) {
   const sample = { model: "medilab.sample" };
   const parameterIds = [];
   refAs(RECEPTION, "sol_demo.demo_customer_green_farm").then(({ id }) => (sample.customerId = id));
-  refAs(RECEPTION, water.sampleType).then(({ id }) => (sample.typeId = id));
+  refAs(RECEPTION, "sol_demo.demo_sample_type_bottled_water").then(({ id }) => (sample.typeId = id));
   parameters.forEach((parameter) => refAs(RECEPTION, parameter).then(({ id }) => parameterIds.push(id)));
   cy.then(() =>
     callAs(RECEPTION, "medilab.test.request", "create", [
@@ -107,7 +97,7 @@ export const receivedSample = helper("receivedSample", function receivedSample(
             0,
             0,
             {
-              customer_sample_name: `${water.name} ${Date.now()}`,
+              customer_sample_name: `Nước đóng chai ${Date.now()}`,
               sample_type_id: sample.typeId,
               physical_state: "liquid",
               test_ids: parameterIds.map((id) => [0, 0, { parameter_id: id }]),
@@ -196,10 +186,10 @@ export function approveThroughScreen() {
   return cy.get(".o_statusbar_buttons button[name=action_approve_booking]").should("not.exist");
 }
 
-// A nitrite test assigned to the tester and booked, whose booking the role cancels on its form. Yields the test, the
+// A chromium test assigned to the tester and booked, whose booking the role cancels on its form. Yields the test, the
 // booking and the ids of its events.
 export function cancelledThroughScreen(role) {
-  return assignedNitrite().then(({ test }) => {
+  return assignedChromium().then(({ test }) => {
     // The freed slot must still lie ahead when the test is recommended again.
     awayFromQuarterHour();
     return book(test).then((booking) => {
@@ -258,21 +248,18 @@ export function bookedLead() {
   return assignedLead().then(({ sample, test }) => book(test).then((booking) => ({ sample, test, booking })));
 }
 
-// A nitrite test of a received domestic water sample, assigned to the tester.
-export function assignedNitrite(options) {
-  return receivedSample([PARAMETERS.nitrite], { water: WATERS.domestic, ...options }).then((sample) =>
-    assign(sample).then(() => ({ sample, test: sample.tests[0] })),
-  );
+export function assignedChromium(options) {
+  return receivedSample([PARAMETERS.chromium], options).then((sample) => assign(sample).then(() => ({ sample, test: sample.tests[0] })));
 }
 
 // The dedicated colour-development method has one machine, so this does not fill unrelated machines' queues.
 export function bookedOnOneMachine() {
   let taken;
-  return assignedNitrite()
+  return assignedChromium()
     .then(({ test }) => book(test))
     .then((booking) => {
       taken = booking;
-      return assignedNitrite();
+      return assignedChromium();
     })
     .then(({ test }) => book(test))
     .then((booking) => {

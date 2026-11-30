@@ -14,7 +14,6 @@ import {
   PARAMETERS,
   PEOPLE,
   TESTER,
-  WATERS,
   approveThroughScreen,
   checkpointSettings,
   enableReminders,
@@ -35,8 +34,7 @@ const APPROVED = "sol_laboratory.event_machine_booking_approved";
 const REMINDER = "task.reminder";
 const ACTIONS = ".o_form_view .o_statusbar_buttons";
 const MINUTE = 60000;
-const AUTHORIZATION = "sol_demo.demo_parameter_authorization_chemistry_tester_nitrite";
-const NITRITE = "Nitrite (NO₂⁻)";
+const AUTHORIZATION = "sol_demo.demo_parameter_authorization_chemistry_tester_chromium_vi";
 
 // Records a test makes outside the shared fixtures, which afterEach removes or restores.
 let cleanup = [];
@@ -68,10 +66,10 @@ function messagesOf(record, subtypeCode) {
   ], { fields: ["subject", "notification_ids"] });
 }
 
-// The first day from tomorrow on whose evening, from 17:00 to 01:00 in the zone, Đặng Thị Lan has no OverTime yet: the demo
+// The first day from tomorrow on whose evening, from 17:00 to 01:00 in the zone, Dang Thi Lan has no OverTime yet: the demo
 // data plans OverTime for her on the next evenings.
 function freeEvening(zone) {
-  return callAs(ADMINISTRATOR, "medilab.overtime", "search_read", [[["person_id.name", "=", "Đặng Thị Lan"], ["ends_at", ">", odooTime(Date.now())]]], {
+  return callAs(ADMINISTRATOR, "medilab.overtime", "search_read", [[["person_id.name", "=", "Dang Thi Lan"], ["ends_at", ">", odooTime(Date.now())]]], {
     fields: ["starts_at", "ends_at"],
   }).then((overtimes) => {
     for (let days = 1; days <= 60; days += 1) {
@@ -80,7 +78,7 @@ function freeEvening(zone) {
       const to = utcTime(day, 25, zone);
       if (!overtimes.some(({ starts_at, ends_at }) => Date.parse(`${starts_at}Z`) < to && from < Date.parse(`${ends_at}Z`))) return day;
     }
-    throw new Error("Đặng Thị Lan has OverTime on every evening of the next 60 days.");
+    throw new Error("Dang Thi Lan has OverTime on every evening of the next 60 days.");
   });
 }
 
@@ -104,13 +102,13 @@ describe("WF-03 manual test cases: task assignment and claiming", () => {
       cy.contains(".o_searchview_facet", "Mine").should("be.visible");
       cy.get(".o_searchview_facet").should("not.contain", "To Claim");
       cy.contains(".o_data_row", "pH").should("contain", sample.code).and("contain", "Assigned");
-      step("My Tasks lists the testing task, assigned to Lý Văn Hùng");
+      step("My Tasks lists the testing task, assigned to Ly Van Hung");
       cy.visit("/odoo/my-tasks");
       search(ph.task.name);
-      cy.contains(".o_data_row", ph.task.name).should("contain", "Lý Văn Hùng");
+      cy.contains(".o_data_row", ph.task.name).should("contain", "Ly Van Hung");
       cy.readRecord(ph.task, ["status", "assignee_id"]).should((task) => {
         expect(task.status).to.equal("assigned");
-        expect(task.assignee_id[1]).to.equal("Lý Văn Hùng");
+        expect(task.assignee_id[1]).to.equal("Ly Van Hung");
       });
       expect(ph.task.name).to.equal(`${sample.code}: pH`);
     });
@@ -124,19 +122,19 @@ describe("WF-03 manual test cases: task assignment and claiming", () => {
       openMenu(MENU.tasks, MENU.departmentQueue);
       search(sample.code, { grouped: true });
       cy.contains(".o_data_row", lead.task.name).find("button[name=action_assign_sample]").click();
-      pick("assignee_id", "Hoàng Văn Minh");
+      pick("assignee_id", "Hoang Van Minh");
       cy.get(".modal button[name=action_confirm]").click();
       cy.get(".modal").should("not.exist");
       testingTasks(sample).should(([task]) => {
         expect(task.status).to.equal("assigned");
-        expect(task.assignee_id[1]).to.equal("Hoàng Văn Minh");
+        expect(task.assignee_id[1]).to.equal("Hoang Van Minh");
       });
       step("The head approves the booking of the Lead (Pb) test");
       cy.openRecord(lead);
       approveThroughScreen();
       openBooking(lead, HEAD).then((booking) => {
         expect(booking.status).to.equal("scheduled");
-        expect(booking.person_id[1]).to.equal("Hoàng Văn Minh");
+        expect(booking.person_id[1]).to.equal("Hoang Van Minh");
         step("Neither a Task assigned nor a Machine booking approved notice reaches the head");
         partnerOf(HEAD).then((head) => {
           notices(ASSIGNED, lead.task).should(({ partners }) => expect(partners).not.to.include(head));
@@ -179,22 +177,22 @@ describe("WF-03 manual test cases: task assignment and claiming", () => {
 
 describe("WF-03 manual test cases: booking proposal and head approval", () => {
   it("MTC-WF03-019 keeps the plan and the booking to the way of testing the customer accepted", () => {
-    assignedSample({ accepted: "sol_demo.demo_parameter_method_lead_icpoes" }).then(({ test }) => {
+    assignedSample({ accepted: "sol_demo.demo_parameter_method_lead_icpms" }).then(({ test }) => {
       step("The head of department reads the accepted way of testing and the recommendation");
       cy.signInAs("head_of_department");
       cy.openRecord(test);
-      cy.get(".o_field_widget[name=accepted_method_id]").should("contain", "SMEWW 3120:2023");
+      cy.get(".o_field_widget[name=accepted_method_id]").should("contain", "ISO 17294-2:2016");
       cy.get(".o_field_widget[name=accepted_method_id]").find("input").should("not.exist");
-      cy.get(".o_field_widget[name=recommended_method_id]").should("contain", "SMEWW 3120:2023");
-      cy.get(".o_field_widget[name=recommended_machine_id]").should("contain", "ICP-OES 1");
+      cy.get(".o_field_widget[name=recommended_method_id]").should("contain", "ISO 17294-2:2016");
+      cy.get(".o_field_widget[name=recommended_machine_id]").should("contain", "ICP-MS 1");
       step("The head approves the booking, which keeps to the accepted way");
       approveThroughScreen();
-      machineByCode("ICPOES-01").then((icpoes) =>
-        refAs(HEAD, "sol_demo.demo_parameter_method_lead_icpoes").then((accepted) => {
+      machineByCode("ICPMS-01").then((icpms) =>
+        refAs(HEAD, "sol_demo.demo_parameter_method_lead_icpms").then((accepted) => {
           openBooking(test, HEAD).should((booking) => {
             expect(booking.status).to.equal("scheduled");
-            expect(booking.machine_id[0]).to.equal(icpoes.id);
-            expect(booking.method_id[1]).to.equal("SMEWW 3120:2023");
+            expect(booking.machine_id[0]).to.equal(icpms.id);
+            expect(booking.method_id[1]).to.equal("ISO 17294-2:2016");
           });
           cy.readRecord(test, ["parameter_method_id", "accepted_method_id"]).should((read) => {
             expect(read.parameter_method_id[0]).to.equal(accepted.id);
@@ -206,12 +204,12 @@ describe("WF-03 manual test cases: booking proposal and head approval", () => {
   });
 
   it("MTC-WF03-025 stops booking a test for a tester whose authorization was removed, until it goes to an authorized tester", () => {
-    assignedSample({ parameter: PARAMETERS.nitrite, person: PEOPLE.chemistryTester, water: WATERS.domestic }).then(({ test }) => {
+    assignedSample({ parameter: PARAMETERS.chromium, person: PEOPLE.chemistryTester }).then(({ test }) => {
       openBooking(test, HEAD).its("status").should("eq", "proposed");
       // The deleted authorization comes back under its demo external ID, which other tests may resolve.
       cleanup.push(() =>
         refAs(LAB_HEAD, PEOPLE.chemistryTester).then((person) =>
-          refAs(LAB_HEAD, PARAMETERS.nitrite).then((parameter) =>
+          refAs(LAB_HEAD, PARAMETERS.chromium).then((parameter) =>
             callAs(LAB_HEAD, "medilab.parameter.authorization", "search", [[["person_id", "=", person.id], ["parameter_id", "=", parameter.id]]]).then(
               (found) => {
                 if (found.length) return;
@@ -229,31 +227,31 @@ describe("WF-03 manual test cases: booking proposal and head approval", () => {
           ),
         ),
       );
-      step(`The lab head deletes the authorization of Lý Văn Hùng for ${NITRITE}`);
+      step("The lab head deletes the authorization of Ly Van Hung for Chromium (VI)");
       cy.signInAs("lab_head");
       cy.visit("/odoo/parameter-authorizations");
-      search("Lý Văn Hùng", { field: "Person" });
-      cy.contains(".o_data_row", NITRITE).find(".o_list_record_selector input").check();
+      search("Ly Van Hung", { field: "Person" });
+      cy.contains(".o_data_row", "Chromium (VI)").find(".o_list_record_selector input").check();
       cy.contains("button", "Actions").click();
       cy.contains(".o-dropdown-item", /^Delete$/).click();
       cy.contains(".modal button", /^Delete$/).click();
       cy.get(".modal").should("not.exist");
-      callAs(ADMINISTRATOR, "medilab.parameter.authorization", "search_count", [[["person_id.name", "=", "Lý Văn Hùng"], ["parameter_id.name", "=", NITRITE]]]).should("eq", 0);
-      step("The head of department finds the test still with Lý Văn Hùng, without a recommendation");
+      callAs(ADMINISTRATOR, "medilab.parameter.authorization", "search_count", [[["person_id.name", "=", "Ly Van Hung"], ["parameter_id.name", "=", "Chromium (VI)"]]]).should("eq", 0);
+      step("The head of department finds the test still with Ly Van Hung, without a recommendation");
       cy.signInAs("head_of_department");
       cy.openRecord(test);
       cy.get(".o_field_widget[name=status]").should("be.visible");
       cy.readRecord(test.task, ["assignee_id", "status"]).should((task) => {
-        expect(task.assignee_id[1]).to.equal("Lý Văn Hùng");
+        expect(task.assignee_id[1]).to.equal("Ly Van Hung");
         expect(task.status).to.equal("assigned");
       });
       cy.get(".o_field_widget[name=recommended_start]").should("not.exist");
       cy.get(`${ACTIONS} button[name=action_approve_booking]`).should("not.exist");
-      step("The head reassigns the task to Đặng Thị Lan with a reason");
+      step("The head reassigns the task to Dang Thi Lan with a reason");
       cy.openRecord(test.task);
       cy.contains(`${ACTIONS} button`, /^Assign$/).click();
-      pick("assignee_id", "Đặng Thị Lan");
-      cy.get(".modal .o_field_widget[name=reason] textarea").type(`Lý Văn Hùng is no longer authorized for ${NITRITE}.`);
+      pick("assignee_id", "Dang Thi Lan");
+      cy.get(".modal .o_field_widget[name=reason] textarea").type("Ly Van Hung is no longer authorized for Chromium (VI).");
       cy.get(".modal button[name=action_confirm]").click();
       cy.get(".modal", { timeout: 120000 }).should("not.exist");
       step("The test shows a recommendation and Approve Booking again");
@@ -296,8 +294,8 @@ describe("WF-03 manual test cases: booking proposal and head approval", () => {
       cy.visit("/odoo/machines");
       toggleFilter("Calibration Overdue");
       cy.contains(".o_data_row", "UV-Vis spectrophotometer 1").should("be.visible");
-      step(`The head of department assigns a ${NITRITE} test, which gets no slot`);
-      assignedSample({ parameter: PARAMETERS.nitrite, water: WATERS.domestic }).then((sample) => {
+      step("The head of department assigns a Chromium (VI) test, which gets no slot");
+      assignedSample({ parameter: PARAMETERS.chromium }).then((sample) => {
         const { test } = sample;
         cy.signInAs("head_of_department");
         cy.openRecord(test);
@@ -336,7 +334,7 @@ describe("WF-03 manual test cases: booking proposal and head approval", () => {
     displayZone(HEAD).then((zone) => freeEvening(zone).then((day) => {
       const at = (hour) => odooTime(utcTime(day, hour, zone));
       const recorded = () =>
-        callAs(ADMINISTRATOR, "medilab.overtime", "search_read", [[["person_id.name", "=", "Đặng Thị Lan"], ["reason", "like", reason]]], {
+        callAs(ADMINISTRATOR, "medilab.overtime", "search_read", [[["person_id.name", "=", "Dang Thi Lan"], ["reason", "like", reason]]], {
           fields: ["starts_at", "ends_at", "reason", "write_date"],
           order: "id",
         });
@@ -349,7 +347,7 @@ describe("WF-03 manual test cases: booking proposal and head approval", () => {
       step("The head of department records OverTime that ends before it starts");
       cy.signInAs("head_of_department");
       newRecord(() => openMenu(MENU.laboratory, MENU.schedule, MENU.overtime));
-      pick("person_id", "Đặng Thị Lan");
+      pick("person_id", "Dang Thi Lan");
       typeTime(at(22), zone);
       typeTime(at(21), zone, "ends_at");
       cy.get('.o_field_widget[name="reason"] textarea').type(reason);
@@ -382,28 +380,28 @@ describe("WF-03 manual test cases: booking proposal and head approval", () => {
       step("OverTime without a reason is not saved");
       recorded().then((before) => {
         newRecord("/odoo/overtimes");
-        pick("person_id", "Đặng Thị Lan");
+        pick("person_id", "Dang Thi Lan");
         typeTime(at(18), zone);
         typeTime(at(19), zone, "ends_at");
         cy.get(".o_form_button_save").click();
         cy.get(".o_field_widget[name=reason]").should("have.class", "o_field_invalid");
         recorded().should("deep.equal", before);
-        callAs(ADMINISTRATOR, "medilab.overtime", "search_count", [[["person_id.name", "=", "Đặng Thị Lan"], ["starts_at", "=", at(18)]]]).should("eq", 0);
+        callAs(ADMINISTRATOR, "medilab.overtime", "search_count", [[["person_id.name", "=", "Dang Thi Lan"], ["starts_at", "=", at(18)]]]).should("eq", 0);
       });
       step("The head is not offered a tester of another department");
       cy.intercept("POST", "/web/dataset/call_kw/medilab.person/*").as("people");
-      cy.get(".o_field_widget[name=person_id] input").clear().type("Ngô Thị Mai");
+      cy.get(".o_field_widget[name=person_id] input").clear().type("Ngo Thi Mai");
       cy.wait("@people");
       cy.get(".o-autocomplete--dropdown-menu").then(($menu) => {
-        if (!$menu.text().includes("Ngô Thị Mai")) return;
+        if (!$menu.text().includes("Ngo Thi Mai")) return;
         // Offered, so saving OverTime for her must be refused.
         // Odoo rejects the page's request along with showing the refusal.
         cy.on("uncaught:exception", (error) => !/RPC_ERROR|Odoo Server Error/.test(`${error.name} ${error.message}`));
-        cy.contains(".o-autocomplete--dropdown-item a", "Ngô Thị Mai").click();
+        cy.contains(".o-autocomplete--dropdown-item a", "Ngo Thi Mai").click();
         cy.get('.o_field_widget[name="reason"] textarea').type(reason);
         cy.get(".o_form_button_save").click();
         cy.get(".o_error_dialog").should("be.visible").invoke("text").then((text) => cy.task("logStep", `Refusal: ${text.trim()}`));
-        callAs(ADMINISTRATOR, "medilab.overtime", "search_count", [[["person_id.name", "=", "Ngô Thị Mai"], ["reason", "like", reason]]]).should("eq", 0);
+        callAs(ADMINISTRATOR, "medilab.overtime", "search_count", [[["person_id.name", "=", "Ngo Thi Mai"], ["reason", "like", reason]]]).should("eq", 0);
       });
     }));
   });
@@ -486,7 +484,7 @@ describe("WF-03 manual test cases: room booking with the machine", () => {
   it("MTC-WF03-040 refuses a proposal whose room was taken meanwhile, then approves a new slot from the sample test", () => {
     const roomEvents = [];
     cleanup.push(() => roomEvents.length && callAs(ADMINISTRATOR, "calendar.event", "unlink", [roomEvents]));
-    assignedSample({ parameter: PARAMETERS.nitrite, water: WATERS.domestic }).then(({ test }) =>
+    assignedSample({ parameter: PARAMETERS.chromium }).then(({ test }) =>
       openBooking(test, HEAD).then((proposal) => {
         expect(proposal.status).to.equal("proposed");
         expect(proposal.starts_at, "the proposal's slot").to.be.a("string");
@@ -496,7 +494,7 @@ describe("WF-03 manual test cases: room booking with the machine", () => {
         cy.get(".o_switch_view.o_list").click();
         cy.get(".o_list_renderer").should("be.visible");
         toggleFilter("To Approve");
-        search("Đặng Thị Lan", { field: "Person" });
+        search("Dang Thi Lan", { field: "Person" });
         cy.contains(".o_data_row", proposal.display_name).find(".o_data_cell").first().click();
         cy.get(`${ACTIONS} button[name=action_approve]`).should("be.visible");
         step("The administrator books the Colorimetry room over the proposal's colour-development step");

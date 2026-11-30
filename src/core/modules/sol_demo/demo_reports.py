@@ -20,35 +20,35 @@ def seed_reports(env):
     if env.ref("sol_demo.demo_test_report_draft", raise_if_not_found=False):
         return
     lead = env.ref("sol_demo.demo_test_parameter_lead")
-    cadmium = env.ref("sol_demo.demo_test_parameter_cadmium")
+    ph = env.ref("sol_demo.demo_test_parameter_ph")
     lab_head = env.ref("sol_demo.demo_res_users_lab_head")
     requests = {
         "draft": _completed_request(
             env,
             (
-                ("Nước khoáng Suối Mát 500 mL lô 1001", (lead, cadmium)),
-                ("Nước tinh khiết Suối Mát 19 L lô 1002", (lead, cadmium)),
+                ("Nước khoáng Suối Mát 500 mL lô 1001", (lead, ph)),
+                ("Nước tinh khiết Suối Mát 19 L lô 1002", (lead, ph)),
             ),
-            cancelled=((1, cadmium),),
+            cancelled=((1, ph),),
             by_head=((1, lead),),
         ),
-        "rejected": _completed_request(env, (("Nước uống đóng chai Suối Mát 1 L lô 1003", (lead, cadmium)),)),
+        "rejected": _completed_request(env, (("Nước uống đóng chai Suối Mát 1 L lô 1003", (lead, ph)),)),
         "by_post": _completed_request(
             env,
-            (("Nước khoáng Suối Mát 330 mL lô 1004", (lead, cadmium)),),
+            (("Nước khoáng Suối Mát 330 mL lô 1004", (lead, ph)),),
             report_language="vi",
             delivery_method="post",
             delivery_note="Gửi bưu điện đến 12 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh",
         ),
         "by_email": _completed_request(
             env,
-            (("Suoi Mat mineral water 500 mL lot 1005", (lead, cadmium)),),
+            (("Suoi Mat mineral water 500 mL lot 1005", (lead, ph)),),
             report_language="en",
             delivery_method="email",
             report_recipient_id=env.ref("sol_demo.demo_res_partner_hoa").id,
         ),
-        "in_person": _completed_request(env, (("Nước uống đóng chai Suối Mát 5 L lô 1006", (lead, cadmium)),)),
-        "pending": _completed_request(env, (("Nước khoáng Suối Mát 1,5 L lô 1007", (lead, cadmium)),)),
+        "in_person": _completed_request(env, (("Nước uống đóng chai Suối Mát 5 L lô 1006", (lead, ph)),)),
+        "pending": _completed_request(env, (("Nước khoáng Suối Mát 1,5 L lô 1007", (lead, ph)),)),
     }
     reports = {
         name: env[MODEL_TEST_REPORT].search([("request_id", "=", request.id)]) for name, request in requests.items()
@@ -95,9 +95,9 @@ def _approve_all(env, request, cancelled=(), by_head=()):
     for index, sample in enumerate(request.sample_ids.sorted("id")):
         for test in sample.test_ids:
             if (index, test.parameter_id) in cancelled:
-                test.with_user(head).action_cancel("Too little sample was left for cadmium after the lead digestion.")
+                test.with_user(head).action_cancel("Too little sample was left for pH after the lead digestion.")
                 continue
-            value = 0.004 if test.parameter_id == env.ref("sol_demo.demo_test_parameter_lead") else 0.001
+            value = 0.004 if test.parameter_id == env.ref("sol_demo.demo_test_parameter_lead") else 7.2
             entrant = head if (index, test.parameter_id) in by_head else tester
             result = _enter(env, entrant, test, value=value, conclusion="pass")
             result.with_user(entrant).action_sign()

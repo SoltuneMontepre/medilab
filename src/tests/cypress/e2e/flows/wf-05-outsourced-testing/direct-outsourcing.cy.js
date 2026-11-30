@@ -8,7 +8,7 @@ describe("F-39 Direct outsourcing", () => {
       step("The head of department opens a test whose customer accepted a method no subcontractor tests");
       cy.signInAs("head_of_department");
       cy.openRecord(test);
-      // Phương Bắc tests lead by ICP-OES; the customer accepted GF-AAS.
+      // Northern tests lead by ICP-MS; the customer accepted AAS.
       cy.get(".o_form_view").should("contain", "outsourcing it with another method needs a revised quotation the customer accepts.");
       cy.contains(`${ACTIONS} button`, "Outsource").should("not.exist");
       step("Outsourcing it with another method is refused, and it keeps its accepted way");

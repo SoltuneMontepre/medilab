@@ -110,7 +110,7 @@ describe("SF-08 settings and thresholds (F-22)", () => {
       },
     ).should((entries) => {
       expect(entries.map((entry) => entry.action)).to.deep.equal(["edit", "create"]);
-      entries.forEach((entry) => expect(entry.user_id[1]).to.equal("Phan Minh Quân"));
+      entries.forEach((entry) => expect(entry.user_id[1]).to.equal("Phan Minh Quan"));
     });
   });
 });

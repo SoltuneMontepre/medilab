@@ -12,10 +12,9 @@ import {
   PARAMETERS,
   PEOPLE,
   TESTER,
-  WATERS,
   assign,
   approveThroughScreen,
-  assignedNitrite,
+  assignedChromium,
   awayFromQuarterHour,
   book,
   bookedLead,
@@ -40,7 +39,7 @@ import {
 const ASSIGNED = "sol_laboratory.event_task_assigned";
 const APPROVED = "sol_laboratory.event_machine_booking_approved";
 const REMINDER = "task.reminder";
-const REASON = "Lý Văn Hùng is available for this analysis.";
+const REASON = "Ly Van Hung is available for this analysis.";
 const ROOM = "Colorimetry room";
 const TASK_FIELDS = ["status", "assignee_id", "assigned_by_id", "department_id", "reassign_reason", "planned_start", "planned_end", "write_date"];
 
@@ -72,8 +71,8 @@ function openAssign() {
 
 describe("WF-03 baseline assignment and scheduling", () => {
   it("TC-WF03-M partial lets the head of department assign a sample, then approve the recommended machine and slot the tester sees", () => {
-    receivedSample([PARAMETERS.nitrite, PARAMETERS.ph], { water: WATERS.domestic }).then((sample) => {
-      const [nitrite] = sample.tests;
+    receivedSample([PARAMETERS.chromium, PARAMETERS.ph]).then((sample) => {
+      const [chromium] = sample.tests;
       step("The head of department finds the sample's tasks in the department queue");
       cy.signInAs("head_of_department");
       openMenu(MENU.tasks, MENU.departmentQueue);
@@ -81,17 +80,17 @@ describe("WF-03 baseline assignment and scheduling", () => {
       // The queue opens each department's group under its name.
       cy.contains(".o_group_header", "Chemistry").should("be.visible");
       step("The head assigns the sample to a tester");
-      cy.contains(".o_data_row", nitrite.task.name).find("button[name=action_assign_sample]").click();
+      cy.contains(".o_data_row", chromium.task.name).find("button[name=action_assign_sample]").click();
       cy.get(".modal .o_field_widget[name=task_ids] .o_tag").should("have.length", 2);
-      pick("assignee_id", "Đặng Thị Lan");
+      pick("assignee_id", "Dang Thi Lan");
       cy.get(".modal button[name=action_confirm]").click();
       cy.get(".modal").should("not.exist");
-      cy.contains(".o_data_row", nitrite.task.name).should("not.exist");
+      cy.contains(".o_data_row", chromium.task.name).should("not.exist");
       testingTasks(sample).should((tasks) => {
         expect(tasks).to.have.length(2);
         tasks.forEach((task) => {
           expect(task.status).to.equal("assigned");
-          expect(task.assignee_id[1]).to.equal("Đặng Thị Lan");
+          expect(task.assignee_id[1]).to.equal("Dang Thi Lan");
         });
       });
 
@@ -106,25 +105,25 @@ describe("WF-03 baseline assignment and scheduling", () => {
       cy.signInAs("tester");
       awayFromQuarterHour();
       openMenu(MENU.tasks, MENU.myTasks);
-      search(nitrite.task.name);
-      cy.contains(".o_data_row", nitrite.task.name).click();
+      search(chromium.task.name);
+      cy.contains(".o_data_row", chromium.task.name).click();
       cy.get(".o_form_view").should("be.visible");
       step("The tester sees the recommended machine and slot without reserving it");
       cy.get(".o_field_widget[name=recommended_machine_id]").should("be.visible");
       // The tester reads the proposed slot but cannot reserve it, and it reserves nothing.
       cy.get(".o_statusbar_buttons button[name=action_approve_booking]").should("not.exist");
-      openBooking(nitrite).should((proposed) => {
+      openBooking(chromium).should((proposed) => {
         expect(proposed.status).to.equal("proposed");
         expect(proposed.calendar_event_id).to.equal(false);
       });
-      recommendation(nitrite).then((recommended) => {
+      recommendation(chromium).then((recommended) => {
         cy.get(".o_field_widget[name=recommended_machine_id]").should("contain", recommended.recommended_machine_id[1]);
         step("The head of department approves the recommended machine and slot");
         cy.signInAs("head_of_department");
-        cy.openRecord(nitrite);
+        cy.openRecord(chromium);
         approveThroughScreen();
         cy.signInAs("tester");
-        openBooking(nitrite).then((booking) => {
+        openBooking(chromium).then((booking) => {
           expect(booking.status).to.equal("scheduled");
           expect(booking.machine_id[0]).to.equal(recommended.recommended_machine_id[0]);
           expect(booking.starts_at).to.equal(recommended.recommended_start);
@@ -147,7 +146,7 @@ describe("WF-03 baseline assignment and scheduling", () => {
             // The reminder job reminds of the booking; Odoo's own alarm would remind twice.
             expect(event.alarm_ids).to.be.empty;
           });
-          cy.readRecord(nitrite.task, ["planned_start", "planned_end"]).should((task) => {
+          cy.readRecord(chromium.task, ["planned_start", "planned_end"]).should((task) => {
             expect(task.planned_start).to.equal(booking.starts_at);
             expect(task.planned_end).to.equal(booking.ends_at);
           });
@@ -174,9 +173,9 @@ describe("WF-03 baseline assignment and scheduling", () => {
       cy.contains(".o_data_row", lead.task.name).should("be.visible");
       readTask(lead.task)().should((task) => {
         expect(task.status).to.equal("assigned");
-        expect(task.assignee_id[1]).to.equal("Đặng Thị Lan");
+        expect(task.assignee_id[1]).to.equal("Dang Thi Lan");
       });
-      cy.readRecord(lead.task, ["assigned_by_id"]).its("assigned_by_id.1").should("eq", "Đặng Thị Lan");
+      cy.readRecord(lead.task, ["assigned_by_id"]).its("assigned_by_id.1").should("eq", "Dang Thi Lan");
       notices(ASSIGNED, lead.task).should(({ messages }) => expect(messages, "claiming notifies nobody").to.be.empty);
     });
   });
@@ -188,19 +187,19 @@ describe("WF-03 baseline assignment and scheduling", () => {
       cy.signInAs("head_of_department");
       openTask(task);
       openAssign();
-      pick("assignee_id", "Lý Văn Hùng");
+      pick("assignee_id", "Ly Van Hung");
       cy.get(".modal .o_field_widget[name=reason] textarea").type(REASON);
       cy.get(".modal button[name=action_confirm]").click();
       cy.get(".modal").should("not.exist");
       readTask(task)().should((read) => {
-        expect(read.assignee_id[1]).to.equal("Lý Văn Hùng");
+        expect(read.assignee_id[1]).to.equal("Ly Van Hung");
         expect(read.reassign_reason).to.equal(REASON);
       });
       // The booking returns to the plan, which proposes a slot in the new assignee's working time; the head approves
       // it, and the new assignee is told of the task and of the booking.
       step("The booking goes back to the plan, and the head approves the proposed slot");
       openBooking(test, HEAD).should((moved) => {
-        expect(moved.person_id[1]).to.equal("Lý Văn Hùng");
+        expect(moved.person_id[1]).to.equal("Ly Van Hung");
         expect(moved.status).to.equal("proposed");
         expect(moved.calendar_event_id).to.equal(false);
       });
@@ -246,7 +245,7 @@ describe("WF-03 baseline assignment and scheduling", () => {
           );
           scheduleState(test).should("deep.equal", before);
           expect(before.tasks[0].department_id[1]).to.equal("Chemistry");
-          expect(before.tasks[0].assignee_id[1]).to.equal("Lý Văn Hùng");
+          expect(before.tasks[0].assignee_id[1]).to.equal("Ly Van Hung");
           expect(before.bookings.find(({ id: bookingId }) => bookingId === booking.id).status).to.equal("scheduled");
         }),
       );
@@ -284,7 +283,7 @@ describe("WF-03 baseline assignment and scheduling", () => {
   });
 
   it("TC-WF03-A2 partial creates a machine and step-room booking when the head approves it and keeps them together", () => {
-    assignedNitrite().then(({ sample, test }) => {
+    assignedChromium().then(({ sample, test }) => {
       step("The head of department approves a test with a step in a bookable room");
       cy.signInAs("head_of_department");
       cy.openRecord(test);
@@ -351,7 +350,7 @@ describe("WF-03 baseline assignment and scheduling", () => {
       openBooking(ph).should((booking) => {
         expect(booking.status).to.equal("scheduled");
         expect(booking.machine_id).to.equal(false);
-        expect(booking.method_id[1]).to.equal("TCVN 6492:2011 (ISO 10523:2008)");
+        expect(booking.method_id[1]).to.equal("TCVN 6492:2011");
         expect(booking.calendar_event_id).to.be.an("array");
         expect(booking.room_event_ids).to.be.empty;
         expect(time(booking.ends_at) - time(booking.starts_at)).to.equal(15 * 60000);
@@ -377,7 +376,7 @@ describe("WF-03 baseline assignment and scheduling", () => {
       cy.visit("/odoo/awaiting-tasks");
       search(lead.task.name);
       cy.get(".o_list_renderer").should("not.contain", lead.task.name);
-      readTask(lead.task)().its("assignee_id.1").should("eq", "Đặng Thị Lan");
+      readTask(lead.task)().its("assignee_id.1").should("eq", "Dang Thi Lan");
       cy.visit("/odoo/my-tasks");
       search(lead.task.name);
       cy.get(".o_list_renderer").should("not.contain", lead.task.name);
@@ -409,12 +408,12 @@ describe("WF-03 baseline assignment and scheduling", () => {
   });
 
   it("TC-F23-03 preserves reservations after a missing reason and lets the head retry", () => {
-    assignedNitrite().then(({ test: lead }) => {
+    assignedChromium().then(({ test: lead }) => {
       book(lead);
       cy.signInAs("head_of_department");
       openTask(lead.task);
       openAssign();
-      pick("assignee_id", "Lý Văn Hùng");
+      pick("assignee_id", "Ly Van Hung");
       // The screen marks the empty reason as a required field and keeps the dialog open.
       scheduleState(lead).then((before) => {
         cy.get(".modal .o_field_widget[name=reason]").should("not.have.class", "o_field_invalid");
@@ -435,9 +434,9 @@ describe("WF-03 baseline assignment and scheduling", () => {
       cy.get(".modal button[name=action_confirm]").click();
       cy.get(".modal").should("not.exist");
       scheduleState(lead).should((after) => {
-        expect(after.tasks[0].assignee_id[1]).to.equal("Lý Văn Hùng");
+        expect(after.tasks[0].assignee_id[1]).to.equal("Ly Van Hung");
         expect(after.tasks[0].reassign_reason).to.equal(REASON);
-        expect(after.bookings[0].person_id[1]).to.equal("Lý Văn Hùng");
+        expect(after.bookings[0].person_id[1]).to.equal("Ly Van Hung");
         expect(after.bookings[0].status).to.equal("proposed");
         expect(after.events).to.be.empty;
       });
@@ -477,7 +476,7 @@ describe("WF-03 planned OverTime", () => {
     step("The head records planned OverTime for the tester without an HR overtime shift");
     cy.signInAs("head_of_department");
     newRecord(() => openMenu(MENU.laboratory, MENU.schedule, MENU.overtime));
-    pick("person_id", "Đặng Thị Lan");
+    pick("person_id", "Dang Thi Lan");
     typeTime(evening, fixture.displayZone);
     typeTime(night, fixture.displayZone, "ends_at");
     cy.get('.o_field_widget[name="reason"] textarea').type(reason);
@@ -517,8 +516,8 @@ describe("WF-03 feature acceptance criteria", () => {
 
   it("TC-F24-02 the department plan places due-soon work before other work, then earlier arrivals first", () => {
     saveSettings({ urgency_hours: 12 * 24 });
-    assignedNitrite({ days: 60 }).then(({ test: ordinary }) =>
-      assignedNitrite({ days: 12 }).then(({ test: dueSoon }) => {
+    assignedChromium({ days: 60 }).then(({ test: ordinary }) =>
+      assignedChromium({ days: 12 }).then(({ test: dueSoon }) => {
         openBooking(dueSoon).then((first) =>
           openBooking(ordinary).then((second) => {
             expect([first.status, second.status]).to.deep.equal(["proposed", "proposed"]);
@@ -529,8 +528,8 @@ describe("WF-03 feature acceptance criteria", () => {
         );
       }),
     );
-    assignedNitrite({ days: 60 }).then(({ test: older }) =>
-      assignedNitrite({ days: 60 }).then(({ test: newer }) => {
+    assignedChromium({ days: 60 }).then(({ test: older }) =>
+      assignedChromium({ days: 60 }).then(({ test: newer }) => {
         openBooking(older).then((first) =>
           openBooking(newer).then((second) => {
             expect(first.machine_id).to.deep.equal(second.machine_id);

@@ -53,7 +53,7 @@ Blocking LSP operations run in worker threads so MCP cancellation and disconnect
 
 The MCP tools and the editor's native LSP run separate OdooLS processes on the same `odools.toml`. Cursor Agent and the Cursor editor are configured and checked separately: the Agent uses MCP, the editor uses the extension.
 
-Start a new session after setup; existing agents keep their processes and configurations. Cursor's project configuration also holds the Doppler, SonarQube, Postgres, Context7 and diagram servers of `.mcp.json`. Codex's project configuration includes Odoo, Serena, Context7 and Doppler and leaves global MCP definitions alone.
+Start a new session after setup; existing agents keep their processes and configurations. Cursor's project configuration also holds the Doppler, SonarQube, Postgres, Context7 and diagram servers of `.mcp.json`. Codex's project configuration holds only Odoo and Serena and leaves global MCP definitions alone.
 
 ### Diagram servers
 

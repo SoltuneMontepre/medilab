@@ -3,8 +3,8 @@ import { newRecord, pick } from "../../../../support/form";
 import { ADMINISTRATOR, HEAD, receivedSample, releaseFixtures, resetFixtures } from "../../../flows/wf-03-testing-scheduling/setup";
 
 // The deputy head of Chemistry is not authorized for any parameter.
-const UNAUTHORIZED = "Phan Thị Thu";
-const AUTHORIZED = "Đặng Thị Lan";
+const UNAUTHORIZED = "Phan Thi Thu";
+const AUTHORIZED = "Dang Thi Lan";
 
 const readTask = (task) =>
   callAs(ADMINISTRATOR, "medilab.task", "read", [[task.id], ["status", "assignee_id"]]).then(([read]) => read);
@@ -23,7 +23,7 @@ describe("Parameter authorization", () => {
     receivedSample().then(({ tests: [lead] }) => {
       cy.signInAs("head_of_department");
       openAssign(lead.task);
-      cy.get(".modal .o_field_widget[name=assignee_id] input").type("Thị");
+      cy.get(".modal .o_field_widget[name=assignee_id] input").type("Thi");
       cy.get(".o-autocomplete--dropdown-menu").should("contain", AUTHORIZED).and("not.contain", UNAUTHORIZED);
       refAs(HEAD, "sol_demo.demo_person_backup_signer").then((person) => {
         const context = { active_ids: [lead.task.id] };

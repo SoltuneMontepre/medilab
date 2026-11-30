@@ -1,107 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Illustrative steps that show how a procedure is laid out; they are not the text of the methods. -->
+<!-- Illustrative steps that show how a procedure is laid out; they are not the text of TCVN 7602:2007. -->
 <odoo noupdate="1">
-    <record id="demo_testing_method_step_smeww_3113b_1" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
-        <field name="sequence">1</field>
-        <field name="duration_minutes">15</field>
-        <field name="instruction">Shake the sample and transfer the test portion into a digestion vessel.</field>
-    </record>
-    <record id="demo_testing_method_step_smeww_3113b_2" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
-        <field name="sequence">2</field>
-        <field name="duration_minutes">60</field>
-        <field name="instruction">Digest the test portion with nitric acid on the hot plate.</field>
-        <field name="note">Do not let the digest boil dry.</field>
-    </record>
-    <record id="demo_testing_method_step_smeww_3113b_3" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
-        <field name="sequence">3</field>
-        <field name="duration_minutes">30</field>
-        <field name="instruction">Cool the digest and make it up to volume with reagent water.</field>
-        <field name="location_id" ref="demo_location_water_point" />
-    </record>
-    <record id="demo_testing_method_step_smeww_3113b_4" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
-        <field name="sequence">4</field>
-        <field name="duration_minutes">45</field>
-        <field name="instruction">Calibrate the spectrometer with the lead standard solutions.</field>
-    </record>
-    <record id="demo_testing_method_step_smeww_3113b_5" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
-        <field name="sequence">5</field>
-        <field name="duration_minutes">20</field>
-        <field name="instruction">Measure the test solution and the blank, then calculate the lead content.</field>
-    </record>
-    <record id="demo_testing_method_step_aoac_999_11_1" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_aoac_999_11" />
+    <record id="demo_testing_method_step_tcvn_7602_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_7602" />
         <field name="sequence">1</field>
         <field name="duration_minutes">15</field>
         <field name="instruction">Homogenise the sample and weigh the test portion into a clean crucible.</field>
     </record>
-    <record id="demo_testing_method_step_aoac_999_11_2" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_aoac_999_11" />
+    <record id="demo_testing_method_step_tcvn_7602_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_7602" />
         <field name="sequence">2</field>
         <field name="duration_minutes">480</field>
         <field name="instruction">Dry and ash the test portion in the muffle furnace.</field>
         <field name="note">Raise the furnace temperature gradually so the sample does not catch fire.</field>
     </record>
-    <record id="demo_testing_method_step_aoac_999_11_3" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_aoac_999_11" />
+    <record id="demo_testing_method_step_tcvn_7602_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_7602" />
         <field name="sequence">3</field>
         <field name="duration_minutes">30</field>
         <field name="instruction">Dissolve the ash in acid and make the solution up to volume.</field>
         <field name="location_id" ref="demo_location_water_point" />
     </record>
-    <record id="demo_testing_method_step_aoac_999_11_4" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_aoac_999_11" />
+    <record id="demo_testing_method_step_tcvn_7602_4" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_7602" />
         <field name="sequence">4</field>
         <field name="duration_minutes">45</field>
-        <field name="instruction">Calibrate the spectrometer with the lead and cadmium standard solutions.</field>
+        <field name="instruction">Calibrate the spectrophotometer with the lead standard solutions.</field>
     </record>
-    <record id="demo_testing_method_step_aoac_999_11_5" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_aoac_999_11" />
+    <record id="demo_testing_method_step_tcvn_7602_5" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_tcvn_7602" />
         <field name="sequence">5</field>
         <field name="duration_minutes">20</field>
-        <field name="instruction">Measure the test solution and the blank, then calculate the content of each element.</field>
+        <field name="instruction">Measure the test solution and the blank, then calculate the lead content.</field>
     </record>
-    <record id="demo_testing_method_step_smeww_3120_1" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_smeww_3120" />
+    <record id="demo_testing_method_step_iso_17294_2_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_iso_17294_2" />
         <field name="sequence">1</field>
         <field name="duration_minutes">15</field>
         <field name="instruction">Filter the sample and acidify it with nitric acid.</field>
     </record>
-    <record id="demo_testing_method_step_smeww_3120_2" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_smeww_3120" />
+    <record id="demo_testing_method_step_iso_17294_2_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_iso_17294_2" />
         <field name="sequence">2</field>
         <field name="duration_minutes">60</field>
         <field name="instruction">Digest the test portion in the microwave digester.</field>
         <field name="note">Let the vessels cool before opening them.</field>
         <field name="location_id" ref="demo_location_preparation_room" />
     </record>
-    <record id="demo_testing_method_step_smeww_3120_3" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_smeww_3120" />
+    <record id="demo_testing_method_step_iso_17294_2_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_iso_17294_2" />
         <field name="sequence">3</field>
         <field name="duration_minutes">20</field>
-        <field name="instruction">Measure the digest and the blank on the ICP-OES.</field>
+        <field name="instruction">Measure the digest and the blank on the ICP-MS.</field>
     </record>
-    <record id="demo_testing_method_step_tcvn_6178_1" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_tcvn_6178" />
+    <record id="demo_testing_method_step_chromium_vi_1" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_chromium_vi_colorimetry" />
         <field name="sequence">1</field>
         <field name="duration_minutes">15</field>
-        <field name="instruction">Prepare the water sample, blank and nitrite calibration solutions.</field>
+        <field name="instruction">Prepare the water sample, blank and chromium(VI) calibration solutions.</field>
     </record>
-    <record id="demo_testing_method_step_tcvn_6178_2" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_tcvn_6178" />
+    <record id="demo_testing_method_step_chromium_vi_2" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_chromium_vi_colorimetry" />
         <field name="sequence">2</field>
         <field name="duration_minutes">30</field>
         <field name="instruction">Add the colour reagent and develop the sample, blank and calibration solutions together.</field>
         <field name="location_id" ref="demo_location_colorimetry_room" />
     </record>
-    <record id="demo_testing_method_step_tcvn_6178_3" model="medilab.testing.method.step">
-        <field name="method_id" ref="demo_testing_method_tcvn_6178" />
+    <record id="demo_testing_method_step_chromium_vi_3" model="medilab.testing.method.step">
+        <field name="method_id" ref="demo_testing_method_chromium_vi_colorimetry" />
         <field name="sequence">3</field>
         <field name="duration_minutes">15</field>
-        <field name="instruction">Measure the absorbance and calculate the nitrite concentration.</field>
+        <field name="instruction">Measure the absorbance and calculate the chromium(VI) concentration.</field>
     </record>
 </odoo>

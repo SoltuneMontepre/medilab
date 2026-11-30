@@ -91,12 +91,12 @@ export const leadInTesting = helper("leadInTesting", function leadInTesting() {
   });
 });
 
-// A parameter of the Heavy metals group the administrator adds, tested in Chemistry by SMEWW 3113B:2023.
+// A parameter of the Heavy metals group the administrator adds, tested in Chemistry by TCVN 7602:2007.
 export const newParameter = helper("newParameter", function newParameter() {
   const parameter = { model: "medilab.test.parameter", name: `Arsenic (As) ${Date.now()}` };
   const ids = {};
   refAs(ADMINISTRATOR, "sol_demo.demo_parameter_group_heavy_metals").then(({ id }) => (ids.group = id));
-  refAs(ADMINISTRATOR, "sol_demo.demo_testing_method_smeww_3113b").then(({ id }) => (ids.method = id));
+  refAs(ADMINISTRATOR, "sol_demo.demo_testing_method_tcvn_7602").then(({ id }) => (ids.method = id));
   refAs(ADMINISTRATOR, "sol_demo.demo_hr_department_chemistry").then(({ id }) => (ids.department = id));
   return cy
     .then(() =>

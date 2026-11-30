@@ -11,7 +11,7 @@ import { HEAD, approvedResult, assignedTest, enteredResult, results, sentResult,
 
 const ACTIONS = ".o_form_view .o_statusbar_buttons";
 const QCVN_6_1 = "sol_demo.demo_regulation_qcvn_6_1";
-const METHOD = "sol_demo.demo_testing_method_smeww_3113b";
+const METHOD = "sol_demo.demo_testing_method_tcvn_7602";
 const PREVIEW = "Check this value before sending it; you may still send it.";
 
 beforeEach(resetFixtures);
@@ -93,25 +93,24 @@ describe("WF-04 manual test cases: testing method steps", () => {
 describe("WF-04 manual test cases: regulations and limits", () => {
   it("MTC-WF04-010 asks for confirmation before a changed regulation refreshes the limits of the draft results", () => {
     const fields = ["regulation_id", "limit_max", "limit_decimals", "conclusion", "value", "parameter_method_id", "lod", "loq"];
-    // The lead limit on bottled water of QCVN 8-2:2011/BYT, the regulation the head changes to.
-    const ids = {};
-    refAs(ADMINISTRATOR, "sol_demo.demo_regulation_limit_qcvn_8_2_lead_bottled_water").then(({ id }) => (ids.limit = id));
     assignedSample({ regulation: QCVN_6_1 }).then((sample) =>
       enteredResult(sample.test, { value: 0.004, conclusion: "pass" }).then((result) =>
         callAs(ADMINISTRATOR, "medilab.test.result", "read", [[result.id], fields]).then(([before]) => {
           expect(before.conclusion, "the draft result's conclusion").to.equal("pass");
-          step("The head of department changes the sample's regulation to QCVN 8-2:2011/BYT");
+          step("The head of department changes the sample's regulation to QCVN 01:2009/BYT");
           cy.signInAs("head_of_department");
           cy.openRecord(sample);
-          pick("regulation_id", "QCVN 8-2:2011/BYT");
+          pick("regulation_id", "QCVN 01:2009/BYT");
           cy.get(".o_form_button_save").click();
           step("The head confirms the change when asked");
           cy.get(".modal:visible").should("have.length", 1);
           cy.get(".modal:visible .modal-footer .btn-primary").click();
           cy.get(".o_form_button_save").should("not.be.visible");
           step("The draft result takes the new regulation's limit and loses its conclusion");
-          refAs(HEAD, "sol_demo.demo_regulation_qcvn_8_2").then((regulation) =>
-            callAs(ADMINISTRATOR, "medilab.regulation.limit", "read", [[ids.limit], ["max_value", "decimals"]]).then(([limit]) =>
+          refAs(HEAD, "sol_demo.demo_regulation_qcvn_01_2009").then((regulation) =>
+            callAs(ADMINISTRATOR, "medilab.regulation.limit", "search_read", [[["regulation_id", "=", regulation.id], ["parameter_id.name", "=", "Lead (Pb)"]]], {
+              fields: ["max_value", "decimals"],
+            }).then(([limit]) =>
               callAs(ADMINISTRATOR, "medilab.test.result", "read", [[result.id], fields]).should(([after]) => {
                 expect(after.regulation_id[0]).to.equal(regulation.id);
                 expect(after.limit_max).to.equal(limit.max_value);
@@ -312,7 +311,7 @@ describe("WF-04 manual test cases: laboratory folders and signing", () => {
       callAs(ADMINISTRATOR, "medilab.laboratory.file", "read", [[file.id], ["current_version_id"]])
         .then(([read]) => callAs(ADMINISTRATOR, "medilab.laboratory.file.version", "read", [[read.current_version_id[0]], ["user_id"]]))
         .then(([version]) => {
-          expect(version.user_id[1], "the saver of the current version").to.equal("Lý Văn Hùng");
+          expect(version.user_id[1], "the saver of the current version").to.equal("Ly Van Hung");
           cy.signInAs("chemistry_tester");
           cy.openRecord({ model: "medilab.laboratory.file.version", id: version.id });
           cy.get(".o_form_view .o_field_widget[name=file_id]").should("contain", "Pb-ket-qua.xlsx");

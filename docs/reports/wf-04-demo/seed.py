@@ -27,9 +27,8 @@ COLLEAGUE = "demo.chemistry_tester"
 ADMINISTRATOR = "demo.administrator"
 LEAD = "sol_demo.demo_test_parameter_lead"
 PH = "sol_demo.demo_test_parameter_ph"
-ARSENIC = "sol_demo.demo_test_parameter_arsenic"
 BOTTLED_WATER = ("sol_demo.demo_sample_type_bottled_water", "liquid")
-CABBAGE = ("sol_demo.demo_sample_type_cabbage", "solid")
+LETTUCE = ("sol_demo.demo_sample_type_lettuce", "solid")
 QCVN_6_1 = "sol_demo.demo_regulation_qcvn_6_1"
 QCVN_8_2 = "sol_demo.demo_regulation_qcvn_8_2"
 
@@ -200,8 +199,8 @@ def seed(url, db):
     book(withdraw, start=True)
     result(withdraw, LEAD, 0.006)
     seeded.append(withdraw)
-    no_limit = sample("EDGE no limit", [ARSENIC], sample_type=CABBAGE, regulation=QCVN_8_2)
-    book(no_limit, ARSENIC)
+    no_limit = sample("EDGE no limit", [LEAD], sample_type=LETTUCE, regulation=QCVN_8_2)
+    book(no_limit)
     seeded.append(no_limit)
     no_regulation = sample("EDGE no regulation", [LEAD], regulation=None)
     book(no_regulation)

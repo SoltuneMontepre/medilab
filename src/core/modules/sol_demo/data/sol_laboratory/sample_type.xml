@@ -3,8 +3,20 @@
     <record id="demo_sample_type_food" model="medilab.sample.type">
         <field name="name">Food</field>
     </record>
+    <record id="demo_sample_type_bottled_water" model="medilab.sample.type">
+        <field name="name">Bottled water</field>
+        <field name="parent_id" ref="demo_sample_type_food" />
+        <field name="minimum_quantity">2000</field>
+        <field name="minimum_quantity_unit_id" ref="demo_measurement_unit_ml" />
+        <field name="sampling_requirements">Collect sealed bottles from the same lot.</field>
+        <field name="storage_conditions">2–8 °C, away from light</field>
+        <field name="is_retained" eval="True" />
+        <field name="retention_days">30</field>
+        <field name="post_test_requirements">Reseal the remaining bottles and label them with the lab code.</field>
+        <field name="disposal_method">Pour into the drain and recycle the bottles.</field>
+    </record>
     <record id="demo_sample_type_vegetables" model="medilab.sample.type">
-        <field name="name">Fruit, vegetables and products</field>
+        <field name="name">Vegetables</field>
         <field name="parent_id" ref="demo_sample_type_food" />
     </record>
     <record id="demo_sample_type_cabbage" model="medilab.sample.type">
@@ -16,83 +28,23 @@
         <field name="storage_conditions">0–4 °C</field>
         <field name="disposal_method">Dispose of as organic waste.</field>
     </record>
-    <!-- A narrower type with fewer ways of testing: most of Cabbage's parameters are not offered on it. -->
+    <!-- A narrower type nothing is configured for: Cabbage's parameters are not offered on it. -->
     <record id="demo_sample_type_lettuce" model="medilab.sample.type">
         <field name="name">Lettuce</field>
         <field name="parent_id" ref="demo_sample_type_vegetables" />
     </record>
-    <record id="demo_sample_type_fruit_jam" model="medilab.sample.type">
-        <field name="name">Fruit jam</field>
-        <field name="parent_id" ref="demo_sample_type_vegetables" />
-    </record>
-    <record id="demo_sample_type_health_supplements" model="medilab.sample.type">
-        <field name="name">Health supplements</field>
-    </record>
-    <record id="demo_sample_type_food_additives" model="medilab.sample.type">
-        <field name="name">Food additives</field>
-    </record>
-    <record id="demo_sample_type_animal_feed" model="medilab.sample.type">
-        <field name="name">Animal feed</field>
-    </record>
-    <record id="demo_sample_type_water" model="medilab.sample.type">
-        <field name="name">Water</field>
-    </record>
-    <record id="demo_sample_type_domestic_water" model="medilab.sample.type">
-        <field name="name">Domestic water</field>
-        <field name="parent_id" ref="demo_sample_type_water" />
-    </record>
-    <record id="demo_sample_type_drinking_water" model="medilab.sample.type">
-        <field name="name">Drinking water</field>
-        <field name="parent_id" ref="demo_sample_type_water" />
-    </record>
-    <record id="demo_sample_type_bottled_water" model="medilab.sample.type">
-        <field name="name">Bottled water</field>
-        <field name="parent_id" ref="demo_sample_type_drinking_water" />
-        <field name="minimum_quantity">2000</field>
-        <field name="minimum_quantity_unit_id" ref="demo_measurement_unit_ml" />
-        <field name="sampling_requirements">Collect sealed bottles from the same lot.</field>
-        <field name="storage_conditions">2–8 °C, away from light</field>
-        <field name="is_retained" eval="True" />
-        <field name="retention_days">30</field>
-        <field name="post_test_requirements">Reseal the remaining bottles and label them with the lab code.</field>
-        <field name="disposal_method">Pour into the drain and recycle the bottles.</field>
+    <record id="demo_sample_type_environment" model="medilab.sample.type">
+        <field name="name">Environment</field>
     </record>
     <record id="demo_sample_type_surface_water" model="medilab.sample.type">
         <field name="name">Surface water</field>
-        <field name="parent_id" ref="demo_sample_type_water" />
+        <field name="parent_id" ref="demo_sample_type_environment" />
         <field name="minimum_quantity">1000</field>
         <field name="minimum_quantity_unit_id" ref="demo_measurement_unit_ml" />
         <field name="storage_conditions">2–8 °C, tested within 24 hours</field>
     </record>
-    <record id="demo_sample_type_ground_water" model="medilab.sample.type">
-        <field name="name">Ground water</field>
-        <field name="parent_id" ref="demo_sample_type_water" />
-    </record>
-    <record id="demo_sample_type_wastewater" model="medilab.sample.type">
-        <field name="name">Wastewater</field>
-        <field name="parent_id" ref="demo_sample_type_water" />
-    </record>
-    <!-- No longer accepted by the laboratory. -->
-    <record id="demo_sample_type_ice" model="medilab.sample.type">
-        <field name="name">Ice</field>
-        <field name="parent_id" ref="demo_sample_type_water" />
+    <record id="demo_sample_type_animal_feed" model="medilab.sample.type">
+        <field name="name">Animal feed</field>
         <field name="active" eval="False" />
-    </record>
-    <record id="demo_sample_type_cosmetics" model="medilab.sample.type">
-        <field name="name">Cosmetics</field>
-    </record>
-    <record id="demo_sample_type_food_contact_packaging" model="medilab.sample.type">
-        <field name="name">Food-contact packaging</field>
-    </record>
-    <record id="demo_sample_type_plastic_packaging" model="medilab.sample.type">
-        <field name="name">Synthetic resin packaging</field>
-        <field name="parent_id" ref="demo_sample_type_food_contact_packaging" />
-    </record>
-    <record id="demo_sample_type_glass_ceramic_packaging" model="medilab.sample.type">
-        <field name="name">Glass, ceramic and enamelled packaging</field>
-        <field name="parent_id" ref="demo_sample_type_food_contact_packaging" />
-    </record>
-    <record id="demo_sample_type_veterinary_drugs" model="medilab.sample.type">
-        <field name="name">Veterinary drugs</field>
     </record>
 </odoo>

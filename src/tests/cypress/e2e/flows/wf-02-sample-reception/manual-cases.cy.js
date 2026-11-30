@@ -162,7 +162,7 @@ describe("WF-02 manual test cases", () => {
         newRecord(() => openMenu(MENU.laboratory, MENU.samples, MENU.handoverRecords));
         pick("request_id", request.code);
         cy.get(".o_field_widget[name=handed_over_by_name] input").type("Phạm Thị Hoa");
-        pick("received_by_id", "Võ Văn Tài");
+        pick("received_by_id", "Vo Van Tai");
         save();
         cy.location("pathname").then((path) => {
           const record = { model: "medilab.handover.record", id: Number(path.split("/").pop()) };

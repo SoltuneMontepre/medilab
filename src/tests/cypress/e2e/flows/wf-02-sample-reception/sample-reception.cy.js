@@ -31,7 +31,7 @@ function fillHandoverRecord(request, sample, quantity, { actual, excess, list = 
   newRecord(list);
   pick("request_id", request.code);
   cy.get(".o_field_widget[name=handed_over_by_name] input").type("Phạm Thị Hoa");
-  pick("received_by_id", "Võ Văn Tài");
+  pick("received_by_id", "Vo Van Tai");
   cy.get(".o_field_widget[name=sample_ids] .o_field_x2many_list_row_add button").click();
   pick("sample_id", sample.code);
   if (actual) {

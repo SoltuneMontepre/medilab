@@ -121,7 +121,7 @@ describe("WF-01 portal cart and order claiming (F-04, F-05)", () => {
       cy.openRecord(order);
       cy.get(".o_statusbar_buttons button[name=action_claim]").should("not.exist");
       callRefused("sale.order", "action_claim", [[order.id]]).should("eq", "This order is already claimed.");
-      cy.readRecord(order, ["user_id"]).its("user_id.1").should("eq", "Nguyễn Thị Thu");
+      cy.readRecord(order, ["user_id"]).its("user_id.1").should("eq", "Nguyen Thi Thu");
     });
   });
 

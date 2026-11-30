@@ -1099,7 +1099,7 @@ The browser rows that prove a path part also close UI-004, UI-006, UI-008 and UI
 
 **Issue #318** asks for demo data whose recommendation always books a room, and for `TC-WF03-A2 partial` (formerly `TC-WF03-A5`) to book through Schedule on a fresh sample. Evidence in the repository:
 
-- The `nitrite_spectrometry` way has one link to the UV-Vis spectrophotometer (60 minutes) and a step in the colorimetry room; the Schedule button books both for a fresh sample (`TC-WF03-A2 partial`).
+- The `chromium_vi` way has one link to the UV-Vis spectrophotometer (60 minutes) and a step in the colorimetry room; the Schedule button books both for a fresh sample (`TC-WF03-A2 partial`).
 - The test asserts the room events at 15 and 45 minutes, the Room Bookings tab, the tester's calendar events, the Calendar list, and that removing or archiving a room event alone is refused with the state unchanged.
 - The issue requires a passing rerun on the same database, unchanged recommendations in the other WF-03 tests and a green `e2e` job in `ci-core`.
 

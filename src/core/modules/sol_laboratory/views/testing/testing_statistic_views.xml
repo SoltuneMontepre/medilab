@@ -4,7 +4,7 @@
         <field name="name">medilab.testing.statistic.list</field>
         <field name="model">medilab.testing.statistic</field>
         <field name="arch" type="xml">
-            <list class="o_medilab_comparison">
+            <list>
                 <field name="date" />
                 <field name="kind" />
                 <field name="department_id" />

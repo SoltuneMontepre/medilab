@@ -9,11 +9,3 @@ command = "uv"
 args = ["run", "--no-project", "python", "-c", "import runpy; from pathlib import Path; runpy.run_path(str(next(p / 'tools/odoo-intelligence/run.py' for p in [Path.cwd(), *Path.cwd().parents] if (p / 'tools/odoo-intelligence/run.py').is_file())), run_name='__main__')", "serena-ide"]
 startup_timeout_sec = 180
 tool_timeout_sec = 180
-
-[mcp_servers.context7]
-command = "doppler"
-args = ["run","--project","medilab","--config","dev","--","node","-e","process.env.CONTEXT7_API_KEY = process.env.CONTEXT7_TOKEN; require('child_process').spawn('npx -y @upstash/context7-mcp', { stdio: 'inherit', shell: true }).on('exit', process.exit)"]
-
-[mcp_servers.doppler]
-command = "doppler"
-args = ["run","--project","medilab","--config","dev","--","npx","-y","@dopplerhq/mcp-server","--project","medilab"]

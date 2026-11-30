@@ -16,14 +16,4 @@
     <record id="demo_parameter_group_physicochemical" model="medilab.parameter.group">
         <field name="name">Physicochemical</field>
     </record>
-    <record id="demo_parameter_group_organochlorines" model="medilab.parameter.group">
-        <field name="name">Organochlorines</field>
-        <field name="parent_id" ref="demo_parameter_group_pesticides" />
-    </record>
-    <record id="demo_parameter_group_preservatives" model="medilab.parameter.group">
-        <field name="name">Preservatives</field>
-    </record>
-    <record id="demo_parameter_group_proximate" model="medilab.parameter.group">
-        <field name="name">Proximate composition</field>
-    </record>
 </odoo>

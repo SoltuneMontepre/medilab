@@ -43,14 +43,15 @@ export function catalogProduct(field, id) {
   return callAs(ADMINISTRATOR, "product.template", "search", [[[field, "=", id]]], { context: { active_test: false } }).then(([product]) => product);
 }
 
-// A heavy metal tested by Chemistry on bottled water in mg/L, which has no price. Yields `{ id, name }`.
-export function unpricedParameter(name) {
+// A heavy metal tested by Chemistry on bottled water in mg/L, with the given price at VAT 10%. Yields `{ id, name, price }`.
+export function pricedParameter(name) {
   const ids = {};
   ref("sol_demo.demo_parameter_group_heavy_metals").then((id) => (ids.group = id));
   ref("sol_demo.demo_hr_department_chemistry").then((id) => (ids.department = id));
   ref("sol_demo.demo_sample_type_bottled_water").then((id) => (ids.water = id));
   ref("sol_demo.demo_measurement_unit_mg_l").then((id) => (ids.unit = id));
-  callAs(ADMINISTRATOR, "medilab.testing.method", "search", [[["code", "=", "SMEWW 3113B:2023"]]]).then(([id]) => (ids.method = id));
+  ref("sol_demo.demo_tax_vat10").then((id) => (ids.tax = id));
+  callAs(ADMINISTRATOR, "medilab.testing.method", "search", [[["code", "=", "TCVN 7602:2007"]]]).then(([id]) => (ids.method = id));
   return cy
     .then(() =>
       callAs(ADMINISTRATOR, "medilab.test.parameter", "create", [
@@ -66,22 +67,14 @@ export function unpricedParameter(name) {
       ids.parameter = id;
       return callAs(ADMINISTRATOR, "medilab.parameter.method", "search", [[["parameter_id", "=", id]]]);
     })
-    .then(([way]) =>
+    .then(([way]) => {
       callAs(ADMINISTRATOR, "medilab.test.parameter", "write", [
         [ids.parameter],
         { applicability_ids: [[0, 0, { parameter_method_id: way, sample_type_id: ids.water, unit_id: ids.unit, is_default: true }]] },
-      ]),
-    )
-    .then(() => ({ id: ids.parameter, name }));
-}
-
-// A heavy metal tested by Chemistry on bottled water in mg/L, with the given price at VAT 10%. Yields `{ id, name, price }`.
-export function pricedParameter(name) {
-  return unpricedParameter(name).then((parameter) =>
-    ref("sol_demo.demo_tax_vat10")
-      .then((tax) => callAs(ADMINISTRATOR, "medilab.parameter.price", "create", [{ parameter_id: parameter.id, list_price: 190000, tax_id: tax }]))
-      .then(() => ({ ...parameter, price: 190000 })),
-  );
+      ]);
+      return callAs(ADMINISTRATOR, "medilab.parameter.price", "create", [{ parameter_id: ids.parameter, list_price: 190000, tax_id: ids.tax }]);
+    })
+    .then(() => ({ id: ids.parameter, name, price: 190000 }));
 }
 
 // A confirmed request of Nước Uống Sạch with one bottled water sample compared with QCVN 6-1:2010/BYT and tested for

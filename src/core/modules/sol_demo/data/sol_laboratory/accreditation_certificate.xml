@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
     <record id="demo_accreditation_certificate_valid" model="medilab.accreditation.certificate">
-        <field name="code">VILAS 9001</field>
+        <field name="code">VILAS 118</field>
         <field name="issuing_body">BoA</field>
-        <field name="valid_from">2025-11-03</field>
-        <field name="valid_until">2030-11-03</field>
+        <field name="valid_from">2020-01-01</field>
+        <field name="valid_until">2099-12-31</field>
     </record>
     <record id="demo_accreditation_certificate_expired" model="medilab.accreditation.certificate">
-        <field name="code">VILAS 9000</field>
+        <field name="code">VILAS 117</field>
         <field name="issuing_body">BoA</field>
-        <field name="valid_from">2020-11-03</field>
-        <field name="valid_until">2025-11-02</field>
+        <field name="valid_from">2018-01-01</field>
+        <field name="valid_until">2019-12-31</field>
     </record>
 </odoo>

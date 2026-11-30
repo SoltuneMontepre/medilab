@@ -28,8 +28,6 @@ BUCKET_ADDRESS = "https://bucket.lab.example/"
 
 # Where the conversion is asked for.
 CONVERSION = "odoo.addons.sol_laboratory.models.testing.test_report_candidate.convert_to_pdf"
-# The PDF ONLYOFFICE answers with in the tests of the other documents' templates.
-PDF = b"%PDF-1.7\n% converted document\n"
 ISSUED_EVENT = "sol_laboratory.event_test_report_issued"
 TEMPLATE_PERMISSIONS = (
     "report_template.read.all",

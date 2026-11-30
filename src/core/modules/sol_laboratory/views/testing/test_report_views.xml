@@ -283,7 +283,6 @@
         <field name="name">Reports to Sign</field>
         <field name="res_model">medilab.test.report</field>
         <field name="path">reports-to-sign</field>
-        <field name="group_ids" eval="[Command.set([ref('group_permission_test_report_sign_all')])]" />
         <field name="view_mode">list,form</field>
         <field name="domain">[('status', 'in', ('draft', 'signing')), '|', ('request_id.status', '=', 'completed'), ('replaces_id', '!=', False)]</field>
     </record>
@@ -292,7 +291,6 @@
         <field name="name">Reports to Deliver</field>
         <field name="res_model">medilab.test.report</field>
         <field name="path">reports-to-deliver</field>
-        <field name="group_ids" eval="[Command.set([ref('group_permission_test_report_deliver_all')])]" />
         <field name="view_mode">list,form</field>
         <field name="view_id" ref="view_medilab_test_report_delivery_list" />
         <field name="domain">[('status', '=', 'issued'), ('delivered_at', '=', False), ('attachment_id', '!=', False)]</field>

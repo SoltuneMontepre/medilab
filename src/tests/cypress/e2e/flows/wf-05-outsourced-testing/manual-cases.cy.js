@@ -26,8 +26,8 @@ import {
 const HEAD = "demo.head_of_department";
 const DISPATCH = "medilab.subcontract.dispatch";
 const SUBCONTRACT_DISPATCHES = "sol_laboratory.menu_subcontract_dispatch";
-const NORTHERN_WAY = "Lead (Pb) – SMEWW 3120:2023 (Công ty TNHH Kiểm nghiệm Phương Bắc)";
-const SAME_METHOD_REASON = "Máy ICP-OES đang hiệu chuẩn lại; Phương Bắc thử chì cùng phương pháp ICP-OES khách hàng đã chấp nhận.";
+const NORTHERN_WAY = "Lead (Pb) – ISO 17294-2:2016 (Northern Testing Laboratory)";
+const SAME_METHOD_REASON = "Máy ICP-MS đang hiệu chuẩn lại; Northern thử chì cùng phương pháp ICP-MS khách hàng đã chấp nhận.";
 
 // Records a test changes outside its own data, restored after it whatever its result.
 let restore = [];
@@ -122,13 +122,13 @@ describe("WF-05 manual test cases", () => {
 
   it("MTC-WF05-003 offers only subcontracted ways with the test's parameter and method and a choosable subcontractor", () => {
     clearDrafts();
-    // Công ty TNHH Phân tích Sài Gòn's lapsed way applies to surface water, so the test is of surface water.
+    // Saigon Analytical Laboratory's lapsed way applies to surface water, so the test is of surface water.
     assignedTest("lead", { sample: { sampleType: "sol_demo.demo_sample_type_surface_water", state: "liquid" } }).then((test) => {
       step("The head of department opens the suggested lead test");
       cy.signInAs("head_of_department");
       cy.readRecord(test, ["outsourcing_suggested"]).its("outsourcing_suggested").should("eq", true);
       cy.openRecord(test);
-      step("The Way of Testing list of the outsource dialog offers only Phương Bắc's lead way");
+      step("The Way of Testing list of the outsource dialog offers only Northern's lead way");
       openOutsource().within(() => {
         cy.intercept("POST", "/web/dataset/call_kw/medilab.parameter.method/*").as("ways");
         cy.get(".o_field_widget[name=parameter_method_id] input").clear().type("{downArrow}");
@@ -136,7 +136,7 @@ describe("WF-05 manual test cases", () => {
       });
       offeredLabels().should((labels) => {
         expect(labels, "ways of testing offered").to.deep.equal([NORTHERN_WAY]);
-        expect(labels.join(" "), "no Sài Gòn way").not.to.contain("Sài Gòn");
+        expect(labels.join(" "), "no Saigon way").not.to.contain("Saigon");
       });
       cy.get(".modal:visible .modal-footer").contains("button", "Discard").click();
       cy.get(".modal").should("not.exist");
@@ -145,16 +145,12 @@ describe("WF-05 manual test cases", () => {
       openMenu(MENU.laboratory, MENU.schedule, SUBCONTRACT_DISPATCHES);
       cy.get(".o_list_button_add").click();
       cy.get(".o_form_view .o_field_widget[name=subcontractor_id] input").should("be.visible");
-      for (const [name, text] of [
-        ["Công ty CP Phân tích Duyên Hải", "Duyên Hải"],
-        ["Công ty TNHH Phân tích Sài Gòn", "Sài Gòn"],
-        ["Công ty TNHH Kiểm nghiệm Thực phẩm Mekong", "Mekong"],
-      ]) {
-        searchMany2one("subcontractor_id", "medilab.subcontractor", text);
+      for (const name of ["Coastal Analytical Services", "Saigon Analytical Laboratory", "Mekong Food Testing"]) {
+        searchMany2one("subcontractor_id", "medilab.subcontractor", name.split(" ")[0]);
         cy.get(".o-autocomplete--dropdown-menu").should("not.contain", name);
       }
-      searchMany2one("subcontractor_id", "medilab.subcontractor", "Phương Bắc");
-      cy.get(".o-autocomplete--dropdown-menu").should("contain", "Công ty TNHH Kiểm nghiệm Phương Bắc");
+      searchMany2one("subcontractor_id", "medilab.subcontractor", "Northern");
+      cy.get(".o-autocomplete--dropdown-menu").should("contain", "Northern Testing Laboratory");
       cy.get(".o_form_button_cancel").click();
       cy.get(".o_list_view").should("be.visible");
     });
@@ -222,11 +218,11 @@ describe("WF-05 manual test cases", () => {
   });
 
   it("MTC-WF05-013 refuses to send a dispatch without sample tests", () => {
-    step("The head of department creates a dispatch to Phương Bắc carried by Võ Văn Tài without sample tests");
+    step("The head of department creates a dispatch to Northern carried by Vo Van Tai without sample tests");
     cy.signInAs("head_of_department");
     newRecord("/odoo/subcontract-dispatches");
-    pick("subcontractor_id", "Phương Bắc");
-    pick("courier_id", "Võ Văn Tài");
+    pick("subcontractor_id", "Northern");
+    pick("courier_id", "Vo Van Tai");
     save();
     shownRecord(DISPATCH).then((dispatch) => {
       restore.push(() => callAs(HEAD, DISPATCH, "action_cancel", [[dispatch.id]]));
@@ -245,8 +241,8 @@ describe("WF-05 manual test cases", () => {
   });
 
   it("MTC-WF05-014 stops a dispatch being sent while the subcontractor's default contact person is archived", () => {
-    // Nguyễn Thị Lan signs in as demo.subcontractor, and Odoo archives no contact of an active user, so the test makes
-    // another person Phương Bắc's default contact and archives that person.
+    // Nguyen Thi Lan signs in as demo.subcontractor, and Odoo archives no contact of an active user, so the test makes
+    // another person Northern's default contact and archives that person.
     const contactName = `Người liên hệ ${Date.now()}`;
     outsourcedTest().then(({ dispatch }) => {
       carriedByStaff(dispatch);
@@ -255,7 +251,7 @@ describe("WF-05 manual test cases", () => {
         .then(([way]) => callAs(ADMINISTRATOR, "medilab.subcontractor", "read", [[way.subcontractor_id[0]], ["name", "contact_person_id", "partner_id"]]))
         .then(([northern]) => {
           restore.push(() => callAs(ADMINISTRATOR, "medilab.subcontractor", "write", [[northern.id], { contact_person_id: northern.contact_person_id[0] }]));
-          step("The administrator archives Phương Bắc's default contact person");
+          step("The administrator archives Northern's default contact person");
           callAs(ADMINISTRATOR, "res.partner", "create", [{ name: contactName, parent_id: northern.partner_id[0], is_company: false }]).then((contact) => {
             callAs(ADMINISTRATOR, "medilab.subcontractor", "write", [[northern.id], { contact_person_id: contact }]);
             callAs(ADMINISTRATOR, "res.partner", "action_archive", [[contact]]);
@@ -339,11 +335,11 @@ describe("WF-05 manual test cases", () => {
 
   it("MTC-WF05-020 does not offer a sample test that a dispatch already holds, and refuses it in a second dispatch", () => {
     outsourcedTest().then(({ test }) => {
-      step("A new Phương Bắc dispatch does not offer the test its draft dispatch holds");
+      step("A new Northern dispatch does not offer the test its draft dispatch holds");
       cy.signInAs("head_of_department");
       openMenu(MENU.laboratory, MENU.schedule, SUBCONTRACT_DISPATCHES);
       cy.get(".o_list_button_add").click();
-      pick("subcontractor_id", "Phương Bắc");
+      pick("subcontractor_id", "Northern");
       cy.get(".o_field_widget[name=sample_test_ids] .o_field_x2many_list_row_add button").click();
       cy.get(".modal:visible .o_searchview_input").type(test.code);
       cy.get(".o_searchview_autocomplete").should("contain", test.code);
@@ -424,7 +420,7 @@ describe("WF-05 manual test cases", () => {
         callAs(ADMINISTRATOR, "medilab.subcontractor", "read", [[southernId], ["accreditation_expiry"]]).then(([{ accreditation_expiry: expiry }]) =>
           restore.push(() => callAs(ADMINISTRATOR, "medilab.subcontractor", "write", [[southernId], { accreditation_expiry: expiry }])),
         );
-        step("The administrator sets Trung tâm Phân tích Dư lượng Miền Nam's accreditation expiry to yesterday");
+        step("The administrator sets Southern Microbiology Centre's accreditation expiry to yesterday");
         cy.signInAs("administrator");
         cy.openRecord(southern);
         setDate("accreditation_expiry", inDays(-1));
@@ -450,13 +446,13 @@ describe("WF-05 manual test cases", () => {
 
   it("MTC-WF05-030 outsources a test accepted in-house straight away to a subcontractor with the same method", () => {
     clearDrafts();
-    // A due date far ahead leaves time for the in-house ICP-OES, so the scheduler suggests no outsourcing.
+    // A due date far ahead leaves time for the in-house ICP-MS, so the scheduler suggests no outsourcing.
     assignedTest("lead", { days: 60, accepted: PARAMETERS.lead.sameMethod }).then((test) => {
       cy.signInAs("head_of_department");
       cy.readRecord(test, ["outsourcing_suggested", "accepted_method_id"]).then((before) => {
         expect(before.outsourcing_suggested, "no outsourcing suggestion").to.equal(false);
         customerMessages(test).as("customerMessages");
-        step("The head of department outsources it straight away through Phương Bắc's way with the same method");
+        step("The head of department outsources it straight away through Northern's way with the same method");
         cy.openRecord(test);
         openOutsource().within(() => {
           cy.get(".o_field_widget[name=parameter_method_id] input").should("have.value", NORTHERN_WAY);
@@ -464,14 +460,14 @@ describe("WF-05 manual test cases", () => {
           cy.get("button[name=action_outsource]").click();
         });
         cy.location("pathname").should("match", /medilab\.subcontract\.dispatch\/\d+$/);
-        step("The test is outsourced to Phương Bắc with the reason, keeping its accepted way");
+        step("The test is outsourced to Northern with the reason, keeping its accepted way");
         cy.openRecord(test);
         cy.contains(".o_form_view .o_group", "Emergency Outsourcing").should("contain", SAME_METHOD_REASON);
         refAs(ADMINISTRATOR, PARAMETERS.lead.way).then((northern) =>
           cy.readRecord(test, ["status", "parameter_method_id", "accepted_method_id", "subcontractor_id", "emergency_outsource_reason"]).should((read) => {
             expect(read.status).to.equal("outsourced");
             expect(read.parameter_method_id[0]).to.equal(northern.id);
-            expect(read.subcontractor_id[1]).to.equal("Công ty TNHH Kiểm nghiệm Phương Bắc");
+            expect(read.subcontractor_id[1]).to.equal("Northern Testing Laboratory");
             expect(read.emergency_outsource_reason).to.equal(SAME_METHOD_REASON);
             expect(read.accepted_method_id).to.deep.equal(before.accepted_method_id);
           }),
@@ -529,7 +525,7 @@ describe("WF-05 manual test cases", () => {
                 cy.get("input[name=value]").type("0,008");
                 cy.get("button[type=submit]").click();
               });
-              cy.contains("tr", first.code).should("contain", "Entered by Nguyễn Thị Lan");
+              cy.contains("tr", first.code).should("contain", "Entered by Nguyen Thi Lan");
               reportedResult(first).its("value").should("eq", 0.008);
               step("The subcontractor enters Not detected as the text of the second test");
               cy.contains("tr", second.code).within(() => {

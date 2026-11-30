@@ -18,9 +18,9 @@
         <field name="person_id" ref="demo_person_tester" />
         <field name="parameter_id" ref="demo_test_parameter_cadmium" />
     </record>
-    <record id="demo_parameter_authorization_tester_chromium" model="medilab.parameter.authorization">
+    <record id="demo_parameter_authorization_tester_chromium_vi" model="medilab.parameter.authorization">
         <field name="person_id" ref="demo_person_tester" />
-        <field name="parameter_id" ref="demo_test_parameter_chromium" />
+        <field name="parameter_id" ref="demo_test_parameter_chromium_vi" />
     </record>
     <!-- The microbiology tester measures the lead of the testing statistics' Microbiology tests. -->
     <record id="demo_parameter_authorization_microbiology_tester_lead" model="medilab.parameter.authorization">
@@ -43,9 +43,9 @@
         <field name="person_id" ref="demo_person_head_of_department" />
         <field name="parameter_id" ref="demo_test_parameter_cadmium" />
     </record>
-    <record id="demo_parameter_authorization_head_of_department_chromium" model="medilab.parameter.authorization">
+    <record id="demo_parameter_authorization_head_of_department_chromium_vi" model="medilab.parameter.authorization">
         <field name="person_id" ref="demo_person_head_of_department" />
-        <field name="parameter_id" ref="demo_test_parameter_chromium" />
+        <field name="parameter_id" ref="demo_test_parameter_chromium_vi" />
     </record>
     <record id="demo_parameter_authorization_chemistry_tester_lead" model="medilab.parameter.authorization">
         <field name="person_id" ref="demo_person_chemistry_tester" />
@@ -55,9 +55,9 @@
         <field name="person_id" ref="demo_person_chemistry_tester" />
         <field name="parameter_id" ref="demo_test_parameter_ph" />
     </record>
-    <record id="demo_parameter_authorization_chemistry_tester_chromium" model="medilab.parameter.authorization">
+    <record id="demo_parameter_authorization_chemistry_tester_chromium_vi" model="medilab.parameter.authorization">
         <field name="person_id" ref="demo_person_chemistry_tester" />
-        <field name="parameter_id" ref="demo_test_parameter_chromium" />
+        <field name="parameter_id" ref="demo_test_parameter_chromium_vi" />
     </record>
     <record id="demo_parameter_authorization_microbiology_tester_coliforms" model="medilab.parameter.authorization">
         <field name="person_id" ref="demo_person_microbiology_tester" />
@@ -82,145 +82,5 @@
     <record id="demo_parameter_authorization_chemistry_tester_arsenic" model="medilab.parameter.authorization">
         <field name="person_id" ref="demo_person_chemistry_tester" />
         <field name="parameter_id" ref="demo_test_parameter_arsenic" />
-    </record>
-    <record id="demo_parameter_authorization_tester_mercury" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_tester" />
-        <field name="parameter_id" ref="demo_test_parameter_mercury" />
-    </record>
-    <record id="demo_parameter_authorization_tester_copper" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_tester" />
-        <field name="parameter_id" ref="demo_test_parameter_copper" />
-    </record>
-    <record id="demo_parameter_authorization_tester_manganese" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_tester" />
-        <field name="parameter_id" ref="demo_test_parameter_manganese" />
-    </record>
-    <record id="demo_parameter_authorization_tester_nickel" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_tester" />
-        <field name="parameter_id" ref="demo_test_parameter_nickel" />
-    </record>
-    <record id="demo_parameter_authorization_tester_nitrite" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_tester" />
-        <field name="parameter_id" ref="demo_test_parameter_nitrite" />
-    </record>
-    <record id="demo_parameter_authorization_tester_benzoic_acid" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_tester" />
-        <field name="parameter_id" ref="demo_test_parameter_benzoic_acid" />
-    </record>
-    <record id="demo_parameter_authorization_tester_sorbic_acid" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_tester" />
-        <field name="parameter_id" ref="demo_test_parameter_sorbic_acid" />
-    </record>
-    <record id="demo_parameter_authorization_tester_aldrin" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_tester" />
-        <field name="parameter_id" ref="demo_test_parameter_aldrin" />
-    </record>
-    <record id="demo_parameter_authorization_tester_ddt" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_tester" />
-        <field name="parameter_id" ref="demo_test_parameter_ddt" />
-    </record>
-    <record id="demo_parameter_authorization_tester_moisture" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_tester" />
-        <field name="parameter_id" ref="demo_test_parameter_moisture" />
-    </record>
-    <record id="demo_parameter_authorization_tester_total_nitrogen" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_tester" />
-        <field name="parameter_id" ref="demo_test_parameter_total_nitrogen" />
-    </record>
-    <record id="demo_parameter_authorization_head_of_department_mercury" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_head_of_department" />
-        <field name="parameter_id" ref="demo_test_parameter_mercury" />
-    </record>
-    <record id="demo_parameter_authorization_head_of_department_copper" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_head_of_department" />
-        <field name="parameter_id" ref="demo_test_parameter_copper" />
-    </record>
-    <record id="demo_parameter_authorization_head_of_department_manganese" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_head_of_department" />
-        <field name="parameter_id" ref="demo_test_parameter_manganese" />
-    </record>
-    <record id="demo_parameter_authorization_head_of_department_nickel" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_head_of_department" />
-        <field name="parameter_id" ref="demo_test_parameter_nickel" />
-    </record>
-    <record id="demo_parameter_authorization_head_of_department_nitrite" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_head_of_department" />
-        <field name="parameter_id" ref="demo_test_parameter_nitrite" />
-    </record>
-    <record id="demo_parameter_authorization_head_of_department_benzoic_acid" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_head_of_department" />
-        <field name="parameter_id" ref="demo_test_parameter_benzoic_acid" />
-    </record>
-    <record id="demo_parameter_authorization_head_of_department_sorbic_acid" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_head_of_department" />
-        <field name="parameter_id" ref="demo_test_parameter_sorbic_acid" />
-    </record>
-    <record id="demo_parameter_authorization_head_of_department_aldrin" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_head_of_department" />
-        <field name="parameter_id" ref="demo_test_parameter_aldrin" />
-    </record>
-    <record id="demo_parameter_authorization_head_of_department_ddt" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_head_of_department" />
-        <field name="parameter_id" ref="demo_test_parameter_ddt" />
-    </record>
-    <record id="demo_parameter_authorization_head_of_department_moisture" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_head_of_department" />
-        <field name="parameter_id" ref="demo_test_parameter_moisture" />
-    </record>
-    <record id="demo_parameter_authorization_head_of_department_total_nitrogen" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_head_of_department" />
-        <field name="parameter_id" ref="demo_test_parameter_total_nitrogen" />
-    </record>
-    <record id="demo_parameter_authorization_chemistry_tester_mercury" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_chemistry_tester" />
-        <field name="parameter_id" ref="demo_test_parameter_mercury" />
-    </record>
-    <record id="demo_parameter_authorization_chemistry_tester_copper" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_chemistry_tester" />
-        <field name="parameter_id" ref="demo_test_parameter_copper" />
-    </record>
-    <record id="demo_parameter_authorization_chemistry_tester_manganese" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_chemistry_tester" />
-        <field name="parameter_id" ref="demo_test_parameter_manganese" />
-    </record>
-    <record id="demo_parameter_authorization_chemistry_tester_nickel" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_chemistry_tester" />
-        <field name="parameter_id" ref="demo_test_parameter_nickel" />
-    </record>
-    <record id="demo_parameter_authorization_chemistry_tester_nitrite" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_chemistry_tester" />
-        <field name="parameter_id" ref="demo_test_parameter_nitrite" />
-    </record>
-    <record id="demo_parameter_authorization_chemistry_tester_moisture" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_chemistry_tester" />
-        <field name="parameter_id" ref="demo_test_parameter_moisture" />
-    </record>
-    <record id="demo_parameter_authorization_chemistry_tester_total_nitrogen" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_chemistry_tester" />
-        <field name="parameter_id" ref="demo_test_parameter_total_nitrogen" />
-    </record>
-    <record id="demo_parameter_authorization_microbiology_tester_salmonella" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_microbiology_tester" />
-        <field name="parameter_id" ref="demo_test_parameter_salmonella" />
-    </record>
-    <record id="demo_parameter_authorization_microbiology_tester_aerobic_bacteria" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_microbiology_tester" />
-        <field name="parameter_id" ref="demo_test_parameter_aerobic_bacteria" />
-    </record>
-    <record id="demo_parameter_authorization_head_of_microbiology_coliforms" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_head_of_microbiology" />
-        <field name="parameter_id" ref="demo_test_parameter_coliforms" />
-    </record>
-    <record id="demo_parameter_authorization_head_of_microbiology_e_coli" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_head_of_microbiology" />
-        <field name="parameter_id" ref="demo_test_parameter_e_coli" />
-    </record>
-    <record id="demo_parameter_authorization_head_of_microbiology_salmonella" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_head_of_microbiology" />
-        <field name="parameter_id" ref="demo_test_parameter_salmonella" />
-    </record>
-    <record id="demo_parameter_authorization_head_of_microbiology_aerobic_bacteria" model="medilab.parameter.authorization">
-        <field name="person_id" ref="demo_person_head_of_microbiology" />
-        <field name="parameter_id" ref="demo_test_parameter_aerobic_bacteria" />
     </record>
 </odoo>
