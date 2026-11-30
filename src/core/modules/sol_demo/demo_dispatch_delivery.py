@@ -13,8 +13,8 @@ TURNAROUNDS = {"demo_parameter_method_lead_subcontracted": 6, "demo_parameter_me
 
 
 def seed_dispatch_delivery(env):
-    """The turnaround of the subcontracted ways, a sent lead dispatch to Northern whose delivery failed, and a draft
-    dispatch to Saigon Analytical Laboratory, whose accreditation lapsed after the head put a lead test in it."""
+    """The turnaround of the subcontracted ways, a sent lead dispatch to Phương Bắc whose delivery failed, and a draft
+    dispatch to Công ty TNHH Phân tích Sài Gòn, whose accreditation lapsed after the head put a lead test in it."""
     if env.ref("sol_demo.demo_subcontract_dispatch_failed_delivery", raise_if_not_found=False):
         return
     for xml_id, days in TURNAROUNDS.items():
@@ -34,14 +34,14 @@ def seed_dispatch_delivery(env):
     _xml_id(env, "demo_subcontract_dispatch_failed_delivery", dispatch)
 
     company = env["res.partner"].create(
-        {"name": "Saigon Analytical Laboratory", "is_company": True, "city": "Hồ Chí Minh", "phone": "028 3822 4455"}
+        {"name": "Công ty TNHH Phân tích Sài Gòn", "is_company": True, "city": "Hồ Chí Minh", "phone": "028 3822 4455"}
     )
     contact = env["res.partner"].create({"name": "Trần Văn Khoa", "parent_id": company.id, "function": "QA Manager"})
     saigon = env[MODEL_SUBCONTRACTOR].create(
         {
             "partner_id": company.id,
             "contact_person_id": contact.id,
-            "accreditation_number": "VILAS 505",
+            "accreditation_number": "VILAS 9006",
             "accreditation_expiry": today + timedelta(days=30),
             "contract_reference": "HD-2025/03",
         }

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-07 10:46+0000\n"
-"PO-Revision-Date: 2026-11-07 10:46+0000\n"
+"POT-Creation-Date: 2026-11-30 03:25+0000\n"
+"PO-Revision-Date: 2026-11-30 03:25+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -36,6 +36,21 @@ msgid "2–8 °C, tested within 24 hours"
 msgstr ""
 
 #. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_ddt
+msgid "4,4'-DDT"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.regulation.limit,limit_text:sol_demo.demo_regulation_limit_qcvn_01_1_e_coli
+msgid "< 1 CFU/100 mL"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.regulation.limit,limit_text:sol_demo.demo_regulation_limit_qcvn_01_1_coliforms
+msgid "< 3 CFU/100 mL"
+msgstr ""
+
+#. module: sol_demo
 #: model:medilab.role,name:sol_demo.demo_role_accountant
 msgid "Accountant"
 msgstr ""
@@ -43,11 +58,6 @@ msgstr ""
 #. module: sol_demo
 #: model:medilab.chemical,name:sol_demo.demo_chemical_acetonitrile
 msgid "Acetonitrile"
-msgstr ""
-
-#. module: sol_demo
-#: model:product.template,name:sol_demo.demo_product_product_acetonitrile_product_template
-msgid "Acetonitrile, HPLC grade"
 msgstr ""
 
 #. module: sol_demo
@@ -62,7 +72,7 @@ msgstr ""
 
 #. module: sol_demo
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_aas_bottled_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_icpms_bottled_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_metals_icpoes_bottled_water
 msgid "Acidified with HNO₃ to pH below 2"
 msgstr ""
 
@@ -72,8 +82,33 @@ msgid "Acidity"
 msgstr ""
 
 #. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_aerobic_bacteria
+msgid "Aerobic mesophilic bacteria"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_aldrin
+msgid "Aldrin"
+msgstr ""
+
+#. module: sol_demo
 #: model:medilab.sample.type,name:sol_demo.demo_sample_type_animal_feed
 msgid "Animal feed"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_4326
+msgid "Animal feed — Determination of moisture content"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_4328_1
+msgid "Animal feed — Determination of nitrogen content"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_arsenic
+msgid "Arsenic (As)"
 msgstr ""
 
 #. module: sol_demo
@@ -98,6 +133,16 @@ msgid "Bench 3"
 msgstr ""
 
 #. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_benzoic_acid
+msgid "Benzoic acid"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.field,name:sol_demo.demo_testing_field_microbiology
+msgid "Biological"
+msgstr ""
+
+#. module: sol_demo
 #: model:medilab.sample.type,name:sol_demo.demo_sample_type_bottled_water
 msgid "Bottled water"
 msgstr ""
@@ -110,11 +155,6 @@ msgstr ""
 #. module: sol_demo
 #: model:medilab.service.package,name:sol_demo.demo_service_package_bottled_water_microbiology
 msgid "Bottled water microbiology"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.service.package,name:sol_demo.demo_service_package_heavy_metals_water
-msgid "Heavy metals in water"
 msgstr ""
 
 #. module: sol_demo
@@ -133,9 +173,12 @@ msgid "Cadmium (Cd)"
 msgstr ""
 
 #. module: sol_demo
-#: model:account.analytic.account,name:sol_demo.demo_account_analytic_account_chemistry
-#: model:hr.department,name:sol_demo.demo_hr_department_chemistry
 #: model:medilab.testing.field,name:sol_demo.demo_testing_field_chemistry
+msgid "Chemical"
+msgstr ""
+
+#. module: sol_demo
+#: model:hr.department,name:sol_demo.demo_hr_department_chemistry
 msgid "Chemistry"
 msgstr ""
 
@@ -147,8 +190,7 @@ msgstr ""
 #. module: sol_demo
 #: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_bottled_water_paid
 #: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_reception_good
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_coliforms_mpn_bottled_water
-#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_e_coli_membrane_bottled_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_membrane_bottled_water
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_ph_water_bottled_water
 msgid "Chilled at 2–8 °C"
 msgstr ""
@@ -159,8 +201,8 @@ msgid "Chlorpyrifos"
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_chromium_vi
-msgid "Chromium (VI)"
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_chromium
+msgid "Chromium (Cr)"
 msgstr ""
 
 #. module: sol_demo
@@ -184,8 +226,35 @@ msgid "Colorimetry room"
 msgstr ""
 
 #. module: sol_demo
-#: model:product.template,name:sol_demo.demo_product_product_cotton_swabs_product_template
-msgid "Cotton swabs, 15 cm"
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_copper
+msgid "Copper (Cu)"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sample.type,name:sol_demo.demo_sample_type_cosmetics
+msgid "Cosmetics"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_12974
+msgid "Cosmetics — Detection of Escherichia coli"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_acm_tha_005
+msgid "Cosmetics — Determination of lead and cadmium — GF-AAS method"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_13638
+msgid ""
+"Cosmetics — Enumeration of aerobic mesophilic bacteria — Colony-count "
+"technique"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_cyclamate
+msgid "Cyclamate"
 msgstr ""
 
 #. module: sol_demo
@@ -204,9 +273,26 @@ msgid "Demo: echo"
 msgstr ""
 
 #. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_4882
+msgid ""
+"Detection and enumeration of coliforms — Most probable number technique"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_10780_1
+msgid "Detection of Salmonella spp."
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_2
+msgid "Diazinon"
+msgstr ""
+
+#. module: sol_demo
 #: model:ir.model.fields,field_description:sol_demo.field_account_move__display_name
+#: model:ir.model.fields,field_description:sol_demo.field_medilab_onboarding_source__display_name
+#: model:ir.model.fields,field_description:sol_demo.field_medilab_sample_return__display_name
 #: model:ir.model.fields,field_description:sol_demo.field_medilab_scheduled_job__display_name
-#: model:ir.model.fields,field_description:sol_demo.field_purchase_order__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -216,9 +302,18 @@ msgid "Dispose of as organic waste."
 msgstr ""
 
 #. module: sol_demo
+#: model:medilab.sample.type,name:sol_demo.demo_sample_type_domestic_water
+msgid "Domestic water"
+msgstr ""
+
+#. module: sol_demo
 #: model:medilab.chemical,name:sol_demo.demo_chemical_distilled_water
-#: model:product.template,name:sol_demo.demo_product_product_distilled_water_product_template
 msgid "Double-distilled water"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sample.type,name:sol_demo.demo_sample_type_drinking_water
+msgid "Drinking water"
 msgstr ""
 
 #. module: sol_demo
@@ -232,8 +327,15 @@ msgid "E. coli"
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.sample.type,name:sol_demo.demo_sample_type_environment
-msgid "Environment"
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_6848
+msgid "Enumeration of coliforms — Colony-count technique"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_7924_2
+msgid ""
+"Enumeration of β-glucuronidase-positive Escherichia coli — Colony-count "
+"technique at 44 °C"
 msgstr ""
 
 #. module: sol_demo
@@ -264,8 +366,54 @@ msgid "Food"
 msgstr ""
 
 #. module: sol_demo
+#: model:medilab.sample.type,name:sol_demo.demo_sample_type_food_additives
+msgid "Food additives"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_11039_3
+msgid ""
+"Food additives — Detection and enumeration of Escherichia coli and coliforms"
+" — Most probable number technique"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_8900_8
+msgid "Food additives — Determination of lead and cadmium — GF-AAS method"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_h170
+msgid ""
+"Food and health supplements — Determination of lead, cadmium, arsenic and "
+"mercury — ICP-OES method"
+msgstr ""
+
+#. module: sol_demo
 #: model:medilab.quality.registration,name:sol_demo.demo_quality_registration_valid
 msgid "Food testing registration with the Ministry of Health"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_aoac_999_11
+msgid "Food — Determination of lead and cadmium — GF-AAS method"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_h157
+msgid ""
+"Food — Determination of lead, cadmium, arsenic and mercury — ICP-OES method"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_h114
+msgid ""
+"Food — Determination of organochlorine pesticide residues — GC/MS method"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sample.type,name:sol_demo.demo_sample_type_food_contact_packaging
+msgid "Food-contact packaging"
 msgstr ""
 
 #. module: sol_demo
@@ -277,10 +425,37 @@ msgid ""
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_7602
+#: model:medilab.sample.type,name:sol_demo.demo_sample_type_fruit_jam
+msgid "Fruit jam"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sample.type,name:sol_demo.demo_sample_type_vegetables
+msgid "Fruit, vegetables and products"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_8122
 msgid ""
-"Foodstuffs — Determination of lead content by atomic absorption "
-"spectrophotometry"
+"Fruit, vegetables and products — Determination of benzoic acid and sorbic "
+"acid — HPLC-DAD method"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_qcvn_12_4
+msgid ""
+"Glass, ceramic and enamelled food-contact packaging — Determination of lead "
+"and cadmium migration in 4% acetic acid — GF-AAS method"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sample.type,name:sol_demo.demo_sample_type_glass_ceramic_packaging
+msgid "Glass, ceramic and enamelled packaging"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sample.type,name:sol_demo.demo_sample_type_ground_water
+msgid "Ground water"
 msgstr ""
 
 #. module: sol_demo
@@ -306,16 +481,37 @@ msgid "Head of sales"
 msgstr ""
 
 #. module: sol_demo
+#: model:medilab.sample.type,name:sol_demo.demo_sample_type_health_supplements
+msgid "Health supplements"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_usp_2022
+msgid "Health supplements — Detection of Escherichia coli"
+msgstr ""
+
+#. module: sol_demo
 #: model:hr.department,name:sol_demo.demo_hr_department_heavy_metals
 #: model:medilab.parameter.group,name:sol_demo.demo_parameter_group_heavy_metals
 msgid "Heavy metals"
 msgstr ""
 
 #. module: sol_demo
+#: model:medilab.service.package,name:sol_demo.demo_service_package_heavy_metals_water
+msgid "Heavy metals in water"
+msgstr ""
+
+#. module: sol_demo
 #: model:ir.model.fields,field_description:sol_demo.field_account_move__id
+#: model:ir.model.fields,field_description:sol_demo.field_medilab_onboarding_source__id
+#: model:ir.model.fields,field_description:sol_demo.field_medilab_sample_return__id
 #: model:ir.model.fields,field_description:sol_demo.field_medilab_scheduled_job__id
-#: model:ir.model.fields,field_description:sol_demo.field_purchase_order__id
 msgid "ID"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sample.type,name:sol_demo.demo_sample_type_ice
+msgid "Ice"
 msgstr ""
 
 #. module: sol_demo
@@ -324,7 +520,6 @@ msgid "Journal Entry"
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.approval.level,name:sol_demo.demo_approval_level_purchase_order_signing_lab_head
 #: model:medilab.approval.level,name:sol_demo.demo_approval_level_test_report_change_request_lab_head
 #: model:medilab.approval.level,name:sol_demo.demo_approval_level_test_report_signing_lab_head
 #: model:medilab.approval.level,name:sol_demo.demo_approval_level_test_result_change_request_lab_head
@@ -348,11 +543,6 @@ msgid "Lead (Pb)"
 msgstr ""
 
 #. module: sol_demo
-#: model:product.template,name:sol_demo.demo_product_product_aas_lamp_product_template
-msgid "Lead hollow cathode lamp for AAS"
-msgstr ""
-
-#. module: sol_demo
 #: model:medilab.chemical,name:sol_demo.demo_chemical_lead_standard
 msgid "Lead standard solution 1000 mg/L"
 msgstr ""
@@ -365,6 +555,16 @@ msgstr ""
 #. module: sol_demo
 #: model:medilab.location,name:sol_demo.demo_location_building
 msgid "Main building"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_3
+msgid "Malathion"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_manganese
+msgid "Manganese (Mn)"
 msgstr ""
 
 #. module: sol_demo
@@ -398,6 +598,11 @@ msgid "Meeting room 2"
 msgstr ""
 
 #. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_mercury
+msgid "Mercury (Hg)"
+msgstr ""
+
+#. module: sol_demo
 #: model:medilab.unit.category,name:sol_demo.demo_unit_category_count_per_mass
 msgid "Microbial count per mass"
 msgstr ""
@@ -408,31 +613,29 @@ msgid "Microbial count per volume"
 msgstr ""
 
 #. module: sol_demo
-#: model:account.analytic.account,name:sol_demo.demo_account_analytic_account_microbiology
 #: model:hr.department,name:sol_demo.demo_hr_department_microbiology
 #: model:medilab.parameter.group,name:sol_demo.demo_parameter_group_microbiology
-#: model:medilab.testing.field,name:sol_demo.demo_testing_field_microbiology
 msgid "Microbiology"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_iso_4832
-msgid ""
-"Microbiology of food and animal feeding stuffs — Enumeration of coliforms — "
-"Colony-count technique"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_iso_16649_2
-msgid ""
-"Microbiology of food and animal feeding stuffs — Enumeration of "
-"β-glucuronidase-positive Escherichia coli — Part 2: Colony-count technique "
-"at 44 °C"
 msgstr ""
 
 #. module: sol_demo
 #: model:medilab.location,name:sol_demo.demo_location_microbiology_room
 msgid "Microbiology room"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_moisture
+msgid "Moisture"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.regulation,name:sol_demo.demo_regulation_qcvn_01_1
+msgid "National technical regulation on domestic water quality"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.regulation,name:sol_demo.demo_regulation_qcvn_01_2009
+msgid "National technical regulation on drinking water quality"
 msgstr ""
 
 #. module: sol_demo
@@ -443,26 +646,41 @@ msgid ""
 msgstr ""
 
 #. module: sol_demo
-#: model:product.template,name:sol_demo.demo_product_product_nitric_acid_5_product_template
-msgid "Nitric acid 5%"
+#: model:medilab.regulation,name:sol_demo.demo_regulation_qcvn_08
+msgid "National technical regulation on surface water quality"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.regulation,name:sol_demo.demo_regulation_qcvn_8_2
+msgid ""
+"National technical regulation on the limits of heavy metals contamination in"
+" food"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_nickel
+msgid "Nickel (Ni)"
 msgstr ""
 
 #. module: sol_demo
 #: model:medilab.chemical,name:sol_demo.demo_chemical_nitric_acid
-#: model:product.template,name:sol_demo.demo_product_product_nitric_acid_product_template
 msgid "Nitric acid 65%"
 msgstr ""
 
 #. module: sol_demo
-#: model:product.template,name:sol_demo.demo_product_product_nitrile_gloves_product_template
-msgid "Nitrile gloves, size M"
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_nitrite
+msgid "Nitrite (NO₂⁻)"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.test.result,value_text:sol_demo.demo_test_result_retest
+msgid "Not detected"
 msgstr ""
 
 #. module: sol_demo
 #: model:medilab.regulation.limit,limit_text:sol_demo.demo_regulation_limit_qcvn_6_1_coliforms
 #: model:medilab.regulation.limit,limit_text:sol_demo.demo_regulation_limit_qcvn_6_1_e_coli
-#: model:medilab.test.result,value_text:sol_demo.demo_test_result_retest
-msgid "Not detected"
+msgid "Not detected in 250 mL"
 msgstr ""
 
 #. module: sol_demo
@@ -476,6 +694,11 @@ msgid "Order change request"
 msgstr ""
 
 #. module: sol_demo
+#: model:medilab.parameter.group,name:sol_demo.demo_parameter_group_organochlorines
+msgid "Organochlorines"
+msgstr ""
+
+#. module: sol_demo
 #: model:medilab.parameter.group,name:sol_demo.demo_parameter_group_organophosphates
 msgid "Organophosphates"
 msgstr ""
@@ -486,7 +709,6 @@ msgid "Pathogens"
 msgstr ""
 
 #. module: sol_demo
-#: model:account.analytic.account,name:sol_demo.demo_account_analytic_account_pesticide_residues
 #: model:hr.department,name:sol_demo.demo_hr_department_pesticide_residues
 msgid "Pesticide residues"
 msgstr ""
@@ -497,20 +719,20 @@ msgid "Pesticides"
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.parameter.group,name:sol_demo.demo_parameter_group_physicochemical
-msgid "Physicochemical"
+#: model:medilab.testing.field,name:sol_demo.demo_testing_field_pharmaceutical
+msgid "Pharmaceutical"
 msgstr ""
 
 #. module: sol_demo
-#: model:product.template,name:sol_demo.demo_product_product_agar_plates_product_template
-msgid "Plate count agar plates"
+#: model:medilab.parameter.group,name:sol_demo.demo_parameter_group_physicochemical
+msgid "Physicochemical"
 msgstr ""
 
 #. module: sol_demo
 #: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_bottled_water_paid
 #: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_reception_good
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_bottled_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_icpms_bottled_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_metals_icpoes_bottled_water
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_ph_water_bottled_water
 msgid "Polyethylene bottle"
 msgstr ""
@@ -521,13 +743,18 @@ msgid "Pour into the drain and recycle the bottles."
 msgstr ""
 
 #. module: sol_demo
-#: model:ir.model,name:sol_demo.model_purchase_order
-msgid "Purchase Order"
+#: model:medilab.unit.category,name:sol_demo.demo_unit_category_presence
+msgid "Presence in a test portion"
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.approval.chain,name:sol_demo.demo_approval_chain_purchase_order_signing
-msgid "Purchase order signing"
+#: model:medilab.parameter.group,name:sol_demo.demo_parameter_group_preservatives
+msgid "Preservatives"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.parameter.group,name:sol_demo.demo_parameter_group_proximate
+msgid "Proximate composition"
 msgstr ""
 
 #. module: sol_demo
@@ -562,6 +789,11 @@ msgid "Sales"
 msgstr ""
 
 #. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_salmonella
+msgid "Salmonella spp."
+msgstr ""
+
+#. module: sol_demo
 #: model:medilab.role,name:sol_demo.demo_role_sample_delivery_staff
 msgid "Sample delivery staff"
 msgstr ""
@@ -588,18 +820,16 @@ msgstr ""
 
 #. module: sol_demo
 #: model:medilab.chemical,name:sol_demo.demo_chemical_sodium_chloride
-#: model:product.template,name:sol_demo.demo_product_product_sodium_chloride_product_template
 msgid "Sodium chloride"
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_5979
-msgid "Soil quality — Determination of pH"
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_sorbic_acid
+msgid "Sorbic acid"
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_coliforms_mpn_bottled_water
-#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_e_coli_membrane_bottled_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_membrane_bottled_water
 msgid "Sterile glass bottle"
 msgstr ""
 
@@ -609,30 +839,25 @@ msgid "Store room"
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.approval.level,name:sol_demo.demo_approval_level_purchase_order_signing_storekeeper
-#: model:medilab.role,name:sol_demo.demo_role_storekeeper
-msgid "Storekeeper"
-msgstr ""
-
-#. module: sol_demo
-#: model:product.template,name:sol_demo.demo_product_product_sulfuric_acid_001m_product_template
-msgid "Sulfuric acid 0.01 M"
-msgstr ""
-
-#. module: sol_demo
-#: model:product.template,name:sol_demo.demo_product_product_sulfuric_acid_005m_product_template
-msgid "Sulfuric acid 0.05 M"
-msgstr ""
-
-#. module: sol_demo
 #: model:medilab.chemical,name:sol_demo.demo_chemical_sulfuric_acid
-#: model:product.template,name:sol_demo.demo_product_product_sulfuric_acid_product_template
 msgid "Sulfuric acid 97%"
 msgstr ""
 
 #. module: sol_demo
 #: model:medilab.sample.type,name:sol_demo.demo_sample_type_surface_water
 msgid "Surface water"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_qcvn_12_1
+msgid ""
+"Synthetic resin food-contact packaging — Determination of lead and cadmium —"
+" GF-AAS method"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sample.type,name:sol_demo.demo_sample_type_plastic_packaging
+msgid "Synthetic resin packaging"
 msgstr ""
 
 #. module: sol_demo
@@ -662,13 +887,23 @@ msgid "Tester"
 msgstr ""
 
 #. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_total_nitrogen
+msgid "Total nitrogen"
+msgstr ""
+
+#. module: sol_demo
 #: model:medilab.tax,name:sol_demo.demo_tax_vat10
 msgid "VAT 10%"
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.sample.type,name:sol_demo.demo_sample_type_vegetables
-msgid "Vegetables"
+#: model:medilab.sample.type,name:sol_demo.demo_sample_type_veterinary_drugs
+msgid "Veterinary drugs"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_ddvn_v_6_2
+msgid "Vietnamese Pharmacopoeia V — Determination of pH"
 msgstr ""
 
 #. module: sol_demo
@@ -677,22 +912,27 @@ msgid "Volume"
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_iso_17294_2
-msgid ""
-"Water quality — Application of inductively coupled plasma mass spectrometry "
-"— Part 2: Determination of selected elements"
+#: model:medilab.sample.type,name:sol_demo.demo_sample_type_wastewater
+msgid "Wastewater"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.sample.type,name:sol_demo.demo_sample_type_water
+msgid "Water"
 msgstr ""
 
 #. module: sol_demo
 #: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_6187_2
 msgid ""
-"Water quality — Detection and enumeration of coliform organisms — Part 2: "
-"Multiple tube (most probable number) method"
+"Water quality — Detection and enumeration of coliform organisms — Multiple "
+"tube (most probable number) method"
 msgstr ""
 
 #. module: sol_demo
-#: model:medilab.testing.method,name:sol_demo.demo_testing_method_chromium_vi_colorimetry
-msgid "Water quality — Determination of chromium(VI) by colorimetry"
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_6178
+msgid ""
+"Water quality — Determination of nitrite — Molecular absorption "
+"spectrometric method"
 msgstr ""
 
 #. module: sol_demo
@@ -703,8 +943,23 @@ msgstr ""
 #. module: sol_demo
 #: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_6187_1
 msgid ""
-"Water quality — Enumeration of Escherichia coli and coliform bacteria — Part"
-" 1: Membrane filtration method"
+"Water quality — Enumeration of Escherichia coli and coliform bacteria — "
+"Membrane filtration method"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_smeww_3113b
+msgid "Water — Determination of lead and cadmium — GF-AAS method"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_smeww_3112b
+msgid "Water — Determination of mercury — CV-AAS method"
+msgstr ""
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_smeww_3120
+msgid "Water — Determination of metals — ICP-OES method"
 msgstr ""
 
 #. module: sol_demo
@@ -715,24 +970,4 @@ msgstr ""
 #. module: sol_demo
 #: model:medilab.chemical,name:sol_demo.demo_chemical_ph_buffer
 msgid "pH buffer solution 7.00"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_arsenic
-msgid "Arsenic (As)"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_mercury
-msgid "Mercury (Hg)"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_2
-msgid "Diazinon"
-msgstr ""
-
-#. module: sol_demo
-#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_gc_3
-msgid "Malathion"
 msgstr ""

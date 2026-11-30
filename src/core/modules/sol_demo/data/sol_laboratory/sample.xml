@@ -412,7 +412,7 @@
         <field name="received_quantity">2 bottles</field>
         <field name="condition">good</field>
     </record>
-    <record id="demo_sample_icpms_metals_1" model="medilab.sample">
+    <record id="demo_sample_icpoes_metals_1" model="medilab.sample">
         <field name="request_id" ref="demo_test_request_reception" />
         <field name="customer_sample_name">Nước giếng khoan Sóc Sơn 1 L</field>
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
@@ -423,7 +423,7 @@
         <field name="received_quantity">2 bottles</field>
         <field name="condition">good</field>
     </record>
-    <record id="demo_sample_icpms_metals_2" model="medilab.sample">
+    <record id="demo_sample_icpoes_metals_2" model="medilab.sample">
         <field name="request_id" ref="demo_test_request_reception" />
         <field name="customer_sample_name">Nước giếng khoan Mê Linh 1 L</field>
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
@@ -493,7 +493,7 @@
         <field name="received_quantity">2 bottles</field>
         <field name="condition">good</field>
     </record>
-    <record id="demo_sample_icpms_metals_3" model="medilab.sample">
+    <record id="demo_sample_icpoes_metals_3" model="medilab.sample">
         <field name="request_id" ref="demo_test_request_reception" />
         <field name="customer_sample_name">Nước giếng khoan Thạch Thất 1 L</field>
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />

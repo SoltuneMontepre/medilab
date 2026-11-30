@@ -16,8 +16,8 @@
         <field name="reference">BT-2026-118</field>
         <field name="note">Replaced the lamp and cleaned the burner.</field>
     </record>
-    <record id="demo_machine_service_icpms_calibration" model="medilab.machine.service">
-        <field name="machine_id" ref="demo_machine_icpms" />
+    <record id="demo_machine_service_icpoes_calibration" model="medilab.machine.service">
+        <field name="machine_id" ref="demo_machine_icpoes" />
         <field name="kind">calibration</field>
         <field name="service_date" eval="(DateTime.today() - relativedelta(months=1)).strftime('%Y-%m-%d')" />
         <field name="next_due_date" eval="(DateTime.today() + relativedelta(months=11)).strftime('%Y-%m-%d')" />

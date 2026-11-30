@@ -30,8 +30,8 @@
         <field name="group_ids" eval="[Command.set([ref('demo_parameter_group_heavy_metals')])]" />
         <field name="main_group_id" ref="demo_parameter_group_heavy_metals" />
     </record>
-    <record id="demo_test_parameter_chromium_vi" model="medilab.test.parameter">
-        <field name="name">Chromium (VI)</field>
+    <record id="demo_test_parameter_chromium" model="medilab.test.parameter">
+        <field name="name">Chromium (Cr)</field>
         <field name="group_ids" eval="[Command.set([ref('demo_parameter_group_heavy_metals')])]" />
         <field name="main_group_id" ref="demo_parameter_group_heavy_metals" />
     </record>
@@ -40,10 +40,75 @@
         <field name="group_ids" eval="[Command.set([ref('demo_parameter_group_heavy_metals')])]" />
         <field name="main_group_id" ref="demo_parameter_group_heavy_metals" />
     </record>
-    <!-- No longer offered: the demo archives it. -->
     <record id="demo_test_parameter_mercury" model="medilab.test.parameter">
         <field name="name">Mercury (Hg)</field>
         <field name="group_ids" eval="[Command.set([ref('demo_parameter_group_heavy_metals')])]" />
         <field name="main_group_id" ref="demo_parameter_group_heavy_metals" />
+    </record>
+    <record id="demo_test_parameter_copper" model="medilab.test.parameter">
+        <field name="name">Copper (Cu)</field>
+        <field name="group_ids" eval="[Command.set([ref('demo_parameter_group_heavy_metals')])]" />
+        <field name="main_group_id" ref="demo_parameter_group_heavy_metals" />
+    </record>
+    <record id="demo_test_parameter_manganese" model="medilab.test.parameter">
+        <field name="name">Manganese (Mn)</field>
+        <field name="group_ids" eval="[Command.set([ref('demo_parameter_group_heavy_metals')])]" />
+        <field name="main_group_id" ref="demo_parameter_group_heavy_metals" />
+    </record>
+    <record id="demo_test_parameter_nickel" model="medilab.test.parameter">
+        <field name="name">Nickel (Ni)</field>
+        <field name="group_ids" eval="[Command.set([ref('demo_parameter_group_heavy_metals')])]" />
+        <field name="main_group_id" ref="demo_parameter_group_heavy_metals" />
+    </record>
+    <record id="demo_test_parameter_nitrite" model="medilab.test.parameter">
+        <field name="name">Nitrite (NO₂⁻)</field>
+        <field name="group_ids" eval="[Command.set([ref('demo_parameter_group_physicochemical')])]" />
+        <field name="main_group_id" ref="demo_parameter_group_physicochemical" />
+    </record>
+    <record id="demo_test_parameter_salmonella" model="medilab.test.parameter">
+        <field name="name">Salmonella spp.</field>
+        <field name="group_ids" eval="[Command.set([ref('demo_parameter_group_microbiology')])]" />
+        <field name="main_group_id" ref="demo_parameter_group_microbiology" />
+    </record>
+    <record id="demo_test_parameter_aerobic_bacteria" model="medilab.test.parameter">
+        <field name="name">Aerobic mesophilic bacteria</field>
+        <field name="group_ids" eval="[Command.set([ref('demo_parameter_group_microbiology')])]" />
+        <field name="main_group_id" ref="demo_parameter_group_microbiology" />
+    </record>
+    <record id="demo_test_parameter_benzoic_acid" model="medilab.test.parameter">
+        <field name="name">Benzoic acid</field>
+        <field name="group_ids" eval="[Command.set([ref('demo_parameter_group_preservatives')])]" />
+        <field name="main_group_id" ref="demo_parameter_group_preservatives" />
+    </record>
+    <record id="demo_test_parameter_sorbic_acid" model="medilab.test.parameter">
+        <field name="name">Sorbic acid</field>
+        <field name="group_ids" eval="[Command.set([ref('demo_parameter_group_preservatives')])]" />
+        <field name="main_group_id" ref="demo_parameter_group_preservatives" />
+    </record>
+    <record id="demo_test_parameter_aldrin" model="medilab.test.parameter">
+        <field name="name">Aldrin</field>
+        <field name="group_ids" eval="[Command.set([ref('demo_parameter_group_organochlorines')])]" />
+        <field name="main_group_id" ref="demo_parameter_group_organochlorines" />
+    </record>
+    <record id="demo_test_parameter_ddt" model="medilab.test.parameter">
+        <field name="name">4,4'-DDT</field>
+        <field name="group_ids" eval="[Command.set([ref('demo_parameter_group_organochlorines')])]" />
+        <field name="main_group_id" ref="demo_parameter_group_organochlorines" />
+    </record>
+    <record id="demo_test_parameter_moisture" model="medilab.test.parameter">
+        <field name="name">Moisture</field>
+        <field name="group_ids" eval="[Command.set([ref('demo_parameter_group_proximate')])]" />
+        <field name="main_group_id" ref="demo_parameter_group_proximate" />
+    </record>
+    <record id="demo_test_parameter_total_nitrogen" model="medilab.test.parameter">
+        <field name="name">Total nitrogen</field>
+        <field name="group_ids" eval="[Command.set([ref('demo_parameter_group_proximate')])]" />
+        <field name="main_group_id" ref="demo_parameter_group_proximate" />
+    </record>
+    <!-- No longer offered: the demo archives it. -->
+    <record id="demo_test_parameter_cyclamate" model="medilab.test.parameter">
+        <field name="name">Cyclamate</field>
+        <field name="group_ids" eval="[Command.set([ref('demo_parameter_group_preservatives')])]" />
+        <field name="main_group_id" ref="demo_parameter_group_preservatives" />
     </record>
 </odoo>
