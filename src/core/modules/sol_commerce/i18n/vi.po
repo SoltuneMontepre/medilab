@@ -3521,6 +3521,11 @@ msgid "Liquid"
 msgstr "Lỏng"
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__listed_at
+msgid "Listed At"
+msgstr "Ngày Đơn Hàng"
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
 msgid "Lock"
 msgstr "Khóa"
