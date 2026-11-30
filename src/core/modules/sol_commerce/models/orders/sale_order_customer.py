@@ -66,6 +66,13 @@ class SaleOrderCustomer(models.Model, SaleOrderBase):
         partner_is_company = fields.Boolean(related="partner_id.is_company", string="Contact Is a Company")
         # The number of the order's latest quotation, which its printed quotation carries; empty before one is sent.
         quotation_code = fields.Char(compute="_compute_quotation_code")
+        # The date the customer's order list shows and sorts by: the submission, or the creation before it.
+        listed_at = fields.Datetime(compute="_compute_listed_at", store=True)
+
+    @api.depends("submitted_at", "create_date")
+    def _compute_listed_at(self):
+        for order in self:
+            order.listed_at = order.submitted_at or order.create_date
 
     @api.depends("quotation_ids.code", "quotation_ids.revision")
     def _compute_quotation_code(self):
@@ -156,10 +163,9 @@ class SaleOrderCustomer(models.Model, SaleOrderBase):
 
     @api.model
     def _portal_orders(self, user, limit: int | None = None, offset: int = 0, **filters) -> Self:
-        """The quotations and orders of the portal user's customer that match the filters, most recently updated
-        first."""
+        """The quotations and orders of the portal user's customer that match the filters, newest first."""
         domain = Domain(self._portal_orders_domain(user)) & self._portal_filter_domain(**filters)
-        return self.sudo().search(domain, order="write_date desc, id desc", limit=limit, offset=offset)
+        return self.sudo().search(domain, order="listed_at desc, id desc", limit=limit, offset=offset)
 
     @api.model
     def _portal_order_count(self, user, **filters):
