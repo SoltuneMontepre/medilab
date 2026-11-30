@@ -25,13 +25,32 @@ interface App {
   testID: string;
 }
 
-/** The apps the person may use besides the tabs, as the web's app drawer lists them: the results waiting for their
- * signature, the handover records and, with E-commerce installed, the support requests. */
+/** The apps the person may use besides the tabs, as the web's app drawer lists them: the personal calendar, the
+ * results and test reports waiting for their signature, the change requests waiting for their approval, the handover
+ * records and, with E-commerce installed, the support requests. */
 function apps(person: Person, t: Translate): App[] {
   const { can } = person.me;
-  const listed: App[] = [];
+  const listed: App[] = [
+    { label: t("menu.calendar"), icon: "calendar-month-outline", path: "/calendar", testID: "menu-calendar" },
+  ];
   if (can.sign_results) {
     listed.push({ label: t("menu.results"), icon: "file-sign", path: "/results", testID: "menu-results" });
+  }
+  if (can.sign_reports) {
+    listed.push({
+      label: t("menu.testReports"),
+      icon: "file-certificate-outline",
+      path: "/test-reports",
+      testID: "menu-test-reports",
+    });
+  }
+  if (can.sign_change_requests) {
+    listed.push({
+      label: t("menu.changeRequests"),
+      icon: "file-edit-outline",
+      path: "/change-requests",
+      testID: "menu-change-requests",
+    });
   }
   if (can.read_handover_records) {
     listed.push({

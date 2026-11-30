@@ -9205,6 +9205,7 @@ msgstr "Khóa"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_archive_file_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_sync_rule_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_search
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__kind
 msgid "Kind"
 msgstr "Loại"
 
@@ -21331,3 +21332,287 @@ msgstr "Chỉ lịch đặt máy đề xuất mới có thể đổi máy."
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
 msgid "Return to Plan"
 msgstr "Trả Về Kế Hoạch"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking.py:0
+msgid "%(tester)s already has %(booking)s at that time."
+msgstr "%(tester)s đã có %(booking)s vào thời gian đó."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/plan_revision_move.py:0
+msgid ""
+"%s changed since the revision was proposed; open the plan revisions again "
+"for the recalculation."
+msgstr ""
+"%s đã thay đổi từ khi phương án được đề xuất; mở lại các phương án xếp lại "
+"lịch để tính lại."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__held_person_id
+msgid "Held Person"
+msgstr "Người Được Giữ Chỗ"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__previous_machine_id
+msgid "Previous Machine"
+msgstr "Máy Trước Đó"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"A test cannot be performed yet. Ask the head of department, or revise the "
+"quotation."
+msgstr ""
+"Có phép thử chưa thể thực hiện. Hãy hỏi trưởng bộ phận, hoặc điều chỉnh báo "
+"giá."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method_feasibility.py:0
+msgid "It does not apply to the sample type."
+msgstr "Cách thử không áp dụng cho loại mẫu này."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method_feasibility.py:0
+msgid "It needs no machine and has no duration yet."
+msgstr "Cách thử không cần máy nhưng chưa có thời lượng."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"No suitable equipment at present. Ask the head of department, or revise the "
+"quotation."
+msgstr ""
+"Hiện chưa có thiết bị phù hợp. Hãy hỏi trưởng bộ phận, hoặc điều chỉnh báo "
+"giá."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method_feasibility.py:0
+msgid "Nobody of %s is authorized to test its parameter."
+msgstr "Chưa có ai của %s được ủy quyền thử chỉ tiêu này."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"The laboratory cannot finish before the promised date. Ask the head of "
+"department."
+msgstr ""
+"Phòng thí nghiệm không thể hoàn tất trước ngày đã hứa. Hãy hỏi trưởng bộ "
+"phận."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"The laboratory cannot finish before the promised date; it can return the "
+"results on %s. Offer the customer that date."
+msgstr ""
+"Phòng thí nghiệm không thể hoàn tất trước ngày đã hứa; có thể trả kết quả "
+"vào %s. Hãy đề nghị khách hàng ngày này."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid "The laboratory's data is incomplete. Ask the administrator."
+msgstr "Dữ liệu của phòng thí nghiệm chưa đủ. Hãy hỏi quản trị viên."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"The order is incomplete: give every line a sample type and a way of testing,"
+" and the pickup day."
+msgstr ""
+"Đơn hàng còn thiếu thông tin: hãy chọn loại mẫu và cách thử cho mọi dòng, và"
+" ngày lấy mẫu."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid "The promised date has passed. Agree a new date with the customer."
+msgstr "Ngày đã hứa đã qua. Hãy thỏa thuận ngày mới với khách hàng."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"The subcontractor cannot take a test at present. Choose another way of "
+"testing."
+msgstr ""
+"Đơn vị thầu phụ hiện không nhận được phép thử. Hãy chọn cách thử khác."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__waiting_agreement_count
+msgid "Waiting Agreement Count"
+msgstr "Số Chỉ Tiêu Chờ Khách Đồng Ý"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__waiting_agreement_day
+msgid "Waiting Agreement Day"
+msgstr "Ngày Hoàn Tất Khi Khách Đồng Ý"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
+msgid "Moved From"
+msgstr "Dời Từ"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__previous_start
+msgid "Previous Proposed Start"
+msgstr "Giờ Bắt Đầu Đề Xuất Trước Đó"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_end
+msgid "Proposed End"
+msgstr "Kết Thúc Đề Xuất"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_machine_id
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_awaiting_list
+msgid "Proposed Machine"
+msgstr "Máy Đề Xuất"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_previous_start
+msgid "Proposed Previous Start"
+msgstr "Giờ Bắt Đầu Đề Xuất Trước Đó"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_run_size
+msgid "Proposed Run Size"
+msgstr "Số Mẫu Trong Lần Chạy Đề Xuất"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_start
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_awaiting_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
+msgid "Proposed Start"
+msgstr "Bắt Đầu Đề Xuất"
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_machine_booking_proposal_moved
+msgid "Proposed slot moved"
+msgstr "Lịch đề xuất đã dời"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "Proposed: it reserves nothing until the head approves it."
+msgstr "Đề xuất: chưa giữ chỗ cho đến khi trưởng bộ phận duyệt."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__recommended_previous_start
+msgid "Recommended Previous Start"
+msgstr "Giờ Bắt Đầu Đề Xuất Trước Đó"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__recommended_run_size
+msgid "Recommended Run Size"
+msgstr "Số Mẫu Trong Lần Chạy"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "Samples in the Run"
+msgstr "Số Mẫu Trong Lần Chạy"
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_proposal_moved
+msgid "The plan moved the proposed slot of your task"
+msgstr "Kế hoạch đã dời lịch đề xuất của nhiệm vụ của bạn"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "The plan moved this proposed slot; it started at"
+msgstr "Kế hoạch đã dời lịch đề xuất này; trước đó bắt đầu lúc"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_placement.py:0
+msgid "The proposed slot of %(booking)s moved from %(old)s to %(new)s."
+msgstr "Lịch đề xuất của %(booking)s đã dời từ %(old)s sang %(new)s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/plan_revision_move.py:0
+msgid "%(booking)s from %(old)s to %(new)s"
+msgstr "%(booking)s từ %(old)s sang %(new)s"
+
+#. module: sol_laboratory
+#: model:ir.actions.server,name:sol_laboratory.ir_cron_machine_bookings_combine_runs_ir_actions_server
+#: model:medilab.scheduled.job,name:sol_laboratory.scheduled_job_machine_bookings_combine_runs
+msgid "Combine machine runs"
+msgstr "Gộp lần chạy máy"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_plan_revision__kind__combine
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_plan_revision_search
+msgid "Combined Runs"
+msgstr "Gộp Lần Chạy"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/plan_revision_move.py:0
+msgid "Combined runs"
+msgstr "Gộp lần chạy"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_combine.py:0
+msgid ""
+"Combines runs of the same method, so the machines start %s times fewer."
+msgstr "Gộp các lần chạy cùng phương pháp, để máy chạy ít hơn %s lần."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__continues
+msgid "Continues"
+msgstr "Còn Tiếp"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__runs_saved
+msgid "Runs Saved"
+msgstr "Số Lần Chạy Tiết Kiệm"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_combine.py:0
+msgid "The calculation goes on once this revision is decided."
+msgstr "Việc tính toán sẽ tiếp tục sau khi phương án này được quyết định."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/plan_revision.py:0
+msgid ""
+"The runs changed since the revision was proposed; it was worked out again "
+"for approval."
+msgstr ""
+"Các lần chạy đã thay đổi kể từ khi phương án được đề xuất; phương án đã được"
+" tính lại để duyệt."
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_plan_revision__kind__urgent
+msgid "Urgent Work"
+msgstr "Việc Gấp"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/plan_revision_move.py:0
+msgid "Your bookings moved to combined runs: %s."
+msgstr "Lịch đặt máy của bạn đã được dời vào lần chạy gộp: %s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/calendar_event_mobile.py:0
+msgid "The calendar range must end after it starts and span at most %s days."
+msgstr "Khoảng thời gian lịch phải kết thúc sau thời điểm bắt đầu và tối đa %s ngày."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/calendar_event_mobile.py:0
+msgid "The parameter %s must be an ISO 8601 date and time."
+msgstr "Tham số %s phải là ngày giờ theo định dạng ISO 8601."

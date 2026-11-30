@@ -46,6 +46,7 @@ class ChangeRequest(models.Model, ChangeRequestBase):
     _description = "Change Request"
     _order = "id desc"
     _rec_name = "code"
+    _mobile_screen = "change_request"
     # Whoever can edit a document type raises change requests on it; requests are signed, never edited or deleted.
     _permission_actions = ("read", "sign")
 

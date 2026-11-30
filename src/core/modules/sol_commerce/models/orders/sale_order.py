@@ -697,7 +697,10 @@ class SaleOrder(models.Model, SaleOrderBase):
                 raise UserError(self.env._("Send a quotation before revising it."))
             if order.order_status != STATUS_CLAIMED:
                 raise UserError(self.env._("Only a claimed order can be revised."))
-        self.filtered(lambda order: order.state == "sent").write({"state": "draft"})
+        revised = self.filtered(lambda order: order.state == "sent")
+        revised.write({"state": "draft"})
+        # The revision works the expected return date out again from the laboratory's work as it is now.
+        self.env.add_to_compute(self._fields["committed_date"], revised)
         return True
 
     def _reopen_expired_quotations(self):

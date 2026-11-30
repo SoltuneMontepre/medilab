@@ -48,3 +48,9 @@ PEOPLE_LIMIT = 20
 MESSAGE_EVENT = "message"
 # The conversations of Medilab Mobile: direct conversations between two people and group conversations.
 CONVERSATION_TYPES = ("chat", "group")
+# How many test reports waiting for the person's signature a page gives when the app names no limit.
+TEST_REPORT_PAGE_SIZE = 50
+# How many change requests waiting for the person's approval a page gives when the app names no limit.
+CHANGE_REQUEST_PAGE_SIZE = 50
+# The widest calendar range Medilab Mobile reads in one call, in days.
+CALENDAR_MAX_DAYS = 31

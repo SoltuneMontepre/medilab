@@ -43,12 +43,30 @@ describe("MenuScreen", () => {
     expect(router.push).toHaveBeenCalledWith("/my-signature");
   });
 
+  it("opens the calendar for every signed-in person", async () => {
+    fakeMediLab(...person());
+    await renderMenu();
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Lịch" }));
+    expect(router.push).toHaveBeenCalledWith("/calendar");
+  });
+
   it("opens the results to sign to those whose signature results wait for", async () => {
     fakeMediLab(...person({ sign_results: true }));
     await renderMenu();
 
     await fireEvent.press(await screen.findByRole("button", { name: "Kết quả chờ ký" }));
     expect(router.push).toHaveBeenCalledWith("/results");
+  });
+
+  it("opens reports and change requests to those who sign them", async () => {
+    fakeMediLab(...person({ sign_reports: true, sign_change_requests: true }));
+    await renderMenu();
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Phiếu kết quả chờ ký" }));
+    expect(router.push).toHaveBeenCalledWith("/test-reports");
+    await fireEvent.press(screen.getByRole("button", { name: "Yêu cầu thay đổi chờ duyệt" }));
+    expect(router.push).toHaveBeenCalledWith("/change-requests");
   });
 
   it("opens the handover records to those who read them", async () => {
@@ -67,14 +85,16 @@ describe("MenuScreen", () => {
     expect(router.push).toHaveBeenCalledWith("/support");
   });
 
-  it("shows no apps the person may not use, such as support requests without E-commerce", async () => {
+  it("shows no restricted apps the person may not use, such as support requests without E-commerce", async () => {
     fakeMediLab(...person(SALES));
     await renderMenu();
 
     expect(await screen.findByText(PERSON)).toBeOnTheScreen();
-    expect(screen.queryByText("Ứng dụng")).toBeNull();
+    expect(screen.getByRole("button", { name: "Lịch" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Yêu cầu hỗ trợ" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Kết quả chờ ký" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Phiếu kết quả chờ ký" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Yêu cầu thay đổi chờ duyệt" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Biên bản giao nhận mẫu" })).toBeNull();
   });
 

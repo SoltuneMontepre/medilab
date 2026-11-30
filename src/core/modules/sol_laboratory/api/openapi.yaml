@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: MediLab laboratory files API
-  version: 1.17.0
+  version: 1.18.0
   description: |
     The API Medilab Sync signs computers in with and reaches laboratory files through, and Medilab Mobile signs phones
     in with. Every refusal answers `{"error": {"code", "message"}}` with the HTTP status of its code; a device acts on
@@ -22,8 +22,9 @@ info:
     | `method_not_allowed` | 405 |
     | `folder_archived`, `folder_disabled`, `folder_sample_closed`, `folder_exists`, `locked`, `not_locked`, `upload_incomplete`, `upload_closed`, `action_refused`, `already_claimed`, `already_taken`, `result_warning` | 409 |
     | `too_large` | 413 |
-    | `not_eligible`, `not_lockable`, `not_editable`, `idempotency_conflict`, `mandatory_event` | 422 |
-    | `too_many_attempts` | 429 |
+    | `not_eligible`, `not_lockable`, `not_editable`, `idempotency_conflict`, `mandatory_event`, `invalid_code` | 422 |
+    | `confirmation_required` | 428 |
+    | `too_many_attempts`, `too_many_codes` | 429 |
     | `internal_error` | 500 |
     | `try_again`, `editing_unavailable`, `storage_unavailable` | 503 |
 servers:
@@ -51,6 +52,14 @@ tags:
     description: The files the app shows, downloaded with the person's rights.
   - name: Results
     description: Testing at the bench, entering results and signing or rejecting them.
+  - name: Test reports
+    description: The test reports waiting for the person's signature, their PDFs, signing them and rejecting them.
+  - name: Change requests
+    description: The change requests waiting for the person's approval, approving them and rejecting them.
+  - name: Test requests
+    description: Read-only test requests with their samples, sample tests and reports.
+  - name: Calendar
+    description: The person's read-only personal calendar of active events they attend.
   - name: Handover records
     description: The handover records of samples collected from customers, and the customer's signature on them.
   - name: Conversations
@@ -2188,6 +2197,467 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
+  /test-reports:
+    get:
+      operationId: listTestReports
+      tags: [Test reports]
+      summary: Lists the test reports waiting for the person's signature.
+      description: |
+        The draft and signing test reports the person may read and may sign now, oldest first. `next_after` is the
+        `after` of the next page, or null after the last one.
+      parameters:
+        - name: awaiting
+          in: query
+          required: true
+          schema:
+            enum: [me]
+        - name: after
+          in: query
+          required: false
+          description: The `next_after` of the page before, how many reports the pages before gave; 0 or none from the start.
+          schema:
+            type: string
+            pattern: "^[0-9]{1,9}$"
+        - name: limit
+          in: query
+          required: false
+          description: How many to give, from 1 to 100; 50 by default.
+          schema:
+            type: string
+            pattern: "^(100|[1-9][0-9]?)$"
+      responses:
+        "200":
+          description: The test reports waiting for the person's signature.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestReportList"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /test-reports/{report_id}:
+    parameters:
+      - name: report_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: getTestReport
+      tags: [Test reports]
+      summary: Gives the test report with its printed results and what the person may do with it.
+      description: A report the person may not read answers `not_found`.
+      responses:
+        "200":
+          description: The test report.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestReport"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /test-reports/{report_id}/pdf:
+    parameters:
+      - name: report_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: downloadTestReportPdf
+      tags: [Test reports]
+      summary: Downloads the test report's PDF as the web prints it, read with the person's rights.
+      description: |
+        Answers the stored PDF of an issued report, or renders the report with the person's rights, marked as a draft
+        while `_digital_signing_draft()` is true. An unissued report requires permission to read results; without it,
+        the route answers `permission_denied`.
+      responses:
+        "200":
+          description: The report's PDF.
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /test-reports/{report_id}/sign:
+    parameters:
+      - name: report_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: signTestReport
+      tags: [Test reports]
+      summary: Signs the test report with the person's signature, issuing it as on the web.
+      description: |
+        `confirmed` is sent only from the app's confirmation step, so signing is a deliberate action. Runs
+        `action_sign()`, including digital signing when enabled; while this phone's signing window is closed, signing is
+        refused with `confirmation_required`, after which the app sends a code to `/signing-confirmation` and signs
+        again.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignatureConfirmation"
+      responses:
+        "200":
+          description: The test report after signing.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestReport"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "428":
+          $ref: "#/components/responses/ConfirmationRequired"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /test-reports/{report_id}/reject:
+    parameters:
+      - name: report_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: rejectTestReport
+      tags: [Test reports]
+      summary: Rejects the test report with a reason and the printed results to check again.
+      description: |
+        A blank reason, an empty list of results, a result not printed on the report, or a person who may not reject
+        the report at its level is refused with `action_refused`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestReportRejection"
+      responses:
+        "200":
+          description: The rejected test report.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestReport"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /change-requests:
+    get:
+      operationId: listChangeRequests
+      tags: [Change requests]
+      summary: Lists the change requests waiting for the person's approval.
+      description: |
+        The requested change requests the person may read and may approve now, oldest first. `next_after` is the
+        `after` of the next page, or null after the last one.
+      parameters:
+        - name: awaiting
+          in: query
+          required: true
+          schema:
+            enum: [me]
+        - name: after
+          in: query
+          required: false
+          description: The `next_after` of the page before, how many requests the pages before gave; 0 or none from the start.
+          schema:
+            type: string
+            pattern: "^[0-9]{1,9}$"
+        - name: limit
+          in: query
+          required: false
+          description: How many to give, from 1 to 100; 50 by default.
+          schema:
+            type: string
+            pattern: "^(100|[1-9][0-9]?)$"
+      responses:
+        "200":
+          description: The change requests waiting for the person's approval.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChangeRequestList"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /change-requests/{request_id}:
+    parameters:
+      - name: request_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: getChangeRequest
+      tags: [Change requests]
+      summary: Gives the change request with its reason, target document and available actions.
+      description: A change request the person may not read answers `not_found`.
+      responses:
+        "200":
+          description: The change request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChangeRequest"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /change-requests/{request_id}/sign:
+    parameters:
+      - name: request_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: signChangeRequest
+      tags: [Change requests]
+      summary: Approves the change request through its approval chain.
+      description: |
+        `confirmed` is sent only from the app's confirmation step, so approving is a deliberate action. While this
+        phone's signing window is closed, approving is refused with `confirmation_required`, after which the app sends a
+        code to `/signing-confirmation` and approves again.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignatureConfirmation"
+      responses:
+        "200":
+          description: The approved or applied change request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChangeRequest"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "428":
+          $ref: "#/components/responses/ConfirmationRequired"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /change-requests/{request_id}/reject:
+    parameters:
+      - name: request_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: rejectChangeRequest
+      tags: [Change requests]
+      summary: Rejects the change request with a reason.
+      description: |
+        An empty or blank reason, or a person who may not reject the change request at its level, is refused with
+        `action_refused`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangeRequestRejection"
+      responses:
+        "200":
+          description: The rejected change request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChangeRequest"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /test-requests/{request_id}:
+    parameters:
+      - name: request_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: getTestRequest
+      tags: [Test requests]
+      summary: Gives the test request read-only, with its samples, tests and reports.
+      description: |
+        A test request the person may not read, such as for a tester, answers `not_found`. The customer and each
+        sample's customer name are returned only when the person reads every test request.
+      responses:
+        "200":
+          description: The test request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestRequest"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /calendar:
+    get:
+      operationId: listCalendarEvents
+      tags: [Calendar]
+      summary: Lists the active calendar events the person attends between start and end.
+      description: |
+        Active `calendar.event` records whose attendees include the person's partner and that overlap `[start, end)`,
+        ordered by start time. `end` must be after `start` and at most 31 days later.
+      parameters:
+        - name: start
+          in: query
+          required: true
+          description: Inclusive start of the range, as an ISO 8601 date and time.
+          schema:
+            type: string
+            format: date-time
+        - name: end
+          in: query
+          required: true
+          description: Exclusive end of the range, as an ISO 8601 date and time, at most 31 days after `start`.
+          schema:
+            type: string
+            format: date-time
+      responses:
+        "200":
+          description: The person's calendar events in the range.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CalendarEventList"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
   /folders:
     get:
       operationId: listFolders
@@ -3349,7 +3819,20 @@ components:
           type: string
         screen:
           description: The app's screen for the document; `web` for one it shows only with its address on the web.
-          enum: [task, sample, sample_test, test_result, handover_record, support_request, container, conversation, web]
+          enum:
+            - task
+            - sample
+            - sample_test
+            - test_result
+            - test_request
+            - test_report
+            - change_request
+            - handover_record
+            - calendar_event
+            - support_request
+            - container
+            - conversation
+            - web
         url:
           description: The document's address on the web.
           type: string
@@ -3557,7 +4040,14 @@ components:
         can:
           type: object
           additionalProperties: false
-          required: [create_tasks, assign_tasks, read_handover_records, scan_samples, sign_results]
+          required:
+            - create_tasks
+            - assign_tasks
+            - read_handover_records
+            - scan_samples
+            - sign_results
+            - sign_reports
+            - sign_change_requests
           properties:
             create_tasks:
               description: Whether the person creates tasks by hand.
@@ -3573,6 +4063,12 @@ components:
               type: boolean
             sign_results:
               description: Whether results can wait for the person's signature after the tester sent them.
+              type: boolean
+            sign_reports:
+              description: Whether test reports can wait for the person's signature.
+              type: boolean
+            sign_change_requests:
+              description: Whether change requests can wait for the person's approval.
               type: boolean
             take_support_requests:
               description: Whether the person takes and answers support requests; given only with E-commerce installed.
@@ -3714,7 +4210,20 @@ components:
           type: string
         screen:
           description: The app's screen for the document; `web` for one it shows only with its address on the web.
-          enum: [task, sample, sample_test, test_result, handover_record, support_request, container, conversation, web]
+          enum:
+            - task
+            - sample
+            - sample_test
+            - test_result
+            - test_request
+            - test_report
+            - change_request
+            - handover_record
+            - calendar_event
+            - support_request
+            - container
+            - conversation
+            - web
     TaskDetail:
       allOf:
         - $ref: "#/components/schemas/Task"
@@ -4498,6 +5007,437 @@ components:
           type: string
           maxLength: 10000
           pattern: "\\S"
+    SignatureConfirmation:
+      type: object
+      additionalProperties: false
+      required: [confirmed]
+      properties:
+        confirmed:
+          description: Sent only from the app's confirmation step.
+          const: true
+    TestReportStatus:
+      enum: [draft, signing, pending_signing, issued, replaced]
+    TestReportLanguage:
+      enum: [vi, en, bilingual]
+    TestReportSummary:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - code
+        - title
+        - request
+        - request_id
+        - customer
+        - version
+        - language
+        - language_label
+        - status
+        - status_label
+        - issued_at
+      properties:
+        id:
+          type: integer
+        code:
+          description: The report number once reserved or issued; empty before it is reserved.
+          type: string
+        title:
+          description: The report's number, or its draft title before a number is reserved.
+          type: string
+        request:
+          description: The test request's code.
+          type: string
+        request_id:
+          description: The test request's id when the person may read test requests; null otherwise.
+          type: [integer, "null"]
+        customer:
+          description: The customer's name; null when the person may not read every test request.
+          type: [string, "null"]
+        version:
+          type: integer
+        language:
+          $ref: "#/components/schemas/TestReportLanguage"
+        language_label:
+          type: string
+        status:
+          $ref: "#/components/schemas/TestReportStatus"
+        status_label:
+          type: string
+        issued_at:
+          type: [string, "null"]
+          format: date-time
+    TestReportList:
+      type: object
+      additionalProperties: false
+      required: [reports, next_after]
+      properties:
+        reports:
+          type: array
+          items:
+            $ref: "#/components/schemas/TestReportSummary"
+        next_after:
+          type: [integer, "null"]
+    TestReportResult:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - sample_test_id
+        - code
+        - parameter
+        - value_display
+        - conclusion
+        - conclusion_label
+        - status
+        - status_label
+        - entered_by
+      properties:
+        id:
+          type: integer
+        sample_test_id:
+          type: integer
+        code:
+          description: The sample's lab code.
+          type: string
+        parameter:
+          type: string
+        value_display:
+          type: string
+        conclusion:
+          enum: [pass, fail, insufficient, null]
+        conclusion_label:
+          type: string
+        status:
+          $ref: "#/components/schemas/ResultStatus"
+        status_label:
+          type: string
+        entered_by:
+          type: string
+    TestReportActions:
+      type: object
+      additionalProperties: false
+      required: [sign, reject]
+      properties:
+        sign:
+          type: boolean
+        reject:
+          type: boolean
+    TestReport:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - code
+        - title
+        - request
+        - request_id
+        - customer
+        - version
+        - language
+        - language_label
+        - status
+        - status_label
+        - issued_at
+        - digital_signing_pending
+        - can_view_pdf
+        - rejection_reason
+        - results
+        - actions
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        title:
+          type: string
+        request:
+          type: string
+        request_id:
+          type: [integer, "null"]
+        customer:
+          type: [string, "null"]
+        version:
+          type: integer
+        language:
+          $ref: "#/components/schemas/TestReportLanguage"
+        language_label:
+          type: string
+        status:
+          $ref: "#/components/schemas/TestReportStatus"
+        status_label:
+          type: string
+        issued_at:
+          type: [string, "null"]
+          format: date-time
+        digital_signing_pending:
+          type: boolean
+        can_view_pdf:
+          type: boolean
+        rejection_reason:
+          type: string
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/TestReportResult"
+        actions:
+          $ref: "#/components/schemas/TestReportActions"
+    TestReportRejection:
+      type: object
+      additionalProperties: false
+      required: [reason, result_ids]
+      properties:
+        reason:
+          description: Why the report is rejected.
+          type: string
+          maxLength: 2000
+        result_ids:
+          description: The printed results to send back to their department for checking again.
+          type: array
+          maxItems: 500
+          uniqueItems: true
+          items:
+            type: integer
+    ChangeRequestStatus:
+      enum: [requested, approved, rejected, applied]
+    ChangeRequestSummary:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - code
+        - document_name
+        - requested_change
+        - requested_by
+        - requested_at
+        - status
+        - status_label
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        document_name:
+          type: string
+        requested_change:
+          type: string
+        requested_by:
+          type: string
+        requested_at:
+          type: [string, "null"]
+          format: date-time
+        status:
+          $ref: "#/components/schemas/ChangeRequestStatus"
+        status_label:
+          type: string
+    ChangeRequestList:
+      type: object
+      additionalProperties: false
+      required: [change_requests, next_after]
+      properties:
+        change_requests:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChangeRequestSummary"
+        next_after:
+          type: [integer, "null"]
+    ChangeRequestActions:
+      type: object
+      additionalProperties: false
+      required: [sign, reject]
+      properties:
+        sign:
+          type: boolean
+        reject:
+          type: boolean
+    ChangeRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - code
+        - document_name
+        - requested_change
+        - requested_by
+        - requested_at
+        - status
+        - status_label
+        - reason
+        - rejection_reason
+        - document
+        - new_document
+        - actions
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        document_name:
+          type: string
+        requested_change:
+          type: string
+        requested_by:
+          type: string
+        requested_at:
+          type: [string, "null"]
+          format: date-time
+        status:
+          $ref: "#/components/schemas/ChangeRequestStatus"
+        status_label:
+          type: string
+        reason:
+          type: string
+        rejection_reason:
+          type: string
+        document:
+          oneOf:
+            - $ref: "#/components/schemas/TaskDocument"
+            - type: "null"
+        new_document:
+          oneOf:
+            - $ref: "#/components/schemas/TaskDocument"
+            - type: "null"
+        actions:
+          $ref: "#/components/schemas/ChangeRequestActions"
+    ChangeRequestRejection:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason:
+          description: Why the change request is rejected.
+          type: string
+          maxLength: 2000
+    TestRequestStatus:
+      enum: [draft, confirmed, sample_received, testing, awaiting_approval, completed, reported, cancelled]
+    TestRequestSampleTest:
+      type: object
+      additionalProperties: false
+      required: [id, code, parameter, status]
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        parameter:
+          type: string
+        status:
+          type: string
+    TestRequestSample:
+      type: object
+      additionalProperties: false
+      required: [id, code, sample_type, customer_sample_name, status, tests]
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        sample_type:
+          type: string
+        customer_sample_name:
+          type: [string, "null"]
+        status:
+          type: string
+        tests:
+          type: array
+          items:
+            $ref: "#/components/schemas/TestRequestSampleTest"
+    TestRequestReport:
+      type: object
+      additionalProperties: false
+      required: [id, code, title, version, status, status_label]
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        title:
+          type: string
+        version:
+          type: integer
+        status:
+          $ref: "#/components/schemas/TestReportStatus"
+        status_label:
+          type: string
+    TestRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - code
+        - status
+        - status_label
+        - request_date
+        - committed_date
+        - priority
+        - note
+        - customer
+        - samples
+        - reports
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        status:
+          $ref: "#/components/schemas/TestRequestStatus"
+        status_label:
+          type: string
+        request_date:
+          type: [string, "null"]
+          format: date
+        committed_date:
+          type: [string, "null"]
+          format: date
+        priority:
+          type: boolean
+        note:
+          type: string
+        customer:
+          type: [string, "null"]
+        samples:
+          type: array
+          items:
+            $ref: "#/components/schemas/TestRequestSample"
+        reports:
+          type: array
+          items:
+            $ref: "#/components/schemas/TestRequestReport"
+    CalendarEventKind:
+      enum: [task, machine_booking, location_booking, event]
+    CalendarEvent:
+      type: object
+      additionalProperties: false
+      required: [id, name, start, stop, allday, location, kind, document]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        start:
+          type: string
+          format: date-time
+        stop:
+          type: string
+          format: date-time
+        allday:
+          type: boolean
+        location:
+          type: string
+        kind:
+          $ref: "#/components/schemas/CalendarEventKind"
+        document:
+          oneOf:
+            - $ref: "#/components/schemas/TaskDocument"
+            - type: "null"
+    CalendarEventList:
+      type: object
+      additionalProperties: false
+      required: [events]
+      properties:
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/CalendarEvent"
     Folder:
       type: object
       additionalProperties: false

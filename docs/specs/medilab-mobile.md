@@ -1,6 +1,6 @@
 # Medilab Mobile
 
-Stories: SH-10, SH-11, SH-12, US-T30, US-T31, US-HD06, US-HD17, US-S23, US-SD04, US-SD05
+Stories: SH-10, SH-11, SH-12, US-T30, US-T31, US-HD06, US-HD17, US-LH01, US-LH02, US-LH03, US-S23, US-SD04, US-SD05
 
 ## Goal
 
@@ -62,7 +62,7 @@ The Firebase token is a `medilab.mobile.device` linked to its phone's device: on
 
 | Route | Does |
 | ----- | ---- |
-| `GET /me` | The person's name, login, department and roles, and what they may do: create, assign and reassign tasks, read handover records, scan sample labels, sign results, take support requests |
+| `GET /me` | The person's name, login, department and roles, and what they may do: create, assign and reassign tasks, read handover records, scan sample labels, sign results, sign reports, sign change requests, take support requests |
 | `GET /modules` | The installed MediLab modules, such as `sol_laboratory`, `sol_commerce` and `sol_inventory` |
 
 What the person may do comes from the same permission checks the web's buttons use, so the app hides what the web hides. `GET /modules` reads the modules' installed state with full rights and answers only their technical names.
@@ -76,7 +76,7 @@ What the person may do comes from the same permission checks the web's buttons u
 | `POST /signing-confirmation` | Checks a code of the person's authenticator and opens this phone's confirmation window |
 
 - The rules are those of [Signatures](signatures.md): setting the image needs an open window, and a person signs only with an image, a signing authenticator and an open window. The authenticator is set up on the web, which shows its QR code; the phone never receives its secret.
-- Signing a result, setting the image and the staff side of a handover record are refused with `confirmation_required` while this phone's window is closed. The app then asks for a code, sends it to `POST /signing-confirmation` and repeats the call with the same `Idempotency-Key`. A wrong code answers `invalid_code`, and codes refused after 5 wrong ones answer `too_many_codes` until they are accepted again.
+- Signing a result, a report or a change request, setting the image and the staff side of a handover record are refused with `confirmation_required` while this phone's window is closed. The app then asks for a code, sends it to `POST /signing-confirmation` and repeats the call with the same `Idempotency-Key`. A wrong code answers `invalid_code`, and codes refused after 5 wrong ones answer `too_many_codes` until they are accepted again.
 - A person without an image or without a signing authenticator is refused with `action_refused` and the model's message. The Menu tab offers to draw or pick their signature.
 
 ### Pushes
@@ -105,7 +105,7 @@ A push is created when a notification is delivered on the push channel ([SH-11](
 - Notifications are the person's inbox notifications ([SH-11](../functional/shared.md#sh-11-schedules-and-reminders)): Odoo messages with an inbox notification for the person's contact. Reading one marks that notification read for the web as well. The title of a notification is its event's name, and the list never carries its text, as a push does not.
 - The preferences list the events that notify people about documents the person may read: an event the administrator turned off, or one about a kind of document the person may not read, such as an invoice for a tester, is left out, and its push cannot be set.
 - A push preference is a `medilab.notification.preference` of channel `push`, set with `set_own()`, so the web shows the same choice. Turning off a mandatory event's push is refused with `mandatory_event`.
-- A document's screen is `task`, `sample`, `sample_test`, `test_result`, `handover_record`, `support_request`, `container` or `conversation`. Any other readable document answers the screen `web` with its code, its title and its address on the web, which the app shows with "Open on the web". The title is the document's code when it has one, otherwise its display name.
+- A document's screen is `task`, `sample`, `sample_test`, `test_result`, `test_request`, `test_report`, `change_request`, `handover_record`, `calendar_event`, `support_request`, `container` or `conversation`. Any other readable document, such as an order, an invoice or a payment, answers the screen `web` with its code, its title and its address on the web, which the app shows with "Open on the web". The title is the document's code when it has one, otherwise its display name.
 
 ### Tasks
 
@@ -159,6 +159,53 @@ A push is created when a notification is delivered on the push channel ([SH-11](
 - Rejecting needs a reason; an empty or blank one is refused by `action_reject()` with `action_refused`.
 - The results waiting for the person are the results awaiting approval that they may read, kept when `approval_can_sign` is true for them; it is computed, not stored, so the route filters them before paging. A result that is approved or waits for someone else's signature answers that nothing can be done with it.
 - `GET /me` says with `sign_results` whether results can wait for the person's signature: they may sign results and hold the role of a level of the results' signing chain after the first. The app offers the results to sign only then.
+
+### Test reports
+
+| Route | Does |
+| ----- | ---- |
+| `GET /test-reports?awaiting=me&after=&limit=` | The test reports waiting for the person's signature |
+| `GET /test-reports/{report_id}` | The report's code, test request, version, language, status, printed results and what the person may do with it |
+| `GET /test-reports/{report_id}/pdf` | Downloads the report's PDF as the web prints it, read with the person's rights |
+| `POST /test-reports/{report_id}/sign` | Signs the report through `action_sign()`, with `confirmed: true` |
+| `POST /test-reports/{report_id}/reject` | Rejects the report with `reason` and `result_ids`, through `action_reject()` |
+
+- `GET /me` says with `sign_reports` whether reports can wait for the person's signature: they may sign reports and hold the role of a level of the reports' signing chain. The app offers the reports to sign only then.
+- The waiting list reads the draft and signing reports the person may read, kept when `approval_can_sign` is true for them, oldest first, and pages them as `GET /results?awaiting=me` does.
+- A report gives its printed `result_ids` when the person reads results, and the customer only when they read every test request. Recording a report's delivery stays on the web.
+- `GET /test-reports/{report_id}/pdf` answers the stored PDF of an issued report, or renders the report through Odoo's report action with the person's rights, marked as a draft while `_digital_signing_draft()` is true; an unissued report requires permission to read results, as on the web.
+- Signing calls `action_sign()` with `confirmed: true`; Viettel Sign runs as on the web. Rejecting calls `action_reject(reason, results)`: a blank `reason` or empty `result_ids` is refused with `action_refused`, and lacking permission to sign is refused with `permission_denied`.
+
+### Change requests
+
+| Route | Does |
+| ----- | ---- |
+| `GET /change-requests?awaiting=me&after=&limit=` | The change requests waiting for the person's approval |
+| `GET /change-requests/{request_id}` | The change request's code, target document, requested change, reason, requester and status, and what the person may do with it |
+| `POST /change-requests/{request_id}/sign` | Approves the change request through `action_sign()`, with `confirmed: true` |
+| `POST /change-requests/{request_id}/reject` | Rejects the change request with `reason`, through `action_reject()` |
+
+- `GET /me` says with `sign_change_requests` whether change requests can wait for the person's approval: they may sign change requests and hold the role of a level of an active change-request approval chain.
+- The waiting list filters requested change requests the person may read by `approval_can_sign`, oldest first.
+- Signing and rejecting run through the approval mixin, so result corrections, report replacements and order revisions follow the same rules as on the web. When the person may read the target document, its screen and id are included so the app opens it.
+
+### Test requests
+
+| Route | Does |
+| ----- | ---- |
+| `GET /test-requests/{request_id}` | The test request read-only: its code, status, expected report date, samples with their tests, and its reports |
+
+- The test request is read with the person's rights; a tester, who does not read test requests, gets `not_found`. The customer and the customer's name for each sample come only when `_customer_visible()` is true, as on a [sample](#scanning-sample-labels), and the request's reports come only when the person reads test reports.
+- The screen links to the request's chatter ([Conversations and chatter](#conversations-and-chatter)), its samples, its sample tests and its reports.
+
+### Calendar
+
+| Route | Does |
+| ----- | ---- |
+| `GET /calendar?start=&end=` | The active calendar events the person attends between `start` and `end` |
+
+- Lists active `calendar.event` records whose attendees (`partner_ids`) include the person's partner and that overlap `[start, end)`, ordered by start time. The range must have `end` after `start` and span at most 31 days; a wider or inverted range is refused with `invalid_request`.
+- Each event gives its name, start, stop, whether it is all day, its location, its kind (`task`, `machine_booking`, `location_booking` or `event`) and its related document when the person may read it, such as the task of a planned task or the sample test of a machine booking, so tapping it opens the document through `documentPath`. Every internal staff member sees the calendar in the Menu.
 
 ### Collecting samples and photos
 
@@ -304,8 +351,8 @@ Like the Sync updates route, these two are plain `auth='none'` HTTP routes, outs
 
 - Every route has an `HttpCase` through `LaboratoryApiCase`, which checks its answers against the OpenAPI document, including refusals for a portal user, a revoked phone and a person without the permission the route needs.
 - The app's screens are tested with Jest and React Native Testing Library ([Testing](../conventions/testing.md)).
-- Maestro flows on an Android emulator sign `demo.tester` in, scan a sample's label, claim its task, enter the result and sign it, and sign `demo.sample_delivery_staff` in to have the customer sign the demo draft handover record of Trần Văn Bình, whose signature box and buttons are on the screen without scrolling. Both enter a signing code of the [demo secret](../conventions/demo_data.md), which a script of the flows computes. The flows are in `src/applications/medilab-mobile/.maestro`; they run locally ([Running Medilab Mobile](../workflows/running-mobile-app.md)) and every night in the `maestro` job of [ci-mobile-app](../infrastructure/pipelines.md#ci-mobile-app), not as a required check of pull requests. A flow finds what it taps or waits for by the element's `testID` and scrolls to it first, since a field's label and its input share the same text and a long screen hides its buttons below the fold.
-- A Cypress test of each feature checks on the web what the phone did, such as a result waiting for `demo.head_of_department`.
+- Maestro flows on an Android emulator sign `demo.tester` in, scan a sample's label, claim its task, enter the result and sign it, sign `demo.sample_delivery_staff` in to have the customer sign the demo draft handover record of Trần Văn Bình, whose signature box and buttons are on the screen without scrolling, and sign `demo.lab_head` in to sign a demo draft test report. Each enters a signing code of the [demo secret](../conventions/demo_data.md), which a script of the flows computes. The flows are in `src/applications/medilab-mobile/.maestro`; they run locally ([Running Medilab Mobile](../workflows/running-mobile-app.md)) and every night in the `maestro` job of [ci-mobile-app](../infrastructure/pipelines.md#ci-mobile-app), not as a required check of pull requests. A flow finds what it taps or waits for by the element's `testID` and scrolls to it first, since a field's label and its input share the same text and a long screen hides its buttons below the fold.
+- A Cypress test of each feature checks on the web what the phone did, such as a result waiting for `demo.head_of_department` or a test report signed by `demo.lab_head` showing as issued.
 
 ## Related documents
 

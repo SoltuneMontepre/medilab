@@ -8,6 +8,7 @@ from odoo.tools import format_list
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_MIXIN,
     MODEL_LOCK_MIXIN,
+    MODEL_MACHINE_BOOKING,
     MODEL_PARAMETER_AUTHORIZATION,
     MODEL_PERMISSION_MIXIN,
     MODEL_PERSON,
@@ -42,6 +43,33 @@ class ParameterAuthorization(models.Model, ParameterAuthorizationBase):
     def _compute_display_name(self):
         for authorization in self:
             authorization.display_name = f"{authorization.person_id.name}: {authorization.parameter_id.name}"
+
+    # Who may test a parameter decides which tester a queued test holds, so a change recalculates the plans of the
+    # people's departments.
+    @api.model_create_multi
+    def create(self, vals_list):
+        authorizations = super().create(vals_list)
+        authorizations._replan(authorizations._departments())
+        return authorizations
+
+    def write(self, vals):
+        departments = self._departments()
+        result = super().write(vals)
+        self._replan(departments | self._departments())
+        return result
+
+    def unlink(self):
+        departments = self._departments()
+        result = super().unlink()
+        self._replan(departments)
+        return result
+
+    def _departments(self):
+        return self.sudo().person_id.department_id
+
+    def _replan(self, departments):
+        if departments:
+            self.env[MODEL_MACHINE_BOOKING].sudo()._plan(departments)
 
     @api.model
     def _authorized(self, person, parameters):

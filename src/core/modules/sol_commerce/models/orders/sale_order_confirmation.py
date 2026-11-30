@@ -290,7 +290,10 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
         self._lock_payment_orders()
         for order in self:
             order._check_can_be_confirmed()
-        for order in self:
+        self._lock_laboratory_departments()
+        # Each order is checked against the work the orders confirmed before it hold.
+        for order in self.sorted("id"):
+            order._check_feasible_to_confirm()
             order._confirm_order()
         odoo_pending = self.filtered(lambda order: order.state in ("draft", "sent"))
         if odoo_pending:

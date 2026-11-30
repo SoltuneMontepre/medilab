@@ -1,0 +1,74 @@
+# demo.lab_head signs a draft test report waiting for their signature from Medilab Mobile, on a release build made for
+# the MediLab at localhost:8069.
+appId: com.medilab.mobile
+name: Test report signing
+env:
+  LOGIN: demo.lab_head
+  PASSWORD: demo
+  SIGNING_SECRET: MEDILABDEMOSIGNINGKEY234567ABCDE
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "language-en"
+    timeout: 60000
+- tapOn:
+    id: "language-en"
+- tapOn:
+    id: "sign-in-login"
+- inputText: ${LOGIN}
+- hideKeyboard
+- tapOn:
+    id: "sign-in-password"
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: "sign-in-submit"
+- extendedWaitUntil:
+    visible:
+      id: "tab-menu"
+    timeout: 60000
+- tapOn:
+    id: "tab-menu"
+- tapOn:
+    id: "menu-test-reports"
+- extendedWaitUntil:
+    visible:
+      id: "test-report-row"
+    timeout: 30000
+- tapOn:
+    id: "test-report-row"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "report-sign"
+    timeout: 30000
+- tapOn:
+    id: "report-sign"
+- extendedWaitUntil:
+    visible:
+      id: "report-confirm-sign"
+    timeout: 30000
+- tapOn:
+    id: "report-confirm-sign"
+# The phone has no signing window yet, so signing asks for a code first.
+- extendedWaitUntil:
+    visible:
+      id: "signing-code"
+    timeout: 30000
+- runScript:
+    file: scripts/signing-code.js
+    env:
+      SIGNING_SECRET: ${SIGNING_SECRET}
+- tapOn:
+    id: "signing-code"
+- inputText: ${output.signingCode}
+- hideKeyboard
+- tapOn:
+    id: "signing-code-confirm"
+- scrollUntilVisible:
+    element:
+      id: "report-read-only"
+    direction: DOWN
+    timeout: 30000

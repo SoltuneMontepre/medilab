@@ -53,8 +53,6 @@
                 Command.link(ref('sol_laboratory.permission_sample_test_read_all')),
                 Command.link(ref('sol_laboratory.permission_sample_test_create_all')),
                 Command.link(ref('sol_laboratory.permission_sample_test_edit_all')),
-                Command.link(ref('sol_laboratory.permission_plan_revision_read_all')),
-                Command.link(ref('sol_laboratory.permission_plan_revision_move_read_all')),
                 Command.link(ref('sol_commerce.permission_order_read_all')),
                 Command.link(ref('sol_commerce.permission_order_create_all')),
                 Command.link(ref('sol_commerce.permission_order_edit_own')),

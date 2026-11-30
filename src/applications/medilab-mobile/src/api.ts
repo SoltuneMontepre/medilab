@@ -142,6 +142,8 @@ export interface Me {
     read_handover_records: boolean;
     scan_samples: boolean;
     sign_results: boolean;
+    sign_reports: boolean;
+    sign_change_requests: boolean;
     take_support_requests?: boolean;
   };
 }
@@ -436,4 +438,148 @@ export interface HandoverRecord extends HandoverRecordSummary {
 export interface HandoverRecordPage {
   records: HandoverRecordSummary[];
   next_after: number | null;
+}
+
+export type TestReportStatus = "draft" | "signing" | "pending_signing" | "issued" | "replaced";
+
+export type TestReportLanguage = "vi" | "en" | "bilingual";
+
+/** A test report as the list of reports waiting for the person's signature shows it. */
+export interface TestReportSummary {
+  id: number;
+  code: string;
+  title: string;
+  request: string;
+  request_id: number | null;
+  customer: string | null;
+  version: number;
+  language: TestReportLanguage;
+  language_label: string;
+  status: TestReportStatus;
+  status_label: string;
+  issued_at: string | null;
+}
+
+/** A printed result on a test report. */
+export interface TestReportResult {
+  id: number;
+  sample_test_id: number;
+  code: string;
+  parameter: string;
+  value_display: string;
+  conclusion: Conclusion | null;
+  conclusion_label: string;
+  status: ResultStatus;
+  status_label: string;
+  entered_by: string;
+}
+
+/** A test report with its printed results and what the person may do with it. */
+export interface TestReport extends TestReportSummary {
+  digital_signing_pending: boolean;
+  can_view_pdf: boolean;
+  rejection_reason: string;
+  results: TestReportResult[];
+  actions: { sign: boolean; reject: boolean };
+}
+
+export interface TestReportPage {
+  reports: TestReportSummary[];
+  next_after: number | null;
+}
+
+export type ChangeRequestStatus = "requested" | "approved" | "rejected" | "applied";
+
+/** A change request as the list waiting for the person's approval shows it. */
+export interface ChangeRequestSummary {
+  id: number;
+  code: string;
+  document_name: string;
+  requested_change: string;
+  requested_by: string;
+  requested_at: string | null;
+  status: ChangeRequestStatus;
+  status_label: string;
+}
+
+/** A change request with its reason, target documents and available actions. */
+export interface ChangeRequest extends ChangeRequestSummary {
+  reason: string;
+  rejection_reason: string;
+  document: TaskDocument | null;
+  new_document: TaskDocument | null;
+  actions: { sign: boolean; reject: boolean };
+}
+
+export interface ChangeRequestPage {
+  change_requests: ChangeRequestSummary[];
+  next_after: number | null;
+}
+
+export type TestRequestStatus =
+  | "draft"
+  | "confirmed"
+  | "sample_received"
+  | "testing"
+  | "awaiting_approval"
+  | "completed"
+  | "reported"
+  | "cancelled";
+
+export interface TestRequestSampleTest {
+  id: number;
+  code: string;
+  parameter: string;
+  status: string;
+}
+
+export interface TestRequestSample {
+  id: number;
+  code: string;
+  sample_type: string;
+  customer_sample_name: string | null;
+  status: string;
+  tests: TestRequestSampleTest[];
+}
+
+export interface TestRequestReport {
+  id: number;
+  code: string;
+  title: string;
+  version: number;
+  status: TestReportStatus;
+  status_label: string;
+}
+
+/** A test request read-only, with its samples, tests and reports. */
+export interface TestRequest {
+  id: number;
+  code: string;
+  status: TestRequestStatus;
+  status_label: string;
+  request_date: string | null;
+  committed_date: string | null;
+  priority: boolean;
+  note: string;
+  customer: string | null;
+  samples: TestRequestSample[];
+  reports: TestRequestReport[];
+}
+
+export type CalendarEventKind = "task" | "machine_booking" | "location_booking" | "event";
+
+/** An active calendar event the person attends. */
+export interface CalendarEvent {
+  id: number;
+  name: string;
+  start: string;
+  stop: string;
+  allday: boolean;
+  location: string;
+  kind: CalendarEventKind;
+  document: TaskDocument | null;
+}
+
+export interface CalendarEventList {
+  events: CalendarEvent[];
 }

@@ -104,7 +104,8 @@ class SampleTestDueDateCheck(models.Model, SampleTestDueDateCheckBase):
         # a smaller set of moves would keep every due date.
         planned = bookings.new(test._unsaved_booking(slot, person))
         moves = []
-        for booking in in_the_way.sorted(lambda booking: booking.sample_test_id._plan_key(department)):
+        keys = in_the_way.sample_test_id._plan_keys(department)
+        for booking in in_the_way.sorted(lambda booking: keys[booking.sample_test_id.id]):
             moved_test = booking.sample_test_id
             placed = bookings._recommend(
                 moved_test, booking.person_id, department, planned=planned, ignore=scheduled | movable
