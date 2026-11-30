@@ -144,7 +144,8 @@ def starter(title, letterhead, number, labels, sections):
     """A first template: the laboratory's letterhead, the title over the document's number, each other scalar
     binding beside its label, then the sections in order, every binding locked against deletion. number and the items
     of labels are (binding name, label) pairs. A section is ("block", name, label) for a block binding under its
-    heading, or ("line", name, label) for a scalar binding after its label on a right-aligned line."""
+    heading, ("plain", name, label) for a block binding without a heading, or ("line", name, label) for a scalar
+    binding after its label on a right-aligned line."""
     body = etree.Element(_w("body"))
     for index, line in enumerate(letterhead):
         body.append(_paragraph(line, bold=not index))
@@ -165,9 +166,10 @@ def starter(title, letterhead, number, labels, sections):
         if kind == "line":
             body.append(_bound_line(name, label, align=RIGHT))
             continue
-        body.append(_paragraph(""))
-        body.append(_paragraph(label, bold=True))
-        body.append(_control(name, _paragraph(f"[{label}]")))
+        if kind == "block":
+            body.append(_paragraph(""))
+            body.append(_paragraph(label, bold=True))
+        body.append(_control(name, _paragraph(f"[{label}]", align=RIGHT if kind == "plain" else None)))
     section = etree.SubElement(body, _w("sectPr"))
     etree.SubElement(section, _w("pgSz"), {_w(key): value for key, value in PAGE.items()})
     etree.SubElement(section, _w("pgMar"), {_w(side): MARGIN for side in ("top", "right", "bottom", "left")})
