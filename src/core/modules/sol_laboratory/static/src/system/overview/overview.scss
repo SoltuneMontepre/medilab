@@ -36,135 +36,222 @@
         color: $o-main-color-muted;
     }
 
-    .o_overview_bento {
-        display: grid;
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-        grid-auto-flow: dense;
-        gap: 1rem;
-    }
-
-    .o_overview_section {
-        grid-column: span 6;
-        padding: 1.25rem 1.5rem;
-        background: $o-view-background-color;
-        border: 1px solid $border-color;
-        border-radius: $o-border-radius-lg;
-        box-shadow: 0 1px 2px rgba($o-main-headings-color, 0.05);
-
-        &.o_overview_small {
-            grid-column: span 2;
-        }
-
-        &.o_overview_medium {
-            grid-column: span 4;
-        }
-
-        h2 {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            margin: 0 0 0.75rem;
-            font-size: 1.125rem;
-            font-weight: 700;
-            letter-spacing: 0.01em;
-            color: $o-main-headings-color;
-
-            .oi {
-                font-size: 1.25rem;
-                color: $o-brand-primary;
-            }
-        }
-    }
-
-    .o_overview_tiles {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(9.75rem, 1fr));
-        gap: 0.75rem;
-
-        & + .o_overview_tiles {
-            margin-top: 0.75rem;
-        }
-    }
-
-    // A narrower panel has few tiles, which fill its width.
-    .o_overview_small .o_overview_tiles,
-    .o_overview_medium .o_overview_tiles {
-        grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
-    }
-
-    .o_overview_tile {
-        --o-overview-tone: #{$o-main-headings-color};
-        --o-overview-tint: #{$o-view-background-color};
-
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-rows: 1fr auto;
-        gap: 0.5rem 0.5rem;
-        min-height: 6.75rem;
-        padding: 0.9rem 1rem;
-        background: $o-gray-100;
-        border: 1px solid transparent;
-        border-radius: $o-border-radius-lg;
-        text-align: left;
-        cursor: pointer;
-        transition: $transition-base;
-
-        &:hover {
-            border-color: var(--o-overview-tone);
-            box-shadow: 0 4px 12px rgba($o-main-headings-color, 0.12);
-            transform: translateY(-1px);
-        }
-
-        &:focus-visible {
-            outline: 2px solid $o-action;
-            outline-offset: 2px;
-        }
-    }
-
-    .o_overview_tile_label {
-        font-size: 0.875rem;
-        font-weight: 600;
-        line-height: 1.3;
-        color: $o-gray-700;
-    }
-
-    .o_overview_tile_icon {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 2rem;
-        height: 2rem;
-        background: var(--o-overview-tint);
-        border-radius: $o-border-radius;
-        color: var(--o-overview-tone);
-
-        .oi {
-            font-size: 1.15rem;
-        }
-    }
-
-    .o_overview_tile_count {
-        grid-column: 1 / -1;
-        font-size: 1.75rem;
-        line-height: 1;
-        font-weight: 700;
-        color: var(--o-overview-tone);
-    }
-
-    @each $tone, $color in (danger: $o-danger, info: $o-action, success: $o-success, warning: $o-warning) {
+    @each $tone, $color in (danger: $o-danger, info: $o-action, success: $o-success, warning: $o-warning, muted: $o-gray-600) {
         .o_overview_tone_#{$tone} {
             --o-overview-tone: #{$color};
-            --o-overview-tint: #{mix($color, $o-view-background-color, 16%)};
+            --o-overview-tint: #{mix($color, $o-view-background-color, 10%)};
         }
     }
 
     .o_overview_zero {
         --o-overview-tone: #{$o-gray-500};
         --o-overview-tint: #{$o-view-background-color};
+    }
 
-        .o_overview_tile_label {
-            color: $o-gray-600;
+    .o_overview_deadlines {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .o_overview_deadline {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        padding: 1rem 1.25rem;
+        background: var(--o-overview-tint);
+        border: 1px solid $border-color;
+        border-radius: $o-border-radius-lg;
+        color: var(--o-overview-tone);
+
+        h2 {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin: 0;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            color: inherit;
+
+            .oi {
+                font-size: 1.15rem;
+            }
         }
+    }
+
+    .o_overview_deadline_count {
+        font-size: 2rem;
+        line-height: 1.1;
+        font-weight: 700;
+    }
+
+    .o_overview_deadline_parts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.15rem 0.9rem;
+    }
+
+    .o_overview_link {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0.3rem;
+        padding: 0;
+        border: none;
+        background: none;
+        font-size: 0.8125rem;
+        color: inherit;
+        cursor: pointer;
+
+        &:hover span {
+            text-decoration: underline;
+        }
+    }
+
+    .o_overview_sections {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(34rem, 1fr));
+        gap: 1rem;
+    }
+
+    .o_overview_section {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+        padding: 1.1rem 1.35rem 1.2rem;
+        background: $o-view-background-color;
+        border: 1px solid $border-color;
+        border-radius: $o-border-radius-lg;
+    }
+
+    .o_overview_section_head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 1rem;
+
+        h2 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0;
+            font-size: 1.0625rem;
+            font-weight: 700;
+            color: $o-main-headings-color;
+
+            .oi {
+                font-size: 1.25rem;
+                color: $o-gray-600;
+            }
+        }
+    }
+
+    .o_overview_figures {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.25rem 1rem;
+    }
+
+    .o_overview_figure {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0.35rem;
+        padding: 0;
+        border: none;
+        background: none;
+        font-size: 0.8125rem;
+        color: $o-gray-700;
+        cursor: pointer;
+
+        strong {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--o-overview-tone, #{$o-main-headings-color});
+        }
+
+        &:hover span {
+            text-decoration: underline;
+        }
+    }
+
+    .o_overview_total strong {
+        font-size: 1.375rem;
+        color: $o-main-headings-color;
+    }
+
+    .o_overview_bar {
+        display: flex;
+        gap: 2px;
+        height: 0.875rem;
+    }
+
+    .o_overview_bar_empty {
+        background: $o-gray-200;
+        border-radius: $o-border-radius-sm;
+    }
+
+    .o_overview_segment {
+        flex: 1 1 0;
+        min-width: 0.5rem;
+        padding: 0;
+        border: none;
+        border-radius: $o-border-radius-sm;
+        background: var(--o-overview-tone);
+        cursor: pointer;
+        transition: $transition-base;
+
+        &:hover {
+            filter: brightness(0.88);
+        }
+    }
+
+    .o_overview_legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem 1rem;
+    }
+
+    .o_overview_legend_item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0;
+        border: none;
+        background: none;
+        font-size: 0.8125rem;
+        color: $o-gray-700;
+        cursor: pointer;
+
+        strong {
+            font-weight: 700;
+            color: $o-main-headings-color;
+        }
+
+        &.o_overview_zero {
+            color: $o-gray-500;
+
+            strong {
+                color: $o-gray-500;
+            }
+        }
+
+        &:hover span {
+            text-decoration: underline;
+        }
+    }
+
+    .o_overview_swatch {
+        width: 0.625rem;
+        height: 0.625rem;
+        border-radius: 2px;
+        background: var(--o-overview-tone);
+    }
+
+    button:focus-visible {
+        outline: 2px solid $o-action;
+        outline-offset: 2px;
     }
 
     @media (max-width: 991.98px) {
@@ -172,15 +259,13 @@
             padding: 1.25rem 1rem 2rem;
         }
 
-        .o_overview_section,
-        .o_overview_section.o_overview_small,
-        .o_overview_section.o_overview_medium {
-            grid-column: span 6;
+        .o_overview_section {
             padding: 1rem;
         }
 
-        .o_overview_tiles {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+        .o_overview_deadlines,
+        .o_overview_sections {
+            grid-template-columns: minmax(0, 1fr);
         }
     }
 }

@@ -4,9 +4,6 @@ import { useService } from "@web/core/utils/hooks";
 import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 const OVERVIEW_MODEL = "medilab.overview";
-// The most tiles a section holds to take a third or two thirds of the width.
-const SMALL_SECTION = 3;
-const MEDIUM_SECTION = 6;
 
 export class Overview extends Component {
   static template = "sol_laboratory.Overview";
@@ -15,12 +12,12 @@ export class Overview extends Component {
   setup() {
     this.orm = useService("orm");
     this.action = useService("action");
-    this.state = proxy({ sections: null, busy: false });
+    this.state = proxy({ data: null, busy: false });
     onWillStart(() => this.load());
   }
 
   async load() {
-    this.state.sections = await this.orm.call(OVERVIEW_MODEL, "get_overview_data", []);
+    this.state.data = await this.orm.call(OVERVIEW_MODEL, "get_overview_data", []);
   }
 
   async refresh() {
@@ -35,16 +32,12 @@ export class Overview extends Component {
     }
   }
 
-  sizeClass(section) {
-    const tiles = section.rows.reduce((count, row) => count + row.length, 0);
-    if (tiles <= SMALL_SECTION) {
-      return "o_overview_small";
-    }
-    return tiles <= MEDIUM_SECTION ? "o_overview_medium" : "o_overview_large";
+  barCount(section) {
+    return section.statuses.reduce((count, status) => count + status.count, 0);
   }
 
-  async openTile(section, tile) {
-    const action = await this.orm.call(OVERVIEW_MODEL, "get_tile_action", [section.key, tile.key]);
+  async open(sectionKey, countKey) {
+    const action = await this.orm.call(OVERVIEW_MODEL, "get_tile_action", [sectionKey, countKey]);
     await this.action.doAction(action);
   }
 }
