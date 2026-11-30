@@ -106,10 +106,11 @@ class SaleOrderFeasibility(models.Model, SaleOrderFeasibilityBase):
 
     def _incomplete(self):
         """True when the order cannot be assessed yet: no line, a line without a sample type or a way of testing, or
-        no pickup day."""
+        no pickup day, or, before the quotation is sent, one that has passed."""
         self.ensure_one()
         lines = self._estimation_lines().filtered(lambda line: not line.display_type and not line.is_downpayment)
-        if not lines or not self.expected_collection_date:
+        day = self.expected_collection_date
+        if not lines or not day or (self.state == "draft" and day < fields.Date.context_today(self)):
             return True
         return any(not line.sample_type_id or not line._resolved_ways() for line in lines)
 
