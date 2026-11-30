@@ -508,6 +508,14 @@ model SaleOrder {
   on_credit         Boolean?
   /// The reason group of the laboratory's answer that was not yes when Sales confirmed the order under the warning setting; empty when both were yes.
   confirmation_warning String?            @db.VarChar
+  /// none, requested, approved or rejected: where the approval of a quotation above the Head of Sales's thresholds stands.
+  approval_status   String                @default("none") @db.VarChar
+  /// The discount share, in percent, the approval was given for; a larger one needs approval again.
+  approved_discount Decimal?              @db.Decimal
+  /// The total with VAT the approval was given for; a larger one needs approval again.
+  approved_total    Decimal?              @db.Decimal
+  /// Version of the quotation the next signature records; it grows when the approval is requested again.
+  document_version  Int                   @default(1)
   /// The order this one was reordered from.
   reordered_from_id Int?
   /// The customer.

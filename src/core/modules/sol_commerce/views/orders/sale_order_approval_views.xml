@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_quotation_decline_form" model="ir.ui.view">
+        <field name="name">medilab.quotation.decline.form</field>
+        <field name="model">medilab.quotation.decline</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="order_id" invisible="1" />
+                    <field name="reason" />
+                </group>
+                <footer>
+                    <button name="action_decline" type="object" string="Decline" class="btn-danger" />
+                    <button special="cancel" string="Discard" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_medilab_quotation_decline" model="ir.actions.act_window">
+        <field name="name">Decline the approval</field>
+        <field name="res_model">medilab.quotation.decline</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_medilab_quotation_approval_thresholds_form" model="ir.ui.view">
+        <field name="name">medilab.quotation.approval.thresholds.form</field>
+        <field name="model">medilab.quotation.approval.thresholds</field>
+        <field name="arch" type="xml">
+            <form>
+                <p class="text-muted">
+                    A salesperson's quotation above either threshold is sent once you approve it. 0 sets no threshold.
+                </p>
+                <group>
+                    <field name="currency_id" invisible="1" />
+                    <field name="discount" />
+                    <field name="total" />
+                </group>
+                <footer>
+                    <button name="action_save" type="object" string="Save" class="btn-primary" />
+                    <button special="cancel" string="Discard" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_medilab_quotation_approval_thresholds" model="ir.actions.act_window">
+        <field name="name">Quotation approval thresholds</field>
+        <field name="res_model">medilab.quotation.approval.thresholds</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- A quotation above the thresholds is approved before it is sent, and says whose approval it waits for. -->
+    <record id="view_order_form_medilab_approval" model="ir.ui.view">
+        <field name="name">sale.order.form.medilab.approval</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="view_order_form_medilab" />
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_send_quotation']" position="attributes">
+                <attribute name="invisible" add="quotation_approval in ('needed', 'requested', 'rejected')" separator=" or " />
+            </xpath>
+            <xpath expr="//header/button[@name='action_send_quotation']" position="before">
+                <field name="approval_can_sign" invisible="1" />
+                <field name="approval_can_reject" invisible="1" />
+                <field name="approval_can_withdraw" invisible="1" />
+                <button
+                    name="action_request_approval"
+                    type="object"
+                    string="Request approval"
+                    class="btn-primary"
+                    invisible="quotation_approval not in ('needed', 'rejected')"
+                />
+                <button
+                    name="action_request_sign"
+                    type="object"
+                    string="Approve"
+                    class="btn-success"
+                    invisible="not approval_can_sign"
+                />
+                <button
+                    name="%(action_medilab_quotation_decline)d"
+                    type="action"
+                    string="Decline"
+                    class="btn-danger"
+                    context="{'default_order_id': id}"
+                    invisible="not approval_can_reject"
+                />
+                <button
+                    name="action_withdraw"
+                    type="object"
+                    string="Withdraw signature"
+                    class="btn-secondary"
+                    invisible="not approval_can_withdraw"
+                />
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]//field[@name='quotation_follow_up']/.." position="after">
+                <div class="d-flex align-items-center gap-2" invisible="not quotation_approval">
+                    <span class="text-muted">Approval</span>
+                    <field
+                        name="quotation_approval"
+                        widget="badge"
+                        decoration-warning="quotation_approval in ('needed', 'requested')"
+                        decoration-success="quotation_approval == 'approved'"
+                        decoration-danger="quotation_approval == 'rejected'"
+                    />
+                    <span class="d-inline-flex align-items-center gap-1 text-muted" invisible="not approval_waiting_for">
+                        waiting for <field name="approval_waiting_for" class="text-muted" />
+                    </span>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sale_order_search_medilab_approval" model="ir.ui.view">
+        <field name="name">sale.order.search.medilab.approval</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="view_medilab_sale_order_search" />
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='unpaid']" position="before">
+                <filter name="approval_requested" string="Approval requested" domain="[('approval_status', '=', 'requested')]" />
+            </xpath>
+        </field>
+    </record>
+</odoo>

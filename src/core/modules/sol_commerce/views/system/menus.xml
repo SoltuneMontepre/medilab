@@ -19,6 +19,14 @@
         groups="sol_laboratory.group_permission_order_read_all,sol_laboratory.group_permission_order_read_own,group_all_orders"
         sequence="19"
     />
+    <menuitem
+        id="menu_quotation_approval_thresholds"
+        name="Approval thresholds"
+        parent="sale.sale_menu_root"
+        action="action_medilab_quotation_approval_thresholds"
+        groups="group_all_orders"
+        sequence="20"
+    />
 
     <!-- Odoo shows its Reporting menu to its sales managers only; salespeople reach the pipeline and performance through
          their order permission. Odoo's own analyses under it show to whoever reads the sales report, which the order

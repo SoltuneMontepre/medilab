@@ -9,4 +9,13 @@
         <field name="key">sol_laboratory.mobile_stopped_versions</field>
         <field name="value">1.1.0</field>
     </record>
+    <!-- The Head of Sales approves a salesperson's quotation above a 20% discount or 50,000,000 VND. -->
+    <record id="demo_ir_config_parameter_quotation_approval_discount" model="ir.config_parameter">
+        <field name="key">sol_commerce.quotation_approval_discount</field>
+        <field name="value">20.0</field>
+    </record>
+    <record id="demo_ir_config_parameter_quotation_approval_total" model="ir.config_parameter">
+        <field name="key">sol_commerce.quotation_approval_total</field>
+        <field name="value">50000000.0</field>
+    </record>
 </odoo>
