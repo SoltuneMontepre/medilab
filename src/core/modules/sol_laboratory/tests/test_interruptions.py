@@ -244,8 +244,9 @@ class TestInterruptions(ResultCase):
 
         self.assertEqual(booking.status, "in_progress")
         self.assertTrue(booking.calendar_event_id)
-        other = self.another_test()
-        self.assertGreaterEqual(self.env[MODEL_MACHINE_BOOKING]._recommend(other, self.tester, self.department)[2], end)
+        found = self.env[MODEL_MACHINE_BOOKING]._recommend(self.another_test(), self.tester, self.department)
+        assert found is not None
+        self.assertGreaterEqual(found[2], end)
 
         with freeze_time(end + timedelta(minutes=1)):
             self.env[MODEL_SCHEDULED_JOB]._run_key(MACHINE_BOOKINGS_OVERRUN_JOB)
