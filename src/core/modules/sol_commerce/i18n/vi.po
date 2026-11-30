@@ -5029,11 +5029,6 @@ msgid "Priority Surcharge (%)"
 msgstr "Phụ phí ưu tiên (%)"
 
 #. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_badge__declined
-msgid "Priority declined"
-msgstr "Từ chối ưu tiên"
-
-#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_badge__requested
 msgid "Priority requested"
 msgstr "Yêu cầu ưu tiên"
@@ -5044,7 +5039,6 @@ msgid "Priority surcharge"
 msgstr "Phụ phí ưu tiên"
 
 #. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__customer_status__processing
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__result_status__in_progress
 msgid "Processing"
 msgstr "Đang xử lý"
@@ -6107,11 +6101,6 @@ msgstr "Khách hàng khớp với đơn hàng gốc"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_template__source_order_id
 msgid "Source Order"
 msgstr "Đơn hàng gốc"
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_badge__standard
-msgid "Standard"
-msgstr "Tiêu chuẩn"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__standard_return_date
