@@ -7,3 +7,6 @@ _t("Filter name");
 _t("Select one or several criteria");
 _t("Enter your password");
 _t("No messages yet.");
+_t("selected");
+_t("Select all");
+_t("You will not receive any notifications");

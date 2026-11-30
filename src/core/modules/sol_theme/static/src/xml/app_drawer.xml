@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
 
+    <t t-name="sol_theme.AppTileIcon">
+        <span class="ml_app_tile_icon" t-att-data-tint="tint" aria-hidden="true">
+            <iconify-icon t-att-icon="this.getAppIcon(app)" class="ml_icon_md"/>
+        </span>
+    </t>
+
     <t t-inherit="web.NavBar" t-inherit-mode="extension">
         <xpath expr="//header" position="after">
             <t t-if="this.appDrawer.open">
@@ -21,6 +27,7 @@
                         <kbd>Esc</kbd>
                     </label>
                     <div class="ml_apps_grid">
+                        <t t-set="tints" t-value="this.appTints"/>
                         <t t-foreach="this.filteredApps" t-as="app" t-key="app.id">
                             <a t-att-href="this.getMenuItemHref(app)"
                                t-att-data-menu-xmlid="app.xmlid"
@@ -28,9 +35,7 @@
                                t-att-class="{ 'ml_app_tile_current': app.id === this.currentAppId }"
                                t-att-aria-current="app.id === this.currentAppId ? 'page' : false"
                                t-on-click.prevent="() => this.onAppDrawerClick(app)">
-                                <span class="ml_app_tile_icon">
-                                    <iconify-icon t-att-icon="this.getAppIcon(app)" class="ml_icon_md"/>
-                                </span>
+                                <t t-call="sol_theme.AppTileIcon" app="app" tint="tints.get(app.id)"/>
                                 <span class="ml_app_tile_name" t-out="app.name"/>
                             </a>
                         </t>

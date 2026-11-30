@@ -52,6 +52,7 @@
         <field name="name">Task Types</field>
         <field name="res_model">medilab.task.type</field>
         <field name="path">task-types</field>
+        <field name="group_ids" eval="[Command.set([ref('group_permission_task_type_edit_all')])]" />
         <field name="view_mode">list,form</field>
     </record>
 </odoo>

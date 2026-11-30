@@ -15,6 +15,9 @@ PRIORITY_SURCHARGE_PRODUCT = "sol_commerce.product_priority_surcharge"
 PAYMENT_RECEIPT_REPORT = "account.action_report_payment_receipt"
 PUBLIC_PARTNER = "base.public_partner"
 QUOTATION_REPORT = "sale.action_report_saleorder"
+RECONCILIATION_DAY_REPORT = "sol_commerce.action_report_reconciliation_day"
+# Odoo's two prints of an invoice: with the payments made on it and without.
+INVOICE_REPORTS = ("account.account_invoices", "account.account_invoices_without_payment")
 # Odoo's portal home cards of sales orders and quotations, which customers do not use.
 SALE_PORTAL_ENTRIES = ("sale.portal_quotations_to_review", "sale.portal_your_orders")
 SUPPORT_TASK_TYPE = "sol_commerce.task_type_support_request"
@@ -23,3 +26,6 @@ SUPPORT_READ_ACCESS = "sol_laboratory.access_permission_support_request_read_all
 SUPPORT_EDIT_ACCESS = "sol_laboratory.access_permission_support_request_edit_all"
 VIETNAM = "base.vn"
 VND = "base.VND"
+# The lists the overview counts and opens.
+INVOICE_ACTION = "sol_commerce.action_medilab_invoice"
+ORDER_ACTION = "sol_commerce.action_medilab_sale_order"

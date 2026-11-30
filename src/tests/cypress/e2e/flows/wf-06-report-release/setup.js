@@ -9,11 +9,12 @@ const TESTER = "demo.tester";
 
 export const PARAMETERS = {
   lead: "sol_demo.demo_test_parameter_lead",
+  cadmium: "sol_demo.demo_test_parameter_cadmium",
   ph: "sol_demo.demo_test_parameter_ph",
 };
 
-// A passing value of each parameter, within QCVN 6-1.
-const PASSING = { [PARAMETERS.lead]: 0.004, [PARAMETERS.ph]: 7.2 };
+// A passing value of each parameter, within QCVN 6-1, which does not limit pH.
+const PASSING = { [PARAMETERS.lead]: 0.004, [PARAMETERS.cadmium]: 0.001, [PARAMETERS.ph]: 7.2 };
 
 // Resolves external IDs as the administrator into `{ xmlId: id }`.
 function refs(xmlIds) {
@@ -60,12 +61,18 @@ export const receiveRequest = helper("receiveRequest", function receiveRequest(r
     .then(() => tests);
 });
 
-// The tester enters and signs a passing result of the test; the head of department approves it.
+// The tester enters and signs a passing result of the test, assessed as passing only when it is in the requested
+// comparison; the head of department approves it.
 function approvePassing(testId, value) {
-  callAs(TESTER, "medilab.test.result", "create", [{ sample_test_id: testId, value, conclusion: "pass" }]).then((result) => {
-    callAs(TESTER, "medilab.test.result", "action_sign", [[result]]);
-    callAs(HEAD, "medilab.test.result", "action_sign", [[result]]);
-  });
+  callAs(TESTER, "medilab.test.result", "create", [{ sample_test_id: testId, value }]).then((result) =>
+    callAs(TESTER, "medilab.test.result", "read", [[result], ["comparison_requested"]]).then(([read]) => {
+      if (read.comparison_requested) {
+        callAs(TESTER, "medilab.test.result", "write", [[result], { conclusion: "pass" }]);
+      }
+      callAs(TESTER, "medilab.test.result", "action_sign", [[result]]);
+      callAs(HEAD, "medilab.test.result", "action_sign", [[result]]);
+    }),
+  );
 }
 
 // The tester enters and signs a passing result of each test; the head of department approves it.
@@ -88,7 +95,7 @@ export const approveTests = helper("approveTests", function approveTests(testIds
 // `samples` lists the parameters of each bottled water sample; `cancel` names parameters whose test the head of
 // department cancels instead; `values` sets fields of the request, such as its report language. MediLab then prepares
 // the report's PDF in the background; `reviewPdf` waits for it.
-export const draftReport = helper("draftReport", function draftReport({ samples = [[PARAMETERS.lead, PARAMETERS.ph]], cancel = [], ...values } = {}) {
+export const draftReport = helper("draftReport", function draftReport({ samples = [[PARAMETERS.lead, PARAMETERS.cadmium]], cancel = [], ...values } = {}) {
   let ids;
   let requestId;
   let tests;
