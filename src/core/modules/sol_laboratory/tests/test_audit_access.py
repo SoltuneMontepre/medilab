@@ -12,6 +12,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_DISCUSS_CHANNEL_MEMBER,
     MODEL_DOCUMENT_LOCK,
     MODEL_IR_ACCESS,
+    MODEL_IR_ACTIONS_ACT_WINDOW,
     MODEL_IR_ACTIONS_ACT_WINDOW_VIEW,
     MODEL_IR_ACTIONS_REPORT,
     MODEL_IR_ASSET,
@@ -90,10 +91,10 @@ class TestAuditAccess(AuditCase):
         # content, which the versions and uploads holding it describe. Failed sign-ins of laboratory files are counted,
         # not audited, as Odoo's log records them.
         # Users keep their personal data on their contact and get their access from their person's roles. Views,
-        # menus and reports change when modules are installed, sequences only number documents, accesses follow from
-        # permissions, groups from roles and permissions, and the mail server comes from the environment. Currencies
-        # only write their amounts in words. Conversations
-        # and their members are Odoo's Discuss records, whose messages are not audited either.
+        # menus, window actions and reports change when modules are installed, sequences only number documents,
+        # accesses follow from permissions, groups from roles and permissions, and the mail server comes from the
+        # environment. Currencies only write their amounts in words. Conversations and their members are Odoo's Discuss
+        # records, whose messages are not audited either.
         unaudited = {
             MODEL_AUDIT_ENTRY,
             MODEL_AUDIT_CHANGE,
@@ -118,6 +119,7 @@ class TestAuditAccess(AuditCase):
             MODEL_IR_UI_VIEW,
             MODEL_IR_UI_MENU,
             MODEL_IR_ACCESS,
+            MODEL_IR_ACTIONS_ACT_WINDOW,
             MODEL_IR_ACTIONS_ACT_WINDOW_VIEW,
             MODEL_IR_ACTIONS_REPORT,
             MODEL_IR_ASSET,

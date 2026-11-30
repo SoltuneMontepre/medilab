@@ -142,9 +142,7 @@ class InvoiceDocument(models.Model, AccountMoveBase):
             "amount_owed": money(move.amount_owed) if owed else "",
             "amount_in_words": move.amount_total_words or "",
             "lines": self._invoice_line_blocks(rows, self._invoice_labels_in(langs)),
-            "taxes": [
-                paragraph(f"{name}: {money(amount)}", align=RIGHT) for name, amount in move._report_tax_amounts()
-            ],
+            "taxes": [paragraph(f"{name}: {money(amount)}", align=RIGHT) for name, amount in _tax_amounts(move)],
             "payment_details": [paragraph(_bank_account(bank)) for bank in move.company_id.partner_id.bank_ids],
         }
 
@@ -233,6 +231,14 @@ def _description(line):
     """The line's description on one line, or its product when it has none."""
     texts = (line.name or line.product_id.display_name or "").splitlines()
     return DESCRIPTION_SEPARATOR.join(dict.fromkeys(text.strip() for text in texts if text.strip()))
+
+
+def _tax_amounts(move):
+    """The tax the invoice collects, one positive amount per tax line."""
+    return [
+        (line.name, abs(line.amount_currency or line.balance))
+        for line in move.line_ids.filtered(lambda item: item.display_type == "tax")
+    ]
 
 
 def _bank_account(bank):

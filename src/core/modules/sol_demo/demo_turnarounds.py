@@ -14,7 +14,6 @@ TURNAROUNDS = {
     "ph_soil": 3,
     "chlorpyrifos_quechers": 7,
     "chlorpyrifos_ug": 9,
-    "chromium_vi_colorimetry": 3,
     "cadmium_icpms": 5,
     "arsenic_icpms": 5,
 }

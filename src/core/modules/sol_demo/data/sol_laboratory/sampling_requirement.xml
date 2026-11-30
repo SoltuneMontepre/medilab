@@ -34,15 +34,6 @@
         <field name="container_type">Polyethylene bottle</field>
         <field name="preservation">Acidified with HNO₃ to pH below 2</field>
     </record>
-    <!-- Chromium VI is measured unacidified within a day, so it takes its own chilled bottle. -->
-    <record id="demo_sampling_requirement_chromium_vi_bottled_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_chromium_vi_colorimetry" />
-        <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
-        <field name="amount">100</field>
-        <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Polyethylene bottle</field>
-        <field name="preservation">Chilled at 2–8 °C, tested within 24 hours</field>
-    </record>
 
     <!-- Surface water: the same containers as bottled water, with more for the metals. -->
     <record id="demo_sampling_requirement_coliforms_mpn_surface_water" model="medilab.sampling.requirement">
@@ -84,14 +75,6 @@
         <field name="unit_id" ref="demo_measurement_unit_ml" />
         <field name="container_type">Polyethylene bottle</field>
         <field name="preservation">Acidified with HNO₃ to pH below 2</field>
-    </record>
-    <record id="demo_sampling_requirement_chromium_vi_surface_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_chromium_vi_colorimetry" />
-        <field name="sample_type_id" ref="demo_sample_type_surface_water" />
-        <field name="amount">100</field>
-        <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Polyethylene bottle</field>
-        <field name="preservation">Chilled at 2–8 °C, tested within 24 hours</field>
     </record>
 
     <!-- Vegetables: metals and pesticides share a clean bag of the edible part, microbiology a sterile one. -->
