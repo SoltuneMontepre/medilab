@@ -20662,3 +20662,15 @@ msgstr "Việc Gấp"
 #: code:addons/sol_laboratory/models/testing/plan_revision_move.py:0
 msgid "Your bookings moved to combined runs: %s."
 msgstr "Lịch đặt máy của bạn đã được dời vào lần chạy gộp: %s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/calendar_event_mobile.py:0
+msgid "The calendar range must end after it starts and span at most %s days."
+msgstr "Khoảng thời gian lịch phải kết thúc sau thời điểm bắt đầu và tối đa %s ngày."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/calendar_event_mobile.py:0
+msgid "The parameter %s must be an ISO 8601 date and time."
+msgstr "Tham số %s phải là ngày giờ theo định dạng ISO 8601."

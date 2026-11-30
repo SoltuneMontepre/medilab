@@ -36,6 +36,7 @@ Follows [Reports and change requests](../overview.md#reports-and-change-requests
 | Change request | An issued report keeps its signed file while a change request is processed. Result corrections automatically create or link the report correction. After its required approvals and all corrected results are approved, create a replacement draft and a new signing task. Only issuing the signed replacement marks the old report replaced and notifies the customer that the new PDF is ready. |
 | Regulation basis | Before issue, check regulation validity for every requested comparison. If a regulation expired during testing, the Lab Head confirms the applicable basis; testing may continue, but comparison is never silently dropped or switched. Sales obtains agreement for a changed comparison scope. |
 | Pending corrections | Before applying a result correction, stop the report's pending signing and return it to draft. Rebuild it and create a fresh signing task once all corrected results are approved, including replacement reports. Old tasks cannot sign obsolete content. |
+| Mobile | On [Medilab Mobile](../applications/medilab-mobile.md#signing-reports-and-change-requests-us-lh01-us-lh02-us-lh03), the lab head views a report's PDF, signs a report with a confirmation, rejects it with a reason and the results to check again, and approves or rejects change requests. |
 
 Acceptance criteria:
 
@@ -112,4 +113,5 @@ Acceptance criteria:
 - [Laboratory overview](../overview.md)
 - [Head of department](head-of-department.md)
 - [Approval and signing chain](../../../business/approval-and-signing-chain.md)
+- [Medilab Mobile](../applications/medilab-mobile.md)
 - [Test reports](../../../specs/test-reports.md)

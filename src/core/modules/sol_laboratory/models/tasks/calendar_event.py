@@ -31,6 +31,7 @@ RESERVATION_FIELDS = frozenset({"user_id", "partner_ids", "alarm_ids", "location
 class CalendarEvent(models.Model, CalendarEventBase):
     _name = MODEL_CALENDAR_EVENT
     _inherit = [MODEL_AUDIT_MIXIN, MODEL_CALENDAR_EVENT]
+    _mobile_screen = "calendar_event"
 
     if not TYPE_CHECKING:
         # The planned task this event keeps in step with.

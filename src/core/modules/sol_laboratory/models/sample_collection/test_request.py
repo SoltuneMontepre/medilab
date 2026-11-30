@@ -49,6 +49,7 @@ class TestRequest(models.Model, TestRequestBase):
     _description = "Test Request"
     _order = "priority desc, request_date desc, id desc"
     _rec_name = "code"
+    _mobile_screen = "test_request"
     # A test request is cancelled, never archived or deleted.
     _permission_actions = ("read", "create", "edit")
     _audit_children = ("sample_ids", "committed_date_change_ids")
