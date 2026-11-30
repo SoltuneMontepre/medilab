@@ -105,6 +105,7 @@
         "views/testing/change_request_raise_views.xml",
         "views/testing/change_request_reject_views.xml",
         "views/testing/change_request_views.xml",
+        "views/testing/machine_booking_book_views.xml",
         "views/testing/machine_booking_views.xml",
         "views/testing/overtime_views.xml",
         "views/testing/plan_revision_views.xml",

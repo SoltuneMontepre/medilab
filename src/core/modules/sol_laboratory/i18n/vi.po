@@ -1438,6 +1438,16 @@ msgid "Can Change Due Date"
 msgstr "Có Thể Đổi Hạn Hoàn Thành"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__can_propose
+msgid "Can Propose"
+msgstr "Có Thể Đề Xuất"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__can_propose_booking
+msgid "Can Propose Booking"
+msgstr "Có Thể Đề Xuất Lịch Đặt"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_approval_level__can_reject
 msgid "Can Reject"
 msgstr "Được Từ Chối"
@@ -2145,6 +2155,7 @@ msgstr "Tạo từ máy tính"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor_contact__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_committed_date_change__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__create_uid
 msgid "Created by"
 msgstr "Người tạo"
 
@@ -2240,6 +2251,7 @@ msgstr "Người tạo"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor_contact__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_committed_date_change__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__create_date
 msgid "Created on"
 msgstr "Ngày tạo"
 
@@ -2690,6 +2702,7 @@ msgstr "Cấp dưới trực tiếp"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontractor_contact_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_committed_date_change_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_book_machine_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_book_form
 msgid "Discard"
 msgstr "Hủy"
 
@@ -2840,6 +2853,7 @@ msgstr "Hiển thị báo cáo PDF mẫu hóa đơn"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor_contact__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_committed_date_change__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
 
@@ -4019,6 +4033,7 @@ msgstr "Hr trạng thái hiện diện"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor_contact__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_committed_date_change__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__id
 msgid "ID"
 msgstr "ID"
 
@@ -4759,6 +4774,7 @@ msgstr "Hoạt động gần nhất"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor_contact__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_committed_date_change__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__write_uid
 msgid "Last Updated by"
 msgstr "Cập nhật lần cuối bởi"
 
@@ -4854,6 +4870,7 @@ msgstr "Cập nhật lần cuối bởi"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor_contact__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_committed_date_change__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__write_date
 msgid "Last Updated on"
 msgstr "Cập nhật lần cuối vào"
 
@@ -5069,6 +5086,7 @@ msgstr "Kinh độ"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__machine_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__machine_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__machine_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__machine_id
 msgid "Machine"
 msgstr "Máy"
 
@@ -7416,11 +7434,13 @@ msgstr "Xem quy tắc đồng bộ của mọi thư mục phòng thí nghiệm"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch_failure__reason
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__reason
 msgid "Reason"
 msgstr "Lý do"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign__reason_required
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__reason_required
 msgid "Reason Required"
 msgstr "Cần lý do"
 
@@ -7971,6 +7991,7 @@ msgstr "Đã nhận mẫu"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_outsource__sample_test_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_due_date_change__sample_test_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__sample_test_id
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_book_form
 msgid "Sample Test"
 msgstr "Chỉ Tiêu Của Mẫu"
 
@@ -8333,6 +8354,7 @@ msgstr "Tên pháp lý của vợ/chồng"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__starts_at
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__starts_at
 msgid "Start"
 msgstr "Bắt đầu"
 
@@ -10876,6 +10898,12 @@ msgstr "%(team)s không phải là tổ thuộc phòng ban của %(person)s."
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_booking.py:0
+msgid "%s has no proposed booking: its sample is not received yet."
+msgstr "%s chưa có lịch đặt đề xuất: mẫu của nó chưa được nhận."
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/system/permission.py:0
 msgid ""
 "%s has no team, so a permission on it cannot be limited to the person's team."
@@ -11782,6 +11810,12 @@ msgstr "Hãy hủy lịch đặt máy thay vì xóa thời gian bắt đầu."
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 msgid "Address"
 msgstr "Địa chỉ"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_book.py:0
+msgid "Choose who tests %s."
+msgstr "Chọn người thử nghiệm %s."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -16290,6 +16324,12 @@ msgstr "Chỉ hệ thống ghi nhận người đã chuyển nhiệm vụ sang p
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
+msgid "%(person)s proposes %(booking)s at %(start)s for your approval."
+msgstr "%(person)s đề xuất %(booking)s lúc %(start)s để bạn phê duyệt."
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/master_data/regulation.py:0
 msgid "%(regulation)s does not apply to %(sample_type)s."
 msgstr "%(regulation)s không áp dụng cho %(sample_type)s."
@@ -16489,6 +16529,11 @@ msgstr "Cách Thử Đã Chấp Nhận"
 #: code:addons/sol_laboratory/models/testing/sample_test.py:0
 msgid "The accepted way of testing changes only through a revised quotation."
 msgstr "Cách thử đã chấp nhận chỉ thay đổi qua một báo giá sửa đổi."
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_proposed
+msgid "A tester of your department proposed a booking slot for your approval"
+msgstr "Thử nghiệm viên của phòng bạn đã đề xuất khung giờ đặt máy để bạn phê duyệt"
 
 #. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_sampling_requirement_method_sample_type_unique
@@ -17601,6 +17646,7 @@ msgstr "Số giờ đặt máy"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_id
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_testing_statistic__kind__booking
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__booking_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__booking_id
 msgid "Booking"
 msgstr "Đặt máy"
 
@@ -17855,6 +17901,7 @@ msgstr "Cần Quyền Thử Chỉ Tiêu"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign__authorized_person_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__authorized_person_ids
 msgid "Authorized Person"
 msgstr "Nhân Sự Được Phép"
 
@@ -18007,6 +18054,7 @@ msgstr "Người ghi"
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__person_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_overtime_search
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__person_id
 msgid "Tester"
 msgstr "Thử Nghiệm Viên"
 
@@ -18129,6 +18177,21 @@ msgstr "Kế hoạch"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__priority
 msgid "Priority"
 msgstr "Mức ưu tiên"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_book_form
+msgid "Propose"
+msgstr "Đề Xuất"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
+msgid "Propose Booking"
+msgstr "Đề Xuất Lịch Đặt"
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine_booking__status__proposed
@@ -18554,6 +18617,11 @@ msgid "Location Unavailability"
 msgstr "Thời Gian Ngưng Sử Dụng Vị Trí"
 
 #. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_machine_booking_proposed
+msgid "Machine booking proposed"
+msgstr "Lịch đặt máy được đề xuất"
+
+#. module: sol_laboratory
 #: model:mail.message.subtype,name:sol_laboratory.event_machine_booking_returned
 msgid "Machine booking returned to the plan"
 msgstr "Lịch đặt máy được trả về kế hoạch"
@@ -18689,6 +18757,12 @@ msgstr "Kết quả bị gián đoạn"
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_result__interruption_assessment__retest
 msgid "Retest Needed"
 msgstr "Cần Thử Lại"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_book_form
+msgid ""
+"The head of department approves the slot you propose before it is reserved."
+msgstr "Trưởng phòng phê duyệt khung giờ bạn đề xuất trước khi nó được giữ chỗ."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -20304,8 +20378,19 @@ msgstr "Tiêu chuẩn"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_book_machine_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_book_form
 msgid "Book"
 msgstr "Đặt"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
+msgid "Book Machine"
+msgstr "Đặt Lịch Máy"
 
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_test_result_book_machine
@@ -20314,14 +20399,31 @@ msgid "Book a Machine"
 msgstr "Đặt Máy"
 
 #. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_machine_booking_book
+msgid "Book a Machine Slot"
+msgstr "Đặt Khung Giờ Máy"
+
+#. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_test_result_book_machine
 msgid "Book a Machine for a Test Result"
 msgstr "Đặt Máy Cho Kết Quả Thử Nghiệm"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__can_book
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__can_book
+msgid "Can Book"
+msgstr "Có Thể Đặt"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__can_book_machine
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__can_book_machine
 msgid "Can Book Machine"
 msgstr "Có Thể Đặt Máy"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__available_machine_ids
+msgid "Available Machine"
+msgstr "Máy Khả Dụng"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__available_machine_ids

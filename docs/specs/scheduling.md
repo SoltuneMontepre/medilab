@@ -1,6 +1,6 @@
 # Scheduling
 
-Stories: US-T01, US-T02, US-T03, US-T19, US-T20, US-T21, US-T32, US-HD03, US-HD04, US-HD05, US-HD09, US-HD12, US-HD14, US-HD20, US-LH04, US-S26
+Stories: US-T01, US-T02, US-T03, US-T19, US-T20, US-T21, US-T31, US-T32, US-HD03, US-HD04, US-HD05, US-HD09, US-HD12, US-HD14, US-HD19, US-HD20, US-HD21, US-LH04, US-S26
 
 ## Goal
 
@@ -19,6 +19,8 @@ Plan every received sample test of a department on the people, machines and room
 | States | A booking is proposed, scheduled, in progress, done or cancelled. A proposed booking is a slot of the plan and reserves nothing; the head approving it makes it scheduled, which reserves its tester, machine and locations. |
 | Approving | The head approves a proposed booking once it has a tester. Approving it reserves its tester, machine and locations together, or nothing when any of them is taken meanwhile, and sends the `machine_booking.approved` notification to the tester, unless the tester approved it. Only a person who may edit the bookings of the department approves; neither the tester nor the head reserves a booking in any other way. |
 | One tester at a time | A tester is never reserved for two bookings whose intervals overlap, except bookings sharing one machine interval. Reserving a booking, by an approval, a plan revision or a reschedule, locks its machine and then its tester before checking, so two reservations of one tester at the same time cannot both succeed, whichever machines they use. |
+| Booking for a tester | The head books a proposed booking in one step: they choose an authorized tester of the department, a machine linked to its testing method and a start. The task is assigned to that tester, with a reason when it moves from another assignee, the booking is put in that slot and approved, all together or nothing. |
+| Proposing | The tester of a proposed booking puts it in a slot and on a machine of their choice, as the head may; the booking stays proposed and pinned. A slot the tester proposes sends the `machine_booking.proposed` notification to the head of the department. |
 | Feasible booking | A proposed booking is feasible when its slot and the steps in its locations finish by the sample test's internal due date. Its planned finish is the later of the end of its slot and the end of its last step in a location. An infeasible booking, one the plan found no such slot for, cannot be approved and goes to the head's review: it stays proposed and the plan flags its sample test at risk and suggests outsourcing it. |
 | Eligibility | A sample test can be booked only once its sample is received by its department, is not held for the customer's agreement and is not cancelled. The tester must be on the Lab Head's authorization list for its parameter. |
 | Machine conditions | A machine booking needs valid calibration and cannot end after the machine's calibration validity. Planned maintenance reserves machine time; overdue maintenance blocks new bookings until completion. A machine under repair or retired gets no booking. |

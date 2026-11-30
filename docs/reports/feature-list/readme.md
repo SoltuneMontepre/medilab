@@ -236,6 +236,7 @@ The script stops without writing when the tables are inconsistent or Business fl
 - TC-F24-01 Main: The system proposes a booking of the agreed way on the fit machine that finishes soonest before the due date; when it is feasible, the head approves it, the tester is notified, and the tester, required locations and machine are reserved together.
 - TC-F24-02 Rule: A booking takes the run time rounded up to 15-minute slots; urgent tests first, then first in first out.
 - TC-F24-03 Exception: Bookings of one machine never overlap; with no feasible booking the head reviews other dates, planned OverTime or outsourcing.
+- TC-F24-04 Main: The head books a queued testing task for an authorized tester on a chosen machine and start, which assigns the task and schedules the booking; a tester proposes a slot instead, which notifies the head.
 
 ### F-25 Schedules and reminders
 

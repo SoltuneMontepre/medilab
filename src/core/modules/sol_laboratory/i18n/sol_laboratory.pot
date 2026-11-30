@@ -209,6 +209,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
+msgid "%(person)s proposes %(booking)s at %(start)s for your approval."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/master_data/regulation.py:0
 msgid "%(regulation)s does not apply to %(sample_type)s."
 msgstr ""
@@ -521,6 +527,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/master_data/location_map/location_map.js:0
 msgid "%s has no map. Add its picture to place the locations inside it."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_booking.py:0
+msgid "%s has no proposed booking: its sample is not received yet."
 msgstr ""
 
 #. module: sol_laboratory
@@ -1855,6 +1867,11 @@ msgid "A test result you entered was rejected"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_proposed
+msgid "A tester of your department proposed a booking slot for your approval"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_sampling_requirement_method_sample_type_unique
 msgid ""
 "A testing method has only one sampling requirement for each sample type."
@@ -3104,6 +3121,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign__authorized_person_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__authorized_person_ids
 msgid "Authorized Person"
 msgstr ""
 
@@ -3334,6 +3352,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__booking_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_id
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_testing_statistic__kind__booking
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__booking_id
 msgid "Booking"
 msgstr ""
 
@@ -3518,6 +3537,16 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_open_collection_tasks
 msgid "Can Open Collection Tasks"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__can_propose
+msgid "Can Propose"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__can_propose_booking
+msgid "Can Propose Booking"
 msgstr ""
 
 #. module: sol_laboratory
@@ -3975,6 +4004,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task_type.py:0
 msgid "Choose the role whose holders receive tasks of %s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_book.py:0
+msgid "Choose who tests %s."
 msgstr ""
 
 #. module: sol_laboratory
@@ -4896,6 +4931,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -5001,6 +5037,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__create_date
 msgid "Created on"
 msgstr ""
 
@@ -5758,6 +5795,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_period_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_user_link_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_book_machine_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_book_form
 msgid "Discard"
 msgstr ""
 
@@ -5978,6 +6016,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -8131,6 +8170,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__id
 msgid "ID"
 msgstr ""
 
@@ -9042,6 +9082,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -9147,6 +9188,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -9509,6 +9551,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__machine_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__machine_id
 msgid "Machine"
 msgstr ""
 
@@ -9558,6 +9601,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:mail.message.subtype,name:sol_laboratory.event_machine_booking_overrun
 msgid "Machine booking overran"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_machine_booking_proposed
+msgid "Machine booking proposed"
 msgstr ""
 
 #. module: sol_laboratory
@@ -14133,6 +14181,21 @@ msgid "Property Outbound Payment Method Line"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_book_form
+msgid "Propose"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
+msgid "Propose Booking"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine_booking__status__proposed
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_plan_revision__status__proposed
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_plan_revision_move__status__proposed
@@ -14613,11 +14676,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__reason
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__reason
 msgid "Reason"
 msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign__reason_required
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__reason_required
 msgid "Reason Required"
 msgstr ""
 
@@ -15879,6 +15944,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic__sample_test_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_search
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_book_form
 msgid "Sample Test"
 msgstr ""
 
@@ -16608,6 +16674,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__starts_at
 msgid "Start"
 msgstr ""
 
@@ -17148,6 +17215,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__person_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_overtime_search
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__person_id
 msgid "Tester"
 msgstr ""
 
@@ -17793,6 +17861,12 @@ msgstr ""
 #. module: sol_laboratory
 #: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_approved
 msgid "The head of department approved a booking of your task"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_book_form
+msgid ""
+"The head of department approves the slot you propose before it is reserved."
 msgstr ""
 
 #. module: sol_laboratory
@@ -20129,6 +20203,11 @@ msgid "%(machine)s is not free for the measurement of %(result)s."
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__available_machine_ids
+msgid "Available Machine"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__available_machine_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__available_machine_ids
 msgid "Available Machines"
@@ -20136,7 +20215,18 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_book_machine_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_book_form
 msgid "Book"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
+msgid "Book Machine"
 msgstr ""
 
 #. module: sol_laboratory
@@ -20146,12 +20236,24 @@ msgid "Book a Machine"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_machine_booking_book
+msgid "Book a Machine Slot"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_test_result_book_machine
 msgid "Book a Machine for a Test Result"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__can_book
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__can_book
+msgid "Can Book"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__can_book_machine
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__can_book_machine
 msgid "Can Book Machine"
 msgstr ""
 

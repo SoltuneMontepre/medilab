@@ -6,6 +6,8 @@
         <field name="arch" type="xml">
             <list action="action_open_document" type="object" duplicate="0" decoration-muted="status in ('done', 'cancelled')">
                 <field name="in_my_queue" column_invisible="1" />
+                <field name="can_book_machine" column_invisible="1" />
+                <field name="can_propose_booking" column_invisible="1" />
                 <field name="name" />
                 <field name="type_id" optional="show" />
                 <field name="deadline" widget="remaining_days" invisible="status in ('done', 'cancelled')" />
@@ -26,6 +28,8 @@
                 />
                 <field name="document_model" column_invisible="1" />
                 <button name="action_claim" type="object" string="Claim" class="btn-primary btn-sm" invisible="not in_my_queue" />
+                <button name="action_book_machine" type="object" string="Book Machine" class="btn-sm" invisible="not can_book_machine" />
+                <button name="action_book_machine" type="object" string="Propose Booking" class="btn-sm" invisible="not can_propose_booking" />
                 <button
                     name="action_assign_sample"
                     type="object"
@@ -68,7 +72,11 @@
                     <field name="closed_by_system" invisible="1" />
                     <field name="can_edit" invisible="1" />
                     <field name="can_start" invisible="1" />
+                    <field name="can_book_machine" invisible="1" />
+                    <field name="can_propose_booking" invisible="1" />
                     <button name="action_claim" type="object" string="Claim" class="btn-primary" invisible="not in_my_queue" />
+                    <button name="action_book_machine" type="object" string="Book Machine" invisible="not can_book_machine" />
+                    <button name="action_book_machine" type="object" string="Propose Booking" invisible="not can_propose_booking" />
                     <button
                         name="action_start"
                         type="object"
