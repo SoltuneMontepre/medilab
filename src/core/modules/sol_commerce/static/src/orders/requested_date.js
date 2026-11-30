@@ -1,10 +1,7 @@
 // The cart asks whether the customer wants the results by a date, shows the date picker one month at a time when they
 // do, and tells them, as they pick a date, whether it is earlier than the standard return date and so a priority
 // request, adding its surcharge to the total.
-function formatPrice(amount) {
-  const language = document.documentElement.lang || "vi-VN";
-  return new Intl.NumberFormat(language, { style: "currency", currency: "VND" }).format(amount);
-}
+import { showAmount } from "@sol_commerce/orders/money";
 
 function showPriority(picker, priority) {
   picker.querySelector(".o_medilab_priority_notice")?.classList.toggle("d-none", !priority);
@@ -12,7 +9,7 @@ function showPriority(picker, priority) {
   const total = document.querySelector(".o_medilab_cart_total");
   if (total) {
     const amount = Number(total.dataset.base || 0) + (priority ? Number(total.dataset.surcharge || 0) : 0);
-    total.textContent = formatPrice(amount);
+    showAmount(total, amount);
   }
 }
 

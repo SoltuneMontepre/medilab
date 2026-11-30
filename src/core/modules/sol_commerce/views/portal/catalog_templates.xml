@@ -159,7 +159,7 @@
                             <tr>
                                 <td class="o_medilab_shrink"><input type="checkbox" class="form-check-input" name="parameter_ids" checked="checked" data-quantity="1" /></td>
                                 <td class="o_medilab_package_name" />
-                                <td class="text-end text-nowrap o_medilab_package_price" />
+                                <td class="text-end text-nowrap o_medilab_package_price" t-out="0.0" t-options="{'widget': 'monetary', 'display_currency': currency}" />
                             </tr>
                         </template>
                     </div>
@@ -168,7 +168,7 @@
                             <div class="card-body d-flex flex-column gap-3">
                                 <div class="d-flex justify-content-between align-items-baseline">
                                     <span>Total</span>
-                                    <span class="fs-4 fw-semibold o_medilab_package_total" t-att-data-currency="currency.symbol" t-out="offer['price']" t-options="{'widget': 'monetary', 'display_currency': currency}" />
+                                    <span class="fs-4 fw-semibold o_medilab_package_total" t-out="offer['price']" t-options="{'widget': 'monetary', 'display_currency': currency}" />
                                 </div>
                                 <p t-if="offer['next_date']" class="small text-muted mb-0">
                                     From <t t-out="offer['next_date']" t-options="{'widget': 'date'}" />:
@@ -424,7 +424,7 @@
                                                 <input type="radio" class="btn-check" name="collection_date" t-att-id="'collection_date_' + day.isoformat()" t-att-value="day.isoformat()" t-att-checked="order.expected_collection_date == day" t-att-disabled="latest_pickup and day &gt; latest_pickup or None" />
                                                 <label class="o_medilab_day_chip" t-att-for="'collection_date_' + day.isoformat()">
                                                     <span class="small" t-out="day" t-options="{'widget': 'date', 'format': 'EEE'}" />
-                                                    <span class="fw-semibold" t-out="day" t-options="{'widget': 'date', 'format': 'd/M'}" />
+                                                    <span class="fw-semibold" t-out="day" t-options="{'widget': 'date', 'without_year': True}" />
                                                 </label>
                                             </t>
                                         </div>

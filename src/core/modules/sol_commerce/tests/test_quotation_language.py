@@ -1,6 +1,10 @@
-from odoo.tests import tagged
+from datetime import datetime
+
+from odoo.tests import Form, tagged
+from odoo.tools import format_datetime, html2plaintext
 
 from .order_case import OrderCase
+from odoo.addons.sol_commerce.constants.models import MODEL_QUOTATION_SEND
 from odoo.addons.sol_commerce.constants.notifications import EVENT_QUOTATION_SENT
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
@@ -35,6 +39,23 @@ class TestQuotationLanguage(OrderCase):
         order = self.send("en_US", self.sales)
 
         self.assertIn("is ready", (self.notice(order).body or ""))
+
+    def test_the_dialog_writes_money_and_the_deadline_as_the_customer_language_does(self):
+        self.sales.lang = "vi_VN"
+        self.contact.lang = "en_US"
+        order = self.make_quotable_order()
+        action = order.with_user(self.sales).with_context(medilab_quotation_dialog=True).action_send_quotation()
+        form = Form(
+            self.env[MODEL_QUOTATION_SEND].with_user(self.sales).with_context(**action["context"], lang="vi_VN")
+        )
+        deadline = datetime(2030, 1, 2, 11, 18, 18)
+        form.payment_deadline = deadline
+        form.save().action_send()
+
+        body = html2plaintext(self.notice(order).body or "")
+        english = self.env(user=self.sales, context={"lang": "en_US"})
+        self.assertIn(f"{int(order.amount_total):,}", body)
+        self.assertIn(f"before {format_datetime(english, deadline, dt_format='short')}.", body)
 
     def test_the_notice_without_an_advance_follows_the_customer_language(self):
         order = self.make_quotable_order()

@@ -176,7 +176,7 @@ All user-facing text can be translated, and users choose their language.
 - Customers receive e-mails and documents in their own preferred language.
 - A new language is added by installing it and translating the texts; no code change is needed.
 - Fall back to the default language when a text is not translated yet.
-- Dates, numbers and currency follow the language's format.
+- Dates, numbers and currency follow the language's format, the same on every page, e-mail and document: an amount a page updates as the user edits reads as the amounts the server shows, a day shown without its year keeps the language's order of day and month, and times show hours and minutes, without seconds.
 - An amount in words, such as an invoice's total, is written in the document's language. In Vietnamese it is written as Vietnamese invoices write it, with the hundreds and tens of every group after the first: 1,005,000 VND is "Một triệu không trăm lẻ năm nghìn đồng". Another currency keeps the name Odoo gives it in Vietnamese.
 - Languages and translations are Odoo's own: a language is installed from the settings, and every text is translated through Odoo's translation files. English and Vietnamese are installed with the Laboratory module.
 - E-mails, document templates and reports render in the recipient's language: the customer's contact language for customers, the user's language for staff.
