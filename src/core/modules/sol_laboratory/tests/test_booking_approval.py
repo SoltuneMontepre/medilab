@@ -1,3 +1,4 @@
+import logging
 from datetime import timedelta
 from os import times
 from unittest.mock import patch
@@ -14,6 +15,8 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MAIL_MESSAGE,
     MODEL_TESTING_METHOD_STEP,
 )
+
+_logger = logging.getLogger(__name__)
 
 APPROVED_EVENT = "sol_laboratory.event_machine_booking_approved"
 AT_RISK_EVENT = "sol_laboratory.event_sample_test_at_risk"
@@ -103,10 +106,12 @@ class TestBookingApproval(SchedulingCase, LocationCase):
             booking.sample_test_id.with_user(self.head.user_id).action_approve_booking()
             elapsed = times().elapsed - started
 
-        print(f"[scheduler-profile] proposed={proposal_count} action=_plan calls=1 elapsed={plan_elapsed:.2f}s")
-        print(
-            f"[scheduler-profile] proposed={proposal_count} action=action_approve_booking "
-            f"plan_calls={plan_calls} elapsed={elapsed:.2f}s"
+        _logger.info("[scheduler-profile] proposed=%s action=_plan calls=1 elapsed=%.2fs", proposal_count, plan_elapsed)
+        _logger.info(
+            "[scheduler-profile] proposed=%s action=action_approve_booking plan_calls=%s elapsed=%.2fs",
+            proposal_count,
+            plan_calls,
+            elapsed,
         )
         self.assertEqual(plan_calls, 0)
 

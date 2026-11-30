@@ -80,9 +80,7 @@ class TestCartDetails(OrderCase):
         order = self.make_order([(self.lead_product, 1)])
 
         months = order._requested_date_calendar(False, False)["months"]
-        days = {
-            day["value"]: day for month in months for week in month["weeks"] for day in week if day["inside"]
-        }
+        days = {day["value"]: day for month in months for week in month["weeks"] for day in week if day["inside"]}
 
         self.assertEqual([month["shown"] for month in months].count(True), 1)
         self.assertFalse(days["2026-12-12"]["open"])

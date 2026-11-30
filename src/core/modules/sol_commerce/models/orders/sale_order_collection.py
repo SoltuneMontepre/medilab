@@ -8,8 +8,8 @@ from odoo.fields import Domain
 from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER
 from odoo.addons.sol_commerce.constants.orders import (
     COLLECTION_DAYS,
-    COLLECTION_FIELDS,
     COLLECTION_DROP_OFF,
+    COLLECTION_FIELDS,
     COLLECTION_METHODS,
     COLLECTION_PICKUP,
     COLLECTION_TIMES,
@@ -28,9 +28,7 @@ class SaleOrderCollection(models.Model, SaleOrderCollectionBase):
 
     if not TYPE_CHECKING:
         # Whether the laboratory picks the samples up or the customer brings them.
-        collection_method = fields.Selection(
-            COLLECTION_METHODS, string="Collect Samples At", copy=False, tracking=True
-        )
+        collection_method = fields.Selection(COLLECTION_METHODS, string="Collect Samples At", copy=False, tracking=True)
         # Where the customer wants the samples picked up.
         collection_address = fields.Text(string="Pickup Address", copy=False, tracking=True)
         # The part of the day the customer prefers for the pickup or the drop-off.

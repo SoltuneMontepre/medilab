@@ -411,7 +411,9 @@ class SaleOrder(models.Model, SaleOrderBase):
                 )
             )
             if blocked:
-                problems.append(f"{line.product_id.display_name}: {', '.join(name or '' for name in blocked.mapped('name'))}")
+                problems.append(
+                    f"{line.product_id.display_name}: {', '.join(name or '' for name in blocked.mapped('name'))}"
+                )
         if problems:
             raise UserError(
                 self.env._(

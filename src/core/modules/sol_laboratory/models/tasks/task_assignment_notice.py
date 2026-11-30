@@ -38,14 +38,18 @@ class TaskAssignmentNotice(models.Model, TaskAssignmentNoticeBase):
             if not assignee.user_id or not task.assigned_by_id or task.assigned_by_id == assignee:
                 continue
             # Writes to this task serialize on its row, so a competing assignment sees the prior open notice.
-            already_notified = self.env[MODEL_MAIL_NOTIFICATION].sudo().search_count(
-                [
-                    ("mail_message_id.model", "=", MODEL_TASK),
-                    ("mail_message_id.res_id", "=", task.id),
-                    ("mail_message_id.subtype_id.code", "=", EVENT_TASK_ASSIGNED),
-                    ("res_partner_id", "=", assignee.user_id.partner_id.id),
-                    ("is_read", "=", False),
-                ]
+            already_notified = (
+                self.env[MODEL_MAIL_NOTIFICATION]
+                .sudo()
+                .search_count(
+                    [
+                        ("mail_message_id.model", "=", MODEL_TASK),
+                        ("mail_message_id.res_id", "=", task.id),
+                        ("mail_message_id.subtype_id.code", "=", EVENT_TASK_ASSIGNED),
+                        ("res_partner_id", "=", assignee.user_id.partner_id.id),
+                        ("is_read", "=", False),
+                    ]
+                )
             )
             if already_notified:
                 continue
