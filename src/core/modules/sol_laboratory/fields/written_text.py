@@ -16,7 +16,7 @@ class _WrittenForEveryReader(_Base):
 
     def write(self, records, value):
         if isinstance(value, str) and value:
-            value = {code: value for code, _name in records.env[MODEL_RES_LANG].get_installed()}
+            value = dict.fromkeys((code for code, _name in records.env[MODEL_RES_LANG].get_installed()), value)
         super().write(records, value)
 
 

@@ -14,7 +14,7 @@ from odoo.addons.sol_laboratory.constants.approvals import (
     STATE_REJECTED,
     STATE_REQUESTED,
 )
-from odoo.addons.sol_laboratory.constants.models import MODEL_APPROVAL_LEVEL, MODEL_PERSON
+from odoo.addons.sol_laboratory.constants.models import MODEL_APPROVAL_LEVEL, MODEL_IR_CONFIG_PARAMETER, MODEL_PERSON
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_sale_order as SaleOrderApprovalBase
@@ -74,18 +74,18 @@ class SaleOrderApproval(models.Model, SaleOrderApprovalBase):
     )
     def _compute_quotation_approval(self):
         for order in self:
-            status = order.approval_status
-            if order.state != "draft":
-                value = STATE_APPROVED if status == STATE_APPROVED else False
-            elif status == STATE_REQUESTED:
-                value = STATE_REQUESTED
-            elif order._approval_needed():
-                value = STATE_REJECTED if status == STATE_REJECTED else APPROVAL_NEEDED
-            else:
-                value = STATE_APPROVED if status == STATE_APPROVED else False
+            value = order._quotation_approval_value()
             order.quotation_approval = value
             waiting = value in (APPROVAL_NEEDED, STATE_REQUESTED, STATE_REJECTED)
             order.approval_waiting_for = order._approval_signing_level().role_id.name if waiting else False
+
+    def _quotation_approval_value(self):
+        status = self.approval_status
+        if self.state == "draft" and status == STATE_REQUESTED:
+            return STATE_REQUESTED
+        if self.state == "draft" and self._approval_needed():
+            return STATE_REJECTED if status == STATE_REJECTED else APPROVAL_NEEDED
+        return STATE_APPROVED if status == STATE_APPROVED else False
 
     def _approval_signing_level(self):
         """The level that signs next, or the last one while the approval it gave no longer covers the quotation."""
@@ -112,7 +112,7 @@ class SaleOrderApproval(models.Model, SaleOrderApprovalBase):
         self.ensure_one()
         if self.state != "draft" or self.user_id.has_group(ALL_ORDERS_GROUP):
             return False
-        params = self.env["ir.config_parameter"].sudo()
+        params = self.env[MODEL_IR_CONFIG_PARAMETER].sudo()
         discount_limit = params.get_float(APPROVAL_DISCOUNT_PARAMETER)
         total_limit = params.get_float(APPROVAL_TOTAL_PARAMETER)
         discount, total = self._approval_figures()

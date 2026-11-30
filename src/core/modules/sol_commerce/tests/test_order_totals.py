@@ -15,14 +15,14 @@ class TestOrderTotals(OrderCase):
     def test_the_discount_total_is_labelled_in_the_user_language(self):
         self.env["res.lang"]._activate_lang("vi_VN")
         order = self.make_order([(self.lead_product, 2)])
-        order._catalog_lines().discount = 10
+        order._catalog_lines().write({"discount": 10})
 
         self.assertEqual(self.labels(order, "vi_VN"), ["Tổng ưu đãi"])
         self.assertEqual(self.labels(order, "en_US"), ["Total Advantage"])
 
     def test_the_discount_total_matches_the_untaxed_discounts(self):
         order = self.make_order([(self.lead_product, 2), (self.package_product, 1)])
-        order._catalog_lines()[:1].discount = 10
+        order._catalog_lines()[:1].write({"discount": 10})
         self.env[MODEL_SALE_ORDER_DISCOUNT].with_context(active_id=order.id).create(
             {"discount_type": "so_discount", "discount_percentage": 0.1}
         ).action_apply_discount()

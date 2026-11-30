@@ -10,4 +10,9 @@ def day_month_format(env):
     lang = get_lang(env)
     pattern = posix_to_ldml(lang.date_format, locale=babel_locale_parse(lang.code))
     # ponytail: drops a leading or trailing year only; a format with the year between day and month keeps it.
-    return re.sub(r"^\W*y+\W*|\W*y+\W*$", "", pattern)
+    parts = re.split(r"(\W+)", pattern)
+    if "y" in parts[0]:
+        parts = parts[2:]
+    elif "y" in parts[-1]:
+        parts = parts[:-2]
+    return "".join(parts)
