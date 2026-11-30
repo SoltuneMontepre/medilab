@@ -6,6 +6,10 @@ const SIGNING_CONFIRMATION = "medilab.signing.confirmation";
 const ADMIN = "demo.administrator";
 const UNLINKED = "demo.unlinked";
 const RESET_LOGIN = "demo.microbiology_tester";
+const MY_SIGNATURE = "medilab.my.signature";
+const PERSON = "medilab.person";
+const SUCCESS_ALERT = ".modal .alert-success";
+let authenticatorReset = false;
 
 // A code the demo authenticator does not show now.
 function wrongCode() {
@@ -33,31 +37,33 @@ function drawSignatureStroke() {
     });
 }
 
+// Gives the reset tester back the demo authenticator, set up in their browser session, so later specs sign with it.
 function restoreDemoAuthenticator() {
-  let demoSecret;
-  let restoreCode;
-  let pageId;
-  cy.task("demoSigningSecret", null, { log: false }).then((secret) => {
-    demoSecret = secret;
-  });
-  cy.then(() => cy.task("signingCode", { secret: demoSecret, login: `${RESET_LOGIN}:restore` }, { log: false })).then(
-    (code) => {
-      restoreCode = code;
-    },
+  cy.signInAs("microbiology_tester");
+  cy.task("demoSigningSecret", null, { log: false }).then((secret) =>
+    cy.task("signingCode", { secret, login: RESET_LOGIN }, { log: false }).then((code) =>
+      cy.env(["demoPassword"], { log: false }).then(({ demoPassword }) =>
+        call(MY_SIGNATURE, "create", [{}]).then((pageId) => {
+          call(MY_SIGNATURE, "write", [[pageId], { authenticator_secret: secret, authenticator_code: code, password: demoPassword }]);
+          call(MY_SIGNATURE, "action_save_authenticator", [[pageId]]);
+          call(MY_SIGNATURE, "read", [[pageId], ["error", "has_signing_authenticator"]]).then(([page]) => {
+            expect(page.error).to.equal(false);
+            expect(page.has_signing_authenticator).to.equal(true);
+          });
+          call(MY_SIGNATURE, "action_close", [[pageId]]);
+        }),
+      ),
+    ),
   );
-  cy.then(() => call("medilab.my.signature", "create", [{}])).then((id) => {
-    pageId = id;
-  });
-  cy.then(() =>
-    call("medilab.my.signature", "write", [
-      [pageId],
-      { authenticator_secret: demoSecret, authenticator_code: restoreCode },
-    ]),
-  );
-  return cy.then(() => call("medilab.my.signature", "action_save_authenticator", [[pageId]]));
 }
 
 describe("Stored signatures", () => {
+  afterEach(() => {
+    if (!authenticatorReset) return;
+    authenticatorReset = false;
+    restoreDemoAuthenticator();
+  });
+
   it("asks for a signing code once per session and refuses a wrong one", () => {
     enteredResult().as("first");
     enteredResult().as("second");
@@ -94,16 +100,18 @@ describe("Stored signatures", () => {
       cy.get('[name="current_signature"] img').should("be.visible");
       cy.get('[name="new_signature"] .o_signature').click();
     });
-    cy.get(".modal:visible").last().within(() => {
-      cy.contains("button, a", "Load").click();
-      cy.get("input[type=file]").selectFile("cypress/fixtures/signature.png", { force: true });
-      cy.contains("button", "Adopt & Sign").click();
-    });
+    cy.get(".modal:visible")
+      .last()
+      .within(() => {
+        cy.contains("button, a", "Load").click();
+        cy.get("input[type=file]").selectFile("cypress/fixtures/signature.png", { force: true });
+        cy.contains("button", "Adopt & Sign").click();
+      });
     cy.task("signingCode", { login: "demo.chemistry_tester" }, { log: false }).then((code) => {
       cy.get('.modal .o_medilab_my_signature [name="code"] input').type(code);
     });
     cy.get('.modal button[name="action_save_signature"]').click();
-    cy.contains(".modal .alert-success", "Your signature is kept.").should("be.visible");
+    cy.contains(SUCCESS_ALERT, "Your signature is kept.").should("be.visible");
     cy.get('.modal [name="current_signature"] img').should("be.visible");
   });
 
@@ -112,24 +120,26 @@ describe("Stored signatures", () => {
     openMySignature().within(() => {
       cy.get('[name="new_signature"] .o_signature').click();
     });
-    cy.get(".modal:visible").last().within(() => {
-      cy.get(".o_web_sign_draw_button").click();
-      drawSignatureStroke();
-      cy.contains("button", "Adopt & Sign").should("be.enabled").click();
-    });
+    cy.get(".modal:visible")
+      .last()
+      .within(() => {
+        cy.get(".o_web_sign_draw_button").click();
+        drawSignatureStroke();
+        cy.contains("button", "Adopt & Sign").should("be.enabled").click();
+      });
     cy.task("signingCode", { login: RESET_LOGIN }, { log: false }).then((code) => {
       cy.get('.modal .o_medilab_my_signature [name="code"] input').type(code);
     });
     cy.get('.modal button[name="action_save_signature"]').click();
-    cy.contains(".modal .alert-success", "Your signature is kept.").should("be.visible");
+    cy.contains(SUCCESS_ALERT, "Your signature is kept.").should("be.visible");
     cy.get('.modal [name="current_signature"] img').should("be.visible");
   });
 
   it("hides My Signature from an unlinked user and asks for the sign-in password on authenticator setup", () => {
-    callAs(ADMIN, "medilab.person", "search", [[["user_id.login", "=", UNLINKED]]], {
+    callAs(ADMIN, PERSON, "search", [[["user_id.login", "=", UNLINKED]]], {
       context: { active_test: false },
     }).then((ids) => {
-      if (ids.length) callAs(ADMIN, "medilab.person", "unlink", [ids]);
+      if (ids.length) callAs(ADMIN, PERSON, "unlink", [ids]);
     });
     cy.signInAs("unlinked");
     cy.visit("/odoo");
@@ -137,9 +147,10 @@ describe("Stored signatures", () => {
     cy.get('.dropdown-item[data-menu="preferences"]').should("be.visible");
     cy.get('.dropdown-item[data-menu="medilab_my_signature"]').should("not.exist");
 
-    callAs(ADMIN, "medilab.person", "search", [[["user_id.login", "=", RESET_LOGIN]]]).then(([personId]) =>
-      callAs(ADMIN, "medilab.person", "action_reset_signing_authenticator", [[personId]]),
-    );
+    callAs(ADMIN, PERSON, "search", [[["user_id.login", "=", RESET_LOGIN]]]).then(([personId]) => {
+      authenticatorReset = true;
+      return callAs(ADMIN, PERSON, "action_reset_signing_authenticator", [[personId]]);
+    });
     cy.signInAs("microbiology_tester");
     openMySignature().within(() => {
       cy.get('button[name="action_start_authenticator"]:visible').click();
@@ -165,7 +176,6 @@ describe("Stored signatures", () => {
       cy.get('.modal .o_medilab_my_signature [name="password"] input').type(demoPassword, { log: false });
       cy.get('.modal button[name="action_save_authenticator"]').click();
     });
-    cy.contains(".modal .alert-success", "Your signing authenticator is set up.").should("be.visible");
-    restoreDemoAuthenticator();
+    cy.contains(SUCCESS_ALERT, "Your signing authenticator is set up.").should("be.visible");
   });
 });

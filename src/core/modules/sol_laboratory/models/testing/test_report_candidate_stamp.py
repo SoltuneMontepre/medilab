@@ -75,10 +75,10 @@ class TestReportCandidateStamp(models.Model, TestReportCandidateStampBase):
             }
             for signer in signers
         ]
-        box = tuple(float(value) for value in candidate.signature_box.split(","))
         try:
+            box = tuple(float(value) for value in candidate.signature_box.split(","))
             pdf = report_stamp.stamp(bytes(candidate.attachment_id.raw), candidate.signature_box_page, box, rows)
-        except report_stamp.ReportStampFailed:
+        except (report_stamp.ReportStampFailed, ValueError):
             raise UserError(
                 self.env._("The report's signatures could not be stamped on its PDF; prepare the PDF again.")
             ) from None

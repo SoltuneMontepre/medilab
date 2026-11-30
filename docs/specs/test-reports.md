@@ -44,7 +44,7 @@ A binding is a content control whose tag is `medilab:` followed by the binding's
 | `customer_name`, `customer_address` | The customer's name and address |
 | `received_dates` | The first and last day the reported samples were received |
 | `samples` | For each sample: its name and lab code, sample type, amount received, condition, first recorded analysis start, conclusion, one per line beside its label, and a ruled table with a shaded header row whose rows are numbered: parameter, result, unit, limit and method; a paragraph of its own |
-| `approvers` | The approvers of the reported results side by side, three to a row: each level over the image of the approver's signature, or the room to sign without one, and the approver's name; a paragraph of its own |
+| `approvers` | The approvers of the reported results side by side, three to a row: each level over the image of the approver's signature, or the room to sign without one, and the approver's name and signing time; a paragraph of its own |
 | `report_signatures` | An empty box where the report's own signatures are stamped after its last level signs ([Report signatures](#report-signatures)); a paragraph of its own |
 
 A template version cannot become available while it misses one of these bindings, names a `medilab:` binding MediLab does not fill, or places `samples`, `approvers` or `report_signatures` inside a line of text.

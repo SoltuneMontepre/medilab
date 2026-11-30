@@ -443,6 +443,7 @@ class TestMySignature(ResultCase):
 
     def test_replacing_the_authenticator_needs_a_code_of_the_old_one(self):
         self.tester.sudo().signing_confirmed_until = False
+        phone = self.open_phone_window(self.tester, "pixel-8-replace-test")
         secret = new_secret()
         page = self.page(self.tester)
         page.write({"authenticator_secret": secret, "authenticator_code": signing_code(secret)})
@@ -457,6 +458,22 @@ class TestMySignature(ResultCase):
         replaced = self.reopened(self.tester, refused.action_save_authenticator())
         self.assertFalse(replaced.error)
         self.assertEqual(self.tester.sudo().signing_totp_secret, secret)
+        self.assertFalse(phone.signing_confirmed_until)
+
+    def open_phone_window(self, person, client_uid):
+        """A phone of the person with an open signing window."""
+        devices = self.env[MODEL_LABORATORY_DEVICE].with_user(person.user_id)
+        _key, key_id = devices._new_key("Pixel 8", phone=True)
+        return devices.sudo().create(
+            {
+                "user_id": person.user_id.id,
+                "client_uid": client_uid,
+                "name": "Pixel 8",
+                "platform": "android",
+                "api_key_id": key_id,
+                "signing_confirmed_until": fields.Datetime.now() + timedelta(minutes=10),
+            }
+        )
 
     def test_only_the_person_sets_their_own_signature(self):
         with self.assertRaises(UserError):
@@ -473,18 +490,7 @@ class TestMySignature(ResultCase):
         admin = self.create_person(
             "Nguyen Admin", self.department, "admin.reset", roles=reference_as(self.env[MODEL_ROLE], ADMINISTRATOR_ROLE)
         )
-        devices = self.env[MODEL_LABORATORY_DEVICE].with_user(self.tester.user_id)
-        _key, key_id = devices._new_key("Pixel 8", phone=True)
-        phone = devices.sudo().create(
-            {
-                "user_id": self.tester.user_id.id,
-                "client_uid": "pixel-8-reset-test",
-                "name": "Pixel 8",
-                "platform": "android",
-                "api_key_id": key_id,
-                "signing_confirmed_until": fields.Datetime.now() + timedelta(minutes=10),
-            }
-        )
+        phone = self.open_phone_window(self.tester, "pixel-8-reset-test")
         self.tester.sudo().write(
             {
                 "signing_totp_last_counter": 50_000,

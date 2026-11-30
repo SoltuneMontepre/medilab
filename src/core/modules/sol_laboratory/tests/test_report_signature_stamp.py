@@ -21,6 +21,9 @@ from odoo.addons.sol_laboratory.services import report_stamp
 from odoo.addons.sol_laboratory.services.report_stamp import box_size
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
+DOCUMENT_XML = "word/document.xml"
+PREPARE_AGAIN = "prepare the PDF again"
+
 
 @tagged("post_install", "-at_install")
 class TestReportSignatureStamp(ReportPreparationCase):
@@ -44,7 +47,7 @@ class TestReportSignatureStamp(ReportPreparationCase):
 
         with zipfile.ZipFile(io.BytesIO(self.draft_docx(report))) as docx:
             media = [name for name in docx.namelist() if name.startswith("word/media/medilab-")]
-            body = docx.read("word/document.xml").decode()
+            body = docx.read(DOCUMENT_XML).decode()
             relationships = docx.read("word/_rels/document.xml.rels").decode()
             images = [docx.read(name) for name in media]
         self.assertTrue(media)
@@ -72,7 +75,7 @@ class TestReportSignatureStamp(ReportPreparationCase):
         self.assertEqual(candidate.signature_box_page, 0)
 
     def test_a_pdf_without_the_box_is_not_prepared(self):
-        self.conversion.side_effect = lambda url, sha256, title: report_pdf()
+        self.conversion.side_effect = lambda _url, _sha256, _title: report_pdf()
 
         with self.assertRaisesRegex(UserError, "box for the report's signatures"):
             self.prepare()
@@ -115,11 +118,11 @@ class TestReportSignatureStamp(ReportPreparationCase):
         candidate.invalidate_recordset(["signature_box"])
 
         self.assertFalse(candidate._is_current())
-        with self.assertRaisesRegex(UserError, "prepare the PDF again"):
+        with self.assertRaisesRegex(UserError, PREPARE_AGAIN):
             self.as_person(report, self.lab_head).action_request_sign()
-        with self.assertRaisesRegex(UserError, "prepare the PDF again"):
+        with self.assertRaisesRegex(UserError, PREPARE_AGAIN):
             candidate._stamp(report._report_signers())
-        with self.assertRaisesRegex(UserError, "prepare the PDF again"):
+        with self.assertRaisesRegex(UserError, PREPARE_AGAIN):
             candidate._signed_pdf()
         self.assertNotEqual(report.status, "issued")
 
@@ -128,7 +131,7 @@ class TestReportSignatureStamp(ReportPreparationCase):
         report._generate_draft()
         current = report.draft_file_id.current_version_id
         with zipfile.ZipFile(io.BytesIO(self.docx_of(current))) as archive:
-            root = etree.fromstring(archive.read("word/document.xml"))
+            root = etree.fromstring(archive.read(DOCUMENT_XML))
             ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
             for control in list(root.findall(".//w:sdt", ns)):
                 tag = control.find("w:sdtPr/w:tag", ns)
@@ -139,7 +142,7 @@ class TestReportSignatureStamp(ReportPreparationCase):
                 for info in archive.infolist():
                     data = (
                         etree.tostring(root, xml_declaration=True, encoding="UTF-8")
-                        if info.filename == "word/document.xml"
+                        if info.filename == DOCUMENT_XML
                         else archive.read(info)
                     )
                     target.writestr(info, data)

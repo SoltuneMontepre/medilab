@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { memo, useCallback, useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import type { HandoverRecord, MySignature } from "../../api";
@@ -24,17 +24,20 @@ import { UnsentCard } from "../shared/UnsentCard";
 import { needsSigningCode, useSigningCode } from "../signature/SigningCode";
 import { formatMoment } from "../tasks/taskText";
 import { handoverStatus } from "./handoverText";
-import {
-  discardSignature,
-  keepSignature,
-  sendSignature,
-  unsentSignature,
-  type UnsentSignature,
-} from "./signatureQueue";
+import { discardSignature, keepSignature, sendSignature, unsentSignature, type UnsentSignature } from "./signatureQueue";
 import { SignaturePad } from "./SignaturePad";
 import { signaturePng, type Stroke } from "./signaturePng";
 
 type Step = "reading" | "signing" | "confirming";
+type SignatureNeeded = "authenticator" | "signature";
+
+/** What the staff member still has to set up on My Signature before the customer signs, or null when nothing. */
+function missingSignature(mine: MySignature): SignatureNeeded | null {
+  if (!mine.has_authenticator) {
+    return "authenticator";
+  }
+  return mine.has_signature ? null : "signature";
+}
 
 /** A handover record the customer reads and signs by hand on the phone. The signature is kept on the phone, then sent
  * from the confirmation step; one MediLab did not get stays on the phone to send again or discard. A signed record is
@@ -49,7 +52,7 @@ export function HandoverRecordScreen() {
   const { problem, busy, run } = useAction();
   const code = useSigningCode();
   const [step, setStep] = useState<Step>("reading");
-  const [signatureNeeded, setSignatureNeeded] = useState<"authenticator" | "signature" | null>(null);
+  const [signatureNeeded, setSignatureNeeded] = useState<SignatureNeeded | null>(null);
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [pad, setPad] = useState({ width: 0, height: 0 });
   const signed = load.state === "ready" && load.value.status === "signed";
@@ -89,11 +92,11 @@ export function HandoverRecordScreen() {
       if (!mine) {
         return;
       }
-      if (!mine.has_authenticator || !mine.has_signature) {
-        setSignatureNeeded(mine.has_authenticator ? "signature" : "authenticator");
+      const missing = missingSignature(mine);
+      setSignatureNeeded(missing);
+      if (missing) {
         return;
       }
-      setSignatureNeeded(null);
       if (mine.confirmed_until) {
         setStep("signing");
       } else {
@@ -159,28 +162,8 @@ export function HandoverRecordScreen() {
         <>
           {/* The signature box replaces the record, so that it and its buttons fit the screen that stops scrolling. */}
           {step !== "signing" && <Details record={record} />}
-          {step === "reading" && signed && (
-            <View style={styles.readOnly}>
-              <Icon name="lock-outline" size={18} />
-              <Text style={[shared.detail, styles.readOnlyText]} testID="handover-read-only">
-                {t("handover.readOnly")}
-              </Text>
-            </View>
-          )}
-          {signatureNeeded && step === "reading" && (
-            <Sheet title={t("menu.mySignature")}>
-              <Text accessibilityRole="alert" style={shared.error}>
-                {t(signatureNeeded === "authenticator" ? "handover.noAuthenticator" : "handover.noSignature")}
-              </Text>
-              <Button
-                label={t("handover.openMySignature")}
-                icon="draw-pen"
-                tone="primary"
-                onPress={() => router.push("/my-signature")}
-                testID="handover-open-my-signature"
-              />
-            </Sheet>
-          )}
+          {step === "reading" && signed && <ReadOnlyNote />}
+          {signatureNeeded && step === "reading" && <SignatureNeededSheet needed={signatureNeeded} />}
           {waiting && (
             <UnsentCard
               label={t("handover.unsent")}
@@ -193,44 +176,87 @@ export function HandoverRecordScreen() {
             />
           )}
           {step === "signing" && (
-            <Sheet title={t("handover.pad")}>
-              <Text style={shared.text}>{t("handover.padHint")}</Text>
-              <SignaturePad label={t("handover.pad")} strokes={strokes} onDraw={setStrokes} onLayout={setPad} />
-              <Button
-                label={t("handover.next")}
-                icon="arrow-right"
-                onPress={() => setStep("confirming")}
-                tone="primary"
-                disabled={!strokes.length}
-                testID="handover-next"
-              />
-              <View style={styles.row}>
-                <View style={styles.slot}>
-                  <Button label={t("handover.clear")} icon="eraser" onPress={() => setStrokes([])} disabled={!strokes.length} />
-                </View>
-                <View style={styles.slot}>
-                  <Button label={t("handover.cancel")} onPress={() => setStep("reading")} />
-                </View>
-              </View>
-            </Sheet>
+            <SigningSheet
+              strokes={strokes}
+              onDraw={setStrokes}
+              onLayout={setPad}
+              onNext={() => setStep("confirming")}
+              onCancel={() => setStep("reading")}
+            />
           )}
           <BottomSheet visible={step === "confirming"} title={t("handover.confirmSign")} onClose={() => setStep("signing")}>
             <SignaturePad label={t("handover.pad")} strokes={strokes} />
             <Text style={shared.text}>{t("handover.confirm", { name: record.handed_over_by, code: record.code })}</Text>
-            <Button
-              label={t("handover.confirmSign")}
-              icon="check"
-              onPress={confirm}
-              tone="success"
-              disabled={busy}
-              testID="handover-confirm"
-            />
+            <Button label={t("handover.confirmSign")} icon="check" onPress={confirm} tone="success" disabled={busy} testID="handover-confirm" />
             <Button label={t("handover.clear")} icon="eraser" onPress={() => setStep("signing")} />
           </BottomSheet>
           {code.sheet}
         </>
       )}
     </Screen>
+  );
+}
+
+function ReadOnlyNote() {
+  const t = useT();
+  return (
+    <View style={styles.readOnly}>
+      <Icon name="lock-outline" size={18} />
+      <Text style={[shared.detail, styles.readOnlyText]} testID="handover-read-only">
+        {t("handover.readOnly")}
+      </Text>
+    </View>
+  );
+}
+
+/** Tells the staff member what My Signature still needs before the customer signs, and opens it. */
+function SignatureNeededSheet({ needed }: Readonly<{ needed: SignatureNeeded }>) {
+  const t = useT();
+  return (
+    <Sheet title={t("menu.mySignature")}>
+      <Text accessibilityRole="alert" style={shared.error}>
+        {t(needed === "authenticator" ? "handover.noAuthenticator" : "handover.noSignature")}
+      </Text>
+      <Button
+        label={t("handover.openMySignature")}
+        icon="draw-pen"
+        tone="primary"
+        onPress={() => router.push("/my-signature")}
+        testID="handover-open-my-signature"
+      />
+    </Sheet>
+  );
+}
+
+/** The box the customer signs in, replacing the record on the screen. */
+function SigningSheet({
+  strokes,
+  onDraw,
+  onLayout,
+  onNext,
+  onCancel,
+}: Readonly<{
+  strokes: Stroke[];
+  onDraw: Dispatch<SetStateAction<Stroke[]>>;
+  onLayout: (size: { width: number; height: number }) => void;
+  onNext: () => void;
+  onCancel: () => void;
+}>) {
+  const t = useT();
+  return (
+    <Sheet title={t("handover.pad")}>
+      <Text style={shared.text}>{t("handover.padHint")}</Text>
+      <SignaturePad label={t("handover.pad")} strokes={strokes} onDraw={onDraw} onLayout={onLayout} />
+      <Button label={t("handover.next")} icon="arrow-right" onPress={onNext} tone="primary" disabled={!strokes.length} testID="handover-next" />
+      <View style={styles.row}>
+        <View style={styles.slot}>
+          <Button label={t("handover.clear")} icon="eraser" onPress={() => onDraw([])} disabled={!strokes.length} />
+        </View>
+        <View style={styles.slot}>
+          <Button label={t("handover.cancel")} onPress={onCancel} />
+        </View>
+      </View>
+    </Sheet>
   );
 }
 
@@ -257,15 +283,11 @@ const Details = memo(function Details({ record }: Readonly<{ record: HandoverRec
         {record.samples.map((sample, index) => (
           <View key={sample.code} style={[styles.sample, index > 0 && styles.divided]}>
             <Text style={shared.label}>{[sample.code, sample.customer_sample_name].filter(Boolean).join(" – ")}</Text>
-            <Text style={shared.text}>
-              {[sample.sample_type, sample.quantity, sample.condition].filter(Boolean).join(" · ")}
-            </Text>
+            <Text style={shared.text}>{[sample.sample_type, sample.quantity, sample.condition].filter(Boolean).join(" · ")}</Text>
             <Text style={shared.detail}>
               {t("handover.counts", { actual: sample.actual_count, expected: sample.expected_count || sample.actual_count })}
             </Text>
-            {!!sample.excess_material && (
-              <Text style={shared.detail}>{t("handover.excess", { excess: sample.excess_material })}</Text>
-            )}
+            {!!sample.excess_material && <Text style={shared.detail}>{t("handover.excess", { excess: sample.excess_material })}</Text>}
             {!!sample.condition_note && <Text style={shared.detail}>{sample.condition_note}</Text>}
           </View>
         ))}

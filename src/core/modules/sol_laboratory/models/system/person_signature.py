@@ -206,10 +206,21 @@ class PersonSignature(models.Model, PersonSignatureBase):
         counter = matched_counter(secret, code)
         if counter is None:
             raise UserError(self.env._("The code is wrong or expired. Enter the code your authenticator shows now."))
+        self._signing_close_windows()
         self.sudo().write(
             {"signing_totp_secret": secret, "signing_totp_last_counter": counter, "signing_code_failures": 0}
         )
         self._signing_open_window()
+
+    def _signing_close_windows(self):
+        """Close the persons' signing windows on their phones and on the persons. Windows of browser sessions close with
+        the secret they were opened by."""
+        users = self.sudo().mapped("user_id")
+        if users:
+            self.env[MODEL_LABORATORY_DEVICE].sudo().search(
+                [("user_id", "in", users.ids), ("signing_confirmed_until", "!=", False)]
+            ).signing_confirmed_until = False
+        self.sudo().signing_confirmed_until = False
 
     def _signing_set_image(self, data):
         """Keep a drawn or uploaded PNG or JPEG as the person's signature. It needs an open signing window, so whoever
@@ -262,17 +273,12 @@ class PersonSignature(models.Model, PersonSignatureBase):
         """An administrator resets a person's signing authenticator, such as after a lost phone; their open signing
         windows close and they set up a new one before signing again."""
         self._check_signing_administrator()
-        users = self.sudo().mapped("user_id")
-        if users:
-            self.env[MODEL_LABORATORY_DEVICE].sudo().search(
-                [("user_id", "in", users.ids), ("signing_confirmed_until", "!=", False)]
-            ).signing_confirmed_until = False
+        self._signing_close_windows()
         self.sudo().write(
             {
                 "signing_totp_secret": False,
                 "signing_totp_last_counter": 0,
                 "signing_code_failures": 0,
                 "signing_codes_refused_until": False,
-                "signing_confirmed_until": False,
             }
         )
