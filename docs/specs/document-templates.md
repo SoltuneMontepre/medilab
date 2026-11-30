@@ -15,6 +15,7 @@ A template (`medilab.report.template`) prints one document, its `document_type`,
 | Document | Module | Printed from a template |
 | --- | --- | --- |
 | Test report | Laboratory | The report's DOCX draft and the PDF prepared for review, as [Test reports](test-reports.md) says |
+| Handover record | Laboratory | The record's PDF: the one stored and emailed when the customer signs, and its print |
 | Quotation | E-commerce | The quotation PDF: its preview, the PDF sent to the customer and the **Quotation / Order** print |
 
 - A module adds the documents it prints to the selection and gives each its bindings, the DOCX a new template starts from and the example values a preview prints. Uninstalling the module removes the templates of its documents.
@@ -48,7 +49,29 @@ A failed conversion refuses the print with a message; it never falls back to the
 
 A new quotation template opens with the laboratory's letterhead, then the title over the quotation number, the customer and the dates in a table of labels and values, the quoted lines, the totals on right-aligned lines and the payment details. The laboratory removes any binding that is not required.
 
+### Handover record
+
+On an installation with ONLYOFFICE, a handover record prints from the latest available version of the first handover record template in the customer's language: Vietnamese for a customer whose language is Vietnamese, English for any other. Without an available template in that language it prints from a bilingual one, and without that from the built-in layout. Several records printed together use the built-in layout.
+
+A signed record keeps the PDF it was signed with, so a later template version changes only the records signed after it.
+
+A customer signs in the field, so a failed conversion does not refuse the signature: the record then prints with the built-in layout, and the failure is logged.
+
+| Binding | Prints | Required |
+| --- | --- | --- |
+| `record_number` | The record's code | Yes |
+| `request_code` | The test request's code | No |
+| `handed_over_at` | When the samples were handed over, in the laboratory's time zone | No |
+| `handed_over_by`, `received_by` | The customer's person who handed over and the staff member who received | No |
+| `samples` | A ruled table with numbered rows: sample, expected and actual samples, amount, excess material, condition and note; a paragraph of its own | Yes |
+| `signatures` | Both parties side by side: who handed over, with the picture of the customer's signature in the room to sign, and who received; a paragraph of its own | Yes |
+
+The signature prints only as a PNG or JPEG picture in the body of the document, scaled into a room of 50 by 20 mm; in a header or a footer, or when it is no such picture, the room stays empty.
+
 ## Acceptance criteria
+
+- A customer signs a handover record on an installation with an available handover record template; the stored and emailed PDF is the template filled with the record and the signature.
+- While ONLYOFFICE does not convert, the customer still signs and the record's PDF has the built-in layout.
 
 - An administrator creates a quotation template, edits it in ONLYOFFICE, previews it with example values and makes it available; the next quotation of a contact of that language prints from it.
 - A quotation template whose DOCX misses a required binding, or holds a binding of the test report, cannot become available.
