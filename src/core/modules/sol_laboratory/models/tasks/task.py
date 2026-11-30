@@ -543,7 +543,7 @@ class Task(models.Model, TaskBase):
                     lambda lang, task_type=task_type: (
                         f"{task_type.with_context(lang=lang).name}: {document.with_context(lang=lang).display_name}"
                         if document
-                        else task_type.with_context(lang=lang).name
+                        else task_type.with_context(lang=lang).name or ""
                     ),
                 ),
                 "document_model": document._name if document else task_type.document_model,

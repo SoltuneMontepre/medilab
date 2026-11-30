@@ -1,9 +1,16 @@
+from typing import TYPE_CHECKING
+
 from odoo import fields
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_RES_LANG
 
+if TYPE_CHECKING:
+    _Base = fields.Field
+else:
+    _Base = object
 
-class _WrittenForEveryReader:
+
+class _WrittenForEveryReader(_Base):
     """A translated text the system writes in each language, such as a task named after its type, that a person
     writes once for every language: a plain value replaces every language, so no reader keeps an older text."""
 

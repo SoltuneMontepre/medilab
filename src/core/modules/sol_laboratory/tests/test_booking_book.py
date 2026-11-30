@@ -3,6 +3,7 @@ from datetime import timedelta
 from freezegun import freeze_time
 
 from odoo.exceptions import UserError
+from odoo.fields import Domain
 from odoo.tests import tagged
 
 from .scheduling_case import MONDAY, SchedulingCase
@@ -98,7 +99,7 @@ class TestBookingBook(SchedulingCase):
         task = self.testing_task(self.test, self.tester)
         booking = self.test.booking_ids
         Task = self.env[MODEL_TASK]
-        to_approve = [("proposal_to_approve", "=", True)]
+        to_approve = Domain("proposal_to_approve", "=", True)
         self.assertFalse(Task.with_user(self.head.user_id).search(to_approve))
 
         self.book(booking, self.tester.user_id, machine_id=self.slow.id, starts_at=LATER)

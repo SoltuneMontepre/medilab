@@ -109,7 +109,9 @@ class TestQuotationSendDialog(OrderCase):
         buttons = etree.fromstring(self.env[MODEL_QUOTATION_SEND].get_view(view_type="form")["arch"]).xpath("//button")
         assert isinstance(buttons, list)
         names = {
-            button.get("name") or button.get("special") for button in buttons if isinstance(button, etree._Element)
+            button.get("name") or button.get("special") or ""
+            for button in buttons
+            if isinstance(button, etree._Element)
         }
 
         self.assertEqual(sorted(names), ["action_preview", "action_send", "cancel"])

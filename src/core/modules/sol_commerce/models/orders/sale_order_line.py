@@ -100,10 +100,10 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
         # own description, so each reader reads the parameter's name in their language.
         if not self._is_package_part():
             return super()._get_sale_order_line_multiline_description_sale()
-        own = self.product_id.description_sale and self.product_id.get_product_multiline_description_sale(
-            with_display_name=False
-        )
-        return "\n".join(part for part in (own, self._get_sale_order_line_multiline_description_variants()) if part)
+        parts: list[str] = [self._get_sale_order_line_multiline_description_variants() or ""]
+        if self.product_id.description_sale:
+            parts.insert(0, self.product_id.get_product_multiline_description_sale(with_display_name=False) or "")
+        return "\n".join(part for part in parts if part)
 
     def _is_catalog_line(self):
         template = self.product_id.product_tmpl_id or self.product_template_id

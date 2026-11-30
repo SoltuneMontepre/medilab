@@ -103,7 +103,7 @@ class OrderSample(models.Model, OrderSampleBase):
                 lines.append(line._test_values())
         return {
             "customer_sample_name": in_every_language(
-                self.env, lambda lang: self.with_context(lang=lang).customer_sample_name
+                self.env, lambda lang: self.with_context(lang=lang).customer_sample_name or ""
             ),
             "sample_type_id": self.sample_type_id.id,
             "physical_state": self.physical_state,

@@ -1,3 +1,5 @@
+from typing import cast
+
 from odoo.tests import tagged
 
 from .order_case import OrderCase
@@ -28,7 +30,8 @@ class TestOrderTotals(OrderCase):
             line.price_unit * line.product_uom_qty - line.price_subtotal for line in order._catalog_lines()
         )
 
-        values = [line["value"] for group in order.extra_total_fields for line in group["lines"]]
+        groups = cast("list[dict]", order.extra_total_fields)
+        values = [line["value"] for group in groups for line in group["lines"]]
 
         self.assertTrue(order.amount_tax)
         self.assertEqual(len(values), 1)

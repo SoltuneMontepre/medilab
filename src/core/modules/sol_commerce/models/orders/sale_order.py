@@ -680,7 +680,7 @@ class SaleOrder(models.Model, SaleOrderBase):
                 {
                     "order_id": self.id,
                     "customer_sample_name": in_every_language(
-                        self.env, lambda lang, sample_type=sample_type: sample_type.with_context(lang=lang).name
+                        self.env, lambda lang, sample_type=sample_type: sample_type.with_context(lang=lang).name or ""
                     ),
                     "sample_type_id": sample_type.id,
                 }
