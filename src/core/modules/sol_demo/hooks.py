@@ -57,6 +57,7 @@ def seed_demo(env):
     from .demo_report_templates import seed_document_templates, seed_report_templates
     from .demo_reports import seed_reports
     from .demo_results import seed_assessments, seed_results, seed_warned_result
+    from .demo_signatures import close_signing_windows, seed_signatures
     from .demo_signing import seed_signing
     from .demo_signing_levels import seed_signing_levels
     from .demo_statistics import seed_statistics
@@ -67,6 +68,7 @@ def seed_demo(env):
         # Order lines take their sales tax and advance invoices their journal from the chart of accounts, which a
         # fresh install loads only once every module is installed.
         env["account.chart.template"].try_loading("vn", env.company)
+    seed_signatures(env)
     seed_orders(env)
     seed_order_templates(env)
     seed_quotations(env)
@@ -108,3 +110,4 @@ def seed_demo(env):
     seed_request_orders(env)
     seed_order_payments(env)
     seed_document_templates(env)
+    close_signing_windows(env)

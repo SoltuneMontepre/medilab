@@ -4,6 +4,7 @@ from odoo.tests import TransactionCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_DEPARTMENT, MODEL_PERMISSION, MODEL_PERSON
 from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 from odoo.addons.sol_laboratory.services.record_id import persisted_id, persisted_ids
+from odoo.addons.sol_laboratory.tests.signing_ready import make_ready
 
 
 class PeopleCase(TransactionCase):
@@ -19,7 +20,7 @@ class PeopleCase(TransactionCase):
         cls.microbiologist = cls.create_person("Tran Thi Binh", cls.microbiology, "binh.tran")
 
     @classmethod
-    def create_person(cls, name, department=None, login=None, permissions=(), roles=None):
+    def create_person(cls, name, department=None, login=None, permissions=(), roles=None, ready=True):
         vals = {"name": name, "department_id": department.id if department else False}
         if login:
             vals["login"] = login
@@ -27,7 +28,9 @@ class PeopleCase(TransactionCase):
             vals["permission_ids"] = [Command.set(persisted_ids(cls.permissions(*permissions)))]
         if roles:
             vals["role_ids"] = [Command.set(persisted_ids(roles))]
-        return cls.env[MODEL_PERSON].create(vals)
+        person = cls.env[MODEL_PERSON].create(vals)
+        # A person who signs in can sign, as the people of the laboratory have set up their signature.
+        return make_ready(person) if login and ready else person
 
     @classmethod
     def create_team(cls, name, department):

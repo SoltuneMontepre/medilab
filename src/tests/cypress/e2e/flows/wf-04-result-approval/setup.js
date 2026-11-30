@@ -15,7 +15,7 @@ export function approveAsHead(test, result) {
   openMenu(MENU.laboratory, MENU.results, MENU.testResults);
   openRow(test.code);
   cy.signRecord();
-  cy.get(".o_form_view .o_statusbar_buttons button[name=action_sign]").should("not.exist");
+  cy.get(".o_form_view .o_statusbar_buttons button[name=action_request_sign]").should("not.exist");
   cy.readRecord(result, ["status"]).its("status").should("eq", "approved");
   return cy.readRecord(test, ["status"]).its("status").should("eq", "approved");
 }

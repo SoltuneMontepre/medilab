@@ -55,7 +55,8 @@ class TestReportBuiltInPdf(ReportCase):
 
         self.assertEqual(report.status, "issued")
         self.assertEqual(candidate.status, CANDIDATE_ISSUED)
-        self.assertEqual(bytes(report.attachment_id.raw), bytes(candidate.attachment_id.raw))
+        self.assertEqual(bytes(report.attachment_id.raw), candidate._signed_pdf())
+        self.assertTrue(candidate.stamped_attachment_id)
         self.assertEqual(len(self.issued_messages(report)), 1)
 
     def test_a_built_in_pdf_out_of_date_with_the_approved_data_cannot_be_signed(self):

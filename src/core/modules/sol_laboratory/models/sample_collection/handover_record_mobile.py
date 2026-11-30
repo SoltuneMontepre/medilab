@@ -6,7 +6,7 @@ from odoo.tools.mimetypes import guess_mimetype
 
 from odoo.addons.sol_laboratory.constants.laboratory_files import INVALID_REQUEST, PERMISSION_DENIED
 from odoo.addons.sol_laboratory.constants.medilab_mobile import SIGNATURE_MAX_BYTES
-from odoo.addons.sol_laboratory.constants.models import MODEL_HANDOVER_RECORD, MODEL_SAMPLE
+from odoo.addons.sol_laboratory.constants.models import MODEL_HANDOVER_RECORD, MODEL_PERSON, MODEL_SAMPLE
 from odoo.addons.sol_laboratory.services.laboratory_api import api_datetime
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
 from odoo.addons.sol_laboratory.services.mobile_uploads import decoded_base64
@@ -59,7 +59,10 @@ class HandoverRecordMobile(models.Model, HandoverRecordMobileBase):
             "received_by": named.received_by_id.name or "",
             "signed_device": named.signed_device_id.name or "",
             "samples": [line._mobile_values(customer_visible, conditions) for line in self.sample_ids],
-            "can_sign": self.status == "draft" and bool(self.sample_ids) and bool(self._filtered_access("write")),
+            "can_sign": self.status == "draft"
+            and bool(self.sample_ids)
+            and bool(self._filtered_access("write"))
+            and named.received_by_id == self.env[MODEL_PERSON]._current(),
         }
 
     def _sign_from_phone(self, device, values):

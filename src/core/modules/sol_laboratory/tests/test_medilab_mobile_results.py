@@ -2,6 +2,7 @@ from odoo.tests import tagged
 
 from .laboratory_files_case import PASSWORD
 from .mobile_phones import PhoneCalls
+from .signing_ready import SIGNATURE_PNG
 from .test_result_sanity_check import SanityCheckCase
 from odoo.addons.sol_laboratory.constants.laboratory_files import (
     IDEMPOTENCY_CONFLICT,
@@ -9,7 +10,7 @@ from odoo.addons.sol_laboratory.constants.laboratory_files import (
     NOT_FOUND,
     PERMISSION_DENIED,
 )
-from odoo.addons.sol_laboratory.constants.medilab_mobile import ACTION_REFUSED, RESULT_WARNING
+from odoo.addons.sol_laboratory.constants.medilab_mobile import ACTION_REFUSED, CONFIRMATION_REQUIRED, RESULT_WARNING
 from odoo.addons.sol_laboratory.constants.models import MODEL_SIGNATURE, MODEL_TEST_RESULT
 
 NO_ACTIONS = {"edit": False, "sign": False, "reject": False}
@@ -37,7 +38,10 @@ class TestMedilabMobileResults(SanityCheckCase, PhoneCalls):
             headers=headers,
         )
 
-    def signed_on_phone(self, person, result_id, body=None):
+    def signed_on_phone(self, person, result_id, body=None, code=True):
+        """Sign the result on the person's phone, once they entered a signing code there."""
+        if code:
+            self.answered(self.confirm_signing(person))
         return self.on_phone(person, "POST", f"/results/{result_id}/sign", body if body is not None else CONFIRMED)
 
     # The sample test
@@ -119,6 +123,24 @@ class TestMedilabMobileResults(SanityCheckCase, PhoneCalls):
 
         self.assertApiRefused(INVALID_REQUEST, self.signed_on_phone(self.tester, result["id"], {}))
         self.assertApiRefused(INVALID_REQUEST, self.signed_on_phone(self.tester, result["id"], {"confirmed": False}))
+
+    def test_sending_needs_a_signing_code_on_the_phone(self):
+        result = self.answered(self.enter_on_phone(self.tester))
+
+        refused = self.signed_on_phone(self.tester, result["id"], code=False)
+
+        self.assertApiRefused(CONFIRMATION_REQUIRED, refused)
+        self.assertEqual(self.answered(self.signed_on_phone(self.tester, result["id"]))["status"], "requested")
+
+    def test_the_signature_sent_on_the_phone_keeps_the_testers_image(self):
+        result = self.answered(self.enter_on_phone(self.tester))
+
+        self.answered(self.signed_on_phone(self.tester, result["id"]))
+
+        signature = self.env[MODEL_SIGNATURE].search(
+            [("document_model", "=", MODEL_TEST_RESULT), ("document_id", "=", result["id"])]
+        )
+        self.assertEqual(bytes(signature.sudo().signature_attachment_id.raw), SIGNATURE_PNG)
 
     def test_a_result_with_warnings_is_sent_only_once_they_are_acknowledged(self):
         result = self.answered(self.enter_on_phone(self.tester, {"value": 0.0095, "conclusion": "pass"}))

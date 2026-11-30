@@ -9,12 +9,11 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding, rsa, utils
 from cryptography.x509.oid import NameOID
 
-from odoo.tools.pdf import PdfFileWriter
-
 from .report_case import ReportCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_DIGITAL_SIGNATURE, MODEL_SIGNING_CERTIFICATE
 from odoo.addons.sol_laboratory.constants.settings import DIGITAL_SIGNING_PARAMETER
 from odoo.addons.sol_laboratory.constants.signing import CERTIFICATE_REVOKED
+from odoo.addons.sol_laboratory.services.report_stamp import marker
 from odoo.addons.sol_laboratory.services.viettel_sign_client import (
     CLIENT_ID,
     CLIENT_SECRET,
@@ -23,6 +22,7 @@ from odoo.addons.sol_laboratory.services.viettel_sign_client import (
     ViettelSignClient,
     ViettelSignError,
 )
+from odoo.addons.sol_laboratory.tests.report_pdfs import report_pdf
 
 CREDENTIAL = "0312345678-998_2475106_20260101"
 ACCOUNT = {CLIENT_ID: "medilab", CLIENT_SECRET: "client-secret", PROFILE_ID: "profile", USER_ID: "MST_0312345678-998"}
@@ -47,22 +47,15 @@ def self_signed(name, days):
     return key, certificate.public_bytes(serialization.Encoding.DER)
 
 
-def blank_pdf():
-    writer = PdfFileWriter()
-    writer.add_blank_page(width=595, height=842)
-    stream = io.BytesIO()
-    writer.write(stream)
-    return stream.getvalue()
-
-
 def patch_report_pdf(case, pdf=None, renders=None):
-    """Stub ir.actions.report._pre_render_qweb_pdf so tests return a PDF without spawning wkhtmltopdf."""
-    pdf_bytes = pdf if pdf is not None else blank_pdf()
+    """Stub ir.actions.report._pre_render_qweb_pdf so tests return a PDF without spawning wkhtmltopdf. Without a PDF
+    given, each record renders as a page with the signature box marker of its id, as the built-in test report does."""
 
     def pre_render(printing, report_ref, res_ids=None, data=None):
         res_id = res_ids if isinstance(res_ids, int) else (res_ids or [False])[0]
         if renders is not None:
             renders.append(res_id)
+        pdf_bytes = pdf if pdf is not None else report_pdf(marker(res_id))
         return {res_id: {"stream": io.BytesIO(pdf_bytes), "attachment": None}}, "pdf"
 
     case.patch(type(case.env["ir.actions.report"]), "_pre_render_qweb_pdf", pre_render)
@@ -107,13 +100,15 @@ class FakeViettelSign:
 
 class SigningCase(ReportCase):
     """Digital signing is on, with a Viettel Sign account whose laboratory certificate is valid for a year. Reports
-    render, and ONLYOFFICE converts prepared reports, as a blank PDF, since tests have no PDF engine."""
+    render, and ONLYOFFICE converts prepared reports, as a page with the report's signature box, since tests have no
+    PDF engine."""
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         cls.key, cls.der = self_signed("Phong Thu Nghiem An Phu", 365)
-        cls.pdf = blank_pdf()
+        # A PDF of no report, which carries no digital signature.
+        cls.pdf = report_pdf()
 
     def setUp(self):
         super().setUp()
@@ -125,12 +120,9 @@ class SigningCase(ReportCase):
             lambda client, path, payload, token=None: viettel.post(client, path, payload, token),
         )
         self.startPatcher(patch.dict(os.environ, ACCOUNT))
-        pdf = self.pdf
         # The reports rendered, by their ids.
         self.renders = renders = []
-        patch_report_pdf(self, pdf=pdf, renders=renders)
-        # ONLYOFFICE converts the prepared reports to a PDF Viettel Sign can sign.
-        self.conversion.return_value = pdf
+        patch_report_pdf(self, renders=renders)
         self.env["ir.config_parameter"].set_bool(DIGITAL_SIGNING_PARAMETER, True)
         certificates = self.env[MODEL_SIGNING_CERTIFICATE]
         certificates._refresh()

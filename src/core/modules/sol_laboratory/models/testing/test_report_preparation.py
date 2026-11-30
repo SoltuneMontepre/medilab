@@ -32,10 +32,10 @@ from odoo.addons.sol_laboratory.constants.report_templates import (
 from odoo.addons.sol_laboratory.constants.signing import UNSIGNED_PRINT_CONTEXT
 from odoo.addons.sol_laboratory.constants.xml_ids import REPORT_DRAFTS_FOLDER, TEST_REPORT_REPORT
 from odoo.addons.sol_laboratory.models.testing.test_report import ISSUED_STATUSES, PRINT_LANGS
-from odoo.addons.sol_laboratory.services import laboratory_bucket, report_docx
+from odoo.addons.sol_laboratory.services import laboratory_bucket, report_docx, report_stamp
 from odoo.addons.sol_laboratory.services.editing_service_health import is_editing_service_configured
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
-from odoo.addons.sol_laboratory.services.report_docx import CENTER, details, paragraph, signatures, table
+from odoo.addons.sol_laboratory.services.report_docx import CENTER, details, paragraph, signature_box, signatures, table
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_test_report as TestReportBase
@@ -220,7 +220,11 @@ class TestReport(models.Model, TestReportBase):
         values = {**report._binding_values(), **dict.fromkeys(ISSUE_BINDINGS, "")}
         docx = version.docx_version_id
         try:
-            filled = report_docx.fill(docx.content_id._read_bytes(), values)
+            # A version made before the box of the report's own signatures gets it at the end of its body.
+            template = report_docx.with_block(
+                docx.content_id._read_bytes(), "report_signatures", report._print_labels()["signed"]
+            )
+            filled = report_docx.fill(template, values, report._binding_images())
             content = self.env[MODEL_LABORATORY_CONTENT]._store_bytes(filled)
         except laboratory_bucket.BucketUnavailable:
             raise UserError(
@@ -306,7 +310,7 @@ class TestReport(models.Model, TestReportBase):
         records."""
         try:
             saved = report_docx.bindings(docx)
-            expected = report_docx.bindings(report_docx.fill(docx, values))
+            expected = report_docx.bindings(report_docx.fill(docx, values, self._binding_images()))
         except report_docx.ReportDocumentInvalid:
             raise UserError(self.env._("The draft is not a DOCX document that can be read.")) from None
         missing = [name for name in REQUIRED_BINDINGS if name not in saved]
@@ -347,8 +351,23 @@ class TestReport(models.Model, TestReportBase):
             "customer_address": header["address"],
             "received_dates": header["received"],
             "samples": report._sample_blocks(report._binding_samples(), labels),
-            # The report's own signatures come after its PDF is prepared, so they never print in it.
+            # The report's own signatures come after its PDF is prepared, so they are stamped in its box later.
             "approvers": report._approver_blocks(report._print_signers(report_signers=False)),
+            "report_signatures": [signature_box(report._signature_box_marker())],
+        }
+
+    def _signature_box_marker(self):
+        """The marker the box of the report's own signatures prints."""
+        self.ensure_one()
+        return report_stamp.marker(self.id)
+
+    def _binding_images(self):
+        """The signature images the approvers binding prints, by the key its block names them with."""
+        self.ensure_one()
+        return {
+            signer["image"].checksum: bytes(signer["image"].raw)
+            for signer in self.sudo()._print_signers(report_signers=False)
+            if signer["image"]
         }
 
     def _binding_samples(self):
@@ -413,8 +432,18 @@ class TestReport(models.Model, TestReportBase):
 
     @api.model
     def _approver_blocks(self, signers):
-        """The blocks of the approvers binding: the approvers side by side, each level over its approver's name."""
-        return [signatures((signer["level"], signer["name"]) for signer in signers)] if signers else []
+        """The blocks of the approvers binding: the approvers side by side, each level over the image of the approver's
+        signature, or the room to sign without one, and the approver's name."""
+        return (
+            [
+                signatures(
+                    (signer["level"], signer["name"], signer["image"].checksum if signer.get("image") else None)
+                    for signer in signers
+                )
+            ]
+            if signers
+            else []
+        )
 
     @api.model
     def _example_binding_values(self, language):
@@ -462,4 +491,5 @@ class TestReport(models.Model, TestReportBase):
             "approvers": self._approver_blocks(
                 [{"name": example._("Example approver"), "level": example._("Head of Department")}]
             ),
+            "report_signatures": [signature_box(report_stamp.marker(0))],
         }

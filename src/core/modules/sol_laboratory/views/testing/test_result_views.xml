@@ -33,14 +33,14 @@
             <form create="0" delete="0" duplicate="0">
                 <header>
                     <button
-                        name="action_sign"
+                        name="action_request_sign"
                         type="object"
                         string="Send for Approval"
                         class="btn-primary"
                         invisible="status != 'none' or not is_reported or not approval_can_sign"
                     />
                     <button
-                        name="action_sign"
+                        name="action_request_sign"
                         type="object"
                         string="Approve"
                         class="btn-success"
@@ -156,7 +156,7 @@
                                 name="conclusion"
                                 widget="radio"
                                 options="{'horizontal': true}"
-                                readonly="status != 'none'"
+                                readonly="not can_assess_conclusion"
                             />
                         </div>
                     </div>
@@ -204,6 +204,7 @@
                     <field name="approval_can_sign" invisible="1" />
                     <field name="approval_can_reject" invisible="1" />
                     <field name="approval_can_withdraw" invisible="1" />
+                    <field name="can_assess_conclusion" invisible="1" />
                     <field name="can_book_machine" invisible="1" />
                     <notebook groups="sol_laboratory.group_permission_signature_read_all" invisible="not id">
                         <page string="Signatures" name="signatures">

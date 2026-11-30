@@ -5,6 +5,7 @@ import { fakeMediLab, kept, refusal } from "../../testing/fakeMediLab";
 import { draftRecord, signedRecord } from "../../testing/handover";
 import { memoryFiles } from "../../testing/memoryFiles";
 import { renderSignedIn } from "../../testing/renderSignedIn";
+import { CONFIRMED, mySignature } from "../../testing/signature";
 import { HandoverRecordScreen } from "./HandoverRecordScreen";
 import { keepSignature } from "./signatureQueue";
 
@@ -34,7 +35,11 @@ describe("HandoverRecordScreen", () => {
   });
 
   it("has the customer read the samples, sign by hand and confirm, after which the record is only shown", async () => {
-    const mediLab = fakeMediLab({ status: 200, body: draftRecord() }, { status: 200, body: signedRecord() });
+    const mediLab = fakeMediLab(
+      { status: 200, body: draftRecord() },
+      { status: 200, body: mySignature() },
+      { status: 200, body: signedRecord() },
+    );
     await renderSignedIn(<HandoverRecordScreen />);
 
     expect(await screen.findByText("PTN.2026.0051 – Bắp cải lô A")).toBeOnTheScreen();
@@ -45,8 +50,9 @@ describe("HandoverRecordScreen", () => {
     expect(screen.getByText(/Trần Văn Bình xác nhận đã giao các mẫu ghi trong biên bản BBGN.2026.0004/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Xác nhận và ký" }));
 
-    expect(mediLab.sent[1]).toMatchObject({ method: "POST", url: `${API}/handover-records/12/sign` });
-    expect(mediLab.sent[1].body).toEqual({ signature: expect.stringMatching(/^iVBORw0KGgo/), confirmed: true });
+    expect(mediLab.sent[1]).toMatchObject({ method: "GET", url: `${API}/me/signature` });
+    expect(mediLab.sent[2]).toMatchObject({ method: "POST", url: `${API}/handover-records/12/sign` });
+    expect(mediLab.sent[2].body).toEqual({ signature: expect.stringMatching(/^iVBORw0KGgo/), confirmed: true });
     expect(await screen.findByText("Pixel 8")).toBeOnTheScreen();
     expect(screen.getByText("Khách hàng đã ký biên bản này, nên bạn chỉ xem được.")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Cho khách hàng ký" })).toBeNull();
@@ -54,7 +60,7 @@ describe("HandoverRecordScreen", () => {
   });
 
   it("shows the signature box and its buttons in place of the record, however long, while the customer signs", async () => {
-    fakeMediLab({ status: 200, body: draftRecord() });
+    fakeMediLab({ status: 200, body: draftRecord() }, { status: 200, body: mySignature() });
     await renderSignedIn(<HandoverRecordScreen />);
 
     await fireEvent.press(await screen.findByRole("button", { name: "Cho khách hàng ký" }));
@@ -67,7 +73,7 @@ describe("HandoverRecordScreen", () => {
   });
 
   it("keeps a signature MediLab did not get on the phone and sends it again", async () => {
-    const mediLab = fakeMediLab({ status: 200, body: draftRecord() }, "unreachable");
+    const mediLab = fakeMediLab({ status: 200, body: draftRecord() }, { status: 200, body: mySignature() }, "unreachable");
     await renderSignedIn(<HandoverRecordScreen />);
 
     await fireEvent.press(await screen.findByRole("button", { name: "Cho khách hàng ký" }));
@@ -77,11 +83,11 @@ describe("HandoverRecordScreen", () => {
 
     expect(await screen.findByText(UNSENT)).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Cho khách hàng ký" })).toBeNull();
-    const signature = mediLab.sent[1].body;
+    const signature = mediLab.sent[2].body;
     mediLab.plan({ status: 200, body: signedRecord() });
     await fireEvent.press(screen.getByRole("button", { name: "Gửi chữ ký" }));
 
-    expect(mediLab.sent[2].body).toEqual(signature);
+    expect(mediLab.sent[3].body).toEqual(signature);
     expect(await screen.findByText("Pixel 8")).toBeOnTheScreen();
     expect(screen.queryByText(UNSENT)).toBeNull();
   });
@@ -101,6 +107,7 @@ describe("HandoverRecordScreen", () => {
   it("shows MediLab's refusal and keeps the signature", async () => {
     fakeMediLab(
       { status: 200, body: draftRecord() },
+      { status: 200, body: mySignature() },
       refusal(409, "action_refused", "Biên bản giao nhận mẫu BBGN.2026.0004 đã được ký."),
     );
     await renderSignedIn(<HandoverRecordScreen />);
@@ -120,6 +127,52 @@ describe("HandoverRecordScreen", () => {
 
     expect(await screen.findByRole("header", { name: "BBGN.2026.0004" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Cho khách hàng ký" })).toBeNull();
+  });
+
+  it("asks the staff member for a signing code before the customer signs while the phone's window is closed", async () => {
+    const mediLab = fakeMediLab(
+      { status: 200, body: draftRecord() },
+      { status: 200, body: mySignature({ confirmed_until: null }) },
+      refusal(422, "invalid_code", "Mã sai hoặc đã hết hạn."),
+      CONFIRMED,
+    );
+    await renderSignedIn(<HandoverRecordScreen />);
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Cho khách hàng ký" }));
+    expect(screen.queryByLabelText("Khung chữ ký")).toBeNull();
+    expect(screen.getByRole("button", { name: "Xác nhận" })).toBeDisabled();
+    await fireEvent.changeText(screen.getByLabelText("Mã 6 số"), "111111");
+    await fireEvent.press(screen.getByRole("button", { name: "Xác nhận" }));
+    expect(await screen.findByText("Mã sai hoặc đã hết hạn.")).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByLabelText("Mã 6 số"), "123 456");
+    await fireEvent.press(screen.getByRole("button", { name: "Xác nhận" }));
+
+    expect(mediLab.sent[3]).toMatchObject({ method: "POST", url: `${API}/signing-confirmation` });
+    expect(mediLab.sent[3].body).toEqual({ code: "123456" });
+    expect(await screen.findByLabelText("Khung chữ ký")).toBeOnTheScreen();
+  });
+
+  it("sends the signature again once the staff member enters a code, when the window closed meanwhile", async () => {
+    const mediLab = fakeMediLab(
+      { status: 200, body: draftRecord() },
+      { status: 200, body: mySignature() },
+      refusal(428, "confirmation_required", "Nhập mã xác thực ký trước khi khách hàng ký."),
+      CONFIRMED,
+      { status: 200, body: signedRecord() },
+    );
+    await renderSignedIn(<HandoverRecordScreen />);
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Cho khách hàng ký" }));
+    await sign();
+    await fireEvent.press(screen.getByRole("button", { name: "Tiếp tục" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Xác nhận và ký" }));
+    await fireEvent.changeText(await screen.findByLabelText("Mã 6 số"), "123456");
+    await fireEvent.press(screen.getByRole("button", { name: "Xác nhận" }));
+
+    expect(await screen.findByText("Pixel 8")).toBeOnTheScreen();
+    expect(mediLab.sent[4]).toMatchObject({ method: "POST", url: `${API}/handover-records/12/sign` });
+    expect(mediLab.sent[4].body).toEqual(mediLab.sent[2].body);
+    expect(memoryFiles.size).toBe(0);
   });
 
   it("drops a kept signature once the record is signed", async () => {

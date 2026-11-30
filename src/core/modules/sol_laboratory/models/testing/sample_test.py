@@ -4,7 +4,6 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
 
-from odoo.addons.sol_laboratory.constants.approvals import STATE_NONE
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ACCREDITATION_SCOPE_LINE,
     MODEL_AUDIT_MIXIN,
@@ -333,8 +332,7 @@ class SampleTest(models.Model, SampleTestBase):
     def _result_refusal(self):
         """Why no result can be entered for the test now; empty when one can. A test the laboratory measures takes
         results only from the person who claimed its testing task. An outsourced test takes results once its
-        subcontractor received its dispatch, and its subcontractor's result waiting to be sent comes before any
-        other."""
+        subcontractor received its dispatch, while no reported result awaits approval or is approved."""
         self.ensure_one()
         test = self.sudo()
         if test.status not in MEASURABLE_STATUSES or test.sample_id.status not in OPEN_SAMPLE_STATUSES:
@@ -351,14 +349,6 @@ class SampleTest(models.Model, SampleTestBase):
         if not test.dispatch_ids.filtered(lambda dispatch: dispatch.status == "received"):
             return self.env._(
                 "%s is entered once its subcontractor received the dispatch that holds it.", test.display_name
-            )
-        if test.result_ids.filtered(
-            lambda result: result.is_reported and result.status == STATE_NONE and result.entered_by_id.share
-        ):
-            return self.env._(
-                "The subcontractor's result of %s waits to be sent; send it, or have it rejected, before entering "
-                "another.",
-                test.display_name,
             )
         return ""
 

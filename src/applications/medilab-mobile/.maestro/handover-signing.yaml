@@ -5,6 +5,7 @@ name: Handover signing
 env:
   LOGIN: demo.sample_delivery_staff
   PASSWORD: demo
+  SIGNING_SECRET: MEDILABDEMOSIGNINGKEY234567ABCDE
 ---
 - launchApp:
     clearState: true
@@ -47,6 +48,25 @@ env:
     timeout: 30000
 - tapOn:
     id: "handover-sign"
+# The phone has no signing window yet, so the staff member enters a code before the customer signs.
+- extendedWaitUntil:
+    visible:
+      id: "signing-code"
+    timeout: 30000
+- runScript:
+    file: scripts/signing-code.js
+    env:
+      SIGNING_SECRET: ${SIGNING_SECRET}
+- tapOn:
+    id: "signing-code"
+- inputText: ${output.signingCode}
+- hideKeyboard
+- tapOn:
+    id: "signing-code-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "signature-pad"
+    timeout: 30000
 - swipe:
     from:
       id: "signature-pad"

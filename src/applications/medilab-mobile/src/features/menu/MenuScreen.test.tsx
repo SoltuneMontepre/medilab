@@ -39,6 +39,8 @@ describe("MenuScreen", () => {
     ]);
     await fireEvent.press(screen.getByRole("button", { name: "Cài đặt thông báo" }));
     expect(router.push).toHaveBeenCalledWith("/notification-settings");
+    await fireEvent.press(screen.getByRole("button", { name: "Chữ ký của tôi" }));
+    expect(router.push).toHaveBeenCalledWith("/my-signature");
   });
 
   it("opens the calendar for every signed-in person", async () => {

@@ -73,18 +73,31 @@
                     </tbody>
                 </table>
             </t>
-            <t t-set="signers" t-value="report._print_signers(report_signers=not report._print_for_review())" />
+            <t t-set="signers" t-value="report._print_signers(report_signers=False)" />
             <div t-if="signers" class="medilab_signatures">
                 <div class="medilab_section" t-out="labels['signatures']" />
                 <table>
                     <tr>
                         <td t-foreach="signers" t-as="signer">
                             <div class="medilab_role" t-out="signer['level']" />
-                            <div class="medilab_signature" />
+                            <div class="medilab_signature">
+                                <img
+                                    t-if="signer['image']"
+                                    t-att-src="image_data_uri(signer['image'].raw)"
+                                    alt="Signature"
+                                />
+                            </div>
                             <div class="medilab_signer" t-out="signer['name']" />
                         </td>
                     </tr>
                 </table>
+            </div>
+            <!-- The report's own signatures are stamped here once its last level signs; the marker locates the box. -->
+            <div style="margin-top: 6mm; page-break-inside: avoid">
+                <strong t-out="labels['signed']" />
+                <div style="height: 48mm; width: 90mm; padding-left: 2mm; margin-top: 2mm">
+                    <span style="color: #fff; font-size: 2pt" t-out="report._signature_box_marker()" />
+                </div>
             </div>
             <div
                 t-if="not report._print_draft_mark() and report._digital_signing_enabled()"

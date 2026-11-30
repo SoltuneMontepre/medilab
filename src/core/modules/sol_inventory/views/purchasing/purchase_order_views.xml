@@ -99,7 +99,7 @@
                     invisible="state != 'draft' or approval_status != 'none' or not approval_can_sign"
                 />
                 <button
-                    name="action_sign"
+                    name="action_request_sign"
                     type="object"
                     string="Sign"
                     class="btn-success"

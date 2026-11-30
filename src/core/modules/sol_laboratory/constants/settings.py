@@ -25,6 +25,9 @@ DEFAULT_MACHINE_WARNING_DAYS = 7
 DIGITAL_SIGNING_PARAMETER = "sol_laboratory.digital_signing_enabled"
 SIGNING_CERTIFICATE_ALERT_PARAMETER = "sol_laboratory.signing_certificate_alert_days"
 DEFAULT_SIGNING_CERTIFICATE_ALERT_DAYS = 30
+SIGNING_CONFIRMATION_PARAMETER = "sol_laboratory.signing_confirmation_minutes"
+DEFAULT_SIGNING_CONFIRMATION_MINUTES = 10
+SIGNING_CONFIRMATION_LIMITS = (1, 60)
 QUALITY_REGISTRATION_WARNING_PARAMETER = "sol_laboratory.quality_registration_warning_days"
 DEFAULT_QUALITY_REGISTRATION_WARNING_DAYS = 30
 # Set once by the migration that adds the portal columns: the portal shows the mandatory notices written after it by code

@@ -9,9 +9,11 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERSON,
     MODEL_SAMPLE,
     MODEL_TEST_REPORT,
+    MODEL_TEST_REPORT_CANDIDATE,
     MODEL_TEST_REQUEST,
     MODEL_TEST_RESULT,
 )
+from odoo.addons.sol_laboratory.constants.report_templates import REVIEWED_CANDIDATE_CONTEXT
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REPORT_REPORT
 from odoo.addons.sol_laboratory.models.testing.test_report import ISSUED_STATUSES, OPEN_STATUSES
 from odoo.addons.sol_laboratory.services.laboratory_api import api_datetime
@@ -71,6 +73,10 @@ class TestReportMobile(models.Model, TestReportMobileBase):
         """The test report with its printed results and what the person may do with it, as the web's form shows them."""
         self.ensure_one()
         can_read_results = self.env[MODEL_TEST_RESULT]._has_permission("read")
+        can_read_candidates = self.env[MODEL_TEST_REPORT_CANDIDATE]._has_permission("read")
+        candidate = (
+            self._candidate() if can_read_results and can_read_candidates else self.env[MODEL_TEST_REPORT_CANDIDATE]
+        )
         results = self.result_ids.sorted("id") if can_read_results else self.env[MODEL_TEST_RESULT]
         conclusions = dict(results._fields["conclusion"]._description_selection(self.env))
         result_statuses = dict(results._fields["status"]._description_selection(self.env))
@@ -78,6 +84,7 @@ class TestReportMobile(models.Model, TestReportMobileBase):
             **self._mobile_values()[0],
             "digital_signing_pending": bool(self.digital_signing_pending),
             "can_view_pdf": self.status in ISSUED_STATUSES or can_read_results,
+            "candidate_id": candidate.id or None,
             "rejection_reason": self._approval_rejection_reason(),
             "results": [
                 {
@@ -101,8 +108,9 @@ class TestReportMobile(models.Model, TestReportMobileBase):
         }
 
     def _mobile_pdf(self):
-        """The report's PDF as the web prints it, read with the person's rights: its stored PDF once issued, or the
-        report rendered now, marked as a draft while _digital_signing_draft() is true."""
+        """The report's PDF to read or review, with the person's rights: its stored PDF once issued, the prepared
+        candidate PDF waiting for review when one exists and the person reads prepared PDFs, or the built-in report
+        marked as a draft while _digital_signing_draft() is true."""
         self.ensure_one()
         report_action = self.env.ref(TEST_REPORT_REPORT)
         try:
@@ -111,22 +119,33 @@ class TestReportMobile(models.Model, TestReportMobileBase):
                 pdf = bytes(self.attachment_id.raw or b"")
                 filename = self.attachment_id.name or self._digital_signing_filename()
             else:
-                pdf, _report_type = (
-                    self.env[MODEL_IR_ACTIONS_REPORT]
-                    .with_context(force_report_rendering=True)
-                    ._render_qweb_pdf(TEST_REPORT_REPORT, self.ids)
-                )
-                filename = self._digital_signing_filename()
+                # An unissued report prints results that are not released yet, so reading it requires result access.
+                self.env[MODEL_TEST_RESULT].check_access("read")
+                candidate = self._candidate()
+                if candidate and self.env[MODEL_TEST_REPORT_CANDIDATE]._has_permission("read"):
+                    self.check_access("read")
+                    candidate.with_env(self.env).check_access("read")
+                    attachment = candidate.sudo().attachment_id
+                    pdf = bytes(attachment.raw or b"")
+                    filename = attachment.name or self._digital_signing_filename()
+                else:
+                    pdf, _report_type = (
+                        self.env[MODEL_IR_ACTIONS_REPORT]
+                        .with_context(force_report_rendering=True)
+                        ._render_qweb_pdf(TEST_REPORT_REPORT, self.ids)
+                    )
+                    filename = self._digital_signing_filename()
         except AccessError as error:
             raise LaboratoryFileError(PERMISSION_DENIED, error.args[0]) from error
         report_action._audit_download(self.ids)
         return pdf, filename
 
-    def _sign_from_phone(self):
-        """Sign the report as the web's form does."""
+    def _sign_from_phone(self, candidate_id=None):
+        """Sign the report as the web's form does, naming the prepared PDF the signer reviewed when given."""
         self.ensure_one()
+        report = self.with_context(**{REVIEWED_CANDIDATE_CONTEXT: candidate_id}) if candidate_id is not None else self
         try:
-            self.action_sign()
+            report.action_sign()
         except AccessError as error:
             raise LaboratoryFileError(PERMISSION_DENIED, error.args[0]) from error
 

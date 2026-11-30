@@ -8,6 +8,7 @@ from odoo.fields import Domain
 from odoo.addons.sol_laboratory.constants.approvals import DECISION_REJECTED, DECISION_SIGNED
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_APPROVAL_LEVEL,
+    MODEL_IR_ATTACHMENT,
     MODEL_PERMISSION_MIXIN,
     MODEL_PERSON,
     MODEL_SIGNATURE,
@@ -57,6 +58,8 @@ class Signature(models.Model, SignatureBase):
         reason = fields.Text()
         # When the signer withdrew the signature; empty while it stands.
         withdrawn_at = fields.Datetime()
+        # Copy of the signer's signature image when they signed, which the signature prints; empty for a rejection.
+        signature_attachment_id = fields.Many2one(MODEL_IR_ATTACHMENT, string="Signature Image", ondelete="restrict")
 
     _document_idx = models.Index("(document_model, document_id)")
 
@@ -78,7 +81,10 @@ class Signature(models.Model, SignatureBase):
             if vals.get("withdrawn_at"):
                 raise UserError(self.env._("A signature is given in force; only withdrawing it records a withdrawal."))
             vals["withdrawn_at"] = False
-        return super().create(vals_list)
+        signatures = super().create(vals_list)
+        for signature in signatures.sudo().filtered("signature_attachment_id"):
+            signature.signature_attachment_id.write({"res_id": signature.id})
+        return signatures
 
     def write(self, vals):
         if not self.env.su or vals.keys() != {"withdrawn_at"} or not set(self.ids) <= WITHDRAWING_SIGNATURE_IDS.get():
@@ -88,6 +94,26 @@ class Signature(models.Model, SignatureBase):
     @api.ondelete(at_uninstall=False)
     def _unlink_except_on_uninstall(self):
         raise UserError(self.env._("A signature is withdrawn, not deleted."))
+
+    @api.model
+    def _image_copy(self, person):
+        """A copy of the person's current signature image for a signature about to be given; the signature claims it
+        when it is created."""
+        image = person._signing_image()
+        if not image:
+            return image
+        return (
+            self.env[MODEL_IR_ATTACHMENT]
+            .sudo()
+            .create(
+                {
+                    "name": image.name,
+                    "raw": bytes(image.raw),
+                    "mimetype": "image/png",
+                    "res_model": MODEL_SIGNATURE,
+                }
+            )
+        )
 
     @api.model
     def _in_use_domain(self):

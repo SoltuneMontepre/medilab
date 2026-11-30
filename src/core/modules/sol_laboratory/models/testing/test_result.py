@@ -5,6 +5,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.tools import format_datetime, formatLang
 
 from odoo.addons.sol_laboratory.constants.approvals import (
+    APPROVAL_SYSTEM_CONTEXT,
     STATE_APPROVED,
     STATE_NONE,
     STATE_REJECTED,
@@ -78,13 +79,12 @@ TEST_STATUS_BY_STATE = {
     STATE_APPROVED: "approved",
     STATE_REJECTED: "testing",
 }
+# What only a draft result changes: the measured value, its decimals, the text and when the measurement started.
+DRAFT_MEASUREMENT_FIELDS = frozenset({"value", "value_decimals", "value_text", "started_at"})
 # What the tester enters, and what was copied with it: edits stop once a signature stands.
 CONTENT_FIELDS = frozenset(
     {
-        "value",
-        "value_decimals",
-        "value_text",
-        "started_at",
+        *DRAFT_MEASUREMENT_FIELDS,
         "conclusion",
         *SOURCE_FIELDS,
         *LIMIT_FIELDS,
@@ -204,6 +204,9 @@ class TestResult(models.Model, TestResultBase):
         # The tester's assessment against the copied limit: pass, fail or insufficient basis; empty outside the requested
         # comparison.
         conclusion = fields.Selection([("pass", "Pass"), ("fail", "Fail"), ("insufficient", "Insufficient Basis")])
+        # True when the current user may assess the result against the regulation: on a draft, or before signing a
+        # result a subcontractor entered on the portal.
+        can_assess_conclusion = fields.Boolean(compute="_compute_can_assess_conclusion")
         # Where the result is in its approval.
         status = fields.Selection(
             [
@@ -247,6 +250,17 @@ class TestResult(models.Model, TestResultBase):
         signatures = self._approval_signatures()
         for result in self:
             result.signature_ids = signatures.get(result.id, self.env[MODEL_SIGNATURE])
+
+    @api.depends_context("uid")
+    @api.depends("status", "entered_by_id")
+    def _compute_can_assess_conclusion(self):
+        for result in self:
+            result.can_assess_conclusion = result.status == STATE_NONE or (
+                result.status == STATE_REQUESTED
+                and bool(result.sudo().entered_by_id.share)
+                and not result._approval_has_standing()
+                and result.approval_can_sign
+            )
 
     def _document_code(self):
         """A push and Medilab Mobile name a result by its sample's lab code."""
@@ -421,7 +435,23 @@ class TestResult(models.Model, TestResultBase):
             raise UserError(
                 self.env._("The system sets the sample test, entry, status and copied catalog values of a result.")
             )
+        if not self.env.su and not self.env.context.get(APPROVAL_SYSTEM_CONTEXT):
+            unsigned = self.filtered(lambda result: result.status != STATE_NONE and not result._approval_has_standing())
+            if DRAFT_MEASUREMENT_FIELDS & set(vals) and unsigned:
+                raise UserError(self.env._("Only a draft result can change its measured value or start time."))
+            if "conclusion" in vals and unsigned.filtered(lambda result: not result.can_assess_conclusion):
+                raise UserError(
+                    self.env._(
+                        "Only a draft result, or a subcontractor's result waiting for your approval, can be assessed."
+                    )
+                )
         return super().write(vals)
+
+    def _send_from_portal(self):
+        """A result a subcontractor entered on the portal goes straight to the head of department for approval."""
+        self.ensure_one()
+        self._approval_start()
+        self._approval_set_state(STATE_REQUESTED)
 
     def action_sign(self):
         self.ensure_one()
@@ -439,6 +469,12 @@ class TestResult(models.Model, TestResultBase):
                         "Assess the result against the regulation as pass, fail or insufficient basis before sending it."
                     )
                 )
+        elif self.status == STATE_REQUESTED and self.comparison_requested and not self.conclusion:
+            raise UserError(
+                self.env._(
+                    "Assess the result against the regulation as pass, fail or insufficient basis before approving it."
+                )
+            )
         return super().action_sign()
 
     def action_use_suggestion(self):
@@ -454,6 +490,10 @@ class TestResult(models.Model, TestResultBase):
     def action_withdraw(self):
         """A sent result taken back by its tester gives them their testing task again."""
         withdrawn = super().action_withdraw()
+        if self.status == STATE_NONE and self.sudo().entered_by_id.share and not self.replaces_id:
+            self._approval_start()
+            self.sudo()._approval_set_state(STATE_REQUESTED)
+            return withdrawn
         if self.status == STATE_NONE and self.is_reported:
             self.sudo().sample_test_id._reopen_testing_task()
         return withdrawn
@@ -530,6 +570,12 @@ class TestResult(models.Model, TestResultBase):
         it."""
         levels = self._approval_levels()
         return levels[:1] if len(levels) > 1 else levels.browse()
+
+    def _approval_next_level(self, rows):
+        level = super()._approval_next_level(rows)
+        if self.status != STATE_NONE and level == self._approval_sending_level():
+            return (self._approval_levels() - level).filtered(lambda other: other not in rows.level_id)[:1]
+        return level
 
     def _approval_final_level(self):
         """The last level of the result, the head of department's: its signer may approve a result they entered."""

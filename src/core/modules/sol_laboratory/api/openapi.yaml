@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: MediLab laboratory files API
-  version: 1.17.0
+  version: 1.18.0
   description: |
     The API Medilab Sync signs computers in with and reaches laboratory files through, and Medilab Mobile signs phones
     in with. Every refusal answers `{"error": {"code", "message"}}` with the HTTP status of its code; a device acts on
@@ -22,8 +22,9 @@ info:
     | `method_not_allowed` | 405 |
     | `folder_archived`, `folder_disabled`, `folder_sample_closed`, `folder_exists`, `locked`, `not_locked`, `upload_incomplete`, `upload_closed`, `action_refused`, `already_claimed`, `already_taken`, `result_warning` | 409 |
     | `too_large` | 413 |
-    | `not_eligible`, `not_lockable`, `not_editable`, `idempotency_conflict`, `mandatory_event` | 422 |
-    | `too_many_attempts` | 429 |
+    | `not_eligible`, `not_lockable`, `not_editable`, `idempotency_conflict`, `mandatory_event`, `invalid_code` | 422 |
+    | `confirmation_required` | 428 |
+    | `too_many_attempts`, `too_many_codes` | 429 |
     | `internal_error` | 500 |
     | `try_again`, `editing_unavailable`, `storage_unavailable` | 503 |
 servers:
@@ -904,6 +905,115 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
+  /me/signature:
+    get:
+      operationId: getMySignature
+      tags: [Me]
+      summary: Gives the person's signature image, whether they set up a signing authenticator and this phone's window.
+      description: |
+        `confirmed_until` is when this phone's signing window closes, and empty while it is closed.
+      responses:
+        "200":
+          description: The person's signature.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MySignature"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+    put:
+      operationId: setMySignature
+      tags: [Me]
+      summary: Sets or replaces the person's signature image.
+      description: |
+        The image is a PNG or JPEG drawn in the app's signature box or picked from the phone, at most 1 MiB once
+        decoded, and is kept as a PNG. It needs a signing authenticator, refused with `action_refused` without one, and
+        this phone's open signing window, refused with `confirmation_required` while it is closed. An image over the
+        limit is refused with `too_large`, and one that is neither PNG nor JPEG with `action_refused`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MySignatureImage"
+      responses:
+        "200":
+          description: The person's signature.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MySignature"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "413":
+          $ref: "#/components/responses/TooLarge"
+        "428":
+          $ref: "#/components/responses/ConfirmationRequired"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /signing-confirmation:
+    post:
+      operationId: confirmSigning
+      tags: [Me]
+      summary: Opens this phone's signing window with a code of the person's signing authenticator.
+      description: |
+        A good code lets the person sign on this phone without another code for the minutes of the settings. A wrong or
+        expired code is refused with `invalid_code`; after 5 wrong codes in a row codes are refused with
+        `too_many_codes` for 15 minutes, and `Retry-After` says when they are accepted again. A person without a
+        signing authenticator is refused with `action_refused`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SigningCode"
+      responses:
+        "200":
+          description: The window is open.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SigningConfirmation"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "422":
+          $ref: "#/components/responses/InvalidCode"
+        "429":
+          $ref: "#/components/responses/TooManyCodes"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
   /tasks/today:
     get:
       operationId: getTaskDay
@@ -1724,8 +1834,9 @@ paths:
         `confirmed` is sent only from the app's confirmation step, so signing is a deliberate action. The approval
         chain decides the level: a tester's signature sends the result, a head of department's approves it, and a head
         may approve a result they entered. Sending a draft the sanity check warns about without
-        `warnings_acknowledged` is refused with `result_warning`; any other refusal of the approval with
-        `action_refused`.
+        `warnings_acknowledged` is refused with `result_warning`; a closed signing window of the phone with
+        `confirmation_required`, after which the app sends a code to `/signing-confirmation` and signs again; any
+        other refusal of the approval, such as a person without a signature image, with `action_refused`.
       requestBody:
         required: true
         content:
@@ -1749,6 +1860,8 @@ paths:
           $ref: "#/components/responses/MethodNotAllowed"
         "409":
           $ref: "#/components/responses/SigningRefused"
+        "428":
+          $ref: "#/components/responses/ConfirmationRequired"
         "500":
           $ref: "#/components/responses/InternalError"
         "503":
@@ -1892,8 +2005,11 @@ paths:
         key is recorded as the device the record was signed on, the signed PDF is attached and emailed to the customer,
         and the record can no longer change. A signature over 1 MiB once decoded is refused with `too_large` before
         anything is stored, and one that is not a PNG with `invalid_request`. Signing again from the phone that signed
-        the record answers the signed record. Signing from any other phone, or a record without samples, is refused
-        with `action_refused`, and a person who may not edit the record with `permission_denied`.
+        the record answers the signed record. Signing from any other phone, a record without samples, or by anyone but
+        the staff member who took the samples, or one without a signature image or signing authenticator, is refused
+        with `action_refused`, and a person who may not edit the record with `permission_denied`. The staff member's
+        signature image is recorded with the customer's; while this phone's signing window is closed, signing is
+        refused with `confirmation_required`.
       requestBody:
         required: true
         content:
@@ -1921,6 +2037,8 @@ paths:
           $ref: "#/components/responses/ActionRefused"
         "413":
           $ref: "#/components/responses/TooLarge"
+        "428":
+          $ref: "#/components/responses/ConfirmationRequired"
         "500":
           $ref: "#/components/responses/InternalError"
         "503":
@@ -2171,10 +2289,11 @@ paths:
     get:
       operationId: downloadTestReportPdf
       tags: [Test reports]
-      summary: Downloads the test report's PDF as the web prints it, read with the person's rights.
+      summary: Downloads the test report's PDF to read or review, read with the person's rights.
       description: |
-        Answers the stored PDF of an issued report, or renders the report with the person's rights, marked as a draft
-        while `_digital_signing_draft()` is true. An unissued report requires permission to read results; without it,
+        Answers the stored PDF of an issued report. For an unissued report, which requires permission to read results,
+        answers the prepared candidate PDF waiting for review when one exists and the person reads prepared PDFs, or
+        renders the built-in report marked as a draft while `_digital_signing_draft()` is true; without result access,
         the route answers `permission_denied`.
       responses:
         "200":
@@ -2212,14 +2331,17 @@ paths:
       tags: [Test reports]
       summary: Signs the test report with the person's signature, issuing it as on the web.
       description: |
-        `confirmed` is sent only from the app's confirmation step, so signing is a deliberate action. Runs
-        `action_sign()`, including digital signing when enabled.
+        `confirmed` is sent only from the app's confirmation step, so signing is a deliberate action. Passes
+        `candidate_id` as `medilab_reviewed_candidate_id` when given, refusing with `action_refused` if another PDF was
+        prepared since the signer opened the report, and runs `action_sign()`, including digital signing when enabled;
+        while this phone's signing window is closed, signing is refused with `confirmation_required`, after which the
+        app sends a code to `/signing-confirmation` and signs again.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/SignatureConfirmation"
+              $ref: "#/components/schemas/TestReportSignature"
       responses:
         "200":
           description: The test report after signing.
@@ -2239,6 +2361,8 @@ paths:
           $ref: "#/components/responses/MethodNotAllowed"
         "409":
           $ref: "#/components/responses/ActionRefused"
+        "428":
+          $ref: "#/components/responses/ConfirmationRequired"
         "500":
           $ref: "#/components/responses/InternalError"
         "503":
@@ -2380,7 +2504,9 @@ paths:
       tags: [Change requests]
       summary: Approves the change request through its approval chain.
       description: |
-        `confirmed` is sent only from the app's confirmation step, so approving is a deliberate action.
+        `confirmed` is sent only from the app's confirmation step, so approving is a deliberate action. While this
+        phone's signing window is closed, approving is refused with `confirmation_required`, after which the app sends a
+        code to `/signing-confirmation` and approves again.
       requestBody:
         required: true
         content:
@@ -2406,6 +2532,8 @@ paths:
           $ref: "#/components/responses/MethodNotAllowed"
         "409":
           $ref: "#/components/responses/ActionRefused"
+        "428":
+          $ref: "#/components/responses/ConfirmationRequired"
         "500":
           $ref: "#/components/responses/InternalError"
         "503":
@@ -4757,6 +4885,50 @@ components:
         confirmed:
           description: Sent only from the app's confirmation step.
           const: true
+    MySignature:
+      type: object
+      additionalProperties: false
+      required: [has_signature, has_authenticator, confirmed_until, image]
+      properties:
+        has_signature:
+          type: boolean
+        has_authenticator:
+          description: Whether the person set up their signing authenticator, which they do on the web.
+          type: boolean
+        confirmed_until:
+          description: When this phone's signing window closes; empty while it is closed.
+          type: [string, "null"]
+          format: date-time
+        image:
+          description: The signature image as a PNG in base64; empty when the person keeps none.
+          type: [string, "null"]
+    MySignatureImage:
+      type: object
+      additionalProperties: false
+      required: [image]
+      properties:
+        image:
+          description: A PNG or JPEG in base64, at most 1 MiB once decoded.
+          type: string
+          minLength: 1
+    SigningCode:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code:
+          description: The 6-digit code the person's signing authenticator shows.
+          type: string
+          pattern: "^[0-9]{6}$"
+    SigningConfirmation:
+      type: object
+      additionalProperties: false
+      required: [confirmed_until]
+      properties:
+        confirmed_until:
+          description: When this phone's signing window closes.
+          type: string
+          format: date-time
     SupportRequestList:
       type: object
       additionalProperties: false
@@ -4970,6 +5142,7 @@ components:
         - issued_at
         - digital_signing_pending
         - can_view_pdf
+        - candidate_id
         - rejection_reason
         - results
         - actions
@@ -5003,6 +5176,9 @@ components:
           type: boolean
         can_view_pdf:
           type: boolean
+        candidate_id:
+          description: The prepared PDF waiting for review, which the PDF route serves and signing names; null when none.
+          type: [integer, "null"]
         rejection_reason:
           type: string
         results:
@@ -5011,6 +5187,18 @@ components:
             $ref: "#/components/schemas/TestReportResult"
         actions:
           $ref: "#/components/schemas/TestReportActions"
+    TestReportSignature:
+      type: object
+      additionalProperties: false
+      required: [confirmed]
+      properties:
+        confirmed:
+          description: Sent only from the app's confirmation step.
+          type: boolean
+          const: true
+        candidate_id:
+          description: The prepared PDF the signer reviewed, from the report's `candidate_id`.
+          type: [integer, "null"]
     TestReportRejection:
       type: object
       additionalProperties: false
@@ -5774,6 +5962,9 @@ components:
                 - already_claimed
                 - already_taken
                 - result_warning
+                - confirmation_required
+                - invalid_code
+                - too_many_codes
                 - too_many_attempts
                 - internal_error
                 - try_again
@@ -5965,6 +6156,45 @@ components:
                     properties:
                       code:
                         enum: [too_many_attempts]
+    ConfirmationRequired:
+      description: The phone's signing window is closed; the app asks for a code of the signing authenticator.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/Error"
+              - properties:
+                  error:
+                    properties:
+                      code:
+                        enum: [confirmation_required]
+    InvalidCode:
+      description: The signing code is wrong or expired.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/Error"
+              - properties:
+                  error:
+                    properties:
+                      code:
+                        enum: [invalid_code]
+    TooManyCodes:
+      description: Signing codes are refused for a while after too many wrong ones.
+      headers:
+        Retry-After:
+          $ref: "#/components/headers/RetryAfter"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/Error"
+              - properties:
+                  error:
+                    properties:
+                      code:
+                        enum: [too_many_codes]
     InternalError:
       description: The server failed; it logged the details under the answer's id.
       content:
