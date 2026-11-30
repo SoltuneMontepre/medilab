@@ -22,6 +22,13 @@ class TestPinnedBookings(PlanRevisionCase):
         self.z.with_user(self.head.user_id).write({"starts_at": THURSDAY + timedelta(hours=4)})
         self.assertEqual((self.z.starts_at, self.z.is_pinned), (THURSDAY + timedelta(hours=4), True))
 
+    def test_its_tester_moving_a_booking_the_head_pinned_keeps_the_pin(self):
+        self.z.with_user(self.head.user_id).write({"starts_at": THURSDAY})
+
+        self.z.with_user(self.tester.user_id).write({"starts_at": THURSDAY + timedelta(hours=4)})
+
+        self.assertEqual((self.z.starts_at, self.z.is_pinned), (THURSDAY + timedelta(hours=4), True))
+
     def test_a_booking_stays_pinned_while_it_runs_and_is_unpinned_when_cancelled(self):
         self.z.with_user(self.head.user_id).write({"starts_at": THURSDAY})
         self.assertTrue(self.z.is_pinned)

@@ -382,14 +382,22 @@ class TestResult(models.Model, TestResultBase):
         entered = results.filtered(lambda result: not result.replaces_id)
         tests = entered.sample_test_id.sudo()
         tests._start()
-        # Entering the result is when the measurement is done; a proposed booking is not needed.
+        # Entering the result starts the measurement, which holds its machine until the result is sent; a proposed
+        # booking is not needed.
         bookings = tests.booking_ids._open()
-        bookings.filtered(lambda booking: booking.status == "proposed")._set({"status": "cancelled"})
-        measured = bookings.filtered(lambda booking: booking.status in ACTIVE_STATUSES)
-        measured._set({"status": "done"})
+        bookings.filtered(lambda booking: booking.status == "scheduled")._set({"status": "in_progress"})
+        proposed = bookings.filtered(lambda booking: booking.status == "proposed")
+        proposed._set({"status": "cancelled"})
+        if proposed:
+            proposed._plan(proposed.department_id)
+        return results
+
+    def _release_machine(self):
+        """End the measurements of the results' sample tests, which frees their machines for the plan."""
+        bookings = self.sample_test_id.sudo().booking_ids.filtered(lambda booking: booking.status in ACTIVE_STATUSES)
+        bookings._set({"status": "done"})
         if bookings:
             bookings._plan(bookings.department_id)
-        return results
 
     @api.constrains("machine_id")
     def _check_machine(self):
@@ -475,7 +483,12 @@ class TestResult(models.Model, TestResultBase):
                     "Assess the result against the regulation as pass, fail or insufficient basis before approving it."
                 )
             )
-        return super().action_sign()
+        sending = self.status == STATE_NONE
+        signed = super().action_sign()
+        if sending:
+            # Sending the result ends its measurement, unless the tester marked it finished before.
+            self._release_machine()
+        return signed
 
     def action_use_suggestion(self):
         """The tester confirms the text suggested for a value below the LOD or LOQ, in each language the report may be

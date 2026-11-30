@@ -73,6 +73,16 @@ class TestOrderAccess(OrderCase):
         self.assertFalse(invoices_buttons(self.head))
         self.assertTrue(invoices_buttons(invoicing))
 
+    def test_the_laboratory_answers_stay_read_only_on_an_order_sales_may_edit(self):
+        arch = etree.fromstring(self.env[MODEL_SALE_ORDER].with_user(self.sales).get_view(view_type="form")["arch"])
+
+        def readonly(name):
+            return arch.xpath(f"//sheet//field[@name='{name}'][not(@invisible='True')]")[0].get("readonly")
+
+        for name in ("can_perform_reason", "in_time_reason", "turnaround_missing", "unmarked_tests"):
+            self.assertNotIn("order_can_edit", readonly(name) or "", name)
+        self.assertIn("order_can_edit", readonly("requested_date"))
+
     def test_a_salesperson_analyses_only_their_own_orders(self):
         mine = self.make_confirmed_order()
         theirs = self.make_confirmed_order()

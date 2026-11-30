@@ -1,7 +1,7 @@
 from freezegun import freeze_time
 from psycopg2 import IntegrityError
 
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
@@ -128,7 +128,7 @@ class TestParameterAuthorization(SchedulingCase):
                 }
             )
         booking = self.schedule(self.test, self.tester)
-        with self.assertRaises(ValidationError):
+        with self.assertRaisesRegex(UserError, "The scheduler sets"):
             self.as_person(booking, self.head).write({"person_id": self.trainee.id})
         self.assertEqual(booking.person_id, self.tester)
 

@@ -45,6 +45,30 @@ class TestResultMachineBooking(ResultCase):
         with self.assertRaises(UserError):
             result._book_machine(self.fast)
 
+    def test_a_machine_a_done_or_overrunning_measurement_held_is_not_offered(self):
+        result = self.as_person(self.enter(started_at=MONDAY + timedelta(hours=1)), self.tester)
+        bookings = self.env[MODEL_MACHINE_BOOKING]
+        bookings.create(
+            {
+                "machine_id": self.fast.id,
+                "sample_test_id": self.add_test().id,
+                "starts_at": MONDAY + timedelta(minutes=30),
+                "ends_at": MONDAY + timedelta(minutes=90),
+                "status": "done",
+            }
+        )
+        bookings.create(
+            {
+                "machine_id": self.slow.id,
+                "sample_test_id": self.add_test().id,
+                "starts_at": MONDAY - timedelta(hours=2),
+                "ends_at": MONDAY - timedelta(hours=1),
+                "status": "in_progress",
+            }
+        )
+
+        self.assertFalse(result.available_machine_ids)
+
     def test_only_the_tester_who_entered_a_draft_result_books_a_machine(self):
         result = self.enter()
 

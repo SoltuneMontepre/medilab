@@ -18,9 +18,11 @@ class TestTestResultEntry(ResultCase):
 
         self.assertEqual(result.machine_id, booking.machine_id)
         self.assertEqual(result.started_at, booking.starts_at)
-        self.assertEqual(booking.status, "done")
+        self.assertEqual(booking.status, "in_progress")
         result.write({"started_at": MONDAY})
         self.assertEqual(result.started_at, MONDAY)
+        self.send(result)
+        self.assertEqual(booking.status, "done")
 
     def test_a_result_saved_with_its_start_keeps_the_booking_and_machine(self):
         # The result form sends the start the tester may correct, which must not empty the booking and machine.
@@ -57,6 +59,7 @@ class TestTestResultEntry(ResultCase):
         retest = self.enter(value=0.009)
         self.assertEqual((retest.booking_id, retest.started_at), (second, second.starts_at))
         self.assertEqual(result.booking_id, first)
+        self.send(retest)
         self.assertEqual(second.status, "done")
 
     def test_a_result_takes_the_machine_of_the_booking_made_after_its_form_was_opened(self):

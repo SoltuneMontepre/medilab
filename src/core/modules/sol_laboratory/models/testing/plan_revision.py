@@ -95,6 +95,18 @@ class PlanRevision(models.Model, PlanRevisionBase):
         }
 
     @api.model
+    def _lock_department(self, department):
+        """Two recalculations of one department see each other's revisions: writing the department's row makes the later
+        one fail on a concurrent update, which retries it on what the first committed."""
+        self.env.cr.execute(
+            SQL(
+                "UPDATE %s SET write_date = write_date WHERE id = %s",
+                SQL.identifier(self.env[MODEL_DEPARTMENT]._table),
+                department.id,
+            )
+        )
+
+    @api.model
     def _renew(self, department, rows, reason, kind="urgent", values=None):
         """Make the department's open revision of the kind the one the recalculation gives: keep it when it proposes the
         same, cancel it and propose the new one otherwise, unless a head rejected that very revision. A revision for
@@ -129,8 +141,10 @@ class PlanRevision(models.Model, PlanRevisionBase):
             )
             for vals in moves
         }
-        if current and wanted == self._signature(current.move_ids):
+        if (current and wanted == self._signature(current.move_ids)) or not (current or wanted):
             return
+        # Only one recalculation of the department changes its revisions at a time, so it keeps one open revision.
+        revisions._lock_department(department)
         current.status = "cancelled"
         if not wanted:
             return

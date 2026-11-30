@@ -28,8 +28,9 @@ class TestResultMachine(models.Model, TestResultMachineBase):
         # True when the current user entered the draft result, it has no machine, is measured in-house and its way's
         # testing method is linked to a machine.
         can_book_machine = fields.Boolean(compute="_compute_can_book_machine")
-        # The machines linked to the way's testing method that are fit to use and have no other booking from the
-        # result's start for the duration of the method on them; empty when no machine can be booked.
+        # The machines linked to the way's testing method that are fit to use, have no other booking from the result's
+        # start for the duration of the method on them and are not held by a measurement running past its end; empty
+        # when no machine can be booked.
         available_machine_ids = fields.Many2many(
             MODEL_MACHINE, compute="_compute_available_machine_ids", string="Available Machines"
         )
@@ -56,12 +57,17 @@ class TestResultMachine(models.Model, TestResultMachineBase):
             for link in result._machine_links() if result.can_book_machine else []:
                 start, end = result._measurement_interval(link)
                 machine = link.machine_id
+                # A measurement that ran in the interval, done or not, and one still running past its end hold the
+                # machine.
                 busy = bookings.search_count(
                     [
                         ("machine_id", "=", machine.id),
-                        ("status", "in", ACTIVE_STATUSES),
                         ("starts_at", "<", end),
+                        "|",
+                        "&",
+                        ("status", "in", (*ACTIVE_STATUSES, "done")),
                         ("ends_at", ">", start),
+                        ("status", "=", "in_progress"),
                     ],
                     limit=1,
                 )

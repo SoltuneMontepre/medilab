@@ -10,6 +10,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PARAMETER_AUTHORIZATION,
 )
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_MACHINE_BOOKING_APPROVED
+from odoo.addons.sol_laboratory.models.testing.machine_booking import ACTIVE_STATUSES, _rooms_end
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_machine_booking as MachineBookingApprovalBase
@@ -78,7 +79,27 @@ class MachineBookingApproval(models.Model, MachineBookingApprovalBase):
             test = booking.sudo().sample_test_id
             test._check_bookable()
             self.env[MODEL_PARAMETER_AUTHORIZATION]._check_authorized(booking.person_id, test.parameter_id)
+            if test.booking_ids.filtered(lambda other: other.status in ACTIVE_STATUSES):
+                raise UserError(self.env._("%s is already holding a machine.", test.display_name))
             way = booking._proposed_way()
+            if not way:
+                raise UserError(
+                    self.env._(
+                        "No way of testing of %(booking)s uses %(method)s; open the plan again for its new slot.",
+                        booking=booking.display_name,
+                        method=booking.sudo().method_id.display_name,
+                    )
+                )
+            if booking._method_length(booking.machine_id, way) != end - start:
+                raise UserError(
+                    self.env._(
+                        "The slot of %s does not match its testing method on that machine; open the plan again for its "
+                        "new slot.",
+                        booking.display_name,
+                    )
+                )
+            if test.due_date and max(end, start + _rooms_end(booking._room_steps(way))) > test.due_date:
+                raise UserError(self.env._("No machine can finish %s before its due date.", booking.display_name))
             if test.parameter_method_id != way:
                 # The way's steps give the rooms the booking books.
                 test.parameter_method_id = way
