@@ -133,6 +133,26 @@ msgstr "%s chưa là khách hàng. Hãy tạo khách hàng trước."
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
+msgid ""
+"%s is not allowed to order on credit. Revise the quotation with an advance "
+"before confirming the order."
+msgstr ""
+"%s không được mua chịu. Hãy sửa báo giá với một khoản tạm ứng trước khi xác "
+"nhận đơn hàng."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_advance.py:0
+msgid ""
+"%s is not allowed to order on credit, so the quotation needs an advance. "
+"Allow the customer to order on credit first to send it without one."
+msgstr ""
+"%s không được mua chịu nên báo giá cần có tạm ứng. Hãy cho phép khách hàng "
+"mua chịu trước để gửi báo giá không tạm ứng."
+
+#. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/pricing/subcontract_cost.py:0
 msgid "%s is tested in-house, so it has no subcontract cost."
 msgstr "%s được thử tại phòng thí nghiệm nên không có chi phí thầu phụ."

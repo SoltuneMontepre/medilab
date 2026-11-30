@@ -2,6 +2,7 @@ from odoo.fields import Command
 
 from .common import PricingCase
 from odoo.addons.sol_commerce.constants.models import (
+    MODEL_CUSTOMER_SALES_TERMS,
     MODEL_ORDER_SAMPLE,
     MODEL_PRODUCT_TEMPLATE,
 )
@@ -150,6 +151,12 @@ class OrderCase(PricingCase):
     def set_drop_off(order):
         """The customer brings the samples to the laboratory on the first day it can."""
         order.write({"collection_method": COLLECTION_DROP_OFF, "expected_collection_date": order._collection_days()[0]})
+
+    def allow_credit(self):
+        """The Head of Sales allows the customer to order on credit, so it can be sent a quotation without an advance."""
+        return self.env[MODEL_CUSTOMER_SALES_TERMS].create(
+            {"customer_id": self.customer_record.id, "allow_credit": True}
+        )
 
     def pay_advance(self, order):
         """Record and verify the rest of the current advance."""

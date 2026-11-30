@@ -204,6 +204,7 @@ class TestQuotationAdvance(OrderCase):
         self.assertEqual(len(self.customer_notices(order)), 1)
 
     def test_only_the_head_of_sales_sends_without_an_advance(self):
+        self.allow_credit()
         order = self.make_quotable_order()
         order.advance_method = "none"
 
@@ -216,6 +217,17 @@ class TestQuotationAdvance(OrderCase):
         self.assertEqual(order._latest_quotation().status, "sent")
         self.assertFalse(order.sudo().invoice_ids)
         self.assertEqual(len(self.customer_notices(order)), 1)
+
+    def test_no_one_sends_without_an_advance_to_a_customer_not_allowed_credit(self):
+        order = self.make_quotable_order()
+        order.advance_method = "none"
+
+        for sender in (order.with_user(self.head), order):
+            with self.assertRaisesRegex(UserError, "not allowed to order on credit"):
+                sender.action_send_quotation()
+
+        self.assertFalse(order.quotation_ids)
+        self.assertFalse(order.sudo().payment_request_ids)
 
     def test_no_advance_is_only_offered_to_authorized_users(self):
         def choices_for(user):
@@ -258,6 +270,7 @@ class TestQuotationAdvance(OrderCase):
         self.assertFalse(order.show_unpaid_warning)
 
     def test_the_customer_accepts_a_quotation_sent_without_an_advance(self):
+        self.allow_credit()
         order = self.make_quotable_order()
         order.advance_method = "none"
         order.with_user(self.head).action_send_quotation()
@@ -278,6 +291,7 @@ class TestQuotationAdvance(OrderCase):
         self.assertEqual(order._latest_quotation().status, "sent")
 
     def test_a_salesperson_cannot_accept_for_the_customer(self):
+        self.allow_credit()
         order = self.make_quotable_order()
         order.advance_method = "none"
         order.with_user(self.head).action_send_quotation()
@@ -478,6 +492,7 @@ class TestQuotationAdvance(OrderCase):
         self.assertEqual(order._latest_quotation().status, "sent")
 
     def test_a_quotation_being_revised_cannot_be_accepted(self):
+        self.allow_credit()
         order = self.make_quotable_order()
         order.advance_method = "none"
         order.with_user(self.head).action_send_quotation()

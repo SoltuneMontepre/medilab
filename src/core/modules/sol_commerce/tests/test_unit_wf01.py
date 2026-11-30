@@ -15,7 +15,6 @@ from odoo.tools.safe_eval import safe_eval
 
 from .order_case import OrderCase
 from odoo.addons.sol_commerce.constants.models import (
-    MODEL_CUSTOMER_SALES_TERMS,
     MODEL_QUOTATION,
     MODEL_QUOTATION_SEND,
     MODEL_SALE_ORDER,
@@ -289,6 +288,7 @@ class TestUnitWf01(HttpCase, OrderCase):
         )
 
     def test_the_head_of_sales_sends_without_an_advance_and_no_payment_request(self):
+        self.allow_credit()
         order = self.make_quotable_order()
         form = self.send_dialog(order, self.head)
         form.advance_mode = "none"
@@ -406,7 +406,7 @@ class TestUnitWf01(HttpCase, OrderCase):
         self.assertTrue(self.header_button_shown(order, self.sales, "action_start_sample_collection"))
 
     def test_the_head_of_sales_confirms_a_credit_customer_s_sales_order_sent_without_an_advance(self):
-        self.env[MODEL_CUSTOMER_SALES_TERMS].create({"customer_id": self.customer_record.id, "allow_credit": True})
+        self.allow_credit()
         order = self.make_quotable_order()
         order.write({"source": "sales", "advance_method": "none", "user_id": self.head.id})
         samples = order.sample_ids
@@ -436,6 +436,7 @@ class TestUnitWf01(HttpCase, OrderCase):
         self.assertFalse(order.test_request_id)
 
     def test_sales_confirms_a_portal_order_the_customer_accepted_without_an_advance(self):
+        self.allow_credit()
         order = self.make_quotable_order()
         order.write({"advance_method": "none", "user_id": self.head.id})
         samples = order.sample_ids
@@ -446,5 +447,5 @@ class TestUnitWf01(HttpCase, OrderCase):
         order.with_user(self.head).action_confirm_order()
 
         self.assert_confirmed_with_expected_samples(order, samples)
-        self.assertFalse(order.on_credit)
-        self.assert_balance_requested(order, 0)
+        self.assertTrue(order.on_credit)
+        self.assertFalse(order.sudo().payment_request_ids)

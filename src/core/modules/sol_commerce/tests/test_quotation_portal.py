@@ -126,6 +126,7 @@ class TestQuotationPortal(AuditLookup, HttpCase, OrderCase):
         self.assertIn("Reason for declining", self.page().text)
 
     def send_without_an_advance(self):
+        self.allow_credit()
         self.order = self.make_quotable_order()
         self.order.advance_method = "none"
         self.order.with_user(self.head).action_send_quotation()

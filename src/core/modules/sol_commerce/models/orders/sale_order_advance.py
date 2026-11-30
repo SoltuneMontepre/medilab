@@ -58,6 +58,14 @@ class SaleOrderAdvance(models.Model, SaleOrderAdvanceBase):
         if self.advance_mode == ADVANCE_NONE:
             if not (self.env.su or self.env.user.has_group(ALL_ORDERS_GROUP)):
                 raise UserError(self.env._("Only the Head of Sales can send a quotation without an advance."))
+            if not self._allows_credit():
+                raise UserError(
+                    self.env._(
+                        "%s is not allowed to order on credit, so the quotation needs an advance. Allow the customer to "
+                        "order on credit first to send it without one.",
+                        self.customer_id.name,
+                    )
+                )
             return
         # Without an advance nothing is asked when sending, so the payment method may wait for the balance.
         if not self.payment_method:
