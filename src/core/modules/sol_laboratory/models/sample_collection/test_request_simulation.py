@@ -73,9 +73,10 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
         departments = self.env[MODEL_DEPARTMENT].browse()
         for _key, way in input_items:
             departments |= way.department_id
-        order_key = self._order_plan_key(start, urgent, answer_date)
-        initial_planned, held_items = self._collect_held_work(departments, urgent, exclude, order_key)
+        # One moment for the order and the held work, so that held work arriving now comes before an order arriving now.
         now = fields.Datetime.now()
+        order_key = self._order_plan_key(max(start, now), urgent, answer_date)
+        initial_planned, held_items = self._collect_held_work(departments, urgent, exclude, order_key, now)
         way_map = {way.id: way for _test, way, _arrival in held_items}
         for _key, way in input_items:
             if not way.subcontractor_id:
@@ -149,10 +150,11 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
         return (PRIORITY_RANKS[rank], answer_date or date.max, start, math.inf)
 
     @api.model
-    def _collect_held_work(self, departments, urgent, exclude, order_key=None):
+    def _collect_held_work(self, departments, urgent, exclude, order_key=None, now=None):
         """Return the proposed bookings in the departments, and the ordered expected tests with their resolved way and
         arrival, that the plan places before work of the order_key; without one, every proposed booking, or only the
-        urgent ones for urgent work, and every expected test, or only those of priority requests."""
+        urgent ones for urgent work, and every expected test, or only those of priority requests. now is the moment of
+        the calculation, at which held work without a collection appointment arrives."""
         bookings = self.env[MODEL_MACHINE_BOOKING].sudo()
         proposed = Domain("status", "=", "proposed") & Domain("starts_at", "!=", False)
         proposed &= Domain("department_id", "in", departments.ids)
@@ -206,7 +208,7 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
                 held_tests |= test
                 resolved_ways[test.id] = way
         appointments = self._collection_appointments(held_tests.sample_id.request_id)
-        now = fields.Datetime.now()
+        now = now or fields.Datetime.now()
         held_items = []
         for test in held_tests.sorted(lambda item: (item.sample_id.request_id.committed_date or date.max, item.id)):
             way = resolved_ways[test.id]

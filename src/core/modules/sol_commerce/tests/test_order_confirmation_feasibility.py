@@ -193,7 +193,9 @@ class TestOrderConfirmationFeasibility(OrderCase):
         order.with_user(self.sales).action_revise_quotation()
         order.with_user(self.sales).action_send_quotation()
 
-        self.assertGreater(order.committed_date, promised)
+        revised = order.committed_date
+        assert isinstance(revised, date)
+        self.assertGreater(revised, promised)
         self.assertEqual(order.sudo().payment_request_id.remaining_amount, 0)
         self.assertEqual(order.sudo()._verified_order_amount(), paid)
         order.with_user(self.sales).action_record_quotation_agreement("E-mail of the customer, 12/10/2026")
