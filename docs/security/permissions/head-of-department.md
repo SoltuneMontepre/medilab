@@ -10,6 +10,10 @@ The head of department runs the testing work of their department: its tasks, mac
 - Reads, records, changes and deletes the planned OverTime of their department's testers.
 - Reads the plan revisions of their department, and approves or rejects the moves of its bookings. Sales reads the plan revisions of every department to see which moves wait for a customer's agreement.
 
+## Laboratory files
+
+- Signs their computers in to Medilab Sync and creates folders they own, as a tester does.
+
 ## Testing statistics
 
 - Reads the testing statistics of their department only; the Lab Head reads those of every department.
