@@ -625,6 +625,7 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
                     "parameter_method_id": line.parameter_method_id.id,
                     "price_unit": line.price_unit,
                     "technical_price_unit": line.technical_price_unit,
+                    "manual_price": line.manual_price,
                     "discount": line.discount,
                     "tax_ids": [Command.set(persisted_ids(line.tax_ids))],
                     "sequence": line.sequence,

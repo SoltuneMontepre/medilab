@@ -17,15 +17,28 @@ else:
 class SaleOrderLinePrice(models.Model, SaleOrderLinePriceBase):
     _inherit = MODEL_SALE_ORDER_LINE
 
+    if not TYPE_CHECKING:
+        # Whether Sales set the line's price by hand, which the line then keeps instead of the catalog price.
+        manual_price = fields.Boolean(copy=False)
+
+    def write(self, vals):
+        # A price written other than from the catalog is one Sales set.
+        if "price_unit" in vals and "manual_price" not in vals:
+            vals = {**vals, "manual_price": True}
+        return super().write(vals)
+
     def _get_display_price(self):
         if self._catalog_lines():
             return self._catalog_price()
         return super()._get_display_price()
 
     def _lock_catalog_price(self, skip_unpriced=False):
-        """Give the open catalog lines the price of their pricing day. Skip_unpriced leaves a line whose item has no
-        price that day as it is, for a refresh after a price change; otherwise the line is refused."""
+        """Give the open catalog lines whose price Sales did not set the price of their pricing day. Skip_unpriced
+        leaves a line whose item has no price that day as it is, for a refresh after a price change; otherwise the
+        line is refused."""
         for line in self._catalog_lines() - self._frozen_lines():
+            if line.manual_price:
+                continue
             try:
                 price = line._catalog_price()
             except UserError:
@@ -33,7 +46,7 @@ class SaleOrderLinePrice(models.Model, SaleOrderLinePriceBase):
                     continue
                 raise
             # A price that differs from technical_price_unit is kept when the quantity changes.
-            line.write({"price_unit": price, "technical_price_unit": 0.0 if price else 1.0})
+            line.write({"price_unit": price, "technical_price_unit": 0.0 if price else 1.0, "manual_price": False})
 
     def _catalog_price(self):
         """The price of one unit of the line on its pricing day."""
