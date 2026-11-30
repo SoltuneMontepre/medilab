@@ -35,7 +35,7 @@ else:
 
 
 def _secret_mark(secret):
-    return hashlib.sha256((secret or "").encode()).hexdigest()[:16] if secret else ""
+    return hashlib.sha256(secret.encode()).hexdigest()[:16] if secret else ""
 
 
 # Nhân Sự: the signature image a person keeps and the signing authenticator that confirms their signatures.

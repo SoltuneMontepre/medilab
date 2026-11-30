@@ -30,7 +30,7 @@ function totp(secret, moment = Date.now()) {
 }
 
 // A fresh code of the secret whose 30-second step has not been used yet in this run.
-function nextSigningCode(secret, scope = "") {
+async function nextSigningCode(secret, scope = "") {
   const bucket = `${secret}:${scope}`;
   const nowCounter = Math.floor(Date.now() / 1000 / TIMESTEP);
   const previous = lastCounters.get(bucket) ?? 0;
@@ -43,7 +43,8 @@ function nextSigningCode(secret, scope = "") {
     return totpAtCounter(secret, nowCounter + 1);
   }
   const waitMs = Math.max(50, previous * TIMESTEP * 1000 - Date.now() + 100);
-  return new Promise((resolve) => setTimeout(() => resolve(nextSigningCode(secret, scope)), waitMs));
+  await new Promise((resolve) => setTimeout(resolve, waitMs));
+  return nextSigningCode(secret, scope);
 }
 
 function wrongSigningCode(secret) {

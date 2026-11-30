@@ -136,7 +136,9 @@ class TestReportSignatureStamp(ReportPreparationCase):
             for control in list(root.findall(".//w:sdt", ns)):
                 tag = control.find("w:sdtPr/w:tag", ns)
                 if tag is not None and tag.get(f"{{{ns['w']}}}val") == "medilab:report_signatures":
-                    control.getparent().remove(control)
+                    parent = control.getparent()
+                    if parent is not None:
+                        parent.remove(control)
             rebuilt = io.BytesIO()
             with zipfile.ZipFile(rebuilt, "w", zipfile.ZIP_DEFLATED) as target:
                 for info in archive.infolist():

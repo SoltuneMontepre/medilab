@@ -12,10 +12,10 @@ test("codes match the RFC 6238 vectors", () => {
   assert.equal(totp(RFC_SECRET, 20_000_000_000_000), "353130");
 });
 
-test("the task gives distinct codes across consecutive calls and a wrong code outside the window", () => {
+test("the task gives distinct codes across consecutive calls and a wrong code outside the window", async () => {
   const tasks = signingTasks(RFC_SECRET);
-  const first = tasks.signingCode({ login: "tester" });
-  const second = tasks.signingCode({ login: "tester" });
+  const first = await tasks.signingCode({ login: "tester" });
+  const second = await tasks.signingCode({ login: "tester" });
   const wrong = tasks.wrongSigningCode();
   assert.match(first, /^\d{6}$/);
   assert.match(second, /^\d{6}$/);
