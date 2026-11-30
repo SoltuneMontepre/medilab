@@ -25,6 +25,7 @@ from . import (
     job_run,
     mobile_device,
     mobile_release_settings,
+    overview,
     permission,
     person,
     res_config_settings,

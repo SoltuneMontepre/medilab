@@ -2621,6 +2621,7 @@ msgstr "Ghi chú gửi phiếu"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__department_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_plan_revision_search
+#: model:ir.model.fields,field_description:sol_laboratory.field_res_users__person_department_id
 msgid "Department"
 msgstr "Phòng Ban"
 
@@ -7931,6 +7932,7 @@ msgstr "Vai Trò: administrator"
 #: model:ir.ui.menu,name:sol_laboratory.menu_role
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_permission_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_person_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_res_users__person_role_tags
 msgid "Roles"
 msgstr "Vai Trò"
 
@@ -10946,6 +10948,7 @@ msgstr "Xem nhân sự của tổ mình"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_hr_department_team_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_hr_department_team_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_person_search
+#: model:ir.model.fields,field_description:sol_laboratory.field_res_users__person_team_id
 msgid "Team"
 msgstr "Tổ"
 
@@ -20744,3 +20747,61 @@ msgstr "Khoảng thời gian lịch phải kết thúc sau thời điểm bắt 
 #: code:addons/sol_laboratory/models/tasks/calendar_event_mobile.py:0
 msgid "The parameter %s must be an ISO 8601 date and time."
 msgstr "Tham số %s phải là ngày giờ theo định dạng ISO 8601."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/overview.py:0
+msgid "Due in the next 3 days"
+msgstr "Đến hạn trong 3 ngày tới"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/overview.py:0
+msgid "Due today"
+msgstr "Đến hạn hôm nay"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/system/overview/overview.xml:0
+msgid "Nothing to show: you can read none of the documents counted here."
+msgstr ""
+"Không có gì để hiển thị: bạn không được đọc chứng từ nào được đếm ở đây."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/overview.py:0
+msgid "On the way to a department"
+msgstr "Đang giao đến phòng ban"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/system/overview/overview.xml:0
+#: model:ir.actions.client,name:sol_laboratory.action_medilab_overview
+#: model:ir.model,name:sol_laboratory.model_medilab_overview
+#: model:ir.ui.menu,name:sol_laboratory.menu_reports_overview
+msgid "Overview"
+msgstr "Bảng thông tin"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/overview.py:0
+msgid "Received by a department"
+msgstr "Phòng ban đã nhận"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/system/overview/overview.xml:0
+msgid "Refresh"
+msgstr "Làm mới"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/overview.py:0
+msgid "Rejected results"
+msgstr "Kết quả bị từ chối"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/overview.py:0
+msgid "Samples expected"
+msgstr "Mẫu chờ nhận"

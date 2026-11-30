@@ -26,3 +26,6 @@ SUPPORT_READ_ACCESS = "sol_laboratory.access_permission_support_request_read_all
 SUPPORT_EDIT_ACCESS = "sol_laboratory.access_permission_support_request_edit_all"
 VIETNAM = "base.vn"
 VND = "base.VND"
+# The lists the overview counts and opens.
+INVOICE_ACTION = "sol_commerce.action_medilab_invoice"
+ORDER_ACTION = "sol_commerce.action_medilab_sale_order"

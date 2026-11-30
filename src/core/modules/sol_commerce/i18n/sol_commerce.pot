@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 02:45+0000\n"
-"PO-Revision-Date: 2026-11-28 02:45+0000\n"
+"POT-Creation-Date: 2026-11-30 04:50+0000\n"
+"PO-Revision-Date: 2026-11-30 04:50+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -53,6 +53,14 @@ msgstr ""
 msgid ""
 "%(open)s unclaimed collection(s) already overlap this window (with "
 "%(buffer)s min travel buffer) for %(free)s available staff."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_confirmation_feasibility.py:0
+msgid ""
+"%(order)s cannot be confirmed: %(reason)s Revise the quotation with the "
+"customer."
 msgstr ""
 
 #. module: sol_commerce
@@ -806,6 +814,11 @@ msgid "A template selection needs a whole quantity of at least 1."
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__cannot_perform_yet
+msgid "A test cannot be performed yet"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.constraint,message:sol_commerce.constraint_medilab_parameter_price_parameter_unique
 msgid "A test parameter has only one price, archived prices included."
 msgstr ""
@@ -1491,8 +1504,18 @@ msgid "Browse the catalog"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__can_perform
+msgid "Can Be Performed"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__can_invoice_credit_order
 msgid "Can Invoice Credit Order"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__can_perform_reason
+msgid "Can Perform Reason"
 msgstr ""
 
 #. module: sol_commerce
@@ -1557,6 +1580,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__order_status__cancelled
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_search
 msgid "Cancelled"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__not_before_date
+msgid "Cannot finish before the promised date"
 msgstr ""
 
 #. module: sol_commerce
@@ -1904,9 +1932,24 @@ msgid "Confirmed At"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__confirmation_warning
+msgid "Confirmed Despite"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Confirmed although the laboratory answered:"
+msgstr ""
+
+#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/sale_order.py:0
 msgid "Confirmed by accounting"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_res_config_settings__confirmation_feasibility
+msgid "Confirming an Order That Is No Longer Feasible"
 msgstr ""
 
 #. module: sol_commerce
@@ -3187,6 +3230,16 @@ msgid "In Force"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__in_time
+msgid "In Time"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__in_time_reason
+msgid "In Time Reason"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
 msgid "In the portal"
 msgstr ""
@@ -3441,6 +3494,12 @@ msgid "Late"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/system/overview.py:0
+msgid "Left to pay"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__line_ids
 msgid "Lines"
 msgstr ""
@@ -3649,6 +3708,12 @@ msgid "New templates can only contain new selections."
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__can_perform__no
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__in_time__no
+msgid "No"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__advance_method__none
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__advance_mode__none
 msgid "No advance"
@@ -3717,6 +3782,11 @@ msgid "No standard turnaround yet:"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__no_equipment
+msgid "No suitable equipment"
+msgstr ""
+
+#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/invoice_document.py:0
 #: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
@@ -3752,6 +3822,12 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_search
 msgid "Not taken"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__can_perform__unknown
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__in_time__unknown
+msgid "Not yet assessable"
 msgstr ""
 
 #. module: sol_commerce
@@ -4261,6 +4337,11 @@ msgstr ""
 #: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
 msgid "Overpayment"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_overview
+msgid "Overview"
 msgstr ""
 
 #. module: sol_commerce
@@ -5445,6 +5526,11 @@ msgid "Reference"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__res_config_settings__confirmation_feasibility__refuse
+msgid "Refuse"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__regulation_id
 msgid "Regulation"
 msgstr ""
@@ -6464,6 +6550,11 @@ msgid ""
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__lab_data_incomplete
+msgid "The laboratory's data is incomplete"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.constraint,message:sol_commerce.constraint_medilab_quotation_code_unique
 msgid "The number of a quotation must be unique."
 msgstr ""
@@ -6479,6 +6570,11 @@ msgstr ""
 msgid ""
 "The order is cancelled and the laboratory will not work on it. This cannot "
 "be undone."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__order_incomplete
+msgid "The order is incomplete"
 msgstr ""
 
 #. module: sol_commerce
@@ -6556,6 +6652,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/order_template_line.py:0
 msgid "The product no longer represents a parameter or package."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__date_passed
+msgid "The promised date has passed"
 msgstr ""
 
 #. module: sol_commerce
@@ -6656,6 +6757,11 @@ msgstr ""
 msgid ""
 "The source order's customer has changed. This template cannot be reused. "
 "Archive or delete it, then save a new template from the correct order."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__subcontractor_unavailable
+msgid "The subcontractor cannot take a test"
 msgstr ""
 
 #. module: sol_commerce
@@ -6973,6 +7079,15 @@ msgid "Unclaimed sample collections"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,help:sol_commerce.field_res_config_settings__confirmation_feasibility
+msgid ""
+"Under Warn, Sales confirms an order the laboratory can no longer perform or "
+"finish by its expected return date, and the order keeps the reason; under "
+"Refuse, it is not confirmed. Choose Refuse only once the laboratory's "
+"authorizations and the open quotations are reviewed."
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_base_module_uninstall
 msgid ""
 "Uninstalling E-commerce deletes its data and the link between orders and "
@@ -6990,6 +7105,11 @@ msgstr ""
 #: code:addons/sol_commerce/models/invoicing/invoice_document.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
 msgid "Unit Price"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__unmarked_tests
+msgid "Unmarked Tests"
 msgstr ""
 
 #. module: sol_commerce
@@ -7084,8 +7204,23 @@ msgid "Waiting"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__waiting_agreement_count
+msgid "Waiting Agreement Count"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__waiting_agreement_day
+msgid "Waiting Agreement Day"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__result_status__payment_hold
 msgid "Waiting for full payment"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__res_config_settings__confirmation_feasibility__warn
+msgid "Warn"
 msgstr ""
 
 #. module: sol_commerce
@@ -7161,6 +7296,12 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
 msgid "Wrong phone or e-mail?"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__can_perform__yes
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__in_time__yes
+msgid "Yes"
 msgstr ""
 
 #. module: sol_commerce
@@ -7354,65 +7495,6 @@ msgid ""
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
-#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
-msgid "working days of receiving the samples"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__can_perform
-msgid "Can Be Performed"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__can_perform_reason
-msgid "Can Perform Reason"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__in_time
-msgid "In Time"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__in_time_reason
-msgid "In Time Reason"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__can_perform__no
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__in_time__no
-msgid "No"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__can_perform__unknown
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__in_time__unknown
-msgid "Not yet assessable"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__unmarked_tests
-msgid "Unmarked Tests"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__waiting_agreement_count
-msgid "Waiting Agreement Count"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__waiting_agreement_day
-msgid "Waiting Agreement Day"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__can_perform__yes
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__in_time__yes
-msgid "Yes"
-msgstr ""
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "tests print without the accreditation or quality registration mark."
 msgstr ""
@@ -7425,78 +7507,7 @@ msgid ""
 msgstr ""
 
 #. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_confirmation_feasibility.py:0
-msgid ""
-"%(order)s cannot be confirmed: %(reason)s Revise the quotation with the "
-"customer."
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__cannot_perform_yet
-msgid "A test cannot be performed yet"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__not_before_date
-msgid "Cannot finish before the promised date"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__confirmation_warning
-msgid "Confirmed Despite"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
-msgid "Confirmed although the laboratory answered:"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_res_config_settings__confirmation_feasibility
-msgid "Confirming an Order That Is No Longer Feasible"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__no_equipment
-msgid "No suitable equipment"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__res_config_settings__confirmation_feasibility__refuse
-msgid "Refuse"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__lab_data_incomplete
-msgid "The laboratory's data is incomplete"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__order_incomplete
-msgid "The order is incomplete"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__date_passed
-msgid "The promised date has passed"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__subcontractor_unavailable
-msgid "The subcontractor cannot take a test"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,help:sol_commerce.field_res_config_settings__confirmation_feasibility
-msgid ""
-"Under Warn, Sales confirms an order the laboratory can no longer perform or "
-"finish by its expected return date, and the order keeps the reason; under "
-"Refuse, it is not confirmed. Choose Refuse only once the laboratory's "
-"authorizations and the open quotations are reviewed."
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__res_config_settings__confirmation_feasibility__warn
-msgid "Warn"
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+msgid "working days of receiving the samples"
 msgstr ""

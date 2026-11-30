@@ -7573,3 +7573,14 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_commerce.selection__res_config_settings__confirmation_feasibility__warn
 msgid "Warn"
 msgstr "Cảnh báo"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/system/overview.py:0
+msgid "Left to pay"
+msgstr "Còn phải thu"
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_overview
+msgid "Overview"
+msgstr "Bảng thông tin"
