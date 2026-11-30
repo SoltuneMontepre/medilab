@@ -72,7 +72,9 @@ Acceptance criteria:
 | One level each | A person signs at most one level of a document version. The only exception is a Head of Department approving a result they entered. |
 | Chain levels | A document keeps the chain levels it had when its signing process started; a changed chain applies only to signing processes started afterwards. The signing process of a document version starts with its first signature or rejection. |
 | Absent signers | A level can be signed by any holder of its role, or by a holder of a higher level's role in the same chain, in their own name; that person then signs no other level of the document version. When no holder of the top level is available, an administrator gives its role to a backup for a limited time, recorded in the audit trail. Overdue signing tasks remind their assignees. |
-| What is recorded | For every signature: the signer, their role and level, the time, and the document version signed, with the hash of its content for a document whose content has one, such as a laboratory file version. The signer is the logged-in user; signing needs a deliberate action (and confirmation), not just opening the document. |
+| What is recorded | For every signature: the signer, their role and level, the time, the document version signed, with the hash of its content for a document whose content has one, such as a laboratory file version, and a copy of the signer's signature image. The signer is the logged-in user; signing needs a deliberate action (and confirmation), not just opening the document. |
+| Signature image | Each person keeps their handwritten signature in their account, drawn on the screen or uploaded, and only they set it. A person without one cannot sign. Printed documents show the image each signature copied when it was given. |
+| Confirmation | Signing is confirmed with a code from the person's authenticator app, set up for signing only; it does not change how anyone signs in. A good code lets them sign again on the same browser or phone for a few minutes, 10 by default, without another code. |
 | Rejection        | A signer can reject with a reason instead of signing. The reason is kept and the requester is notified.                                                                                                                  |
 | Documents        | Quotations, test results and any other document type that has an approval chain. Invoices have none.                                                                                                              |
 
@@ -95,6 +97,8 @@ Acceptance criteria:
 - A provider outage preserves the approvals and retries digital signing. A test report is issued only after its signed PDF is stored; retries cannot issue stale content or notify the customer twice.
 - With digital signing off, a test report stores and issues its approved PDF without a digital signature.
 - The signature record shows the signer, role, time and document version for every level.
+- A person signs without drawing their signature again, and the printed document shows it; replacing it later leaves documents signed before unchanged.
+- Signing without a signature image, without a signing authenticator or without a current authenticator code is refused; within the confirmation window on the same browser or phone, no code is asked again.
 - A person who signed one level of a document version cannot sign another level of it, except a Head of Department approving a result they entered.
 - Changing a chain leaves the levels of a document whose signing has started unchanged.
 - A holder of a higher level's role can sign a lower level in their own name, and then cannot sign their own level of that version.

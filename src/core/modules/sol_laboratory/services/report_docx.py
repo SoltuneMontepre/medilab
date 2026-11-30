@@ -11,6 +11,7 @@ from lxml import etree
 from PIL import Image, UnidentifiedImageError
 
 from odoo.addons.sol_laboratory.constants.report_templates import BINDING_TAG_PREFIX
+from odoo.addons.sol_laboratory.services.report_stamp import BOX_HEIGHT_TWIPS, BOX_WIDTH_TWIPS, MARKER_HALF_POINTS
 
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 NS = {"w": W}
@@ -109,8 +110,15 @@ def details(rows):
 
 def signatures(signers):
     """A block of a block binding: each signer's level over the room to sign and the signer's name, side by side. A
-    signer is (level, name), or (level, name, picture) with the bytes of the signature to print in that room."""
+    signer is (level, name), or (level, name, picture) with the signature to print in that room: its bytes, or its key
+    in the images fill() gets."""
     return ("signatures", [tuple(signer) for signer in signers])
+
+
+def signature_box(marker):
+    """A block of a block binding: the empty box of a report's own signatures, with its marker in tiny white text at
+    its top left corner."""
+    return ("signature_box", marker)
 
 
 def bindings(docx):
@@ -128,16 +136,32 @@ def block_bindings(docx):
     return {name for root in _parts(docx).values() for name, control in _controls(root) if _is_block(_content(control))}
 
 
-def fill(docx, values):
+def fill(docx, values, images=None):
     """The document with each binding named in values holding its value, locked: a text for a scalar binding, a list
-    of paragraph() and table() blocks for a block binding."""
+    of paragraph(), table(), details(), signatures() and signature_box() blocks for a block binding. images gives the
+    bytes of each picture a signatures() block names by a key."""
     parts = _parts(docx)
-    media = _Media()
+    media = _Media(images or {})
     for filename, root in parts.items():
         for name, control in list(_controls(root)):
             if name in values:
                 _set(control, values[name], media if filename == BODY else None)
     return _write(docx, parts, media)
+
+
+def with_block(docx, name, label):
+    """The document with a block binding under its heading at the end of its body, when it has none of that name."""
+    parts = _parts(docx)
+    if any(found == name for root in parts.values() for found, _control in _controls(root)):
+        return docx
+    body = parts[BODY].find("w:body", NS)
+    section = body.find("w:sectPr", NS)
+    for element in (_paragraph(label, bold=True), _control(name, _paragraph(f"[{label}]"))):
+        if section is not None:
+            section.addprevious(element)
+        else:
+            body.append(element)
+    return _write(docx, parts)
 
 
 def starter(title, letterhead, number, labels, sections):
@@ -224,7 +248,9 @@ def _write(docx, parts, media=None):
 class _Media:
     """The pictures a filled body prints, each stored once, with the relationship that names it."""
 
-    def __init__(self):
+    def __init__(self, images):
+        # The bytes of the pictures the blocks name by a key.
+        self.images = images
         # Relationship id of each picture, by its file name in the package.
         self.pictures = {}
         self._data = {}
@@ -329,6 +355,8 @@ def _block(item, media=None):
         return _details(*values)
     if kind == "signatures":
         return _signatures(*values, media)
+    if kind == "signature_box":
+        return _signature_box(*values)
     return _table(*values)
 
 
@@ -366,7 +394,10 @@ def _signatures(signers, media=None):
         for (level, name, *picture), width in zip(signers[start : start + SIGNERS_PER_ROW], widths, strict=False):
             cell = _cell(line, width)
             cell.append(_paragraph(level, bold=True, align=CENTER))
-            signed = _picture(picture[0], media) if picture and picture[0] and media else None
+            data = picture[0] if picture else None
+            if media and isinstance(data, str):
+                data = media.images.get(data)
+            signed = _picture(data, media) if data and media else None
             if signed is not None:
                 cell.append(signed)
             else:
@@ -407,6 +438,37 @@ def _picture(data, media):
     etree.SubElement(transform, f"{{{A}}}ext", size)
     etree.SubElement(etree.SubElement(shape, f"{{{A}}}prstGeom", {"prst": "rect"}), f"{{{A}}}avLst")
     return line
+
+
+def _signature_box(marker):
+    # A one-cell table of the box's size; the marker is the only text, so the stamp covers everything printed in it.
+    grid = etree.Element(_w("tbl"))
+    properties = etree.SubElement(grid, _w("tblPr"))
+    etree.SubElement(properties, _w("tblW"), {_w("w"): str(BOX_WIDTH_TWIPS), _w("type"): "dxa"})
+    etree.SubElement(properties, _w("tblLayout"), {_w("type"): "fixed"})
+    borders = etree.SubElement(properties, _w("tblBorders"))
+    for side in ("top", "left", "bottom", "right"):
+        etree.SubElement(borders, _w(side), {_w("val"): "single", _w("sz"): "4", _w("space"): "0", _w("color"): "auto"})
+    etree.SubElement(etree.SubElement(grid, _w("tblGrid")), _w("gridCol"), {_w("w"): str(BOX_WIDTH_TWIPS)})
+    row = etree.SubElement(grid, _w("tr"))
+    etree.SubElement(
+        etree.SubElement(row, _w("trPr")), _w("trHeight"), {_w("val"): str(BOX_HEIGHT_TWIPS), _w("hRule"): "exact"}
+    )
+    cell = etree.SubElement(row, _w("tc"))
+    etree.SubElement(etree.SubElement(cell, _w("tcPr")), _w("tcW"), {_w("w"): str(BOX_WIDTH_TWIPS), _w("type"): "dxa"})
+    line = etree.SubElement(cell, _w("p"))
+    etree.SubElement(
+        etree.SubElement(line, _w("pPr")),
+        _w("spacing"),
+        {_w("before"): "0", _w("after"): "0", _w("line"): "240", _w("lineRule"): "auto"},
+    )
+    run = etree.SubElement(line, _w("r"))
+    style = etree.SubElement(run, _w("rPr"))
+    etree.SubElement(style, _w("color"), {_w("val"): "FFFFFF"})
+    etree.SubElement(style, _w("sz"), {_w("val"): str(MARKER_HALF_POINTS)})
+    node = etree.SubElement(run, _w("t"))
+    node.text = marker
+    return grid
 
 
 def _shares(weights):

@@ -82,6 +82,7 @@ class TestUnitWf05Portal(HttpCase, DispatchCase):
         self.assert_entered(page, result)
 
     def test_a_decimal_comma_entered_on_the_portal_is_stored_as_a_number(self):
+        self.northern_way._applicability(self.sample_type).result_decimals = 2
         dispatch = self.receive_dispatch(self.outsource())
         self.sign_in()
 
@@ -89,6 +90,8 @@ class TestUnitWf05Portal(HttpCase, DispatchCase):
 
         result = self.results()
         self.assertEqual(result.value, 0.008)
+        self.assertEqual(result.value_decimals, 3)
+        self.assertIn("0.008", self.plain(page))
         self.assert_entered(page, result)
 
     def test_a_text_result_entered_on_the_portal_is_shown(self):
@@ -135,7 +138,6 @@ class TestUnitWf05Portal(HttpCase, DispatchCase):
     def test_a_new_result_entered_on_the_portal_after_a_rejection_shows_with_its_author(self):
         dispatch = self.receive_dispatch(self.outsource())
         rejected = self.enter_on_portal(dispatch, "7")
-        self.send_portal_result(rejected, conclusion="fail")
         self.as_person(rejected, self.head).action_reject("The blank was contaminated; measure it again.")
         self.sign_in()
 

@@ -22,6 +22,9 @@
                     <setting id="signing_certificate_alert_setting" invisible="not digital_signing_enabled">
                         <field name="signing_certificate_alert_days" class="o_light_label" />
                     </setting>
+                    <setting id="signing_confirmation_setting">
+                        <field name="signing_confirmation_minutes" class="o_light_label" />
+                    </setting>
                 </block>
             </xpath>
         </field>

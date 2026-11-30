@@ -216,7 +216,7 @@ describe("WF-04 manual test cases: unusual result warning", () => {
           .and("not.contain", sample.name)
           .and("not.contain", sample.customer);
         cy.signRecord();
-        cy.get(`${ACTIONS} button[name=action_sign]`).should("not.exist");
+        cy.get(`${ACTIONS} button[name=action_request_sign]`).should("not.exist");
         cy.readRecord(result, ["status"]).its("status").should("eq", "approved");
       });
     });
@@ -302,7 +302,7 @@ describe("WF-04 manual test cases: laboratory folders and signing", () => {
         cy.signInAs("tester");
         cy.openRecord({ model: "medilab.laboratory.file.version", id: saved.version.id });
         cy.get(".o_form_view .o_field_widget[name=number]").should("contain", "1");
-        cy.get(`${ACTIONS} button[name=action_sign]`).should("not.exist");
+        cy.get(`${ACTIONS} button[name=action_request_sign]`).should("not.exist");
         cy.contains(`${ACTIONS} button`, /^Reject$/).should("not.exist");
         callRefused("medilab.laboratory.file.version", "action_sign", [[saved.version.id]]).should("eq", saverRefusal);
       }),
@@ -316,7 +316,7 @@ describe("WF-04 manual test cases: laboratory folders and signing", () => {
           cy.signInAs("chemistry_tester");
           cy.openRecord({ model: "medilab.laboratory.file.version", id: version.id });
           cy.get(".o_form_view .o_field_widget[name=file_id]").should("contain", "Pb-ket-qua.xlsx");
-          cy.get(`${ACTIONS} button[name=action_sign]`).should("not.exist");
+          cy.get(`${ACTIONS} button[name=action_request_sign]`).should("not.exist");
           cy.contains(`${ACTIONS} button`, /^Reject$/).should("not.exist");
           cy.get(".o_form_view .o_notebook").should("not.exist");
           cy.get(".o_form_view").should("not.contain", "Signatures");

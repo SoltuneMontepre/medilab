@@ -4,7 +4,7 @@ from .change_request_case import ChangeRequestCase
 from .laboratory_files_case import PASSWORD
 from .mobile_phones import PhoneCalls
 from odoo.addons.sol_laboratory.constants.laboratory_files import INVALID_REQUEST, NOT_FOUND, PERMISSION_DENIED
-from odoo.addons.sol_laboratory.constants.medilab_mobile import ACTION_REFUSED
+from odoo.addons.sol_laboratory.constants.medilab_mobile import ACTION_REFUSED, CONFIRMATION_REQUIRED
 from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_REPORT, MODEL_TEST_RESULT
 
 CONFIRMED = {"confirmed": True}
@@ -55,6 +55,11 @@ class TestMedilabMobileChangeRequests(ChangeRequestCase, PhoneCalls):
         self.assertApiRefused(
             INVALID_REQUEST, self.on_phone(self.lab_head, "POST", f"/change-requests/{result_change.id}/sign", {})
         )
+        self.assertApiRefused(
+            CONFIRMATION_REQUIRED,
+            self.on_phone(self.lab_head, "POST", f"/change-requests/{result_change.id}/sign", CONFIRMED),
+        )
+        self.answered(self.confirm_signing(self.lab_head))
         approved = self.answered(
             self.on_phone(self.lab_head, "POST", f"/change-requests/{result_change.id}/sign", CONFIRMED)
         )

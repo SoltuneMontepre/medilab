@@ -74,8 +74,7 @@ function replacementOf(report) {
       callAs(STAFF, "medilab.change.request.raise", "action_raise", [[wizard]]).then((action) => {
         cy.signInAs("lab_head");
         cy.openRecord({ model: "medilab.change.request", id: action.res_id });
-        cy.signRecord();
-        cy.get(".modal-footer .btn-primary").click();
+        cy.signRecord("action_request_sign", { confirm: true });
         cy.get(`${ACTIONS} button[name=action_open_new_version]`).should("be.visible");
         return replacements().then((rows) => rows[0]);
       }),
@@ -256,7 +255,7 @@ describe("WF-06 Report release", () => {
           listRows("reports-to-sign").should("not.contain.text", read.request_id[1]);
           cy.openRecord(report);
           cy.get(".o_form_view .alert-warning").should("contain.text", "prepared PDF no longer matches");
-          cy.get(`${ACTIONS} button[name=action_sign]`).should("not.exist");
+          cy.get(`${ACTIONS} button[name=action_request_sign]`).should("not.exist");
           cy.get(`${ACTIONS} button[name=action_retry_digital_signing]`).should("not.exist");
           callRefused(REPORT, "action_retry_digital_signing", [[report.id]]).should("contain", "no longer matches its sources");
           step("A stale candidate cannot issue the report");
@@ -374,12 +373,23 @@ describe("WF-06 feature acceptance criteria", () => {
     personNames("sol_demo.demo_person_head_of_department", "sol_demo.demo_person_lab_head", "sol_demo.demo_person_tester").then(
       ([head, labHead, tester]) => {
         cy.signInAs("lab_head");
-        refAs(ADMIN, BY_EMAIL).then((report) =>
+        refAs(ADMIN, BY_EMAIL).then((report) => {
           reportHtml(report).should((html) => {
-            expect(html).to.contain(head).and.contain(labHead);
+            expect(html).to.contain(head);
             expect(html).not.to.contain(tester);
-          }),
-        );
+          });
+          callAs(
+            ADMIN,
+            "medilab.signature",
+            "search_read",
+            [[["document_model", "=", REPORT], ["document_id", "=", report.id], ["decision", "=", "signed"], ["withdrawn_at", "=", false]]],
+            { fields: ["signer_name"] },
+          ).then((signatures) => {
+            const names = signatures.map((row) => row.signer_name);
+            expect(names).to.include(labHead);
+            expect(names).not.to.include(tester);
+          });
+        });
       },
     );
   });

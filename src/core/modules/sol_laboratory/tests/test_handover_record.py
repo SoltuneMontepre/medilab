@@ -7,7 +7,10 @@ from odoo.tests.form import O2MProxy
 from odoo.tools import mute_logger
 
 from .request_case import RequestCase
-from odoo.addons.sol_laboratory.constants.models import MODEL_EXPECTED_SAMPLING, MODEL_HANDOVER_RECORD
+from .signing_ready import SIGNATURE_PNG, make_ready
+from odoo.addons.sol_laboratory.constants.models import MODEL_EXPECTED_SAMPLING, MODEL_HANDOVER_RECORD, MODEL_PERSON
+from odoo.addons.sol_laboratory.services.record_id import persisted_id
+from odoo.addons.sol_laboratory.services.signing_confirmation import SigningConfirmationRequired
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 EDITOR_PERMISSIONS = (
@@ -65,7 +68,7 @@ class TestHandoverRecord(RequestCase):
         with self.assertRaises(UserError):
             record.write({"status": "signed"})
         self.assertEqual(record.status, "draft")
-        record.action_sign(b"signature-bytes")
+        self.record.action_sign(b"signature-bytes")
         self.assertEqual(record.status, "signed")
 
     def test_the_record_lists_the_actual_samples_against_the_expected_ones(self):
@@ -115,7 +118,7 @@ class TestHandoverRecord(RequestCase):
                 ],
             }
         )
-        later.action_sign(b"signature-bytes")
+        later.with_env(self.record.env).action_sign(b"signature-bytes")
         self.assertEqual(self.sample.handover_line_ids.mapped("actual_count"), [1, 1])
 
     def test_choosing_the_request_lists_its_samples_still_to_be_handed_over(self):
@@ -139,3 +142,51 @@ class TestHandoverRecord(RequestCase):
         for attachment in self.record.attachment_id | self.record.signature_attachment_id:
             with self.subTest(attachment=attachment.name), self.assertRaises(UserError):
                 attachment.with_user(self.editor).write({"raw": b"forged"})
+
+    def test_signing_keeps_the_staff_members_signature_and_prints_both(self):
+        self.record.action_sign(SIGNATURE_PNG)
+
+        staff_image = self.record.sudo().staff_signature_attachment_id
+        person_image = self.record.received_by_id._signing_image()
+        self.assertEqual(bytes(staff_image.raw), bytes(person_image.raw))
+        self.assertEqual((staff_image.res_model, staff_image.res_id), (MODEL_HANDOVER_RECORD, self.record.id))
+        self.assertNotEqual(staff_image, person_image)
+
+    def test_only_the_staff_member_who_took_the_samples_has_the_customer_sign(self):
+        other = make_ready(
+            self.env[MODEL_PERSON].create(
+                {
+                    "name": "Pham Thi Lan",
+                    "login": "lan.pham",
+                    "permission_ids": [
+                        Command.set(
+                            [
+                                persisted_id(self.env.ref(f"sol_laboratory.permission_{code}"))
+                                for code in (
+                                    "handover_record_read_all",
+                                    "handover_record_edit_all",
+                                    "handover_record_sample_read_all",
+                                )
+                            ]
+                        )
+                    ],
+                }
+            )
+        )
+
+        with self.assertRaisesRegex(UserError, "who took the samples"):
+            self.record.with_user(other.user_id).action_sign(b"signature-bytes")
+        self.assertEqual(self.record.status, "draft")
+
+    def test_the_customer_signs_only_within_the_staff_members_signing_window(self):
+        self.record.received_by_id.sudo().signing_confirmed_until = False
+
+        with self.assertRaises(SigningConfirmationRequired):
+            self.record.action_sign(b"signature-bytes")
+        self.assertEqual(self.record.status, "draft")
+
+    def test_a_staff_member_without_a_signature_image_cannot_have_the_customer_sign(self):
+        self.record.received_by_id._signing_remove_image()
+
+        with self.assertRaisesRegex(UserError, "My Signature"):
+            self.record.action_sign(b"signature-bytes")

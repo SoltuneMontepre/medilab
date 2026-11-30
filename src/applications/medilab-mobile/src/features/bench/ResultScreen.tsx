@@ -19,6 +19,7 @@ import { Icon } from "../shared/Icon";
 import { RecordHead } from "../shared/RecordHead";
 import { Screen } from "../shared/Screen";
 import { Sheet } from "../shared/Sheet";
+import { needsSigningCode, useSigningCode } from "../signature/SigningCode";
 import { Fact } from "../tasks/TaskRow";
 import { formatMoment } from "../tasks/taskText";
 import { ResultForm, type ResultEntry } from "./ResultForm";
@@ -36,14 +37,24 @@ export function ResultScreen() {
   const path = `/results/${encodeURIComponent(id)}`;
   const { load, setLoad, reload } = useRecord<Result>(path);
   const { problem, busy, run } = useAction();
+  const code = useSigningCode();
   const [step, setStep] = useState<Step>("reading");
 
   function act(suffix: string, request: Omit<Call, "key">) {
     void run(async () => {
-      const result = await call<Result>(path + suffix, request);
-      if (result) {
-        setLoad({ state: "ready", value: result });
-        setStep("reading");
+      try {
+        const result = await call<Result>(path + suffix, request);
+        if (result) {
+          setLoad({ state: "ready", value: result });
+          setStep("reading");
+        }
+      } catch (error) {
+        // Signing waits for a code of the person's signing authenticator, then is sent again.
+        if (needsSigningCode(error)) {
+          code.ask(() => act(suffix, request));
+          return;
+        }
+        throw error;
       }
     });
   }
@@ -83,7 +94,7 @@ export function ResultScreen() {
             </View>
           )}
           <Signing
-            visible={step === "signing"}
+            visible={step === "signing" && !code.asking}
             result={result}
             busy={busy}
             failure={failure}
@@ -102,6 +113,7 @@ export function ResultScreen() {
             onReject={(reason) => act("/reject", { method: "POST", body: { reason } })}
             onCancel={() => setStep("reading")}
           />
+          {code.sheet}
         </>
       )}
     </Screen>

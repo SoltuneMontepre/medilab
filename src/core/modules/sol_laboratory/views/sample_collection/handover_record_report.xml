@@ -93,7 +93,13 @@
                     </td>
                     <td style="width: 50%">
                         <div class="medilab_role">Received By</div>
-                        <div class="medilab_signature" />
+                        <div class="medilab_signature">
+                            <img
+                                t-if="record.staff_signature_attachment_id"
+                                t-att-src="image_data_uri(record.staff_signature_attachment_id.raw)"
+                                alt="Signature"
+                            />
+                        </div>
                         <div class="medilab_signer" t-field="record.received_by_id" />
                     </td>
                 </tr>

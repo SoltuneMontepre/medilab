@@ -42,7 +42,7 @@ describe("Backup signers", () => {
       cy.openRecord(result);
       cy.signRecord();
       cy.contains(".o_statusbar_status .o_arrow_button_current", "Awaiting Approval");
-      cy.get(".o_form_statusbar button[name=action_sign]").should("not.exist");
+      cy.get(".o_form_statusbar button[name=action_request_sign]").should("not.exist");
       cy.readRecord(result, ["status"]).its("status").should("eq", "requested");
       callRefused("medilab.test.result", "action_sign", [[result.id]]).should("contain", "You have already signed this document.");
     });

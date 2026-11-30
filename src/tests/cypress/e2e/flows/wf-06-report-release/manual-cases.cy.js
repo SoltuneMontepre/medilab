@@ -113,9 +113,7 @@ function signFromReportsToSign(report) {
   cy.window().then((win) => cy.stub(win, "open").as("open"));
   cy.contains(`${ACTIONS} button:visible`, "Review PDF").click();
   cy.get("@open").should("have.been.called");
-  cy.get(`${ACTIONS} button[name=action_sign]:visible`).click();
-  cy.get(".modal:visible .modal-footer .btn-primary").click();
-  cy.get(".modal").should("not.exist");
+  cy.signRecord("action_request_sign", { confirm: true });
 }
 
 // The report numbers a list of the Laboratory menu shows, by its path.
@@ -269,17 +267,19 @@ describe("WF-06 manual test cases", () => {
         cy.get(`${ACTIONS} button[name=action_retry_digital_signing]`).should("not.exist");
         cy.reload();
 
-        step("The report is issued with the PDF reviewed, under its reserved number, without a digital signature");
-        cy.readRecord(report, ["status", "code", "attachment_id", "digital_signature_id"]).then((read) => {
-          expect(read.status).to.equal("issued");
-          expect(read.code, "reserved number").to.equal(candidate.report_number);
-          expect(read.attachment_id[1]).to.equal(`${candidate.report_number}.pdf`);
-          expect(read.digital_signature_id).to.equal(false);
-          callAs(ADMIN, "ir.attachment", "read", [[read.attachment_id[0], candidate.attachment_id[0]], ["checksum"]]).should(([issued, reviewed]) =>
-            expect(issued.checksum, "the PDF reviewed").to.equal(reviewed.checksum),
-          );
+        step("The report is issued with the stamped PDF, under its reserved number, without a digital signature");
+        readAs({ model: CANDIDATE, id: candidate.id }, ["status", "stamped_attachment_id"]).then((updated) => {
+          expect(updated.status).to.equal("issued");
+          cy.readRecord(report, ["status", "code", "attachment_id", "digital_signature_id"]).then((read) => {
+            expect(read.status).to.equal("issued");
+            expect(read.code, "reserved number").to.equal(candidate.report_number);
+            expect(read.attachment_id[1]).to.equal(`${candidate.report_number}.pdf`);
+            expect(read.digital_signature_id).to.equal(false);
+            callAs(ADMIN, "ir.attachment", "read", [[read.attachment_id[0], updated.stamped_attachment_id[0]], ["checksum"]]).should(
+              ([issued, stamped]) => expect(issued.checksum, "the stamped PDF").to.equal(stamped.checksum),
+            );
+          });
         });
-        readAs({ model: CANDIDATE, id: candidate.id }, ["status"]).its("status").should("eq", "issued");
 
         step("The request is reported and one results released notice is sent");
         readAs(report.request, ["status"]).its("status").should("eq", "reported");
@@ -380,7 +380,7 @@ describe("WF-06 manual test cases", () => {
       refAs(ADMIN, BY_EMAIL).then((issued) => {
         cy.openRecord(issued);
         cy.readRecord(issued, ["status"]).its("status").should("eq", "issued");
-        for (const name of ["action_withdraw", "action_sign", "action_prepare_pdf", "action_print_draft"]) {
+        for (const name of ["action_withdraw", "action_request_sign", "action_prepare_pdf", "action_print_draft"]) {
           cy.get(`${ACTIONS} button[name=${name}]`).should("not.exist");
         }
         cy.contains(`${ACTIONS} button`, /^Reject$/).should("not.exist");

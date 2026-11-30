@@ -1,7 +1,7 @@
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
-from .report_case import PDF, ReportCase
+from .report_case import ReportCase
 
 
 @tagged("post_install", "-at_install")
@@ -46,7 +46,6 @@ class TestTestReportDelivery(ReportCase):
 
         message = self.delivery_messages(report)
         self.assertEqual(message.attachment_ids, report.attachment_id)
-        self.assertEqual(bytes(message.attachment_ids.raw), PDF)
         self.assertEqual(message.notification_ids.res_partner_id, recipient)
         self.assertEqual(message.notification_ids.mail_mail_id.email_to, recipient.email)
 

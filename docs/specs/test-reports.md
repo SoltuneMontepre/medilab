@@ -44,9 +44,10 @@ A binding is a content control whose tag is `medilab:` followed by the binding's
 | `customer_name`, `customer_address` | The customer's name and address |
 | `received_dates` | The first and last day the reported samples were received |
 | `samples` | For each sample: its name and lab code, sample type, amount received, condition, first recorded analysis start, conclusion, one per line beside its label, and a ruled table with a shaded header row whose rows are numbered: parameter, result, unit, limit and method; a paragraph of its own |
-| `approvers` | The approvers of the reported results side by side, three to a row: each level over the room to sign and the approver's name; a paragraph of its own |
+| `approvers` | The approvers of the reported results side by side, three to a row: each level over the image of the approver's signature, or the room to sign without one, and the approver's name; a paragraph of its own |
+| `report_signatures` | An empty box where the report's own signatures are stamped after its last level signs ([Report signatures](#report-signatures)); a paragraph of its own |
 
-A template version cannot become available while it misses one of these bindings, names a `medilab:` binding MediLab does not fill, or places `samples` or `approvers` inside a line of text.
+A template version cannot become available while it misses one of these bindings, names a `medilab:` binding MediLab does not fill, or places `samples`, `approvers` or `report_signatures` inside a line of text.
 
 ### Generating a draft
 
@@ -74,7 +75,7 @@ Preparing a PDF freezes one candidate for approval:
 3. Convert that DOCX to PDF and store the candidate with its hash and the identifiers of its DOCX, template and data versions. Required generated metadata must be part of this candidate, rather than added by re-rendering after approval.
 4. Present that candidate for review. Its draft status is clear in the interface; a marked draft print is a separate preview copy, never the source used for digital signing.
 
-MediLab prepares the PDF of an unsigned draft report whose results are all approved, with no one's action: the scheduled job `test_report.prepare` runs every minute, and is woken when the report is drafted, and prepares each such report that has no current PDF. An installation has ONLYOFFICE when `ONLYOFFICE_INTERNAL_URL` is set. Without it, preparing renders the report with the built-in QWeb report that **Print Draft** prints, without its draft mark and without the report's own signatures, under the report number it reserves, and stores a `medilab.test.report.candidate` of origin built-in, with no template version or DOCX. Its PDF is reviewed, signed and issued like a converted one, and it is current while it waits for review with the same result versions and printed business values. Templates, template versions and **Change Template** apply only with ONLYOFFICE: the button is hidden, and choosing a version is refused.
+MediLab prepares the PDF of an unsigned draft report whose results are all approved, with no one's action: the scheduled job `test_report.prepare` runs every minute, and is woken when the report is drafted, and prepares each such report that has no current PDF. An installation has ONLYOFFICE when `ONLYOFFICE_INTERNAL_URL` is set. Without it, preparing renders the report with the built-in QWeb report that **Print Draft** prints, without its draft mark and with an empty box for the report's own signatures, under the report number it reserves, and stores a `medilab.test.report.candidate` of origin built-in, with no template version or DOCX. Its PDF is reviewed, signed and issued like a converted one, and it is current while it waits for review with the same result versions and printed business values. Templates, template versions and **Change Template** apply only with ONLYOFFICE: the button is hidden, and choosing a version is refused.
 
 With ONLYOFFICE, preparing does this in one transaction, holding the report's operation lock and the draft file's row:
 
@@ -95,18 +96,28 @@ Signing checks that the reviewed candidate is still current and all required sou
 - Before the first signature, preparing the PDF again or changing the template invalidates the candidate PDF; MediLab prepares a new one for review.
 - Once any approval level signs, the draft and candidate are locked. Preparing the PDF again resumes only after signatures are withdrawn in the order allowed by SH-07.
 - Once the report's process is completed, its signatures cannot be withdrawn. Corrections use the existing change-request process and create a replacement draft and signing task. Keep the earlier report's files, sources and history.
-- After the final approval, digital signing uses the stored candidate PDF. It adds the digital signature without regenerating the report from a newer template, business record or DOCX save. Store the verified signed PDF before issuing the report. Retry uses the same candidate and checks that the candidate and its approvals still stand. With digital signing off, store that candidate without a digital signature, then issue the report.
+- After the final approval, MediLab stamps the report's signatures on the stored candidate PDF, and digital signing uses that stamped PDF. Neither regenerates the report from a newer template, business record or DOCX save. Store the verified signed PDF before issuing the report. Retry uses the same stamped PDF and checks that the candidate and its approvals still stand. With digital signing off, store the stamped PDF without a digital signature, then issue the report.
 - If digital signing fails, keep the approvals and show pending digital signing; the report remains unissued. It cannot be delivered or downloaded by the customer, sends no release notification and does not replace an earlier report. Signing resumes through the existing retry process.
 - Delivery and portal download use the stored issued PDF. After the replacement's own approvals and signing are complete, issue it; only issuance marks the earlier report replaced and notifies the customer that the new PDF is ready.
 
-A report is signed only while its candidate waits for review and is current. **Sign** names the candidate shown when the signer opened the report, and refuses once another one was prepared; the signature records the candidate's SHA-256. When the last level signs, the report becomes **Pending Digital Signing** until its PDF is stored: the candidate's PDF signed by Viettel Sign while digital signing is on, or a copy of it while it is off, attached to the report under the reserved number. Storing it issues the report: the candidate becomes issued, the report it replaces becomes replaced, its request and samples become reported, the kept samples are retained and the customer is told, once.
+A report is signed only while its candidate waits for review and is current. **Sign** names the candidate shown when the signer opened the report, and refuses once another one was prepared; the signature records the candidate's SHA-256. When the last level signs, MediLab stamps the report's signatures on the candidate's PDF and the report becomes **Pending Digital Signing** until its PDF is stored: the stamped PDF signed by Viettel Sign while digital signing is on, or the stamped PDF itself while it is off, attached to the report under the reserved number. Storing it issues the report: the candidate becomes issued, the report it replaces becomes replaced, its request and samples become reported, the kept samples are retained and the customer is told, once.
 
 - A report pending digital signing keeps its approvals and is listed neither to sign nor to deliver, nor in the portal. The signing job, **Retry Digital Signing** and printing retry it, each checking that the report is still pending, its last level still signed and its candidate still current; a failed check leaves it pending and issues nothing.
-- Withdrawing a signature of a pending report returns it to signing or draft, so its queued signing no longer issues it; signing it again signs the same candidate while it is current.
-- A report still pending once digital signing is turned off is issued with its candidate's PDF at its next retry. An issued report prints its stored PDF, also after digital signing is turned on.
+- Withdrawing a signature of a pending report returns it to signing or draft, so its queued signing no longer issues it, and makes its stamped PDF obsolete; signing it again signs the same candidate while it is current and stamps it again.
+- A report still pending once digital signing is turned off is issued with its stamped PDF at its next retry. An issued report prints its stored PDF, also after digital signing is turned on.
 - A change request raised on a result printed on an issued report joins that report's change request (`report_change_request_id`): its open one, the one whose replacement is still unissued, or a new one raised in the result requester's name. A document has one requested or approved change request at a time, and an issued report takes none while its replacement is unissued.
 - An approved report change request creates its replacement, a draft with a signing task, once none of its result corrections is still requested and every result the report prints is approved; until then it stays approved, and approving the last corrected result, or rejecting a linked correction, applies it.
 - Applying a result correction stops the signing of the request's unissued report, first version or replacement: its signatures are withdrawn, its candidate becomes obsolete and its signing task is cancelled. Once its results are approved again, a first version gets its task when the request completes and a replacement gets a fresh one; MediLab then generates its draft again and prepares its PDF.
+
+### Report signatures
+
+The report's own levels sign the candidate after its PDF is prepared, so their signatures cannot be in it. They are stamped on it once the last level signs, without converting the report again.
+
+- A draft generated from a template version made before this binding existed gets the box under its heading at the end of its body.
+- Preparing a PDF finds the box the `report_signatures` binding printed and records its page and rectangle on the candidate. The binding fills the box with a marker MediLab finds in the converted PDF and the stamp covers; the built-in report prints the box at a place it records itself. A candidate whose box cannot be found is not stored, and preparing counts a failed attempt.
+- When the last level signs, MediLab draws inside that box, in level order, every signature of the report that stands: its signature image, the signer's name, level and the time signed. Rows shrink evenly when they do not fit. Nothing outside the box changes. The result is stored on the candidate as its stamped PDF with its SHA-256; it is what is digitally signed and issued.
+- Each signature keeps the SHA-256 of the candidate the signer reviewed. The stamped PDF is that candidate with the signatures added, and the issued PDF is the one `/verify` recognises.
+- **Print Draft** and the review preview show the empty box.
 
 ### Availability
 
@@ -125,7 +136,9 @@ A failed conversion blocks preparation of a new candidate and clearly identifies
 - A signer's preview, approval record and signing input identify the same candidate PDF. Changing printed issue metadata requires another candidate and review.
 - Changing the template of an unsigned draft invalidates its PDF. A draft with signatures stays locked until permitted withdrawals; an issued report requires a change request.
 - A template update or customer-profile change leaves an issued report's files and printed data unchanged.
-- A Viettel Sign retry uses the original candidate; it cannot pick up a newer DOCX or template.
+- A Viettel Sign retry uses the original candidate's stamped PDF; it cannot pick up a newer DOCX or template.
+- An issued report prints the signature images of its results' approvers in the PDF and of its own signers in the signature box; the rest of the reviewed PDF is unchanged.
+- A template version without the `report_signatures` binding cannot become available.
 - With digital signing on, a report stays unissued until its approved candidate has been digitally signed and stored. An outage preserves the approvals, and a successful retry issues that version once without repeating a release notification or replacement transition.
 - With digital signing off, the approved candidate is stored and issued without a digital signature. Turning signing on later does not rewrite an already issued PDF.
 - A customer receives only the issued PDF, and a person without request access cannot read its draft through a working folder.
@@ -139,4 +152,5 @@ A failed conversion blocks preparation of a new candidate and clearly identifies
 - [Approval and signing chain](../business/approval-and-signing-chain.md)
 - [Laboratory files](laboratory-files.md)
 - [Digital signing](digital-signing.md)
+- [Signatures](signatures.md)
 - [Shared technical implementations](../functional/shared.md)

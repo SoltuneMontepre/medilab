@@ -9,6 +9,7 @@ describe("Browser helper commands", () => {
       fixture: "browser_helpers.html",
       headers: { "content-type": "text/html" },
     });
+    cy.intercept("POST", "/web/dataset/call_button/**", { body: { result: false } });
     cy.visit("/__browser_helpers__");
   });
 

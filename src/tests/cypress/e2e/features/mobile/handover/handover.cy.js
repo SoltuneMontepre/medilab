@@ -1,5 +1,5 @@
 import { callAs, refAs, signIn } from "../../../../support/odoo";
-import { onPhone, signedInPhone } from "../../../../support/mobile";
+import { confirmSigningOnPhone, onPhone, signedInPhone } from "../../../../support/mobile";
 import { PNG } from "../../../flows/wf-02-sample-reception/setup";
 
 const STAFF = "demo.sample_delivery_staff";
@@ -32,6 +32,8 @@ describe("Medilab Mobile handover record signature on the web", () => {
           expect(draft.samples).to.have.length(1);
         });
         const signature = { signature: PNG, confirmed: true };
+        onPhone(key, "POST", `/handover-records/${recordId}/sign`, signature).its("status").should("eq", 428);
+        confirmSigningOnPhone(key);
         onPhone(key, "POST", `/handover-records/${recordId}/sign`, signature).then(({ status, body: signed }) => {
           expect(status).to.eq(200);
           expect(signed.status).to.eq("signed");

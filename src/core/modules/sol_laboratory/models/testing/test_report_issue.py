@@ -77,7 +77,10 @@ class TestReport(models.Model, TestReportBase):
         if state == STATE_APPROVED:
             self._release()
             self.env[MODEL_TASK]._close_for_document(self, SIGNING_ACTION)
-        elif state == STATE_REQUESTED:
+            return
+        # A withdrawn signature makes the stamped PDF obsolete; signing again stamps it again.
+        self._candidate()._clear_stamp()
+        if state == STATE_REQUESTED:
             self.status = "signing"
         else:
             # A rejection keeps the signing task: the lab head reviews the new PDF in it once the results are approved
@@ -85,20 +88,25 @@ class TestReport(models.Model, TestReportBase):
             self.status = "draft"
 
     def _release(self):
-        """Store the signed PDF and issue the report: digitally signed first when digital signing is on, otherwise the
-        prepared PDF as it is. While Viettel Sign fails the report waits pending digital signing, its approvals
-        standing."""
+        """Stamp the report's signatures on its prepared PDF, then store it and issue the report: digitally signed
+        first when digital signing is on, otherwise as it is. While Viettel Sign fails the report waits pending digital
+        signing, its approvals standing."""
         self.ensure_one()
         report = self.sudo()
+        report._candidate()._stamp(report._report_signers())
         report.status = PENDING_SIGNING
         if report._digital_signing_enabled():
             report._digital_signing_start()
         else:
             report._issue_unsigned()
 
+    def _report_signers(self):
+        """The report's own signatures that stand, in level order, as its box prints them."""
+        return self.sudo()._print_signers(result_approvers=False)
+
     def _issue_unsigned(self):
         report = self.sudo()
-        report._issue(report._attach_pdf(bytes(report._issuable_candidate().attachment_id.raw)))
+        report._issue(report._attach_pdf(report._issuable_candidate()._signed_pdf()))
 
     def _issuable_candidate(self):
         """The prepared PDF to issue: the report's last level signed, every signature still stands and the PDF still
@@ -157,8 +165,8 @@ class TestReport(models.Model, TestReportBase):
         return f"{self.code}.pdf"
 
     def _digital_signing_source(self):
-        # Viettel Sign signs the PDF the lab head reviewed and signed, never a new rendering.
-        return bytes(self._issuable_candidate().attachment_id.raw)
+        # Viettel Sign signs the PDF the lab head reviewed with their signatures stamped, never a new rendering.
+        return self._issuable_candidate()._signed_pdf()
 
     def _digital_sign(self):
         # A report still pending once digital signing is turned off is issued with its prepared PDF as it is.

@@ -365,6 +365,7 @@ class TestReport(models.Model, TestReportBase):
                 "limit": env._("Limit"),
                 "method": env._("Method"),
                 "signatures": env._("Approved By"),
+                "signed": env._("Signed By"),
                 "results": env._("Samples and Results"),
                 "sample_type": env._("Sample Type"),
                 "amount": env._("Amount Received"),
@@ -505,30 +506,30 @@ class TestReport(models.Model, TestReportBase):
         self.ensure_one()
         return self._digital_signing_draft() and not self._print_for_review()
 
-    def _print_signers(self, report_signers=True):
-        """Who approved the results, then who signed the report unless report_signers is false; testers who only sent
-        a result are left out."""
+    def _print_signers(self, report_signers=True, result_approvers=True):
+        """Who approved the results unless result_approvers is false, then who signed the report unless report_signers
+        is false; testers who only sent a result are left out."""
         report = self.sudo()
         sending = {result.id: result._approval_sending_level() for result in report.result_ids}
-        rows = (
-            self.env[MODEL_SIGNATURE]
-            .sudo()
-            .search(
+        rows = self.env[MODEL_SIGNATURE].sudo()
+        if result_approvers:
+            rows = rows.search(
                 [
                     ("document_model", "=", MODEL_TEST_RESULT),
                     ("document_id", "in", report.result_ids.ids),
                     ("decision", "=", DECISION_SIGNED),
                     ("withdrawn_at", "=", False),
                 ]
-            )
-            .filtered(lambda row: row.level_id != sending[row.document_id])
-        )
+            ).filtered(lambda row: row.level_id != sending[row.document_id])
         if report_signers:
             rows += report._approval_open_rows().filtered(lambda row: row.decision == DECISION_SIGNED).sorted("id")
         signers = {
             (row.signer_id.id, row.level_id.id): {
                 "name": row.signer_name,
                 "level": report._in_langs(lambda env, level=row.level_id: level.with_env(env).name),
+                # The copy of the signer's image the signature kept; empty for a signature given before images.
+                "image": row.signature_attachment_id,
+                "signed_at": row.create_date,
             }
             for row in rows
         }

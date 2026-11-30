@@ -122,6 +122,15 @@ export interface MediLabDocument extends DocumentReference {
 }
 
 /** The person signed in and what they may do, as the web's buttons show it. */
+/** The signature the person keeps, and until when this phone signs without another code. */
+export interface MySignature {
+  has_signature: boolean;
+  has_authenticator: boolean;
+  confirmed_until: string | null;
+  /** The PNG in base64. */
+  image: string | null;
+}
+
 export interface Me {
   name: string;
   login: string;
@@ -469,6 +478,7 @@ export interface TestReportResult {
 export interface TestReport extends TestReportSummary {
   digital_signing_pending: boolean;
   can_view_pdf: boolean;
+  candidate_id: number | null;
   rejection_reason: string;
   results: TestReportResult[];
   actions: { sign: boolean; reject: boolean };
