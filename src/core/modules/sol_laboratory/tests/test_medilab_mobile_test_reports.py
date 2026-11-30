@@ -57,6 +57,7 @@ class TestMedilabMobileTestReports(ReportCase, PhoneCalls):
         self.assertFalse(tester_me["can"]["sign_reports"])
         self.assertEqual([item["id"] for item in waiting["reports"]], [report.id])
         self.assertEqual(detail["code"], report.code)
+        self.assertEqual(detail["candidate_id"], report.sudo()._candidate().id)
         self.assertEqual(detail["request_id"], self.request.id)
         self.assertEqual(detail["customer"], self.customer.display_name)
         self.assertEqual([row["id"] for row in detail["results"]], [result.id])
@@ -64,24 +65,32 @@ class TestMedilabMobileTestReports(ReportCase, PhoneCalls):
         self.assertEqual(doc["screen"], "test_report")
         self.assertApiRefused(NOT_FOUND, self.on_phone(self.tester, "GET", f"/test-reports/{report.id}"))
 
-    def test_pdf_download_prints_draft_mark_and_checks_result_access_until_issued(self):
-        report, _result = self.prepared_report()
+    def test_pdf_download_serves_prepared_candidate_or_draft_print_and_checks_result_access(self):
+        self.complete()
+        unprepared = self.report()
 
-        refused = self.on_phone(self.courier, "GET", f"/test-reports/{report.id}/pdf")
-        self.assertApiRefused(PERMISSION_DENIED, refused)
-
-        draft_pdf = self.on_phone(self.lab_head, "GET", f"/test-reports/{report.id}/pdf")
+        draft_pdf = self.on_phone(self.lab_head, "GET", f"/test-reports/{unprepared.id}/pdf")
         self.assertEqual(draft_pdf.status_code, 200)
         self.assertEqual(draft_pdf.headers.get("Content-Type"), "application/pdf")
         self.assertIn(b"Draft, not digitally signed", draft_pdf.content)
 
-        self.sign(report)
-        issued_pdf = self.on_phone(self.courier, "GET", f"/test-reports/{report.id}/pdf")
+        candidate = self.prepare(unprepared)
+        refused = self.on_phone(self.courier, "GET", f"/test-reports/{unprepared.id}/pdf")
+        self.assertApiRefused(PERMISSION_DENIED, refused)
+
+        candidate_pdf = self.on_phone(self.lab_head, "GET", f"/test-reports/{unprepared.id}/pdf")
+        self.assertEqual(candidate_pdf.status_code, 200)
+        self.assertEqual(candidate_pdf.content, PDF)
+        self.assertEqual(candidate.status, "review")
+
+        self.sign(unprepared)
+        issued_pdf = self.on_phone(self.courier, "GET", f"/test-reports/{unprepared.id}/pdf")
         self.assertEqual(issued_pdf.status_code, 200)
         self.assertEqual(issued_pdf.content, PDF)
 
-    def test_signing_requires_confirmation_and_authorization_and_issues_the_report(self):
+    def test_signing_requires_confirmation_reviewed_candidate_and_authorization_and_issues_the_report(self):
         report, _result = self.prepared_report()
+        first_candidate = report.sudo()._candidate()
 
         self.assertApiRefused(INVALID_REQUEST, self.on_phone(self.lab_head, "POST", f"/test-reports/{report.id}/sign", {}))
         self.assertApiRefused(ACTION_REFUSED, self.on_phone(self.courier, "POST", f"/test-reports/{report.id}/sign", CONFIRMED))
@@ -103,8 +112,26 @@ class TestMedilabMobileTestReports(ReportCase, PhoneCalls):
             PERMISSION_DENIED, self.api_sign_in(portal, "portal-phone", platform="android", name="Pixel 8")
         )
 
-        signed = self.answered(self.on_phone(self.lab_head, "POST", f"/test-reports/{report.id}/sign", CONFIRMED))
+        second_candidate = self.prepare(report)
+        self.assertNotEqual(first_candidate, second_candidate)
+        stale = self.on_phone(
+            self.lab_head,
+            "POST",
+            f"/test-reports/{report.id}/sign",
+            {"confirmed": True, "candidate_id": first_candidate.id},
+        )
+        self.assertApiRefused(ACTION_REFUSED, stale)
+
+        signed = self.answered(
+            self.on_phone(
+                self.lab_head,
+                "POST",
+                f"/test-reports/{report.id}/sign",
+                {"confirmed": True, "candidate_id": second_candidate.id},
+            )
+        )
         self.assertEqual((signed["status"], report.status), ("issued", "issued"))
+        self.assertIsNone(signed["candidate_id"])
         self.assertEqual(signed["actions"], {"sign": False, "reject": False})
 
         phone = self.env[MODEL_LABORATORY_DEVICE].search([("client_uid", "=", f"phone-{self.lab_head.id}")])

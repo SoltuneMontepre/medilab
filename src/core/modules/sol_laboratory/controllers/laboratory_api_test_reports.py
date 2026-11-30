@@ -37,9 +37,9 @@ class LaboratoryApiTestReports(http.Controller):
         )
 
     @laboratory_api_route("/test-reports/<int:report_id>/sign", ["POST"], "signTestReport", permission=False)
-    def sign_test_report(self, device, _body, report_id):
+    def sign_test_report(self, device, body, report_id):
         report = readable(device.env[MODEL_TEST_REPORT].browse(report_id))
-        report._sign_from_phone()
+        report._sign_from_phone(body.get("candidate_id"))
         return report._mobile_detail()
 
     @laboratory_api_route("/test-reports/<int:report_id>/reject", ["POST"], "rejectTestReport", permission=False)

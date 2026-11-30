@@ -469,6 +469,7 @@ export interface TestReportResult {
 export interface TestReport extends TestReportSummary {
   digital_signing_pending: boolean;
   can_view_pdf: boolean;
+  candidate_id: number | null;
   rejection_reason: string;
   results: TestReportResult[];
   actions: { sign: boolean; reject: boolean };
