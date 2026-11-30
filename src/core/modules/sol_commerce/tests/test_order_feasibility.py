@@ -132,6 +132,28 @@ class TestOrderFeasibility(OrderCase):
         for name in (self.parameter.name, self.pair.display_name, self.method.name, self.machine.name):
             self.assertNotIn(name, message)
 
+    def test_a_priority_order_picked_up_after_its_date_is_not_in_time(self):
+        # The laboratory could finish on Monday, but the sample is only picked up on Thursday.
+        order = self.order(requested=date(2026, 10, 16))
+        order.expected_collection_date = date(2026, 10, 15)
+        order.write({"priority_request": "accepted", "committed_date": date(2026, 10, 16)})
+
+        answers = self.answers(order)
+
+        self.assertEqual((answers["can_perform"], answers["in_time"]), (ANSWER_YES, ANSWER_NO))
+        self.assertIn("cannot finish before the promised date", answers["in_time_reason"])
+
+    def test_a_priority_request_is_checked_from_its_pickup(self):
+        order = self.order(requested=date(2026, 10, 16))
+        order.expected_collection_date = date(2026, 10, 15)
+        order.priority_request = "requested"
+
+        with self.assertRaises(UserError) as refusal:
+            order.with_user(self.sales).action_accept_priority()
+
+        self.assertIn("cannot return results by", str(refusal.exception))
+        self.assertEqual(order.priority_request, "requested")
+
     def test_the_timeline_finishes_testing_the_day_the_plan_does(self):
         order = self.order()
         testing = order._return_estimate()["testing"]

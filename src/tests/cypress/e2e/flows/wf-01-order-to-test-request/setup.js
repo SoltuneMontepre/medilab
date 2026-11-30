@@ -193,6 +193,7 @@ export const orderAt = helper("orderAt", function orderAt(
         partner_id: order.contactId,
         source: "portal",
         order_status: "submitted",
+        collection_method: "drop_off",
         expected_collection_date: pickupDay(),
         order_line: lines.map(([, quantity], index) => [0, 0, { product_id: products[index], product_uom_qty: quantity }]),
       },
