@@ -8,15 +8,16 @@ export const TESTER = "demo.tester";
 const SUBCONTRACTOR = "demo.subcontractor";
 export const ADMINISTRATOR = "demo.administrator";
 
-// Parameters that sol_demo seeds with a subcontracted way of testing: lead by Northern Testing, whose person signs in
-// as demo.subcontractor, and chlorpyrifos by Southern Micro. Both are tested in-house by Chemistry.
+// Parameters that sol_demo seeds with a subcontracted way of testing: lead by Công ty TNHH Kiểm nghiệm Phương Bắc, whose
+// person signs in as demo.subcontractor, and chlorpyrifos by Trung tâm Phân tích Dư lượng Miền Nam. Both are tested
+// in-house by Chemistry.
 export const PARAMETERS = {
   lead: {
     parameter: "sol_demo.demo_test_parameter_lead",
     way: "sol_demo.demo_parameter_method_lead_subcontracted",
     inHouse: "sol_demo.demo_parameter_method_lead_aas",
-    // Chemistry's way with the method of Northern's way, ICP-MS.
-    sameMethod: "sol_demo.demo_parameter_method_lead_icpms",
+    // Chemistry's way with the method of Phương Bắc's way, ICP-OES.
+    sameMethod: "sol_demo.demo_parameter_method_lead_icpoes",
     sampleType: "sol_demo.demo_sample_type_bottled_water",
     state: "liquid",
   },
@@ -45,7 +46,7 @@ export const archivedSubcontractor = helper("archivedSubcontractor", function ar
   return callAs(ADMINISTRATOR, "medilab.subcontractor", "search", [
     [
       ["active", "=", false],
-      ["accreditation_number", "=", "VILAS 404"],
+      ["accreditation_number", "=", "VILAS 9005"],
     ],
   ]).then((ids) => {
     expect(ids, "archived subcontractor").to.have.length(1);
@@ -253,7 +254,7 @@ export const resultAwaitingApproval = helper("resultAwaitingApproval", function 
 // A testing method that sol_demo seeds, to make ways of testing with.
 export const wayParts = helper("wayParts", function wayParts() {
   const parts = {};
-  refAs(ADMINISTRATOR, "sol_demo.demo_testing_method_iso_17294_2").then(({ id }) => (parts.methodId = id));
+  refAs(ADMINISTRATOR, "sol_demo.demo_testing_method_smeww_3120").then(({ id }) => (parts.methodId = id));
   return cy.then(() => parts);
 });
 

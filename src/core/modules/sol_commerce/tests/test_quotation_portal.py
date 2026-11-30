@@ -181,7 +181,8 @@ class TestQuotationPortal(AuditLookup, HttpCase, OrderCase):
         response = self.post_decline("  ")
 
         self.assertEqual(response.status_code, 303)
-        self.assertIn("error=", response.headers["Location"])
+        self.assertNotIn("error=", response.headers["Location"])
+        self.assertIn("Give a reason for declining the quotation.", self.url_open(response.headers["Location"]).text)
         self.assertEqual(self.quotation.status, "sent")
 
     def test_another_customer_gets_a_404(self):

@@ -4,7 +4,7 @@
         <field name="name">medilab.receivable.report.list.outstanding</field>
         <field name="model">medilab.receivable.report</field>
         <field name="arch" type="xml">
-            <list>
+            <list class="o_medilab_comparison">
                 <field name="name" />
                 <field name="partner_id" />
                 <field name="date" />
@@ -45,7 +45,7 @@
         <field name="name">medilab.receivable.report.list.collection</field>
         <field name="model">medilab.receivable.report</field>
         <field name="arch" type="xml">
-            <list>
+            <list class="o_medilab_comparison">
                 <field name="name" />
                 <field name="partner_id" />
                 <field name="date" />

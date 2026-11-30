@@ -1,16 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
-    <!-- Bottled water: coliforms and E. coli share the sterile glass bottle, pH and lead share the polyethylene bottle
-         with a different preservation, and the coliform colony count states no requirement. -->
-    <record id="demo_sampling_requirement_coliforms_mpn_bottled_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_6187_2" />
-        <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
-        <field name="amount">250</field>
-        <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Sterile glass bottle</field>
-        <field name="preservation">Chilled at 2–8 °C</field>
-    </record>
-    <record id="demo_sampling_requirement_e_coli_membrane_bottled_water" model="medilab.sampling.requirement">
+    <!-- Bottled water: coliforms and E. coli share the membrane filtration method and its sterile glass bottle, pH and
+         the metals share the polyethylene bottle with a different preservation. -->
+    <record id="demo_sampling_requirement_membrane_bottled_water" model="medilab.sampling.requirement">
         <field name="method_id" ref="demo_testing_method_tcvn_6187_1" />
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="amount">250</field>
@@ -27,29 +19,20 @@
         <field name="preservation">Chilled at 2–8 °C</field>
     </record>
     <record id="demo_sampling_requirement_lead_aas_bottled_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_7602" />
+        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="amount">500</field>
         <field name="unit_id" ref="demo_measurement_unit_ml" />
         <field name="container_type">Polyethylene bottle</field>
         <field name="preservation">Acidified with HNO₃ to pH below 2</field>
     </record>
-    <record id="demo_sampling_requirement_lead_icpms_bottled_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_iso_17294_2" />
+    <record id="demo_sampling_requirement_metals_icpoes_bottled_water" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_smeww_3120" />
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="amount">100</field>
         <field name="unit_id" ref="demo_measurement_unit_ml" />
         <field name="container_type">Polyethylene bottle</field>
         <field name="preservation">Acidified with HNO₃ to pH below 2</field>
-    </record>
-    <!-- Chromium VI is measured unacidified within a day, so it takes its own chilled bottle. -->
-    <record id="demo_sampling_requirement_chromium_vi_bottled_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_chromium_vi_colorimetry" />
-        <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
-        <field name="amount">100</field>
-        <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Polyethylene bottle</field>
-        <field name="preservation">Chilled at 2–8 °C, tested within 24 hours</field>
     </record>
 
     <!-- Surface water: the same containers as bottled water, with more for the metals. -->
@@ -78,33 +61,25 @@
         <field name="preservation">Chilled at 2–8 °C</field>
     </record>
     <record id="demo_sampling_requirement_lead_aas_surface_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_7602" />
+        <field name="method_id" ref="demo_testing_method_smeww_3113b" />
         <field name="sample_type_id" ref="demo_sample_type_surface_water" />
         <field name="amount">500</field>
         <field name="unit_id" ref="demo_measurement_unit_ml" />
         <field name="container_type">Polyethylene bottle</field>
         <field name="preservation">Acidified with HNO₃ to pH below 2</field>
     </record>
-    <record id="demo_sampling_requirement_lead_icpms_surface_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_iso_17294_2" />
+    <record id="demo_sampling_requirement_metals_icpoes_surface_water" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_smeww_3120" />
         <field name="sample_type_id" ref="demo_sample_type_surface_water" />
         <field name="amount">100</field>
         <field name="unit_id" ref="demo_measurement_unit_ml" />
         <field name="container_type">Polyethylene bottle</field>
         <field name="preservation">Acidified with HNO₃ to pH below 2</field>
     </record>
-    <record id="demo_sampling_requirement_chromium_vi_surface_water" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_chromium_vi_colorimetry" />
-        <field name="sample_type_id" ref="demo_sample_type_surface_water" />
-        <field name="amount">100</field>
-        <field name="unit_id" ref="demo_measurement_unit_ml" />
-        <field name="container_type">Polyethylene bottle</field>
-        <field name="preservation">Chilled at 2–8 °C, tested within 24 hours</field>
-    </record>
 
     <!-- Vegetables: metals and pesticides share a clean bag of the edible part, microbiology a sterile one. -->
     <record id="demo_sampling_requirement_lead_aas_cabbage" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_7602" />
+        <field name="method_id" ref="demo_testing_method_aoac_999_11" />
         <field name="sample_type_id" ref="demo_sample_type_cabbage" />
         <field name="amount">200</field>
         <field name="unit_id" ref="demo_measurement_unit_g" />
@@ -112,15 +87,15 @@
         <field name="preservation">Chilled at 2–8 °C</field>
     </record>
     <record id="demo_sampling_requirement_lead_aas_lettuce" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_tcvn_7602" />
+        <field name="method_id" ref="demo_testing_method_aoac_999_11" />
         <field name="sample_type_id" ref="demo_sample_type_lettuce" />
         <field name="amount">200</field>
         <field name="unit_id" ref="demo_measurement_unit_g" />
         <field name="container_type">Polyethylene bag</field>
         <field name="preservation">Chilled at 2–8 °C</field>
     </record>
-    <record id="demo_sampling_requirement_lead_icpms_cabbage" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_iso_17294_2" />
+    <record id="demo_sampling_requirement_metals_icpoes_cabbage" model="medilab.sampling.requirement">
+        <field name="method_id" ref="demo_testing_method_h157" />
         <field name="sample_type_id" ref="demo_sample_type_cabbage" />
         <field name="amount">200</field>
         <field name="unit_id" ref="demo_measurement_unit_g" />
@@ -136,7 +111,7 @@
         <field name="preservation">Chilled at 2–8 °C</field>
     </record>
     <record id="demo_sampling_requirement_e_coli_colony_cabbage" model="medilab.sampling.requirement">
-        <field name="method_id" ref="demo_testing_method_iso_16649_2" />
+        <field name="method_id" ref="demo_testing_method_tcvn_7924_2" />
         <field name="sample_type_id" ref="demo_sample_type_cabbage" />
         <field name="amount">100</field>
         <field name="unit_id" ref="demo_measurement_unit_g" />

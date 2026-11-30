@@ -8,7 +8,8 @@ function ref(xmlId) {
   return refAs(ADMINISTRATOR, xmlId).then(({ id }) => id);
 }
 
-// A regulation on food that limits lead on bottled water and on cabbage, each with its own value, and not on lettuce.
+// A regulation on food and bottled water that limits lead on bottled water and on cabbage, each with its own value, and
+// not on lettuce.
 function leadRegulation(code) {
   return ref("sol_demo.demo_sample_type_food").then((foodId) =>
     ref("sol_demo.demo_test_parameter_lead").then((leadId) =>
@@ -20,7 +21,7 @@ function leadRegulation(code) {
                 {
                   code,
                   name: "Heavy metals in food",
-                  sample_type_ids: [[6, 0, [foodId]]],
+                  sample_type_ids: [[6, 0, [foodId, waterId]]],
                   limit_ids: [
                     [0, 0, { parameter_id: leadId, sample_type_id: waterId, unit_id: mgLId, max_set: true, max_value: 0.01 }],
                     [0, 0, { parameter_id: leadId, sample_type_id: cabbageId, unit_id: mgKgId, max_set: true, max_value: 0.3 }],
@@ -70,8 +71,10 @@ describe("Regulation limits per sample type", () => {
       cy.contains(".alert-warning", "Lettuce").should("be.visible");
 
       pick("add_sample_type_ids", "Lettuce");
+      // Lettuce also offers cadmium, which gets a row too; this regulation limits only lead.
+      cy.contains(".o_field_widget[name=limit_ids] .o_data_row", "Cadmium (Cd)").find(".o_list_record_remove").click();
       cy.contains(".o_field_widget[name=limit_ids] .o_data_row", "Lettuce").as("lettuce");
-      cy.get("@lettuce").should("contain", "mg/kg");
+      cy.get("@lettuce").should("contain", "Lead (Pb)").and("contain", "mg/kg");
       // The prepared row is a form edit until it is saved.
       limits(id).its("length").should("equal", 2);
 

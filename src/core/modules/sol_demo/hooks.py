@@ -54,7 +54,7 @@ def seed_demo(env):
     from .demo_phones import seed_phones
     from .demo_plan_revisions import seed_plan_revisions
     from .demo_quotations import seed_dates, seed_quotations, seed_sampling, seed_selected_ways
-    from .demo_report_templates import seed_report_templates
+    from .demo_report_templates import seed_document_templates, seed_report_templates
     from .demo_reports import seed_reports
     from .demo_results import seed_assessments, seed_results, seed_warned_result
     from .demo_signatures import close_signing_windows, seed_signatures
@@ -109,4 +109,5 @@ def seed_demo(env):
     seed_plan_revisions(env)
     seed_request_orders(env)
     seed_order_payments(env)
+    seed_document_templates(env)
     close_signing_windows(env)

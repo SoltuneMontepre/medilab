@@ -1,62 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
     <record id="demo_res_partner_administrator" model="res.partner">
-        <field name="name">Phan Minh Quan</field>
+        <field name="name">Phan Minh Quân</field>
         <field name="email">phan.minh.quan@medilab.example</field>
         <field name="lang">en_US</field>
     </record>
     <record id="demo_res_partner_sales" model="res.partner">
-        <field name="name">Nguyen Thi Thu</field>
+        <field name="name">Nguyễn Thị Thu</field>
         <field name="email">nguyen.thi.thu@medilab.example</field>
         <field name="lang">vi_VN</field>
     </record>
     <record id="demo_res_partner_sales_2" model="res.partner">
-        <field name="name">Le Van Nam</field>
+        <field name="name">Lê Văn Nam</field>
         <field name="email">le.van.nam@medilab.example</field>
         <field name="lang">vi_VN</field>
     </record>
     <record id="demo_res_partner_head_of_sales" model="res.partner">
-        <field name="name">Tran Quoc Bao</field>
+        <field name="name">Trần Quốc Bảo</field>
         <field name="email">tran.quoc.bao@medilab.example</field>
     </record>
     <record id="demo_res_partner_accountant" model="res.partner">
-        <field name="name">Le Thi Hanh</field>
+        <field name="name">Lê Thị Hạnh</field>
         <field name="email">le.thi.hanh@medilab.example</field>
     </record>
     <record id="demo_res_partner_sample_delivery_staff" model="res.partner">
-        <field name="name">Vo Van Tai</field>
+        <field name="name">Võ Văn Tài</field>
         <field name="email">vo.van.tai@medilab.example</field>
     </record>
     <record id="demo_res_partner_tester" model="res.partner">
-        <field name="name">Dang Thi Lan</field>
+        <field name="name">Đặng Thị Lan</field>
         <field name="email">dang.thi.lan@medilab.example</field>
     </record>
     <record id="demo_res_partner_head_of_department" model="res.partner">
-        <field name="name">Hoang Van Minh</field>
+        <field name="name">Hoàng Văn Minh</field>
         <field name="email">hoang.van.minh@medilab.example</field>
     </record>
     <record id="demo_res_partner_lab_head" model="res.partner">
-        <field name="name">Bui Thi Ngoc</field>
+        <field name="name">Bùi Thị Ngọc</field>
         <field name="email">bui.thi.ngoc@medilab.example</field>
     </record>
     <record id="demo_res_partner_microbiology_tester" model="res.partner">
-        <field name="name">Ngo Thi Mai</field>
+        <field name="name">Ngô Thị Mai</field>
         <field name="email">ngo.thi.mai@medilab.example</field>
     </record>
+    <record id="demo_res_partner_head_of_microbiology" model="res.partner">
+        <field name="name">Trần Thị Bích</field>
+        <field name="email">tran.thi.bich@medilab.example</field>
+    </record>
     <record id="demo_res_partner_chemistry_tester" model="res.partner">
-        <field name="name">Ly Van Hung</field>
+        <field name="name">Lý Văn Hùng</field>
         <field name="email">ly.van.hung@medilab.example</field>
     </record>
     <record id="demo_res_partner_backup_signer" model="res.partner">
-        <field name="name">Phan Thi Thu</field>
+        <field name="name">Phan Thị Thu</field>
         <field name="email">phan.thi.thu@medilab.example</field>
     </record>
     <record id="demo_res_partner_auditor" model="res.partner">
-        <field name="name">Vo Thi Hanh</field>
+        <field name="name">Võ Thị Hạnh</field>
         <field name="email">vo.thi.hanh@medilab.example</field>
     </record>
     <record id="demo_res_partner_unlinked" model="res.partner">
-        <field name="name">Trinh Van Hung</field>
+        <field name="name">Trịnh Văn Hùng</field>
         <field name="email">trinh.van.hung@medilab.example</field>
     </record>
     <record id="demo_res_partner_an_phat" model="res.partner">
@@ -88,7 +92,7 @@
         <field name="email">contact@anphu-beverage.example</field>
     </record>
     <record id="demo_res_partner_an_phu_quality" model="res.partner">
-        <field name="name">Tran Thi Huong</field>
+        <field name="name">Trần Thị Hương</field>
         <field name="parent_id" ref="demo_res_partner_an_phu" />
         <field name="function">Trưởng phòng Đảm bảo Chất lượng</field>
         <field name="email">huong.tran@anphu-beverage.example</field>
@@ -134,7 +138,7 @@
         <field name="lang">vi_VN</field>
     </record>
     <record id="demo_res_partner_pham_van_long" model="res.partner">
-        <field name="name">Pham Van Long</field>
+        <field name="name">Phạm Văn Long</field>
         <field name="street">48 Lê Văn Sỹ, Phường 13, Quận 3</field>
         <field name="city">Hồ Chí Minh</field>
         <field name="country_id" ref="base.vn" />
@@ -143,43 +147,43 @@
         <field name="vat">8012345678</field>
     </record>
     <record id="demo_res_partner_northern_testing" model="res.partner">
-        <field name="name">Northern Testing Laboratory</field>
-        <field name="street">12 Tran Hung Dao</field>
-        <field name="city">Hanoi</field>
+        <field name="name">Công ty TNHH Kiểm nghiệm Phương Bắc</field>
+        <field name="street">12 Trần Hưng Đạo</field>
+        <field name="city">Hà Nội</field>
         <field name="country_id" ref="base.vn" />
         <field name="phone">+84 24 3826 0001</field>
         <field name="email">contact@northern-testing.example</field>
     </record>
     <record id="demo_res_partner_northern_testing_contact" model="res.partner">
-        <field name="name">Nguyen Thi Lan</field>
+        <field name="name">Nguyễn Thị Lan</field>
         <field name="parent_id" ref="demo_res_partner_northern_testing" />
         <field name="email">lan.nguyen@northern-testing.example</field>
     </record>
     <record id="demo_res_partner_coastal_analytics" model="res.partner">
-        <field name="name">Coastal Analytical Services</field>
-        <field name="street">45 Bach Dang</field>
-        <field name="city">Da Nang</field>
+        <field name="name">Công ty CP Phân tích Duyên Hải</field>
+        <field name="street">45 Bạch Đằng</field>
+        <field name="city">Đà Nẵng</field>
         <field name="country_id" ref="base.vn" />
         <field name="phone">+84 236 382 0002</field>
     </record>
     <record id="demo_res_partner_coastal_analytics_contact" model="res.partner">
-        <field name="name">Tran Van Minh</field>
+        <field name="name">Trần Văn Minh</field>
         <field name="parent_id" ref="demo_res_partner_coastal_analytics" />
     </record>
-    <record id="demo_res_partner_southern_micro" model="res.partner">
-        <field name="name">Southern Microbiology Centre</field>
-        <field name="street">88 Nguyen Hue</field>
-        <field name="city">Ho Chi Minh City</field>
+    <record id="demo_res_partner_southern_residue" model="res.partner">
+        <field name="name">Trung tâm Phân tích Dư lượng Miền Nam</field>
+        <field name="street">88 Nguyễn Huệ</field>
+        <field name="city">Hồ Chí Minh</field>
         <field name="country_id" ref="base.vn" />
     </record>
-    <record id="demo_res_partner_southern_micro_contact" model="res.partner">
-        <field name="name">Le Thi Hoa</field>
-        <field name="parent_id" ref="demo_res_partner_southern_micro" />
+    <record id="demo_res_partner_southern_residue_contact" model="res.partner">
+        <field name="name">Lê Thị Hoa</field>
+        <field name="parent_id" ref="demo_res_partner_southern_residue" />
     </record>
     <record id="demo_res_partner_mekong_food_testing" model="res.partner">
-        <field name="name">Mekong Food Testing</field>
-        <field name="street">21 Hoa Binh</field>
-        <field name="city">Can Tho</field>
+        <field name="name">Công ty TNHH Kiểm nghiệm Thực phẩm Mekong</field>
+        <field name="street">21 Hòa Bình</field>
+        <field name="city">Cần Thơ</field>
         <field name="country_id" ref="base.vn" />
         <field name="phone">+84 292 383 0004</field>
     </record>

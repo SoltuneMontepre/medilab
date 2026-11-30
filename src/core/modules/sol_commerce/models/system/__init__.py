@@ -1,1 +1,1 @@
-from . import base_module_uninstall
+from . import base_module_uninstall, overview

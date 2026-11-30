@@ -52,7 +52,7 @@
         <field name="role_ids" eval="[Command.set([ref('demo_role_auditor')])]" />
     </record>
     <record id="demo_person_microbiology_tester" model="medilab.person">
-        <field name="name">Ngo Thi Mai</field>
+        <field name="name">Ngô Thị Mai</field>
         <field name="user_id" ref="demo_res_users_microbiology_tester" />
         <field name="work_contact_id" ref="demo_res_partner_microbiology_tester" />
         <field name="department_id" ref="demo_hr_department_microbiology" />
@@ -60,16 +60,23 @@
         <field name="role_ids" eval="[Command.set([ref('demo_role_tester')])]" />
     </record>
     <record id="demo_person_chemistry_tester" model="medilab.person">
-        <field name="name">Ly Van Hung</field>
+        <field name="name">Lý Văn Hùng</field>
         <field name="user_id" ref="demo_res_users_chemistry_tester" />
         <field name="work_contact_id" ref="demo_res_partner_chemistry_tester" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
-        <field name="team_id" ref="demo_hr_department_pesticide_residues" />
+        <field name="team_id" ref="demo_hr_department_heavy_metals" />
         <field name="role_ids" eval="[Command.set([ref('demo_role_tester')])]" />
+    </record>
+    <record id="demo_person_head_of_microbiology" model="medilab.person">
+        <field name="name">Trần Thị Bích</field>
+        <field name="user_id" ref="demo_res_users_head_of_microbiology" />
+        <field name="work_contact_id" ref="demo_res_partner_head_of_microbiology" />
+        <field name="department_id" ref="demo_hr_department_microbiology" />
+        <field name="role_ids" eval="[Command.set([ref('demo_role_head_of_department'), ref('demo_role_tester')])]" />
     </record>
     <!-- The deputy head of Chemistry holds no role of their own and backs up the head while the head is away. -->
     <record id="demo_person_backup_signer" model="medilab.person">
-        <field name="name">Phan Thi Thu</field>
+        <field name="name">Phan Thị Thu</field>
         <field name="user_id" ref="demo_res_users_backup_signer" />
         <field name="work_contact_id" ref="demo_res_partner_backup_signer" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
@@ -81,7 +88,21 @@
             search="[('user_id', '=', ref('demo_res_users_head_of_department'))]"
         />
     </record>
+    <record id="demo_hr_department_microbiology" model="hr.department">
+        <field
+            name="manager_id"
+            model="hr.employee"
+            search="[('work_contact_id', '=', ref('demo_res_partner_head_of_microbiology'))]"
+        />
+    </record>
     <!-- Team leads are employees, so they are set once the people exist. -->
+    <record id="demo_hr_department_heavy_metals" model="hr.department">
+        <field
+            name="manager_id"
+            model="hr.employee"
+            search="[('work_contact_id', '=', ref('demo_res_partner_chemistry_tester'))]"
+        />
+    </record>
     <record id="demo_hr_department_pesticide_residues" model="hr.department">
         <field name="manager_id" model="hr.employee" search="[('user_id', '=', ref('demo_res_users_tester'))]" />
     </record>

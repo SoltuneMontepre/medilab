@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 13:26+0000\n"
-"PO-Revision-Date: 2026-11-30 13:26+0000\n"
+"POT-Creation-Date: 2026-11-30 18:33+0000\n"
+"PO-Revision-Date: 2026-11-30 18:33+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -923,6 +923,12 @@ msgid "12 Nguyen Hue, District 1, Ho Chi Minh City"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
+msgid "2 bottles of 500 mL"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_calendar_event_form_quick_create_location
 msgid "<i class=\"oi oi-filled\" data-icon=\"meeting_room\" title=\"Booked Location\"/>"
 msgstr ""
@@ -1013,11 +1019,6 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_sample_label
-msgid "<span>Due</span>"
-msgstr ""
-
-#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
 msgid "<span>Sent with a warning:</span>"
 msgstr ""
@@ -1028,58 +1029,8 @@ msgid "<span>Version</span>"
 msgstr ""
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
-msgid "<strong>Carrier</strong>"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
-msgid "<strong>Code</strong>"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
-msgid "<strong>Contact Person</strong>"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
-msgid "<strong>Date Sent</strong>"
-msgstr ""
-
-#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_due_date_change_form
 msgid "<strong>Earliest feasible date:</strong>"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
-msgid "<strong>Handed Over At</strong>"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
-msgid "<strong>Handed Over By</strong>"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
-msgid "<strong>Received By</strong>"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
-msgid "<strong>Results Expected</strong>"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
-msgid "<strong>Subcontractor</strong>"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
-msgid "<strong>Test Request</strong>"
 msgstr ""
 
 #. module: sol_laboratory
@@ -1858,6 +1809,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/report_template.py:0
 msgid ""
+"A template keeps its document; create another template for another document."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/report_template.py:0
+msgid ""
 "A template keeps its language; create another template for another language."
 msgstr ""
 
@@ -2129,6 +2087,11 @@ msgid "Action Needed"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_ir_actions_act_window
+msgid "Action Window"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_ir_actions_act_window_view
 msgid "Action Window View"
 msgstr ""
@@ -2216,6 +2179,8 @@ msgid "Activity Type Icon"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__actual_count
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 msgid "Actual Samples"
@@ -2392,6 +2357,8 @@ msgid "Allowed Country State"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__amount
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__quantity
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_requirement__amount
@@ -3458,6 +3425,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
 msgid "Bottled drinking water"
 msgstr ""
@@ -3787,6 +3755,9 @@ msgid "Carried By Me"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_form
 msgid "Carrier"
 msgstr ""
@@ -4448,6 +4419,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__condition
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__condition
@@ -4550,7 +4522,10 @@ msgid "Contact People"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__contact_person_id
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
 msgid "Contact Person"
 msgstr ""
 
@@ -5280,7 +5255,6 @@ msgstr ""
 #: model:ir.model,name:sol_laboratory.model_medilab_customer
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__customer_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__customer_id
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
 msgid "Customer"
 msgstr ""
@@ -5375,7 +5349,10 @@ msgid "Date End"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
 msgid "Date Sent"
 msgstr ""
 
@@ -5813,6 +5790,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_handover_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_search
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_users_form_preferences_work
 msgid "Department"
 msgstr ""
 
@@ -5975,6 +5953,12 @@ msgid "Dispatch"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
+msgid "Dispatch No."
+msgstr ""
+
+#. module: sol_laboratory
 #: model:mail.message.subtype,name:sol_laboratory.event_subcontract_dispatch_delivery_failed
 msgid "Dispatch delivery failed"
 msgstr ""
@@ -6022,6 +6006,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_hr_department__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_access__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_ir_actions_act_window__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_actions_act_window_view__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_actions_report__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_asset__display_name
@@ -6096,6 +6081,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_preference__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overview__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_authorization__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_group__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method__display_name
@@ -6208,12 +6194,15 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise__document_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_digital_signature__document_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_item__document_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_report_template__document_type
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_report_template_version__document_type
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signature__document_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__document_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_process__document_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__document_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_page
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_document_lock_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_report_template_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 msgid "Document"
 msgstr ""
@@ -6257,6 +6246,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_item__document_model
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__document_model
 msgid "Document Model"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_report_template
+#: model:ir.ui.menu,name:sol_laboratory.menu_report_template
+msgid "Document Templates"
 msgstr ""
 
 #. module: sol_laboratory
@@ -6419,12 +6414,19 @@ msgid "Driving License Name"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_sample_label
+msgid "Due"
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/tasks/dashboard/task_dashboard.js:0
 msgid "Due %s"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__due_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__due_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__due_date
@@ -6452,6 +6454,18 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_test__priority__due_soon
 msgid "Due Soon"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/overview.py:0
+msgid "Due in the next 3 days"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/overview.py:0
+msgid "Due today"
 msgstr ""
 
 #. module: sol_laboratory
@@ -7382,11 +7396,33 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
-msgid "Example approver, Head of Department"
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
+msgid "Example Subcontractor Co., Ltd."
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
+msgid "Example approver"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
+msgid "Example contact"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
+msgid "Example sample delivery staff"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__excess_material
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 msgid "Excess Material"
@@ -7410,6 +7446,8 @@ msgid "Expected Return Date"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__expected_count
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__expected_sample_count
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
@@ -7958,6 +7996,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_handover_record_sample__condition__good
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__condition__good
@@ -8033,16 +8072,25 @@ msgid "Hand Over the Dispatch"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__handed_over_at
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 msgid "Handed Over At"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__handed_over_by_name
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 msgid "Handed Over By"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
+#: code:addons/sol_laboratory/models/testing/report_template.py:0
 #: model:ir.actions.report,name:sol_laboratory.action_report_handover_record
 #: model:ir.model,name:sol_laboratory.model_medilab_handover_record
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__record_id
@@ -8136,6 +8184,12 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_scheduled_job_search
 msgid "Has failed items"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
+msgid "Head of Department"
 msgstr ""
 
 #. module: sol_laboratory
@@ -8246,6 +8300,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_hr_department__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_hr_employee__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_access__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_ir_actions_act_window__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_actions_act_window_view__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_actions_report__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_ir_asset__id
@@ -8320,6 +8375,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_preference__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overview__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_authorization__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_group__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method__id
@@ -9006,6 +9062,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__code
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__code
@@ -9781,6 +9838,11 @@ msgid "Login"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_letterhead
+msgid "Logo"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__partner_longitude
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__partner_longitude
 msgid "Longitude"
@@ -10192,6 +10254,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__method
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
@@ -10793,6 +10856,22 @@ msgid "No test report has been issued for your requests yet."
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
+msgid "No."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
+msgid "No.:"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_folder_form
 msgid ""
 "Nobody can upload to the folder until it is turned on again; its members "
@@ -10851,6 +10930,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: code:addons/sol_laboratory/models/system/audit_report.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_entry__note
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__note
@@ -10898,6 +10978,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/tasks/dashboard/task_dashboard.xml:0
 msgid "Nothing planned today. Give a task a planned start to see it here."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/system/overview/overview.xml:0
+msgid "Nothing to show: you can read none of the documents counted here."
 msgstr ""
 
 #. module: sol_laboratory
@@ -11094,6 +11180,12 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_location_form
 msgid "On the Map"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/overview.py:0
+msgid "On the way to a department"
 msgstr ""
 
 #. module: sol_laboratory
@@ -11771,6 +11863,8 @@ msgid "OverTime ends after it starts."
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/overview.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic__overdue
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_testing_statistic__kind__overdue
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_search
@@ -11784,6 +11878,16 @@ msgid "Overdue since %s"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/system/overview/overview.xml:0
+#: model:ir.actions.client,name:sol_laboratory.action_medilab_overview
+#: model:ir.model,name:sol_laboratory.model_medilab_overview
+#: model:ir.ui.menu,name:sol_laboratory.menu_reports_overview
+msgid "Overview"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_res_users__person_department_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_permission_search
 msgid "Own Department"
 msgstr ""
@@ -11852,6 +11956,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_authorization__parameter_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method__parameter_id
@@ -14167,6 +14272,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/master_data/customer.py:0
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__phone
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_mobile_device__laboratory_device_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__phone
@@ -14187,6 +14293,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__phone_mobile_search
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__phone_mobile_search
 msgid "Phone Number"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_letterhead
+msgid "Phone:"
 msgstr ""
 
 #. module: sol_laboratory
@@ -15130,6 +15241,8 @@ msgid "Received At"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__received_by_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__received_by_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__received_by_id
@@ -15140,6 +15253,12 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__received_date
 msgid "Received Date"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/overview.py:0
+msgid "Received by a department"
 msgstr ""
 
 #. module: sol_laboratory
@@ -15225,6 +15344,12 @@ msgid "Record Failed Delivery"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
+msgid "Record No."
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_return_form
 msgid "Record Return"
 msgstr ""
@@ -15260,6 +15385,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__reference
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__ref
 msgid "Reference"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/system/overview/overview.xml:0
+msgid "Refresh"
 msgstr ""
 
 #. module: sol_laboratory
@@ -15370,6 +15501,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_search
 msgid "Rejected"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/overview.py:0
+msgid "Rejected results"
 msgstr ""
 
 #. module: sol_laboratory
@@ -15624,12 +15761,6 @@ msgid "Report Template Version"
 msgstr ""
 
 #. module: sol_laboratory
-#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_report_template
-#: model:ir.ui.menu,name:sol_laboratory.menu_report_template
-msgid "Report Templates"
-msgstr ""
-
-#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 msgid "Report of %(request)s rejected: %(reason)s"
@@ -15833,7 +15964,10 @@ msgid "Results"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
 msgid "Results Expected"
 msgstr ""
 
@@ -16109,6 +16243,7 @@ msgstr ""
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_role
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_permission__role_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__role_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_res_users__person_role_tags
 #: model:ir.ui.menu,name:sol_laboratory.menu_role
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_permission_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_person_form
@@ -16279,6 +16414,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model,name:sol_laboratory.model_medilab_sample
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__sample_id
@@ -16399,6 +16535,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model,name:sol_laboratory.model_medilab_sample_type
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method_sample_type__sample_type_id
@@ -16490,6 +16627,8 @@ msgid "Sample types to add their offered parameters for"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_sample
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__sample_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__sample_ids
@@ -16513,6 +16652,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 msgid "Samples and Results"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/overview.py:0
+msgid "Samples expected"
 msgstr ""
 
 #. module: sol_laboratory
@@ -16913,6 +17058,8 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_signature
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__signature_attachment_id
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_test_report_document
 msgid "Signature"
 msgstr ""
 
@@ -16942,6 +17089,8 @@ msgid "Signature Kept"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__signature_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__signature_ids
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_form_signing
@@ -17414,6 +17563,9 @@ msgid "Sub-groups"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
+#: code:addons/sol_laboratory/models/testing/report_template.py:0
 #: model:ir.actions.report,name:sol_laboratory.action_report_subcontract_dispatch
 #: model:ir.model,name:sol_laboratory.model_medilab_subcontract_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
@@ -17434,12 +17586,15 @@ msgid "Subcontracted Ways"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: model:ir.model,name:sol_laboratory.model_medilab_subcontractor
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method__subcontractor_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__subcontractor_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__subcontractor_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor_contact__subcontractor_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__subcontractor_id
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_search
 msgid "Subcontractor"
 msgstr ""
@@ -17610,6 +17765,8 @@ msgid "Tasks of %s are created by the system."
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__vat
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__vat
 msgid "Tax ID"
@@ -17622,6 +17779,11 @@ msgid "Tax ID Label"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_letterhead
+msgid "Tax ID:"
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/master_data/customer.py:0
 msgid "Tax code"
@@ -17629,6 +17791,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__team_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_res_users__person_team_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_department_form_teams
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_hr_department_team_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_hr_department_team_search
@@ -17696,6 +17859,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/report_template.py:0
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.actions.report,name:sol_laboratory.action_report_test_report
 #: model:ir.model,name:sol_laboratory.model_medilab_test_report
@@ -17724,12 +17888,14 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model,name:sol_laboratory.model_medilab_test_request
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__request_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__request_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__request_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_test_reports
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_search
 msgid "Test Request"
 msgstr ""
@@ -17883,6 +18049,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__test_ids
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 msgid "Tests"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
+msgid "Tests Sent"
 msgstr ""
 
 #. module: sol_laboratory
@@ -19785,6 +19957,8 @@ msgid "Too many wrong codes. Try again in %s minutes."
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/overview.py:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_list
 msgid "Total"
 msgstr ""
@@ -20701,6 +20875,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/mixins/permission_mixin.py:0
 msgid "You are not allowed to %(action)s these records: %(records)s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/ir_actions_act_window.py:0
+#: code:addons/sol_laboratory/models/system/overview.py:0
+msgid "You are not allowed to open this screen."
 msgstr ""
 
 #. module: sol_laboratory

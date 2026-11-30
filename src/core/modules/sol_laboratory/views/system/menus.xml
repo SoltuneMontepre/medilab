@@ -147,6 +147,7 @@
     <!-- Every installed module lists its reports here too, grouped by area, so one app gives the overview; each report
          stays under the Reporting menu of the app it is about and shows to the same people. -->
     <menuitem id="menu_reports_root" name="Reports" sequence="25">
+        <menuitem id="menu_reports_overview" action="action_medilab_overview" sequence="1" />
         <menuitem id="menu_reports_testing" name="Testing Reports" sequence="10">
             <!-- The last six months' statistics open as a page, so opening the app shows its menus rather than the
                  period dialog over the previous app. -->

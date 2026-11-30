@@ -4,7 +4,7 @@
         <t t-call="portal.frontend_layout">
             <t t-set="statuses" t-value="dict(quotation._fields['status']._description_selection(quotation.env))" />
             <div class="container py-4">
-                <p t-if="request.params.get('error')" class="text-danger" t-out="request.params.get('error')" />
+                <p t-if="error" class="text-danger" t-out="error" />
                 <p><a t-att-href="'/orders/%s' % order.id">Back to the order</a></p>
                 <h1>Quotation <t t-out="quotation.code" /></h1>
                 <div t-if="len(quotations) &gt; 1" class="alert alert-info" role="alert">

@@ -37,13 +37,13 @@ describe("Onboarding", () => {
     cy.contains(".o_group_name", "Certificate").click();
     cy.contains(".o_data_row", CERTIFICATE).click();
     cy.get("button[name=action_accept]").click();
-    cy.get(".modal .o_field_widget[name=field_id] input").type("Chemistry");
-    cy.contains(".o-autocomplete--dropdown-item", "Chemistry").click();
+    cy.get(".modal .o_field_widget[name=field_id] input").type("Chemical");
+    cy.contains(".o-autocomplete--dropdown-item", "Chemical").click();
     cy.get(".modal button[name=action_confirm]").click();
     currentStatus().should("contain", "Accepted");
 
     // The methods go into the catalog; the administrator adds the certificate's scope lines by hand.
-    const codes = ["TCVN 6492:2011", "TCVN 6658:2000", "TCVN 8126:2009"];
+    const codes = ["TCVN 6492:2011 (ISO 10523:2008)", "TCVN 6658:2000", "TCVN 8126:2009"];
     call("medilab.testing.method", "search_read", [[["code", "in", codes]]], { fields: ["code"] }).then((methods) => {
       expect(methods.map(({ code }) => code).sort()).to.deep.equal(codes);
     });

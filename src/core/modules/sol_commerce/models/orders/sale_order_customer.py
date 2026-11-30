@@ -9,12 +9,10 @@ from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER
 from odoo.addons.sol_commerce.constants.orders import (
     FINISHED_STATUSES,
     PORTAL_SUMMARY_ITEMS,
-    QUOTATION_ACCEPTED,
     STATUS_CANCELLED,
     STATUS_COMPLETED,
     STATUS_CONFIRMED,
     STATUS_DRAFT,
-    STATUS_PROCESSING,
     STATUS_QUOTED,
     STATUS_SUBMITTED,
     STATUS_TESTING,
@@ -26,7 +24,6 @@ CUSTOMER_STATUSES = [
     (STATUS_DRAFT, "Draft"),
     (STATUS_SUBMITTED, "Submitted"),
     (STATUS_QUOTED, "Quoted"),
-    (STATUS_PROCESSING, "Processing"),
     (STATUS_WAITING, "Waiting"),
     (STATUS_TESTING, "Testing"),
     (STATUS_COMPLETED, "Completed"),
@@ -66,6 +63,13 @@ class SaleOrderCustomer(models.Model, SaleOrderBase):
         partner_is_company = fields.Boolean(related="partner_id.is_company", string="Contact Is a Company")
         # The number of the order's latest quotation, which its printed quotation carries; empty before one is sent.
         quotation_code = fields.Char(compute="_compute_quotation_code")
+        # The date the customer's order list shows and sorts by: the submission, or the creation before it.
+        listed_at = fields.Datetime(compute="_compute_listed_at", store=True)
+
+    @api.depends("submitted_at", "create_date")
+    def _compute_listed_at(self):
+        for order in self:
+            order.listed_at = order.submitted_at or order.create_date
 
     @api.depends("quotation_ids.code", "quotation_ids.revision")
     def _compute_quotation_code(self):
@@ -88,10 +92,7 @@ class SaleOrderCustomer(models.Model, SaleOrderBase):
             return self.order_status
         if self.order_status == STATUS_CONFIRMED:
             return REQUEST_STATUS_TO_CUSTOMER.get((self.sudo().test_request_id.status or ""), STATUS_WAITING)
-        quotations = self.sudo().quotation_ids
-        if any(quotation.status == QUOTATION_ACCEPTED for quotation in quotations):
-            return STATUS_PROCESSING
-        return STATUS_QUOTED if quotations else STATUS_SUBMITTED
+        return STATUS_QUOTED if self.sudo().quotation_ids else STATUS_SUBMITTED
 
     def _search_customer_status(self, operator, value):
         if operator not in ("in", "not in"):
@@ -104,14 +105,10 @@ class SaleOrderCustomer(models.Model, SaleOrderBase):
         """The orders the customer sees under the status, as _customer_status reads them."""
         if status == STATUS_DRAFT:
             return Domain("order_status", "=", STATUS_DRAFT)
-        if status in (STATUS_SUBMITTED, STATUS_QUOTED, STATUS_PROCESSING):
+        if status in (STATUS_SUBMITTED, STATUS_QUOTED):
             sent = Domain("order_status", "not in", (STATUS_DRAFT, STATUS_CONFIRMED, *FINISHED_STATUSES))
-            if status == STATUS_SUBMITTED:
-                return sent & Domain("quotation_ids", "=", False)
-            accepted = Domain("quotation_ids", "any", [("status", "=", QUOTATION_ACCEPTED)])
-            if status == STATUS_PROCESSING:
-                return sent & accepted
-            return sent & Domain("quotation_ids", "!=", False) & ~accepted
+            quoted = "!=" if status == STATUS_QUOTED else "="
+            return sent & Domain("quotation_ids", quoted, False)
         confirmed = Domain("order_status", "=", STATUS_CONFIRMED)
         if status == STATUS_WAITING:
             shown = list(REQUEST_STATUS_TO_CUSTOMER)
@@ -156,10 +153,9 @@ class SaleOrderCustomer(models.Model, SaleOrderBase):
 
     @api.model
     def _portal_orders(self, user, limit: int | None = None, offset: int = 0, **filters) -> Self:
-        """The quotations and orders of the portal user's customer that match the filters, most recently updated
-        first."""
+        """The quotations and orders of the portal user's customer that match the filters, newest first."""
         domain = Domain(self._portal_orders_domain(user)) & self._portal_filter_domain(**filters)
-        return self.sudo().search(domain, order="write_date desc, id desc", limit=limit, offset=offset)
+        return self.sudo().search(domain, order="listed_at desc, id desc", limit=limit, offset=offset)
 
     @api.model
     def _portal_order_count(self, user, **filters):
