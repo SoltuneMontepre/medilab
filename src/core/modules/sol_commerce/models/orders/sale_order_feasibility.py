@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
+from odoo.tools import format_list
 
 from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER
 from odoo.addons.sol_laboratory.constants.feasibility import (
@@ -69,10 +70,13 @@ class SaleOrderFeasibility(models.Model, SaleOrderFeasibilityBase):
                 order.update(dict.fromkeys(ANSWER_FIELDS, False) | {"unmarked_tests": 0})
                 continue
             earliest = answers.get("earliest_date")
+            reason = answers["can_perform_reason"]
             order.update(
                 {
                     "can_perform": answers["can_perform"],
-                    "can_perform_reason": requests._feasibility_reason_text(answers["can_perform_reason"], earliest),
+                    "can_perform_reason": order._incomplete()
+                    if reason == REASON_ORDER_INCOMPLETE
+                    else requests._feasibility_reason_text(reason, earliest),
                     "in_time": answers["in_time"],
                     "in_time_reason": requests._feasibility_reason_text(answers["in_time_reason"], earliest),
                     "unmarked_tests": answers["unmarked"],
@@ -105,13 +109,24 @@ class SaleOrderFeasibility(models.Model, SaleOrderFeasibilityBase):
         return items
 
     def _incomplete(self):
-        """True when the order cannot be assessed yet: no line, a line without a sample type or a way of testing, or
-        no pickup day."""
+        """What keeps the order from being assessed yet, as a sentence for Sales; False when nothing does. The ordered
+        parameters and packages count, not the discount or surcharge lines."""
         self.ensure_one()
-        lines = self._estimation_lines().filtered(lambda line: not line.display_type and not line.is_downpayment)
-        if not lines or not self.expected_collection_date:
-            return True
-        return any(not line.sample_type_id or not line._resolved_ways() for line in lines)
+        lines = self._estimation_lines().filtered(lambda line: not line.display_type and line._parameters())
+        if not lines:
+            return self.env._("The order is incomplete: add a parameter or service package.")
+        missing = []
+        without_type = len(lines.filtered(lambda line: not line.sample_type_id))
+        if without_type:
+            missing.append(self.env._("a sample type for %s line(s)", without_type))
+        without_way = len(lines.filtered(lambda line: line.sample_type_id and not line._resolved_ways()))
+        if without_way:
+            missing.append(self.env._("a way of testing for %s line(s)", without_way))
+        if not self.expected_collection_date:
+            missing.append(self.env._("the pickup day"))
+        if not missing:
+            return False
+        return self.env._("The order is incomplete: choose %s.", format_list(self.env, missing))
 
     def _changed_date_answers(self):
         """In time for a confirmed order whose expected return date changed: no while a test of its request is at risk
