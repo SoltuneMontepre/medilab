@@ -7561,3 +7561,33 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "working days of receiving the samples"
 msgstr "ngày làm việc kể từ khi nhận mẫu"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_feasibility.py:0
+msgid "The order is incomplete: add a parameter or service package."
+msgstr "Đơn hàng còn thiếu thông tin: hãy thêm chỉ tiêu hoặc gói dịch vụ."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_feasibility.py:0
+msgid "a sample type for %s line(s)"
+msgstr "loại mẫu cho %s dòng"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_feasibility.py:0
+msgid "a way of testing for %s line(s)"
+msgstr "cách thử cho %s dòng"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_feasibility.py:0
+msgid "the pickup day"
+msgstr "ngày lấy mẫu"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_feasibility.py:0
+msgid "The order is incomplete: choose %s."
+msgstr "Đơn hàng còn thiếu thông tin: hãy chọn %s."
