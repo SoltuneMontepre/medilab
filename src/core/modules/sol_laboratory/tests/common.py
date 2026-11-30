@@ -1,5 +1,6 @@
 from odoo.fields import Command
 from odoo.tests import TransactionCase
+from odoo.tools import SQL
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_DEPARTMENT,
@@ -7,6 +8,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PARAMETER_GROUP,
     MODEL_PARAMETER_METHOD,
     MODEL_PARAMETER_METHOD_SAMPLE_TYPE,
+    MODEL_SAMPLING_REQUIREMENT,
     MODEL_TEST_PARAMETER,
     MODEL_TESTING_FIELD,
     MODEL_TESTING_METHOD,
@@ -16,6 +18,8 @@ from odoo.addons.sol_laboratory.services.record_id import persisted_id, persiste
 
 # Working days results of the case's ways of testing take from sample receipt.
 STANDARD_TURNAROUND = 5
+# Unit of the sampling requirements the case states, apart from the unit its ways of testing report in.
+SAMPLING_UNIT = "Bottle (sampling)"
 
 
 class MasterDataCase(TransactionCase):
@@ -46,13 +50,15 @@ class MasterDataCase(TransactionCase):
     def offer(cls, parameter, sample_type, way=None, **vals):
         """Make a way of testing of the parameter apply to the sample type in the case's unit: the given way, or else the
         parameter's first, created in the case's department when it has none. The first way offered on a sample type
-        becomes its default. A way without a standard turnaround gets the case's."""
+        becomes its default. A way without a standard turnaround gets the case's, and a method stating no sample to
+        collect for the sample type states one bottle."""
         if not way:
             way = parameter.method_ids[:1] or cls.env[MODEL_PARAMETER_METHOD].create(
                 {"parameter_id": parameter.id, "method_id": cls.method.id, "department_id": cls.department.id}
             )
         if not way.turnaround_days:
             way.turnaround_days = STANDARD_TURNAROUND
+        cls.require_sampling(way.method_id, sample_type)
         return cls.env[MODEL_PARAMETER_METHOD_SAMPLE_TYPE].create(
             {
                 "parameter_method_id": way.id,
@@ -62,6 +68,38 @@ class MasterDataCase(TransactionCase):
                 **vals,
             }
         )
+
+    @classmethod
+    def require_sampling(cls, method, sample_type, **vals):
+        """The sampling requirement of the method on the sample type, created with vals when it has none, or changed
+        to them."""
+        requirements = cls.env[MODEL_SAMPLING_REQUIREMENT]
+        requirement = requirements.search([("method_id", "=", method.id), ("sample_type_id", "=", sample_type.id)])
+        if requirement:
+            if vals:
+                requirement.write(vals)
+            return requirement
+        units = cls.env[MODEL_MEASUREMENT_UNIT]
+        unit = units.search([("name", "=", SAMPLING_UNIT), ("category_id", "=", cls.category.id)], limit=1)
+        return requirements.create(
+            {
+                "method_id": method.id,
+                "sample_type_id": sample_type.id,
+                "amount": 1,
+                "unit_id": (unit or units.create({"name": SAMPLING_UNIT, "category_id": cls.category.id})).id,
+                "container_type": "Bottle",
+                "preservation": "None",
+                **vals,
+            }
+        )
+
+    @staticmethod
+    def archive_in_use(record):
+        """Archive the record although others still use it, as an import or a database fix can leave it."""
+        record.env.cr.execute(
+            SQL("UPDATE %s SET active = FALSE WHERE id = ANY(%s)", SQL.identifier(record._table), record.ids)
+        )
+        record.invalidate_recordset(["active"])
 
     @staticmethod
     def scope_line(method, parameters, sample_types):

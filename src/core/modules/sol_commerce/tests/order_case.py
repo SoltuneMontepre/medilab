@@ -5,8 +5,10 @@ from odoo.addons.sol_commerce.constants.models import (
     MODEL_ORDER_SAMPLE,
     MODEL_PRODUCT_TEMPLATE,
 )
+from odoo.addons.sol_commerce.constants.orders import COLLECTION_DROP_OFF
 from odoo.addons.sol_commerce.constants.xml_ids import ALL_ORDERS_GROUP
 from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_ACCREDITATION_CERTIFICATE,
     MODEL_CUSTOMER,
     MODEL_PERMISSION,
     MODEL_PERSON,
@@ -52,6 +54,7 @@ class OrderCase(PricingCase):
         cls.sample_type = cls.env[MODEL_SAMPLE_TYPE].create({"name": "Bottled water", "code": "LM-QUOTE"})
         cls.offer(cls.parameter, cls.sample_type)
         cls.offer(cls.other, cls.sample_type)
+        cls.accredit(cls.method, cls.parameter | cls.other, cls.sample_type)
         cls.customer = cls.env["res.partner"].create({"name": "Cong ty Nuoc Sach", "is_company": True})
         cls.contact = cls.env["res.partner"].create(
             {"name": "Pham Thi Hoa", "parent_id": cls.customer.id, "email": "hoa@nuocsach.example"}
@@ -80,6 +83,20 @@ class OrderCase(PricingCase):
         cls.head.write({"group_ids": [Command.link(persisted_id(cls.env.ref(ALL_ORDERS_GROUP)))]})
         cls.customer_record = cls.env[MODEL_CUSTOMER].create({"partner_id": cls.customer.id})
         cls.setup_roles()
+
+    @classmethod
+    def accredit(cls, method, parameters, sample_types):
+        """A certificate of the laboratory, valid with no end, covering the method on the parameters and sample
+        types, so customers can order them."""
+        certificates = cls.env[MODEL_ACCREDITATION_CERTIFICATE]
+        certificate = certificates.create(
+            {
+                "code": f"VILAS-{method.id}-{sample_types[:1].id}",
+                "scope_line_ids": [cls.scope_line(method, parameters, sample_types)],
+            }
+        )
+        certificates._recompute_accreditation(method)
+        return certificate
 
     @classmethod
     def setup_roles(cls):
@@ -116,7 +133,8 @@ class OrderCase(PricingCase):
         )
 
     def make_quotable_order(self, lines=None):
-        """A claimed order of the first salesperson whose catalog lines are all tested on one sample."""
+        """A claimed order of the first salesperson whose catalog lines are all tested on one sample, brought to the
+        laboratory on the first day it can be."""
         order = self.make_order(
             lines or [(self.lead_product, 1)],
             status="claimed",
@@ -124,8 +142,14 @@ class OrderCase(PricingCase):
             advance_method="cash",
             advance_mode="full",
         )
+        self.set_drop_off(order)
         order._catalog_lines().sample_id = self.make_sample(order)
         return order
+
+    @staticmethod
+    def set_drop_off(order):
+        """The customer brings the samples to the laboratory on the first day it can."""
+        order.write({"collection_method": COLLECTION_DROP_OFF, "expected_collection_date": order._collection_days()[0]})
 
     def pay_advance(self, order):
         """Record and verify the rest of the current advance."""

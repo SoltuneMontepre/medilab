@@ -1,0 +1,4 @@
+/* The priority next to the order's name takes the colour of its state. */
+.o_form_view .oe_title .o_medilab_order_priority .o_field_widget.o_readonly_modifier {
+    color: inherit;
+}

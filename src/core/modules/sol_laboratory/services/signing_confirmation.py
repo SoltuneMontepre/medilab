@@ -9,7 +9,7 @@ import re
 from contextvars import ContextVar
 from urllib.parse import quote, urlencode
 
-from PIL import Image, UnidentifiedImageError
+from PIL import Image
 
 from odoo.exceptions import UserError
 
@@ -81,7 +81,7 @@ def signature_png(data, env):
         image = Image.open(io.BytesIO(data))
         image_format = image.format
         image.load()
-    except (UnidentifiedImageError, OSError) as error:
+    except OSError as error:
         raise UserError(env._("A signature is a PNG or JPEG image.")) from error
     if image_format not in ("PNG", "JPEG"):
         raise UserError(env._("A signature is a PNG or JPEG image."))

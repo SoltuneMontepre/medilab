@@ -37,6 +37,17 @@ msgid "2–8 °C, tested within 24 hours"
 msgstr "2–8 °C, thử nghiệm trong vòng 24 giờ"
 
 #. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_chromium_vi_bottled_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_chromium_vi_surface_water
+msgid "Chilled at 2–8 °C, tested within 24 hours"
+msgstr "Bảo quản lạnh 2–8 °C, thử trong 24 giờ"
+
+#. module: sol_demo
+#: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_chromium_vi
+msgid "Chromium (VI)"
+msgstr "Crom (VI)"
+
+#. module: sol_demo
 #: model:medilab.test.parameter,name:sol_demo.demo_test_parameter_ddt
 msgid "DDT"
 msgstr "DDT"
@@ -73,6 +84,9 @@ msgstr "Tủ đựng axit, tránh xa chất hữu cơ"
 
 #. module: sol_demo
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_aas_bottled_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_aas_surface_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_icpms_bottled_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_icpms_surface_water
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_metals_icpoes_bottled_water
 msgid "Acidified with HNO₃ to pH below 2"
 msgstr "Axit hóa bằng HNO₃ đến pH dưới 2"
@@ -191,8 +205,18 @@ msgstr "Phòng Hóa"
 #. module: sol_demo
 #: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_bottled_water_paid
 #: model:medilab.expected.sampling,preservation:sol_demo.demo_expected_sampling_reception_good
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_chlorpyrifos_cabbage
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_coliforms_mpn_bottled_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_coliforms_mpn_surface_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_e_coli_colony_cabbage
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_e_coli_membrane_bottled_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_e_coli_membrane_surface_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_aas_cabbage
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_aas_lettuce
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_icpms_cabbage
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_membrane_bottled_water
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_ph_water_bottled_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_ph_water_surface_water
 msgid "Chilled at 2–8 °C"
 msgstr "Bảo quản lạnh 2–8 °C"
 
@@ -738,6 +762,7 @@ msgid "Pathogens"
 msgstr "Vi sinh vật gây bệnh"
 
 #. module: sol_demo
+#: model:account.analytic.account,name:sol_demo.demo_account_analytic_account_pesticide_residues
 #: model:hr.department,name:sol_demo.demo_hr_department_pesticide_residues
 msgid "Pesticide residues"
 msgstr "Dư lượng thuốc bảo vệ thực vật"
@@ -758,11 +783,25 @@ msgid "Physicochemical"
 msgstr "Hóa lý"
 
 #. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_chlorpyrifos_cabbage
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_cabbage
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_lettuce
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_icpms_cabbage
+msgid "Polyethylene bag"
+msgstr "Túi nhựa PE"
+
+#. module: sol_demo
 #: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_bottled_water_paid
 #: model:medilab.expected.sampling,container_type:sol_demo.demo_expected_sampling_reception_good
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_chromium_vi_bottled_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_chromium_vi_surface_water
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_bottled_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_surface_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_icpms_bottled_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_icpms_surface_water
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_metals_icpoes_bottled_water
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_ph_water_bottled_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_ph_water_surface_water
 msgid "Polyethylene bottle"
 msgstr "Chai nhựa PE"
 
@@ -785,6 +824,16 @@ msgstr "Chất bảo quản"
 #: model:medilab.parameter.group,name:sol_demo.demo_parameter_group_proximate
 msgid "Proximate composition"
 msgstr "Thành phần dinh dưỡng"
+
+#. module: sol_demo
+#: model:ir.model,name:sol_demo.model_purchase_order
+msgid "Purchase Order"
+msgstr "Đơn mua hàng"
+
+#. module: sol_demo
+#: model:medilab.approval.chain,name:sol_demo.demo_approval_chain_purchase_order_signing
+msgid "Purchase order signing"
+msgstr "Ký đơn mua hàng"
 
 #. module: sol_demo
 #: model:medilab.location,name:sol_demo.demo_location_ro_01
@@ -858,6 +907,15 @@ msgid "Sorbic acid"
 msgstr "Axit sorbic"
 
 #. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_e_coli_colony_cabbage
+msgid "Sterile bag"
+msgstr "Túi vô trùng"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_coliforms_mpn_bottled_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_coliforms_mpn_surface_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_e_coli_membrane_bottled_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_e_coli_membrane_surface_water
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_membrane_bottled_water
 msgid "Sterile glass bottle"
 msgstr "Chai thủy tinh vô trùng"
@@ -960,6 +1018,11 @@ msgid ""
 msgstr ""
 "Chất lượng nước — Phát hiện và đếm vi khuẩn Coliform — Phương pháp nhiều ống"
 " (số có xác suất cao nhất)"
+
+#. module: sol_demo
+#: model:medilab.testing.method,name:sol_demo.demo_testing_method_chromium_vi_colorimetry
+msgid "Water quality — Determination of chromium(VI) by colorimetry"
+msgstr "Chất lượng nước — Xác định crom(VI) bằng phương pháp đo màu"
 
 #. module: sol_demo
 #: model:medilab.testing.method,name:sol_demo.demo_testing_method_tcvn_6178

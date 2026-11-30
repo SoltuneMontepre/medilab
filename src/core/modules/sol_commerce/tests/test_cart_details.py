@@ -69,22 +69,27 @@ class TestCartDetails(OrderCase):
         order.collection_method = "drop_off"
         order._check_portal_collection()
 
-    def test_the_results_date_refuses_a_day_off_and_more_than_a_month_ahead(self):
+    def test_the_results_date_refuses_a_day_off_and_more_than_three_months_ahead(self):
         order = self.make_order([(self.lead_product, 1)])
 
         with self.assertRaisesRegex(UserError, "does not return results on this day"):
             order._set_portal_dates("2026-12-12")
         with self.assertRaisesRegex(UserError, "Choose a date up to"):
-            order._set_portal_dates("2027-02-01")
+            order._set_portal_dates("2027-04-01")
 
-    def test_the_calendar_offers_working_days_up_to_a_month_ahead(self):
+    def test_the_calendar_offers_working_days_up_to_three_months_ahead_one_month_at_a_time(self):
         order = self.make_order([(self.lead_product, 1)])
 
-        days = {day["value"]: day for week in order._requested_date_calendar(False, False)["weeks"] for day in week}
+        months = order._requested_date_calendar(False, False)["months"]
+        days = {
+            day["value"]: day for month in months for week in month["weeks"] for day in week if day["inside"]
+        }
 
+        self.assertEqual([month["shown"] for month in months].count(True), 1)
         self.assertFalse(days["2026-12-12"]["open"])
         self.assertTrue(days["2026-12-14"]["open"])
-        self.assertNotIn("2027-01-11", days)
+        self.assertTrue(days["2027-02-01"]["open"])
+        self.assertNotIn("2027-04-01", days)
 
     def test_sales_are_warned_of_a_pickup_on_a_company_day_off(self):
         order = self.make_order([(self.lead_product, 1)])

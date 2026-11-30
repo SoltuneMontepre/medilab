@@ -37,7 +37,10 @@ class TestSubcontractDispatch(DispatchCase):
         self.assertEqual(self.outsource(other, other_way), dispatch)
         self.assertEqual(dispatch.sample_test_ids, self.test | other)
 
-    def test_a_subcontractor_with_an_expired_accreditation_cannot_be_chosen(self):
+    def test_an_archived_subcontractor_cannot_be_chosen(self):
+        self.archive_in_use(self.coastal)
+        self.test.invalidate_recordset(["subcontracted_method_ids"])
+
         self.assertNotIn(self.coastal_way, self.test.subcontracted_method_ids)
         with self.assertRaises(UserError):
             self.outsource(way=self.coastal_way)
@@ -145,7 +148,9 @@ class TestSubcontractDispatch(DispatchCase):
             self.as_person(result, self.head).value = 0.007
         with self.assertRaisesRegex(UserError, r"Assess the result against the regulation"):
             self.approve(result)
+        self.assertFalse(self.as_person(result, self.head)._mobile_actions()["sign"])
         self.as_person(result, self.head).conclusion = "pass"
+        self.assertTrue(self.as_person(result, self.head)._mobile_actions()["sign"])
         self.approve(result)
         self.assertEqual(result.status, "approved")
         self.assertEqual(self.test.status, "approved")

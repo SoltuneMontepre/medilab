@@ -86,6 +86,11 @@
     }
 }
 
+// A day of the neighbouring month only fills the week, fainter than a closed day of the month.
+.o_medilab_date_outside {
+    color: $gray-300;
+}
+
 .o_medilab_date_today {
     text-decoration: underline;
     text-underline-offset: 0.2rem;
@@ -205,7 +210,18 @@
     color: $white;
 }
 
+.btn-check:disabled + .o_medilab_day_chip {
+    opacity: 0.4;
+    pointer-events: none;
+    text-decoration: line-through;
+}
+
 .btn-check:focus-visible + .o_medilab_day_chip {
     outline: 2px solid $primary;
     outline-offset: 2px;
+}
+
+// One container a line: how many and how much.
+.o_medilab_sample_lines {
+    white-space: pre-line;
 }

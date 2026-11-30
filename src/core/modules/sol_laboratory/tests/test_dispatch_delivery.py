@@ -6,10 +6,8 @@ from odoo.tests import tagged
 
 from .dispatch_case import DispatchCase
 from .scheduling_case import MONDAY
-from odoo.addons.sol_laboratory.constants.jobs import DISPATCH_ACCREDITATION_LAPSED_JOB
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MAIL_MESSAGE,
-    MODEL_SCHEDULED_JOB,
     MODEL_SUBCONTRACT_DISPATCH,
     MODEL_SUBCONTRACT_DISPATCH_FAILURE,
     MODEL_SUBCONTRACT_DISPATCH_HANDOVER,
@@ -132,36 +130,27 @@ class TestDispatchDelivery(DispatchCase):
             {"subcontractor_id": self.northern.id, "sample_test_ids": [Command.link(persisted_id(self.test))]}
         )
 
-    def test_a_lapsed_accreditation_tells_the_head_and_the_tests_move_to_another_subcontractor(self):
+    def test_the_tests_of_a_cancelled_dispatch_move_to_another_subcontractor(self):
         dispatch = self.draft()
-        self.northern.accreditation_expiry = "2026-10-01"
-
-        self.env[MODEL_SCHEDULED_JOB]._run_key(DISPATCH_ACCREDITATION_LAPSED_JOB)
-
-        self.assertTrue(self.notifications(dispatch, "accreditation_lapsed"))
-        with self.assertRaises(UserError):
-            dispatch.action_send()
         self.assertFalse(self.test.can_move_subcontractor)
+
         dispatch.action_cancel()
+
         self.assertTrue(self.test.can_move_subcontractor)
-        self.assertEqual(self.test.outsourcing_method_ids, self.southern_way)
-
+        self.assertIn(self.southern_way, self.test.outsourcing_method_ids)
         moved = self.as_person(self.test, self.head)._move_to_subcontractor(self.southern_way)
-
         self.assertEqual(moved.subcontractor_id, self.southern)
         self.assertEqual(moved.status, "draft")
         self.assertEqual(self.test.status, "outsourced")
         self.assertEqual(self.test.subcontractor_id, self.southern)
 
-    def test_a_sent_dispatch_is_still_received_after_the_accreditation_lapses(self):
-        dispatch = self.draft()
-        dispatch.action_send()
+    def test_a_recorded_accreditation_expiry_in_the_past_does_not_stop_a_dispatch(self):
         self.northern.accreditation_expiry = "2026-10-01"
+        dispatch = self.draft()
 
-        self.env[MODEL_SCHEDULED_JOB]._run_key(DISPATCH_ACCREDITATION_LAPSED_JOB)
+        dispatch.action_send()
         dispatch.action_receive()
 
-        self.assertFalse(self.notifications(dispatch, "accreditation_lapsed"))
         self.assertEqual(dispatch.status, "received")
 
     def test_cancelling_the_test_request_cancels_its_outsourced_tests(self):

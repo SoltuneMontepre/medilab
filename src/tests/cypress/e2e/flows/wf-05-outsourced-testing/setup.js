@@ -159,9 +159,9 @@ export const assignedTest = helper("assignedTest", function assignedTest(kind = 
   return cy.then(() => test);
 });
 
-// A sample test the scheduler suggests outsourcing.
-export const suggestedTest = helper("suggestedTest", function suggestedTest(kind = "lead") {
-  return assignedTest(kind).then((test) =>
+// A sample test the scheduler suggests outsourcing; `sample` changes its sample as `assignedTest` takes it.
+export const suggestedTest = helper("suggestedTest", function suggestedTest(kind = "lead", sample = {}) {
+  return assignedTest(kind, { sample }).then((test) =>
     callAs(HEAD, "medilab.sample.test", "read", [[test.id], ["outsourcing_suggested"]]).then(([read]) => {
       expect(read.outsourcing_suggested, "outsourcing suggested").to.be.true;
       return test;
@@ -179,10 +179,10 @@ export const outsourceDialog = helper("outsourceDialog", function outsourceDialo
 
 // The head of department accepts the suggestion through the outsource dialog; the test waits in a draft dispatch of
 // its own.
-export const outsourcedTest = helper("outsourcedTest", function outsourcedTest(kind = "lead") {
+export const outsourcedTest = helper("outsourcedTest", function outsourcedTest(kind = "lead", sample = {}) {
   clearDrafts(kind);
   let test;
-  return suggestedTest(kind)
+  return suggestedTest(kind, sample)
     .then((suggested) => {
       test = suggested;
       return outsourceDialog(test);
@@ -198,9 +198,9 @@ export const outsourcedTest = helper("outsourcedTest", function outsourcedTest(k
 
 // The head of department sends the dispatch of an outsourced test with sample delivery staff, its results expected in
 // a week.
-export const sentDispatch = helper("sentDispatch", function sentDispatch(kind = "lead") {
+export const sentDispatch = helper("sentDispatch", function sentDispatch(kind = "lead", sample = {}) {
   let outsourced;
-  return outsourcedTest(kind)
+  return outsourcedTest(kind, sample)
     .then((made) => {
       outsourced = made;
       return refAs(HEAD, "sol_demo.demo_person_sample_delivery_staff");
@@ -213,8 +213,8 @@ export const sentDispatch = helper("sentDispatch", function sentDispatch(kind = 
 });
 
 // A sent dispatch whose receipt the subcontractor's person confirmed on the portal.
-export const receivedDispatch = helper("receivedDispatch", function receivedDispatch(kind = "lead") {
-  return sentDispatch(kind).then((sent) => {
+export const receivedDispatch = helper("receivedDispatch", function receivedDispatch(kind = "lead", sample = {}) {
+  return sentDispatch(kind, sample).then((sent) => {
     const page = `/my/dispatches/${sent.dispatch.id}`;
     portalPostAs(SUBCONTRACTOR, page, `${page}/receive`, {});
     return cy.then(() => sent);
@@ -245,9 +245,9 @@ export const subcontractorResult = helper("subcontractorResult", function subcon
 });
 
 // A received dispatch whose test has the subcontractor's result waiting for the head of department's approval.
-export const resultAwaitingApproval = helper("resultAwaitingApproval", function resultAwaitingApproval(kind = "lead") {
-  return receivedDispatch(kind).then((sent) =>
-    subcontractorResult(sent).then((result) => ({ ...sent, result })),
+export const resultAwaitingApproval = helper("resultAwaitingApproval", function resultAwaitingApproval(kind = "lead", { sample = {}, value } = {}) {
+  return receivedDispatch(kind, sample).then((sent) =>
+    subcontractorResult(sent, value).then((result) => ({ ...sent, result })),
   );
 });
 

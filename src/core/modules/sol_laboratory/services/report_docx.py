@@ -226,7 +226,7 @@ def _parts(docx):
                 parts[info.filename] = etree.fromstring(archive.read(info), parser)
     except (zipfile.BadZipFile, etree.XMLSyntaxError, KeyError, ValueError) as error:
         raise ReportDocumentInvalid(str(error)) from None
-    if "word/document.xml" not in parts:
+    if BODY not in parts:
         raise ReportDocumentInvalid("The file has no document body.")
     return parts
 

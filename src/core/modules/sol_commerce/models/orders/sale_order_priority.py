@@ -20,7 +20,7 @@ else:
 # Set while the surcharge lines are brought in line, so writing them does not start it again.
 SYNCING_PRIORITY = "medilab_syncing_priority"
 # Days ahead of today the customer can ask for the results, unless the standard return date is later.
-REQUESTED_DATE_DAYS = 31
+REQUESTED_DATE_DAYS = 92
 # Order fields whose change can make an order a priority request or no longer one, or change its surcharge.
 PRIORITY_FIELDS = frozenset({"order_line", "product_line_ids", "requested_date", "expected_collection_date"})
 
@@ -147,14 +147,13 @@ class SaleOrderPriority(models.Model, SaleOrderPriorityBase):
         surcharge = self.currency_id.round(self.catalog_total * rate / 100) if rate else 0
         if surcharge:
             notice = self.env._(
-                "A date sooner than that is a priority request, which adds %(amount)s excluding VAT "
-                "(%(rate)s%%). Sales confirms whether the laboratory can meet it.",
-                amount=formatLang(self.env, surcharge, currency_obj=self.currency_id),
-                rate=f"{rate:g}",
+                "This date is sooner than the standard turnaround and adds a priority surcharge of %s before VAT. The "
+                "laboratory needs to confirm it can meet it.",
+                formatLang(self.env, surcharge, currency_obj=self.currency_id),
             )
         else:
             notice = self.env._(
-                "A date sooner than that is a priority request. Sales confirms whether the laboratory can meet it."
+                "This date is sooner than the standard turnaround. The laboratory needs to confirm it can meet it."
             )
         return {
             "offered": settings["offered"],
@@ -172,7 +171,7 @@ class SaleOrderPriority(models.Model, SaleOrderPriorityBase):
         }
 
     def _last_requested_date(self) -> date:
-        """The latest date the customer can ask for the results: a month ahead, or the standard return date when
+        """The latest date the customer can ask for the results: three months ahead, or the standard return date when
         later."""
         self.ensure_one()
         last = fields.Date.context_today(self) + timedelta(days=REQUESTED_DATE_DAYS)
@@ -180,39 +179,51 @@ class SaleOrderPriority(models.Model, SaleOrderPriorityBase):
         return max(last, standard) if standard else last
 
     def _requested_date_calendar(self, requested, standard):
-        """The weeks of the cart's date picker, Monday first, from this week to the latest date the customer can ask
-        for. Each day says whether it can be picked, is picked, or would make a priority request."""
+        """The months of the cart's date picker, from the month of the earliest date that can be picked to the latest, each in
+        weeks from Monday. A day of the neighbouring month only fills its week. Each day says whether it can be picked,
+        is picked, or would make a priority request; the month shown first holds the picked day, else the first that
+        can be picked."""
         self.ensure_one()
         today = fields.Date.context_today(self)
         earliest, last = self._min_requested_date(), self._last_requested_date()
         days_off = set(self._days_off(earliest, last)) if earliest <= last else set()
-        first = today - timedelta(days=today.weekday())
-        weeks = []
-        for start in range(0, (last - first).days + 1, 7):
-            week = []
-            for offset in range(7):
-                day = first + timedelta(days=start + offset)
-                # The first day shown and the first of a month name their month.
-                with_month = day.day == 1 or not (weeks or offset)
-                week.append(
-                    {
-                        "value": day.isoformat(),
-                        "label": format_date(self.env, day, date_format="d MMM" if with_month else "d"),
-                        "title": format_date(self.env, day, date_format="full"),
-                        "open": earliest <= day <= last and day not in days_off,
-                        "priority": bool(standard and day < standard),
-                        "chosen": day == requested,
-                        "today": day == today,
-                    }
-                )
-            weeks.append(week)
-        months = [format_date(self.env, day, date_format="MMMM yyyy") for day in (today, last)]
+        months = []
+        month = max(today, earliest).replace(day=1)
+        while month <= last:
+            following = (month + timedelta(days=32)).replace(day=1)
+            day = month - timedelta(days=month.weekday())
+            weeks = []
+            while day < following:
+                week = []
+                for _offset in range(7):
+                    inside = day.month == month.month
+                    week.append(
+                        {
+                            "value": day.isoformat(),
+                            "label": str(day.day),
+                            "title": format_date(self.env, day, date_format="full"),
+                            "inside": inside,
+                            "open": inside and earliest <= day <= last and day not in days_off,
+                            "priority": bool(standard and day < standard),
+                            "chosen": inside and day == requested,
+                            "today": inside and day == today,
+                        }
+                    )
+                    day += timedelta(days=1)
+                weeks.append(week)
+            months.append({"heading": format_date(self.env, month, date_format="MMMM yyyy"), "weeks": weeks})
+            month = following
+        chosen = [index for index, entry in enumerate(months) if any(d["chosen"] for w in entry["weeks"] for d in w)]
+        open_months = [index for index, entry in enumerate(months) if any(d["open"] for w in entry["weeks"] for d in w)]
+        shown = (chosen or open_months or [0])[0]
+        for index, entry in enumerate(months):
+            entry["shown"] = index == shown
+        monday = today - timedelta(days=today.weekday())
         return {
-            "heading": " – ".join(dict.fromkeys(months)),
             "weekdays": [
-                format_date(self.env, first + timedelta(days=offset), date_format="EEE") for offset in range(7)
+                format_date(self.env, monday + timedelta(days=offset), date_format="EEE") for offset in range(7)
             ],
-            "weeks": weeks,
+            "months": months,
         }
 
     def _check_requested_date(self, requested):

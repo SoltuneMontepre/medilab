@@ -136,7 +136,7 @@ class SubcontractDispatch(models.Model, SubcontractDispatchBase):
             if not dispatch.subcontractor_id._can_be_chosen():
                 raise ValidationError(
                     self.env._(
-                        "%s cannot be chosen: it is archived or its accreditation has expired.",
+                        "%s cannot be chosen: it is archived.",
                         dispatch.subcontractor_id.display_name,
                     )
                 )
@@ -253,6 +253,20 @@ class SubcontractDispatch(models.Model, SubcontractDispatchBase):
         """A subcontractor's person enters the result of a test of the dispatch, as a number or as a text; it goes
         straight to the head of department for approval."""
         self.ensure_one()
+        test = self._portal_open_test(sample_test_id)
+        text = (value_text or "").strip()
+        number = (value or "").strip().replace(",", ".")
+        if not text and not number:
+            raise UserError(self.env._("Enter the result as a number or as a text."))
+        vals: dict[str, object] = {"sample_test_id": test.id, "value": 0.0, "value_text": text or False}
+        if not text:
+            vals.update(self._portal_number_values(test, number, value))
+        result = self.env[MODEL_TEST_RESULT].sudo().create(vals)
+        result._send_from_portal()
+        return result
+
+    def _portal_open_test(self, sample_test_id):
+        """The outsourced test of the received dispatch that still takes the subcontractor's result."""
         test = self.sample_test_ids.filtered(lambda other: other.id == sample_test_id)
         if self.status != "received":
             raise UserError(self.env._("Confirm receipt of %s before entering its results.", self.code))
@@ -262,24 +276,18 @@ class SubcontractDispatch(models.Model, SubcontractDispatchBase):
             lambda result: result.is_reported and result.status != STATE_REJECTED
         ):
             raise UserError(self.env._("The result of %s is already entered.", test.display_name))
-        text = (value_text or "").strip()
-        number = (value or "").strip().replace(",", ".")
-        if not text and not number:
-            raise UserError(self.env._("Enter the result as a number or as a text."))
+        return test
+
+    def _portal_number_values(self, test, number, typed):
+        """The value of a number the subcontractor typed, with its decimals when they are more than the way shows."""
         try:
-            measured = 0.0 if text else float(number)
+            measured = float(number)
         except ValueError:
             measured = math.nan
         if not math.isfinite(measured):
-            raise UserError(self.env._("%s is not a number.", value))
-        vals: dict[str, object] = {"sample_test_id": test.id, "value": measured, "value_text": text or False}
-        if not text:
-            decimals = (
-                len(number.split(".")[1]) if "." in number and "e" not in number.lower() else plain_digits(measured)
-            )
-            default_decimals = test.parameter_method_id._applicability(test.sample_id.sample_type_id).result_decimals
-            if decimals > default_decimals:
-                vals["value_decimals"] = min(15, decimals)
-        result = self.env[MODEL_TEST_RESULT].sudo().create(vals)
-        result._send_from_portal()
-        return result
+            raise UserError(self.env._("%s is not a number.", typed))
+        vals: dict[str, object] = {"value": measured}
+        decimals = len(number.split(".")[1]) if "." in number and "e" not in number.lower() else plain_digits(measured)
+        if decimals > test.parameter_method_id._applicability(test.sample_id.sample_type_id).result_decimals:
+            vals["value_decimals"] = min(15, decimals)
+        return vals

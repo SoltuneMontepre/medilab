@@ -1,20 +1,17 @@
-from odoo.tools import SQL
+from odoo import api
+from odoo.api import SUPERUSER_ID
 
-# The list of templates and its menu were renamed; dropping their Vietnamese names lets the upgrade load the new ones.
-RENAMED = (
-    ("ir_act_window", "ir.actions.act_window", "action_medilab_report_template"),
-    ("ir_ui_menu", "ir.ui.menu", "menu_report_template"),
-)
+# The job that held draft dispatches when a subcontractor's accreditation lapsed stops for good, since the
+# subcontractor's contract governs outsourcing instead; the job stays with its runs, which the audit trail records.
+CRON = "sol_laboratory.ir_cron_subcontract_dispatches_accreditation_lapsed"
+EVENT = "sol_laboratory.event_subcontract_dispatch_accreditation_lapsed"
 
 
 def migrate(cr, _version):
-    for table, model, name in RENAMED:
-        cr.execute(
-            SQL(
-                "UPDATE %s record SET name = record.name - 'vi_VN' FROM ir_model_data data"
-                " WHERE data.model = %s AND data.res_id = record.id AND data.module = 'sol_laboratory' AND data.name = %s",
-                SQL.identifier(table),
-                model,
-                name,
-            )
-        )
+    env = api.Environment(cr, SUPERUSER_ID, {})
+    cron = env.ref(CRON, raise_if_not_found=False)
+    if cron:
+        cron.write({"active": False})
+    event = env.ref(EVENT, raise_if_not_found=False)
+    if event:
+        event.unlink()

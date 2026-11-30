@@ -26,15 +26,21 @@
                         </select>
                     </div>
                     <div class="col-md-2">
-                        <input type="text" name="name" class="form-control" placeholder="Name" t-att-value="name" />
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="oi" data-icon="search" aria-hidden="true" /></span>
+                            <input type="search" name="name" class="form-control" placeholder="Search parameters" aria-label="Search parameters" t-att-value="name" />
+                        </div>
                     </div>
-                    <div class="col-md-1">
-                        <input type="number" name="price_min" class="form-control" placeholder="Min" min="0" t-att-value="price_min" />
+                    <div class="col-md-3">
+                        <div class="input-group" role="group" aria-label="Price">
+                            <span class="input-group-text">Price</span>
+                            <input type="number" name="price_min" class="form-control" placeholder="From" aria-label="From" min="0" step="1000" t-att-value="price_min" />
+                            <span class="input-group-text">–</span>
+                            <input type="number" name="price_max" class="form-control" placeholder="Up to" aria-label="Up to" min="0" step="1000" t-att-value="price_max" />
+                            <span class="input-group-text">₫</span>
+                        </div>
                     </div>
-                    <div class="col-md-1">
-                        <input type="number" name="price_max" class="form-control" placeholder="Max" min="0" t-att-value="price_max" />
-                    </div>
-                    <div class="col-md-2">
+                    <div class="col-md-1 d-grid">
                         <button type="submit" class="btn btn-secondary"><i class="oi me-1" data-icon="filter_alt" aria-hidden="true" />Filter</button>
                     </div>
                 </form>
@@ -81,7 +87,7 @@
                                 <t t-out="offer['next_price']" t-options="{'widget': 'monetary', 'display_currency': currency}" />
                             </p>
                             <a t-if="offer['lines']" class="btn btn-secondary align-self-start" t-attf-href="/catalog/packages/{{ product.id }}"><i class="oi me-1" data-icon="tune" aria-hidden="true" />Choose parameters</a>
-                            <form action="/catalog/add" method="post" class="mt-auto pt-2">
+                            <form t-att-action="url_for('/catalog/add')" method="post" class="mt-auto pt-2">
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                                 <input type="hidden" name="product_tmpl_id" t-att-value="product.id" />
                                 <div class="input-group">
@@ -114,10 +120,11 @@
                 </div>
                 <p t-if="request.params.get('error')" class="alert alert-danger" t-out="request.params.get('error')" />
                 <p t-if="request.params.get('added')" class="alert alert-success">The package is in the cart.</p>
-                <form action="/catalog/add" method="post" class="row g-4">
+                <form t-att-action="url_for('/catalog/add')" method="post" class="row g-4">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                     <input type="hidden" name="product_tmpl_id" t-att-value="product.id" />
                     <input type="hidden" name="parameters_chosen" value="1" />
+                    <input t-if="cart_line" type="hidden" name="line_id" t-att-value="cart_line.id" />
                     <div class="col-lg-8">
                         <h1 class="h3" t-out="offer['name']" />
                         <p class="text-muted"><span class="o_medilab_package_count" t-out="len(offer['lines'])" /> parameters chosen. Untick a parameter you do not need, or add another one; the price is the sum of the parameters.</p>
@@ -132,7 +139,10 @@
                                 </thead>
                                 <tbody class="o_medilab_package_parts">
                                     <tr t-foreach="offer['lines']" t-as="part">
-                                        <t t-call="sol_commerce.catalog_package_row" parameter="part.parameter_id" times="part.quantity" />
+                                        <t t-call="sol_commerce.catalog_package_row" parameter="part.parameter_id" times="part.quantity" ticked="chosen is None or part.parameter_id in chosen" />
+                                    </tr>
+                                    <tr t-foreach="added" t-as="extra">
+                                        <t t-call="sol_commerce.catalog_package_row" parameter="extra.parameter_id" times="1" ticked="True" />
                                     </tr>
                                 </tbody>
                             </table>
@@ -166,10 +176,15 @@
                                 </p>
                                 <div class="input-group">
                                     <label class="input-group-text" for="package_quantity">Quantity</label>
-                                    <input type="number" id="package_quantity" name="quantity" value="1" min="1" class="form-control o_medilab_package_quantity" />
+                                    <input type="number" id="package_quantity" name="quantity" t-att-value="cart_line and int(cart_line.product_uom_qty) or 1" min="1" class="form-control o_medilab_package_quantity" />
                                 </div>
-                                <button type="submit" class="btn btn-secondary"><i class="oi me-1" data-icon="add_shopping_cart" aria-hidden="true" />Add to cart</button>
-                                <button type="submit" name="buy_now" value="1" class="btn btn-primary"><i class="oi me-1" data-icon="shopping_cart_checkout" aria-hidden="true" />Buy now</button>
+                                <t t-if="cart_line">
+                                    <button type="submit" class="btn btn-primary"><i class="oi me-1" data-icon="check" aria-hidden="true" />Save changes</button>
+                                </t>
+                                <t t-else="">
+                                    <button type="submit" class="btn btn-secondary"><i class="oi me-1" data-icon="add_shopping_cart" aria-hidden="true" />Add to cart</button>
+                                    <button type="submit" name="buy_now" value="1" class="btn btn-primary"><i class="oi me-1" data-icon="shopping_cart_checkout" aria-hidden="true" />Buy now</button>
+                                </t>
                             </div>
                         </div>
                     </div>
@@ -181,7 +196,7 @@
     <template id="catalog_package_row">
         <t t-set="price" t-value="parameter.price_ids[:1].list_price * times" />
         <td class="o_medilab_shrink">
-            <input type="checkbox" class="form-check-input" name="parameter_ids" t-att-value="parameter.id" t-att-data-price="price" t-att-aria-label="parameter.name" checked="checked" />
+            <input type="checkbox" class="form-check-input" name="parameter_ids" t-att-value="parameter.id" t-att-data-price="price" t-att-aria-label="parameter.name" t-att-checked="ticked and 'checked' or None" />
         </td>
         <td><t t-out="parameter.name" /><span t-if="times &gt; 1" class="text-muted"> × <t t-out="times" /></span></td>
         <td class="text-end text-nowrap" t-out="price" t-options="{'widget': 'monetary', 'display_currency': currency}" />
@@ -204,6 +219,9 @@
                 <form t-if="lines" id="o_medilab_cart_form" t-att-action="url_for('/cart/check')" method="post">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                 </form>
+                <t t-set="dated" t-value="order.sudo()" />
+                <t t-set="requested_date_value" t-value="request.params.get('requested_date') or (dated.requested_date and dated.requested_date.isoformat())" />
+                <t t-set="window" t-value="lines and dated._cart_priority_window(requested_date_value)" />
                 <div t-if="lines" class="row g-4 align-items-start">
                     <div class="col-lg-7">
                         <div class="card">
@@ -215,12 +233,12 @@
                                             <div>
                                                 <div class="fw-semibold" t-out="line.product_id.display_name" />
                                                 <div t-if="line.linked_line_ids" class="small text-muted" t-out="', '.join(line.linked_line_ids.product_id.mapped('name'))" />
-                                                <div t-if="line.expected_sample_summary" class="small mt-1"><span class="text-muted">Samples:</span> <t t-out="line.expected_sample_count" /> × <t t-out="line.expected_sample_summary" /></div>
+                                                <a t-if="line.linked_line_ids" class="small" t-att-href="url_for('/catalog/packages/%s?line=%s' % (line.product_id.product_tmpl_id.id, line.id))"><i class="oi me-1" data-icon="tune" aria-hidden="true" />Choose parameters</a><div t-if="line.expected_sample_summary" class="small mt-1"><div class="text-muted">Samples:</div><div class="o_medilab_sample_lines" t-out="line.expected_sample_summary" /></div>
                                                 <div class="small text-muted mt-1"><t t-out="line.price_unit" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" /> each</div>
                                             </div>
                                             <div class="fw-semibold text-nowrap" t-out="line.price_unit * line.product_uom_qty" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
                                         </div>
-                                        <form action="/cart/line" method="post" class="d-flex align-items-center gap-3 mt-2">
+                                        <form t-att-action="url_for('/cart/line')" method="post" class="d-flex align-items-center gap-3 mt-2">
                                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                                             <input type="hidden" name="line_id" t-att-value="line.id" />
                                             <div class="input-group input-group-sm o_medilab_cart_quantity">
@@ -233,47 +251,62 @@
                                     </li>
                                 </t>
                             </ul>
-                            <div class="card-footer d-flex justify-content-between align-items-baseline py-3">
-                                <span>Total excluding VAT</span>
-                                <span class="fs-5 fw-semibold text-nowrap" t-out="order.catalog_total" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
+                            <div class="card-footer py-3">
+                                <div t-if="window['surcharge']" t-att-class="'d-flex justify-content-between align-items-baseline small mb-2 o_medilab_priority_surcharge' + ('' if window['priority'] else ' d-none')">
+                                    <span>Priority surcharge</span>
+                                    <span class="text-nowrap" t-out="window['surcharge']" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
+                                </div>
+                                <div class="d-flex justify-content-between align-items-baseline">
+                                    <span>Total excluding VAT</span>
+                                    <span class="fs-5 fw-semibold text-nowrap o_medilab_cart_total" t-att-data-base="'%.*f' % (order.currency_id.decimal_places, order.catalog_total)" t-att-data-surcharge="'%.*f' % (order.currency_id.decimal_places, window['surcharge'] or 0)" t-out="order.catalog_total + (window['surcharge'] if window['priority'] else 0)" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
+                                </div>
                             </div>
                         </div>
-                        <p class="small text-muted mt-2 mb-0">VAT is added on the quotation. Sales confirms the samples and prices before you pay.</p>
+                        <p class="small text-muted mt-2 mb-0">Prices above do not include VAT. Sales will send you a detailed quotation.</p>
                     </div>
                     <div class="col-lg-5">
                         <div class="card o_medilab_cart_summary">
                             <div class="card-body">
-                                <t t-set="dated" t-value="order.sudo()" />
-                                <t t-set="requested_date_value" t-value="request.params.get('requested_date') or (dated.requested_date and dated.requested_date.isoformat())" />
-                                <t t-set="window" t-value="dated._cart_priority_window(requested_date_value)" />
                                 <t t-set="calendar" t-value="window['calendar']" />
                                 <fieldset class="o_medilab_requested_date" t-att-data-standard="window['standard'] and window['offered'] and window['standard'].isoformat()">
                                     <legend class="h6 mb-1">Date you want the results</legend>
                                     <p t-if="window['standard']" class="small text-muted mb-3" t-out="window['standard_text']" />
-                                    <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <span class="fw-semibold" t-out="calendar['heading']" />
-                                        <span>
-                                            <input type="radio" form="o_medilab_cart_form" class="btn-check" name="requested_date" id="requested_date_none" value="" t-att-checked="not requested_date_value" />
-                                            <label class="btn btn-sm btn-outline-secondary" for="requested_date_none">No particular date</label>
-                                        </span>
+                                    <div class="d-flex flex-column gap-1 mb-3">
+                                        <div class="form-check">
+                                            <input type="radio" form="o_medilab_cart_form" class="form-check-input" name="requested_date" id="requested_date_none" value="" t-att-checked="not requested_date_value" />
+                                            <label class="form-check-label" for="requested_date_none">No particular date</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input type="radio" class="form-check-input o_medilab_date_pick" name="requested_date_mode" id="requested_date_pick" t-att-checked="requested_date_value and 'checked' or None" />
+                                            <label class="form-check-label" for="requested_date_pick">Or choose a date</label>
+                                        </div>
                                     </div>
-                                    <div class="o_medilab_date_grid" role="radiogroup" aria-label="Date you want the results">
-                                        <t t-foreach="calendar['weekdays']" t-as="weekday">
-                                            <span class="o_medilab_date_weekday" t-out="weekday" />
-                                        </t>
-                                        <t t-foreach="calendar['weeks']" t-as="week">
-                                            <t t-foreach="week" t-as="day">
-                                                <t t-if="day['open']">
-                                                    <input type="radio" form="o_medilab_cart_form" class="btn-check" name="requested_date" t-att-id="'requested_date_' + day['value']" t-att-value="day['value']" t-att-checked="day['chosen']" />
-                                                    <label t-att-for="'requested_date_' + day['value']" t-att-title="day['title']" t-att-class="'o_medilab_date_day' + (' o_medilab_date_priority' if day['priority'] else '') + (' o_medilab_date_today' if day['today'] else '')" t-out="day['label']" />
-                                                </t>
-                                                <span t-else="" t-att-class="'o_medilab_date_day o_medilab_date_closed' + (' o_medilab_date_today' if day['today'] else '')" t-att-title="day['title']" aria-hidden="true" t-out="day['label']" />
+                                    <div class="o_medilab_date_months" t-att-hidden="not requested_date_value or None">
+                                    <div t-foreach="calendar['months']" t-as="month" class="o_medilab_date_month" t-att-hidden="not month['shown'] or None">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <button type="button" class="btn btn-sm btn-link o_medilab_date_switch" data-step="-1" t-att-disabled="month_first or None" aria-label="Previous month"><i class="oi" data-icon="chevron_left" aria-hidden="true" /></button>
+                                            <span class="fw-semibold text-capitalize" t-out="month['heading']" />
+                                            <button type="button" class="btn btn-sm btn-link o_medilab_date_switch" data-step="1" t-att-disabled="month_last or None" aria-label="Next month"><i class="oi" data-icon="chevron_right" aria-hidden="true" /></button>
+                                        </div>
+                                        <div class="o_medilab_date_grid" role="radiogroup" aria-label="Date you want the results">
+                                            <t t-foreach="calendar['weekdays']" t-as="weekday">
+                                                <span class="o_medilab_date_weekday" t-out="weekday" />
                                             </t>
-                                        </t>
+                                            <t t-foreach="month['weeks']" t-as="week">
+                                                <t t-foreach="week" t-as="day">
+                                                    <t t-if="day['open']">
+                                                        <input type="radio" form="o_medilab_cart_form" class="btn-check" name="requested_date" t-att-id="'requested_date_' + day['value']" t-att-value="day['value']" t-att-checked="day['chosen']" />
+                                                        <label t-att-for="'requested_date_' + day['value']" t-att-title="day['title']" t-att-class="'o_medilab_date_day' + (' o_medilab_date_priority' if day['priority'] else '') + (' o_medilab_date_today' if day['today'] else '')" t-out="day['label']" />
+                                                    </t>
+                                                    <span t-else="" t-att-class="'o_medilab_date_day o_medilab_date_closed' + ('' if day['inside'] else ' o_medilab_date_outside') + (' o_medilab_date_today' if day['today'] else '')" t-att-title="day['title']" aria-hidden="true" t-out="day['label']" />
+                                                </t>
+                                            </t>
+                                        </div>
                                     </div>
                                     <div class="d-flex flex-wrap gap-3 small text-muted mt-2">
-                                        <span t-if="window['offered'] and window['standard']"><span class="o_medilab_date_legend o_medilab_date_legend_priority" /> Priority, sooner than the standard turnaround</span>
+                                        <span t-if="window['offered'] and window['standard']"><span class="o_medilab_date_legend o_medilab_date_legend_priority" /> Priority request</span>
                                         <span><span class="o_medilab_date_legend o_medilab_date_legend_closed" /> Not available</span>
+                                    </div>
                                     </div>
                                     <div t-if="window['standard'] and window['offered']" t-att-class="'alert alert-warning small mt-3 mb-0 o_medilab_priority_notice' + ('' if window['priority'] else ' d-none')" role="status" t-out="window['notice']" />
                                 </fieldset>
@@ -386,8 +419,9 @@
                                                 <i class="oi" data-icon="event_available" aria-hidden="true" />
                                                 <div class="fw-semibold">Flexible</div>
                                             </label>
+                                            <t t-set="latest_pickup" t-value="order._latest_pickup_day()" />
                                             <t t-foreach="collection_days" t-as="day">
-                                                <input type="radio" class="btn-check" name="collection_date" t-att-id="'collection_date_' + day.isoformat()" t-att-value="day.isoformat()" t-att-checked="order.expected_collection_date == day" />
+                                                <input type="radio" class="btn-check" name="collection_date" t-att-id="'collection_date_' + day.isoformat()" t-att-value="day.isoformat()" t-att-checked="order.expected_collection_date == day" t-att-disabled="latest_pickup and day &gt; latest_pickup or None" />
                                                 <label class="o_medilab_day_chip" t-att-for="'collection_date_' + day.isoformat()">
                                                     <span class="small" t-out="day" t-options="{'widget': 'date', 'format': 'EEE'}" />
                                                     <span class="fw-semibold" t-out="day" t-options="{'widget': 'date', 'format': 'd/M'}" />
@@ -395,6 +429,7 @@
                                             </t>
                                         </div>
                                         <div class="form-text">Flexible: Sales agrees the day with you.</div>
+                                        <div class="form-text" t-if="latest_pickup">Days after <t t-out="latest_pickup" t-options="{'widget': 'date'}" /> are too late for your results.</div>
                                     </fieldset>
                                     <fieldset class="mb-3">
                                         <legend class="form-label fs-6 mb-1">Preferred time</legend>
@@ -420,8 +455,7 @@
                                         <t t-foreach="lines" t-as="line">
                                             <li class="d-flex justify-content-between gap-3 py-2 border-bottom">
                                                 <div>
-                                                    <div class="fw-semibold"><t t-out="line.product_id.display_name" /><span t-if="line.product_uom_qty &gt; 1" class="text-muted"> × <t t-out="int(line.product_uom_qty)" /></span></div>
-                                                    <div t-if="line.expected_sample_summary" class="small"><span class="text-muted">Samples:</span> <t t-out="line.expected_sample_count" /> × <t t-out="line.expected_sample_summary" /></div>
+                                                    <div class="fw-semibold"><t t-out="line.product_id.display_name" /><span t-if="line.product_uom_qty &gt; 1" class="text-muted"> × <t t-out="int(line.product_uom_qty)" /></span></div><div t-if="line.expected_sample_summary" class="small"><div class="text-muted">Samples:</div><div class="o_medilab_sample_lines" t-out="line.expected_sample_summary" /></div>
                                                 </div>
                                                 <span class="text-nowrap" t-out="line.price_unit * line.product_uom_qty" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
                                             </li>
@@ -431,7 +465,7 @@
                                         <span>Total excluding VAT</span>
                                         <span class="fs-5 fw-semibold text-nowrap" t-out="order.catalog_total" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
                                     </div>
-                                    <p class="small text-muted">VAT is added on the quotation.</p>
+                                    <p class="small text-muted">Prices above do not include VAT. Sales will send you a detailed quotation.</p>
                                     <div class="d-flex justify-content-between small border-top pt-3">
                                         <span class="text-muted">Results wanted by</span>
                                         <span>
@@ -594,13 +628,17 @@
                     </div>
                 </t>
                 <div id="order_actions" class="d-flex flex-wrap gap-2 mb-4">
+                    <form t-if="order.sudo()._is_portal_draft()" t-att-action="url_for('/orders/%s/continue' % order.id)" method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                        <button type="submit" class="btn btn-primary"><i class="oi me-1" data-icon="shopping_cart" aria-hidden="true" />Continue ordering</button>
+                    </form>
                     <button t-if="cancel_mode == 'cancel'" type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#order_cancel_dialog"><i class="oi me-1" data-icon="cancel" aria-hidden="true" />Cancel</button>
                     <button t-if="cancel_mode == 'request' and not open_request" type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#order_cancellation_dialog"><i class="oi me-1" data-icon="cancel" aria-hidden="true" />Request cancellation</button>
-                    <form t-if="open_request" t-att-action="'/orders/%s/cancellation/withdraw' % order.id" method="post">
+                    <form t-if="open_request" t-att-action="url_for('/orders/%s/cancellation/withdraw' % order.id)" method="post">
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                         <button type="submit" class="btn btn-secondary"><i class="oi me-1" data-icon="undo" aria-hidden="true" />Withdraw request</button>
                     </form>
-                    <form t-if="order.can_reorder()" t-att-action="'/orders/%s/reorder' % order.id" method="post">
+                    <form t-if="order.can_reorder()" t-att-action="url_for('/orders/%s/reorder' % order.id)" method="post">
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                         <t t-call="sol_commerce.order_filter_inputs" />
                         <button type="submit" class="btn btn-secondary"><i class="oi me-1" data-icon="repeat" aria-hidden="true" />Reorder</button>
@@ -608,7 +646,7 @@
                 </div>
                 <div t-if="cancel_mode == 'cancel'" class="modal fade" id="order_cancel_dialog" tabindex="-1" aria-labelledby="order_cancel_title" aria-hidden="true">
                     <div class="modal-dialog">
-                        <form class="modal-content" t-att-action="'/orders/%s/cancel' % order.id" method="post">
+                        <form class="modal-content" t-att-action="url_for('/orders/%s/cancel' % order.id)" method="post">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                             <div class="modal-header">
                                 <h2 class="modal-title fs-5" id="order_cancel_title">Cancel <t t-out="order.name" />?</h2>
@@ -626,7 +664,7 @@
                 </div>
                 <div t-if="cancel_mode == 'request' and not open_request" class="modal fade" id="order_cancellation_dialog" tabindex="-1" aria-labelledby="order_cancellation_title" aria-hidden="true">
                     <div class="modal-dialog">
-                        <form class="modal-content" t-att-action="'/orders/%s/cancellation' % order.id" method="post">
+                        <form class="modal-content" t-att-action="url_for('/orders/%s/cancellation' % order.id)" method="post">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                             <div class="modal-header">
                                 <h2 class="modal-title fs-5" id="order_cancellation_title">Request the cancellation of <t t-out="order.name" /></h2>
@@ -658,7 +696,7 @@
                     <p>Your rating: <t t-out="order.feedback_rating" />/5</p>
                     <p t-if="order.feedback_comment" t-out="order.feedback_comment" />
                 </div>
-                <form t-if="order.can_give_feedback()" t-att-action="'/orders/%s/feedback' % order.id" method="post" class="mb-3">
+                <form t-if="order.can_give_feedback()" t-att-action="url_for('/orders/%s/feedback' % order.id)" method="post" class="mb-3">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                     <div class="mb-2">
                         <t t-foreach="range(1, 6)" t-as="star">

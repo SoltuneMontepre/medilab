@@ -42,6 +42,7 @@ class TestQuotationSend(OrderCase):
         order._catalog_lines().filtered(
             lambda line: line.product_id.product_tmpl_id == self.lead_product
         ).sample_id = self.make_sample(order)
+        self.set_drop_off(order)
 
         with self.assertRaises(UserError):
             order.with_user(self.sales).action_send_quotation()

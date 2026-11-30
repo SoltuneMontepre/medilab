@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.tools import format_date, format_list
+from odoo.tools import format_list
 
 from odoo.addons.base.models.ir_model import MODULE_UNINSTALL_FLAG
 from odoo.addons.sol_laboratory.constants.catalog import (
@@ -21,6 +21,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PARAMETER_METHOD_SAMPLE_TYPE,
     MODEL_PERMISSION_MIXIN,
     MODEL_SAMPLE_TEST,
+    MODEL_SAMPLING_REQUIREMENT,
     MODEL_SUBCONTRACTOR,
     MODEL_TEST_PARAMETER,
     MODEL_TESTING_METHOD,
@@ -49,13 +50,10 @@ class ParameterMethod(models.Model, ParameterMethodBase):
         method_id = fields.Many2one(
             MODEL_TESTING_METHOD, required=True, ondelete="restrict", index=True, string="Testing Method"
         )
-        # The subcontractor that tests it; empty when the laboratory tests it in-house. Only an active subcontractor with a
-        # valid accreditation is offered, also where the list disables the active test to show archived ways of testing.
+        # The subcontractor that tests it under its contract; empty when the laboratory tests it in-house. Only an active
+        # subcontractor is offered, also where the list disables the active test to show archived ways of testing.
         subcontractor_id = fields.Many2one(
-            MODEL_SUBCONTRACTOR,
-            ondelete="restrict",
-            index=True,
-            domain=[("active", "=", True), ("accreditation_expired", "=", False)],
+            MODEL_SUBCONTRACTOR, ondelete="restrict", index=True, domain=[("active", "=", True)]
         )
         # The department that tests it in-house; empty when a subcontractor tests it.
         department_id = fields.Many2one(MODEL_DEPARTMENT, ondelete="restrict", index=True, domain=DEPARTMENT_DOMAIN)
@@ -113,20 +111,11 @@ class ParameterMethod(models.Model, ParameterMethodBase):
 
     @api.constrains("subcontractor_id")
     def _check_subcontractor_can_be_chosen(self):
-        # Runs when a subcontractor is chosen, so a pair keeps its subcontractor after the accreditation expires.
+        # Runs when a subcontractor is chosen, so a pair keeps its subcontractor after it is archived.
         for pair in self.filtered("subcontractor_id"):
             subcontractor = pair.subcontractor_id
             if not subcontractor.active:
                 raise ValidationError(self.env._("%s is archived and cannot be chosen.", subcontractor.display_name))
-            if subcontractor.accreditation_expired:
-                raise ValidationError(
-                    self.env._(
-                        "The accreditation of %(subcontractor)s expired on %(date)s. Renew it before choosing this "
-                        "subcontractor.",
-                        subcontractor=subcontractor.display_name,
-                        date=format_date(self.env, subcontractor.accreditation_expiry),
-                    )
-                )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -197,19 +186,40 @@ class ParameterMethod(models.Model, ParameterMethodBase):
         customer reading ways by their method is not told which subcontractor cannot test it."""
         self.ensure_one()
         subcontractor = self.subcontractor_id
-        if subcontractor and self.env.context.get(WAY_BY_METHOD) and not subcontractor._can_be_chosen():
-            return self.env._("It cannot be tested now.")
         if subcontractor and not subcontractor.active:
+            if self.env.context.get(WAY_BY_METHOD):
+                return self.env._("It cannot be tested now.")
             return self.env._("%s is archived.", subcontractor.display_name)
-        if subcontractor and subcontractor.accreditation_expired:
-            return self.env._(
-                "The accreditation of %(subcontractor)s expired on %(date)s.",
-                subcontractor=subcontractor.display_name,
-                date=format_date(self.env, subcontractor.accreditation_expiry),
-            )
         if not subcontractor:
             links = self.env[MODEL_MACHINE_METHOD].sudo().search([("method_id", "=", self.method_id.id)])
             now = fields.Datetime.now()
             if links and not any(link.machine_id._usable_until() > now for link in links):
                 return self.env._("No machine that runs it is in use with a valid calibration.")
         return False
+
+    def _blocked_reason(self, sample_type):
+        """Why the way cannot be offered on the sample type now, or False when it can: it is unavailable, or its method
+        states no sample to collect for the sample type, so the samples it needs could not be expected."""
+        self.ensure_one()
+        reason = self._unavailable_reason()
+        if reason:
+            return reason
+        stated = self.env[MODEL_SAMPLING_REQUIREMENT].sudo().search_count(
+            [("method_id", "=", self.method_id.id), ("sample_type_id", "=", sample_type.id)], limit=1
+        )
+        if not stated:
+            return self.env._(
+                "%(method)s states no sampling requirement for %(sample_type)s.",
+                method=self.method_id.display_name,
+                sample_type=sample_type.display_name,
+            )
+        # Customers order accredited tests only; Sales and the laboratory see the accreditation on the line instead.
+        if self.env.user.share and not self._accredited_on(sample_type):
+            return self.env._("It cannot be ordered online; contact Sales.")
+        return False
+
+    def _accredited_on(self, sample_type):
+        """Whether a customer may order the way on the sample type: an in-house way when a certificate of the laboratory
+        covers it, a subcontracted one always, since its contract governs it."""
+        self.ensure_one()
+        return bool(self.subcontractor_id) or bool(self._applicability(sample_type).is_accredited)

@@ -128,7 +128,7 @@ def seed_dates(env):
     later = orders["later"]
     later.write({"requested_date": today + timedelta(days=1)})
     # A date earlier than the standard return date is a priority request; Sales declines it and promises the earliest
-    # date, counted from the advance's payment deadline.
+    # date, counted from the expected pickup.
     _as(later, sales).action_decline_priority()
     later.committed_date = later._earliest_return_date()
     accepted = orders["priority_accepted"]
@@ -221,11 +221,15 @@ def _quotable_order(
     company=None,
 ):
     """A claimed order of the salesperson, the first demo one by default, whose items are all tested on one bottled
-    water sample."""
+    water sample picked up at the customer's address in 3 working days."""
+    customer = company or env.ref("sol_demo.demo_res_partner_nuoc_sach")
     order = env[MODEL_SALE_ORDER].create(
         {
             "partner_id": (partner or env.ref("sol_demo.demo_res_partner_hoa")).id,
-            "customer_id": (company or env.ref("sol_demo.demo_res_partner_nuoc_sach")).id,
+            "customer_id": customer.id,
+            "collection_method": "pickup",
+            "collection_address": customer._display_address(without_name=True) or customer.name,
+            "expected_collection_date": env[MODEL_TEST_REQUEST]._date_after_working_days(fields.Date.today(), 3),
             "source": "portal",
             "order_status": "claimed",
             "user_id": (salesperson or env.ref(SALES)).id,

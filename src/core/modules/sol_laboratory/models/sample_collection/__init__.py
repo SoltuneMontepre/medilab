@@ -25,7 +25,6 @@ from . import (
     subcontract_dispatch_failure,
     subcontract_dispatch_handover,
     subcontract_dispatch_report,
-    subcontract_dispatch_scheduled_job,
     subcontract_dispatch_template,
     test_request,
     test_request_agreement,

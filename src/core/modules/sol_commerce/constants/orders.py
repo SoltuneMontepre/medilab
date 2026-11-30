@@ -83,7 +83,12 @@ FROZEN_LINE_FIELDS = frozenset(
 )
 
 # The dates and priority of the order that stop changing once the quotation is sent.
-DATE_FIELDS = frozenset({"requested_date", "committed_date", "priority_request", "expected_collection_date"})
+DATE_FIELDS = frozenset({"requested_date", "committed_date", "priority_request"})
+
+# How and when the samples reach the laboratory, which Sales changes until sample collection starts.
+COLLECTION_FIELDS = frozenset(
+    {"collection_method", "collection_address", "collection_time", "collection_note", "expected_collection_date"}
+)
 
 # The sample fields that stop changing with the lines.
 FROZEN_SAMPLE_FIELDS = frozenset(
@@ -131,8 +136,8 @@ PORTAL_LOCKED_LINE_FIELDS = frozenset(
 COLLECTION_PICKUP = "pickup"
 COLLECTION_DROP_OFF = "drop_off"
 COLLECTION_METHODS = [
-    (COLLECTION_PICKUP, "Pickup by the laboratory"),
-    (COLLECTION_DROP_OFF, "Drop-off at the laboratory"),
+    (COLLECTION_DROP_OFF, "At the laboratory"),
+    (COLLECTION_PICKUP, "At the customer's address"),
 ]
 # The part of the day the customer prefers for the pickup or the drop-off.
 COLLECTION_TIMES = [("morning", "Morning"), ("afternoon", "Afternoon"), ("any", "Any time")]

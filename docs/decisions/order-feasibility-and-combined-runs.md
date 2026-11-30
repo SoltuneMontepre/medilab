@@ -44,7 +44,7 @@ The owner settled these points with the defaults the plan proposed.
 
 | # | Point | Decision |
 | --- | --- | --- |
-| 1 | A subcontractor whose accreditation expires or that is archived after the quotation was sent | Confirmation warns and does not refuse; a draft order is still refused when it is sent |
+| 1 | A subcontractor that is archived after the quotation was sent | Confirmation warns and does not refuse; a draft order is still refused when it is sent |
 | 2 | A customer who refuses a new date after paying the advance | No change: there is no refund flow, Sales handles it outside the system |
 | 3 | A way with no free slot within the 30-day horizon | In time is no, with the reason group that the laboratory cannot finish before the date; the estimate keeps counting the way by its turnaround |
 | 4 | Messages that name ways, parameters and subcontractors at the order line | Kept, since Sales needs them to choose another way; messages from the simulation give a reason group |

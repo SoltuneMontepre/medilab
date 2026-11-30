@@ -40,10 +40,16 @@ def signature_image(name):
     return output.getvalue()
 
 
+def demo_people(env):
+    """The people of the demo users; the laboratory's own staff never get the published demo secret."""
+    users = env["ir.model.data"].sudo().search([("module", "=", "sol_demo"), ("model", "=", "res.users")])
+    return env[MODEL_PERSON].sudo().search([("user_id", "in", users.mapped("res_id"))])
+
+
 def seed_signatures(env):
-    """Every person who signs in keeps a signature of their name and a signing authenticator of the demo secret, and
-    signs the demo data without a code until close_signing_windows. A person who already has either keeps it."""
-    people = env[MODEL_PERSON].sudo().search([("user_id", "!=", False)])
+    """Every demo person keeps a signature of their name and a signing authenticator of the demo secret, and signs the
+    demo data without a code until close_signing_windows. A person who already has either keeps it."""
+    people = demo_people(env)
     secret = demo_signing_secret()
     for person in people:
         if not person.signing_totp_secret:
@@ -68,4 +74,4 @@ def seed_signatures(env):
 
 def close_signing_windows(env):
     """The demo people sign again only with a code."""
-    env[MODEL_PERSON].sudo().search([("signing_confirmed_until", "!=", False)]).signing_confirmed_until = False
+    demo_people(env).signing_confirmed_until = False

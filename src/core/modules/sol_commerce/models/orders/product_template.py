@@ -53,12 +53,20 @@ class ProductTemplate(models.Model, ProductTemplateBase):
 
     def _sold_parameters(self):
         """The parameter a parameter product sells, or the parameters a package product includes; none without a
-        product."""
+        product. A customer is sold only the parameters of a package they can order."""
         if not self:
             return self.env[MODEL_TEST_PARAMETER]
         self.ensure_one()
         template = self.sudo()
-        return template.parameter_id or template.service_package_id.line_ids.parameter_id
+        if template.parameter_id or not self.env.user.share:
+            return template.parameter_id or template.service_package_id.line_ids.parameter_id
+        return template.service_package_id.line_ids.parameter_id.filtered(lambda parameter: parameter._orderable_on_any())
+
+    def _customer_can_order(self):
+        """Whether the current user may order the product: Sales always, a customer when it can be ordered on a sample
+        type with ways they can order."""
+        self.ensure_one()
+        return not self.env.user.share or bool(self._orderable_sample_types())
 
     def _orderable_sample_types(self, partner=None):
         """The sample types every parameter the product sells can be ordered on, with a way of testing offered to the
@@ -202,10 +210,15 @@ class ProductTemplate(models.Model, ProductTemplateBase):
 
     def _catalog_offer(self):
         """What the catalog shows of the product: its name and today's price, the day the price next changes and the
-        price from then, and for a package its parameters; for a parameter its sample types."""
+        price from then, and for a package its parameters; for a parameter its sample types. A customer sees only the
+        parameters of a package they can order, priced as their sum, and the sample types they can order it on."""
         self.ensure_one()
         today = fields.Date.context_today(self)
         package = self.service_package_id
+        lines = package.line_ids
+        if package and self.env.user.share:
+            sold = self._sold_parameters()
+            lines = lines.filtered(lambda line: line.parameter_id in sold)
         prices = (package.line_ids.parameter_id if package else self.parameter_id).price_ids
         upcoming = prices.period_ids.filtered(
             lambda period: bool(period.valid_from and period.valid_from > today)
@@ -213,24 +226,33 @@ class ProductTemplate(models.Model, ProductTemplateBase):
         priced = package or self.parameter_id.price_ids[:1]
         if upcoming and not priced._is_priced_on(upcoming.valid_from):
             upcoming = upcoming.browse()
+        price = priced.list_price
+        if lines != package.line_ids:
+            price = sum(line.parameter_id.price_ids[:1].list_price * line.quantity for line in lines)
+            upcoming = upcoming.browse()
+        sample_types = self._orderable_sample_types() if self.env.user.share else self.parameter_id.sample_type_ids
         return {
             "name": (package or self.parameter_id).name,
-            "price": priced.list_price,
+            "price": price,
             "next_date": upcoming.valid_from,
             "next_price": priced._price_on(upcoming.valid_from) if upcoming else 0,
-            "lines": package.line_ids,
-            "sample_types": ", ".join(name or "" for name in self.parameter_id.sample_type_ids.mapped("name")),
+            "lines": lines,
+            "sample_types": ", ".join(name or "" for name in sample_types.mapped("name")) if not package else "",
         }
 
     def _package_extras(self):
-        """The parameter products on sale that a customer can add to the package, by name."""
+        """The parameter products on sale that a customer can add to the package, by name; a customer only those they
+        can order."""
         self.ensure_one()
-        return self.sudo().search(
+        extras = self.sudo().search(
             Domain("sale_ok", "=", True)
             & Domain("parameter_id", "!=", False)
             & Domain("parameter_id", "not in", self.service_package_id.line_ids.parameter_id.ids),
             order="name",
         )
+        if self.env.user.share:
+            extras = extras.filtered(lambda extra: extra.parameter_id._orderable_on_any())
+        return extras
 
     @api.model
     def catalog_filters(self):

@@ -153,6 +153,6 @@ def _font():
     if FONT_NAME not in pdfmetrics.getRegisteredFontNames():
         try:
             pdfmetrics.registerFont(TTFont(FONT_NAME, file_path(FONT_FILE)))
-        except (OSError, FileNotFoundError):
+        except OSError:
             return "Helvetica"
     return FONT_NAME
