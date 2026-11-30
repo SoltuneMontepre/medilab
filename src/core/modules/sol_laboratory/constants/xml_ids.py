@@ -8,6 +8,11 @@ AUDIT_READ_GROUP = "sol_laboratory.group_permission_audit_entry_read_all"
 AUDIT_REPORT_ACTION = "sol_laboratory.action_report_audit"
 # Only people who can read test requests see the customer and the customer's name for a sample.
 TEST_REQUEST_READER_GROUP = "sol_laboratory.group_permission_test_request_read_all"
+# Who reads machine bookings, and so their machines, testers and times in plan revisions.
+BOOKING_READER_GROUPS = (
+    "sol_laboratory.group_permission_machine_booking_read_all,"
+    "sol_laboratory.group_permission_machine_booking_read_own_department"
+)
 # Only people who can read results see the results a test report prints.
 TEST_RESULT_READER_GROUP = "sol_laboratory.group_permission_test_result_read_all"
 # Only people who can read dispatches see the report a subcontractor returned; sample delivery staff do not.

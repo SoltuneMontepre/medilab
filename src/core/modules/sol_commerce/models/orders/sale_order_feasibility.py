@@ -1,0 +1,162 @@
+from typing import TYPE_CHECKING
+
+from odoo import api, fields, models
+
+from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER
+from odoo.addons.sol_laboratory.constants.feasibility import (
+    ANSWER_NO,
+    ANSWER_UNKNOWN,
+    ANSWER_YES,
+    REASON_LAB_DATA_INCOMPLETE,
+    REASON_NOT_BEFORE_DATE,
+    REASON_ORDER_INCOMPLETE,
+)
+from odoo.addons.sol_laboratory.constants.models import MODEL_COMMITTED_DATE_CHANGE, MODEL_TEST_REQUEST
+
+if TYPE_CHECKING:
+    from medilab_model_types import Model_sale_order as SaleOrderFeasibilityBase
+else:
+    SaleOrderFeasibilityBase = object
+
+ANSWERS = [(ANSWER_YES, "Yes"), (ANSWER_NO, "No"), (ANSWER_UNKNOWN, "Not yet assessable")]
+# The states of an order whose answers are shown: until it is confirmed.
+ANSWERED_STATES = ("draft", "sent")
+ANSWER_FIELDS = ("can_perform", "can_perform_reason", "in_time", "in_time_reason", "unmarked_tests")
+
+
+# Đơn Hàng: whether the laboratory can perform the order and finish it by its date, as Sales may see it: the answers
+# and reason groups, never a machine, a parameter that blocks it, a tester or a time.
+class SaleOrderFeasibility(models.Model, SaleOrderFeasibilityBase):
+    _inherit = MODEL_SALE_ORDER
+
+    if not TYPE_CHECKING:
+        # Whether the laboratory can perform every test of the order.
+        can_perform = fields.Selection(
+            ANSWERS, string="Can Be Performed", compute="_compute_feasibility", groups="base.group_user"
+        )
+        # What Sales does when the laboratory cannot perform the order, as a reason group.
+        can_perform_reason = fields.Char(compute="_compute_feasibility", groups="base.group_user")
+        # Whether the laboratory can finish every test by the date the order answers for.
+        in_time = fields.Selection(ANSWERS, string="In Time", compute="_compute_feasibility", groups="base.group_user")
+        # What Sales does when the laboratory cannot finish in time, as a reason group.
+        in_time_reason = fields.Char(compute="_compute_feasibility", groups="base.group_user")
+        # How many tests print without the accreditation or quality registration mark.
+        unmarked_tests = fields.Integer(compute="_compute_feasibility", groups="base.group_user")
+        # How many tests of the confirmed order wait for the customer's agreement to a later date.
+        waiting_agreement_count = fields.Integer(compute="_compute_waiting_agreement", groups="base.group_user")
+        # The day the last of those tests would finish once the customer agrees.
+        waiting_agreement_day = fields.Date(compute="_compute_waiting_agreement", groups="base.group_user")
+
+    @api.depends(
+        "state",
+        "requested_date",
+        "committed_date",
+        "expected_collection_date",
+        "priority_request",
+        "turnaround_days",
+        "order_line.parameter_method_id",
+        "order_line.sample_id",
+        "product_line_ids.product_id",
+        "product_line_ids.sample_type_id",
+        "product_line_ids.parameter_method_id",
+        "test_request_id",
+    )
+    def _compute_feasibility(self):
+        requests = self.env[MODEL_TEST_REQUEST].sudo()
+        for order in self:
+            answers = order._feasibility_answers() if order.state in ANSWERED_STATES else order._changed_date_answers()
+            if not answers:
+                order.update(dict.fromkeys(ANSWER_FIELDS, False) | {"unmarked_tests": 0})
+                continue
+            earliest = answers.get("earliest_date")
+            order.update(
+                {
+                    "can_perform": answers["can_perform"],
+                    "can_perform_reason": requests._feasibility_reason_text(answers["can_perform_reason"], earliest),
+                    "in_time": answers["in_time"],
+                    "in_time_reason": requests._feasibility_reason_text(answers["in_time_reason"], earliest),
+                    "unmarked_tests": answers["unmarked"],
+                }
+            )
+
+    @api.depends("test_request_id")
+    def _compute_waiting_agreement(self):
+        for order in self:
+            request = order.sudo().test_request_id
+            order.waiting_agreement_count = request.waiting_agreement_count
+            order.waiting_agreement_day = request.waiting_agreement_day
+
+    def _answer_date(self):
+        """The date the answers are for: a draft's requested date, or its expected return date when the customer gave
+        none; a sent quotation's expected return date, as it was sent."""
+        self.ensure_one()
+        if self.state == "draft" and self not in self._frozen_by_quotation() and self.requested_date:
+            return self.requested_date
+        return self.committed_date
+
+    def _test_items(self):
+        """One item for each test the order brings the laboratory, (sample key, way, sample type): the lines of one
+        order sample, or of one sample type before the quotation gives them samples, are tested on one sample."""
+        self.ensure_one()
+        items = []
+        for line in self._estimation_lines():
+            key = ("sample", line.sample_id.id) if line.sample_id else ("type", line.sample_type_id.id)
+            items += [(key, way, line.sample_type_id) for way in line._resolved_ways()]
+        return items
+
+    def _incomplete(self):
+        """True when the order cannot be assessed yet: no line, a line without a sample type or a way of testing, or
+        no pickup day."""
+        self.ensure_one()
+        lines = self._estimation_lines().filtered(lambda line: not line.display_type and not line.is_downpayment)
+        if not lines or not self.expected_collection_date:
+            return True
+        return any(not line.sample_type_id or not line._resolved_ways() for line in lines)
+
+    def _changed_date_answers(self):
+        """In time for a confirmed order whose expected return date changed: no while a test of its request is at risk
+        of missing it; None for any other confirmed order. It never refuses anything."""
+        self.ensure_one()
+        request = self.sudo().test_request_id
+        changes = self.env[MODEL_COMMITTED_DATE_CHANGE].sudo()
+        if not request or not changes.search_count([("request_id", "=", request.id)], limit=1):
+            return None
+        late = any(request.sample_ids.test_ids.mapped("at_risk"))
+        return {
+            "can_perform": False,
+            "can_perform_reason": False,
+            "in_time": ANSWER_NO if late else ANSWER_YES,
+            "in_time_reason": REASON_NOT_BEFORE_DATE if late else False,
+            "earliest_date": False,
+            "unmarked": 0,
+        }
+
+    def _feasibility_answers(self):
+        """The order's answers from the laboratory's feasibility check, read as superuser."""
+        self.ensure_one()
+        unknown = {"can_perform": ANSWER_UNKNOWN, "in_time": ANSWER_UNKNOWN, "earliest_date": False, "unmarked": 0}
+        if self._incomplete():
+            return unknown | {"can_perform_reason": REASON_ORDER_INCOMPLETE, "in_time_reason": False}
+        if self.turnaround_missing:
+            return unknown | {
+                "can_perform": ANSWER_YES,
+                "can_perform_reason": False,
+                "in_time_reason": REASON_LAB_DATA_INCOMPLETE,
+            }
+        order = self.sudo()
+        urgent = bool(order.priority)
+        start = fields.Datetime.now() if urgent else order._estimate_start()
+        # A draft is placed as its estimate is; a sent quotation as the plan will place it, by its expected return date.
+        order_date = order.committed_date if order in order._frozen_by_quotation() or urgent else False
+        return (
+            self.env[MODEL_TEST_REQUEST]
+            .sudo()
+            ._feasibility(
+                order._test_items(),
+                start,
+                order._answer_date(),
+                urgent=urgent,
+                exclude=order.test_request_id,
+                order_date=order_date,
+            )
+        )

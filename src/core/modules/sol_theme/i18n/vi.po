@@ -47,6 +47,11 @@ msgid "Discard all changes"
 msgstr "Hủy tất cả thay đổi"
 
 #. module: sol_theme
+#: model:ir.model.fields,field_description:sol_theme.field_ir_http__display_name
+msgid "Display Name"
+msgstr "Tên hiển thị"
+
+#. module: sol_theme
 #. odoo-javascript
 #: code:addons/sol_theme/static/src/xml/app_drawer.xml:0
 msgid "Esc"
@@ -69,6 +74,16 @@ msgstr "Mở rộng khung trao đổi"
 #: code:addons/sol_theme/static/src/xml/app_drawer.xml:0
 msgid "Find an app"
 msgstr "Tìm ứng dụng"
+
+#. module: sol_theme
+#: model:ir.model,name:sol_theme.model_ir_http
+msgid "HTTP Routing"
+msgstr "Định tuyến HTTP"
+
+#. module: sol_theme
+#: model:ir.model.fields,field_description:sol_theme.field_ir_http__id
+msgid "ID"
+msgstr "ID"
 
 #. module: sol_theme
 #: model_terms:ir.ui.view,arch_db:sol_theme.login_layout

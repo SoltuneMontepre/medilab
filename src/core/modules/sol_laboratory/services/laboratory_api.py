@@ -273,6 +273,11 @@ def _description(exception):
     return exception.args[0] if exception.args else ""
 
 
+def api_date(value):
+    """A date of Odoo as the API gives it."""
+    return value.isoformat() if value else None
+
+
 def api_datetime(value):
     """A datetime of Odoo, which is in UTC, as the API gives it."""
     return value.replace(tzinfo=UTC).isoformat() if value else None

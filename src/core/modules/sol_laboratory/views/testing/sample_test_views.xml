@@ -147,6 +147,11 @@
                             <field name="recommended_machine_id" string="Machine" invisible="not recommended_machine_id" />
                             <field name="recommended_start" string="Start" />
                             <field name="recommended_end" string="End" />
+                            <field name="recommended_run_size" string="Samples in the Run" invisible="not recommended_machine_id" />
+                            <div class="text-warning" colspan="2" invisible="not recommended_previous_start">
+                                The plan moved this proposed slot; it started at <field name="recommended_previous_start" class="d-inline" />.
+                            </div>
+                            <div class="text-muted small" colspan="2">Proposed: it reserves nothing until the head approves it.</div>
                         </group>
                         <group
                             string="Outsourcing"

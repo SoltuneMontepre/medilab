@@ -559,7 +559,7 @@ SELECT a.id, b.id FROM medilab_machine_booking a JOIN medilab_machine_booking b
   ON a.machine_id = b.machine_id AND a.id < b.id
  WHERE a.status IN ('scheduled','in_progress') AND b.status IN ('scheduled','in_progress')
    AND tsrange(a.starts_at, a.ends_at) && tsrange(b.starts_at, b.ends_at);
--- P12 person overlap (pending Q2, opt-in): same query joined on person_id
+-- P12 person overlap: same query joined on person_id, except bookings sharing one interval
 -- P4 at most one open booking per test (mandatory)
 SELECT sample_test_id FROM medilab_machine_booking
  WHERE status IN ('queued','scheduled','in_progress') GROUP BY 1 HAVING count(*) > 1;
@@ -602,7 +602,7 @@ SELECT b.id FROM medilab_machine_booking b JOIN medilab_sample_test s ON s.id = 
 | P9 | **Scheduled** booking ends ≤ machine `usable_until` | **Mandatory, scheduled only** | R15 keeps in_progress bookings |
 | P10 | Scheduler-placed booking ends ≤ due date | **Conditional:** only right after a scheduler placement | Moves (Q10) and due-date edits (Q16) may legitimately exceed it today |
 | P11 | Length = slot length of the (way, machine) link | **Conditional:** only while the way and link are unchanged since placement | DAT-004 and master-data edits |
-| P12 | No overlapping active bookings per person | **Pending Q2:** opt-in, off by default | DC-01 |
+| P12 | No overlapping active bookings per person, except bookings sharing one interval | **Mandatory** | Q2 decided: [one tester at a time](../specs/scheduling.md#bookings); DC-01 |
 | P13 | Booking lies within the person's working time | **Conditional:** at placement only | Leave added later is not reflected (T07) |
 
 **Self-test** (`test_schedule_invariants.py`): two valid bookings with a room step pass first. Then, for each of P1–P9, a rolled-back cell (two for P6) breaks the schedule and expects `assert_schedule_invariants` to fail with that invariant's ID:

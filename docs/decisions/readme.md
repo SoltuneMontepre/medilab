@@ -12,6 +12,7 @@ Architecture decisions the owner approved: what was decided, why, and the requir
 
 - [Editor deployment base paths](editor-deployment-base-paths.md): online editor deployments use the origin root; Sync refuses editor handoffs to prefixed URLs while keeping API prefix support
 - [Laboratory files architecture](laboratory-files-architecture.md): the laboratory files API as Odoo HTTP controllers under `/medilab/api/v1`, a private content-addressed bucket of their own, and ONLYOFFICE Community Edition for online editing
+- [Order feasibility and combined runs](order-feasibility-and-combined-runs.md): Sales answers whether an order can be performed and finished in time, the simulation and the plan place work by one rule, testers see the slot of work they may take, and runs of one method are combined
 
 ## Related documents
 

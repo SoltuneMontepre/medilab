@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 
 from odoo import api, fields, models
 
+from odoo.addons.sol_laboratory.constants.feasibility import REASON_LAB_DATA_INCOMPLETE, REASON_NOT_BEFORE_DATE
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_RES_CONFIG_SETTINGS,
     MODEL_SAMPLE_TEST,
@@ -65,13 +66,18 @@ class TestRequestEstimate(models.Model, TestRequestEstimateBase):
         return day
 
     @api.model
-    def _earliest_return(self, ways, start, turnaround_days, urgent=False, exclude=None, strict=False):
+    def _earliest_return(self, ways, start, turnaround_days, urgent=False, exclude=None, strict=False, items=None):
         """The earliest return date of a test for each way in the list when the samples arrive at start: the standard
         turnaround from that day, or later when the laboratory's held work leaves the last test to finish later, plus
         the safety margin in working days. A way no free slot is found for counts by the turnaround alone, unless
         strict, when the date cannot be given. Returns the date, or False with the reasons it cannot be given, and its
-        parts: the day the last test finishes, the safety margin in working days and the turnaround's date."""
-        simulated = self._simulate_ways(ways, start, urgent=urgent, exclude=exclude)
+        parts: the day the last test finishes, the safety margin in working days and the turnaround's date. items,
+        (sample key, way) pairs, place the tests of one sample together; otherwise each way has a sample of its own."""
+        simulated = (
+            self._simulate_items(items, start, urgent=urgent, exclude=exclude)
+            if items is not None
+            else self._simulate_ways(ways, start, urgent=urgent, exclude=exclude)
+        )
         if strict and simulated["missing"]:
             return {
                 "date": False,
@@ -107,16 +113,21 @@ class TestRequestEstimate(models.Model, TestRequestEstimateBase):
         reads: it places the whole order from today, as urgent work, after the urgent work the laboratory holds, and
         counts a subcontracted way's turnaround from today. The latest finish plus the safety margin is the earliest
         feasible date. Returns that date, or False with the reasons it cannot be given."""
+        # The reasons are groups Sales may see, which name no way, machine or tester.
         for way in ways:
             if way.sudo().subcontractor_id and not way.sudo().turnaround_days:
                 return {
                     "date": False,
                     "feasible": False,
-                    "reasons": [self.env._("%s has no turnaround.", way.display_name)],
+                    "reasons": [self._feasibility_reason_text(REASON_LAB_DATA_INCOMPLETE)],
                 }
         earliest = self._earliest_return(ways, fields.Datetime.now(), 0, urgent=True, strict=True)
         if not earliest["date"]:
-            return {"date": False, "feasible": False, "reasons": earliest["reasons"]}
+            return {
+                "date": False,
+                "feasible": False,
+                "reasons": [self._feasibility_reason_text(REASON_NOT_BEFORE_DATE)],
+            }
         return {
             "date": earliest["date"],
             "feasible": bool(requested_date) and earliest["date"] <= requested_date,

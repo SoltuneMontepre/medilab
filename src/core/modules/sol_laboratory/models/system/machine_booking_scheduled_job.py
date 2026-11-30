@@ -4,8 +4,17 @@ from odoo import fields, models
 from odoo.fields import Domain
 from odoo.tools import format_datetime
 
-from odoo.addons.sol_laboratory.constants.jobs import MACHINE_BOOKINGS_MISSED_JOB, MACHINE_BOOKINGS_OVERRUN_JOB
-from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING, MODEL_MAIL_MESSAGE, MODEL_SCHEDULED_JOB
+from odoo.addons.sol_laboratory.constants.jobs import (
+    MACHINE_BOOKINGS_COMBINE_RUNS_JOB,
+    MACHINE_BOOKINGS_MISSED_JOB,
+    MACHINE_BOOKINGS_OVERRUN_JOB,
+)
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_DEPARTMENT,
+    MODEL_MACHINE_BOOKING,
+    MODEL_MAIL_MESSAGE,
+    MODEL_SCHEDULED_JOB,
+)
 from odoo.addons.sol_laboratory.constants.notifications import (
     EVENT_MACHINE_BOOKING_MISSED,
     EVENT_MACHINE_BOOKING_OVERRUN,
@@ -20,6 +29,28 @@ else:
 # Tác Vụ Định Kỳ
 class ScheduledJob(models.Model, ScheduledJobBase):
     _inherit = MODEL_SCHEDULED_JOB
+
+    def _queue_machine_bookings_combine_runs(self):
+        # Every hour, runs that came into the window are considered too.
+        bookings = self.env[MODEL_MACHINE_BOOKING].sudo()
+        scheduled = bookings.search([("status", "=", "scheduled"), ("starts_at", ">", fields.Datetime.now())])
+        for department in scheduled.department_id:
+            state = bookings._combine_state(department)
+            self.queue(
+                MACHINE_BOOKINGS_COMBINE_RUNS_JOB,
+                f"combine:{department.id}:{state}",
+                department,
+                {"department_id": department.id, "state": state},
+            )
+
+    def _handle_machine_bookings_combine_runs(self, item):
+        payload = item.payload or {}
+        department = self.env[MODEL_DEPARTMENT].sudo().browse(payload.get("department_id")).exists()
+        bookings = self.env[MODEL_MACHINE_BOOKING].sudo()
+        # A newer state has its own item.
+        if not department or bookings._combine_state(department) != payload.get("state"):
+            return
+        bookings._propose_combined_runs(department)
 
     def _queue_machine_bookings_missed(self):
         # The item key holds the start, so a booking rescheduled and missed again is notified again.

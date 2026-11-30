@@ -5,7 +5,7 @@ from odoo import api, fields, models
 from odoo.tools import format_datetime
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING, MODEL_PLAN_REVISION
-from odoo.addons.sol_laboratory.models.testing.machine_booking import HORIZON_DAYS, _rooms_end
+from odoo.addons.sol_laboratory.models.testing.machine_booking import HORIZON_DAYS
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_machine_booking as MachineBookingRevisionBase
@@ -14,9 +14,10 @@ else:
 
 
 def _misses(booking, slot):
-    """True when the booking has no slot, or its slot ends after its sample test's internal due date."""
+    """True when the booking has no slot, or its slot, with its steps in a location, ends after its sample test's
+    internal due date."""
     due_date = booking.sample_test_id.due_date
-    return not slot or bool(due_date and slot[2] + slot[3] > due_date)
+    return not slot or bool(due_date and booking._slot_finish(slot) > due_date)
 
 
 # Lịch Đặt Máy: urgent work takes the slots of scheduled bookings only through a plan revision the heads approve.
@@ -95,7 +96,8 @@ class MachineBookingRevision(models.Model, MachineBookingRevisionBase):
         horizon = fields.Datetime.now() + timedelta(days=HORIZON_DAYS)
         planned = self.browse()
         slots = {}
-        for booking in sorted(urgent | free, key=lambda booking: booking.sample_test_id._plan_key(department)):
+        keys = (urgent | free).sample_test_id._plan_keys(department)
+        for booking in sorted(urgent | free, key=lambda booking: keys[booking.sample_test_id.id]):
             scheduled = booking.status == "scheduled"
             if scheduled and booking._stays(free, planned):
                 planned |= self.new(
@@ -131,17 +133,15 @@ class MachineBookingRevision(models.Model, MachineBookingRevisionBase):
         start, end = self.starts_at, self.ends_at
         if not start or not end:
             return False
-        length = end - start
-        return start == self._free_slot(
+        return self._fits(
             self.machine_id,
-            length,
+            end - start,
             self.person_id,
-            start + max(length, _rooms_end(rooms)),
             start,
-            ignore,
             rooms=rooms,
             way=way,
             sample=test.sample_id,
+            ignore=ignore,
             planned=planned,
         )
 
@@ -172,7 +172,7 @@ class MachineBookingRevision(models.Model, MachineBookingRevisionBase):
                     )
                 )
                 continue
-            start, end = slot[2], slot[2] + slot[3]
+            start, end = slot[2], self._slot_finish(slot)
             due_date = booking.sample_test_id.due_date
             lines.append(
                 self.env._(

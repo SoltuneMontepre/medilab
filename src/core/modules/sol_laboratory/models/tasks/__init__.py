@@ -1,5 +1,6 @@
 from . import (
     calendar_event,
+    calendar_event_mobile,
     calendar_event_unavailability,
     task,
     task_approvals,
@@ -10,6 +11,7 @@ from . import (
     task_link_review,
     task_mobile,
     task_mobile_collection,
+    task_proposed_slot,
     task_reassign,
     task_testing_department,
     task_type,

@@ -8,15 +8,21 @@ const TASK_MODEL = "medilab.task";
 const SAMPLE_MODEL = "medilab.sample";
 export const SAMPLE_TEST_MODEL = "medilab.sample.test";
 const RESULT_MODEL = "medilab.test.result";
+const TEST_REQUEST_MODEL = "medilab.test.request";
+const TEST_REPORT_MODEL = "medilab.test.report";
+const CHANGE_REQUEST_MODEL = "medilab.change.request";
 const HANDOVER_RECORD_MODEL = "medilab.handover.record";
+const CALENDAR_EVENT_MODEL = "calendar.event";
 const SUPPORT_REQUEST_MODEL = "medilab.support.request";
 const CONVERSATION_MODEL = "discuss.channel";
 // The documents whose chatter the app shows.
 export const CHATTER_MODELS = ["medilab.task", "medilab.sample", "medilab.test.request"];
 
 /** The app's address of a document, which its screen opens with the person's rights: a task opens on its task
- * screen, a sample on its sample screen, a sample test and a result on their bench screens, a handover record on its
- * signature screen, a support request on its support screen, a conversation on its conversation screen, any other document on the document screen. */
+ * screen, a sample on its sample screen, a sample test and a result on their bench screens, a test request on its
+ * read-only screen, a test report and a change request on their signing screens, a handover record on its signature
+ * screen, a calendar event on the personal calendar, a support request on its support screen, a conversation on its
+ * conversation screen, and any other document on the document screen. */
 export function documentPath(document: { model: string; id: number }): Href {
   if (document.model === TASK_MODEL) {
     return taskPath(document.id);
@@ -30,8 +36,20 @@ export function documentPath(document: { model: string; id: number }): Href {
   if (document.model === RESULT_MODEL) {
     return resultPath(document.id);
   }
+  if (document.model === TEST_REQUEST_MODEL) {
+    return testRequestPath(document.id);
+  }
+  if (document.model === TEST_REPORT_MODEL) {
+    return testReportPath(document.id);
+  }
+  if (document.model === CHANGE_REQUEST_MODEL) {
+    return changeRequestPath(document.id);
+  }
   if (document.model === HANDOVER_RECORD_MODEL) {
     return handoverRecordPath(document.id);
+  }
+  if (document.model === CALENDAR_EVENT_MODEL) {
+    return calendarPath();
   }
   if (document.model === SUPPORT_REQUEST_MODEL) {
     return supportRequestPath(document.id);
@@ -56,6 +74,22 @@ export function sampleTestPath(id: number): Href {
 
 export function resultPath(id: number): Href {
   return { pathname: "/results/[id]", params: { id: String(id) } };
+}
+
+export function testRequestPath(id: number): Href {
+  return { pathname: "/test-requests/[id]", params: { id: String(id) } };
+}
+
+export function testReportPath(id: number): Href {
+  return { pathname: "/test-reports/[id]", params: { id: String(id) } };
+}
+
+export function changeRequestPath(id: number): Href {
+  return { pathname: "/change-requests/[id]", params: { id: String(id) } };
+}
+
+export function calendarPath(): Href {
+  return "/calendar";
 }
 
 export function handoverRecordPath(id: number): Href {

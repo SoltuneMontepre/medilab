@@ -22,6 +22,10 @@ E-commerce keeps prices, taxes and packages in its own tables and does not add c
 
 - **US-AD39** As an administrator, I want to switch priority orders on or off, set the shortest turnaround a priority order may ask for and the surcharge it adds, so that customers can only ask for dates the laboratory offers, at its price.
 
+### Order feasibility
+
+- **US-AD40** As an administrator, I want to choose whether confirming an order the laboratory can no longer perform in time warns or refuses, so that refusing starts only once the laboratory's data is complete.
+
 ## II. Feature details
 
 ### 1. Prices and taxes (US-AD17 to US-AD19)
@@ -97,6 +101,18 @@ Acceptance criteria:
 - With a shortest priority turnaround of 2 working days, a requested date 1 working day after the pickup day is refused.
 - Setting the surcharge to 30% changes the surcharge line of an unsent quotation whose priority is accepted, and not that of a sent one.
 - A surcharge outside 0% to 100% or a shortest priority turnaround below 1 is refused with a message.
+
+### 5. Order feasibility (US-AD40)
+
+The setting sits in the E-commerce block of [Settings](../../../specs/settings.md).
+
+| Setting | Description |
+| ------- | ----------- |
+| Confirming an order that is no longer feasible | **Warn**, the default, or **Refuse**. Under Warn, Sales confirms an order whose [order answers](sales.md#order-answers-us-s26) are not yes, with a warning; under Refuse, the order is not confirmed. Turn Refuse on only once the conditions of the [rollout](../../../decisions/order-feasibility-and-combined-runs.md#rollout) hold. |
+
+Acceptance criteria:
+
+- Under Warn, an order whose In time answer is no is confirmed with a warning; under Refuse, it is not.
 
 ## III. Related documents
 

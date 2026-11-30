@@ -14,6 +14,7 @@ The tester, also called lab QA, runs assigned tests with a machine when the way 
 - **US-T20** As a tester, I want to be warned when one of my tests is at risk of missing its due date, so that I can ask for help in time.
 - **US-T21** As a tester, I want to be warned when the machine of my booking is due for calibration or maintenance soon or was repaired recently, so that I check it before I test.
 - **US-T31** As a tester, I want to propose the slot and machine of my booking for the head to approve, so that I test when and where suits the work.
+- **US-T32** As a tester, I want to see the slot the plan proposes for a testing task I may claim or hold, and to know when it changes, so that I can plan my work before the head approves it.
 
 ### Results
 
@@ -95,6 +96,27 @@ Acceptance criteria:
 - A machine with a repair recorded within the warning days shows a warning naming the repair.
 - A tester sees the lab code of a sample, not its customer or the customer's name for it.
 - A person who reads sample tests sees in the Audit Log panel of a test who changed its status, booked it and entered or signed its results, and when; a person who cannot read sample tests sees no entry.
+
+#### Proposed slot (US-T32)
+
+Follows [Proposed slot for testers](../../../specs/scheduling.md#proposed-slot-for-testers).
+
+| Rule | Description |
+| --- | --- |
+| Before taking a task | A tester of the department authorized for the parameter sees the slot the plan proposes for a queued testing task: its start, end, machine and how many samples its interval holds, marked as proposed. It is worked out again for whoever takes the task. |
+| Assigned by the head | Once the head assigns the task, the plan works the slot out on the tester's working time, OverTime and leave, and the tester, told by the `task.assigned` notification, sees it until the head approves it. |
+| Claimed | Claiming works the slot out for the claimer and shows it at once; nobody is notified. |
+| Changed slot | When a recalculation moves the proposed slot of the tester's task, the task and the sample test show that it changed and the previous start, and the tester gets one in-app notification for each change. |
+| No approval | Seeing a slot or claiming a task does not let the tester approve a booking or read a plan revision. |
+
+Acceptance criteria:
+
+- A tester authorized for the parameter sees the proposed slot of a queued task of their department; a tester who is not, or of another department, sees no slot and cannot claim it.
+- After the head assigns the task, the tester sees a slot within their working time.
+- After claiming, the tester sees the slot worked out for them.
+- A moved proposed slot shows as changed with its previous start, and the tester is notified once for each change.
+- A tester cannot approve a booking or read a plan revision.
+- The slot shows the sample's lab code, never its customer.
 
 ### 2. Results (US-T05 to US-T09, US-T17, US-T18, US-T22)
 
