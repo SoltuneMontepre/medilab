@@ -46,6 +46,11 @@ msgid "Discard all changes"
 msgstr ""
 
 #. module: sol_theme
+#: model:ir.model.fields,field_description:sol_theme.field_ir_http__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: sol_theme
 #. odoo-javascript
 #: code:addons/sol_theme/static/src/xml/app_drawer.xml:0
 msgid "Esc"
@@ -67,6 +72,16 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_theme/static/src/xml/app_drawer.xml:0
 msgid "Find an app"
+msgstr ""
+
+#. module: sol_theme
+#: model:ir.model,name:sol_theme.model_ir_http
+msgid "HTTP Routing"
+msgstr ""
+
+#. module: sol_theme
+#: model:ir.model.fields,field_description:sol_theme.field_ir_http__id
+msgid "ID"
 msgstr ""
 
 #. module: sol_theme

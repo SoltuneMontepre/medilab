@@ -11,6 +11,7 @@ from . import (
     task_link_review,
     task_mobile,
     task_mobile_collection,
+    task_proposed_slot,
     task_reassign,
     task_testing_department,
     task_type,

@@ -7051,3 +7051,145 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "working days of receiving the samples"
 msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__can_perform
+msgid "Can Be Performed"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__can_perform_reason
+msgid "Can Perform Reason"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__in_time
+msgid "In Time"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__in_time_reason
+msgid "In Time Reason"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__can_perform__no
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__in_time__no
+msgid "No"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__can_perform__unknown
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__in_time__unknown
+msgid "Not yet assessable"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__unmarked_tests
+msgid "Unmarked Tests"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__waiting_agreement_count
+msgid "Waiting Agreement Count"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__waiting_agreement_day
+msgid "Waiting Agreement Day"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__can_perform__yes
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__in_time__yes
+msgid "Yes"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "tests print without the accreditation or quality registration mark."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid ""
+"tests wait for the customer's agreement to a later date; they would finish "
+"on"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_confirmation_feasibility.py:0
+msgid ""
+"%(order)s cannot be confirmed: %(reason)s Revise the quotation with the "
+"customer."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__cannot_perform_yet
+msgid "A test cannot be performed yet"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__not_before_date
+msgid "Cannot finish before the promised date"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__confirmation_warning
+msgid "Confirmed Despite"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Confirmed although the laboratory answered:"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_res_config_settings__confirmation_feasibility
+msgid "Confirming an Order That Is No Longer Feasible"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__no_equipment
+msgid "No suitable equipment"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__res_config_settings__confirmation_feasibility__refuse
+msgid "Refuse"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__lab_data_incomplete
+msgid "The laboratory's data is incomplete"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__order_incomplete
+msgid "The order is incomplete"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__date_passed
+msgid "The promised date has passed"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__subcontractor_unavailable
+msgid "The subcontractor cannot take a test"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,help:sol_commerce.field_res_config_settings__confirmation_feasibility
+msgid ""
+"Under Warn, Sales confirms an order the laboratory can no longer perform or "
+"finish by its expected return date, and the order keeps the reason; under "
+"Refuse, it is not confirmed. Choose Refuse only once the laboratory's "
+"authorizations and the open quotations are reviewed."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__res_config_settings__confirmation_feasibility__warn
+msgid "Warn"
+msgstr ""

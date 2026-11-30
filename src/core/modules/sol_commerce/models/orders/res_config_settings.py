@@ -5,6 +5,9 @@ from odoo.exceptions import ValidationError
 
 from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER
 from odoo.addons.sol_commerce.constants.settings import (
+    CONFIRMATION_FEASIBILITY_PARAMETER,
+    CONFIRMATION_REFUSE,
+    CONFIRMATION_WARN,
     DEFAULT_PAYMENT_DEADLINE_DAYS,
     DEFAULT_PRIORITY_MIN_DAYS,
     DEFAULT_PRIORITY_SURCHARGE,
@@ -57,6 +60,17 @@ class ResConfigSettings(models.TransientModel, ResConfigSettingsBase):
             default=DEFAULT_PRIORITY_SURCHARGE,
             help="Added as a quotation line when Sales accepts a priority order: this percentage of the ordered lines "
             "after their discounts, excluding VAT. 0 adds no line. Applies to quotations not sent yet.",
+        )
+        # Whether confirming an order the laboratory can no longer perform in time warns or refuses.
+        confirmation_feasibility = fields.Selection(
+            [(CONFIRMATION_WARN, "Warn"), (CONFIRMATION_REFUSE, "Refuse")],
+            string="Confirming an Order That Is No Longer Feasible",
+            config_parameter=CONFIRMATION_FEASIBILITY_PARAMETER,
+            default=CONFIRMATION_WARN,
+            required=True,
+            help="Under Warn, Sales confirms an order the laboratory can no longer perform or finish by its expected "
+            "return date, and the order keeps the reason; under Refuse, it is not confirmed. Choose Refuse only once "
+            "the laboratory's authorizations and the open quotations are reviewed.",
         )
 
     @api.constrains("priority_min_turnaround_days")

@@ -145,9 +145,7 @@ class SaleOrderDates(models.Model, SaleOrderDatesBase):
         )
         # Without a person, the scheduler gives the company calendar's working time.
         intervals = self.env[MODEL_MACHINE_BOOKING].sudo()._working_time(self.env[MODEL_PERSON], start, end)
-        working = {
-            begin.replace(tzinfo=ZoneInfo("UTC")).astimezone(zone).date() for begin, _finish in intervals
-        }
+        working = {begin.replace(tzinfo=ZoneInfo("UTC")).astimezone(zone).date() for begin, _finish in intervals}
         days = (first + timedelta(days=offset) for offset in range((last - first).days + 1))
         return [day for day in days if day not in working]
 
@@ -214,7 +212,8 @@ class SaleOrderDates(models.Model, SaleOrderDatesBase):
             return {"date": False}
         start = self._estimate_start()
         requests = self.env[MODEL_TEST_REQUEST]
-        estimate = requests._earliest_return(self._test_ways(), start, self.turnaround_days)
+        items = [(key, way) for key, way, _sample_type in self._test_items()]
+        estimate = requests._earliest_return(self._test_ways(), start, self.turnaround_days, items=items)
         return {**estimate, "start": self.env[MODEL_SAMPLE_TEST]._local_day(start)}
 
     def _estimate_start(self):

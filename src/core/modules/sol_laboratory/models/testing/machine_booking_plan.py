@@ -34,7 +34,8 @@ class MachineBookingPlan(models.Model, MachineBookingPlanBase):
         Every received sample test of a department's open testing tasks that awaits the plan and has no scheduled or
         running booking has one proposed booking, for the task's assignee when there is one. The plan places them one at a time
         in priority order, each in the earliest slot by its due date where its tester, machine and rooms are free around
-        the scheduled bookings and the slots placed before it. A test without such a slot keeps a proposed booking
+        the scheduled bookings and the slots placed before it, or a normal or due-soon one in a run it can join by its due
+        date when that leaves no test late. A test without such a slot keeps a proposed booking
         without a slot and is suggested for outsourcing. Scheduled bookings never move here: urgent work that needs
         their slots gets a plan revision.
         """
@@ -50,19 +51,29 @@ class MachineBookingPlan(models.Model, MachineBookingPlanBase):
                 if test.outsourcing_suggested:
                     test.outsourcing_suggested = False
                 tests |= test
-            for booking in (proposals - placed).sorted(lambda booking: booking.sample_test_id._plan_key(department)):
+            waiting = proposals - placed
+            moved = self.browse()
+            keys = waiting.sample_test_id._plan_keys(department)
+            authorized = self._authorized_people(department, waiting.filtered(lambda b: not b.person_id).sample_test_id)
+            ordered = waiting.sorted(lambda booking: keys[booking.sample_test_id.id])
+            slots = self._plan_slots(department, ordered, placed, authorized)
+            for booking in ordered:
                 test = booking.sample_test_id
-                found = self._recommend(test, booking.person_id, department, planned=placed)
-                values = {"machine_id": False, "starts_at": False, "ends_at": False}
+                found = slots[booking]
+                values = {"machine_id": False, "starts_at": False, "ends_at": False, "held_person_id": False}
                 if found:
-                    way, machine, start, length = found
+                    way, machine, person, start, length = found
                     values = {
                         "machine_id": machine.id,
                         "method_id": way.method_id.id,
                         "starts_at": start,
                         "ends_at": start + length,
+                        "held_person_id": False if booking.person_id else person.id,
                     }
-                    placed |= booking
+                    # The tester of the task is told when the plan moves its proposed slot.
+                    if booking.person_id and booking.starts_at and booking.starts_at != start:
+                        values["previous_start"] = booking.starts_at
+                        moved |= booking
                 booking._set_changed(values)
                 if test.outsourcing_suggested != (not found):
                     test.outsourcing_suggested = not found
@@ -73,8 +84,88 @@ class MachineBookingPlan(models.Model, MachineBookingPlanBase):
                 .sample_test_id
             )
             tests |= tests.search([("at_risk", "=", True), ("booking_ids.department_id", "=", department.id)])
+            moved._notify_proposal_moved()
             self._revise(department)
+            self._queue_combining(department)
         tests._refresh_risk()
+
+    @api.model
+    def _plan_slots(self, department, ordered, placed, authorized):
+        """The slot of each waiting proposal, in order, as (way, machine, person, start, length) or None: placed so
+        that a normal or due-soon test joins a run, unless that leaves a test late that the earliest slots finish by its
+        internal due date. Nothing is written."""
+        joined = self._place_in_order(department, ordered, placed, authorized, join=True)
+        if all(self._slot_in_time(booking, joined[booking]) for booking in ordered):
+            return joined
+        earliest = self._place_in_order(department, ordered, placed, authorized, join=False)
+        if any(
+            self._slot_in_time(booking, earliest[booking]) and not self._slot_in_time(booking, joined[booking])
+            for booking in ordered
+        ):
+            return earliest
+        return joined
+
+    @api.model
+    def _place_in_order(self, department, ordered, placed, authorized, join):
+        """Place the proposals one at a time around the placed ones, each holding its slot for those after it."""
+        planned = placed
+        slots = {}
+        for booking in ordered:
+            test = booking.sample_test_id
+            # A queued task holds one authorized tester of the department, the one whose slot finishes first.
+            people = booking.person_id or authorized.get(test.parameter_id.id, booking.person_id)
+            found = (
+                self._recommend_slot(
+                    test, list(people), department, planned=planned, join=join and test.priority != "urgent"
+                )
+                if people
+                else None
+            )
+            slots[booking] = found
+            if found:
+                way, machine, person, start, length = found
+                # Unsaved, so that the booking's saved slot, which this calculation replaces, holds nothing.
+                planned |= self.sudo().new(
+                    {
+                        "status": "proposed",
+                        "sample_test_id": test.id,
+                        "department_id": department.id,
+                        "machine_id": machine.id,
+                        "method_id": way.method_id.id,
+                        "starts_at": start,
+                        "ends_at": start + length,
+                        "person_id": booking.person_id.id,
+                        "held_person_id": False if booking.person_id else person.id,
+                    }
+                )
+        return slots
+
+    @api.model
+    def _slot_in_time(self, booking, found):
+        """True when the slot finishes by the internal due date of the booking's test, or the test has none."""
+        if not found:
+            return False
+        due = booking.sample_test_id.due_date
+        way, machine, _person, start, length = found
+        return not due or self._slot_finish((way, machine, start, length)) <= due
+
+    @api.model
+    def _authorized_people(self, department, tests):
+        """The people of the department authorized for each parameter of the tests, by parameter id, in creation
+        order."""
+        authorizations = (
+            self.env[MODEL_PARAMETER_AUTHORIZATION]
+            .sudo()
+            .search_fetch([("parameter_id", "in", tests.parameter_id.ids)], ["parameter_id", "person_id"])
+        )
+        people = {}
+        for authorization in authorizations.sorted(lambda authorization: authorization.person_id.id):
+            person = authorization.person_id
+            if person.department_id == department:
+                people[authorization.parameter_id.id] = (
+                    people.get(authorization.parameter_id.id, person.browse()) | person
+                )
+        return people
 
     @api.model
     def _plan_proposals(self, department):
@@ -91,15 +182,28 @@ class MachineBookingPlan(models.Model, MachineBookingPlanBase):
                 order="id",
             )
         )
+        tests = self.env[MODEL_SAMPLE_TEST].sudo().browse(tasks.mapped("document_id"))
+        tests.fetch(["parameter_id", "sample_id", "status"])
+        authorized = {
+            (authorization.person_id.id, authorization.parameter_id.id)
+            for authorization in authorizations.sudo().search_fetch(
+                [("person_id", "in", tasks.assignee_id.ids), ("parameter_id", "in", tests.parameter_id.ids)],
+                ["person_id", "parameter_id"],
+            )
+        }
         planned = {}
         for task in tasks:
-            test = self.env[MODEL_SAMPLE_TEST].sudo().browse(task.document_id)
+            test = tests.browse(task.document_id)
             if (
                 not test._awaits_plan()
                 or test._booking_refusal()
                 or test.booking_ids.filtered(lambda booking: booking.status in ACTIVE_STATUSES)
                 # Nobody is booked for a parameter they are not authorized for.
-                or (task.assignee_id and not authorizations._authorized(task.assignee_id, test.parameter_id))
+                or (
+                    task.assignee_id
+                    and test.parameter_id
+                    and (task.assignee_id.id, test.parameter_id.id) not in authorized
+                )
             ):
                 continue
             planned[test] = task

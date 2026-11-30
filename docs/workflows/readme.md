@@ -21,3 +21,4 @@ Step-by-step procedures for recurring tasks.
 - [Odoo intelligence](odoo-intelligence.md): install and verify Odoo navigation across coding clients and isolated worktrees
 - [Releasing and rolling back portal notices](portal-notices-release.md): deploy the portal notice columns without losing a mandatory notice, and back up and restore first-open times around a rollback
 - [Reviewing task links](reviewing-task-links.md): after the upgrade that locks task links, review the tasks the audit trail cannot verify before calling production secure
+- [Enabling the confirmation check](enabling-confirmation-check.md): review the laboratory's data and the open quotations, then let confirmation refuse orders that are no longer feasible
