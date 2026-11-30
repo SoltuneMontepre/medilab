@@ -27,5 +27,31 @@
             <span>Quantity</span>
         </xpath>
         <xpath expr="//td[@name='td_product_quantity']/span[@t-field='line.product_uom_id']" position="replace" />
+        <!-- Every line is numbered and the lines print in a ruled table. -->
+        <xpath expr="//t[@t-set='line_counter']" position="attributes">
+            <attribute name="t-if">True</attribute>
+        </xpath>
+        <xpath expr="//table[hasclass('o_main_table')]" position="before">
+            <style>
+                .medilab_quotation_lines th, .medilab_quotation_lines td { border: 1px solid #000 !important; padding: 1.5mm 2mm !important; vertical-align: middle; }
+                .medilab_quotation_lines th { background-color: #d9d9d9 !important; text-align: center !important; font-weight: bold; }
+                .medilab_payment_details { margin-top: 6mm; page-break-inside: avoid; }
+            </style>
+        </xpath>
+        <xpath expr="//table[hasclass('o_main_table')]" position="attributes">
+            <attribute name="class" add="medilab_quotation_lines" separator=" " />
+        </xpath>
+        <xpath expr="//div[@name='so_total_summary']" position="after">
+            <div t-if="doc.company_id.partner_id.bank_ids" class="medilab_payment_details" name="medilab_payment_details">
+                <strong>Payment details</strong>
+                <t t-foreach="doc.company_id.partner_id.bank_ids" t-as="bank">
+                    <div class="medilab_payment_account">
+                        <span t-field="bank.bank_name" />
+                        <span t-field="bank.account_number" />
+                        <span t-if="bank.holder_name">– <span t-field="bank.holder_name" /></span>
+                    </div>
+                </t>
+            </div>
+        </xpath>
     </template>
 </odoo>

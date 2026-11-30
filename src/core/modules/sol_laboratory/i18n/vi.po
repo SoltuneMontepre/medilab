@@ -287,11 +287,6 @@ msgstr ""
 "đặt\"/>"
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_sample_label
-msgid "<span>Due</span>"
-msgstr "<span>Hạn</span>"
-
-#. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_approval_level_sequence_unique
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_approval_level_active_sequence_unique
 msgid "A chain cannot have two levels in the same position."
@@ -2975,6 +2970,11 @@ msgid "Driving License Name"
 msgstr "Tên giấy phép lái xe"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_sample_label
+msgid "Due"
+msgstr "Hạn"
+
+#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/tasks/dashboard/task_dashboard.js:0
 msgid "Due %s"
@@ -3453,6 +3453,12 @@ msgid "Every level has already signed."
 msgstr "Mọi cấp đã ký."
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
+msgid "Example approver"
+msgstr "Người duyệt mẫu"
+
+#. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__status__expected
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_search
 msgid "Expected"
@@ -3797,6 +3803,12 @@ msgstr "Nhóm"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_parameter__group_ids
 msgid "Groups"
 msgstr "Nhóm Chỉ Tiêu"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
+msgid "Head of Department"
+msgstr "Trưởng bộ phận"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__hr_responsible_id
@@ -4504,6 +4516,11 @@ msgstr "Khóa"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__lod
 msgid "LOD"
 msgstr "LOD"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_letterhead
+msgid "Logo"
+msgstr "Logo"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method_sample_type__loq
@@ -5546,6 +5563,18 @@ msgstr ""
 "Không có nhiệm vụ đang mở. Nhiệm vụ được giao hoặc bạn nhận sẽ hiện ở đây."
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
+msgid "No."
+msgstr "STT"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
+msgid "No.:"
+msgstr "Số:"
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_folder_form
 msgid ""
 "Nobody can upload to the folder until it is turned on again; its members "
@@ -5898,6 +5927,11 @@ msgstr "Quyền: committed.date.change.read.all"
 #: model:res.groups,name:sol_laboratory.group_permission_laboratory_file_lock_read_all
 msgid "Permission: laboratory.file.lock.read.all"
 msgstr "Quyền: laboratory.file.lock.read.all"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_letterhead
+msgid "Phone:"
+msgstr "Điện thoại:"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__pin
@@ -7716,6 +7750,11 @@ msgstr "Đã xóa theo thời hạn lưu trữ"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_folder_form
 msgid "Approve Content Removal"
 msgstr "Duyệt xóa nội dung"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_letterhead
+msgid "Tax ID:"
+msgstr "Mã số thuế:"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -10912,31 +10951,6 @@ msgstr "%(sample)s không được bàn giao cho %(department)s."
 #: model:ir.actions.report,print_report_name:sol_laboratory.action_report_handover_record
 msgid "'Handover record %s' % object.code"
 msgstr "'Biên bản giao nhận mẫu %s' % object.code"
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
-msgid "<strong>Code</strong>"
-msgstr "<strong>Mã</strong>"
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
-msgid "<strong>Handed Over At</strong>"
-msgstr "<strong>Thời điểm giao</strong>"
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
-msgid "<strong>Handed Over By</strong>"
-msgstr "<strong>Người giao</strong>"
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
-msgid "<strong>Received By</strong>"
-msgstr "<strong>Người nhận</strong>"
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
-msgid "<strong>Test Request</strong>"
-msgstr "<strong>Yêu cầu thử nghiệm</strong>"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -16824,12 +16838,6 @@ msgstr "Sửa mẫu phiếu kết quả"
 #: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
 msgid "Example Customer Co., Ltd."
 msgstr "Công ty TNHH Khách Hàng Mẫu"
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
-msgid "Example approver, Head of Department"
-msgstr "Người duyệt mẫu, Trưởng bộ phận"
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_laboratory_file_version__source__generated

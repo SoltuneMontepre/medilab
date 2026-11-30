@@ -370,10 +370,23 @@ class TestReport(models.Model, TestReportBase):
                 "amount": env._("Amount Received"),
                 "condition": env._("Condition"),
                 "analysis_started": env._("Analysis Started"),
+                "no": env._("No."),
+                "phone": env._("Phone"),
+                "tax_id": env._("Tax ID"),
             }
 
         per_lang = [labels(self.with_context(lang=lang).env) for lang in langs]
         return {key: _side_by_side(texts[key] for texts in per_lang) for key in per_lang[0]}
+
+    @api.model
+    def _letterhead(self, labels):
+        """The lines a report opens with: the laboratory's name, its address, then its phone and tax number."""
+        partner = self.env.company.sudo().partner_id
+        address = (line.strip() for line in partner._display_address(without_name=True).splitlines())
+        contact = [
+            f"{labels[key]}: {value}" for key, value in (("phone", partner.phone), ("tax_id", partner.vat)) if value
+        ]
+        return list(filter(None, [partner.name, ", ".join(filter(None, address)), " – ".join(contact)]))
 
     def _print_header(self):
         """The customer, the dates and the numbers the report starts with."""
