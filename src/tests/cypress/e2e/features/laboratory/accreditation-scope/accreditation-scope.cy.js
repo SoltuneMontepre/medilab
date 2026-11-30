@@ -85,22 +85,29 @@ describe("Accreditation by method, parameter and sample type", () => {
   });
 
   it("TC-F412-02: a sample test is accredited only when one scope line covers its method, parameter and sample type", () => {
-    // Lead by AAS on bottled water is on an exact line; Lead by ICP-MS on bottled water is covered through Food.
+    // Lead by GF-AAS on bottled water is on an exact line; coliforms by membrane filtration on bottled water are covered
+    // through Drinking water.
     refAs(ADMINISTRATOR, "sol_demo.demo_sample_test_lead_today").then(({ id }) =>
       accredited("medilab.sample.test", [["id", "=", id]]).then((marks) => expect(marks).to.deep.equal([true])),
     );
-    refAs(ADMINISTRATOR, "sol_demo.demo_sample_test_lead_room_booked").then(({ id }) =>
-      accredited("medilab.sample.test", [["id", "=", id]]).then((marks) => expect(marks).to.deep.equal([true])),
+    refAs(ADMINISTRATOR, "sol_demo.demo_parameter_method_sample_type_coliforms_membrane_bottled_water").then(({ id }) =>
+      accredited("medilab.parameter.method.sample.type", [["id", "=", id]]).then((marks) =>
+        expect(marks).to.deep.equal([true]),
+      ),
     );
-    // The subcontracted way uses ICP-MS too, but a subcontracted test is outside the laboratory's scope.
+    // SMEWW 3120 is on the certificate for bottled water, but not for lead.
+    refAs(ADMINISTRATOR, "sol_demo.demo_sample_test_lead_room_booked").then(({ id }) =>
+      accredited("medilab.sample.test", [["id", "=", id]]).then((marks) => expect(marks).to.deep.equal([false])),
+    );
+    // A subcontracted test is outside the laboratory's scope.
     refAs(ADMINISTRATOR, "sol_demo.demo_parameter_method_lead_subcontracted").then(({ id }) =>
       accredited("medilab.sample.test", [["parameter_method_id", "=", id]]).then((marks) => {
         expect(marks, "subcontracted lead tests").not.to.be.empty;
         expect(marks).not.to.include(true);
       }),
     );
-    // TCVN 7602 is on the certificate, but not for surface water: a method match alone is not enough.
-    refAs(ADMINISTRATOR, "sol_demo.demo_parameter_method_sample_type_lead_aas_surface_water").then(({ id }) =>
+    // TCVN 6492 is on the certificate for pH, but not for surface water: a method match alone is not enough.
+    refAs(ADMINISTRATOR, "sol_demo.demo_parameter_method_sample_type_ph_water_surface_water").then(({ id }) =>
       accredited("medilab.parameter.method.sample.type", [["id", "=", id]]).then((marks) =>
         expect(marks).to.deep.equal([false]),
       ),

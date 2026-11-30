@@ -22,7 +22,7 @@ import {
 const SERVICE = "Viettel Post";
 const TRACKING = "VTP 8402 1157 2210";
 const FAILURE = "Xe giao mẫu hỏng giữa đường, thùng bảo quản mất lạnh.";
-// Days Northern takes to test Lead by its way of testing, which sets when a dispatch expects the results back.
+// Days Phương Bắc takes to test Lead by its way of testing, which sets when a dispatch expects the results back.
 const NORTHERN_TURNAROUND = 3;
 
 // A date as an English list shows it, such as "Nov 4"; another year follows it.
@@ -59,7 +59,7 @@ describe("WF-05 Outsourced testing", () => {
           ),
         ),
       );
-      pick("courier_id", "Vo Van Tai");
+      pick("courier_id", "Võ Văn Tài");
       save();
       // Only the sample delivery staff of the dispatch hand it over.
       cy.contains(`${ACTIONS} button`, "Hand Over").should("not.exist");
@@ -77,7 +77,7 @@ describe("WF-05 Outsourced testing", () => {
             expect(sent.status).to.equal("sent");
             expect(sent.sent_date).to.equal(inDays(0));
             expect(sent.expected_date).to.equal(expected);
-            expect(sent.courier_id[1]).to.equal("Vo Van Tai");
+            expect(sent.courier_id[1]).to.equal("Võ Văn Tài");
           });
           cy.readRecord(test, ["status"]).its("status").should("eq", "outsourced");
           step("The dispatch shows in the outsourcing schedule");
@@ -111,7 +111,7 @@ describe("WF-05 Outsourced testing", () => {
           cy.contains("tr", test.code).should("contain", "4.6").and("contain", "Entered by");
         });
         reportedResult(test).then((result) => {
-          expect(result.entered_by_id[1]).to.equal("Nguyen Thi Lan");
+          expect(result.entered_by_id[1]).to.equal("Nguyễn Thị Lan");
           step("The tester sends the subcontractor's result for approval");
           cy.signInAs("tester");
           // Outsourcing ended the tester's testing task, so the test is no longer theirs to work on.
@@ -149,7 +149,7 @@ describe("WF-05 Outsourced testing", () => {
       });
       cy.readRecord(dispatch, ["status", "courier_id", "delivery_service", "tracking_number", "expected_date"]).should((read) => {
         expect(read.status).to.equal("sent");
-        expect(read.courier_id[1]).to.equal("Vo Van Tai");
+        expect(read.courier_id[1]).to.equal("Võ Văn Tài");
         expect(read.delivery_service).to.equal(SERVICE);
         expect(read.tracking_number).to.equal(TRACKING);
         expect(read.expected_date).to.equal(inDays(NORTHERN_TURNAROUND));
@@ -175,7 +175,7 @@ describe("WF-05 Outsourced testing", () => {
       cy.get(`${ACTIONS} button[name=action_sign]:visible`).click();
       cy.get(`${ACTIONS} button[name=action_withdraw]:visible`).should("exist");
       reportedResult(test).should((result) => {
-        expect(result.entered_by_id[1]).to.equal("Dang Thi Lan");
+        expect(result.entered_by_id[1]).to.equal("Đặng Thị Lan");
         expect(result.status).to.equal("requested");
       });
       cy.readRecord(test, ["status"]).its("status").should("eq", "result_entered");
@@ -248,7 +248,7 @@ describe("WF-05 Outsourced testing", () => {
 
       step("The head puts the still outsourced test in a new dispatch");
       newRecord("/odoo/subcontract-dispatches");
-      pick("subcontractor_id", "Northern");
+      pick("subcontractor_id", "Phương Bắc");
       cy.get(".o_field_widget[name=sample_test_ids] .o_field_x2many_list_row_add button").click();
       cy.get(".modal:visible").within(() => {
         cy.get(".o_searchview_input").type(`${test.code}{enter}`);
@@ -293,7 +293,7 @@ describe("WF-05 Outsourced testing", () => {
         const test = { model: "medilab.sample.test", id: testId };
         step("The head cannot send the draft dispatch of a subcontractor whose accreditation lapsed");
         callRefused("medilab.subcontract.dispatch", "action_send", [[dispatch.id]]).should("match", /accreditation has expired/);
-        step("The head cancels it and moves the test to Northern, which tests lead by the same method");
+        step("The head cancels it and moves the test to Phương Bắc, which tests lead by the same method");
         cy.openRecord(dispatch);
         cy.get(`${ACTIONS} button[name=action_cancel]:visible`).click();
         cy.get(".modal:visible .modal-footer .btn-primary").click();

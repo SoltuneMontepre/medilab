@@ -211,16 +211,16 @@ describe("WF-06 Report release", () => {
   });
 
   it("TC-WF06-A3 leaves a cancelled test off the report", () => {
-    draftReport({ cancel: [PARAMETERS.ph] }).then(({ report }) => {
+    draftReport({ cancel: [PARAMETERS.cadmium] }).then(({ report }) => {
       step("The draft report of a request with a cancelled test holds one result");
       callAs(LAB_HEAD, REPORT, "read", [[report.id], ["result_ids"]])
         .its("0.result_ids.length")
         .should("eq", 1);
-      step("The lab head's report shows Lead (Pb) and leaves out the cancelled pH");
+      step("The lab head's report shows Lead (Pb) and leaves out the cancelled Cadmium (Cd)");
       cy.signInAs("lab_head");
       reportHtml(report).should((html) => {
         expect(html).to.contain("Lead (Pb)");
-        expect(html).not.to.match(/>\s*pH\s*</);
+        expect(html).not.to.contain("Cadmium (Cd)");
       });
     });
   });

@@ -1,9 +1,10 @@
 import { newRecord, pick, save } from "../../../support/form";
 import { callAs, refAs } from "../../../support/odoo";
+import { receiveInDepartments } from "../../../support/reception";
 import { helper } from "../../../support/steps";
 import { CUSTOMERS, orderAt, payAdvance, pickupDay } from "../wf-01-order-to-test-request/setup";
 import { signedRecord } from "../wf-02-sample-reception/setup";
-import { book, receiveInDepartments } from "../wf-03-testing-scheduling/setup";
+import { book } from "../wf-03-testing-scheduling/setup";
 import { PARAMETERS as SUBCONTRACTED, inDays } from "../wf-05-outsourced-testing/setup";
 import { assignToTester, reviewPdf, testingTasks as openTestingTasks } from "../wf-06-report-release/setup";
 

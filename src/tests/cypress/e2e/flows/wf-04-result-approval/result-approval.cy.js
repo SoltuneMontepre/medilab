@@ -22,9 +22,10 @@ const ACTIONS = ".o_form_view .o_statusbar_buttons";
 const CANCELLATION = "Mẫu không đủ thể tích để phân tích chì.";
 // Lead in bottled water compared with QCVN 6-1:2010/BYT, which limits it there.
 const COMPARED_WATER = { regulation: "sol_demo.demo_regulation_qcvn_6_1" };
-// Lead in lettuce compared with QCVN 8-2:2011/BYT, which limits lead on cabbage but not on lettuce.
-const LETTUCE_WITHOUT_LIMIT = {
-  sampleType: "sol_demo.demo_sample_type_lettuce",
+// Arsenic in cabbage compared with QCVN 8-2:2011/BYT, which limits arsenic on bottled water but not on cabbage.
+const CABBAGE_WITHOUT_LIMIT = {
+  parameter: "sol_demo.demo_test_parameter_arsenic",
+  sampleType: "sol_demo.demo_sample_type_cabbage",
   state: "solid",
   regulation: "sol_demo.demo_regulation_qcvn_8_2",
 };
@@ -132,11 +133,11 @@ describe("WF-04 Result entry and approval", () => {
     assignedTest("lead", { days: 7, sample: COMPARED_WATER }).then((test) => {
       step("The tester enters a value below the LOD, and the regulation's limit shows");
       cy.signInAs("tester");
-      enterResult(test, "0.003");
+      enterResult(test, "0.0005");
       cy.get(".o_field_widget[name=limit_max]").should("contain", "0.01");
       cy.get(".o_field_widget[name=limit_unit_id]").should("contain", "mg/L");
       results(test).then(([result]) => {
-        cy.readRecord(result, ["value", "conclusion"]).should("deep.include", { value: 0.003, conclusion: false });
+        cy.readRecord(result, ["value", "conclusion"]).should("deep.include", { value: 0.0005, conclusion: false });
         step("The tester assesses the result and sends it for approval");
         assess("Pass");
         cy.signRecord();
@@ -150,10 +151,10 @@ describe("WF-04 Result entry and approval", () => {
   });
 
   it("TC-WF04-A4 shows a missing exact-type limit and lets the tester send it only as insufficient basis", () => {
-    assignedTest("lead", { days: 7, sample: LETTUCE_WITHOUT_LIMIT }).then((test) => {
+    assignedTest("lead", { days: 7, sample: CABBAGE_WITHOUT_LIMIT }).then((test) => {
       step("The tester enters a result on a sample type the regulation sets no limit for");
       cy.signInAs("tester");
-      enterResult(test, "0.12");
+      enterResult(test, "0.25");
       cy.contains(".o_form_view .alert-warning", "can only be assessed as insufficient basis").should("be.visible");
       results(test).then(([result]) => {
         step("Only insufficient basis can be chosen, and the tester sends it so");
@@ -248,7 +249,7 @@ describe("WF-04 feature acceptance criteria", () => {
 
   it("TC-F30-02 refuses two steps of one method with the same number", () => {
     cy.signInAs("administrator");
-    resolveRecord("sol_demo.demo_testing_method_tcvn_7602").then((method) => {
+    resolveRecord("sol_demo.demo_testing_method_smeww_3113b").then((method) => {
       cy.openRecord(method);
       cy.expectRefusal({
         read: () => call("medilab.testing.method.step", "search_read", [[["method_id", "=", method.id]]], { fields: ["sequence", "write_date"] }),
@@ -267,12 +268,12 @@ describe("WF-04 feature acceptance criteria", () => {
 
   it("TC-F30-03 does not let a tester change a step", () => {
     cy.signInAs("tester");
-    resolveRecord("sol_demo.demo_testing_method_tcvn_7602").then((method) => {
+    resolveRecord("sol_demo.demo_testing_method_smeww_3113b").then((method) => {
       cy.openRecord(method);
       cy.get(".o_field_widget[name=step_ids] .o_data_row").should("have.length.greaterThan", 0);
       cy.get(".o_field_widget[name=step_ids] .o_field_x2many_list_row_add").should("not.exist");
     });
-    resolveRecord("sol_demo.demo_testing_method_step_tcvn_7602_1").then((step) => {
+    resolveRecord("sol_demo.demo_testing_method_step_smeww_3113b_1").then((step) => {
       callRefused("medilab.testing.method.step", "write", [[step.id], { duration_minutes: 20 }]).should(
         "match",
         /^You are not allowed to Edit these records: /,
