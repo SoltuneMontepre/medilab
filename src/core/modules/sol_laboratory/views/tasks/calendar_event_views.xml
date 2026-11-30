@@ -62,6 +62,7 @@
         <field name="name">Location Bookings</field>
         <field name="res_model">calendar.event</field>
         <field name="path">location-bookings</field>
+        <field name="group_ids" eval="[Command.set([ref('base.group_user_regular')])]" />
         <field name="view_mode">calendar,list,form</field>
         <field name="view_id" ref="view_calendar_event_location_calendar" />
         <field name="domain">[('location_id', '!=', False)]</field>

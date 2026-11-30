@@ -97,7 +97,7 @@ describe("WF-03 moving a booked task within its department", () => {
   afterEach(() => release(fixture));
 
   it("TC-F23-03 retries a missing reason from the task form, and the previous tester can no longer change the moved task", () => {
-    const reason = "Ly Van Hung will continue the sample's work.";
+    const reason = "Lý Văn Hùng will continue the sample's work.";
     // The new tester may test the fixture's own parameter.
     refAs(ADMIN, "sol_demo.demo_person_chemistry_tester").then(({ id }) =>
       callAs(ADMIN, "medilab.parameter.authorization", "create", [{ person_id: id, parameter_id: fixture.parameter }]),
@@ -108,7 +108,7 @@ describe("WF-03 moving a booked task within its department", () => {
       cy.contains(".o_statusbar_buttons button", /^Assign$/).click();
       // The testing task stays in the department of its way of testing.
       cy.get('.modal .o_field_widget[name="department_id"]').should("have.class", "o_readonly_modifier").and("contain", "Chemistry");
-      pick("assignee_id", "Ly Van Hung");
+      pick("assignee_id", "Lý Văn Hùng");
       cy.get('.modal button[name="action_confirm"]').click();
       cy.get('.modal .o_field_widget[name="reason"]').should("have.class", "o_field_invalid");
       snapshot(fixture).should("deep.equal", before);
@@ -116,15 +116,15 @@ describe("WF-03 moving a booked task within its department", () => {
       cy.get('.modal button[name="action_confirm"]').click();
       cy.get(".modal").should("not.exist");
       cy.get(".o_error_dialog").should("not.exist");
-      cy.get('.o_form_view .o_field_widget[name="assignee_id"]').should("contain", "Ly Van Hung");
+      cy.get('.o_form_view .o_field_widget[name="assignee_id"]').should("contain", "Lý Văn Hùng");
       snapshot(fixture).then((after) => {
         // The task keeps its department, and its booking goes back to the plan for the new tester.
         expect(after.tasks[0].department_id[1]).to.equal("Chemistry");
         expect(after.tasks[0].status).to.equal("assigned");
-        expect(after.tasks[0].assignee_id[1]).to.equal("Ly Van Hung");
+        expect(after.tasks[0].assignee_id[1]).to.equal("Lý Văn Hùng");
         expect(after.tasks[0].reassign_reason).to.equal(reason);
         expect(after.bookings[0].status).to.equal("proposed");
-        expect(after.bookings[0].person_id[1]).to.equal("Ly Van Hung");
+        expect(after.bookings[0].person_id[1]).to.equal("Lý Văn Hùng");
         expect(after.bookings[0].calendar_event_id).to.equal(false);
         expect(after.bookings[0].room_event_ids).to.be.empty;
         expect(after.events).to.be.empty;

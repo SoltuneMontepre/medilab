@@ -38,4 +38,9 @@
         border-radius: $ml-radius-sm;
         background: $ml-surface;
     }
+
+    .o_medilab_user_work .o_field_html {
+        border: 0;
+        background: none;
+    }
 }

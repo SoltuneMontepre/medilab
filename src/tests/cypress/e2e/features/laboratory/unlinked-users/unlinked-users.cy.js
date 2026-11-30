@@ -27,7 +27,7 @@ describe("Internal users only through people", () => {
 
     // An empty person creates one from the user.
     cy.get(".modal:visible").within(() => {
-      cy.get('[name="user_id"]').should("contain.text", "Trinh Van Hung");
+      cy.get('[name="user_id"]').should("contain.text", "Trịnh Văn Hùng");
       cy.get('button[name="action_link"]').click();
     });
 

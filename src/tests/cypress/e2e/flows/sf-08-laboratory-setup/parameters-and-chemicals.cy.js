@@ -28,11 +28,11 @@ describe("SF-08 test parameters and chemicals (F-29, F-31)", () => {
     pick("group_ids", "Heavy metals");
     pick("group_ids", "Physicochemical");
     pick("main_group_id", "Heavy metals");
-    addWay("TCVN 7602:2007");
+    addWay("SMEWW 3113B:2023");
     saveAndWait("medilab.test.parameter");
     cy.reload();
-    cy.get(".o_field_widget[name=method_ids] .o_data_row").should("contain", "TCVN 7602:2007");
-    addWay("ISO 17294-2:2016");
+    cy.get(".o_field_widget[name=method_ids] .o_data_row").should("contain", "SMEWW 3113B:2023");
+    addWay("SMEWW 3120:2023");
     saveAndWait("medilab.test.parameter");
     cy.reload();
     cy.get(".o_field_widget[name=group_ids] .o_tag").should("have.length", 2);
@@ -61,7 +61,7 @@ describe("SF-08 test parameters and chemicals (F-29, F-31)", () => {
       });
       discardRefused();
       addLine("method_ids");
-      pick("method_id", "ISO 17294-2:2016");
+      pick("method_id", "SMEWW 3120:2023");
       cy.get(".o_form_button_save").click();
       cy.get(".o_selected_row td[name=department_id]").should("have.class", "o_invalid_cell");
       cy.get(".o_form_button_save").should("be.visible");
@@ -77,7 +77,7 @@ describe("SF-08 test parameters and chemicals (F-29, F-31)", () => {
       cy.expectRefusal({
         read: () => call("medilab.parameter.method", "search_read", [[["parameter_id", "=", parameter.id]]], { fields: ["method_id", "write_date"] }),
         action: () => {
-          addWay("TCVN 7602:2007");
+          addWay("SMEWW 3113B:2023");
           cy.get(".o_form_button_save").click();
         },
         message: "The parameter is already tested with this method by the same laboratory.",
@@ -99,11 +99,11 @@ describe("SF-08 test parameters and chemicals (F-29, F-31)", () => {
 
   it("TC-F31-01 shows the chemicals a method uses, and the methods that use a chemical", () => {
     cy.signInAs("administrator");
-    cy.openRecord("sol_demo.demo_testing_method_tcvn_7602");
+    cy.openRecord("sol_demo.demo_testing_method_smeww_3113b");
     openTab("chemicals");
     cy.get(".o_field_widget[name=chemical_ids] .o_data_row").should("contain", "HC-001").and("contain", "Nitric acid 65%");
     cy.openRecord("sol_demo.demo_chemical_nitric_acid");
-    cy.get(".o_field_widget[name=method_ids] .o_data_row").should("contain", "TCVN 7602:2007").and("contain", "ISO 17294-2:2016");
+    cy.get(".o_field_widget[name=method_ids] .o_data_row").should("contain", "SMEWW 3113B:2023").and("contain", "SMEWW 3120:2023");
   });
 
   it("TC-F31-02 records a chemical's CAS number, formula, grade and storage conditions", () => {

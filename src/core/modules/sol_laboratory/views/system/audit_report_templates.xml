@@ -4,11 +4,11 @@
         <field name="name">Audit report</field>
         <field name="format">A4</field>
         <field name="orientation">Landscape</field>
-        <field name="margin_top">20</field>
-        <field name="margin_bottom">15</field>
-        <field name="margin_left">7</field>
-        <field name="margin_right">7</field>
-        <field name="header_spacing">10</field>
+        <field name="margin_top">12</field>
+        <field name="margin_bottom">12</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_spacing">0</field>
         <field name="dpi">90</field>
     </record>
 
@@ -24,12 +24,15 @@
     <template id="report_audit">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="doc">
-                <t t-call="web.internal_layout">
+                <!-- The PDF engine only declares UTF-8 when it wraps an article. A bare page is read as Latin-1. -->
+                <div class="article" t-att-data-oe-model="doc._name" t-att-data-oe-id="doc.id">
                     <t t-set="columns" t-value="doc._columns()" />
-                    <div class="page">
-                        <h2>Audit report</h2>
-                        <p t-out="doc._period_label()" />
-                        <table class="table table-sm">
+                    <div class="page medilab_document" style="font-size: 9pt">
+                        <t t-call="sol_laboratory.report_document_style" />
+                        <t t-call="sol_laboratory.report_letterhead" />
+                        <h2 class="medilab_title">Audit report</h2>
+                        <div class="medilab_number" t-out="doc._period_label()" />
+                        <table class="medilab_ruled">
                             <thead>
                                 <tr>
                                     <th t-foreach="columns" t-as="column"><span t-out="column[1]" /></th>
@@ -42,7 +45,7 @@
                             </tbody>
                         </table>
                     </div>
-                </t>
+                </div>
             </t>
         </t>
     </template>

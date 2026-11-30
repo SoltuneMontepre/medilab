@@ -4,7 +4,7 @@ Stories: US-AD36, US-LH01, US-LH02, US-LH03, US-SD14, SH-04, SH-07, SH-08
 
 ## Goal
 
-ONLYOFFICE is optional. On an installation with ONLYOFFICE, administrators edit report templates in it, and MediLab generates a DOCX from approved business data and converts it to a read-only PDF. Without ONLYOFFICE, MediLab renders the read-only PDF with its built-in report. Either way the Lab Head reviews that PDF before signing. Nobody edits a report draft. Customers receive the issued PDF. The template, data and files behind an issued version remain traceable and unchanged.
+ONLYOFFICE is optional. On an installation with ONLYOFFICE, administrators edit report templates in it, and MediLab generates a DOCX from approved business data and converts it to a read-only PDF. Without ONLYOFFICE, MediLab renders the read-only PDF with its built-in report, laid out like a new template and opening with the laboratory's logo. Either way the Lab Head reviews that PDF before signing. Nobody edits a report draft. Customers receive the issued PDF. The template, data and files behind an issued version remain traceable and unchanged.
 
 ## Design
 
@@ -28,13 +28,13 @@ A template has a name, report language and immutable available versions. Each ve
 
 Template changes never rewrite earlier drafts or issued reports. Selecting a different available version for an unsigned draft regenerates it explicitly and invalidates its prepared PDF. Never silently replace the chosen template.
 
-A template (`medilab.report.template`) is created with its first draft version (`medilab.report.template.version`) and one DOCX file in the shipped **Report Templates** laboratory folder. The file's versions are the template's saves; making a version available freezes the file's last save as the version's DOCX, and a new draft starts from an available version's DOCX, restored as the file's newest version. A template has at most one draft at a time. Making a version available needs every required binding, an editor that has finished saving and a preview of its last save: MediLab fills the DOCX with example values, ONLYOFFICE converts it to PDF and the PDF is kept on the version. Archiving is final; an archived version is never offered for a new draft and stays on the reports that use it. Template administration is the template and version permissions; the administrator holds them, and the version's `read` permission lets signers and sample delivery staff see which version a report uses.
+A test report template is a [document template](document-templates.md) whose document is the test report. A template (`medilab.report.template`) is created with its first draft version (`medilab.report.template.version`) and one DOCX file in the shipped **Report Templates** laboratory folder. The file's versions are the template's saves; making a version available freezes the file's last save as the version's DOCX, and a new draft starts from an available version's DOCX, restored as the file's newest version. A template has at most one draft at a time. Making a version available needs every required binding, an editor that has finished saving and a preview of its last save: MediLab fills the DOCX with example values, ONLYOFFICE converts it to PDF and the PDF is kept on the version. Archiving is final; an archived version is never offered for a new draft and stays on the reports that use it. Template administration is the template and version permissions; the administrator holds them, and the version's `read` permission lets signers and sample delivery staff see which version a report uses.
 
-New reports of a language use the latest available version of the first template of that language, in the templates' order. The Lab Head chooses another available version of the report's language with **Change Template**, which generates the draft again and prepares a new PDF for review.
+New reports of a language use the latest available version of the first test report template of that language, in the templates' order. The Lab Head chooses another available version of the report's language with **Change Template**, which generates the draft again and prepares a new PDF for review.
 
 #### Bindings
 
-A binding is a content control whose tag is `medilab:` followed by the binding's name, in the body, a header or a footer. A new template holds every binding after its label. MediLab fills each one and locks it against deletion and editing (`sdtContentLocked`); the editor keeps the lock, and the server still checks every value.
+A binding is a content control whose tag is `medilab:` followed by the binding's name, in the body, a header or a footer. A new template opens with the laboratory's letterhead (its name, address, phone and tax number), then the centered title over the report number, the other one-line bindings in a table of labels and values, and the `samples` and `approvers` bindings under their headings. MediLab fills each one and locks it against deletion and editing (`sdtContentLocked`); the editor keeps the lock, and the server still checks every value.
 
 | Binding | Prints |
 | --- | --- |
@@ -43,8 +43,8 @@ A binding is a content control whose tag is `medilab:` followed by the binding's
 | `request_code` | The test request's code |
 | `customer_name`, `customer_address` | The customer's name and address |
 | `received_dates` | The first and last day the reported samples were received |
-| `samples` | For each sample: its name and lab code, sample type, amount received, condition, first recorded analysis start, conclusion, and a table of parameter, result, unit, limit and method; a paragraph of its own |
-| `approvers` | The approvers of the reported results: each one's signature image, name and level; a paragraph of its own |
+| `samples` | For each sample: its name and lab code, sample type, amount received, condition, first recorded analysis start, conclusion, one per line beside its label, and a ruled table with a shaded header row whose rows are numbered: parameter, result, unit, limit and method; a paragraph of its own |
+| `approvers` | The approvers of the reported results side by side, three to a row: each level over the image of the approver's signature, or the room to sign without one, and the approver's name; a paragraph of its own |
 | `report_signatures` | An empty box where the report's own signatures are stamped after its last level signs ([Report signatures](#report-signatures)); a paragraph of its own |
 
 A template version cannot become available while it misses one of these bindings, names a `medilab:` binding MediLab does not fill, or places `samples`, `approvers` or `report_signatures` inside a line of text.

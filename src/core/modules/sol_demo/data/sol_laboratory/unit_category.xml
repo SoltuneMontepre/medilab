@@ -21,4 +21,7 @@
     <record id="demo_unit_category_mass" model="medilab.unit.category">
         <field name="name">Mass</field>
     </record>
+    <record id="demo_unit_category_presence" model="medilab.unit.category">
+        <field name="name">Presence in a test portion</field>
+    </record>
 </odoo>

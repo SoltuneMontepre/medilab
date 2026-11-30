@@ -2,6 +2,13 @@
     background: $ml-bg;
 }
 
+@media (max-width: 767.98px) {
+    // On phones the chat fills the viewport, including its own close button.
+    .o_web_client:has(.o-mail-ChatWindow) header.o_navbar {
+        z-index: auto;
+    }
+}
+
 .o-mail-DiscussSidebar {
     background: $ml-surface;
     border-color: $ml-border !important;

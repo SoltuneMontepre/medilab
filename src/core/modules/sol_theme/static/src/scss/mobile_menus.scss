@@ -1,0 +1,233 @@
+$ml-drawer-control-size: 2.75rem;
+
+.o_app_menu_sidebar, .o_burger_menu {
+    width: #{"min(23rem, calc(100vw - 2.5rem))"};
+    background: $ml-bg;
+    box-shadow: $ml-shadow;
+    overflow: hidden;
+
+    .o_sidebar_topbar {
+        min-height: var(--ml-navbar-block-size, #{$ml-navbar-height});
+        padding: 0 0.75rem !important;
+        gap: 0.75rem;
+        color: $ml-text-on-primary;
+        background: $ml-primary;
+        border-bottom: 1px solid $ml-primary-dark;
+        line-height: $ml-line-height-tight;
+        box-shadow: none;
+
+        > small {
+            min-width: 0;
+            margin: 0 !important;
+        }
+        .o_sidebar_close, .o_sidebar_share, .ml_mobile_apps_switch {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            min-width: $ml-drawer-control-size;
+            height: $ml-drawer-control-size !important;
+            padding: 0 0.65rem;
+            color: inherit !important;
+            background: rgba($ml-surface, 0.1) !important;
+            border: 1px solid rgba($ml-surface, 0.32) !important;
+            border-radius: $ml-radius;
+            font-size: $ml-font-size-base !important;
+            font-weight: 600;
+
+            &:hover, &:focus-visible {
+                background: rgba($ml-surface, 0.2) !important;
+            }
+            &:focus-visible {
+                outline: 2px solid $ml-text-on-primary;
+                outline-offset: 2px;
+            }
+        }
+        .o_sidebar_close, .o_sidebar_share {
+            flex: none;
+            width: $ml-drawer-control-size;
+            padding: 0;
+            font-size: 1.25rem !important;
+        }
+        .ml_mobile_apps_switch {
+            min-width: 0;
+            text-align: start;
+
+            span {
+                overflow-wrap: anywhere;
+            }
+        }
+    }
+    .o_burger_menu_content.o_burger_menu_app {
+        min-height: 0;
+        padding: 1rem;
+        padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+        background: $ml-bg;
+        overscroll-behavior: contain;
+    }
+    .ml_mobile_sections, .o_user_menu_mobile {
+        margin: 0 !important;
+        padding: 0.375rem !important;
+        background: $ml-surface;
+        border: 1px solid $ml-border;
+        border-radius: $ml-radius-lg;
+        box-shadow: $ml-shadow-sm;
+    }
+    .ml_mobile_section_link, .o_user_menu_mobile > a, .ml_mobile_presence_toggle {
+        display: flex !important;
+        align-items: center !important;
+        gap: 0.625rem;
+        min-height: 2.75rem;
+        padding: 0.5rem 0.75rem !important;
+        background: transparent;
+        border-radius: $ml-radius;
+        color: $ml-text !important;
+        font-size: $ml-font-size-base;
+        font-weight: 500;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+
+        &:hover, &:focus-visible {
+            background: $ml-bg;
+            color: $ml-primary !important;
+        }
+        &:focus-visible {
+            outline: 2px solid $ml-accent-dark;
+            outline-offset: -2px;
+        }
+    }
+}
+
+.o_app_menu_sidebar {
+    border-start-end-radius: $ml-radius-lg;
+    border-end-end-radius: $ml-radius-lg;
+
+    .ml_mobile_app_heading {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.85rem;
+        color: $ml-text;
+        font-size: 1.125rem;
+        font-weight: 650;
+        overflow-wrap: anywhere;
+
+        .ml_app_tile_icon { flex: none; }
+    }
+    .o_burger_menu_content .ml_mobile_sections li {
+        margin-bottom: 0;
+        padding: 0;
+        &, > div { text-indent: 0; }
+    }
+    .ml_mobile_section_title {
+        padding: 0.75rem 0.75rem 0.25rem;
+        font-size: $ml-font-size-sm;
+        color: $ml-text-muted;
+        font-weight: 600;
+    }
+    .ml_mobile_section_group > ul {
+        margin: 0 0 0.25rem;
+        padding-inline-start: 0.5rem !important;
+    }
+    .ml_mobile_section_group + .ml_mobile_section_group {
+        border-top: 1px solid $ml-border;
+    }
+    .ml_mobile_section_link {
+        justify-content: space-between;
+
+        &[aria-current="page"] {
+            color: $ml-primary !important;
+            background: $ml-primary-light;
+            font-weight: 600;
+        }
+    }
+    .ml_mobile_apps_grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+        gap: 0.25rem;
+    }
+}
+
+.o_burger_menu {
+    border-start-start-radius: $ml-radius-lg;
+    border-end-start-radius: $ml-radius-lg;
+
+    .o_sidebar_topbar .o_burger_menu_avatar {
+        flex: none;
+        width: $ml-drawer-control-size;
+        height: $ml-drawer-control-size;
+        border: 1px solid rgba($ml-surface, 0.45);
+        border-radius: $ml-radius !important;
+    }
+    .o_burger_menu_username {
+        font-size: $ml-font-size-md;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+    .o_user_menu_mobile {
+        .ml_mobile_presence_toggle {
+            width: 100%;
+            border: 0;
+            text-align: start;
+        }
+        > hr {
+            margin: 0.25rem 0.75rem;
+            color: $ml-border;
+            opacity: 1;
+        }
+        > hr:first-child, > hr:last-child { display: none; }
+
+        .ml_mobile_link_icon, .ml_mobile_presence_toggle > .o-mail-ImStatus {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: none;
+            width: 1.875rem;
+            height: 1.875rem;
+            background: $ml-primary-light !important;
+            border-radius: $ml-radius-sm !important;
+        }
+        .ml_mobile_link_icon {
+            font-size: 1.125rem;
+            color: $ml-primary;
+        }
+        .ml_mobile_presence_toggle > .o-mail-ImStatus { font-size: $ml-font-size-xs; }
+    }
+}
+
+@media (max-width: 359.98px) {
+    header.o_navbar:has(.o_navbar_breadcrumbs .o_last_breadcrumb_item) {
+        flex: 0 0 auto;
+        height: auto;
+        max-height: none;
+
+        .o_main_navbar {
+            display: grid !important;
+            grid-template-columns: auto minmax(0, 1fr);
+            grid-template-areas: "apps tools" "trail trail";
+            gap: 0;
+            height: auto;
+            min-height: $ml-navbar-height;
+            padding: 0 1rem 0.5rem !important;
+        }
+        .o_menu_toggle {
+            grid-area: apps;
+            min-height: 2.75rem;
+        }
+        .o_menu_systray {
+            grid-area: tools;
+            justify-self: end;
+        }
+        .o_navbar_breadcrumbs {
+            grid-area: trail;
+            display: flex !important;
+            min-width: 0;
+
+            .o_last_breadcrumb_item, .o_last_breadcrumb_item > .text-truncate {
+                white-space: normal;
+                overflow-wrap: anywhere;
+                line-height: $ml-line-height-tight;
+            }
+        }
+    }
+}
