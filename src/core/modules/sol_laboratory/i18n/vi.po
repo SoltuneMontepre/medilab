@@ -5820,6 +5820,20 @@ msgid "No deadline"
 msgstr "Không có hạn chót"
 
 #. module: sol_laboratory
+#: model_terms:ir.actions.act_window,help:sol_laboratory.action_medilab_task_queue
+msgid "No task is waiting in your queues"
+msgstr "Không có nhiệm vụ nào đang chờ trong hàng đợi của bạn"
+
+#. module: sol_laboratory
+#: model_terms:ir.actions.act_window,help:sol_laboratory.action_medilab_task_queue
+msgid ""
+"A task routed to your department or role waits here until someone claims "
+"it."
+msgstr ""
+"Nhiệm vụ chuyển đến phòng ban hoặc vai trò của bạn chờ ở đây cho đến khi có "
+"người nhận."
+
+#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/tasks/dashboard/task_dashboard.xml:0
 msgid "No open tasks. Tasks you are given or claim appear here."

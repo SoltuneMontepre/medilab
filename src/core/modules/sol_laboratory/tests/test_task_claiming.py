@@ -2,6 +2,7 @@ from odoo.exceptions import UserError
 from odoo.fields import Command
 from odoo.tests import tagged
 
+from .assertions import assert_instance
 from .task_case import SIGNATURE_REQUESTED, TaskCase
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
 
@@ -21,6 +22,14 @@ class TestTaskClaiming(TaskCase):
 
         self.as_person(task, self.chemist).action_claim()
         self.assertEqual((task.assignee_id, task.assigned_by_id, task.status), (self.chemist, self.chemist, "assigned"))
+
+    def test_claiming_one_task_opens_its_document(self):
+        self.chemist.role_ids = [Command.link(persisted_id(self.signer_role))]
+        task = self.tasks._create_for_event(SIGNATURE_REQUESTED, self.chemistry)
+
+        action = assert_instance(self.as_person(task, self.chemist).action_claim(), dict)
+
+        self.assertEqual((action["res_model"], action["res_id"]), (task.document_model, task.document_id))
 
     def test_task_of_another_department_cannot_be_claimed(self):
         task = self.receive_sample(self.chemistry)

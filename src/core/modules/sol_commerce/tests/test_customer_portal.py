@@ -52,6 +52,15 @@ class TestCustomerPortal(HttpCase, OrderCase):
         self.assertIn(self.lead_product.name, html)
         self.assertRegex(html, rf'name="product_tmpl_id" value="{self.lead_product.id}"')
 
+    def test_a_package_card_counts_its_parameters(self):
+        self.create_package((self.parameter, 1), code="PKG-ONE")
+
+        html = self.url_open(f"/catalog?name={self.package.name}").text
+
+        self.assertIn("2 parameters", html)
+        self.assertIn(">1 parameter<", html)
+        self.assertNotIn("1 parameters", html)
+
     def test_signing_up_registers_the_customer_who_sees_only_their_own_documents(self):
         order = self.make_quotable_order()
         order.with_user(self.sales).action_send_quotation()

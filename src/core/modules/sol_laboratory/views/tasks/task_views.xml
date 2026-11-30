@@ -312,6 +312,10 @@
              A slot a tester proposed waits there for the head who approves it. -->
         <field name="domain">['|', ('status', '=', 'open'), ('proposal_to_approve', '=', True), '|', ('department_id', '!=', False), ('type_id.route', '=', 'role')]</field>
         <field name="context">{'create': False, 'search_default_group_queue': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No task is waiting in your queues</p>
+            <p>A task routed to your department or role waits here until someone claims it.</p>
+        </field>
     </record>
 
     <record id="action_medilab_task" model="ir.actions.act_window">

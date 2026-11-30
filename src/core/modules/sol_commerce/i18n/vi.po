@@ -166,6 +166,11 @@ msgid ". Earlier revisions were replaced and no longer apply."
 msgstr ". Các bản sửa đổi trước đã được thay thế và không còn hiệu lực."
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_products
+msgid "1 parameter"
+msgstr "1 chỉ tiêu"
+
+#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_receivable_report__age__1_30
 msgid "1-30 days"
 msgstr "1-30 ngày"

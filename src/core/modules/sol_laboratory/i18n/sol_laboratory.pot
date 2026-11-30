@@ -10686,6 +10686,18 @@ msgid "No move waits for your approval."
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.actions.act_window,help:sol_laboratory.action_medilab_task_queue
+msgid "No task is waiting in your queues"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.actions.act_window,help:sol_laboratory.action_medilab_task_queue
+msgid ""
+"A task routed to your department or role waits here until someone claims "
+"it."
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/tasks/dashboard/task_dashboard.xml:0
 msgid "No open tasks. Tasks you are given or claim appear here."
