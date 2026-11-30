@@ -112,6 +112,7 @@ class TestOrderSamples(OrderCase):
         line = order._catalog_lines()
         line.sample_type_id = self.sample_type
         self.assertFalse(line.sample_id)
+        self.set_drop_off(order)
 
         order.with_user(self.sales).action_send_quotation()
 

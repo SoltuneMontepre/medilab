@@ -76,8 +76,6 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
         has_open_collection = fields.Boolean(compute="_compute_has_open_collection")
         # True while the order's test request still expects samples to be collected.
         expects_samples = fields.Boolean(compute="_compute_expects_samples", compute_sudo=True)
-        # The open collection's appointment and who claimed it, for Sales, who cannot open the task.
-        collection_summary = fields.Char(string="Sample Collection", compute="_compute_has_open_collection")
         # The test request the confirmed order produced.
         test_request_id = fields.Many2one(
             MODEL_TEST_REQUEST, string="Test Request", ondelete="restrict", copy=False, index="btree_not_null"
@@ -434,17 +432,6 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
                 else tasks
             )
             order.has_open_collection = bool(task)
-            summary = False
-            if task:
-                appointment = task._appointment_display()
-                summary = self.env._(
-                    "%(appointment)s, %(who)s",
-                    appointment=appointment or self.env._("no appointment"),
-                    who=task.assignee_id.name or self.env._("not claimed yet"),
-                )
-                if task.place:
-                    summary = f"{summary} — {task.place}"
-            order.collection_summary = summary
 
     def _collection_place(self, address):
         """The address Sales entered, or else the one the customer gave or the customer's, on one line."""

@@ -133,7 +133,7 @@ class TestParameter(models.Model, TestParameterBase):
                 parameter=self.display_name,
                 sample_type=sample_type.display_name,
             )
-        reason = default._unavailable_reason()
+        reason = default._blocked_reason(sample_type)
         if reason and not self._available_alternatives(sample_type):
             return self.env._(
                 "%(parameter)s cannot be ordered on %(sample_type)s: its default way of testing is unavailable and no "
@@ -149,7 +149,7 @@ class TestParameter(models.Model, TestParameterBase):
         False when it is available."""
         self.ensure_one()
         default = self._default_way(sample_type)
-        reason = default and default._unavailable_reason()
+        reason = default and default._blocked_reason(sample_type)
         if not reason:
             return False
         return self.env._(
@@ -166,7 +166,7 @@ class TestParameter(models.Model, TestParameterBase):
         offered = self._offered_applicabilities().filtered(
             lambda applicability: applicability.sample_type_id == sample_type and not applicability.is_default
         )
-        return offered.parameter_method_id.filtered(lambda way: not way._unavailable_reason())
+        return offered.parameter_method_id.filtered(lambda way: not way._blocked_reason(sample_type))
 
     def _offered_ways(self, sample_type, partner=None):
         """The ways of testing that can be chosen for the parameter on the sample type, one per method, since who tests
@@ -174,7 +174,7 @@ class TestParameter(models.Model, TestParameterBase):
         partner's own company tests as a subcontractor is left out."""
         self.ensure_one()
         default = self._default_way(sample_type)
-        if default and default._unavailable_reason():
+        if default and default._blocked_reason(sample_type):
             default = default.browse()
         ways = default | self._available_alternatives(sample_type)
         if partner:
@@ -184,6 +184,14 @@ class TestParameter(models.Model, TestParameterBase):
             same = ways.filtered(lambda way, method=method: way.method_id == method)
             offered |= (same & default) or same.filtered(lambda way: not way.subcontractor_id)[:1] or same[:1]
         return offered
+
+    def _orderable_on_any(self):
+        """Whether the parameter can be ordered on at least one of its sample types with a way offered there."""
+        self.ensure_one()
+        return any(
+            not self._order_refusal(sample_type) and self._offered_ways(sample_type)
+            for sample_type in self.sample_type_ids
+        )
 
     def _default_way(self, sample_type):
         """The way of testing the parameter is normally tested by on the sample type; empty when it has none."""

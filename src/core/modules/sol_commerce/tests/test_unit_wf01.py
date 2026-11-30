@@ -325,7 +325,7 @@ class TestUnitWf01(HttpCase, OrderCase):
     def payos_transactions(self, request):
         return self.env["payment.transaction"].sudo().search([("payment_request_id", "=", request.id)])
 
-    def test_paying_half_the_advance_with_payos_opens_the_payos_page_for_that_amount(self):
+    def test_paying_the_advance_with_payos_opens_the_payos_page_for_all_that_is_still_needed(self):
         self.turn_payos_on()
         order, request = self.advance_order("online")
         environment = {key: value for key, value in os.environ.items() if not key.startswith("PAYOS_")}
@@ -336,25 +336,7 @@ class TestUnitWf01(HttpCase, OrderCase):
         payos.assert_not_called()
         self.assertEqual(response.status_code, 200)
         self.assertIn("PayOS is preparing the payment link.", response.text)
-        self.assertEqual(self.payos_transactions(request).mapped("amount"), [46_200])
-
-    def test_payos_refuses_one_dong_more_than_the_advance_still_needed(self):
-        self.turn_payos_on()
-        order, request = self.advance_order("online")
-
-        response = self.pay_on_portal(order, request, method="payos", amount=str(ADVANCE_STILL_NEEDED + 1))
-
-        self.refused_with(response, "A payment cannot be more than the amount still owed.")
-        self.assertFalse(self.payos_transactions(request))
-
-    def test_payos_refuses_an_amount_of_zero(self):
-        self.turn_payos_on()
-        order, request = self.advance_order("online")
-
-        response = self.pay_on_portal(order, request, method="payos", amount="0")
-
-        self.refused_with(response, "Enter an amount greater than zero.")
-        self.assertFalse(self.payos_transactions(request))
+        self.assertEqual(self.payos_transactions(request).mapped("amount"), [ADVANCE_STILL_NEEDED])
 
     def test_payos_refuses_an_expired_advance_request(self):
         self.turn_payos_on()
@@ -363,7 +345,7 @@ class TestUnitWf01(HttpCase, OrderCase):
         self.env[MODEL_QUOTATION]._flag_expired()
         self.assertEqual(request.state, "expired")
 
-        response = self.pay_on_portal(order, request, method="payos", amount=str(ADVANCE_STILL_NEEDED))
+        response = self.pay_on_portal(order, request, method="payos")
 
         self.refused_with(response, "This payment request no longer takes new payments.")
         self.assertFalse(self.payos_transactions(request))
@@ -374,21 +356,6 @@ class TestUnitWf01(HttpCase, OrderCase):
     def reported_transfers(self, request):
         return self.env["account.payment"].sudo().search([("payment_request_id", "=", request.id)])
 
-    def test_a_reported_transfer_of_one_dong_more_than_the_advance_still_needed_is_refused(self):
-        order, request = self.advance_order("bank_transfer")
-
-        response = self.pay_on_portal(
-            order,
-            request,
-            method="bank_transfer",
-            amount=str(ADVANCE_STILL_NEEDED + 1),
-            received_at=self.vietnam_time(timedelta(hours=-1)),
-            reference="FT26112901",
-        )
-
-        self.refused_with(response, "A payment cannot be more than the amount still owed.")
-        self.assertFalse(self.reported_transfers(request))
-
     def test_a_reported_transfer_received_in_the_future_is_refused(self):
         order, request = self.advance_order("bank_transfer")
 
@@ -396,7 +363,6 @@ class TestUnitWf01(HttpCase, OrderCase):
             order,
             request,
             method="bank_transfer",
-            amount=str(ADVANCE_STILL_NEEDED),
             received_at=self.vietnam_time(timedelta(days=1)),
             reference="FT26112902",
         )

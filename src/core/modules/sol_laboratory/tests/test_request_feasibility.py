@@ -94,9 +94,9 @@ class TestRequestFeasibility(SchedulingCase):
 
         self.assertEqual(self.answers(self.check([way])), (ANSWER_NO, REASON_CANNOT_PERFORM_YET, ANSWER_UNKNOWN, False))
 
-    def test_a_subcontractor_whose_accreditation_expired_cannot_take_the_test(self):
+    def test_an_archived_subcontractor_cannot_take_the_test(self):
         way, subcontractor = self.subcontracted()
-        subcontractor.accreditation_expiry = date(2026, 10, 1)
+        self.archive_in_use(subcontractor)
 
         self.assertEqual(
             self.answers(self.check([way])), (ANSWER_NO, REASON_SUBCONTRACTOR_UNAVAILABLE, ANSWER_UNKNOWN, False)

@@ -212,11 +212,11 @@ class TestSampleTypeApplicability(MasterDataCase):
         )
         self.offer(self.parameter, self.cabbage, outside)
         self.offer(self.parameter, self.cabbage, self.icp_ms)
-        subcontractor.accreditation_expiry = fields.Date.today() - timedelta(days=1)
+        self.archive_in_use(subcontractor)
 
         notice = assert_instance(self.parameter._default_way_notice(self.cabbage), str)
         self.assertIn("is unavailable", notice)
-        self.assertIn("The accreditation of Northern Testing Laboratory expired", notice)
+        self.assertIn("Northern Testing Laboratory is archived", notice)
         self.assertIn(self.icp_ms.display_name, notice)
         self.assertFalse(self.parameter._order_refusal(self.cabbage))
         self.assertEqual(self.parameter._default_way(self.cabbage), outside)
@@ -264,11 +264,7 @@ class TestSampleTypeApplicability(MasterDataCase):
         self.assertFalse(outside._unavailable_reason())
         self.assertFalse(self.parameter._order_refusal(self.water))
 
-        subcontractor.accreditation_expiry = fields.Date.today() - timedelta(days=1)
-        self.assertIn("expired", assert_instance(outside._unavailable_reason(), str))
-        outside.applicability_ids.unlink()
-        outside.action_archive()
-        subcontractor.action_archive()
+        self.archive_in_use(subcontractor)
         self.assertIn("archived", assert_instance(outside._unavailable_reason(), str))
 
 

@@ -136,7 +136,7 @@ class SubcontractDispatch(models.Model, SubcontractDispatchBase):
             if not dispatch.subcontractor_id._can_be_chosen():
                 raise ValidationError(
                     self.env._(
-                        "%s cannot be chosen: it is archived or its accreditation has expired.",
+                        "%s cannot be chosen: it is archived.",
                         dispatch.subcontractor_id.display_name,
                     )
                 )

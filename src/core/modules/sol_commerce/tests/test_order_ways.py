@@ -77,7 +77,7 @@ class TestOrderWays(OrderCase):
         )
         self.offer(self.parameter, cabbage, outside)
         self.offer(self.parameter, cabbage, self.pair)
-        subcontractor.accreditation_expiry = fields.Date.today() - timedelta(days=1)
+        self.archive_in_use(subcontractor)
         order = self.make_order(
             [(self.lead_product, 1)],
             status="claimed",
@@ -94,6 +94,7 @@ class TestOrderWays(OrderCase):
         self.assertEqual(line.offered_method_ids, self.pair)
         self.assertIn("cannot be tested now", line.default_way_notice or "")
         self.assertNotIn(subcontractor.name, line.default_way_notice or "")
+        self.set_drop_off(order)
         with self.assertRaisesRegex(UserError, "Choose a way of testing"):
             order.with_user(self.sales).action_send_quotation()
 

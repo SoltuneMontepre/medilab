@@ -355,9 +355,10 @@ class TestPaymentPortal(AuditLookup, InvoicingCase, HttpCase):
         cls.customer = cls.portal_user("payer.customer", cls.partner)
         cls.other = cls.portal_user("payer.other", cls.env["res.partner"].create({"name": "Other customer"}))
 
-    def test_a_customer_pays_their_invoice_for_the_amount_still_owed(self):
+    def test_a_customer_pays_the_whole_amount_still_owed_whatever_amount_is_posted(self):
         self.authenticate(self.customer.login, self.customer.login)
         token = self.csrf_token()
+        owed = self.invoice.amount_residual
 
         refused = self.url_open(f"/my/invoices/{self.invoice.id}/pay", data={"amount": "1"}, allow_redirects=False)
         self.assertEqual(refused.status_code, 400)
@@ -384,9 +385,9 @@ class TestPaymentPortal(AuditLookup, InvoicingCase, HttpCase):
             [("invoice_ids", "in", self.invoice.id), ("method", "=", "bank_transfer")]
         )
         self.assertEqual(len(payment), 1)
-        self.assertEqual(payment.amount, 1_000)
+        self.assertEqual(payment.amount, owed)
         self.assertEqual(payment.state, "draft")
-        self.assertEqual(self.invoice.order_id.pending_amount, 1_000)
+        self.assertEqual(self.invoice.order_id.pending_amount, owed)
         task = self.env["medilab.task"].search(
             [("document_model", "=", "account.payment"), ("document_id", "=", payment.id)]
         )
@@ -396,22 +397,18 @@ class TestPaymentPortal(AuditLookup, InvoicingCase, HttpCase):
 
         self.assertEqual(task.status, "done")
 
-    def test_a_portal_amount_above_the_residual_is_refused(self):
+    def test_a_posted_amount_above_the_residual_still_pays_only_the_residual(self):
         self.authenticate(self.customer.login, self.customer.login)
+        owed = self.invoice.amount_residual
 
-        response = self.url_open(
+        self.url_open(
             f"/my/invoices/{self.invoice.id}/pay",
-            data={
-                "csrf_token": self.csrf_token(),
-                "method": "bank_transfer",
-                "amount": str(self.invoice.amount_residual + 1),
-            },
+            data={"csrf_token": self.csrf_token(), "method": "bank_transfer", "amount": str(owed + 1)},
             allow_redirects=False,
         )
 
-        self.assertIn(response.status_code, (301, 302, 303))
-        self.assertTrue(response.headers["Location"].endswith("/my"))
-        self.assertFalse(self.env["account.payment"].search([("invoice_ids", "in", self.invoice.id)]))
+        payment = self.env["account.payment"].search([("invoice_ids", "in", self.invoice.id)])
+        self.assertEqual(payment.amount, owed)
 
     def test_another_customer_cannot_pay_the_invoice(self):
         self.authenticate(self.other.login, self.other.login)

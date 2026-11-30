@@ -77,7 +77,7 @@ class TestQuotationPortal(AuditLookup, HttpCase, OrderCase):
         self.assertIn("A bank transfer is already pending for this payment request.", page.text)
         self.assertEqual(len(request.payment_ids), 1)
         self.assertEqual(request.payment_ids.memo, "FT1212")
-        self.assertEqual(request.pending_amount, 1000)
+        self.assertEqual(request.pending_amount, request.amount)
         self.assertEqual(request.verified_amount, 0)
         self.assertEqual(request.remaining_amount, request.amount)
 
