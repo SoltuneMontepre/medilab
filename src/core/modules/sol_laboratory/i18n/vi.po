@@ -565,6 +565,13 @@ msgid "A task type with this code already exists."
 msgstr "Đã có loại nhiệm vụ với mã này."
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/report_template.py:0
+msgid ""
+"A template keeps its document; create another template for another document."
+msgstr "Mẫu giữ nguyên loại biểu mẫu; hãy tạo mẫu khác cho loại biểu mẫu khác."
+
+#. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_laboratory_editing_session_committed_version_unique
 msgid "A version is saved by one editing session only."
 msgstr "Mỗi phiên bản chỉ do một phiên chỉnh sửa lưu."
@@ -2882,6 +2889,12 @@ msgstr "Khóa tài liệu"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise__document_model
 msgid "Document Model"
 msgstr "Model Chứng Từ"
+
+#. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_report_template
+#: model:ir.ui.menu,name:sol_laboratory.menu_report_template
+msgid "Document Templates"
+msgstr "Mẫu Biểu Mẫu"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_approval_chain__document_model
@@ -17081,12 +17094,6 @@ msgstr "Mẫu Phiếu Kết Quả"
 #: model:ir.model,name:sol_laboratory.model_medilab_report_template_version
 msgid "Report Template Version"
 msgstr "Phiên Bản Mẫu Phiếu Kết Quả"
-
-#. module: sol_laboratory
-#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_report_template
-#: model:ir.ui.menu,name:sol_laboratory.menu_report_template
-msgid "Report Templates"
-msgstr "Mẫu Phiếu Kết Quả"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form

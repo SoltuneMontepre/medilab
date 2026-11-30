@@ -24,6 +24,7 @@ from odoo.addons.sol_laboratory.constants.report_templates import (
     AVAILABLE,
     CANDIDATE_PRINT_CONTEXT,
     CANDIDATE_REVIEW,
+    DOCUMENT_TEST_REPORT,
     ISSUE_BINDINGS,
     REPORT_GENERATION_CONTEXT,
     REQUIRED_BINDINGS,
@@ -142,18 +143,19 @@ class TestReport(models.Model, TestReportBase):
         return (
             self.env[MODEL_REPORT_TEMPLATE_VERSION]
             .sudo()
-            .search([("state", "=", AVAILABLE), ("language", "=", self.sudo().language)])
+            .search(
+                [
+                    ("state", "=", AVAILABLE),
+                    ("document_type", "=", DOCUMENT_TEST_REPORT),
+                    ("language", "=", self.sudo().language),
+                ]
+            )
         )
 
     def _default_template_version(self):
         """The latest available version of the first template of the report's language that has one."""
         self.ensure_one()
-        templates = self.env[MODEL_REPORT_TEMPLATE].sudo().search([("language", "=", self.sudo().language)])
-        for template in templates:
-            versions = template.version_ids.filtered(lambda version: version.state == AVAILABLE)
-            if versions:
-                return versions.sorted("number")[-1]
-        return self.env[MODEL_REPORT_TEMPLATE_VERSION]
+        return self.env[MODEL_REPORT_TEMPLATE]._available_version(DOCUMENT_TEST_REPORT, [self.sudo().language])
 
     def action_prepare_pdf(self):
         """The lab head has the PDF prepared again from the report's template version and the current business records;

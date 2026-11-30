@@ -28,6 +28,7 @@ LABEL_WIDTH = 3000
 HEADER_FILL = "D9D9D9"
 TITLE_SIZE = "32"
 CENTER = "center"
+RIGHT = "right"
 # How many approvers sign side by side before the next row.
 SIGNERS_PER_ROW = 3
 CONTENT_TYPES = (
@@ -120,10 +121,11 @@ def fill(docx, values):
     return _write(docx, parts)
 
 
-def starter(title, letterhead, number, labels, block_labels):
-    """A first template: the laboratory's letterhead, the title over the report number, each other scalar binding
-    beside its label, then each block binding under its heading, every binding locked against deletion. number and
-    the items of labels and block_labels are (binding name, label) pairs."""
+def starter(title, letterhead, number, labels, sections):
+    """A first template: the laboratory's letterhead, the title over the document's number, each other scalar
+    binding beside its label, then the sections in order, every binding locked against deletion. number and the items
+    of labels are (binding name, label) pairs. A section is ("block", name, label) for a block binding under its
+    heading, or ("line", name, label) for a scalar binding after its label on a right-aligned line."""
     body = etree.Element(_w("body"))
     for index, line in enumerate(letterhead):
         body.append(_paragraph(line, bold=not index))
@@ -140,7 +142,10 @@ def starter(title, letterhead, number, labels, block_labels):
         value.append(_control(name, _run(f"[{label}]")))
         _cell(line, widths[1]).append(value)
     body.append(grid)
-    for name, label in block_labels:
+    for kind, name, label in sections:
+        if kind == "line":
+            body.append(_bound_line(name, label, align=RIGHT))
+            continue
         body.append(_paragraph(""))
         body.append(_paragraph(label, bold=True))
         body.append(_control(name, _paragraph(f"[{label}]")))

@@ -1775,6 +1775,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/report_template.py:0
 msgid ""
+"A template keeps its document; create another template for another document."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/report_template.py:0
+msgid ""
 "A template keeps its language; create another template for another language."
 msgstr ""
 
@@ -5116,6 +5123,12 @@ msgid "Customers"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_report_template
+#: model:ir.ui.menu,name:sol_laboratory.menu_report_template
+msgid "Document Templates"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_report_template_version__docx_version_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__docx_version_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_draft__docx_version_id
@@ -5997,11 +6010,14 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise__document_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_digital_signature__document_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_item__document_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_report_template__document_type
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_report_template_version__document_type
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signature__document_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_process__document_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__document_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_page
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_document_lock_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_report_template_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 msgid "Document"
 msgstr ""
@@ -15149,12 +15165,6 @@ msgid "Report Template Version"
 msgstr ""
 
 #. module: sol_laboratory
-#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_report_template
-#: model:ir.ui.menu,name:sol_laboratory.menu_report_template
-msgid "Report Templates"
-msgstr ""
-
-#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 msgid "Report of %(request)s rejected: %(reason)s"
@@ -17075,6 +17085,7 @@ msgstr ""
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.actions.report,name:sol_laboratory.action_report_test_report
 #: model:ir.model,name:sol_laboratory.model_medilab_test_report
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_report_template__document_type__test_report
 msgid "Test Report"
 msgstr ""
 
