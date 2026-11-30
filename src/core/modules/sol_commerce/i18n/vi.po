@@ -5051,11 +5051,6 @@ msgid "Priority Surcharge (%)"
 msgstr "Phụ phí ưu tiên (%)"
 
 #. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_badge__declined
-msgid "Priority declined"
-msgstr "Từ chối ưu tiên"
-
-#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_badge__requested
 msgid "Priority requested"
 msgstr "Yêu cầu ưu tiên"
@@ -5064,12 +5059,6 @@ msgstr "Yêu cầu ưu tiên"
 #: model:product.template,name:sol_commerce.product_priority_surcharge_product_template
 msgid "Priority surcharge"
 msgstr "Phụ phí ưu tiên"
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__customer_status__processing
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__result_status__in_progress
-msgid "Processing"
-msgstr "Đang xử lý"
 
 #. module: sol_commerce
 #: model:ir.model,name:sol_commerce.model_product_template
@@ -6130,10 +6119,6 @@ msgstr "Khách hàng khớp với đơn hàng gốc"
 msgid "Source Order"
 msgstr "Đơn hàng gốc"
 
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_badge__standard
-msgid "Standard"
-msgstr "Tiêu chuẩn"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__standard_return_date
@@ -7561,3 +7546,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "working days of receiving the samples"
 msgstr "ngày làm việc kể từ khi nhận mẫu"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__result_status__in_progress
+msgid "Processing"
+msgstr "Đang xử lý"

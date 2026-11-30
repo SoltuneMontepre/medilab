@@ -4956,11 +4956,6 @@ msgid "Priority Surcharge (%)"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_badge__declined
-msgid "Priority declined"
-msgstr ""
-
-#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_badge__requested
 msgid "Priority requested"
 msgstr ""
@@ -4968,12 +4963,6 @@ msgstr ""
 #. module: sol_commerce
 #: model:product.template,name:sol_commerce.product_priority_surcharge_product_template
 msgid "Priority surcharge"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__customer_status__processing
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__result_status__in_progress
-msgid "Processing"
 msgstr ""
 
 #. module: sol_commerce
@@ -6016,10 +6005,6 @@ msgstr ""
 msgid "Source Order"
 msgstr ""
 
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_badge__standard
-msgid "Standard"
-msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__standard_return_date
@@ -7389,4 +7374,9 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "working days of receiving the samples"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__result_status__in_progress
+msgid "Processing"
 msgstr ""
