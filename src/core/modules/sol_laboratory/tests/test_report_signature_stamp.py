@@ -38,7 +38,7 @@ class TestReportSignatureStamp(ReportPreparationCase):
             images = [docx.read(name) for name in media]
         self.assertTrue(media)
         self.assertEqual(set(images), {SIGNATURE_PNG})
-        self.assertIn("<w:drawing ", body)
+        self.assertIn("<w:drawing>", body)
         self.assertIn("rIdMedilab", relationships)
         self.assertIn(report._signature_box_marker(), body)
 
