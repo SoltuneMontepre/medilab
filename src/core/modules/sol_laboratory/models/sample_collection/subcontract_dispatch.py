@@ -5,7 +5,7 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
 
-from odoo.addons.sol_laboratory.constants.approvals import STATE_NONE
+from odoo.addons.sol_laboratory.constants.approvals import STATE_REJECTED
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_MIXIN,
     MODEL_CODE_MIXIN,
@@ -20,6 +20,7 @@ from odoo.addons.sol_laboratory.constants.models import (
 )
 from odoo.addons.sol_laboratory.constants.settings import SAMPLE_DELIVERY_ROLE_PARAMETER
 from odoo.addons.sol_laboratory.constants.xml_ids import DISPATCH_READER_GROUP
+from odoo.addons.sol_laboratory.services.number_text import plain_digits
 
 if TYPE_CHECKING:
     from datetime import date
@@ -246,18 +247,20 @@ class SubcontractDispatch(models.Model, SubcontractDispatchBase):
     def _portal_dispatches(self, user, dispatch_id=None):
         # Read with full rights: the portal pages show them without the customer.
         domain = self._portal_domain(user)
-        return self.sudo().search(domain & Domain("id", "=", dispatch_id) if dispatch_id else domain)
+        return self.with_user(user).sudo().search(domain & Domain("id", "=", dispatch_id) if dispatch_id else domain)
 
     def _portal_enter_result(self, sample_test_id, value, value_text):
-        """A subcontractor's person enters the result of a test of the dispatch, as a number or as a text; it waits
-        for the laboratory to send it for approval."""
+        """A subcontractor's person enters the result of a test of the dispatch, as a number or as a text; it goes
+        straight to the head of department for approval."""
         self.ensure_one()
         test = self.sample_test_ids.filtered(lambda other: other.id == sample_test_id)
         if self.status != "received":
             raise UserError(self.env._("Confirm receipt of %s before entering its results.", self.code))
-        if test.status != "outsourced":
+        if not test or test.status not in ("outsourced", "result_entered", "approved") or not test.subcontractor_id:
             raise UserError(self.env._("A result is entered only for an outsourced test of this dispatch."))
-        if test.result_ids.filtered(lambda result: result.is_reported and result.status == STATE_NONE):
+        if test.status != "outsourced" or test.result_ids.filtered(
+            lambda result: result.is_reported and result.status != STATE_REJECTED
+        ):
             raise UserError(self.env._("The result of %s is already entered.", test.display_name))
         text = (value_text or "").strip()
         number = (value or "").strip().replace(",", ".")
@@ -269,8 +272,14 @@ class SubcontractDispatch(models.Model, SubcontractDispatchBase):
             measured = math.nan
         if not math.isfinite(measured):
             raise UserError(self.env._("%s is not a number.", value))
-        return (
-            self.env[MODEL_TEST_RESULT]
-            .sudo()
-            .create({"sample_test_id": test.id, "value": measured, "value_text": text or False})
-        )
+        vals: dict[str, object] = {"sample_test_id": test.id, "value": measured, "value_text": text or False}
+        if not text:
+            decimals = (
+                len(number.split(".")[1]) if "." in number and "e" not in number.lower() else plain_digits(measured)
+            )
+            default_decimals = test.parameter_method_id._applicability(test.sample_id.sample_type_id).result_decimals
+            if decimals > default_decimals:
+                vals["value_decimals"] = min(15, decimals)
+        result = self.env[MODEL_TEST_RESULT].sudo().create(vals)
+        result._send_from_portal()
+        return result

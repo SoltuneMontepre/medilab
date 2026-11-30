@@ -2896,6 +2896,14 @@ msgstr ""
 #: code:addons/sol_laboratory/models/testing/test_result.py:0
 msgid ""
 "Assess the result against the regulation as pass, fail or insufficient basis"
+" before approving it."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid ""
+"Assess the result against the regulation as pass, fail or insufficient basis"
 " before sending it."
 msgstr ""
 
@@ -3462,6 +3470,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__can_approve
 msgid "Can Approve"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__can_assess_conclusion
+msgid "Can Assess Conclusion"
 msgstr ""
 
 #. module: sol_laboratory
@@ -10809,6 +10822,20 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_result_mobile.py:0
 msgid "Only a draft result can be changed; %s is not one."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid "Only a draft result can change its measured value or start time."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid ""
+"Only a draft result, or a subcontractor's result waiting for your approval, "
+"can be assessed."
 msgstr ""
 
 #. module: sol_laboratory
@@ -18398,14 +18425,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
 msgid "The subcontractor's report is kept; attach another file to replace it."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/sample_test.py:0
-msgid ""
-"The subcontractor's result of %s waits to be sent; send it, or have it "
-"rejected, before entering another."
 msgstr ""
 
 #. module: sol_laboratory

@@ -156,7 +156,7 @@
                                 name="conclusion"
                                 widget="radio"
                                 options="{'horizontal': true}"
-                                readonly="status != 'none'"
+                                readonly="not can_assess_conclusion"
                             />
                         </div>
                     </div>
@@ -204,6 +204,7 @@
                     <field name="approval_can_sign" invisible="1" />
                     <field name="approval_can_reject" invisible="1" />
                     <field name="approval_can_withdraw" invisible="1" />
+                    <field name="can_assess_conclusion" invisible="1" />
                     <field name="can_book_machine" invisible="1" />
                     <notebook groups="sol_laboratory.group_permission_signature_read_all" invisible="not id">
                         <page string="Signatures" name="signatures">

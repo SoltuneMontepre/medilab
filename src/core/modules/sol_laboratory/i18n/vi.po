@@ -15891,16 +15891,6 @@ msgstr "Vai trò nhân viên giao nhận mẫu"
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/testing/sample_test.py:0
-msgid ""
-"The subcontractor's result of %s waits to be sent; send it, or have it "
-"rejected, before entering another."
-msgstr ""
-"Kết quả của thầu phụ cho %s đang chờ gửi; hãy gửi hoặc cho từ chối kết quả "
-"đó trước khi nhập kết quả khác."
-
-#. module: sol_laboratory
-#. odoo-python
 #: code:addons/sol_laboratory/models/system/user_link.py:0
 msgid ""
 "%(user)s already has the employee %(employee)s; leave the person empty to "
@@ -17249,6 +17239,16 @@ msgstr ""
 #: code:addons/sol_laboratory/models/testing/test_result.py:0
 msgid ""
 "Assess the result against the regulation as pass, fail or insufficient basis "
+"before approving it."
+msgstr ""
+"Hãy đánh giá kết quả theo quy chuẩn là đạt, không đạt hoặc không đủ căn cứ "
+"trước khi phê duyệt."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid ""
+"Assess the result against the regulation as pass, fail or insufficient basis "
 "before sending it."
 msgstr ""
 "Hãy đánh giá kết quả theo quy chuẩn là đạt, không đạt hoặc không đủ căn cứ "
@@ -17777,6 +17777,22 @@ msgstr "Khoảng cách tới giới hạn (%)"
 #: code:addons/sol_laboratory/models/testing/test_result_mobile.py:0
 msgid "Only a draft result can be changed; %s is not one."
 msgstr "Chỉ sửa được kết quả nháp; %s không phải kết quả nháp."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid "Only a draft result can change its measured value or start time."
+msgstr "Chỉ kết quả nháp mới sửa được giá trị đo hoặc thời điểm bắt đầu."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result.py:0
+msgid ""
+"Only a draft result, or a subcontractor's result waiting for your approval, "
+"can be assessed."
+msgstr ""
+"Chỉ đánh giá được kết quả nháp hoặc kết quả của thầu phụ đang chờ bạn phê "
+"duyệt."
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.res_config_settings_view_form_result_check
@@ -18508,6 +18524,11 @@ msgstr "Đánh Giá"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_search_interruption
 msgid "Awaiting Assessment"
 msgstr "Chờ Đánh Giá"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__can_assess_conclusion
+msgid "Can Assess Conclusion"
+msgstr "Được Đánh Giá Kết Luận"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__can_assess_interruption

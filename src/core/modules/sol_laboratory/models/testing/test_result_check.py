@@ -6,7 +6,7 @@ from odoo.exceptions import UserError
 from odoo.fields import Domain
 from odoo.tools import float_compare, formatLang
 
-from odoo.addons.sol_laboratory.constants.approvals import STATE_APPROVED, STATE_NONE
+from odoo.addons.sol_laboratory.constants.approvals import STATE_APPROVED, STATE_NONE, STATE_REQUESTED
 from odoo.addons.sol_laboratory.constants.models import MODEL_RES_CONFIG_SETTINGS, MODEL_TEST_RESULT
 from odoo.addons.sol_laboratory.services.number_text import plain_digits, plain_number
 from odoo.addons.sol_laboratory.services.translations import in_every_language
@@ -45,22 +45,34 @@ class TestResultCheck(models.Model, TestResultCheckBase):
             warnings = result._check_warnings() if result.status == STATE_NONE else []
             result.check_preview = "\n".join(warnings) or False
 
+    def _send_from_portal(self):
+        self._save_check_warning()
+        return super()._send_from_portal()
+
+    def _save_check_warning(self):
+        """Keep the warnings found when the result goes for approval on it, in each language, for the approver."""
+        self.ensure_one()
+        warnings = in_every_language(self.env, lambda lang: "\n".join(self.with_context(lang=lang)._check_warnings()))
+        self.sudo().write({"check_warning": warnings if any(warnings.values()) else False})
+
     def action_sign(self):
         self.ensure_one()
-        if self.status == STATE_NONE:
-            if self.conclusion == "pass" and not self.value_text and self._outside_limits():
-                raise UserError(
-                    self.env._(
-                        "%(value)s is outside the regulation limit, so it cannot pass; assess it as fail or "
-                        "insufficient basis.",
-                        value=self._shown_value(),
-                    )
+        if (
+            self.status in (STATE_NONE, STATE_REQUESTED)
+            and self.conclusion == "pass"
+            and not self.value_text
+            and self._outside_limits()
+        ):
+            raise UserError(
+                self.env._(
+                    "%(value)s is outside the regulation limit, so it cannot pass; assess it as fail or "
+                    "insufficient basis.",
+                    value=self._shown_value(),
                 )
-            # The warnings found when the result is sent stay on it for the approver; sending it is the tester's call.
-            warnings = in_every_language(
-                self.env, lambda lang: "\n".join(self.with_context(lang=lang)._check_warnings())
             )
-            self.sudo().write({"check_warning": warnings if any(warnings.values()) else False})
+        if self.status == STATE_NONE:
+            # The warnings found when the result is sent stay on it for the approver; sending it is the tester's call.
+            self._save_check_warning()
         return super().action_sign()
 
     def _check_warnings(self) -> list[str]:

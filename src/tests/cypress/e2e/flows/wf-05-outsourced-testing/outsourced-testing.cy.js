@@ -1,4 +1,4 @@
-import { newRecord, openMenu, openRow, pick, save } from "../../../support/form";
+import { newRecord, openMenu, openRow, pick, save, saveAndWait } from "../../../support/form";
 import { MENU } from "../../../support/menus";
 import { step } from "../../../support/steps";
 import { approveAsHead } from "../wf-04-result-approval/setup";
@@ -59,8 +59,10 @@ describe("WF-05 Outsourced testing", () => {
           ),
         ),
       );
+      cy.intercept("POST", "/web/dataset/call_kw/medilab.subcontract.dispatch/lock_take").as("lockTaken");
       pick("courier_id", "Vo Van Tai");
-      save();
+      cy.wait("@lockTaken");
+      saveAndWait("medilab.subcontract.dispatch");
       // Only the sample delivery staff of the dispatch hand it over.
       cy.contains(`${ACTIONS} button`, "Hand Over").should("not.exist");
       cy.location("pathname").then((path) => {
@@ -108,23 +110,25 @@ describe("WF-05 Outsourced testing", () => {
             cy.get("input[name=value]").type("4.6");
             cy.get("button[type=submit]").click();
           });
-          cy.contains("tr", test.code).should("contain", "4.6").and("contain", "Entered by");
+          cy.contains("tr", test.code)
+            .should("contain", "4.6")
+            .and("contain", "Entered by")
+            .and("contain", "Awaiting Approval");
         });
         reportedResult(test).then((result) => {
           expect(result.entered_by_id[1]).to.equal("Nguyen Thi Lan");
-          step("The tester sends the subcontractor's result for approval");
+          expect(result.status).to.equal("requested");
+          step("The tester cannot enter another result or send the subcontractor's result");
           cy.signInAs("tester");
           // Outsourcing ended the tester's testing task, so the test is no longer theirs to work on.
           openMenu(MENU.laboratory, MENU.samples, MENU.sampleTests);
           cy.contains(".o_data_row", test.code).should("not.exist");
-          // The subcontractor's result waiting to be sent comes before any other.
+          // While the subcontractor's result waits for approval, a lab QA cannot enter another or sign it.
           cy.openRecord(test);
           cy.get(`${ACTIONS} button[name=action_enter_result]`).should("not.exist");
-          openMenu(MENU.laboratory, MENU.results, MENU.testResults);
-          openRow(test.code);
-          cy.signRecord();
-          cy.get(`${ACTIONS} button[name=action_withdraw]:visible`).should("exist");
-          cy.readRecord(result, ["status"]).its("status").should("eq", "requested");
+          cy.openRecord(result);
+          cy.get(`${ACTIONS} button[name=action_sign]:visible`).should("not.exist");
+          cy.get(`${ACTIONS} button[name=action_withdraw]:visible`).should("not.exist");
           step("The head of department approves the result");
           approveAsHead(test, result);
         });
@@ -230,7 +234,7 @@ describe("WF-05 Outsourced testing", () => {
       cy.contains("tr", test.code).should("contain", "4.4");
       reportedResult(test).should((reported) => {
         expect(reported.id).not.to.equal(result.id);
-        expect(reported.status).to.equal("none");
+        expect(reported.status).to.equal("requested");
       });
     });
   });
