@@ -6,6 +6,7 @@ from odoo.tools import mute_logger
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_AUDIT_ENTRY, MODEL_IR_ACTIONS_ACT_WINDOW, MODEL_TASK
 from odoo.addons.sol_laboratory.constants.xml_ids import ADMINISTRATOR_GROUP
+from odoo.addons.sol_laboratory.services.record_id import persisted_ids
 
 AUDIT_TRAIL = "audit-entries"
 AUDIT_READ_GROUP = "sol_laboratory.group_permission_audit_entry_read_all"
@@ -58,7 +59,7 @@ class TestScreenGroups(HttpCase):
             {
                 "name": "Technical screen",
                 "res_model": MODEL_TASK,
-                "group_ids": [Command.set([self.env.ref("base.group_no_one").id])],
+                "group_ids": [Command.set(persisted_ids(self.env.ref("base.group_no_one")))],
             }
         )
 
