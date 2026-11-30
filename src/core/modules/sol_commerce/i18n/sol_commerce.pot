@@ -165,6 +165,7 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
 msgid "12 Nguyen Hue, District 1, Ho Chi Minh City"
 msgstr ""
@@ -960,6 +961,7 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__customer_address
 #: model_terms:ir.ui.view,arch_db:sol_commerce.signup_customer_fields
@@ -1159,6 +1161,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "Amount"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
+msgid "Amount Due"
 msgstr ""
 
 #. module: sol_commerce
@@ -2127,6 +2135,7 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cash_flow_report__partner_id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_customer_sales_terms__customer_id
@@ -2763,6 +2772,7 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
 msgid "Example Customer Co., Ltd."
 msgstr ""
@@ -3194,6 +3204,12 @@ msgid "Invoice Adjustment"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
+msgid "Invoice Amount"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.ui.menu,name:sol_commerce.menu_reports_invoice_analysis
 msgid "Invoice Analysis"
 msgstr ""
@@ -3201,6 +3217,12 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__invoice_count
 msgid "Invoice Count"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
+msgid "Invoice Date"
 msgstr ""
 
 #. module: sol_commerce
@@ -3213,6 +3235,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_receivable_report_search
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_revenue_report_search
 msgid "Invoice date"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
+msgid "Invoice Number"
 msgstr ""
 
 #. module: sol_commerce
@@ -3248,6 +3276,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/sale_advance_payment_inv.py:0
 msgid "Invoices are created only from confirmed orders."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
+msgid "Invoices Paid"
 msgstr ""
 
 #. module: sol_commerce
@@ -3458,6 +3492,12 @@ msgid "Medilab - E-commerce"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
+msgid "Memo"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model,name:sol_commerce.model_mail_message
 msgid "Message"
 msgstr ""
@@ -3641,6 +3681,7 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
 #: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
 msgid "No."
@@ -4189,8 +4230,27 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
+msgid "Payment Amount"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
+msgid "Payment Date"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
 msgid "Payment details"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_report_template__document_type__payment_receipt
+msgid "Payment Receipt"
 msgstr ""
 
 #. module: sol_commerce
@@ -4438,6 +4498,8 @@ msgid "Payment Deadline Days"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cash_flow_report__method
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__payment_method
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__payment_method
@@ -5231,6 +5293,12 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cash_flow_report__name
 msgid "Receipt"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
+msgid "Receipt No."
 msgstr ""
 
 #. module: sol_commerce

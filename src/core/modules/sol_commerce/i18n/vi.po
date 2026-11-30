@@ -1203,6 +1203,12 @@ msgid "Amount"
 msgstr "Thành tiền"
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
+msgid "Amount Due"
+msgstr "Còn phải trả"
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_account_bank_statement_line__amount_owed
 #: model:ir.model.fields,field_description:sol_commerce.field_account_move__amount_owed
 msgid "Amount Owed"
@@ -3238,6 +3244,12 @@ msgid "Invoice Adjustment"
 msgstr "Hóa Đơn Điều Chỉnh"
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
+msgid "Invoice Amount"
+msgstr "Tiền hóa đơn"
+
+#. module: sol_commerce
 #: model:ir.ui.menu,name:sol_commerce.menu_reports_invoice_analysis
 msgid "Invoice Analysis"
 msgstr "Phân tích hoá đơn"
@@ -3246,6 +3258,12 @@ msgstr "Phân tích hoá đơn"
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__invoice_count
 msgid "Invoice Count"
 msgstr "Số hóa đơn"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
+msgid "Invoice Date"
+msgstr "Ngày hóa đơn"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_account_bank_statement_line__invoice_kind
@@ -3258,6 +3276,12 @@ msgstr "Loại Hóa Đơn"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_revenue_report_search
 msgid "Invoice date"
 msgstr "Ngày hóa đơn"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
+msgid "Invoice Number"
+msgstr "Số hóa đơn"
 
 #. module: sol_commerce
 #: model:mail.message.subtype,name:sol_commerce.event_invoice_overdue
@@ -3293,6 +3317,12 @@ msgstr "Hóa đơn"
 #: code:addons/sol_commerce/models/invoicing/sale_advance_payment_inv.py:0
 msgid "Invoices are created only from confirmed orders."
 msgstr "Hóa đơn chỉ được tạo từ đơn hàng đã xác nhận."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
+msgid "Invoices Paid"
+msgstr "Hóa đơn được thanh toán"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_support_request__message_is_follower
@@ -3500,6 +3530,12 @@ msgstr "Tối đa"
 #: model:ir.module.module,shortdesc:base.module_sol_commerce
 msgid "Medilab - E-commerce"
 msgstr "Medilab - Thương mại điện tử"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
+msgid "Memo"
+msgstr "Nội dung"
 
 #. module: sol_commerce
 #: model:ir.model,name:sol_commerce.model_mail_message
@@ -4239,9 +4275,28 @@ msgstr "Còn nợ"
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
+msgid "Payment Amount"
+msgstr "Số tiền thanh toán"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
+msgid "Payment Date"
+msgstr "Ngày thanh toán"
+
+#. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
 msgid "Payment details"
 msgstr "Chi tiết thanh toán"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_report_template__document_type__payment_receipt
+msgid "Payment Receipt"
+msgstr "Phiếu Thu"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
@@ -5283,6 +5338,12 @@ msgstr "Lý do từ chối:"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cash_flow_report__name
 msgid "Receipt"
 msgstr "Phiếu Thu"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
+msgid "Receipt No."
+msgstr "Số phiếu thu"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
