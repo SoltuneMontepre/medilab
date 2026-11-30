@@ -231,6 +231,10 @@ class SaleOrder(models.Model, SaleOrderBase):
 
     def _check_no_pending_collection(self):
         if any(order._pending_collections() for order in self):
+            if self.env.user.share:
+                raise UserError(
+                    self.env._("The laboratory is verifying your payment. You can change the order once it is verified.")
+                )
             raise UserError(self.env._("Confirm or reject the pending payment before changing the quotation or order."))
 
     def _payment_request_payos_available(self):

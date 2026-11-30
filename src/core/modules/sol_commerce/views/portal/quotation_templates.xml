@@ -120,7 +120,9 @@
                     <input type="hidden" name="quotation_id" t-att-value="quotation.id" />
                     <button type="submit" class="btn btn-success"><i class="oi me-1" data-icon="check" aria-hidden="true" />Accept quotation</button>
                 </form>
-                <form t-if="quotation.status == 'sent'" t-att-action="'/orders/%s/quotation/decline' % order.id" method="post" class="mb-4">
+                <t t-set="verifying" t-value="quotation.status == 'sent' and order.sudo()._pending_collections()" />
+                <p t-if="verifying" class="alert alert-info">The laboratory is verifying your payment. You can decline the quotation or cancel the order once it is verified.</p>
+                <form t-if="quotation.status == 'sent' and not verifying" t-att-action="'/orders/%s/quotation/decline' % order.id" method="post" class="mb-4">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                     <input type="hidden" name="quotation_id" t-att-value="quotation.id" />
                     <textarea name="reason" class="form-control mb-2" placeholder="Reason" required="required" />
