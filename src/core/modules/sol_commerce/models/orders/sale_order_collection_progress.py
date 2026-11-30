@@ -67,16 +67,21 @@ class SaleOrderCollectionProgress(models.Model, SaleOrderCollectionProgressBase)
                 or tasks.filtered(lambda item: item.status == "done")
             )[:1]
             record = records.filtered(lambda item, request=request: item.request_id == request)[:1]
-            if task.status in TASK_STAGES:
-                stage = TASK_STAGES[task.status]
-            elif record or (request and not order.expects_samples):
-                stage = "collected"
-            else:
-                stage = "not_scheduled" if request else False
-            order.collection_stage = stage
+            order.collection_stage = order._collection_stage(task, record)
             order.collection_appointment = task._appointment_display() if task else False
             order.collection_staff = task.assignee_id.name or False
             order.collection_task_place = task.place or False
             order.collected_at = record.handed_over_at or False
             order.collected_from = record.handed_over_by_name or False
             order.collected_by = record.received_by_id.name or False
+
+    def _collection_stage(self, task, record):
+        """The stage of the order's open or latest done collection task, else collected once a handover was signed or
+        no samples are expected; empty without a test request."""
+        self.ensure_one()
+        request = self.test_request_id
+        if task.status in TASK_STAGES:
+            return TASK_STAGES[task.status]
+        if record or (request and not self.expects_samples):
+            return "collected"
+        return "not_scheduled" if request else False
