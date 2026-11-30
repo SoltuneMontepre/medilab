@@ -43,7 +43,7 @@ The administrator maintains the master data of the Laboratory module: test param
 
 ### Report templates
 
-- **US-AD36** As an administrator, I want to edit and version the templates of test reports, handover records, subcontract dispatches and quotations in ONLYOFFICE and choose which versions are available, so that the laboratory's documents use its own approved layouts while issued files remain unchanged.
+- **US-AD36** As an administrator, I want to edit and version the templates of test reports, handover records, subcontract dispatches, quotations and reconciliation days in ONLYOFFICE and choose which versions are available, so that the laboratory's documents use its own approved layouts while issued files remain unchanged.
 
 ## II. Feature details
 
@@ -240,7 +240,7 @@ Acceptance criteria:
 
 | Rule | Description |
 | --- | --- |
-| Document | A template prints one document: a test report, a handover record, a subcontract dispatch or, with E-commerce, a quotation. **Configuration › Document Templates** lists the templates of every document. [Document templates](../../../specs/document-templates.md) lists each document's bindings. |
+| Document | A template prints one document: a test report, a handover record, a subcontract dispatch or, with E-commerce, a quotation or a reconciliation day. **Configuration › Document Templates** lists the templates of every document. [Document templates](../../../specs/document-templates.md) lists each document's bindings. |
 | Template | Maintain DOCX templates for Vietnamese, English and bilingual documents. Edit, comment, co-edit and preview them in ONLYOFFICE. Template administration is a permission held by the administrator and assignable through roles. |
 | Version | Save a draft, validate its required business-data bindings and preview it before making the version available. An available version is immutable; editing creates a new draft version. |
 | Use | New reports use an available version matching their language, and a quotation the available version of its contact's language. Archiving stops its use for new drafts. Existing reports keep the exact template version and business data used for them. |

@@ -18,6 +18,7 @@ A template (`medilab.report.template`) prints one document, its `document_type`,
 | Handover record | Laboratory | The record's PDF: the one stored and emailed when the customer signs, and its print |
 | Subcontract dispatch | Laboratory | The dispatch's print |
 | Quotation | E-commerce | The quotation PDF: its preview, the PDF sent to the customer and the **Quotation / Order** print |
+| Reconciliation day | E-commerce | The day's print |
 
 - A module adds the documents it prints to the selection and gives each its bindings, the DOCX a new template starts from and the example values a preview prints. Uninstalling the module removes the templates of its documents.
 - One list, **Laboratory › Configuration › Document Templates**, holds the templates of every document, with their document and language.
@@ -86,7 +87,22 @@ The template prints what the subcontractor needs to test the samples, and never 
 | `carrier` | The sample delivery staff who take the samples, then the delivery service and its tracking number | No |
 | `tests` | A ruled table of the tests sent with numbered rows: lab code, sample type, parameter, method and due date; a paragraph of its own | Yes |
 
+### Reconciliation day
+
+On an installation with ONLYOFFICE, a reconciliation day prints from the latest available version of the first reconciliation day template in the language of who prints it: Vietnamese for a user whose language is Vietnamese, English for any other. Without an available template in that language it prints from a bilingual one, and without that from the built-in layout. Several days printed together use the built-in layout.
+
+A failed conversion refuses the print with a message; it never falls back to the built-in layout.
+
+| Binding | Prints | Required |
+| --- | --- | --- |
+| `day` | The day reconciled | Yes |
+| `status` | Whether the day is open or locked | No |
+| `transactions` | A ruled table of the day's PayOS transactions with numbered rows: bank reference, transfer, payment, invoices and a note for a missing payment, an overpayment or a payment recorded after the lock; a paragraph of its own | Yes |
+| `transfer_total`, `payment_total`, `difference_total` | The totals of the transfers and of the payments and their difference, with the currency | Only `difference_total` |
+
 ## Acceptance criteria
+
+- A reconciliation day printed on an installation with an available reconciliation day template is the template filled with the day's transactions and totals.
 
 - A subcontract dispatch printed on an installation with an available subcontract dispatch template is the template filled with the dispatch, without the customer.
 

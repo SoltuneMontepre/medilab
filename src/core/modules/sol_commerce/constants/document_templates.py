@@ -1,4 +1,4 @@
-"""The quotation as a document a template prints, and its data bindings."""
+"""The quotation and the reconciliation day as documents a template prints, and their data bindings."""
 
 # The document type of the templates that print quotations.
 DOCUMENT_QUOTATION = "quotation"
@@ -35,3 +35,23 @@ QUOTATION_COLUMN_WEIGHTS = {
 }
 QUOTATION_CENTERED_COLUMNS = ("no", "quantity", "discount", "taxes")
 QUOTATION_RIGHT_COLUMNS = ("unit_price", "amount")
+
+# The document type of the templates that print reconciliation days.
+DOCUMENT_RECONCILIATION_DAY = "reconciliation_day"
+# The bindings of a reconciliation day holding one line of text, by the key of their label.
+RECONCILIATION_SCALAR_BINDINGS = {
+    "day": "day",
+    "status": "status",
+    "transfer_total": "transfer_total",
+    "payment_total": "payment_total",
+    "difference_total": "difference",
+}
+# The binding of a reconciliation day holding a table, by the key of its label.
+RECONCILIATION_BLOCK_BINDINGS = {"transactions": "transactions"}
+# The bindings an available reconciliation day template must hold; a laboratory leaves out any of the others.
+RECONCILIATION_REQUIRED_BINDINGS = ("day", "transactions", "difference_total")
+# The bindings a new template prints as lines under the transactions, right-aligned.
+RECONCILIATION_TOTAL_BINDINGS = ("transfer_total", "payment_total", "difference_total")
+# The share of the page width each column of the transactions takes, and the columns printed right-aligned.
+RECONCILIATION_COLUMN_WEIGHTS = {"no": 7, "reference": 22, "transfer": 16, "payment": 16, "invoice": 19, "note": 20}
+RECONCILIATION_RIGHT_COLUMNS = ("transfer", "payment")

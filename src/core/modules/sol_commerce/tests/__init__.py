@@ -75,6 +75,7 @@ from . import (
     test_quotation_send_dialog,
     test_quotation_taxes,
     test_quotation_template,
+    test_reconciliation_day_template,
     test_report_payment_hold,
     test_sales_analysis,
     test_sales_scheduling_and_priority,

@@ -15,6 +15,7 @@ PRIORITY_SURCHARGE_PRODUCT = "sol_commerce.product_priority_surcharge"
 PAYMENT_RECEIPT_REPORT = "account.action_report_payment_receipt"
 PUBLIC_PARTNER = "base.public_partner"
 QUOTATION_REPORT = "sale.action_report_saleorder"
+RECONCILIATION_DAY_REPORT = "sol_commerce.action_report_reconciliation_day"
 # Odoo's portal home cards of sales orders and quotations, which customers do not use.
 SALE_PORTAL_ENTRIES = ("sale.portal_quotations_to_review", "sale.portal_your_orders")
 SUPPORT_TASK_TYPE = "sol_commerce.task_type_support_request"

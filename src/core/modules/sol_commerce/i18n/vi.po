@@ -6887,6 +6887,12 @@ msgid "Transaction"
 msgstr "Giao dịch"
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
+msgid "Transactions"
+msgstr "Giao dịch"
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
 msgid "Transfer"
 msgstr "Chuyển khoản"
