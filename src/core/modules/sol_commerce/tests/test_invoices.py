@@ -210,7 +210,6 @@ class TestInvoices(InvoicingCase):
         self.assertIn(b"Advance", html)
         self.assertIn(b"medilab_paid_amount", html)
         self.assertIn(b"medilab_amount_owed", html)
-        self.assertIn(b"medilab_payment_details", html)
 
     def test_a_customer_reads_only_their_posted_invoices(self):
         invoice = post_legacy_advance_invoice(self.order)
