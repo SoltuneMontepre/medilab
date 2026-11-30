@@ -1,0 +1,64 @@
+# Document templates
+
+Stories: US-AD36
+
+## Goal
+
+A laboratory lays out its own printed documents: its letterhead, its wording, its logo and the order of what is printed. A template is a DOCX file an administrator edits in ONLYOFFICE; MediLab fills its data bindings from business records and converts it to PDF. The mechanism is the one [Test reports](test-reports.md#templates) describes; this spec says how it carries more than one kind of document.
+
+## Design
+
+### Documents
+
+A template (`medilab.report.template`) prints one document, its `document_type`, in one language: Vietnamese, English or bilingual. A template keeps its document and its language; another document or language needs another template.
+
+| Document | Module | Printed from a template |
+| --- | --- | --- |
+| Test report | Laboratory | The report's DOCX draft and the PDF prepared for review, as [Test reports](test-reports.md) says |
+| Quotation | E-commerce | The quotation PDF: its preview, the PDF sent to the customer and the **Quotation / Order** print |
+
+- A module adds the documents it prints to the selection and gives each its bindings, the DOCX a new template starts from and the example values a preview prints. Uninstalling the module removes the templates of its documents.
+- One list, **Laboratory › Configuration › Document Templates**, holds the templates of every document, with their document and language.
+- The permissions of templates and template versions cover every document; there is no permission per document.
+- Versions, previews, making a version available and archiving work the same for every document. A version becomes available only while its DOCX holds every required binding of its document, names no binding the document does not fill, and places each block binding as a paragraph of its own.
+
+### Without ONLYOFFICE
+
+On an installation without ONLYOFFICE no template applies: each document prints with its built-in layout, and the layout is not configurable.
+
+### Quotation
+
+On an installation with ONLYOFFICE, a quotation prints from the latest available version of the first quotation template in the contact's language: Vietnamese for a contact whose language is Vietnamese, English for any other. Without an available template in that language it prints from a bilingual one, and without that from the built-in layout. A quotation prints one at a time from a template.
+
+A sent quotation keeps the PDF it was sent with, so a later template version changes only the quotations sent after it.
+
+A failed conversion refuses the print with a message; it never falls back to the built-in layout.
+
+| Binding | Prints | Required |
+| --- | --- | --- |
+| `quotation_number` | The quotation's number, or the order's number before the quotation is sent | Yes |
+| `quotation_date`, `validity_date` | The day of the quotation and the day it expires | No |
+| `customer_name` | The customer's company | Yes |
+| `customer_contact` | The contact the quotation goes to, when it is not the company itself | No |
+| `customer_address`, `customer_tax_id` | The contact's address and the company's tax number | No |
+| `salesperson` | The salesperson of the order | No |
+| `lines` | A ruled table of the quoted lines with numbered rows: sample type, parameter or package, quantity, unit price, discount when a line has one, taxes and amount. A section or a note prints its text alone, and the down payments of a confirmed order are left out; a paragraph of its own | Yes |
+| `amount_untaxed`, `amount_tax`, `amount_total` | The totals, with the currency | Only `amount_total` |
+| `payment_details` | The laboratory's bank accounts, one per line; a paragraph of its own | No |
+
+A new quotation template opens with the laboratory's letterhead, then the title over the quotation number, the customer and the dates in a table of labels and values, the quoted lines, the totals on right-aligned lines and the payment details. The laboratory removes any binding that is not required.
+
+## Acceptance criteria
+
+- An administrator creates a quotation template, edits it in ONLYOFFICE, previews it with example values and makes it available; the next quotation of a contact of that language prints from it.
+- A quotation template whose DOCX misses a required binding, or holds a binding of the test report, cannot become available.
+- A test report never uses a quotation template, and a quotation never a test report template.
+- Without an available quotation template, or without ONLYOFFICE, the quotation prints with the built-in layout.
+- A quotation sent before a new template version keeps its PDF.
+
+## Related documents
+
+- [Test reports](test-reports.md)
+- [Laboratory files](laboratory-files.md)
+- [Administrator](../functional/laboratory_module/features/admin.md)
+- [Sales](../functional/ecommerce_module/features/sales.md)

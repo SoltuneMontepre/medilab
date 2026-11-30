@@ -11,34 +11,52 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_REPORT_TEMPLATE,
     MODEL_TEST_REPORT_CANDIDATE,
 )
-from odoo.addons.sol_laboratory.constants.report_templates import AVAILABLE
+from odoo.addons.sol_commerce.constants.document_templates import DOCUMENT_QUOTATION
+from odoo.addons.sol_laboratory.constants.report_templates import AVAILABLE, DOCUMENT_TEST_REPORT
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REPORT_REPORT
 from odoo.addons.sol_laboratory.services import laboratory_bucket
 
 _logger = logging.getLogger(__name__)
 
-# The demo templates: their name, language and how many versions each has; all but the last version are archived and
-# the last is available, and the templates named in DRAFTS also have a draft version after it.
+# The demo templates: their document, name, language and how many versions each has; all but the last version are
+# archived and the last is available, and the templates named in DRAFTS also have a draft version after it.
 TEMPLATES = (
-    ("bilingual", "Phiếu kết quả nước uống song ngữ", "bilingual", 2),
-    ("vietnamese", "Phiếu kết quả thử nghiệm", "vi", 1),
-    ("english", "Test report", "en", 1),
+    ("bilingual", DOCUMENT_TEST_REPORT, "Phiếu kết quả nước uống song ngữ", "bilingual", 2),
+    ("vietnamese", DOCUMENT_TEST_REPORT, "Phiếu kết quả thử nghiệm", "vi", 1),
+    ("english", DOCUMENT_TEST_REPORT, "Test report", "en", 1),
+    ("quotation_vietnamese", DOCUMENT_QUOTATION, "Bảng chào giá", "vi", 1),
+    ("quotation_english", DOCUMENT_QUOTATION, "Quotation", "en", 1),
 )
 DRAFTS = ("bilingual",)
 
 
 def seed_report_templates(env):
-    """A bilingual template with an archived first version, an available second one and a draft third one, and
-    Vietnamese and English templates with an available version each."""
-    if report_templates_seeded(env):
-        return
+    """A bilingual test report template with an archived first version, an available second one and a draft third
+    one, and Vietnamese and English templates with an available version each."""
+    _seed_templates(env, DOCUMENT_TEST_REPORT)
+
+
+def seed_quotation_templates(env):
+    """Vietnamese and English quotation templates with an available version each. They are seeded once the demo's
+    quotations are sent: ONLYOFFICE does not run while the demo installs, so nothing could print from them."""
+    _seed_templates(env, DOCUMENT_QUOTATION)
+
+
+def _seed_templates(env, seeded_type):
+    """The demo templates of the document type. A template already seeded is left as it is."""
     if not laboratory_bucket.is_ready():
         _logger.warning("The laboratory files bucket does not answer: the demo report templates are not seeded.")
         return
     administrator = env.ref("sol_demo.demo_res_users_administrator")
     xml_ids = []
-    for key, name, language, count in TEMPLATES:
-        template = env[MODEL_REPORT_TEMPLATE].with_user(administrator).create({"name": name, "language": language})
+    for key, document_type, name, language, count in TEMPLATES:
+        if document_type != seeded_type or env.ref(f"sol_demo.demo_report_template_{key}", raise_if_not_found=False):
+            continue
+        template = (
+            env[MODEL_REPORT_TEMPLATE]
+            .with_user(administrator)
+            .create({"name": name, "document_type": document_type, "language": language})
+        )
         xml_ids.append((f"demo_report_template_{key}", template))
         for number in range(1, count + 1):
             version = template.version_ids.filtered(lambda version, number=number: version.number == number)

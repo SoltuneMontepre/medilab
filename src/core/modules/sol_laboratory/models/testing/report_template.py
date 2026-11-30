@@ -15,7 +15,14 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_REPORT_TEMPLATE_VERSION,
     MODEL_TEST_REPORT,
 )
-from odoo.addons.sol_laboratory.constants.report_templates import BLOCK_BINDINGS, DRAFT, SCALAR_BINDINGS
+from odoo.addons.sol_laboratory.constants.report_templates import (
+    AVAILABLE,
+    BLOCK_BINDINGS,
+    DOCUMENT_TEST_REPORT,
+    DRAFT,
+    REQUIRED_BINDINGS,
+    SCALAR_BINDINGS,
+)
 from odoo.addons.sol_laboratory.constants.xml_ids import REPORT_TEMPLATES_FOLDER
 from odoo.addons.sol_laboratory.models.testing.test_report import PRINT_LANGS
 from odoo.addons.sol_laboratory.services import report_docx
@@ -41,7 +48,7 @@ BINDING_LABELS = {
 }
 
 
-# Mẫu Phiếu Kết Quả
+# Mẫu Biểu Mẫu: the DOCX template of a printed document, such as Mẫu Phiếu Kết Quả.
 class ReportTemplate(models.Model, ReportTemplateBase):
     _name = MODEL_REPORT_TEMPLATE
     _inherit = [MODEL_PERMISSION_MIXIN, MODEL_LOCK_MIXIN, MODEL_AUDIT_MIXIN]
@@ -54,6 +61,10 @@ class ReportTemplate(models.Model, ReportTemplateBase):
     if not TYPE_CHECKING:
         # Name administrators know the template by, such as Water testing report.
         name = fields.Char(required=True)
+        # The document the template prints: a test report, or a document another module adds.
+        document_type = fields.Selection(
+            [(DOCUMENT_TEST_REPORT, "Test Report")], string="Document", required=True, default=DOCUMENT_TEST_REPORT
+        )
         # Language of the reports the template prints: Vietnamese, English or both side by side.
         language = fields.Selection(
             [("vi", "Vietnamese"), ("en", "English"), ("bilingual", "Bilingual")], required=True
@@ -94,7 +105,32 @@ class ReportTemplate(models.Model, ReportTemplateBase):
             raise UserError(self.env._("A template keeps the DOCX file it was created with."))
         if "language" in vals and any(template.language != vals["language"] for template in self):
             raise UserError(self.env._("A template keeps its language; create another template for another language."))
+        if "document_type" in vals and any(template.document_type != vals["document_type"] for template in self):
+            raise UserError(self.env._("A template keeps its document; create another template for another document."))
         return super().write(vals)
+
+    def _bindings(self):
+        """The bindings of the template's document, by what they are: the scalar ones a line of text may hold, the
+        block ones that need paragraphs of their own, and the required ones an available version must hold."""
+        self.ensure_one()
+        return {"scalar": SCALAR_BINDINGS, "block": BLOCK_BINDINGS, "required": REQUIRED_BINDINGS}
+
+    def _example_binding_values(self):
+        """Example values a version's preview prints, in the template's languages."""
+        self.ensure_one()
+        return self.env[MODEL_TEST_REPORT]._example_binding_values(self.language)
+
+    @api.model
+    def _available_version(self, document_type, languages):
+        """The latest available version of the first template of the document, in the first of the languages that
+        has one; empty when the document has no available template in them."""
+        for language in languages:
+            templates = self.sudo().search([("document_type", "=", document_type), ("language", "=", language)])
+            for template in templates:
+                versions = template.version_ids.filtered(lambda version: version.state == AVAILABLE)
+                if versions:
+                    return versions.sorted("number")[-1]
+        return self.env[MODEL_REPORT_TEMPLATE_VERSION]
 
     def _starter(self):
         """The DOCX a new template starts from: its title and each binding under its label, in its languages."""
@@ -107,7 +143,7 @@ class ReportTemplate(models.Model, ReportTemplateBase):
             reports._letterhead(labels),
             number,
             scalars,
-            [(name, labels[BINDING_LABELS[name]]) for name in BLOCK_BINDINGS],
+            [("block", name, labels[BINDING_LABELS[name]]) for name in BLOCK_BINDINGS],
         )
 
     def _draft_version(self):

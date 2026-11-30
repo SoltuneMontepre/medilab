@@ -1,0 +1,37 @@
+"""The quotation as a document a template prints, and its data bindings."""
+
+# The document type of the templates that print quotations.
+DOCUMENT_QUOTATION = "quotation"
+# Bindings holding one line of text, by the key of their label.
+QUOTATION_SCALAR_BINDINGS = {
+    "quotation_number": "number",
+    "quotation_date": "date",
+    "validity_date": "validity",
+    "customer_name": "customer",
+    "customer_contact": "contact",
+    "customer_address": "address",
+    "customer_tax_id": "tax_id",
+    "salesperson": "salesperson",
+    "amount_untaxed": "untaxed",
+    "amount_tax": "tax",
+    "amount_total": "total",
+}
+# Bindings holding paragraphs and tables, by the key of their label.
+QUOTATION_BLOCK_BINDINGS = {"lines": "lines", "payment_details": "payment"}
+# The bindings an available template version must hold; a laboratory leaves out any of the others.
+QUOTATION_REQUIRED_BINDINGS = ("quotation_number", "customer_name", "lines", "amount_total")
+# The bindings a new template prints as lines under the quoted lines, right-aligned.
+QUOTATION_TOTAL_BINDINGS = ("amount_untaxed", "amount_tax", "amount_total")
+# The share of the page width each column of the quoted lines takes, and the columns printed centered or right-aligned.
+QUOTATION_COLUMN_WEIGHTS = {
+    "no": 8,
+    "sample_type": 16,
+    "item": 28,
+    "quantity": 9,
+    "unit_price": 13,
+    "discount": 8,
+    "taxes": 9,
+    "amount": 14,
+}
+QUOTATION_CENTERED_COLUMNS = ("no", "quantity", "discount", "taxes")
+QUOTATION_RIGHT_COLUMNS = ("unit_price", "amount")

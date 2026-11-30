@@ -168,6 +168,12 @@ msgid "1-30 days"
 msgstr "1-30 ngày"
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_document.py:0
+msgid "12 Nguyen Hue, District 1, Ho Chi Minh City"
+msgstr "12 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh"
+
+#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_receivable_report__age__31_60
 msgid "31-60 days"
 msgstr "31-60 ngày"
@@ -1492,6 +1498,12 @@ msgid "Before the report"
 msgstr "Trước khi trả kết quả"
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_document.py:0
+msgid "Bottled drinking water"
+msgstr "Nước uống đóng chai"
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_table
 msgid "Browse the catalog"
 msgstr "Xem danh mục"
@@ -2468,6 +2480,12 @@ msgid "Difference"
 msgstr "Chênh lệch"
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_document.py:0
+msgid "Disc.%"
+msgstr "CK %"
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_invoice_adjustment_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sample_collection_start_form
@@ -2562,6 +2580,11 @@ msgstr "Đã Xác Nhận Chênh Lệch"
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_report_template__document_type
+msgid "Document"
+msgstr "Biểu mẫu"
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__customer_status__draft
@@ -2771,6 +2794,30 @@ msgstr "Sự kiện"
 #: model:ir.model.fields.selection,name:sol_commerce.selection__payment_transaction__payos_settlement__exact
 msgid "Exact"
 msgstr "Khớp"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_document.py:0
+msgid "Example Bank 0123456789 – Example Laboratory"
+msgstr "Ngân hàng Mẫu 0123456789 – Phòng thử nghiệm Mẫu"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_document.py:0
+msgid "Example contact"
+msgstr "Người liên hệ mẫu"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_document.py:0
+msgid "Example Customer Co., Ltd."
+msgstr "Công ty TNHH Khách Hàng Mẫu"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_document.py:0
+msgid "Example salesperson"
+msgstr "Nhân viên kinh doanh mẫu"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_account_payment__exceeds_residual
@@ -3638,6 +3685,12 @@ msgstr "Chưa có thời gian trả kết quả chuẩn:"
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_document.py:0
+msgid "No."
+msgstr "STT"
+
+#. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/orders/scheduled_job_collection.py:0
 msgid ""
 "Nobody has claimed the sample collection of order %(order)s, due at "
@@ -4183,6 +4236,12 @@ msgstr "Thanh toán thừa"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_receivable_report__amount_owed
 msgid "Owed"
 msgstr "Còn nợ"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_document.py:0
+msgid "Payment details"
+msgstr "Chi tiết thanh toán"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
@@ -4829,6 +4888,12 @@ msgid "Print quotation"
 msgstr "In báo giá"
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/quotation_report.py:0
+msgid "Print quotations one at a time."
+msgstr "Hãy in từng báo giá một."
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_badge
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_badge__priority
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
@@ -4945,6 +5010,12 @@ msgid "Quotation Code"
 msgstr "Số báo giá"
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_document.py:0
+msgid "Quotation Date"
+msgstr "Ngày báo giá"
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__discount_type
 msgid "Quotation Discount"
 msgstr "Chiết Khấu Báo Giá"
@@ -4953,6 +5024,12 @@ msgstr "Chiết Khấu Báo Giá"
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__quotation_follow_up
 msgid "Quotation Follow Up"
 msgstr "Theo Dõi Báo Giá"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_document.py:0
+msgid "Quotation No."
+msgstr "Số báo giá"
 
 #. module: sol_commerce
 #: model:ir.model,name:sol_commerce.model_medilab_quotation_sampling
@@ -5031,6 +5108,12 @@ msgstr "Thời Điểm Báo Giá"
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__quoted_line_ids
 msgid "Quoted Lines"
 msgstr "Các Dòng Báo Giá"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_document.py:0
+msgid "Quoted Parameters and Packages"
+msgstr "Chỉ tiêu và gói được báo giá"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_account_bank_statement_line__raising_adjustment_ids
@@ -5377,6 +5460,16 @@ msgstr "Phản Hồi"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 msgid "Reply:"
 msgstr "Phản hồi:"
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_ir_actions_report
+msgid "Report Action"
+msgstr "Báo Cáo In"
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_report_template
+msgid "Report Template"
+msgstr "Mẫu Biểu Mẫu"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.support_list
@@ -6056,6 +6149,18 @@ msgstr "Nhiệm Vụ"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_parameter_price_search
 msgid "Tax"
 msgstr "Thuế"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_document.py:0
+msgid "Tax Amount"
+msgstr "Tiền thuế"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_document.py:0
+msgid "Tax ID"
+msgstr "Mã số thuế"
 
 #. module: sol_commerce
 #: model:ir.model,name:sol_commerce.model_medilab_tax_rate
@@ -6843,6 +6948,12 @@ msgid "Unit"
 msgstr "Đơn vị"
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_document.py:0
+msgid "Unit Price"
+msgstr "Đơn giá"
+
+#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__quotation_follow_up__unpaid
 msgid "Unpaid"
 msgstr "Chưa thanh toán"
@@ -6851,6 +6962,12 @@ msgstr "Chưa thanh toán"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "Untaxed amount"
 msgstr "Số tiền chưa thuế"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_document.py:0
+msgid "Untaxed Amount"
+msgstr "Cộng chưa thuế"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_parameter_price_form

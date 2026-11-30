@@ -5,6 +5,8 @@ and the context key naming the one a signer reviewed."""
 DRAFT = "draft"
 AVAILABLE = "available"
 ARCHIVED = "archived"
+# The type of document a template prints. Other modules add the types of their own documents.
+DOCUMENT_TEST_REPORT = "test_report"
 # A binding is a content control whose tag is the prefix followed by the binding's name, such as medilab:customer_name.
 BINDING_TAG_PREFIX = "medilab:"
 # Bindings holding one line of text, which a template may place inside a paragraph.

@@ -43,7 +43,7 @@ The administrator maintains the master data of the Laboratory module: test param
 
 ### Report templates
 
-- **US-AD36** As an administrator, I want to edit and version report templates in ONLYOFFICE and choose which versions are available, so that reports use approved layouts while issued files remain unchanged.
+- **US-AD36** As an administrator, I want to edit and version the templates of test reports and quotations in ONLYOFFICE and choose which versions are available, so that the laboratory's documents use its own approved layouts while issued files remain unchanged.
 
 ## II. Feature details
 
@@ -240,9 +240,10 @@ Acceptance criteria:
 
 | Rule | Description |
 | --- | --- |
-| Template | Maintain DOCX templates for Vietnamese, English and bilingual reports. Edit, comment, co-edit and preview them in ONLYOFFICE. Template administration is a permission held by the administrator and assignable through roles. |
+| Document | A template prints one document: a test report or, with E-commerce, a quotation. **Configuration › Document Templates** lists the templates of every document. [Document templates](../../../specs/document-templates.md) lists each document's bindings. |
+| Template | Maintain DOCX templates for Vietnamese, English and bilingual documents. Edit, comment, co-edit and preview them in ONLYOFFICE. Template administration is a permission held by the administrator and assignable through roles. |
 | Version | Save a draft, validate its required business-data bindings and preview it before making the version available. An available version is immutable; editing creates a new draft version. |
-| Use | New reports use an available version matching their language. Archiving stops its use for new drafts. Existing reports keep the exact template version and business data used for them. |
+| Use | New reports use an available version matching their language, and a quotation the available version of its contact's language. Archiving stops its use for new drafts. Existing reports keep the exact template version and business data used for them. |
 | History | Keep previous template versions and the reports that use them. A template change never regenerates an issued report. |
 
 ```mermaid
