@@ -3347,6 +3347,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
 msgid "Bottled drinking water"
 msgstr ""
@@ -3665,6 +3666,8 @@ msgid "Carried By Me"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_form
 msgid "Carrier"
 msgstr ""
@@ -4363,6 +4366,8 @@ msgid "Contact People"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__contact_person_id
 msgid "Contact Person"
 msgstr ""
@@ -5134,6 +5139,12 @@ msgid "Customers"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
+msgid "Dispatch No."
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_report_template
 #: model:ir.ui.menu,name:sol_laboratory.menu_report_template
 msgid "Document Templates"
@@ -5179,6 +5190,8 @@ msgid "Date End"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
 msgid "Date Sent"
 msgstr ""
@@ -6237,6 +6250,8 @@ msgid "Due %s"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__due_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__due_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__due_date
@@ -7156,6 +7171,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 msgid "Example contact"
 msgstr ""
 
@@ -7168,7 +7184,14 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 msgid "Example sample delivery staff"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
+msgid "Example Subcontractor Co., Ltd."
 msgstr ""
 
 #. module: sol_laboratory
@@ -8769,6 +8792,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__code
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__code
@@ -9950,6 +9974,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
@@ -10505,6 +10530,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 msgid "No."
@@ -11514,6 +11540,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_authorization__parameter_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method__parameter_id
@@ -15401,6 +15428,8 @@ msgid "Results"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
 msgid "Results Expected"
 msgstr ""
@@ -15963,6 +15992,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model,name:sol_laboratory.model_medilab_sample_type
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method_sample_type__sample_type_id
@@ -16842,8 +16872,11 @@ msgid "Sub-groups"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: model:ir.actions.report,name:sol_laboratory.action_report_subcontract_dispatch
 #: model:ir.model,name:sol_laboratory.model_medilab_subcontract_dispatch
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_report_template__document_type__subcontract_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
 msgid "Subcontract Dispatch"
 msgstr ""
@@ -16862,6 +16895,8 @@ msgid "Subcontracted Ways"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: model:ir.model,name:sol_laboratory.model_medilab_subcontractor
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method__subcontractor_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__subcontractor_id
@@ -17321,6 +17356,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__test_ids
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 msgid "Tests"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
+msgid "Tests Sent"
 msgstr ""
 
 #. module: sol_laboratory
