@@ -91,7 +91,7 @@
         <field name="main_group_id" ref="demo_parameter_group_organochlorines" />
     </record>
     <record id="demo_test_parameter_ddt" model="medilab.test.parameter">
-        <field name="name">4,4'-DDT</field>
+        <field name="name">DDT</field>
         <field name="group_ids" eval="[Command.set([ref('demo_parameter_group_organochlorines')])]" />
         <field name="main_group_id" ref="demo_parameter_group_organochlorines" />
     </record>
