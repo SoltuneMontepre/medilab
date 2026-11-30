@@ -18,6 +18,7 @@ from odoo.addons.sol_laboratory.constants.models import (
 from odoo.addons.sol_laboratory.constants.report_templates import (
     AVAILABLE,
     BLOCK_BINDINGS,
+    DOCUMENT_HANDOVER_RECORD,
     DOCUMENT_TEST_REPORT,
     DRAFT,
     REQUIRED_BINDINGS,
@@ -61,9 +62,12 @@ class ReportTemplate(models.Model, ReportTemplateBase):
     if not TYPE_CHECKING:
         # Name administrators know the template by, such as Water testing report.
         name = fields.Char(required=True)
-        # The document the template prints: a test report, or a document another module adds.
+        # The document the template prints: a test report, a handover record, or a document another module adds.
         document_type = fields.Selection(
-            [(DOCUMENT_TEST_REPORT, "Test Report")], string="Document", required=True, default=DOCUMENT_TEST_REPORT
+            [(DOCUMENT_TEST_REPORT, "Test Report"), (DOCUMENT_HANDOVER_RECORD, "Handover Record")],
+            string="Document",
+            required=True,
+            default=DOCUMENT_TEST_REPORT,
         )
         # Language of the reports the template prints: Vietnamese, English or both side by side.
         language = fields.Selection(

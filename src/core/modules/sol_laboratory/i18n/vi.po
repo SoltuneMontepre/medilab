@@ -278,6 +278,12 @@ msgid "'Label %s' % object.code"
 msgstr "'Tem %s' % object.code"
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
+msgid "2 bottles of 500 mL"
+msgstr "2 chai 500 mL"
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_calendar_event_form_quick_create_location
 msgid ""
 "<i class=\"oi oi-filled\" data-icon=\"meeting_room\" title=\"Booked "
@@ -3470,6 +3476,18 @@ msgstr "Mọi cấp đã ký."
 #: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
 msgid "Example approver"
 msgstr "Người duyệt mẫu"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
+msgid "Example contact"
+msgstr "Người liên hệ mẫu"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
+msgid "Example sample delivery staff"
+msgstr "Nhân viên giao nhận mẫu (ví dụ)"
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__status__expected
@@ -7494,6 +7512,12 @@ msgstr "Đã nhận"
 #: code:addons/sol_laboratory/models/sample_collection/committed_date_change.py:0
 msgid "Record how the customer agreed to the new date."
 msgstr "Hãy ghi lại cách khách hàng đã đồng ý với ngày mới."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
+msgid "Record No."
+msgstr "Số biên bản"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form

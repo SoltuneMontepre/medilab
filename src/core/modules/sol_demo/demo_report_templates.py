@@ -12,7 +12,11 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_REPORT_CANDIDATE,
 )
 from odoo.addons.sol_commerce.constants.document_templates import DOCUMENT_QUOTATION
-from odoo.addons.sol_laboratory.constants.report_templates import AVAILABLE, DOCUMENT_TEST_REPORT
+from odoo.addons.sol_laboratory.constants.report_templates import (
+    AVAILABLE,
+    DOCUMENT_HANDOVER_RECORD,
+    DOCUMENT_TEST_REPORT,
+)
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REPORT_REPORT
 from odoo.addons.sol_laboratory.services import laboratory_bucket
 
@@ -26,6 +30,8 @@ TEMPLATES = (
     ("english", DOCUMENT_TEST_REPORT, "Test report", "en", 1),
     ("quotation_vietnamese", DOCUMENT_QUOTATION, "Bảng chào giá", "vi", 1),
     ("quotation_english", DOCUMENT_QUOTATION, "Quotation", "en", 1),
+    ("handover_vietnamese", DOCUMENT_HANDOVER_RECORD, "Biên bản giao nhận mẫu", "vi", 1),
+    ("handover_english", DOCUMENT_HANDOVER_RECORD, "Handover record", "en", 1),
 )
 DRAFTS = ("bilingual",)
 
@@ -36,10 +42,12 @@ def seed_report_templates(env):
     _seed_templates(env, DOCUMENT_TEST_REPORT)
 
 
-def seed_quotation_templates(env):
-    """Vietnamese and English quotation templates with an available version each. They are seeded once the demo's
-    quotations are sent: ONLYOFFICE does not run while the demo installs, so nothing could print from them."""
+def seed_document_templates(env):
+    """Vietnamese and English templates of the quotation and of the handover record, with an available version each.
+    They are seeded once the demo's quotations are sent and its handover records signed: ONLYOFFICE does not run while
+    the demo installs, so nothing could print from them."""
     _seed_templates(env, DOCUMENT_QUOTATION)
+    _seed_templates(env, DOCUMENT_HANDOVER_RECORD)
 
 
 def _seed_templates(env, seeded_type):
