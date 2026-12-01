@@ -1,4 +1,4 @@
-from odoo import api
+from odoo import api, models
 from odoo.api import SUPERUSER_ID
 
 from odoo.addons.sol_commerce.constants.models import MODEL_ACCOUNT_PAYMENT, MODEL_SALE_ORDER
@@ -43,4 +43,6 @@ def _keep_prefilled_addresses(env):
             return customer.with_context(lang=lang)._display_address(without_name=True)
 
         if customer and order.collection_address.replace("\r\n", "\n") in {address(lang) for lang in langs}:
-            order.collection_address = in_every_language(env, address)
+            # The same address in every language changes no collection, so an order whose collection started takes it
+            # too: write past the order's guard on its collection details.
+            models.BaseModel.write(order, {"collection_address": in_every_language(env, address)})
