@@ -93,7 +93,7 @@ class MedilabPortalHome(CustomerPortal):
     def _portal_home_count(self, counter):
         # The same records as Odoo's home counters, counted in full.
         model_name, domain, access = self._prepare_portal_counter_values(counter)
-        if not model_name:
+        if not model_name or isinstance(domain, bool):
             return 0
         model = request_env()[model_name].sudo(request_env().su or access == "sudo")
         if access != "sudo" and isinstance(access, str) and not model.has_access(access):
