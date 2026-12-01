@@ -7,7 +7,7 @@ from odoo.tools.binary import BinaryBytes
 from odoo.tools.pdf import PdfFileWriter
 
 from .demo_orders import _xml_id
-from .demo_results import _enter, _scan
+from .demo_results import _enter, _scan, hand_over
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLE_TEST,
     MODEL_SAMPLE_TYPE,
@@ -166,6 +166,7 @@ def _received_tests(env, customer, kind, parameter, names, quantity, way=None):
     request.sample_ids.with_user(env.ref("sol_demo.demo_res_users_sample_delivery_staff")).action_receive(
         quantity, "good"
     )
+    hand_over(env, request.sample_ids)
     _scan(env, request.sample_ids)
     tests = request.sample_ids.test_ids.sorted("id")
     env[MODEL_TASK].search([("document_model", "=", MODEL_SAMPLE_TEST), ("document_id", "in", tests.ids)]).write(

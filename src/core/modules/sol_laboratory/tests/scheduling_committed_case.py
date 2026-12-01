@@ -243,8 +243,19 @@ class SchedulingCommittedCase(TransactionCase):
         administrator = env.ref(ADMINISTRATOR_PERSON).user_id
         request.with_user(administrator).action_confirm()
         request.sample_ids.with_user(administrator).action_receive("1 vial", "good")
-        env[MODEL_SAMPLE_HANDOVER].search([("sample_id", "in", request.sample_ids.ids)]).write(
-            {"received_at": fields.Datetime.now(), "received_by_id": people[0].id}
+        # Staff hand the samples over to the departments that test them, which have received them.
+        request.sample_ids._mark_labels_printed()
+        env[MODEL_SAMPLE_HANDOVER].create(
+            [
+                {
+                    "sample_id": sample.id,
+                    "department_id": department.id,
+                    "received_at": fields.Datetime.now(),
+                    "received_by_id": people[0].id,
+                }
+                for sample in request.sample_ids
+                for department in sample._test_departments()
+            ]
         )
         tasks = (
             env[MODEL_TASK]
@@ -497,7 +508,7 @@ class SchedulingCommittedCase(TransactionCase):
             self.owned[MODEL_CALENDAR_EVENT] = sorted(set(self.owned.get(MODEL_CALENDAR_EVENT, [])) | set(events.ids))
             folders = env[MODEL_LABORATORY_FOLDER].search([("sample_id", "in", self.owned[MODEL_SAMPLE])])
             self.owned[MODEL_LABORATORY_FOLDER] = folders.ids
-            # Receiving made the handovers; they go with their samples, and their audit rows go below.
+            # The fixture's handovers go with their samples, and their audit rows go below.
             handovers = env[MODEL_SAMPLE_HANDOVER].search([("sample_id", "in", self.owned[MODEL_SAMPLE])])
             self.owned[MODEL_SAMPLE_HANDOVER] = handovers.ids
             self.owned[MODEL_CALENDAR_USER] = env[MODEL_CALENDAR_USER].search([("user_id", "in", user_ids)]).ids
