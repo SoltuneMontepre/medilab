@@ -1,3 +1,4 @@
+from odoo import fields
 from odoo.tests import HttpCase, new_test_user, tagged
 
 from .audit_case import AuditLookup
@@ -16,6 +17,8 @@ class TestAuditDownloads(AuditLookup, RequestCase, HttpCase):
         super().setUpClass()
         cls.report = cls.env.ref(SAMPLE_LABEL_REPORT)
         cls.handover_for(cls.sample).action_sign(b"signature-bytes")
+        # A label prints only for a received sample.
+        cls.sample.write({"status": "received", "received_at": fields.Datetime.now()})
         new_test_user(cls.env, login=LOGIN, password=LOGIN, groups="sol_laboratory.group_role_administrator")
 
     def setUp(self):
