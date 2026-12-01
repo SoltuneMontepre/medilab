@@ -44,7 +44,7 @@
                     <td style="width: 27mm; text-align: right; vertical-align: middle">
                         <img
                             class="medilab_verification_qr"
-                            t-att-src="image_data_uri(report._verification_qr())"
+                            t-att-src="image_data_uri(report._verification_qr_image())"
                             t-att-alt="labels['verification']"
                             style="width: 25mm; height: 25mm"
                         />
