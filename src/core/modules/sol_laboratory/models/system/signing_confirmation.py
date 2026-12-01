@@ -53,6 +53,9 @@ class SigningConfirmation(models.TransientModel, SigningConfirmationBase):
         person = self.env[MODEL_PERSON]._current()
         if not person:
             raise UserError(self.env._("Only a person of the laboratory signs documents."))
+        if not self.code:
+            self.error = self.env._("Enter the code your signing authenticator shows now.")
+            return self._action()
         if error := person._signing_try_code(self.code):
             # Shown on the step again rather than raised, so the count of wrong codes is kept.
             self.write({"code": False, "error": error.args[0]})
