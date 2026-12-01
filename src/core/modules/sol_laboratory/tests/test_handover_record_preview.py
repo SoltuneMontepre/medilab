@@ -2,6 +2,7 @@ from odoo.exceptions import UserError
 from odoo.tests import tagged
 from odoo.tools.binary import BinaryBytes
 
+from .assertions import assert_instance
 from .request_case import RequestCase
 from .signing_ready import SIGNATURE_PNG, make_ready
 from odoo.addons.sol_laboratory.constants.models import (
@@ -28,7 +29,7 @@ class TestHandoverRecordPreview(RequestCase):
         pdf = self.record._preview_pdf(token)
 
         # The test server renders the report without wkhtmltopdf; it is the record's printed layout all the same.
-        self.assertIn(self.record.code.encode(), pdf)
+        self.assertIn(assert_instance(self.record.code, str).encode(), pdf)
         self.assertEqual(self.record._preview_token(), token)
         self.record.sample_ids.quantity = "3 bottles"
         self.assertNotEqual(self.record._preview_token(), token)
