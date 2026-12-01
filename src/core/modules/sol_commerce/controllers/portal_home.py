@@ -5,6 +5,7 @@ from odoo.http import request
 
 from odoo.addons.portal.controllers.portal import CustomerPortal
 from odoo.addons.sol_commerce.constants.portal import ORDER_COUNTER
+from odoo.addons.sol_commerce.services.customer_home import customer_home
 from odoo.addons.sol_laboratory.constants.models import MODEL_CUSTOMER, MODEL_SUBCONTRACT_DISPATCH
 from odoo.addons.sol_laboratory.constants.portal import DISPATCH_COUNTER
 from odoo.addons.sol_laboratory.constants.routes import FRONTEND_PAGE
@@ -34,6 +35,8 @@ class MedilabPortalHome(CustomerPortal):
     def home(self, **kw):
         values = self._prepare_portal_layout_values()
         values.update(self._portal_home_sections(values["portal_entries"], values["portal_cards"]))
+        if values["home_customer"]:
+            values.update(customer_home(request_env(), values["home_documents"], values["home_alerts"]))
         return request.render("sol_commerce.portal_home", values)
 
     def _portal_home_sections(self, entries_by_category, cards):

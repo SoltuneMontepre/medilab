@@ -67,12 +67,31 @@ describe("Portal navigation", () => {
     cy.get(rows).should("not.have.length", 0);
   });
 
-  it("keeps a customer's settings beside their details on the portal home", () => {
+  it("gives a customer an overview of their documents beside their details on the portal home", () => {
     cy.signInAs("customer");
     cy.visit("/my");
     cy.get(".o_portal_doc_spinner").should("not.exist");
-    cy.get("a.o_medilab_home_card[href='/orders'] .o_medilab_home_count").should("be.visible");
+    cy.get("#medilab_home_actions .o_medilab_home_action, #medilab_home_no_action").should("exist");
+    cy.get("#medilab_home_actions .o_medilab_home_action:visible a.btn").each(($button) => {
+      expect($button.find("i.oi[data-icon]"), "action icon").to.have.length(1);
+    });
+    cy.get("a.o_medilab_home_figure").then(($figures) => {
+      const pages = $figures.toArray().map((figure) => figure.getAttribute("href"));
+      expect(pages).to.deep.equal(["/orders", "/my/test-reports", "/my/invoices", "/support"]);
+    });
+    cy.get("a.o_medilab_home_figure[href='/orders'] .o_medilab_home_figure_value").invoke("text").should("match", /^\s*\d+\s*$/);
     cy.get("a.o_medilab_home_card[href='/my/security']").should("not.exist");
+    cy.get("#medilab_home_orders tbody tr").should("have.length.within", 1, 5).first().find(".badge").should("be.visible");
+    cy.get("#medilab_home_orders tbody tr")
+      .first()
+      .find("td:first-child > a")
+      .invoke("attr", "href")
+      .then((href) => {
+        cy.contains("section a", "View all").click();
+        cy.location("pathname").should("eq", "/orders");
+        cy.get(`main table tbody tr td:first-child > a[href^='${href}']`).should("exist");
+      });
+    cy.visit("/my");
     cy.get(".o_medilab_portal_home a.list-group-item[href='/my/security']").click();
     cy.location("pathname").should("eq", "/my/security");
   });
