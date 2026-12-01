@@ -40,7 +40,7 @@
             <ul class="list-group" id="portal-notifications" t-if="notifications">
                 <li class="list-group-item" t-foreach="notifications" t-as="notification" t-att-id="'notification-%s' % notification.id">
                     <a t-att-href="'/my/notifications/%s' % notification.id">
-                        <strong t-out="notification.mail_message_id.reader_subject or notification.mail_message_id.subject or notification.mail_message_id.subtype_id.name" />
+                        <strong t-out="notification.mail_message_id.subject or notification.mail_message_id.subtype_id.name" />
                     </a>
                     <span class="badge text-bg-primary ms-1" t-if="not notification.portal_seen_at">New</span>
                     <span class="text-muted d-block" t-field="notification.mail_message_id.date" />
@@ -54,9 +54,9 @@
     <template id="portal_notification" name="Notification">
         <t t-call="portal.portal_layout">
             <t t-set="additional_title">Notification</t>
-            <h3 id="notification-subject" t-out="message.reader_subject or message.subject or message.subtype_id.name" />
+            <h3 id="notification-subject" t-out="message.subject or message.subtype_id.name" />
             <p class="text-muted" t-field="message.date" />
-            <div id="notification-body" t-out="message.reader_body or message.body" />
+            <div id="notification-body" t-out="message.body" />
             <a href="/my/notifications" class="btn btn-secondary mt-3">Back to notifications</a>
         </t>
     </template>

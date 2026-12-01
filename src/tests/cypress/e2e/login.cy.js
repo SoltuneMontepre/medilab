@@ -6,13 +6,6 @@ describe("Login", () => {
     cy.get("input[name=password]").should("be.visible");
   });
 
-  it("shows the login form in the language of its address", () => {
-    cy.visit("/vi/web/login");
-
-    cy.get("html").should("have.attr", "lang", "vi-VN");
-    cy.contains("button[type=submit]", "Đăng nhập").should("be.visible");
-  });
-
   it("rejects a wrong password", () => {
     cy.visit("/web/login");
 

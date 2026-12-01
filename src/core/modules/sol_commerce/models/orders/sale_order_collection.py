@@ -15,8 +15,6 @@ from odoo.addons.sol_commerce.constants.orders import (
     COLLECTION_TIMES,
     STATUS_DRAFT,
 )
-from odoo.addons.sol_laboratory.fields.written_text import WrittenText
-from odoo.addons.sol_laboratory.services.translations import in_every_language
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_sale_order as SaleOrderCollectionBase
@@ -31,8 +29,8 @@ class SaleOrderCollection(models.Model, SaleOrderCollectionBase):
     if not TYPE_CHECKING:
         # Whether the laboratory picks the samples up or the customer brings them.
         collection_method = fields.Selection(COLLECTION_METHODS, string="Collect Samples At", copy=False, tracking=True)
-        # Where the customer wants the samples picked up; the customer's address it starts with is in every language.
-        collection_address = WrittenText(string="Pickup Address", copy=False, tracking=True, translate=True)
+        # Where the customer wants the samples picked up.
+        collection_address = fields.Text(string="Pickup Address", copy=False, tracking=True)
         # The part of the day the customer prefers for the pickup or the drop-off.
         collection_time = fields.Selection(
             COLLECTION_TIMES, string="Collection Time", default="any", copy=False, tracking=True
@@ -108,23 +106,12 @@ class SaleOrderCollection(models.Model, SaleOrderCollectionBase):
         order.write(
             {
                 "collection_method": previous.collection_method or COLLECTION_PICKUP,
-                "collection_address": order._prefilled_address(previous),
+                "collection_address": previous.collection_address
+                or (order.customer_id and order.customer_id._display_address(without_name=True))
+                or False,
                 "collection_time": previous.collection_time or "any",
                 "collection_note": previous.collection_note or False,
             }
-        )
-
-    def _prefilled_address(self, previous):
-        """The pickup address of the customer's last order, or else the customer's address, in every language, so the
-        country reads in the customer's language whichever language the order was started in."""
-        self.ensure_one()
-        if previous.collection_address:
-            return in_every_language(self.env, lambda lang: previous.with_context(lang=lang).collection_address)
-        customer = self.customer_id
-        if not (customer and customer._display_address(without_name=True)):
-            return False
-        return in_every_language(
-            self.env, lambda lang: customer.with_context(lang=lang)._display_address(without_name=True)
         )
 
     def _save_portal_collection(self, values):
@@ -134,10 +121,7 @@ class SaleOrderCollection(models.Model, SaleOrderCollectionBase):
         if values.get("collection_method") in dict(COLLECTION_METHODS):
             vals["collection_method"] = values["collection_method"]
         if "collection_address" in values:
-            address = (values["collection_address"] or "").replace("\r\n", "\n").strip() or False
-            # An address sent back as it was shown keeps its other languages.
-            if address != ((self.sudo().collection_address or "").strip() or False):
-                vals["collection_address"] = address
+            vals["collection_address"] = (values["collection_address"] or "").strip() or False
         if values.get("collection_time") in dict(COLLECTION_TIMES):
             vals["collection_time"] = values["collection_time"]
         if "collection_note" in values:

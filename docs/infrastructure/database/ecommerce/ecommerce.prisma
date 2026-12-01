@@ -468,8 +468,8 @@ model SaleOrder {
   expected_collection_date DateTime?      @db.Date
   /// pickup when the laboratory picks the samples up, drop_off when the customer brings them; empty until the customer or Sales chooses.
   collection_method String?               @db.VarChar
-  /// Where the customer wants the samples picked up, in each language.
-  collection_address Json?
+  /// Where the customer wants the samples picked up.
+  collection_address String?
   /// The part of the day the customer prefers for the pickup or the drop-off: morning, afternoon or any.
   collection_time   String?               @db.VarChar
   /// What the customer tells collection staff, such as whom to call at the gate.

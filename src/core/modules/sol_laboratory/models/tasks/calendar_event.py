@@ -15,7 +15,6 @@ from odoo.addons.sol_laboratory.constants.models import (
 )
 from odoo.addons.sol_laboratory.constants.scheduling import CALENDAR_SYNC_CONTEXT, CALENDAR_SYNC_TOKEN
 from odoo.addons.sol_laboratory.constants.xml_ids import ADMINISTRATOR_GROUP
-from odoo.addons.sol_laboratory.fields.written_text import WrittenChar
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_calendar_event as CalendarEventBase
@@ -35,8 +34,6 @@ class CalendarEvent(models.Model, CalendarEventBase):
     _mobile_screen = "calendar_event"
 
     if not TYPE_CHECKING:
-        # The title, in every installed language: the system names an event after a task or a booking in each one.
-        name = WrittenChar(translate=True)
         # The planned task this event keeps in step with.
         medilab_task_id = fields.Many2one(MODEL_TASK, ondelete="cascade", index=True)
         # The machine booking whose slot the event shows.

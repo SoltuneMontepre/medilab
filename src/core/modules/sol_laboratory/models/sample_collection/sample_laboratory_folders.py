@@ -18,7 +18,6 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TASK,
 )
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
-from odoo.addons.sol_laboratory.services.translations import in_every_language
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_sample as SampleLaboratoryFoldersBase
@@ -86,6 +85,7 @@ class SampleLaboratoryFolders(models.Model, SampleLaboratoryFoldersBase):
         testers see. Two creations at once make one folder of each category: the second one's creation fails on the
         unique key and Odoo runs its request again, which finds the folders."""
         folders = self.env[MODEL_LABORATORY_FOLDER].sudo()
+        labels = dict(folders._fields["category"]._description_selection(self.env))
         created = folders.browse()
         for sample in self.sudo():
             existing = set(folders.search([("sample_id", "=", sample.id)]).mapped("category"))
@@ -99,12 +99,7 @@ class SampleLaboratoryFolders(models.Model, SampleLaboratoryFoldersBase):
                     )
                 created |= sample._create_laboratory_folder(
                     {
-                        "name": in_every_language(
-                            self.env,
-                            lambda lang, sample=sample, category=category: (
-                                f"{sample.code} {self._folder_category_label(category, lang)}"
-                            ),
-                        ),
+                        "name": f"{sample.code} {labels[category]}",
                         "root": root,
                         "owner_id": owner.id,
                         "sample_id": sample.id,
@@ -113,12 +108,6 @@ class SampleLaboratoryFolders(models.Model, SampleLaboratoryFoldersBase):
                     }
                 )
         return created.with_env(self.env)
-
-    @api.model
-    def _folder_category_label(self, category, lang):
-        """The name of a folder category in the language."""
-        field = self.env[MODEL_LABORATORY_FOLDER]._fields["category"]
-        return dict(field._description_selection(self.with_context(lang=lang).env))[category]
 
     @api.model
     def _follow_assignment(self, tasks):

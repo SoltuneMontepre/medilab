@@ -677,6 +677,11 @@ class TestResult(models.Model, TestResultBase):
             EVENT_TEST_RESULT_REJECTED,
             self,
             f"test_result:{self.id}:rejected",
-            *self._notice_texts("rejected", reason),
+            lambda env: env._(
+                "Result %(result)s was rejected: %(reason)s",
+                result=self.with_context(lang=env.lang)._email_reference(),
+                reason=reason,
+            ),
+            subject=self._email_reference(),
             partners=self.entered_by_id.partner_id,
         )

@@ -76,22 +76,6 @@ class TestLaboratorySampleFolders(LaboratoryFilesCase, RequestCase):
                 self.assertEqual(folder.root, f"{self.sample.code}-{folder.category}")
                 self.assertNotIn(self.sample.customer_sample_name, assert_instance(folder.name, str))
 
-    def test_each_reader_reads_the_folder_category_in_their_language(self):
-        self.env["res.lang"]._activate_lang("vi_VN")
-        self.env["ir.model.fields.selection"].search(
-            [
-                ("field_id.model", "=", MODEL_LABORATORY_FOLDER),
-                ("field_id.name", "=", "category"),
-                ("value", "=", RAW_DATA),
-            ]
-        ).update_field_translations("name", {"vi_VN": "Dữ liệu thô"})
-
-        self.sample.with_user(self.head).with_context(lang="en_US").action_create_laboratory_folders()
-
-        raw_data = self.folders_of(self.sample).filtered(lambda folder: folder.category == RAW_DATA)
-        self.assertEqual(raw_data.with_context(lang="vi_VN").name, f"{self.sample.code} Dữ liệu thô")
-        self.assertEqual(raw_data.with_context(lang="en_US").name, f"{self.sample.code} Raw Data")
-
     def test_creating_the_folders_twice_adds_no_second_folder_of_a_category(self):
         self.sample.with_user(self.head).action_create_laboratory_folders()
         folders = self.folders_of(self.sample)

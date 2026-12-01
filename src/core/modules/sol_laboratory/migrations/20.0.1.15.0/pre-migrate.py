@@ -57,18 +57,11 @@ def _flags(rule):
     return bool(rule["recursive"]), bool(rule["enabled"])
 
 
-def _folder_name(name):
-    # A folder's name is kept in every language since 20.0.1.71.0; it is named in English.
-    if isinstance(name, dict):
-        return name.get("en_US") or next(iter(name.values()), "")
-    return name
-
-
 def _conflicts_message(conflicts):
     lines = [CONFLICTS_HEADING]
     for (folder_id, kind, pattern), rules in conflicts.items():
         flags = ", ".join(
             "rule {} (include subfolders {}, enabled {})".format(rule["id"], *_flags(rule)) for rule in rules
         )
-        lines.append(f"Folder {folder_id} {_folder_name(rules[0]['folder_name'])!r}, {kind} {pattern!r}: {flags}")
+        lines.append(f"Folder {folder_id} {rules[0]['folder_name']!r}, {kind} {pattern!r}: {flags}")
     return "\n".join(lines)

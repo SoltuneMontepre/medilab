@@ -1,6 +1,8 @@
 from typing import TYPE_CHECKING
 from urllib.parse import urlencode
 
+from markupsafe import Markup
+
 from odoo import api, models
 from odoo.tools import formataddr, html2plaintext
 
@@ -13,7 +15,6 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_RES_USERS,
 )
 from odoo.addons.sol_laboratory.constants.notifications import VIETNAM_ZONE
-from odoo.addons.sol_laboratory.services.notice_text import notice_html
 from odoo.addons.sol_laboratory.services.staff_language import staff_lang
 
 if TYPE_CHECKING:
@@ -28,6 +29,13 @@ PREFERENCES_PATH = "/odoo/action-sol_laboratory.action_medilab_notification_pref
 # The fields that name the person in charge of a document, in the order they are looked for.
 RESPONSIBLE_FIELDS = ("user_id", "invoice_user_id")
 PREHEADER_LENGTH = 140
+
+
+def _html(text):
+    """The text of a notice as HTML: a message body is already HTML, a sentence becomes a paragraph."""
+    if isinstance(text, Markup):
+        return text
+    return Markup("<p>%s</p>") % (text or "")
 
 
 # Thông Báo
@@ -72,7 +80,7 @@ class MailMessageEmail(models.Model, MailMessageBase):
                 {
                     "title": title,
                     "reference": reference,
-                    "body": notice_html(text),
+                    "body": _html(text),
                     "facts": message._notice_facts(document) if customer else [],
                     "button": button,
                     "customer": customer,

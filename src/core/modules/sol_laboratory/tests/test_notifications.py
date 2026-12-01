@@ -91,26 +91,6 @@ class TestNotifications(TransactionCase):
         mine = first.notification_ids.filtered(lambda item: item.res_partner_id == self.user.partner_id)
         self.assertEqual(len(mine), 1)
 
-    def test_a_notice_the_system_writes_is_kept_in_every_language(self):
-        self.env["res.lang"]._activate_lang("vi_VN")
-        self.user.lang = "en_US"
-        words = {"en_US": ("Reminder", "Weigh the sample"), "vi_VN": ("Nhắc việc", "Cân mẫu")}
-
-        message = self.env["mail.message"].raise_event(
-            EVENT_TASK_REMINDER,
-            self._task(),
-            "every-language",
-            lambda env: words[env.lang][1],
-            subject=lambda env: words[env.lang][0],
-            partners=self.user.partner_id,
-        )
-
-        self.assertEqual(message.subject, "Reminder")
-        self.assertIn("Weigh the sample", assert_instance(message.body, str))
-        vietnamese = message.with_context(lang="vi_VN")
-        self.assertEqual((vietnamese.reader_subject, vietnamese.reader_body), ("Nhắc việc", "<p>Cân mẫu</p>"))
-        self.assertEqual(message.with_context(lang="en_US").reader_subject, "Reminder")
-
     def test_a_mandatory_channel_cannot_be_turned_off(self):
         event = self.env["mail.message.subtype"]._event(EVENT_TEST_REPORT_ISSUED)
         with self.assertRaises(UserError):
@@ -650,9 +630,7 @@ class TestBrevoWebhook(HttpCase):
     def test_opening_the_corrected_address_confirmation_link_resumes_email(self):
         partner = self.env["res.partner"].create({"name": "Confirmed customer", "email": "old@example.com"})
         partner.email_bounced = True
-        with patch(
-            "odoo.addons.sol_laboratory.models.notifications.res_partner.secrets.token_urlsafe", return_value="token"
-        ):
+        with patch("odoo.addons.sol_laboratory.models.notifications.res_partner.secrets.token_urlsafe", return_value="token"):
             partner.write({"email": "new@example.com"})
 
         response = self.url_open("/medilab/email/confirm/token")

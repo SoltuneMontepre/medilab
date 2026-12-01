@@ -33,23 +33,9 @@ class TestResultNotification(models.Model, TestResultNotificationBase):
             EVENT_TEST_RESULT_SENT,
             result,
             f"test_result:{result.id}:{result.document_version}:sent",
-            *result._notice_texts("sent"),
+            lambda env: env._(
+                "Result %s was sent for approval.", result.with_context(lang=env.lang)._email_reference()
+            ),
+            subject=result._email_reference(),
             partners=heads,
         )
-
-    def _notice_texts(self, kind, reason=None):
-        """The text and subject of the notice that the result was sent or rejected, as functions of the environment
-        that writes them, so each reader reads the parameter in their language. A rejection gives its reason."""
-        self.ensure_one()
-        result = self.sudo()
-
-        def subject(env):
-            return result.with_context(lang=env.lang)._email_reference()
-
-        if kind == "rejected":
-            given = reason if reason is not None else result._approval_rejection_reason()
-            return (
-                lambda env: env._("Result %(result)s was rejected: %(reason)s", result=subject(env), reason=given),
-                subject,
-            )
-        return lambda env: env._("Result %s was sent for approval.", subject(env)), subject

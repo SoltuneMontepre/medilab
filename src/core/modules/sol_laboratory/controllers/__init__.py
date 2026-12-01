@@ -36,7 +36,6 @@ from . import (
     laboratory_mobile_updates,
     laboratory_sync_compatibility,
     laboratory_sync_updates,
-    login,
     medilab_sync_setup,
     portal,
     report,

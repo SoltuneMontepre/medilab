@@ -24,7 +24,6 @@ from . import (
     test_invoice_template,
     test_invoices,
     test_notice_email,
-    test_notice_language,
     test_notice_portal,
     test_notification_portal,
     test_notification_preferences,
