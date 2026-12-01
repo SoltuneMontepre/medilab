@@ -52,6 +52,8 @@
 - **Reference quotation.** The laboratory's reference quotation prints the quotation's validity date, who quoted with phone and e-mail, an opening greeting, the sample name beside each parameter, and a closing note that the price includes VAT and the sampling fee. Which of these does the quotation PDF print?
 - **A package with parameters a customer cannot order.** [Accreditation](../docs/functional/laboratory_module/features/admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28) shows a customer only the parameters of a package they can order, priced as their sum, while Sales orders the whole package. On the demo, Heavy metals in water holds Lead, Cadmium and Arsenic, but no certificate covers Cadmium or Arsenic on any water, so the portal offers it as Lead alone at 280,000 ₫ and Sales adds all three at 760,000 ₫ (#757). A customer's cart and its quotation agree, since both hold Lead only. Should the portal hide such a package, show it whole and refuse it, or keep offering the part the customer can order; and should the demo package or the demo accreditation change so the package is ordered whole?
 - **Down payment lines on a printed order.** The PDF of an order with a verified advance lists Odoo's Down Payments section with a quantity of 0 and a unit price with six decimals. Does the PDF hide it, as the Order Lines tab does?
+- **The Results label of an order.** The order form shows a third label, **Results** (Kết quả), beside **Customer sees** and **Quotation**, which the documents do not describe; a completed order shows it as sent. Which values does it take, and does sent mean the report is issued or delivered? (blocks US-S18)
+
 
 ## Related documents
 
