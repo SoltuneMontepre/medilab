@@ -4504,7 +4504,6 @@ msgstr "Đang dùng"
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine_booking__status__in_progress
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_task__status__in_progress
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_home_dispatches
 msgid "In progress"
 msgstr "Đang thực hiện"
 
@@ -13315,6 +13314,8 @@ msgid "Results Expected"
 msgstr "Dự kiến có kết quả"
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/controllers/dispatch_portal.py:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_home_dispatches
 msgid "Results due"
 msgstr "Kết quả cần trả"
@@ -18448,6 +18449,8 @@ msgid "On Time (%)"
 msgstr "Đúng hạn (%)"
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/controllers/dispatch_portal.py:0
 #: code:addons/sol_laboratory/models/system/overview.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic__overdue
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_testing_statistic__kind__overdue

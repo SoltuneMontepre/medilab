@@ -64,8 +64,8 @@ class TestPortalHomeSubcontractor(HttpCase, DispatchCase):
             [
                 ("/my/dispatches", "0 All dispatches"),
                 ("/my/dispatches?status=sent", "0 Awaiting receipt"),
-                ("/my/dispatches?status=received", "0 In progress"),
-                ("/my/dispatches", "0 Overdue"),
+                ("/my/dispatches?status=due", "0 Results due"),
+                ("/my/dispatches?status=overdue", "0 Overdue"),
             ],
         )
         self.assertIn("No dispatch is waiting for you to confirm its receipt.", " ".join(self.words(AWAITING, page)))
@@ -89,6 +89,24 @@ class TestPortalHomeSubcontractor(HttpCase, DispatchCase):
         page = self.home()
         self.assertNotIn(dispatch.code, self.words(AWAITING, page))
         self.assertIn(dispatch.code, self.words(DUE, page))
+
+    def assert_each_figure_lists_what_it_counts(self):
+        for url, text in self.figures():
+            with self.subTest(figure=text):
+                rows = html.fromstring(self.url_open(url).text).xpath("//table/tbody/tr")
+                self.assertIsInstance(rows, list)
+                self.assertEqual(len(rows), int(text.split()[0]))
+
+    def test_each_figure_lists_the_dispatches_it_counts(self):
+        # Expected on 2026-10-16, so overdue today.
+        dispatch = self.receive_dispatch(self.outsource())
+        self.assertIn("1 Overdue", [text for _url, text in self.figures()])
+        self.assert_each_figure_lists_what_it_counts()
+
+        self.enter_on_portal(dispatch, "7")
+
+        self.assertIn("0 Overdue", [text for _url, text in self.figures()])
+        self.assert_each_figure_lists_what_it_counts()
 
     def test_a_rejected_result_shows_its_reason_and_never_the_customer(self):
         dispatch = self.receive_dispatch(self.outsource())
