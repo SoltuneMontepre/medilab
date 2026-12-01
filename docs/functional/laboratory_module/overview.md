@@ -76,6 +76,7 @@ stateDiagram-v2
 - Without E-commerce, staff holding the permission `test_request.create.all` create a test request directly with its samples and selected ways, and confirm it.
 - Standalone test requests compute their `Priority Order` flag automatically from `requested_date < standard_return_date` (`turnaround_days` from their testing ways), and requests created from an order carry the order's accepted priority decision. Order lists and test requests display a distinct priority badge, an order says Priority or Priority requested next to its name, and priority work sorts first.
 - The samples of a confirmed test request can be received once any order payment hold is cleared; receiving a sample of a draft request is refused.
+- A test request's code never changes once it is created, since its sample labels print it. Its customer and request date change only while it is a draft without an order; an order's customer changes only through a revised quotation.
 
 ### Sample
 
