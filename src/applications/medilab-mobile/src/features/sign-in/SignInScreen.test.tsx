@@ -5,7 +5,16 @@ import { fakeMediLab, kept, refusal } from "../../testing/fakeMediLab";
 import { GREETING, home } from "../../testing/home";
 import { renderApp } from "../../testing/renderApp";
 
-jest.mock("../../config", () => ({ serverUrl: "https://lab.example" }));
+// A development build unless a test says the build is a release.
+const mockConfig = { serverUrl: "https://lab.example", serverChangeable: true };
+jest.mock("../../config", () => ({
+  get serverUrl() {
+    return mockConfig.serverUrl;
+  },
+  get serverChangeable() {
+    return mockConfig.serverChangeable;
+  },
+}));
 jest.mock("expo-router", () => ({ router: { push: jest.fn() }, useFocusEffect: jest.fn() }));
 
 const SIGNED_IN = {
@@ -26,7 +35,10 @@ async function signIn(login = "demo.tester", password = TYPED) {
 }
 
 describe("SignInScreen", () => {
-  beforeEach(() => kept().clear());
+  beforeEach(() => {
+    kept().clear();
+    mockConfig.serverChangeable = true;
+  });
 
   it("keeps the device key in secure storage and never the password", async () => {
     const mediLab = fakeMediLab(SIGNED_IN, ...home());
@@ -117,5 +129,29 @@ describe("SignInScreen", () => {
 
     expect(mediLab.sent[0].url).toBe("https://other.example/medilab/api/v1/sign-in");
     expect(kept().get("medilab.server_url")).toBe("https://other.example");
+  });
+
+  it("signs a release build in on its own server and offers no other", async () => {
+    mockConfig.serverChangeable = false;
+    const mediLab = fakeMediLab(SIGNED_IN, ...home());
+    await renderApp();
+
+    expect(await screen.findByLabelText("Tên đăng nhập")).toBeOnTheScreen();
+    expect(screen.queryByText(/Máy chủ:/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Đổi máy chủ" })).toBeNull();
+    await signIn();
+
+    expect(mediLab.sent[0].url).toBe("https://lab.example/medilab/api/v1/sign-in");
+  });
+
+  it("signs a release build in on its own server even when an earlier build kept another", async () => {
+    mockConfig.serverChangeable = false;
+    kept().set("medilab.server_url", "https://other.example");
+    const mediLab = fakeMediLab(SIGNED_IN, ...home());
+    await renderApp();
+
+    await signIn();
+
+    expect(mediLab.sent[0].url).toBe("https://lab.example/medilab/api/v1/sign-in");
   });
 });

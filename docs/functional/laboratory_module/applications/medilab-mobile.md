@@ -39,7 +39,7 @@ The app looks and moves like the web, following [UX and UI](../../../conventions
 
 | Rule        | Description |
 | ----------- | ----------- |
-| Server      | The MediLab address is filled in for the build and can be changed; production must use HTTPS. |
+| Server      | The MediLab address is built into the app. A release build signs in only there, over HTTPS, and the sign-in screen asks for nothing but the login and password. A development build, or one made for a MediLab served over HTTP, shows the address and lets the person change it. |
 | Login       | The person signs in with their MediLab login and password. The phone gets its own device key, kept in the phone's secure storage; the password is never stored. |
 | Who         | Only people with an internal user sign in. A customer, a subcontractor or a portal user is refused. |
 | Device      | The phone is a device of the REST API, like a computer running [Medilab Sync](medilab-sync.md): an administrator sees it with the person's other devices and revokes it. A revoked device or an archived user is refused at the next call; the app removes the key and returns to sign-in. |
