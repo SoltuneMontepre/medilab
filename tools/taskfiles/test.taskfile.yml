@@ -12,14 +12,17 @@ vars:
   CORE_MODULES: '{{.MODULES | default (without (splitList "," .ALL_MODULES) .EXCLUDE | join ",")}}'
   CORE_TEST_MODULES: '{{.TEST_MODULES | default .CORE_MODULES}}'
   TAGS: '{{range $i, $m := splitList "," .CORE_TEST_MODULES}}{{if $i}},{{end}}/{{$m}}{{end}}'
-  INSTALL_COVERAGE: '{{.INSTALL_COVERAGE | default "true"}}'
+  REUSE: '{{.REUSE | default "false"}}'
+  INSTALL_COVERAGE: '{{if eq .REUSE "true"}}false{{else}}{{.INSTALL_COVERAGE | default "true"}}{{end}}'
+  TEST_TAGS: '{{.TEST_TAGS | default ""}}'
   TEST_DB: '{{.MEDILAB_TEST_DB | default "medilab_test"}}'
   RUNNER: "{{.RUNNER | default 1}}"
   RUNNERS: "{{.RUNNERS | default 1}}"
-  TEST_SHARDS: 4
+  TEST_SHARDS: "{{if .TEST_TAGS}}1{{else}}4{{end}}"
   TOTAL_SHARDS: "{{mul .RUNNERS .TEST_SHARDS}}"
-  SHARD_NUMBERS: "{{range $i := until .TEST_SHARDS}}{{add (mul (sub $.RUNNER 1) $.TEST_SHARDS) $i 1}} {{end}}"
+  SHARD_NUMBERS: "{{range $i := until (atoi .TEST_SHARDS)}}{{add (mul (sub $.RUNNER 1) $.TEST_SHARDS) $i 1}} {{end}}"
   TEST_RUN_DIR: /var/lib/odoo/{{.TEST_DB}}-run
+  NO_INSTALLED_COPY: 3
   ODOO_SCRIPTS: /opt/medilab/scripts
   TEST_COVERAGE_DIR: .local/core-test-coverage
   TEST_ENV: '-v "{{.ROOT_DIR}}/{{.TEST_COVERAGE_DIR}}:/opt/medilab/test-deps:ro" -e PYTHONPATH=/opt/medilab/test-deps:/opt/python-packages -e "TEST_DB=$TEST_DB" -e "TEST_RUN_DIR=$TEST_RUN_DIR" -e "MODULES=$MODULES" -e "SHARD_NUMBERS=$SHARD_NUMBERS"'
@@ -69,7 +72,7 @@ tasks:
       - python tools/scripts/test_cypress_skills.py
 
   test:core:
-    desc: "Run the tests of every module in src/core/modules.txt with coverage, split over parallel shards in throwaway databases; task test:core MODULES=a,b or EXCLUDE=a limits the modules, TEST_MODULES=a runs the tests of only some of them, RUNNER=2 RUNNERS=3 runs this machine's share of the shards, INSTALL_COVERAGE=false installs without coverage"
+    desc: "Run the tests of every module in src/core/modules.txt with coverage, split over parallel shards in throwaway databases; task test:core MODULES=a,b or EXCLUDE=a limits the modules, TEST_MODULES=a runs the tests of only some of them, TEST_TAGS=/module:Class runs only those Odoo test tags in one shard, REUSE=true starts from the installed copy of the last run while the modules' files outside tests are unchanged, RUNNER=2 RUNNERS=3 runs this machine's share of the shards, INSTALL_COVERAGE=false installs without coverage"
     silent: true
     env:
       TEST_DB: '{{.TEST_DB}}'
@@ -77,6 +80,7 @@ tasks:
       MODULES: '{{.CORE_MODULES}}'
       TEST_MODULES: '{{.CORE_TEST_MODULES}}'
       TAGS: '{{.TAGS}}'
+      TEST_TAGS: '{{.TEST_TAGS}}'
       INSTALL_COVERAGE: '{{.INSTALL_COVERAGE}}'
       SHARD_NUMBERS: '{{.SHARD_NUMBERS}}'
       TOTAL_SHARDS: '{{.TOTAL_SHARDS}}'
@@ -88,9 +92,26 @@ tasks:
       - 'uv pip install --target {{.TEST_COVERAGE_DIR}} --python-version 3.12 --python-platform linux --no-deps --only-binary :all: coverage==7.10.7'
       - python tools/scripts/local_compose.py run --rm -T garage-setup
       - . {{.LOG}} && log_step "Splitting the test classes into {{.TOTAL_SHARDS}} shards"
-      - python tools/scripts/local_compose.py run --rm -T --entrypoint python3 odoo {{.ODOO_SCRIPTS}}/test_shards.py "$TEST_MODULES" "$TOTAL_SHARDS" "$TEST_RUN_DIR/shards"
-      - . {{.LOG}} && log_step "Installing $MODULES"
-      - python tools/scripts/local_compose.py run --rm -T --user root {{.TEST_ENV}} -e "TAGS=$TAGS" -e "INSTALL_COVERAGE=$INSTALL_COVERAGE" --entrypoint bash odoo {{.ODOO_SCRIPTS}}/test_core_install.sh
+      - python tools/scripts/local_compose.py run --rm -T --entrypoint python3 odoo {{.ODOO_SCRIPTS}}/test_shards.py "$TEST_MODULES" "$TOTAL_SHARDS" "$TEST_RUN_DIR/shards" "$TEST_TAGS"
+      - |
+        set -e
+        . {{.LOG}}
+        restored={{.NO_INSTALLED_COPY}}
+        if [ "{{.REUSE}}" = true ]; then
+          restored=0
+          python tools/scripts/core_test_guard.py restore || restored=$?
+        fi
+        if [ "$restored" -eq 0 ]; then
+          log_step "Reusing the installed copy of $MODULES"
+        elif [ "$restored" -eq {{.NO_INSTALLED_COPY}} ]; then
+          log_step "Installing $MODULES"
+          python tools/scripts/local_compose.py run --rm -T --user root {{.TEST_ENV}} -e "TAGS=$TAGS" -e "INSTALL_COVERAGE=$INSTALL_COVERAGE" --entrypoint bash odoo {{.ODOO_SCRIPTS}}/test_core_install.sh
+          if [ "{{.REUSE}}" = true ]; then
+            python tools/scripts/core_test_guard.py save
+          fi
+        else
+          exit "$restored"
+        fi
       - python tools/scripts/core_test_guard.py clone
       - . {{.LOG}} && log_step "Running shards {{trim .SHARD_NUMBERS}} of {{.TOTAL_SHARDS}}"
       - task: test:core:shards
@@ -153,6 +174,19 @@ tasks:
       - docker run --rm -v "{{.ROOT_DIR}}/src/core/modules:/mnt/extra-addons" -v "{{.ROOT_DIR}}/tools/scripts:{{.ODOO_SCRIPTS}}:ro" -v "{{.ROOT_DIR}}/{{.COVERAGE_DIR}}:/coverage" -v "{{.ROOT_DIR}}/{{.TEST_COVERAGE_DIR}}:/opt/medilab/test-deps:ro" -e PYTHONPATH=/opt/medilab/test-deps {{.COVERAGE_IMAGE}} bash {{.ODOO_SCRIPTS}}/test_core_coverage.sh /coverage
       - sed -i 's|filename=.|&src/core/modules/|' {{.COVERAGE_REPORT}}
       - . {{.LOG}} && log_ok "Coverage report in {{.COVERAGE_REPORT}}."
+
+  test:core:forget:
+    desc: "Remove the installed copy that task test:core REUSE=true keeps between runs"
+    silent: true
+    env:
+      TEST_DB: '{{.TEST_DB}}'
+      TEST_RUN_DIR: '{{.TEST_RUN_DIR}}'
+      MODULES: '{{.CORE_MODULES}}'
+      SHARD_NUMBERS: '{{.SHARD_NUMBERS}}'
+    cmds:
+      - python tools/scripts/local_compose.py up -d --wait postgres
+      - python tools/scripts/core_test_guard.py forget
+      - . {{.LOG}} && log_ok "Installed copy removed."
 
   test:core:clean:
     internal: true
