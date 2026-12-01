@@ -78,6 +78,17 @@ class TestAuditIntegrations(AuditLookup, HttpCase):
         entry = self.entries(self.task, "integration")
         self.assertEqual(entry.note, "Email sent: Calibration")
 
+    def test_the_note_of_a_sent_email_reads_in_each_language(self):
+        self.env["res.lang"]._activate_lang("vi_VN")
+        mail = self.email("sent-language")
+
+        with mail_server(return_value="<sent-language@example.com>"):
+            mail.send()
+
+        entry = self.entries(self.task, "integration")
+        self.assertEqual(entry.with_context(lang="vi_VN").note, "Đã gửi email: Calibration")
+        self.assertEqual(entry.with_context(lang="en_US").note, "Email sent: Calibration")
+
     def test_an_email_the_server_refuses_is_an_error_on_its_document(self):
         mail = self.email("refused")
 

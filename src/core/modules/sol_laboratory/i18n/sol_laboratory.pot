@@ -10874,6 +10874,8 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/audit_change.py:0
 #: code:addons/sol_laboratory/static/src/views/trend/trend_model.js:0
 msgid "No"
 msgstr ""
@@ -21308,6 +21310,8 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/audit_change.py:0
 #: code:addons/sol_laboratory/static/src/views/trend/trend_model.js:0
 msgid "Yes"
 msgstr ""
@@ -21606,4 +21610,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_mail_mail__reader_subject
 #: model:ir.model.fields,field_description:sol_laboratory.field_mail_message__reader_subject
 msgid "Notice Title"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_change__old_text
+msgid "Before"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_change__new_text
+msgid "After"
 msgstr ""

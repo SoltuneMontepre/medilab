@@ -2739,8 +2739,8 @@ model AuditEntry {
   parent_id      Int?
   /// The job run that acted, when a MediLab job acted; empty for another Odoo cron.
   job_run_id     Int?
-  /// What happened, for actions without field changes, such as an integration error.
-  note           String?       @db.Text
+  /// What happened, for actions without field changes, such as an integration error, in each language.
+  note           Json?
   /// The Odoo user who acted.
   user           User?         @relation("AuditUser", fields: [user_id], references: [id], onDelete: Restrict)
   /// The job run that acted.
