@@ -95,6 +95,16 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
     def _is_package_part(self):
         return bool(self.linked_line_id or self.linked_virtual_id)
 
+    def _get_sale_order_line_multiline_description_sale(self):
+        # A package's parameter is part of the package, not an option for it, and shows under it; it keeps only its
+        # own description, so each reader reads the parameter's name in their language.
+        if not self._is_package_part():
+            return super()._get_sale_order_line_multiline_description_sale()
+        parts: list[str] = [self._get_sale_order_line_multiline_description_variants() or ""]
+        if self.product_id.description_sale:
+            parts.insert(0, str(self.product_id.get_product_multiline_description_sale(with_display_name=False)))
+        return "\n".join(part for part in parts if part)
+
     def _is_catalog_line(self):
         template = self.product_id.product_tmpl_id or self.product_template_id
         return bool(template.parameter_id or template.service_package_id)
@@ -622,6 +632,7 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
                     "parameter_method_id": line.parameter_method_id.id,
                     "price_unit": line.price_unit,
                     "technical_price_unit": line.technical_price_unit,
+                    "manual_price": line.manual_price,
                     "discount": line.discount,
                     "tax_ids": [Command.set(persisted_ids(line.tax_ids))],
                     "sequence": line.sequence,

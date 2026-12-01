@@ -67,6 +67,28 @@ class TestPricePeriod(OrderCase):
         self.assertEqual(before._catalog_lines().price_unit, 150000)
         self.assertEqual(after._catalog_lines().price_unit, 170000)
 
+    def test_a_claimed_cart_is_quoted_at_the_price_in_force_when_the_quotation_is_sent(self):
+        self.lead_price.period_ids.valid_from = self.today - timedelta(days=10)
+        order = self.make_quotable_order()
+        self.lead_price.list_price = 170000
+
+        order.with_user(self.sales).action_send_quotation()
+
+        self.assertEqual(order._catalog_lines().price_unit, 170000)
+        self.assertEqual(order.amount_untaxed, 170000)
+        self.assertEqual(order._latest_quotation().amount_total, order.amount_total)
+
+    def test_a_price_sales_set_is_kept_when_the_quotation_is_sent(self):
+        self.lead_price.period_ids.valid_from = self.today - timedelta(days=10)
+        order = self.make_quotable_order()
+        line = order._catalog_lines()
+        line.with_user(self.sales).price_unit = 140000
+        self.lead_price.list_price = 170000
+
+        order.with_user(self.sales).action_send_quotation()
+
+        self.assertEqual(line.price_unit, 140000)
+
     def test_a_sent_quotation_keeps_its_price_when_a_new_period_starts(self):
         order = self.make_quotable_order()
         order.with_user(self.sales).action_send_quotation()

@@ -77,6 +77,7 @@ class TestOrderDates(OrderCase):
         self.assertGreater(committed, requested)
 
     def test_without_an_advance_the_turnaround_counts_from_the_pickup(self):
+        self.allow_credit()
         order = self.make_quotable_order()
         requests = self.env[MODEL_TEST_REQUEST]
         requested = requests._date_after_working_days(order.expected_collection_date, order.turnaround_days)
@@ -93,6 +94,7 @@ class TestOrderDates(OrderCase):
     def test_after_midnight_in_the_laboratory_the_turnaround_counts_from_the_new_day(self):
         # 17:30 UTC on 25 November is 00:30 on the 26th in Vietnam.
         self.env.company.tz = VIETNAM_ZONE
+        self.allow_credit()
         order = self.make_quotable_order()
         order.write({"advance_method": "none", "user_id": self.head.id})
 

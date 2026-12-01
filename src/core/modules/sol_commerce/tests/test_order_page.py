@@ -42,3 +42,17 @@ class TestOrderPage(PortalCase):
         self.assertIn(format_date(self.env, order.submitted_at), text)
         self.assertIn("Quotation deadline", text)
         self.assertIn(format_date(self.env, order.payment_deadline), text)
+
+    def dates(self, order):
+        return self.find(self.tree(f"/orders/{order.id}"), "//dl[@id='order_dates']")[0].text_content()
+
+    def test_a_reordered_draft_shows_no_expected_return_date_until_the_quotation_is_sent(self):
+        sent = self.sent_order()
+        self.assertIn("Expected return date", self.dates(sent))
+
+        self.post(f"/orders/{sent.id}/reorder", f"/orders/{sent.id}")
+        draft = sent.search([("reordered_from_id", "=", sent.id)])
+
+        # The draft's return date is only an estimate, which the cart does not show either.
+        self.assertTrue(draft.committed_date)
+        self.assertNotIn("Expected return date", self.dates(draft))

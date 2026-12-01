@@ -31,8 +31,8 @@ class Task(models.Model, TaskBase):
             self.env[MODEL_SALE_ORDER].browse(quotations.sudo().mapped("document_id")).action_claim()
         others = self - quotations
         if others:
-            return super(Task, others).action_claim()
-        return True
+            super(Task, others).action_claim()
+        return self._claimed_action()
 
     def write(self, vals):
         result = super().write(vals)

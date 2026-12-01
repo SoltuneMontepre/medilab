@@ -1,5 +1,7 @@
 from datetime import date, datetime, timedelta
 
+from lxml import etree
+
 from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import Form, tagged
@@ -102,34 +104,18 @@ class TestQuotationSendDialog(OrderCase):
         self.assertEqual(order.partner_id.phone, "0909123456")
         self.assertEqual(order._latest_quotation().status, "sent")
 
-    def test_a_percentage_or_a_fixed_amount_comes_off_the_whole_quotation(self):
-        order = self.make_quotable_order()
-        untaxed = order.amount_untaxed
-        form = self.dialog(order)
-        form.discount_type = "percentage"
-        form.discount_percentage = 10
-        form.save().action_apply_discount()
-        self.assertAlmostEqual(order.amount_untaxed, untaxed * 0.9)
-        discounted = order.amount_untaxed
+    def test_the_dialog_changes_the_order_only_when_sending(self):
+        # The quotation discount is given on the order form, so no button of the dialog but Send writes a discount.
+        buttons = etree.fromstring(self.env[MODEL_QUOTATION_SEND].get_view(view_type="form")["arch"]).xpath("//button")
+        assert isinstance(buttons, list)
+        names = {
+            button.get("name") or button.get("special") or ""
+            for button in buttons
+            if isinstance(button, etree._Element)
+        }
 
-        form = self.dialog(order)
-        form.discount_type = "amount"
-        form.discount_amount = 1000
-        form.save().action_apply_discount()
-        self.assertLess(order.amount_untaxed, discounted)
-
-    def test_a_discount_out_of_range_is_refused(self):
-        order = self.make_quotable_order()
-        for discount_type, field, value, message in (
-            ("percentage", "discount_percentage", 120, "between 0 and 100"),
-            ("amount", "discount_amount", order.amount_untaxed + 1, "at most the untaxed total"),
-        ):
-            with self.subTest(discount_type=discount_type):
-                form = self.dialog(order)
-                form.discount_type = discount_type
-                setattr(form, field, value)
-                with self.assertRaisesRegex(UserError, message):
-                    form.save().action_apply_discount()
+        self.assertEqual(sorted(names), ["action_preview", "action_send", "cancel"])
+        self.assertNotIn("discount_percentage", self.env[MODEL_QUOTATION_SEND]._fields)
 
     def test_changing_the_advance_clears_its_value(self):
         form = self.dialog(self.make_quotable_order())

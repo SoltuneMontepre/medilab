@@ -15,6 +15,7 @@ The head of department runs the testing work of one department: they assign its 
 - **US-HD14** As a head of department, I want to see my department's tests at risk of missing their due date, so that I can move work, free capacity or outsource in time.
 - **US-HD19** As a head of department, I want to approve a feasible proposed booking of my department, so that it is reserved before its due date.
 - **US-HD20** As a head of department, I want the plan to measure tests of one method together and to propose combining runs for me to approve, so that machines run fewer times without missing a due date.
+- **US-HD21** As a head of department, I want to book a testing task's machine slot for a tester from the department queue or the machine schedule, so that the work is assigned and reserved in one step.
 
 ### Samples and results
 
@@ -44,16 +45,17 @@ The head of department runs the testing work of one department: they assign its 
 
 ## II. Feature details
 
-### 1. Work and schedule (US-HD01 to US-HD05, US-HD12, US-HD14, US-HD19)
+### 1. Work and schedule (US-HD01 to US-HD05, US-HD12, US-HD14, US-HD19, US-HD21)
 
 Follows [Testing work and scheduling](../overview.md#testing-work-and-scheduling), [Scheduling](../../../specs/scheduling.md) and [SH-11](../../shared.md#sh-11-schedules-and-reminders).
 
 | Rule                | Description                                                                                                             |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Queue | Testing tasks queue by department. The head assigns them or an authorized tester claims them; team membership does not create a separate testing queue. |
+| Queue | Testing tasks queue by department. The head assigns them or an authorized tester claims them; team membership does not create a separate testing queue. A testing task whose tester proposed a slot waits in the queue of the head and the Lab Head until one of them books it or returns it to the plan. |
 | Assignment | The head assigns a sample's department tasks or one task to a person authorized by the Lab Head for each parameter. The department's plan proposes a booking for the agreed way. Reassignment to another person requires a reason. A testing task stays in the department of its way of testing; the assign dialog shows only that department. Another task moved to another department also requires a reason, and a head who moves one still reads it, but no longer changes it, so its form stays open, read-only. |
 | Adjusting | The head moves or cancels not-started bookings of the department. Changes synchronize its tester, machine when needed and required location reservations; cancelling returns its sample test to the plan without cancelling it. A booking the head places or moves by hand is pinned: plan revisions do not move it and report a conflict instead. |
-| Booking approval | The department's plan proposes a booking for each assigned or claimed task. When it is feasible before the due date, the head approves it; approving reserves its tester, machine when needed and required locations together and notifies the tester. The Lab Head may approve it too. A slot its tester proposed stays pinned for the head's approval; the head may instead return it to the plan, which places it again. Neither the tester nor the head reserves a proposed booking without this approval. |
+| Booking approval | The department's plan proposes a booking for each assigned or claimed task. When it is feasible before the due date, the head approves it; approving reserves its tester, machine when needed and required locations together and notifies the tester. The Lab Head may approve it too. A slot its tester proposed stays pinned for the head's approval; the head may instead return it to the plan, which places it again. Neither the tester nor the head reserves a proposed booking without this approval. A tester's proposed slot sends the head the `machine_booking.proposed` notification. |
+| Booking for a tester | Book Machine, on a testing task in the department queue, on the task's form and on a proposed booking in the machine schedule, opens a dialog with the plan's tester, machine and start. The head chooses an authorized tester of the department, a machine linked to the booking's testing method and a start; a tester other than the task's assignee needs a reason. Booking assigns the task to the tester, places the booking there and approves it, or does nothing when the slot is not free. It is offered once the department has received the sample. |
 | Marking urgent      | The head can mark any test of the department urgent, stating why, or remove the mark, as the tester does ([US-T19](tester.md#1-planning-us-t01-to-us-t04-us-t19-to-us-t21-us-t31)). |
 | Outsourcing | The scheduler suggests viable subcontracted ways with the same parameter and method when in-house resources cannot meet the due date. The head reviews them; outsourcing is internal and needs no customer agreement. |
 | Plan revisions | A recalculation that moves scheduled bookings, such as when urgent work needs a slot others hold, is a plan revision. It lists every moved booking with its new slot, internal due date and expected return date, and the head approves the moves in the department. A head who rejects them leaves the department's bookings in their slots; the urgent work stays unplaced with its deadline risk shown until the head frees capacity or outsources it. A move whose planned finish passes its internal due date would miss an expected return date: it is held back, and its booking keeps its slot, until Sales records the customer's agreement to a new date; the other moves are recalculated without it and can be applied. A running booking is never moved. Recording OverTime recalculates the plan, and the head approves the new revision. |
@@ -68,6 +70,10 @@ Acceptance criteria:
 - A testing task in the department queue disappears from the queue once assigned, and appears in the assignee's to-do list.
 - Assigning a sample assigns all of its testing tasks in the department to the chosen person, who is notified.
 - A proposed booking reserves nothing until the head approves it; approving it notifies its tester.
+- Book Machine on a queued testing task assigns it to the chosen tester and schedules its booking on the chosen machine and start, notifying the tester; a taken slot or a machine not linked to the method is refused and changes nothing.
+- Booking a task for a tester other than its assignee without a reason is refused.
+- A tester proposing a slot notifies the head of the department.
+- A testing task whose tester proposed a slot shows in the department queue of the head and the Lab Head, and leaves it once the booking is approved or returned to the plan; other testers do not see it there.
 - An infeasible proposed booking cannot be approved: it stays proposed for the head's review, with its sample test flagged at risk.
 - A tester cannot approve their own booking, and nobody but the head or the Lab Head reserves a proposed booking.
 - Reassigning a task to another person or department without a reason is refused; the reason is kept on the task.
