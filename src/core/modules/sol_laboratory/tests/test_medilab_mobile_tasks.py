@@ -153,7 +153,9 @@ class TestMedilabMobileTasks(LaboratoryApiCase, TaskCase):
         self.assertEqual(
             own["actions"], {"claim": False, "start": True, "done": True, "assign": False, "arrive": False}
         )
-        self.assertEqual(as_head["actions"], {"claim": False, "start": False, "done": False, "assign": True})
+        self.assertEqual(
+            as_head["actions"], {"claim": False, "start": False, "done": False, "assign": True, "arrive": False}
+        )
         self.assertEqual(as_chemist["document"]["screen"], "web")
         self.assertIsNone(own["document"])
 
