@@ -88,6 +88,7 @@
                                 />
                             </div>
                             <div class="medilab_signer" t-out="signer['name']" />
+                            <div t-if="signer['signed_on']" t-out="signer['signed_on']" />
                         </td>
                     </tr>
                 </table>

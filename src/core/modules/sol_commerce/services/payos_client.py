@@ -12,6 +12,8 @@ CLIENT_ID = "PAYOS_CLIENT_ID"
 API_KEY = "PAYOS_API_KEY"
 CHECKSUM_KEY = "PAYOS_CHECKSUM_KEY"
 SUCCESS_CODE = "00"
+# PayOS answers HTTP 200 with this code when it has no payment request with that order code.
+NOT_FOUND_CODE = "101"
 
 
 class PayosClient:
@@ -23,8 +25,8 @@ class PayosClient:
         self.checksum_key = checksum_key
 
     def signature(self, data):
-        # PayOS signs the fields in alphabetical order, joined as key=value.
-        raw = "&".join(f"{key}={data[key]}" for key in sorted(data) if key != "signature" and data[key] is not None)
+        # PayOS signs every field in alphabetical order, joined as key=value, with an empty value for null.
+        raw = "&".join(f"{key}={_signed_value(data[key])}" for key in sorted(data) if key != "signature")
         return hmac.new(self.checksum_key.encode(), raw.encode(), hashlib.sha256).hexdigest()
 
     def matches(self, data, signature):
@@ -53,15 +55,25 @@ class PayosClient:
             headers={"x-client-id": self.client_id, "x-api-key": self.api_key},
             timeout=30,
         )
-        # HTTP 404 is the SDK's not-found result. Any other error still raises.
+        # A missing order is HTTP 404 or code 101. Any other error still raises.
         if response.status_code == 404:
             return None
         response.raise_for_status()
         body = response.json()
         code = body.get("code") if isinstance(body, dict) else None
+        if code == NOT_FOUND_CODE:
+            return None
         if code not in (None, SUCCESS_CODE):
             raise requests.HTTPError(f"PayOS {method} {path} returned code {code}")
         return body
+
+
+def _signed_value(value):
+    if value is None or value in ("null", "undefined"):
+        return ""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    return value
 
 
 def payos_webhook_client_from_env():

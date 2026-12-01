@@ -7522,6 +7522,7 @@ msgstr "Muốn thanh toán theo cách khác, vui lòng trao đổi với chuyên
 #: code:addons/sol_commerce/models/invoicing/invoice_document.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_customer.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
+#: code:addons/sol_commerce/models/system/overview.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_receivable_report__amount_total
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cash_flow_report_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_outstanding_report_list

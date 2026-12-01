@@ -354,6 +354,15 @@ const messages = {
     en: "The customer signed this record, so you can only read it.",
   },
   "handover.sign": { vi: "Cho khách hàng ký", en: "Have the customer sign" },
+  "handover.noAuthenticator": {
+    vi: "Bạn cần cài ứng dụng xác thực ký và lưu chữ ký của mình trước khi cho khách hàng ký.",
+    en: "Set up your signing authenticator and keep your signature before the customer signs.",
+  },
+  "handover.noSignature": {
+    vi: "Bạn cần lưu chữ ký của mình trước khi cho khách hàng ký.",
+    en: "Keep your signature before the customer signs.",
+  },
+  "handover.openMySignature": { vi: "Mở Chữ ký của tôi", en: "Open My signature" },
   "handover.padHint": {
     vi: "Khách hàng đọc các mẫu ở trên rồi ký tay vào khung dưới đây.",
     en: "The customer reads the samples above, then signs by hand in the box below.",

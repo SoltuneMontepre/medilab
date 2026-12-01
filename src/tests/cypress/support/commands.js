@@ -34,12 +34,14 @@ Cypress.Commands.add("readRecord", readRecord);
 Cypress.Commands.add("enterSigningCode", () => {
   const alias = `signingCode_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
   cy.intercept("POST", `/web/dataset/call_button/${SIGNING_CONFIRMATION}/action_confirm`).as(alias);
-  cy.task("signingCode", null, { log: false }).then((code) => {
-    cy.get(".modal:visible").last().within(() => {
-      cy.get('[name="code"] input').clear().type(code);
-      cy.get('button[name="action_confirm"]').click();
+  cy.window({ log: false })
+    .then((win) => cy.task("signingCode", { login: win.odoo?.__session_info__?.username || "" }, { log: false }))
+    .then((code) => {
+      cy.get(".modal:visible").last().within(() => {
+        cy.get('[name="code"] input').clear().type(code);
+        cy.get('button[name="action_confirm"]').click();
+      });
     });
-  });
   cy.wait(`@${alias}`);
   return cy.get('.modal [name="code"]').should("not.exist");
 });

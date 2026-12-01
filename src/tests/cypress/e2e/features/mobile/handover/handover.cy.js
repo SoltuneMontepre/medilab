@@ -40,11 +40,23 @@ describe("Medilab Mobile handover record signature on the web", () => {
           expect(signed.can_sign).to.eq(false);
           // A signature sent again after a lost answer answers the signed record.
           onPhone(key, "POST", `/handover-records/${recordId}/sign`, signature).its("status").should("eq", 200);
+          callAs(STAFF, "medilab.handover.record", "read", [
+            [recordId],
+            ["signature_attachment_id", "staff_signature_attachment_id"],
+          ]).should(([attachments]) => {
+            expect(attachments.signature_attachment_id[1]).to.eq(`${signed.code}-signature.png`);
+            expect(attachments.staff_signature_attachment_id[1]).to.eq(`${signed.code}-staff-signature.png`);
+          });
 
           signIn(STAFF);
           cy.visit(`/odoo/handover-records/${recordId}`);
           cy.get(".o_field_widget[name=status] .o_arrow_button_current").should("contain", "Signed");
           cy.get(".o_field_widget[name=signed_device_id]").should("contain", signed.signed_device);
+          cy.get(".o_field_widget[name=signature_attachment_id]").should("contain", `${signed.code}-signature.png`);
+          cy.get(".o_field_widget[name=staff_signature_attachment_id]").should(
+            "contain",
+            `${signed.code}-staff-signature.png`,
+          );
           cy.get(".o_field_widget[name=attachment_id]").should("contain", `${signed.code}.pdf`);
           cy.get(".o_field_widget[name=handed_over_by_name] input").should("not.exist");
           cy.get(".o_field_widget[name=sample_ids] .o_field_x2many_list_row_add").should("not.exist");

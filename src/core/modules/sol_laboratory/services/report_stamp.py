@@ -12,7 +12,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
 from odoo.tools.misc import file_path
-from odoo.tools.pdf import PdfFileReader, PdfFileWriter, PdfReadError
+from odoo.tools.pdf import PdfFileReader, PdfFileWriter, PdfReadError, generic
 
 # The marker of a report's box: this prefix and the report's id.
 MARKER_PREFIX = "MEDILABSIGNATURES"
@@ -29,10 +29,16 @@ MARKER_HALF_POINTS = 4
 FONT_NAME = "MediLabNotoSans"
 FONT_FILE = "web/static/fonts/sign/NotoSans-Reg.ttf"
 PADDING = 3.0
+# The smallest font size a long line of a signature shrinks to before it is cut short.
+MIN_FONT_SIZE = 5.0
 
 
 class SignatureBoxMissing(Exception):
     """The PDF has no box with the report's marker."""
+
+
+class ReportStampFailed(Exception):
+    """The PDF or a signature image could not be stamped."""
 
 
 def marker(report_id):
@@ -89,16 +95,123 @@ def _marker_position(page, report_marker):
 
 def stamp(pdf, page_index, box, rows):
     """The PDF with the rows drawn inside the box of the page, top down: each row a signature image (PNG bytes, or
-    None) on the left and its lines of text on the right. Rows share the box's height evenly."""
-    reader = PdfFileReader(io.BytesIO(pdf), strict=False)
-    writer = PdfFileWriter()
-    for index, page in enumerate(reader.pages):
-        if index == page_index:
-            page.merge_page(_overlay(page, box, rows))
-        writer.add_page(page)
-    output = io.BytesIO()
-    writer.write(output)
-    return output.getvalue()
+    None) on the left and its lines of text on the right. Rows share the box's height evenly, and the box's marker text
+    is removed from the page stream."""
+    try:
+        reader = PdfFileReader(io.BytesIO(pdf), strict=False)
+        pages = list(reader.pages)
+        target_page = pages[page_index] if page_index >= 0 else pages[len(pages)]
+        writer = PdfFileWriter()
+        for page in pages:
+            if page is target_page:
+                _clear_box_text(page, box)
+                page.merge_page(_overlay(page, box, rows))
+            writer.add_page(page)
+        output = io.BytesIO()
+        writer.write(output)
+        return output.getvalue()
+    except (PdfReadError, IndexError, OSError, ValueError, KeyError, TypeError) as error:
+        raise ReportStampFailed(str(error)) from error
+
+
+def _clear_box_text(page, box):
+    left, bottom, right, top = box
+    contents = page.get_contents()
+    if contents is None:
+        return
+    stream = generic.ContentStream(contents, page.pdf)
+    state = _PdfTextState()
+    kept = []
+    for operands, operator in stream.operations:
+        if state.advance(operands, operator):
+            x, y = state.position()
+            if left <= x <= right and bottom <= y <= top:
+                continue
+        kept.append((operands, operator))
+    stream.operations = kept
+    page.replace_contents(stream)
+
+
+def _multiply_matrix(first, second):
+    return [
+        first[0] * second[0] + first[1] * second[2],
+        first[0] * second[1] + first[1] * second[3],
+        first[2] * second[0] + first[3] * second[2],
+        first[2] * second[1] + first[3] * second[3],
+        first[4] * second[0] + first[5] * second[2] + second[4],
+        first[4] * second[1] + first[5] * second[3] + second[5],
+    ]
+
+
+class _PdfTextState:
+    """Tracks where each text operator of a PDF page stream draws on the page."""
+
+    def __init__(self):
+        self.ctm = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0]
+        self.tm = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0]
+        self.tlm = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0]
+        self.leading = 0.0
+        self.stack = []
+
+    def advance(self, operands, operator):
+        handler = _STATE_HANDLERS.get(operator)
+        if handler:
+            handler(self, operands)
+            return False
+        if operator in (b"'", b'"'):
+            if operator == b'"':
+                self.leading = float(operands[0])
+            self._next_line()
+        return operator in (b"Tj", b"TJ", b"'", b'"')
+
+    def position(self):
+        return (
+            self.tm[4] * self.ctm[0] + self.tm[5] * self.ctm[2] + self.ctm[4],
+            self.tm[4] * self.ctm[1] + self.tm[5] * self.ctm[3] + self.ctm[5],
+        )
+
+    def _push(self, _operands):
+        self.stack.append((self.ctm, self.leading))
+
+    def _pop(self, _operands):
+        if self.stack:
+            self.ctm, self.leading = self.stack.pop()
+
+    def _concat(self, operands):
+        self.ctm = _multiply_matrix([float(value) for value in operands], self.ctm)
+
+    def _begin_text(self, _operands):
+        self.tm = self.tlm = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0]
+
+    def _set_leading(self, operands):
+        self.leading = float(operands[0])
+
+    def _set_matrix(self, operands):
+        self.tm = self.tlm = [float(value) for value in operands]
+
+    def _move_text(self, operands):
+        tx, ty = float(operands[0]), float(operands[1])
+        self.tm = self.tlm = _multiply_matrix([1.0, 0.0, 0.0, 1.0, tx, ty], self.tlm)
+
+    def _move_text_leading(self, operands):
+        self.leading = -float(operands[1])
+        self._move_text(operands)
+
+    def _next_line(self, _operands=None):
+        self.tm = self.tlm = _multiply_matrix([1.0, 0.0, 0.0, 1.0, 0.0, -self.leading], self.tlm)
+
+
+_STATE_HANDLERS = {
+    b"q": _PdfTextState._push,
+    b"Q": _PdfTextState._pop,
+    b"cm": _PdfTextState._concat,
+    b"BT": _PdfTextState._begin_text,
+    b"TL": _PdfTextState._set_leading,
+    b"Tm": _PdfTextState._set_matrix,
+    b"Td": _PdfTextState._move_text,
+    b"TD": _PdfTextState._move_text_leading,
+    b"T*": _PdfTextState._next_line,
+}
 
 
 def _overlay(page, box, rows):
@@ -106,7 +219,7 @@ def _overlay(page, box, rows):
     left, bottom, right, top = box
     output = io.BytesIO()
     drawing = canvas.Canvas(output, pagesize=(width, height))
-    # Covers the marker, which is the only thing printed in the box.
+    # Covers the box area before drawing the rows inside it.
     drawing.setFillColorRGB(1, 1, 1)
     drawing.rect(left + 1, bottom + 1, right - left - 2, top - bottom - 2, stroke=0, fill=1)
     drawing.setFillColorRGB(0, 0, 0)
@@ -131,22 +244,26 @@ def _overlay(page, box, rows):
         size = min(9.0, (row_height - 2 * PADDING) / max(len(lines), 1) / 1.25)
         text_left = left + image_width + PADDING
         text_width = right - text_left - PADDING
-        drawing.setFont(font, size)
         line_top = row_top - (row_height - len(lines) * size * 1.25) / 2
         for line_number, line in enumerate(lines):
-            drawing.drawString(
-                text_left, line_top - (line_number + 1) * size * 1.25 + size * 0.25, _fit(line, font, size, text_width)
-            )
+            text, line_size = _fit(line, font, size, text_width)
+            drawing.setFont(font, line_size)
+            drawing.drawString(text_left, line_top - (line_number + 1) * size * 1.25 + size * 0.25, text)
     drawing.save()
     return PdfFileReader(io.BytesIO(output.getvalue())).pages[0]
 
 
 def _fit(text, font, size, width):
+    """The text and its font size within the width: a smaller size down to MIN_FONT_SIZE, then the text cut short."""
+    natural = pdfmetrics.stringWidth(text, font, size)
+    if natural <= width:
+        return text, size
+    size = max(min(size, size * width / natural), min(size, MIN_FONT_SIZE))
     if pdfmetrics.stringWidth(text, font, size) <= width:
-        return text
+        return text, size
     while text and pdfmetrics.stringWidth(f"{text}…", font, size) > width:
         text = text[:-1]
-    return f"{text}…"
+    return f"{text}…", size
 
 
 def _font():

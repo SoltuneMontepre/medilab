@@ -10,20 +10,20 @@ A person keeps their handwritten signature in their account once. Signing a docu
 
 ### The person's signature
 
-- A person's signature image is kept on their `medilab.person` as an attachment (`signature_attachment_id`). They draw it in a signature box, or upload a PNG or JPEG of it, at most 1 MiB, on the web's **My Signature** page, opened from the user menu, or in Medilab Mobile's menu. MediLab stores it as a PNG.
-- Only the person sets or replaces their own signature, and doing so needs a signing confirmation like a signature does, so they set up their signing authenticator first. Nobody else, an administrator included, sets, replaces or sees it on the screen; an administrator can only remove it, for example when the person leaves. Every change is an audit entry on the person, without the image.
+- A person's signature image is kept on their `medilab.person` as an attachment (`signature_attachment_id`). They draw it in a signature box, or upload a PNG or JPEG of it, at most 1 MiB, on the web's **My Signature** page, opened from the user menu, or in Medilab Mobile's menu. **My Signature** is shown in the web user menu only to users who are a laboratory person (`medilab.person`). MediLab refuses images with too many pixels before decoding them, turns photographs upright from their orientation metadata, shrinks oversized images and stores the signature as a PNG.
+- Only the person sets or replaces their own signature, and doing so needs a signing confirmation like a signature does, so they set up their signing authenticator first. Nobody else, an administrator included, sets, replaces or sees it on the screen or as an attachment; an administrator can only remove it, for example when the person leaves. Every change is an audit entry on the person, without the image.
 - A person without a signature image cannot sign: signing is refused with a message that tells them to add it first, on the web and on the phone.
 
 ### Signing authenticator
 
 - Signing is confirmed with codes from an authenticator app such as Google Authenticator or Microsoft Authenticator, with a secret used only for signing (`signing_totp_secret` on the person). It does not change how anyone signs in to the web or to Medilab Mobile; Odoo's own two-factor authentication at sign-in stays each person's choice. Codes are checked with the time-based algorithm of Odoo's `auth_totp`, which `sol_laboratory` depends on.
-- The person sets the authenticator up on **My Signature**: MediLab makes a new secret, shows it as a QR code and as text, and keeps it once the person enters a good code from their app. Setting it up again replaces the secret and needs a confirmation with the current one. The secret is never shown again, never sent to the phone and never read by anyone, an administrator included.
+- The person sets the authenticator up on **My Signature**: MediLab makes a new secret, shows it as a QR code and as text, and keeps it once the person enters a good code from their app. Setting it up for the first time, or after an administrator resets it, asks for the person's sign-in password; setting it up again to replace a current secret needs a confirmation with the current one. Closing **My Signature** discards an unfinished secret. The secret is never shown again, never sent to the phone and never read by anyone, an administrator included.
 - A person without a signing authenticator cannot sign: signing is refused with a message that tells them to set it up on **My Signature**.
-- A person who lost their phone has an administrator reset their signing authenticator from the person's form, which is an audit entry; they then set it up again before signing.
+- A person who lost their phone has an administrator reset their signing authenticator from the person's form, which closes their open confirmation windows, clears the last accepted code step and writes an audit entry; they then set it up again before signing.
 
 ### Signing confirmation
 
-- Signing needs a confirmation: a current code of the person's signing authenticator. A good code opens a confirmation window of `sol_laboratory.signing_confirmation_minutes` minutes, 10 by default, from 1 to 60. Within it, the person signs again on the same web session or the same phone without another code; on another browser or phone they give a code again. The web keeps the window in the session; a phone keeps it on its `medilab.laboratory.device` (`signing_confirmed_until`); signing without either, such as from a script, keeps it on the person (`signing_confirmed_until`). Signing out, revoking the phone and the window's end close it.
+- Signing needs a confirmation: a current code of the person's signing authenticator whose 30-second step is newer than the last accepted step (`signing_totp_last_counter` on the person), so a used code cannot be replayed. A good code opens a confirmation window of `sol_laboratory.signing_confirmation_minutes` minutes, 10 by default, from 1 to 60. Within it, the person signs again on the same web session or the same phone without another code; on another browser or phone they give a code again. The web keeps the window in the session; a phone keeps it on its `medilab.laboratory.device` (`signing_confirmed_until`); signing without either, such as from a script, keeps it on the person (`signing_confirmed_until`). Signing out, revoking the phone, resetting or replacing the authenticator and the window's end close it.
 - Every way of signing asks for it: the **Sign**, **Approve** and **Send for Approval** buttons of documents with an approval chain, which open a code step when the window is closed, and the phone's sign routes. Rejecting and withdrawing a signature need only the deliberate action they need now.
 - Wrong codes are counted on the person (`signing_code_failures`): after 5 in a row, codes are refused for 15 minutes (`signing_codes_refused_until`). A good code, a wrong code and the refusal are audit entries on the person, without the code.
 
@@ -40,7 +40,7 @@ A person keeps their handwritten signature in their account once. Signing a docu
 
 ### Document types of this feature
 
-The person's own signature is part of their profile and needs no permission; a person reads and replaces only their own. A signature's image is read with the document the signature belongs to.
+The person's own signature is part of their profile and needs no permission; a person reads and replaces only their own. Copies of signature images (`signature_attachment_id` on `medilab.signature`, and `signature_attachment_id` and `staff_signature_attachment_id` on `medilab.handover.record`) are read only with the document the signature belongs to.
 
 ## Acceptance criteria
 

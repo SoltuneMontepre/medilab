@@ -44,7 +44,7 @@ A binding is a content control whose tag is `medilab:` followed by the binding's
 | `customer_name`, `customer_address` | The customer's name and address |
 | `received_dates` | The first and last day the reported samples were received |
 | `samples` | For each sample: its name and lab code, sample type, amount received, condition, first recorded analysis start, conclusion, one per line beside its label, and a ruled table with a shaded header row whose rows are numbered: parameter, result, unit, limit and method; a paragraph of its own |
-| `approvers` | The approvers of the reported results side by side, three to a row: each level over the image of the approver's signature, or the room to sign without one, and the approver's name; a paragraph of its own |
+| `approvers` | The approvers of the reported results side by side, three to a row: each level over the image of the approver's signature, or the room to sign without one, and the approver's name and signing time; a paragraph of its own |
 | `report_signatures` | An empty box where the report's own signatures are stamped after its last level signs ([Report signatures](#report-signatures)); a paragraph of its own |
 
 A template version cannot become available while it misses one of these bindings, names a `medilab:` binding MediLab does not fill, or places `samples`, `approvers` or `report_signatures` inside a line of text.
@@ -113,9 +113,9 @@ A report is signed only while its candidate waits for review and is current. **S
 
 The report's own levels sign the candidate after its PDF is prepared, so their signatures cannot be in it. They are stamped on it once the last level signs, without converting the report again.
 
-- A draft generated from a template version made before this binding existed gets the box under its heading at the end of its body.
-- Preparing a PDF finds the box the `report_signatures` binding printed and records its page and rectangle on the candidate. The binding fills the box with a marker MediLab finds in the converted PDF and the stamp covers; the built-in report prints the box at a place it records itself. A candidate whose box cannot be found is not stored, and preparing counts a failed attempt.
-- When the last level signs, MediLab draws inside that box, in level order, every signature of the report that stands: its signature image, the signer's name, level and the time signed. Rows shrink evenly when they do not fit. Nothing outside the box changes. The result is stored on the candidate as its stamped PDF with its SHA-256; it is what is digitally signed and issued.
+- A draft generated from a template version made before this binding existed, or saved before this binding was required, gets the box under its heading at the end of its body before its PDF is prepared.
+- Preparing a PDF finds the box the `report_signatures` binding printed and records its page and rectangle on the candidate. The binding fills the box with a marker MediLab finds in the converted PDF and removes from the stamped PDF's text stream; the built-in report prints the box at a place it records itself. A candidate whose box cannot be found is not stored, and preparing counts a failed attempt; a candidate prepared before signature boxes existed is no longer current and is refused at signing until its PDF is prepared again.
+- When the last level signs, MediLab draws inside that box, in level order, every signature of the report that stands: its signature image, the signer's name, level and the time signed. Rows shrink evenly when they do not fit, and a long line shrinks down to a minimum font size before it is cut short. Nothing outside the box changes. The result is stored on the candidate as its stamped PDF with its SHA-256; it is what is digitally signed and issued.
 - Each signature keeps the SHA-256 of the candidate the signer reviewed. The stamped PDF is that candidate with the signatures added, and the issued PDF is the one `/verify` recognises.
 - **Print Draft** and the review preview show the empty box.
 

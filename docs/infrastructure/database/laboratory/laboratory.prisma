@@ -1368,6 +1368,8 @@ model Person {
   signature_attachment_id Int?
   /// Secret of the person's signing authenticator, in base32; never readable; empty until they set it up.
   signing_totp_secret String?   @db.VarChar
+  /// Last 30-second step whose signing confirmation code was accepted, so the same or an earlier code cannot be replayed.
+  signing_totp_last_counter Int?
   /// Wrong signing confirmation codes in a row since the last good one.
   signing_code_failures Int?
   /// Until when signing confirmation codes are refused after too many wrong ones; empty when they are accepted.

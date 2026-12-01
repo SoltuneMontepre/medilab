@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
-from odoo.tools import format_date
+from odoo.tools import format_date, format_datetime
 
 from odoo.addons.sol_laboratory.constants.approvals import DECISION_SIGNED, STATE_APPROVED
 from odoo.addons.sol_laboratory.constants.jobs import TEST_REPORT_PREPARE_JOB
@@ -539,10 +539,17 @@ class TestReport(models.Model, TestReportBase):
                 # The copy of the signer's image the signature kept; empty for a signature given before images.
                 "image": row.signature_attachment_id,
                 "signed_at": row.create_date,
+                "signed_on": report._print_signed_at(row.create_date),
             }
             for row in rows
         }
         return list(signers.values())
+
+    def _print_signed_at(self, moment):
+        """When a signature was given, as the report prints it in the laboratory's time zone."""
+        if not moment:
+            return ""
+        return format_datetime(self._print_env(), moment, tz=self.env.company.tz or "UTC", dt_format="short")
 
 
 def _side_by_side(texts):
