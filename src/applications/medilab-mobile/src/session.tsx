@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { Platform } from "react-native";
 
 import { ApiError, apiUrl, callApi, UnreachableError, type Call, type SignedIn } from "./api";
-import { serverUrl as builtInServerUrl } from "./config";
+import { serverUrl as builtInServerUrl, serverChangeable } from "./config";
 import { isLocale, type Locale } from "./i18n";
 import { LocaleProvider } from "./locale";
 import { watchPushToken } from "./push";
@@ -48,7 +48,7 @@ export function SessionProvider({ children }: Readonly<{ children: ReactNode }>)
         if (!mounted) {
           return;
         }
-        if (url) {
+        if (url && serverChangeable) {
           setServerUrl(url);
         }
         if (isLocale(lang)) {
