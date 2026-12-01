@@ -1187,6 +1187,12 @@ msgid "Assign"
 msgstr "Giao việc"
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
+msgid "Assign %s to a tester before choosing its slot."
+msgstr "Hãy giao %s cho một thử nghiệm viên trước khi chọn khung giờ."
+
+#. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_task_reassign
 msgid "Assign Tasks"
 msgstr "Giao nhiệm vụ"
@@ -5811,6 +5817,14 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_approval.py:0
+msgid ""
+"No way of testing of %(booking)s uses %(method)s; open the plan again for "
+"its new slot."
+msgstr "Không cách thử nào của %(booking)s dùng %(method)s; hãy mở lại kế hoạch để xem khung giờ mới."
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
@@ -8146,6 +8160,30 @@ msgstr "Mã số thuế:"
 #: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 msgid "Tests Sent"
 msgstr "Phép thử gửi đi"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test.py:0
+msgid ""
+"The proposed slot of %s was taken meanwhile. Check the new proposed slot and"
+" approve it again."
+msgstr "Khung giờ đề xuất của %s vừa bị chiếm. Hãy kiểm tra khung giờ đề xuất mới và phê duyệt lại."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking.py:0
+msgid ""
+"The scheduler sets the sample test, testing method, task, tester and pin of "
+"a booking."
+msgstr "Chỉ bộ xếp lịch mới đặt chỉ tiêu, phương pháp thử, nhiệm vụ, thử nghiệm viên và trạng thái ghim của lịch đặt."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_approval.py:0
+msgid ""
+"The slot of %s does not match its testing method on that machine; open the "
+"plan again for its new slot."
+msgstr "Khung giờ của %s không khớp với phương pháp thử trên máy đó; hãy mở lại kế hoạch để xem khung giờ mới."
 
 #. module: sol_laboratory
 #. odoo-python

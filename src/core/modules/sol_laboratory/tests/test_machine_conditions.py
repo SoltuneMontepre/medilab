@@ -129,7 +129,20 @@ class TestMachineConditions(ResultCase):
         self.fast.status = "in_use"
         self.assertEqual(self.fast.status, "in_use")
 
-    def test_entering_the_result_frees_the_machine_before_the_booking_ends(self):
+    def test_a_run_longer_than_the_working_day_starts_in_working_time_and_runs_past_it(self):
+        # An incubation of 48 hours: its tester loads it in working time and the machine runs on unattended.
+        self.env[MODEL_MACHINE_METHOD].search([("machine_id", "=", self.fast.id)]).duration_minutes = 48 * 60
+        self.test.due_date = MONDAY + timedelta(days=7)
+        self.env[MODEL_MACHINE_BOOKING]._plan(self.department)
+
+        self.assertEqual(self.recommend(), (self.fast, MONDAY))
+        booking = self.schedule(self.test, self.tester)
+        self.assertEqual((booking.starts_at, booking.ends_at), (MONDAY, MONDAY + timedelta(hours=48)))
+        other = self.add_test()
+        other.due_date = MONDAY + timedelta(days=7)
+        self.assertEqual(self.recommend(other), (self.fast, MONDAY + timedelta(days=2)))
+
+    def test_sending_the_result_frees_the_machine_before_the_booking_ends(self):
         booking = self.schedule(self.test, self.tester)
         booking.with_user(self.tester.user_id).action_start()
         other = self.add_test()
@@ -138,8 +151,20 @@ class TestMachineConditions(ResultCase):
         result = self.enter()
 
         self.assertEqual(result.booking_id, booking)
+        self.assertEqual(booking.status, "in_progress")
+        self.assertEqual(self.recommend(other), (self.fast, booking.ends_at))
+
+        self.send(result)
+
         self.assertEqual(booking.status, "done")
         self.assertEqual(self.recommend(other), (self.fast, MONDAY))
+
+    def test_a_draft_result_starts_a_booking_that_was_not_started(self):
+        booking = self.schedule(self.test, self.tester)
+
+        self.enter()
+
+        self.assertEqual(booking.status, "in_progress")
 
     def test_an_overrun_keeps_the_machine_and_notifies_the_tester_and_head_of_the_next_booking(self):
         self.department.manager_id = self.head.employee_id

@@ -2967,6 +2967,12 @@ msgid "Assign %s to a tester before approving its booking."
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
+msgid "Assign %s to a tester before choosing its slot."
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
 msgid "Assign Sample"
@@ -10853,6 +10859,14 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_test_reports
 msgid "No test report has been issued for your requests yet."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_approval.py:0
+msgid ""
+"No way of testing of %(booking)s uses %(method)s; open the plan again for "
+"its new slot."
 msgstr ""
 
 #. module: sol_laboratory
@@ -19060,6 +19074,14 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test.py:0
+msgid ""
+"The proposed slot of %s was taken meanwhile. Check the new proposed slot and"
+" approve it again."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/system/quality_registration_scheduled_job.py:0
 msgid ""
 "The quality registration %(name)s expires on %(date)s. Renew it before then,"
@@ -19225,6 +19247,14 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking.py:0
+msgid ""
+"The scheduler sets the sample test, testing method, task, tester and pin of "
+"a booking."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/master_data/accreditation_scope_line.py:0
 msgid ""
 "The scope line of %(method)s on %(certificate)s needs at least one parameter"
@@ -19260,6 +19290,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/signing/res_config_settings.py:0
 msgid "The signing confirmation lasts from %(low)s to %(high)s minutes."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_approval.py:0
+msgid ""
+"The slot of %s does not match its testing method on that machine; open the "
+"plan again for its new slot."
 msgstr ""
 
 #. module: sol_laboratory

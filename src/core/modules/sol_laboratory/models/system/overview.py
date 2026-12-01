@@ -37,16 +37,22 @@ TONE_INFO = "info"
 TONE_MUTED = "muted"
 TONE_SUCCESS = "success"
 TONE_WARNING = "warning"
-# The icon a tile takes from its tone when it names none.
-TONE_ICONS = {
-    TONE_DANGER: "cancel",
-    TONE_INFO: "autorenew",
-    TONE_MUTED: "edit",
-    TONE_SUCCESS: "check_circle",
-    TONE_WARNING: "hourglass_empty",
-}
+
+# Where a count shows: a document's total, a segment of its status bar, a figure beside its total, or a deadline
+# totalled across documents.
+GROUP_TOTAL = "total"
 GROUP_STATUS = "status"
+GROUP_EXTRA = "extra"
 GROUP_DEADLINE = "deadline"
+OVERDUE = "overdue"
+DUE_TODAY = "due_today"
+DUE_SOON = "due_soon"
+# The deadlines in the order shown, with their tone and icon.
+DEADLINES = (
+    (OVERDUE, TONE_DANGER, "warning"),
+    (DUE_TODAY, TONE_WARNING, "today"),
+    (DUE_SOON, TONE_MUTED, "schedule"),
+)
 
 REQUEST_TONES = {
     "confirmed": TONE_INFO,
@@ -67,6 +73,10 @@ SAMPLE_TONES = {
     "awaiting_approval": TONE_WARNING,
     "completed": TONE_SUCCESS,
     "reported": TONE_SUCCESS,
+    "retained": TONE_SUCCESS,
+    "disposed": TONE_SUCCESS,
+    "returned": TONE_SUCCESS,
+    "cancelled": TONE_DANGER,
 }
 SAMPLE_TEST_TONES = {
     "waiting": TONE_WARNING,
@@ -91,32 +101,43 @@ class Overview(models.AbstractModel, OverviewBase):
 
     @api.model
     def get_overview_data(self):
-        """The sections the current person can read, each with the count of every tile."""
+        """What the current person can read: the work due across documents, then each document by status."""
         sections = []
         for section in self._overview_sections():
-            groups = {GROUP_STATUS: [], GROUP_DEADLINE: []}
+            groups = {GROUP_TOTAL: [], GROUP_STATUS: [], GROUP_EXTRA: [], GROUP_DEADLINE: []}
             for tile in section["tiles"]:
                 action = self._tile_window(tile)
                 if action:
                     count = self.env[action.res_model].search_count(self._tile_domain(action, tile))
-                    shown = {key: tile[key] for key in ("key", "label", "tone", "icon")}
+                    shown = {key: tile[key] for key in ("key", "label", "tone")}
                     groups[tile["group"]].append({**shown, "count": count})
-            rows = [tiles for tiles in groups.values() if tiles]
-            if rows:
-                shown = {key: section[key] for key in ("key", "label", "icon")}
-                sections.append({**shown, "rows": rows})
-        return sections
+            if any(groups.values()):
+                sections.append(
+                    {
+                        "key": section["key"],
+                        "label": section["label"],
+                        "icon": section["icon"],
+                        "total": next(iter(groups[GROUP_TOTAL]), None),
+                        "statuses": groups[GROUP_STATUS],
+                        "extras": groups[GROUP_EXTRA],
+                        "deadlines": groups[GROUP_DEADLINE],
+                    }
+                )
+        deadlines = self._deadline_totals(sections)
+        for section in sections:
+            del section["deadlines"]
+        return {"deadlines": deadlines, "sections": sections}
 
     @api.model
     def get_tile_action(self, section_key, tile_key):
-        """The list a tile opens: the document's own list, holding the records the tile counts."""
+        """The list a count opens: the document's own list, holding the records counted."""
         section = next(section for section in self._overview_sections() if section["key"] == section_key)
         tile = next(tile for tile in section["tiles"] if tile["key"] == tile_key)
         action = self._tile_window(tile)
         if not action:
             raise AccessError(self.env._("You are not allowed to open this screen."))
         values = self.env[MODEL_IR_ACTIONS_ACT_WINDOW]._for_xml_id(tile["action"])
-        # The list's own default filters would hide records the tile counts.
+        # The list's own default filters would hide records the count includes.
         context = {
             key: value
             for key, value in ast.literal_eval((values.get("context") or "{}").strip()).items()
@@ -132,8 +153,41 @@ class Overview(models.AbstractModel, OverviewBase):
         return values
 
     @api.model
+    def _deadline_totals(self, sections):
+        """Each deadline totalled across the sections that count it, with the count of each section."""
+        labels = self._deadline_labels()
+        totals = []
+        for key, tone, icon in DEADLINES:
+            parts = [
+                {"section": section["key"], "label": section["label"], "count": tile["count"]}
+                for section in sections
+                for tile in section["deadlines"]
+                if tile["key"] == key
+            ]
+            if parts:
+                totals.append(
+                    {
+                        "key": key,
+                        "label": labels[key],
+                        "tone": tone,
+                        "icon": icon,
+                        "count": sum(part["count"] for part in parts),
+                        "parts": [part for part in parts if part["count"]],
+                    }
+                )
+        return totals
+
+    @api.model
+    def _deadline_labels(self):
+        return {
+            OVERDUE: self.env._("Overdue"),
+            DUE_TODAY: self.env._("Due today"),
+            DUE_SOON: self.env._("Due in the next 3 days"),
+        }
+
+    @api.model
     def _tile_window(self, tile):
-        """The window action of a tile, or nothing when the person may not open it or read its document."""
+        """The window action of a count, or nothing when the person may not open it or read its document."""
         # Only administrators read window actions; the check below still counts the person's own groups.
         action = self.env.ref(tile["action"]).sudo()
         try:
@@ -148,7 +202,7 @@ class Overview(models.AbstractModel, OverviewBase):
 
     @api.model
     def _overview_sections(self):
-        """Every section with its tiles; a module adds the sections of its documents."""
+        """Every section with its counts; a module adds the sections of its documents."""
         return [
             self._test_request_section(),
             self._sample_section(),
@@ -158,16 +212,7 @@ class Overview(models.AbstractModel, OverviewBase):
 
     @api.model
     def _test_request_section(self):
-        tiles = [
-            self._tile(
-                "total",
-                self.env._("Total"),
-                TONE_MUTED,
-                TEST_REQUEST_ACTION,
-                [("status", "!=", "draft")],
-                icon=REQUEST_ICON,
-            )
-        ]
+        tiles = [self._total_tile(TEST_REQUEST_ACTION, [("status", "!=", "draft")])]
         tiles += self._status_tiles(MODEL_TEST_REQUEST, "status", REQUEST_TONES, TEST_REQUEST_ACTION)
         tiles += self._deadline_tiles(
             "committed_date", TEST_REQUEST_ACTION, [("status", "in", REQUEST_OPEN_STATUSES)], timed=False
@@ -176,13 +221,13 @@ class Overview(models.AbstractModel, OverviewBase):
 
     @api.model
     def _sample_section(self):
-        tiles = [self._tile("total", self.env._("Total"), TONE_MUTED, SAMPLE_ACTION, [], icon=SAMPLE_ICON)]
+        tiles = [self._total_tile(SAMPLE_ACTION, [])]
         tiles += self._status_tiles(MODEL_SAMPLE, "status", SAMPLE_TONES, SAMPLE_ACTION)
         return self._section("samples", SAMPLE_ACTION, tiles, SAMPLE_ICON)
 
     @api.model
     def _sample_test_section(self):
-        tiles = [self._tile("total", self.env._("Total"), TONE_MUTED, SAMPLE_TEST_ACTION, [], icon=SAMPLE_TEST_ICON)]
+        tiles = [self._total_tile(SAMPLE_TEST_ACTION, [])]
         tiles += self._status_tiles(MODEL_SAMPLE_TEST, "status", SAMPLE_TEST_TONES, SAMPLE_TEST_ACTION)
         tiles.append(
             self._tile(
@@ -191,6 +236,7 @@ class Overview(models.AbstractModel, OverviewBase):
                 TONE_DANGER,
                 TEST_RESULT_ACTION,
                 [("status", "=", STATE_REJECTED)],
+                group=GROUP_EXTRA,
             )
         )
         tiles += self._deadline_tiles(
@@ -210,7 +256,6 @@ class Overview(models.AbstractModel, OverviewBase):
                 TONE_INFO,
                 SAMPLE_HANDOVER_ACTION,
                 [("received_at", "=", False)],
-                icon=HANDOVER_ICON,
             ),
             self._tile(
                 "received",
@@ -228,20 +273,16 @@ class Overview(models.AbstractModel, OverviewBase):
         return {"key": key, "label": self.env.ref(action).sudo().name, "icon": icon, "tiles": tiles}
 
     @api.model
-    def _tile(self, key, label, tone, action, domain, icon=None, group=GROUP_STATUS):
-        return {
-            "key": key,
-            "label": label,
-            "tone": tone,
-            "icon": icon or TONE_ICONS[tone],
-            "group": group,
-            "action": action,
-            "domain": Domain(domain),
-        }
+    def _tile(self, key, label, tone, action, domain, group=GROUP_STATUS):
+        return {"key": key, "label": label, "tone": tone, "group": group, "action": action, "domain": Domain(domain)}
+
+    @api.model
+    def _total_tile(self, action, domain):
+        return self._tile("total", self.env._("Total"), TONE_MUTED, action, domain, group=GROUP_TOTAL)
 
     @api.model
     def _status_tiles(self, model, field, tones, action, domain=()):
-        """One tile per status in `tones`, labelled as the status is on the document."""
+        """One count per status in `tones`, labelled as the status is on the document."""
         labels = dict(self.env[model]._fields[field]._description_selection(self.env))
         return [
             self._tile(status, labels[status], tone, action, Domain(domain) & Domain(field, "=", status))
@@ -262,14 +303,13 @@ class Overview(models.AbstractModel, OverviewBase):
             end = fields.Date.to_string(today + timedelta(days=1))
             soon_end = fields.Date.to_string(today + timedelta(days=SOON_DAYS + 1))
         is_open = Domain(open_domain)
-        today = Domain(field, ">=", start) & Domain(field, "<", end)
-        soon = Domain(field, ">=", end) & Domain(field, "<", soon_end)
-        periods = (
-            ("overdue", self.env._("Overdue"), TONE_DANGER, "warning", Domain(field, "<", start)),
-            ("due_today", self.env._("Due today"), TONE_WARNING, "today", today),
-            ("due_soon", self.env._("Due in the next 3 days"), TONE_INFO, "schedule", soon),
-        )
+        periods = {
+            OVERDUE: Domain(field, "<", start),
+            DUE_TODAY: Domain(field, ">=", start) & Domain(field, "<", end),
+            DUE_SOON: Domain(field, ">=", end) & Domain(field, "<", soon_end),
+        }
+        labels = self._deadline_labels()
         return [
-            self._tile(key, label, tone, action, is_open & period, icon=icon, group=GROUP_DEADLINE)
-            for key, label, tone, icon, period in periods
+            self._tile(key, labels[key], tone, action, is_open & periods[key], group=GROUP_DEADLINE)
+            for key, tone, _icon in DEADLINES
         ]

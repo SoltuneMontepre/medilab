@@ -9,6 +9,7 @@ from odoo.tests import tagged
 from .assertions import assert_instance
 from .result_case import ResultCase
 from .scheduling_case import MONDAY, calibrated
+from odoo.addons.sol_laboratory.constants.jobs import MACHINE_BOOKINGS_OVERRUN_JOB
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_CALENDAR_EVENT,
     MODEL_LOCATION,
@@ -18,11 +19,13 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE_METHOD,
     MODEL_PARAMETER_METHOD,
     MODEL_RESOURCE_CALENDAR_LEAVES,
+    MODEL_SCHEDULED_JOB,
     MODEL_TESTING_METHOD,
     MODEL_TESTING_METHOD_STEP,
 )
 
 RETURNED_EVENT = "sol_laboratory.event_machine_booking_returned"
+OVERRUN_EVENT = "sol_laboratory.event_machine_booking_overrun"
 INTERRUPTED_EVENT = "sol_laboratory.event_test_result_interrupted"
 REASON = "The customer withdrew the parameter."
 
@@ -146,6 +149,18 @@ class TestInterruptions(ResultCase):
 
         self.assertEqual((result.interruption_assessment, result.status), ("usable", "requested"))
 
+    def test_a_failure_after_a_draft_result_keeps_the_draft_as_the_interrupted_result(self):
+        booking = self.schedule(self.test, self.tester)
+        self.as_person(booking, self.tester).action_start()
+        draft = self.enter(value=0.004)
+
+        self.fast.status = "under_repair"
+
+        self.assertEqual(self.test.result_ids, draft)
+        self.assertTrue(draft.is_interrupted)
+        self.assertEqual((draft.value, booking.status), (0.004, "done"))
+        self.assertIn(self.head.user_id.partner_id, self.notified(INTERRUPTED_EVENT, draft))
+
     def test_a_lost_calibration_interrupts_the_measurement(self):
         booking = self.schedule(self.test, self.tester)
         self.as_person(booking, self.tester).action_start()
@@ -217,6 +232,26 @@ class TestInterruptions(ResultCase):
         before = shown(bookings[2:])
         self.as_person(tests[1], self.head).action_cancel(REASON)
 
-        self.assertEqual((tests[1].status, bookings[1].status), ("cancelled", "cancelled"))
+        self.assertEqual((tests[1].status, bookings[1].status), ("cancelled", "in_progress"))
         self.assertEqual(shown(bookings[2:]), before)
         self.assertEqual(bookings[2].status, "in_progress")
+
+    def test_a_cancelled_measurement_keeps_its_machine_until_its_end(self):
+        booking = self.schedule(self.test, self.tester)
+        self.as_person(booking, self.tester).action_start()
+        end = booking.ends_at
+        self.as_person(self.test, self.head).action_cancel(REASON)
+
+        self.assertEqual(booking.status, "in_progress")
+        self.assertTrue(booking.calendar_event_id)
+        found = self.env[MODEL_MACHINE_BOOKING]._recommend(self.another_test(), self.tester, self.department)
+        assert found is not None
+        self.assertGreaterEqual(found[2], end)
+
+        with freeze_time(end + timedelta(minutes=1)):
+            self.env[MODEL_SCHEDULED_JOB]._run_key(MACHINE_BOOKINGS_OVERRUN_JOB)
+            self.assertEqual(booking.status, "done")
+            self.assertFalse(self.notified(OVERRUN_EVENT, booking))
+            self.assertTrue(
+                self.env[MODEL_MACHINE_BOOKING]._recommend(self.another_test(), self.tester, self.department)
+            )

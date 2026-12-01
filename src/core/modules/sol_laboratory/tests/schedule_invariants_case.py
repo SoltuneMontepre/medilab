@@ -122,7 +122,12 @@ class ScheduleInvariantsCase(SchedulingCase):
                 expected = ("assigned", "assigned") if task.assignee_id else ("waiting", "open")
                 self.assertEqual((test.status, task.status), expected, f"P6: test {test.id} does not follow its task")
             if test.status in CLOSED_TEST_STATUSES:
-                self.assertFalse(test.booking_ids._open(), f"P8: closed test {test.id} has an open booking")
+                # A measurement of a cancelled test that had started keeps its place until its end.
+                still_running = "in_progress" if test.status == "cancelled" else None
+                self.assertFalse(
+                    test.booking_ids._open().filtered(lambda booking, running=still_running: booking.status != running),
+                    f"P8: closed test {test.id} has an open booking",
+                )
         for task in bookings.task_id:
             slots = task.booking_ids.filtered(
                 lambda booking: booking.status not in ("proposed", "cancelled") and booking.starts_at
