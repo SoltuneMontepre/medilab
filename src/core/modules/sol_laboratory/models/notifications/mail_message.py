@@ -65,7 +65,7 @@ class MailMessage(models.Model, MailMessageBase):
         # Unique key that stops the same notification being created twice.
         notification_key = fields.Char(index=True, copy=False)
         # The subject of a notice the system writes, in every installed language; empty for a subject of codes only.
-        reader_subject = fields.Char(string="Notice Subject", translate=True, readonly=True, copy=False)
+        reader_subject = fields.Char(string="Notice Title", translate=True, readonly=True, copy=False)
         # The text of a notice the system writes, in every installed language.
         reader_body = fields.Html(string="Notice Text", translate=True, readonly=True, copy=False)
 
