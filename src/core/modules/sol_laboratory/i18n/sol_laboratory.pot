@@ -11047,6 +11047,28 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.actions.act_window,help:sol_laboratory.action_medilab_task_mine
+msgid "No task is assigned to you"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.actions.act_window,help:sol_laboratory.action_medilab_task_mine
+msgid ""
+"A task assigned to you or claimed from your queues shows here until it is "
+"done."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.actions.act_window,help:sol_laboratory.action_medilab_task_finished
+msgid "No finished task yet"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.actions.act_window,help:sol_laboratory.action_medilab_task_finished
+msgid "A task you finish moves here."
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.actions.act_window,help:sol_laboratory.action_medilab_task_queue
 msgid "No task is waiting in your queues"
 msgstr ""

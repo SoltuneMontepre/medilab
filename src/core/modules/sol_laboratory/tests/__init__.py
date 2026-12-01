@@ -344,5 +344,6 @@ from . import (
     test_unit_wf05_portal,
     test_unit_wf06,
     test_viettel_sign_client,
+    test_view_widgets,
     test_ways_of_testing_list,
 )

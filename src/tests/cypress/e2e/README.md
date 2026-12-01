@@ -52,6 +52,7 @@ src/tests/
         laboratory/document-locking/
         laboratory/audit-trail/
         laboratory/scheduled-jobs/
+        laboratory/task-deadlines/
         mobile/support/
       *.cy.js
     support/
