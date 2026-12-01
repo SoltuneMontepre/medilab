@@ -27,7 +27,7 @@ class SubcontractDispatchOverview(models.Model, SubcontractDispatchBase):
         )
         received = dispatches.filtered(lambda dispatch: dispatch.status == "received")
         open_tests = {dispatch: dispatch._portal_open_tests() for dispatch in received}
-        due = received.filtered(lambda dispatch: open_tests[dispatch]).sorted(
+        due = received.filtered(lambda dispatch: bool(open_tests[dispatch])).sorted(
             lambda dispatch: (dispatch.expected_date or date.max, dispatch.id)
         )
         overdue = (awaiting | due).filtered(lambda dispatch: dispatch.expected_date and dispatch.expected_date < today)
