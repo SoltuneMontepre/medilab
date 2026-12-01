@@ -8069,11 +8069,6 @@ msgid "are too late for your results."
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home
-msgid "awaiting receipt"
-msgstr ""
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
 msgid "each"
 msgstr ""
