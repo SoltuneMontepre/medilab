@@ -266,6 +266,12 @@ class TestResult(models.Model, TestResultBase):
         """A push and Medilab Mobile name a result by its sample's lab code."""
         return self.sample_id.code
 
+    def _email_reference(self):
+        """A notice names a result by its sample and parameter; the time it was entered stays on its own screen."""
+        self.ensure_one()
+        test = self.sudo().sample_test_id
+        return f"{test.sample_id.code} – {test.parameter_id.name}"
+
     # The copy and the decimals are computed apart: the form sends the editable decimals, and Odoo then leaves
     # every field of the same compute method as it was given.
     @api.depends("sample_test_id")
@@ -671,7 +677,11 @@ class TestResult(models.Model, TestResultBase):
             EVENT_TEST_RESULT_REJECTED,
             self,
             f"test_result:{self.id}:rejected",
-            self.env._("Result %(result)s was rejected: %(reason)s", result=self.display_name, reason=reason),
-            subject=self.display_name,
+            lambda env: env._(
+                "Result %(result)s was rejected: %(reason)s",
+                result=self.with_context(lang=env.lang)._email_reference(),
+                reason=reason,
+            ),
+            subject=self._email_reference(),
             partners=self.entered_by_id.partner_id,
         )

@@ -2,7 +2,6 @@ from typing import TYPE_CHECKING
 
 from odoo import api, models
 from odoo.exceptions import UserError
-from odoo.tools import format_datetime
 
 from odoo.addons.sol_commerce.constants.models import MODEL_PAYMENT_REQUEST, MODEL_SALE_ORDER
 from odoo.addons.sol_commerce.constants.notifications import EVENT_QUOTATION_SENT
@@ -14,6 +13,7 @@ from odoo.addons.sol_commerce.constants.orders import (
 )
 from odoo.addons.sol_commerce.constants.xml_ids import ALL_ORDERS_GROUP
 from odoo.addons.sol_laboratory.constants.models import MODEL_MAIL_MESSAGE
+from odoo.addons.sol_laboratory.services.notice_text import notice_datetime
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_sale_order as SaleOrderAdvanceBase
@@ -58,6 +58,14 @@ class SaleOrderAdvance(models.Model, SaleOrderAdvanceBase):
         if self.advance_mode == ADVANCE_NONE:
             if not (self.env.su or self.env.user.has_group(ALL_ORDERS_GROUP)):
                 raise UserError(self.env._("Only the Head of Sales can send a quotation without an advance."))
+            if not self._allows_credit():
+                raise UserError(
+                    self.env._(
+                        "%s is not allowed to order on credit, so the quotation needs an advance. Allow the customer to "
+                        "order on credit first to send it without one.",
+                        self.customer_id.name,
+                    )
+                )
             return
         # Without an advance nothing is asked when sending, so the payment method may wait for the balance.
         if not self.payment_method:
@@ -102,32 +110,35 @@ class SaleOrderAdvance(models.Model, SaleOrderAdvanceBase):
             }
         )
 
+    def _quotation_sent_text(self, code, advance, deadline, env=None):
+        """The quotation e-mail's text in the language and time zone of ``env``, by default the contact's: the advance
+        to pay, if any, and the deadline, with money and time written as that language writes them."""
+        self.ensure_one()
+        order = self.with_env(env or self.env[MODEL_MAIL_MESSAGE]._recipient_env(self.partner_id))
+        when = notice_datetime(order.env, deadline)
+        if advance:
+            return order.env._(
+                "Quotation %(code)s is ready. Pay the advance of %(amount)s before %(deadline)s.",
+                code=code,
+                amount=order.currency_id.format(advance),
+                deadline=when,
+            )
+        return order.env._("Quotation %(code)s is ready. Accept it before %(deadline)s.", code=code, deadline=when)
+
     def _notify_quotation_sent(self, quotation, request):
         """Tell the order's contact about the quotation in the contact's language, with its PDF attached."""
         self.ensure_one()
-        order = self.with_context(lang=self._get_lang())
-        deadline = format_datetime(order.env, order.payment_deadline)
-        if request and request.amount:
-            body = order.env._(
-                "Quotation %(code)s is ready. Pay the advance of %(amount)s before %(deadline)s.",
-                code=quotation.code,
-                amount=order.currency_id.format(request.amount),
-                deadline=deadline,
+        body = self.env.context.get("medilab_quotation_email_body") or (
+            lambda env: self._quotation_sent_text(
+                quotation.code, request and request.amount, self.payment_deadline, env
             )
-        else:
-            body = order.env._(
-                "Quotation %(code)s is ready. Accept it before %(deadline)s.",
-                code=quotation.code,
-                deadline=deadline,
-            )
-        custom_body = self.env.context.get("medilab_quotation_email_body")
-        if custom_body:
-            body = custom_body
-        order.env[MODEL_MAIL_MESSAGE].raise_event(
+        )
+        self.env[MODEL_MAIL_MESSAGE].raise_event(
             EVENT_QUOTATION_SENT,
-            order.sudo(),
+            self.sudo(),
             f"quotation:{quotation.id}:sent",
             body,
-            partners=order.partner_id,
+            partners=self.partner_id,
             attachments=quotation.attachment_id,
+            reference=quotation.code,
         )

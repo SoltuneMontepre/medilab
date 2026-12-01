@@ -18,7 +18,7 @@
                 <p t-if="legacy_invoice and not revising">
                     <a t-if="legacy_invoice.amount_residual and quotation.status == 'sent'" class="btn btn-primary" t-att-href="legacy_invoice_url"><i class="oi me-1" data-icon="credit_card" aria-hidden="true" />Pay the advance</a>
                 </p>
-                <p t-if="order.payment_deadline and not advance and not legacy_invoice">Accept the quotation before <t t-out="order.payment_deadline" t-options="{'widget': 'datetime'}" />.</p>
+                <p t-if="quotation.status == 'sent' and order.payment_deadline and not advance and not legacy_invoice">Accept the quotation before <t t-out="order.payment_deadline" t-options="{'widget': 'datetime'}" />.</p>
                 <dl class="d-flex flex-wrap column-gap-4 row-gap-1 mb-3">
                     <div t-if="order.requested_date" class="d-flex gap-2">
                         <dt class="fw-normal text-muted">Requested date</dt>
@@ -32,7 +32,7 @@
                         <dt class="fw-normal text-muted">Priority</dt>
                         <dd class="mb-0" t-out="dict(order._fields['priority_request']._description_selection(order.env))[order.priority_request]" />
                     </div>
-                    <div t-if="order.committed_date" class="d-flex gap-2">
+                    <div t-if="order.committed_date and not revising" class="d-flex gap-2">
                         <dt class="fw-normal text-muted">Expected return date</dt>
                         <dd class="mb-0" t-out="order.committed_date" t-options="{'widget': 'date'}" />
                     </div>
@@ -122,7 +122,8 @@
                             <tr t-foreach="quotations" t-as="revision">
                                 <td t-out="revision.revision" />
                                 <td t-out="revision.code" />
-                                <td t-out="statuses[revision.status]" />
+                                <!-- A declined revision stays declined in the list after a later one replaces it. -->
+                                <td t-out="statuses['declined' if revision.decline_reason else revision.status]" />
                                 <td t-out="revision.sent_at" t-options="{'widget': 'datetime'}" />
                                 <td class="text-end" t-out="revision.amount_total" t-options="{'widget': 'monetary', 'display_currency': revision.currency_id}" />
                                 <td class="text-end"><a t-att-href="'/orders/%s/quotation/%s/pdf' % (order.id, revision.id)">PDF</a></td>

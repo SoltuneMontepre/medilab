@@ -4,7 +4,7 @@ from odoo import fields, models
 from odoo.tools import format_date
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_TESTING_STATISTIC, MODEL_TESTING_STATISTIC_PERIOD
-from odoo.addons.sol_laboratory.constants.statistics import STATISTICS_FROM, STATISTICS_TO
+from odoo.addons.sol_laboratory.constants.statistics import STATISTICS_FROM, STATISTICS_TO, TREND_FROM, TREND_TO
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_testing_statistic_period as TestingStatisticPeriodBase
@@ -37,8 +37,11 @@ class TestingStatisticPeriod(models.TransientModel, TestingStatisticPeriodBase):
             date_from=format_date(self.env, self.date_from),
             date_to=format_date(self.env, self.date_to),
         )
+        date_from, date_to = fields.Date.to_string(self.date_from), fields.Date.to_string(self.date_to)
         action["context"] = {
-            STATISTICS_FROM: fields.Date.to_string(self.date_from),
-            STATISTICS_TO: fields.Date.to_string(self.date_to),
+            STATISTICS_FROM: date_from,
+            STATISTICS_TO: date_to,
+            TREND_FROM: date_from,
+            TREND_TO: date_to,
         }
         return action

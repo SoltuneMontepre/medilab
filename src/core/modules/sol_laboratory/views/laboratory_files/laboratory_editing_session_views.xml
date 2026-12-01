@@ -37,6 +37,7 @@
                             <field name="opened_by_id" widget="many2one_avatar_user" />
                             <field name="create_date" string="Opened On" />
                             <field name="last_activity_at" />
+                            <field name="last_saved_at" invisible="not last_saved_at" />
                         </group>
                         <group name="versions">
                             <field name="base_version_id" />
@@ -90,6 +91,7 @@
                             <field name="committed_version_id" />
                             <field name="create_date" string="Opened On" />
                             <field name="last_activity_at" />
+                            <field name="last_saved_at" invisible="not last_saved_at" />
                         </list>
                     </field>
                 </page>

@@ -4,6 +4,7 @@ from odoo import api, fields, models
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_MAIL_MESSAGE, MODEL_MAIL_NOTIFICATION, MODEL_TASK
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_TASK_ASSIGNED, EVENT_TASK_ROLE_UNSTAFFED
+from odoo.addons.sol_laboratory.services.staff_language import staff_env
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_task as TaskAssignmentNoticeBase
@@ -37,24 +38,34 @@ class TaskAssignmentNotice(models.Model, TaskAssignmentNoticeBase):
             if not assignee.user_id or not task.assigned_by_id or task.assigned_by_id == assignee:
                 continue
             # Writes to this task serialize on its row, so a competing assignment sees the prior open notice.
-            already_notified = self.env[MODEL_MAIL_NOTIFICATION].sudo().search_count(
-                [
-                    ("mail_message_id.model", "=", MODEL_TASK),
-                    ("mail_message_id.res_id", "=", task.id),
-                    ("mail_message_id.subtype_id.code", "=", EVENT_TASK_ASSIGNED),
-                    ("res_partner_id", "=", assignee.user_id.partner_id.id),
-                    ("is_read", "=", False),
-                ]
+            already_notified = (
+                self.env[MODEL_MAIL_NOTIFICATION]
+                .sudo()
+                .search_count(
+                    [
+                        ("mail_message_id.model", "=", MODEL_TASK),
+                        ("mail_message_id.res_id", "=", task.id),
+                        ("mail_message_id.subtype_id.code", "=", EVENT_TASK_ASSIGNED),
+                        ("res_partner_id", "=", assignee.user_id.partner_id.id),
+                        ("is_read", "=", False),
+                    ]
+                )
             )
             if already_notified:
                 continue
             stamp = fields.Datetime.to_string(fields.Datetime.now())
+            env = staff_env(task.env, assignee.user_id)
+            name = task.with_env(env).name
             self.env[MODEL_MAIL_MESSAGE].raise_event(
                 EVENT_TASK_ASSIGNED,
                 task,
                 f"task:{task.id}:assigned:{assignee.id}:{stamp}",
-                self.env._("%(person)s assigned you %(task)s.", person=task.assigned_by_id.name, task=task.name),
-                subject=task.name,
+                lambda env, task=task: env._(
+                    "%(person)s assigned you %(task)s.",
+                    person=task.assigned_by_id.name,
+                    task=task.with_env(env).name,
+                ),
+                subject=name,
                 partners=assignee.user_id.partner_id,
             )
 
@@ -67,6 +78,8 @@ class TaskAssignmentNotice(models.Model, TaskAssignmentNoticeBase):
                 EVENT_TASK_ROLE_UNSTAFFED,
                 task,
                 f"task:{task.id}:role_unstaffed",
-                self.env._("%(role)s has no active holders for %(task)s.", role=role.name, task=task.name),
+                lambda env, task=task, role=role: env._(
+                    "%(role)s has no active holders for %(task)s.", role=role.name, task=task.name
+                ),
                 subject=task.name,
             )

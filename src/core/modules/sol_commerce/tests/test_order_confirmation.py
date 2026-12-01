@@ -16,11 +16,21 @@ CREDIT_MIGRATION = Path(__file__).resolve().parents[1] / "migrations" / "20.0.1.
 @tagged("post_install", "-at_install")
 class TestOrderConfirmation(OrderCase):
     def accepted_unpaid_order(self, lines=None):
+        """An order of a customer allowed to order on credit, sent without an advance, accepted and confirmed."""
         order = self.make_quotable_order(lines)
-        # The balance waits for the report, so it holds neither the collection nor the reception.
-        order.write({"advance_method": "none", "balance_due": "before_report"})
+        order.advance_method = "none"
         order.with_user(self.head).action_send_quotation()
         order._latest_quotation()._accept()
+        order.with_user(self.sales).action_confirm_order()
+        return order
+
+    def half_paid_order(self):
+        """A confirmed order whose advance of half the total is verified."""
+        order = self.make_quotable_order()
+        # The balance waits for the report, so it holds neither the collection nor the reception.
+        order.write({"advance_mode": "percentage", "advance_value": 50, "balance_due": "before_report"})
+        order.with_user(self.sales).action_send_quotation()
+        self.pay_advance(order)
         order.with_user(self.sales).action_confirm_order()
         return order
 
@@ -188,11 +198,27 @@ class TestOrderConfirmation(OrderCase):
             order.with_user(self.sales).action_confirm_order()
 
     def test_confirming_an_order_sent_without_an_advance_lets_its_samples_be_collected(self):
+        self.allow_credit()
         order = self.accepted_unpaid_order()
 
         self.assertEqual(order.order_status, "confirmed")
         self.assertTrue(order.test_request_id)
+        self.assertTrue(order.on_credit)
         self.assertFalse(order.show_unpaid_warning)
+
+    def test_an_order_without_an_advance_is_not_confirmed_once_its_customer_is_no_longer_allowed_credit(self):
+        terms = self.allow_credit()
+        order = self.make_quotable_order()
+        order.advance_method = "none"
+        order.with_user(self.head).action_send_quotation()
+        order._latest_quotation()._accept()
+        terms.allow_credit = False
+
+        with self.assertRaisesRegex(UserError, "not allowed to order on credit"):
+            order.with_user(self.sales).action_confirm_order()
+
+        self.assertEqual(order.order_status, "claimed")
+        self.assertFalse(order.on_credit or order.test_request_id)
 
     def test_confirming_needs_the_customer_record(self):
         order = self.make_quotable_order()
@@ -206,7 +232,7 @@ class TestOrderConfirmation(OrderCase):
         self.assertEqual(order.order_status, "claimed")
 
     def test_an_unpaid_balance_does_not_hold_collection_or_reception(self):
-        order = self.accepted_unpaid_order()
+        order = self.half_paid_order()
         request = order.test_request_id
         self.assertEqual(order.payment_request_id.kind, "balance")
         self.assertEqual(request.status, "confirmed")
@@ -217,11 +243,8 @@ class TestOrderConfirmation(OrderCase):
         self.assertEqual(request.sample_ids.status, "rejected")
 
     def test_an_unverified_advance_holds_collection_and_reception(self):
-        order = self.accepted_unpaid_order()
-        quotation = order._latest_quotation()
-        self.env["medilab.payment.request"].create(
-            {"kind": "advance", "order_id": order.id, "quotation_id": quotation.id, "amount": 100_000}
-        )
+        order = self.half_paid_order()
+        order.payment_request_ids.filtered(lambda request: request.kind == "advance").state = "open"
         order.invalidate_recordset(["show_unpaid_warning"])
 
         self.assertTrue(order.show_unpaid_warning)
@@ -231,7 +254,7 @@ class TestOrderConfirmation(OrderCase):
             order.test_request_id.sample_ids.action_receive(1, "unusable", "The bottle leaked")
 
     def test_upgrading_backfills_eligible_legacy_credit_orders(self):
-        self.env[MODEL_CUSTOMER_SALES_TERMS].create({"customer_id": self.customer_record.id, "allow_credit": True})
+        self.allow_credit()
         legacy = self.accepted_unpaid_order()
         legacy.on_credit = False
 
@@ -289,7 +312,7 @@ class TestOrderConfirmation(OrderCase):
         self.assertEqual(request.status, "sample_received")
 
     def test_credit_order_invoices_after_testing_without_payment_status_on_test_request(self):
-        self.env[MODEL_CUSTOMER_SALES_TERMS].create({"customer_id": self.customer_record.id, "allow_credit": True})
+        self.allow_credit()
         order = self.accepted_unpaid_order()
         request = order.test_request_id
         self.assertFalse(order.payment_request_id)

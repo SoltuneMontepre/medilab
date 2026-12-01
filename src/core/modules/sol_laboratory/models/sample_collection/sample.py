@@ -33,7 +33,9 @@ from odoo.addons.sol_laboratory.constants.models import (
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_SAMPLE_INSUFFICIENT
 from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_COLLECTION_CODE
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REQUEST_READER_GROUP
+from odoo.addons.sol_laboratory.fields.written_text import WrittenChar
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
+from odoo.addons.sol_laboratory.services.translations import in_every_language
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_sample as SampleBase
@@ -104,9 +106,14 @@ class Sample(models.Model, SampleBase):
         request_id = fields.Many2one(
             MODEL_TEST_REQUEST, string="Test Request", required=True, ondelete="cascade", index=True
         )
-        # Name the customer gives the sample, such as "Lavie bottled water 1 L"; hidden from testers.
-        customer_sample_name = fields.Char(
-            string="Customer's Sample Name", required=True, index="trigram", groups=TEST_REQUEST_READER_GROUP
+        # Name the customer gives the sample, such as "Lavie bottled water 1 L", or its sample type's name in each
+        # language when the customer gave none; hidden from testers.
+        customer_sample_name = WrittenChar(
+            string="Customer's Sample Name",
+            required=True,
+            translate=True,
+            index="trigram",
+            groups=TEST_REQUEST_READER_GROUP,
         )
         # The sample type (nền mẫu), such as bottled drinking water.
         sample_type_id = fields.Many2one(MODEL_SAMPLE_TYPE, required=True, ondelete="restrict", index=True)
@@ -475,7 +482,10 @@ class Sample(models.Model, SampleBase):
             self.env[MODEL_TASK].sudo().create(
                 {
                     "type_id": task_type.id,
-                    "name": self.env._("Collect %s again", sample.code),
+                    "name": in_every_language(
+                        self.env,
+                        lambda lang, sample=sample: self.with_context(lang=lang).env._("Collect %s again", sample.code),
+                    ),
                     "document_model": MODEL_SAMPLE,
                     "document_id": sample.id,
                     "note": sample.request_id.customer_id.partner_id._display_address(),
@@ -624,7 +634,7 @@ class Sample(models.Model, SampleBase):
                 EVENT_SAMPLE_INSUFFICIENT,
                 sample,
                 f"sample:{sample.id}:insufficient",
-                self.env._("Sample %s arrived insufficient and is on hold.", sample.code),
+                lambda env, sample=sample: env._("Sample %s arrived insufficient and is on hold.", sample.code),
                 subject=sample.code,
                 partners=heads,
             )

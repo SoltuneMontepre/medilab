@@ -111,7 +111,7 @@ describe("WF-05 Outsourced testing", () => {
           cy.get("input[name=value]").should("not.exist");
           cy.contains("button", "Confirm Receipt").click();
           cy.contains("button", "Confirm Receipt").should("not.exist");
-          cy.contains("p", "Received on").should("be.visible");
+          cy.contains("main .badge", /Received|Đã nhận/).should("be.visible");
           // A negative concentration is refused with the system's message, which the address never carries.
           cy.contains("tr", test.code).within(() => {
             cy.get("input[name=value]").type("-1");

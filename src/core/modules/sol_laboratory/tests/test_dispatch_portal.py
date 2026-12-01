@@ -54,6 +54,19 @@ class TestDispatchPortal(HttpCase, DispatchCase):
         self.assertFalse(self.test.result_ids)
         self.assertNotIn("cannot be negative", self.url_open(f"/my/dispatches/{dispatch.id}").text)
 
+    def test_the_dispatches_page_filters_by_status(self):
+        dispatch = self.send_dispatch(self.outsource())
+        self.sign_in(self.northern_user)
+
+        sent = self.url_open("/my/dispatches?status=sent").text
+        received = self.url_open("/my/dispatches?status=received").text
+        every = self.url_open("/my/dispatches?status=draft").text
+
+        self.assertIn(dispatch.code, sent)
+        self.assertNotIn(dispatch.code, received)
+        self.assertIn("No dispatches match this status.", received)
+        self.assertIn(dispatch.code, every)
+
     def enter_through_the_page(self, dispatch, value):
         page = self.url_open(f"/my/dispatches/{dispatch.id}").text
         token = re.search(r'name="csrf_token" value="([^"]+)"', page)

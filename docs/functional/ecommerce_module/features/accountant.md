@@ -44,7 +44,7 @@ The accountant is the laboratory's financial user. The accountant issues and tra
 - The closing invoice deducts all advance invoices and earlier balance installments to avoid billing those amounts twice.
 - Invoices are sent by email with the PDF attached, and can be downloaded at any time. Customers see their posted invoices on the portal.
 - Tax follows the tax of each quotation line: the parameter's or package's tax, or the one sales set on the quotation. Prices in the catalog exclude VAT; the invoice shows net, tax and total separately.
-- A posted invoice cannot be edited. The accountant corrects it with an adjustment invoice that holds only the difference, as positive or negative lines. It is posted, emailed and shown on the portal like any other invoice, and the amount owed on the corrected invoice includes its adjustments.
+- A posted invoice cannot be edited. The accountant corrects it with an adjustment invoice that holds only the difference, as positive or negative lines, in the currency of the invoice it corrects. It is posted, emailed and shown on the portal like any other invoice, and the amount owed on the corrected invoice includes its adjustments.
 
 Acceptance criteria:
 
@@ -122,6 +122,7 @@ Acceptance criteria:
 - The age of a debt counts the days since the due date: not due, 1 to 30, 31 to 60, 61 to 90 or over 90 days.
 - An invoice is sent when it is emailed; an advance invoice is posted and sent when its payment is verified. It is paid on the date of its last confirmed payment: on time when that date is on or before its due date, late when it is after, or when the invoice is still open after its due date.
 - The reports are under the Reporting menu of the Sales app and in the Finance group of the Reports app, for those holding the read permission of the report. Each has a list, a pivot table that downloads as a spreadsheet with the rows and totals it shows, and a graph: outstanding amounts by age of the debt, days to pay by month the invoice was sent, and pending payments by who recorded them and payment method.
+- Revenue, cash flow and collection performance open on their [trends](../../shared.md#sh-15-report-trends): revenue shows invoiced and collected amounts by invoice month, cash flow the payments and the money received by payment month, and collection performance the days to pay and the share paid on time by the month the invoice was sent. More invoiced, collected and received money, more payments on time and fewer days to pay are better. Outstanding and pending payments open on their lists of what is open now.
 - Odoo's invoice analysis is in the Finance group of the Reports app, for accountants; Odoo's Invoicing app is hidden.
 
 ## IV. Related documents

@@ -3,11 +3,10 @@ from odoo.http import request
 
 from odoo.addons.sale.controllers.portal import CustomerPortal
 from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER
+from odoo.addons.sol_commerce.constants.portal import ORDER_COUNTER
 from odoo.addons.sol_commerce.controllers.catalog import ORDERS_PATH
 from odoo.addons.sol_laboratory.constants.routes import FRONTEND_PAGE
 from odoo.addons.sol_laboratory.services.request_env import request_env
-
-ORDER_COUNTER = "medilab_order_count"
 
 
 class SalePortal(CustomerPortal):

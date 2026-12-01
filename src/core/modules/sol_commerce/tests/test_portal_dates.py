@@ -1,0 +1,32 @@
+from datetime import date, datetime
+
+from odoo.tests import tagged
+from odoo.tools import format_date, format_datetime
+
+from .portal_case import PortalCase
+
+
+@tagged("post_install", "-at_install")
+class TestPortalDates(PortalCase):
+    """Portal dates follow the customer's language's date format, and times show hours and minutes."""
+
+    def test_the_order_page_shows_times_to_the_minute(self):
+        submitted = datetime(2026, 11, 30, 11, 14, 1)
+        order = self.make_order([(self.lead_product, 1)], status="submitted", submitted_at=submitted)
+        env = self.env(user=self.portal, context={"lang": self.portal.lang})
+
+        text = self.page(f"/orders/{order.id}")
+
+        self.assertIn(format_datetime(env, submitted, dt_format="short"), text)
+        self.assertNotIn(format_datetime(env, submitted), text)
+
+    def test_the_preferred_days_keep_the_language_order_of_day_and_month(self):
+        self.make_order([(self.lead_product, 1)])
+        env = self.env(context={"lang": self.portal.lang})
+        tree = self.tree("/cart/details")
+
+        days = self.texts(tree, "//input[@name='collection_date'][@value!='']/@value")
+        labels = self.texts(tree, "//label[contains(@class, 'o_medilab_day_chip')]/span[2]/text()")
+
+        self.assertTrue(days)
+        self.assertEqual(labels, [format_date(env, date.fromisoformat(day), date_format="MM/dd") for day in days])

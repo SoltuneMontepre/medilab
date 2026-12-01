@@ -27,8 +27,8 @@ QUOTATION_TOTAL_BINDINGS = ("amount_untaxed", "amount_tax", "amount_total")
 QUOTATION_COLUMN_WEIGHTS = {
     "no": 8,
     "sample_type": 16,
-    "item": 28,
-    "quantity": 9,
+    "item": 25,
+    "quantity": 12,
     "unit_price": 13,
     "discount": 8,
     "taxes": 9,
@@ -112,6 +112,6 @@ INVOICE_HEADER_BINDINGS = (
 )
 # The share of the page width each column of the invoiced lines takes, and the columns printed centered or
 # right-aligned.
-INVOICE_COLUMN_WEIGHTS = {"no": 8, "item": 40, "quantity": 10, "unit_price": 15, "taxes": 10, "amount": 17}
+INVOICE_COLUMN_WEIGHTS = {"no": 8, "item": 38, "quantity": 12, "unit_price": 15, "taxes": 10, "amount": 17}
 INVOICE_CENTERED_COLUMNS = ("no", "quantity", "taxes")
 INVOICE_RIGHT_COLUMNS = ("unit_price", "amount")

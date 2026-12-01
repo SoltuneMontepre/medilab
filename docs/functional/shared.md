@@ -176,7 +176,7 @@ All user-facing text can be translated, and users choose their language.
 - Customers receive e-mails and documents in their own preferred language.
 - A new language is added by installing it and translating the texts; no code change is needed.
 - Fall back to the default language when a text is not translated yet.
-- Dates, numbers and currency follow the language's format.
+- Dates, numbers and currency follow the language's format, the same on every page, e-mail and document: an amount a page updates as the user edits reads as the amounts the server shows, a day shown without its year keeps the language's order of day and month, and times show hours and minutes, without seconds.
 - An amount in words, such as an invoice's total, is written in the document's language. In Vietnamese it is written as Vietnamese invoices write it, with the hundreds and tens of every group after the first: 1,005,000 VND is "Một triệu không trăm lẻ năm nghìn đồng". Another currency keeps the name Odoo gives it in Vietnamese.
 - Languages and translations are Odoo's own: a language is installed from the settings, and every text is translated through Odoo's translation files. English and Vietnamese are installed with the Laboratory module.
 - E-mails, document templates and reports render in the recipient's language: the customer's contact language for customers, the user's language for staff.
@@ -221,7 +221,7 @@ Work waiting for someone is a task with a deadline, and every person sees their 
 - **Created by the system or by people.** The system creates a task when its event happens, such as a sample being received. People can also create a task and assign it with a deadline, such as sales scheduling a sample collection on an order.
 - **Waiting work.** Every step of a module that waits on a person is a task, so nothing waits where nobody sees it. Each module document names its task types: what creates the task, who receives it, when it is done or cancelled, and its default deadline.
 - **Linked documents.** Only the system links a task to the document it opens and sets its type. Nobody changes a task's type or document afterwards. A task acts on its document, such as a testing task showing its method's steps or moving its test along as it is assigned, only while the system linked it. A task stored before this rule is trusted only when its audit trail shows it was created that way and never changed; an administrator reviews the others.
-- **Department queue.** A task routed to a department waits in that department's queue until the head of department assigns it to a person or a person of the department claims it. When two people claim the same task at once, the second is told it is already claimed. A task routed to a role waits the same way until one of the role's holders claims it.
+- **Department queue.** A task routed to a department waits in that department's queue until the head of department assigns it to a person or a person of the department claims it. Claiming one task opens its document, as the to-do list does. When two people claim the same task at once, the second is told it is already claimed. A task routed to a role waits the same way until one of the role's holders claims it.
 - **Access.** Every person sees the tasks assigned to them and the queues they can claim from without any permission. Creating tasks by hand, assigning, reassigning and cancelling them, and seeing other tasks need the task permissions, such as those of the person's department for a head of department.
 - **Reassigning.** Moving a task to another department, or an assigned task to another person, needs a reason, which is kept on the task and in the audit trail. A testing task stays in the department of its test's way of testing and cannot move to another department.
 - **Assignment notice.** Assigning a task to a person, when creating it or when moving it, sends the `task.assigned` notification to them, unless they assigned it to themselves. Claiming a task notifies nobody.
@@ -272,6 +272,11 @@ Tasks with a planned time, bookings of sample tests and resource reservations ap
 - **Undelivered email.** An email that failed temporarily is sent again up to a number of times at an interval an administrator sets, 3 times 1 hour apart by default; when the last attempt fails, it is handled as a permanent bounce. A permanent bounce flags the address, and no automatic email goes to it until Sales corrects it. The salesperson of the order the notice is about, or otherwise the Sales queue, gets a task to contact the customer, done when the customer sees the notice or the salesperson records how they reached the customer. A corrected address receives a confirmation link; emails to it resume once the customer opens the link, and until then the customer gets notices in the portal only.
 - **Built on Odoo Discuss.** A notification is an Odoo message (`mail.message`) on the document it is about, and an event is a message subtype (`mail.message.subtype`). In the application it is an Odoo inbox notification, shown as a pop-up through the bus. By e-mail it goes through Odoo's mail queue, which retries it. On Medilab Mobile it is a push through Firebase Cloud Messaging, which the push job sends and retries.
 - **Channel choices.** A person's choice of channels extends Odoo's own notification preference on their user: Odoo's choice, in the application or by e-mail, is their default for every event, and their preferences add a choice per event and supported channel. A push to Medilab Mobile is on for every event once the person has a signed-in phone, until they turn it off for the event; a mandatory event's push cannot be turned off.
+- **Email layout.** Every email the laboratory sends has one layout: a band in the theme's primary colour with the company's logo, or the MediLab mark when the company has none, and its name; the document above a title that names the event; the text; and a footer with the company's address and contacts. Its subject is the event, a dash and the document, such as "Quotation sent – 0037 26/BG-VTT". It comes from the company, by name, at the company's address.
+- **Emails to customers.** An email to a customer greets them by name, sums up the document in a short table, such as an order's number, total and payment deadline, and is signed by the person in charge of the document, such as the order's salesperson, whom a reply reaches. Its button opens the document's page in the customer portal; the email of a quotation, a balance payment request or an invoice says Pay and opens the page where the customer pays. A customer without a portal account, or a document without a page there, gets no button and is told whom to contact instead. A customer's email has no unsubscribe link: its notices are mandatory.
+- **Emails to staff.** An email to one of the laboratory's people holds the notification's text and a button that opens the document in the application; its footer says it follows their notification settings and links to them.
+- **Language and dates.** Each recipient reads the email in their own language, with dates and times in their time zone and without seconds.
+- **Calendar invitations.** A planned task, a machine booking and a location booking send no Odoo invitation or change email, since their notifications and reminders tell the people concerned. A meeting people make sends Odoo's invitation in the laboratory's email layout.
 
 Acceptance criteria:
 
@@ -293,6 +298,9 @@ Acceptance criteria:
 - An email that failed temporarily is sent again at most the set number of times, then handled as a permanent bounce.
 - No automatic email goes to a bounced address until Sales corrects it and the customer opens the confirmation link.
 - A permanent bounce gives the order's salesperson a task to contact the customer.
+- The email of a sent quotation to a customer with a portal account says Pay and opens the order's page in the portal; without a portal account it has no button and names the salesperson to contact.
+- Two recipients of the same notification each read its email in their own language and time zone, without seconds.
+- A location booking with attendees sends them no calendar invitation email; a meeting without a location does, in the laboratory's email layout.
 
 #### SH-12 Conversations
 
@@ -360,6 +368,23 @@ Acceptance criteria:
 - A user without a person sees no work details.
 - A person who cannot read roles still sees their own.
 
+#### SH-15 Report trends
+
+A report whose measures change over time opens on its trends: one small line chart per measure, by month, so the measures are read together although their units differ.
+
+- **Cards.** Each measure is a card with its name, its value in the latest month, the change from the month before and a line chart of its months with its own scale. Hovering a month shows its value. The cards fill a grid of up to three columns on a wide window and one on a phone.
+- **Better or worse.** The change is green when the measure moved the way its report calls better, such as fewer overdue tests, red when it moved the other way, and grey when it did not change or its report calls neither way better. An arrow and the sign of the change say the same.
+- **Period.** Without a filter on any of the records' dates, the trends show the last six months, the current one included, or the months of the period the report was opened for, such as the testing statistics of a chosen period. A filter on the report's date shows its months instead, and a filter on another date shows the months that have records, up to the current one unless later months have records. Grouping by that date by day, week, quarter or year shows those periods instead of months.
+- **Filters and groupings.** The trends count only the records the search's filters keep. Grouping by anything else draws one line per group in each card, and the card's value and change stay those of all the groups together.
+- **Empty months.** A month without records counts zero, and an average without records, such as the days to pay, leaves the month empty.
+- **Details.** Clicking a card opens the report's graph of that measure by the same periods, filters and groupings. The pivot table, the graph and the list stay in the view switcher.
+
+Acceptance criteria:
+
+- A filter on one customer changes every card to that customer's figures.
+- A fall in overdue tests shows green and a fall in completed tests shows red.
+- Grouping by department draws one line per department in every card.
+
 ## II. External systems integration
 
 All integrations are optional and enabled in the settings. Credentials come from configuration files (SH-03), never from the database. Every call is logged in the audit trail (SH-05), and a provider outage never loses a business action: it is queued and retried (SH-09).
@@ -377,9 +402,9 @@ The system sends all e-mail through Brevo's SMTP relay, set as Odoo's outgoing m
 
 ### 2. PayOS (payments)
 
-The system takes online payments through PayOS, added as a payment provider of Odoo's payment framework (`payment.provider`). Each payment is an Odoo payment transaction, and a confirmed one posts an Odoo payment and the invoice for its amount. The PayOS keys come from the configuration file, not from the provider record.
+The system takes online payments through PayOS, added as a payment provider of Odoo's payment framework (`payment.provider`). Each payment is an Odoo payment transaction, and a confirmed one posts an Odoo payment and the invoice for its amount. The PayOS keys come from the environment, not from the provider record.
 
-- Used for advance and balance payment requests and for the final invoices of customers on credit. The customer pays from the portal or from a payment link in an e-mail.
+- Used for advance and balance payment requests and for the final invoices of customers on credit. The customer pays from the portal, which the Pay button of the payment request's e-mail opens.
 - Payment methods are whatever PayOS offers (for example bank transfer by QR code); administrators enable or disable them in the settings, and the portal shows only those enabled.
 - A payment is confirmed only by the provider's signed notification, never by the customer's browser returning to the website. The signature is verified, and a repeated notification creates no second payment.
 - A confirmed payment is recorded against the invoice and updates its payment status automatically; partial payments are supported.

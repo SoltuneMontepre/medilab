@@ -20,9 +20,11 @@ function statistics(login, domain = []) {
   }).then((groups) => Object.fromEntries(groups.map((group) => [group.department_id[1], group])));
 }
 
-// Opens the statistics of the current month, which the page shows without a chosen period.
+// Opens the pivot of the last six months' statistics, which the page shows without a chosen period.
 function openStatistics() {
   cy.visit("/odoo/testing-statistics");
+  cy.get(".o_trend_grid").should("be.visible");
+  cy.get(".o_switch_view.o_pivot").click();
   cy.get(".o_pivot").should("be.visible");
 }
 

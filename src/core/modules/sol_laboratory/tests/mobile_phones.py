@@ -71,7 +71,10 @@ class PhoneCalls(LaboratoryApiCase):
         return self.api(method, path, body, key=self.keys[person], headers=headers)
 
     def confirm_signing(self, person, code=None):
-        """Enter a code of the person's signing authenticator on their phone, which lets the phone sign for a while."""
+        """Enter a code of the person's signing authenticator on their phone, which lets the phone sign for a while.
+        Without a code, the authenticator's current one is entered as a code not used yet."""
+        if code is None:
+            person.sudo().signing_totp_last_counter = 0
         return self.on_phone(person, "POST", "/signing-confirmation", {"code": code or signing_code()})
 
     def answered(self, response) -> dict:

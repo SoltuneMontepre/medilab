@@ -3,7 +3,12 @@ from werkzeug.exceptions import NotFound
 from odoo import http
 from odoo.http import request
 
-from odoo.addons.sol_laboratory.services.laboratory_editor_page import EDITOR_PATH, open_editor, render_page
+from odoo.addons.sol_laboratory.services.laboratory_editor_page import (
+    EDITOR_PATH,
+    last_save,
+    open_editor,
+    render_page,
+)
 from odoo.addons.sol_laboratory.services.request_env import request_env
 
 
@@ -19,3 +24,9 @@ class LaboratoryEditor(http.Controller):
             response.headers["Allow"] = "GET, HEAD"
             return response
         return open_editor(file_id)
+
+    @http.route(
+        "/medilab/laboratory-files/<int:file_id>/edit/saved", type="http", auth="user", methods=["GET"], readonly=True
+    )
+    def saved(self, file_id, **kwargs):
+        return last_save(file_id)

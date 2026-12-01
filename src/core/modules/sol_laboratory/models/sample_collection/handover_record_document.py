@@ -52,7 +52,7 @@ class HandoverRecordDocument(models.Model, HandoverRecordBase):
         version = version.sudo()
         try:
             values = self._template_binding_values(PRINT_LANGS[version.language])
-            docx = report_docx.fill(version._docx().content_id._read_bytes(), values)
+            docx = report_docx.fill(version._docx().content_id._read_bytes(), values, leave_out_empty=True)
             content = self.env[MODEL_LABORATORY_CONTENT]._store_bytes(docx)
             return self.env[MODEL_TEST_REPORT_CANDIDATE]._convert(content, f"{self.code}.docx")
         except (UserError, laboratory_bucket.BucketUnavailable):

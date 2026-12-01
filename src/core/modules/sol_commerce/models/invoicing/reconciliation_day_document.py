@@ -44,7 +44,7 @@ class ReconciliationDayDocument(models.Model, ReconciliationDayBase):
         self.ensure_one()
         version = version.sudo()
         values = self._template_binding_values(PRINT_LANGS[version.language])
-        docx = report_docx.fill(version._docx().content_id._read_bytes(), values)
+        docx = report_docx.fill(version._docx().content_id._read_bytes(), values, leave_out_empty=True)
         content = self.env[MODEL_LABORATORY_CONTENT]._store_bytes(docx)
         return self.env[MODEL_TEST_REPORT_CANDIDATE]._convert(content, f"reconciliation-{self.day}.docx")
 

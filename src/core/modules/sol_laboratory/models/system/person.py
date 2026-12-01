@@ -286,6 +286,8 @@ class Person(models.Model, PersonBase):
 
     @api.model
     def _current(self):
+        if not self.env.uid:
+            return self.browse()
         return self.sudo().search([("user_id", "=", self.env.uid)], limit=1)
 
     @api.model

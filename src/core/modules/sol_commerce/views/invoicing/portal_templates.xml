@@ -49,10 +49,10 @@
                 <dd t-if="payment_request.verified_amount" class="col-5 text-end" id="payment_request_verified"><span t-field="payment_request.verified_amount" /></dd>
                 <dt t-if="payment_request.pending_amount" class="col-7">Pending verification</dt>
                 <dd t-if="payment_request.pending_amount" class="col-5 text-end" id="payment_request_pending"><span t-field="payment_request.pending_amount" /></dd>
-                <dt class="col-7">Still needed</dt>
-                <dd class="col-5 text-end" id="payment_request_remaining"><span t-field="payment_request.remaining_amount" /></dd>
+                <dt t-if="payment_request.state == 'open'" class="col-7">Still needed</dt>
+                <dd t-if="payment_request.state == 'open'" class="col-5 text-end" id="payment_request_remaining"><span t-field="payment_request.remaining_amount" /></dd>
                 <dt t-if="payment_request.deadline" class="col-7">Payment deadline</dt>
-                <dd t-if="payment_request.deadline" class="col-5 text-end"><span t-field="payment_request.deadline" t-options="{'hide_seconds': True}" /></dd>
+                <dd t-if="payment_request.deadline" class="col-5 text-end"><span t-field="payment_request.deadline" /></dd>
             </dl>
             <form t-if="payment_request._takes_payments()" t-attf-action="/orders/#{order.id}/payment-requests/#{payment_request.id}/pay" method="post">
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
@@ -86,6 +86,36 @@
                     <input type="hidden" name="method" value="payos"/>
                     <button type="submit" class="btn btn-primary" id="payos-continue"><i class="oi me-1" data-icon="arrow_forward" aria-hidden="true" />Continue</button>
                 </form>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_payos_return" name="PayOS payment">
+        <t t-set="head"><meta t-if="status == 'pending'" http-equiv="refresh" t-att-content="refresh" /></t>
+        <t t-call="portal.frontend_layout">
+            <div class="container py-4">
+                <t t-if="status == 'paid'">
+                    <h1>Payment received</h1>
+                    <p class="alert alert-success" role="status" id="payos-paid">PayOS confirmed your transfer.</p>
+                </t>
+                <t t-elif="status == 'cancelled'">
+                    <h1>Payment cancelled</h1>
+                    <p class="alert alert-danger" role="status" id="payos-cancelled">This PayOS payment was cancelled or has expired. Nothing was paid with it.</p>
+                </t>
+                <t t-elif="status == 'pending'">
+                    <h1>Confirming your payment</h1>
+                    <p class="alert alert-warning" role="status" id="payos-confirming">PayOS has not confirmed this payment yet. This page checks again every few seconds.</p>
+                </t>
+                <t t-else="">
+                    <h1>Payment not found</h1>
+                    <p class="alert alert-danger" role="status" id="payos-unknown">No payment matches this PayOS link.</p>
+                </t>
+                <div class="d-flex flex-wrap gap-2">
+                    <a t-if="status == 'pending'" class="btn btn-secondary" id="payos-check-again" t-att-href="check_url"><i class="oi me-1" data-icon="refresh" aria-hidden="true" />Check again</a>
+                    <a t-if="document_kind == 'order'" class="btn btn-primary" id="payos-document" t-att-href="document_url"><i class="oi me-1" data-icon="arrow_back" aria-hidden="true" />Back to the order</a>
+                    <a t-elif="document_kind == 'invoice'" class="btn btn-primary" id="payos-document" t-att-href="document_url"><i class="oi me-1" data-icon="arrow_back" aria-hidden="true" />Back to the invoice</a>
+                    <a t-else="" class="btn btn-secondary" id="payos-account" href="/my"><i class="oi me-1" data-icon="person" aria-hidden="true" />My account</a>
+                </div>
             </div>
         </t>
     </template>

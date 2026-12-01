@@ -25,13 +25,24 @@ describe("WF-01 quotation, revisions and templates (F-06, F-07)", () => {
     orderAt("claimed").then((order) => {
       cy.signInAs("sales");
       cy.openRecord(order);
+      cy.get(".o_field_widget[name=product_line_ids] .o_data_row td[name=discount]").first().click();
+      cy.get(".o_field_widget[name=product_line_ids] .o_selected_row .o_field_widget[name=discount] input").clear().type("10");
+      save();
+      cy.get(".o_field_widget[name=product_line_ids] .o_data_row").first().should("contain", "252.000");
+
+      // Discarding the Discount dialog leaves the order as it was.
+      cy.get("button[name=action_open_discount_wizard]:visible").click();
+      cy.get(".modal:visible .o_field_widget[name=discount_type] input[data-value=so_discount]").check();
+      cy.get(".modal:visible .o_field_widget[name=discount_percentage] input").clear().type("5");
+      cy.get(".modal:visible .modal-footer button.btn-secondary").click();
+      cy.get(".o_field_widget[name=product_line_ids] .o_data_row").should("have.length", 1);
+
+      cy.get("button[name=action_open_discount_wizard]:visible").click();
+      cy.get(".modal:visible .o_field_widget[name=discount_type] input[data-value=so_discount]").check();
+      cy.get(".modal:visible .o_field_widget[name=discount_percentage] input").clear().type("5");
+      cy.get(".modal:visible button[name=action_apply_discount]").click();
+      cy.get(".o_field_widget[name=product_line_ids] .o_data_row").should("have.length", 2);
       cy.sendQuotation(() => {
-        cy.get(".modal:visible .o_field_widget[name=discount_percentage] input").clear().type("5{enter}");
-        cy.get(".modal:visible button[name=action_apply_discount]").click();
-        cy.get(".modal:visible .o_field_widget[name=line_ids] .o_data_row").should("have.length", 2);
-        cy.get(".modal:visible .o_field_widget[name=line_ids] .o_data_row td[name=discount]").first().click();
-        cy.get(".modal:visible .o_selected_row .o_field_widget[name=discount] input").clear().type("10{enter}");
-        cy.get(".modal:visible .o_field_widget[name=tax_totals]").click();
         cy.get(".modal:visible .o_field_widget[name=line_ids] .o_data_row").first().should("contain", "252.000");
       });
       cy.get(".modal", { timeout: 20000 }).should("not.exist");

@@ -47,6 +47,7 @@
                         <field name="authenticator_qr" widget="image" readonly="1" nolabel="1" colspan="2" />
                         <field name="authenticator_secret" string="Key" />
                         <field name="authenticator_code" placeholder="123456" />
+                        <field name="password" password="True" invisible="has_signing_authenticator" />
                         <field
                             name="code"
                             string="Code of the Current Authenticator"
@@ -76,7 +77,7 @@
                     <button name="action_save_signature" type="object" string="Save Signature" class="btn-primary" />
                 </div>
                 <footer>
-                    <button special="cancel" string="Close" />
+                    <button name="action_close" type="object" string="Close" class="btn-secondary" />
                 </footer>
             </form>
         </field>

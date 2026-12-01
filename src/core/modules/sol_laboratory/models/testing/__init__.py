@@ -5,6 +5,7 @@ from . import (
     change_request_reject,
     machine_booking,
     machine_booking_approval,
+    machine_booking_book,
     machine_booking_capacity,
     machine_booking_combine,
     machine_booking_conditions,

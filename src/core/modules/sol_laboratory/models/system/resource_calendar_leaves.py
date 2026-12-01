@@ -1,7 +1,6 @@
 from typing import TYPE_CHECKING
 
 from odoo import api, models
-from odoo.tools import format_datetime
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_MIXIN,
@@ -9,6 +8,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERSON,
     MODEL_RESOURCE_CALENDAR_LEAVES,
 )
+from odoo.addons.sol_laboratory.services.notice_text import notice_datetime
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_resource_calendar_leaves as ResourceCalendarLeavesBase
@@ -42,7 +42,6 @@ class ResourceCalendarLeaves(models.Model, ResourceCalendarLeavesBase):
         started stays."""
         # ponytail: company-wide time off entered after bookings were placed on it leaves them; return them here too
         # if public holidays are entered late.
-        zone = self.env.company.tz or "UTC"
         bookings = self.env[MODEL_MACHINE_BOOKING].sudo()
         for leave in self.sudo().filtered(lambda leave: bool(leave.resource_id) and leave.count_as == "absence"):
             people = self.env[MODEL_PERSON].sudo().search([("employee_id.resource_id", "=", leave.resource_id.id)])
@@ -56,10 +55,10 @@ class ResourceCalendarLeaves(models.Model, ResourceCalendarLeavesBase):
                     ("ends_at", ">", leave.date_from),
                 ]
             )._return_to_plan(
-                self.env._(
+                lambda env, leave=leave, person=people[:1]: env._(
                     "%(person)s is on leave from %(start)s to %(end)s.",
-                    person=people[:1].display_name,
-                    start=format_datetime(self.env, leave.date_from, tz=zone),
-                    end=format_datetime(self.env, leave.date_to, tz=zone),
+                    person=person.display_name,
+                    start=notice_datetime(env, leave.date_from),
+                    end=notice_datetime(env, leave.date_to),
                 )
             )

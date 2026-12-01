@@ -4,6 +4,8 @@ import secrets
 from typing import TYPE_CHECKING, cast
 from urllib.parse import urljoin
 
+from markupsafe import Markup
+
 from odoo import fields, models
 from odoo.fields import Command
 
@@ -50,23 +52,37 @@ class ResPartner(models.Model, ResPartnerBase):
         self.sudo().write({"email_confirmation_token": digest})
         base_url = self.env[MODEL_IR_CONFIG_PARAMETER].sudo().get_str("web.base.url")
         confirmation_url = urljoin(f"{base_url.rstrip('/')}/", f"medilab/email/confirm/{token}")
-        body = self.env._(
-            'Confirm your corrected email address by opening <a href="%s">this link</a>.', confirmation_url
+        messages = self.env[MODEL_MAIL_MESSAGE]
+        writer = messages.with_env(messages._recipient_env(self)).sudo()
+        env = writer.env
+        subject = env._("Confirm your email address")
+        body = env._(
+            "Your email address was corrected. Confirm it so that we can send you our emails again; until then, "
+            "you find our notices in the customer portal."
         )
-        message = self.env[MODEL_MAIL_MESSAGE].sudo().create(
+        message = messages.sudo().create(
             {
                 "model": MODEL_RES_PARTNER,
                 "res_id": self.id,
-                "subject": self.env._("Confirm your email address"),
+                "subject": subject,
                 "body": body,
                 "message_type": "email",
             }
         )
         mail = self.env[MODEL_MAIL_MAIL].sudo().create(
             {
-                "subject": message.subject,
-                "body_html": message.body,
-                "email_from": self.env.company.email or self.env.user.email or "notifications@localhost",
+                "subject": subject,
+                "body_html": writer._render_notice_email(
+                    {
+                        "title": subject,
+                        "body": Markup("<p>%s</p>") % body,
+                        "button": {"label": env._("Confirm email address"), "url": confirmation_url},
+                        "customer": True,
+                        "greeting": self.name,
+                    }
+                ),
+                "email_from": writer._notice_sender(),
+                "notice_reply_to": writer._notice_sender(),
                 "email_to": self.email,
                 "recipient_ids": [Command.link(cast("int", self.id))],
                 "email_confirmation": True,

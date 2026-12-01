@@ -13,7 +13,7 @@ The lab head configures parameter authorizations, reviews laboratory-wide testin
 - **US-LH06** As a lab head, I want testing statistics for every department over a period, so that I can review the laboratory's workload and turnaround.
 - **US-LH07** As a lab head, I want to assign the tasks of any department to a person of that department, and reassign them with a reason, so that work is handed down when its head of department is away.
 - **US-LH08** As a lab head, I want to claim a waiting sample test of any department that I am authorized to test, and enter its result, so that I can take on testing work myself.
-- **US-LH09** As a lab head, I want to approve, move and cancel the machine bookings of any department, and approve its plan revisions, so that testing stays scheduled when its head of department is away.
+- **US-LH09** As a lab head, I want to book, approve, move and cancel the machine bookings of any department, and approve its plan revisions, so that testing stays scheduled when its head of department is away.
 
 ## II. Feature details
 
@@ -95,9 +95,9 @@ Acceptance criteria:
 
 | Rule | Description |
 | --- | --- |
-| Assignment | The Lab Head assigns and reassigns the tasks of every department under the same rules as a [head of department](head-of-department.md#1-work-and-schedule-us-hd01-to-us-hd05-us-hd12-us-hd14-us-hd19): the assignee belongs to the task's department and is authorized for its parameter, and a move needs a reason. |
+| Assignment | The Lab Head assigns and reassigns the tasks of every department under the same rules as a [head of department](head-of-department.md#1-work-and-schedule-us-hd01-to-us-hd05-us-hd12-us-hd14-us-hd19-us-hd21): the assignee belongs to the task's department and is authorized for its parameter, and a move needs a reason. |
 | Claiming | The Lab Head claims the waiting testing task of any department's sample test whose parameter they are authorized to test, and enters its result as its tester. The result goes to the department's head for approval as any other. |
-| Bookings | The Lab Head approves, moves and cancels the bookings of every department, and approves or rejects the moves of its plan revisions, those that combine runs included, under the same rules as a head of department. A booking the Lab Head places or moves by hand is pinned. |
+| Bookings | The Lab Head books, approves, moves and cancels the bookings of every department, and approves or rejects the moves of its plan revisions, those that combine runs included, under the same rules as a head of department. A booking the Lab Head places or moves by hand is pinned. |
 
 Acceptance criteria:
 
@@ -106,6 +106,8 @@ Acceptance criteria:
 - Sample tests of every department that the Lab Head is authorized to test show under To Claim, and the Lab Head claims them for themself.
 - A sample test whose parameter the Lab Head is not authorized for is not offered to them.
 - The Lab Head approves a feasible proposed booking of any department, which reserves it and notifies its tester.
+- The Lab Head books a queued testing task of any department for an authorized tester of that department with Book Machine.
+- A testing task of any department whose tester proposed a slot waits in the Lab Head's department queue for approval.
 - The Lab Head approves every move of a plan revision, whichever departments it affects.
 
 ## III. Related documents

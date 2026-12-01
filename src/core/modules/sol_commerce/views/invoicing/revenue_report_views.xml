@@ -17,6 +17,17 @@
         </field>
     </record>
 
+    <record id="view_medilab_revenue_report_trend" model="ir.ui.view">
+        <field name="name">medilab.revenue.report.trend</field>
+        <field name="model">medilab.revenue.report</field>
+        <field name="arch" type="xml">
+            <trend string="Revenue" date="date">
+                <field name="invoiced" type="measure" better="up" />
+                <field name="collected" type="measure" better="up" />
+            </trend>
+        </field>
+    </record>
+
     <record id="view_medilab_revenue_report_pivot" model="ir.ui.view">
         <field name="name">medilab.revenue.report.pivot</field>
         <field name="model">medilab.revenue.report</field>
@@ -64,6 +75,6 @@
         <field name="name">Revenue</field>
         <field name="res_model">medilab.revenue.report</field>
         <field name="path">revenue-reports</field>
-        <field name="view_mode">pivot,graph,list</field>
+        <field name="view_mode">trend,pivot,graph,list</field>
     </record>
 </odoo>

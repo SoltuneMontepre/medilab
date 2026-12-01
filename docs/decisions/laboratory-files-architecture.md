@@ -101,7 +101,7 @@ Office documents are edited online through a self-hosted ONLYOFFICE Document Ser
 | EDT-03 | P0 | An address a callback gives is never fetched blindly: strict URL and host checks and network restrictions prevent SSRF. |
 | EDT-04 | P0 | Save callbacks are idempotent: a repeated callback never adds a second version. |
 | EDT-05 | P0 | Concurrent editing, the expiry of a session, permission changes, callback retries and failures while saving are handled. |
-| EDT-06 | P0 | Force save stays off, and a version is added when the editing session ends. |
+| EDT-06 | P0 | Force save is on, as the owner decided on 2026-11-30: saving in the editor adds a version at once, and the save when the editing session ends adds one when the document changed since. |
 | EDT-07 | P0 | A conflict version is kept when another computer saves the file during online editing. |
 | EDT-08 | P0 | Only files of the eligible categories are edited online; raw-data files never are. |
 

@@ -1,5 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react-native";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 
 import { fakeMediLab, kept, refusal } from "../../testing/fakeMediLab";
 import { draftRecord, signedRecord } from "../../testing/handover";
@@ -31,6 +31,7 @@ describe("HandoverRecordScreen", () => {
   beforeEach(() => {
     kept().clear();
     memoryFiles.clear();
+    jest.mocked(router.push).mockClear();
     jest.mocked(useLocalSearchParams).mockReturnValue({ id: "12" });
   });
 
@@ -183,5 +184,30 @@ describe("HandoverRecordScreen", () => {
     expect(await screen.findByText("Pixel 8")).toBeOnTheScreen();
     expect(screen.queryByText(UNSENT)).toBeNull();
     expect(memoryFiles.size).toBe(0);
+  });
+
+  it("refuses handing the phone to the customer when the staff member lacks an authenticator or signature", async () => {
+    const mediLab = fakeMediLab(
+      { status: 200, body: draftRecord() },
+      { status: 200, body: mySignature({ has_authenticator: false, has_signature: false, image: null, confirmed_until: null }) },
+      { status: 200, body: mySignature({ has_authenticator: true, has_signature: false, image: null, confirmed_until: null }) },
+    );
+    await renderSignedIn(<HandoverRecordScreen />);
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Cho khách hàng ký" }));
+    expect(screen.queryByLabelText("Khung chữ ký")).toBeNull();
+    expect(screen.queryByLabelText("Mã 6 số")).toBeNull();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Bạn cần cài ứng dụng xác thực ký và lưu chữ ký của mình trước khi cho khách hàng ký.",
+    );
+
+    await fireEvent.press(screen.getByRole("button", { name: "Cho khách hàng ký" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Bạn cần lưu chữ ký của mình trước khi cho khách hàng ký.",
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Mở Chữ ký của tôi" }));
+
+    expect(router.push).toHaveBeenCalledWith("/my-signature");
+    expect(mediLab.sent).toHaveLength(3);
   });
 });

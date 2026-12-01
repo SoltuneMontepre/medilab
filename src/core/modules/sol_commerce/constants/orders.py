@@ -120,6 +120,7 @@ PORTAL_LOCKED_ORDER_FIELDS = frozenset(
 PORTAL_LOCKED_LINE_FIELDS = frozenset(
     {
         "discount",
+        "manual_price",
         "price_subtotal",
         "price_tax",
         "price_total",

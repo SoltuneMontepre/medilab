@@ -1,9 +1,17 @@
 from typing import TYPE_CHECKING
 
-from odoo import models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import format_datetime
 
-from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING, MODEL_MACHINE_METHOD
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_MACHINE_BOOKING,
+    MODEL_MACHINE_BOOKING_BOOK,
+    MODEL_MACHINE_METHOD,
+    MODEL_MAIL_MESSAGE,
+    MODEL_PERSON,
+)
+from odoo.addons.sol_laboratory.constants.notifications import EVENT_MACHINE_BOOKING_PROPOSED
 from odoo.addons.sol_laboratory.models.testing.machine_booking import _rooms_end, _round_up, _slot_length
 
 if TYPE_CHECKING:
@@ -15,6 +23,42 @@ else:
 # Lịch Đặt Máy: the tester puts their proposed booking in a slot and on a machine of their choice for the head to approve.
 class MachineBookingProposal(models.Model, MachineBookingProposalBase):
     _inherit = MODEL_MACHINE_BOOKING
+
+    if not TYPE_CHECKING:
+        # True when the user may edit the booking, as the head of its department or the Lab Head.
+        can_book = fields.Boolean(compute="_compute_can_book")
+        # True when the user is the booking's tester and proposes its slot for the head to approve.
+        can_propose = fields.Boolean(compute="_compute_can_book")
+
+    @api.depends_context("uid")
+    def _compute_can_book(self):
+        for booking, (can_book, can_propose) in zip(self, self._booking_rights(), strict=True):
+            booking.can_book, booking.can_propose = can_book, can_propose
+
+    def _booking_rights(self):
+        """Whether the user books each booking for a tester, and whether they propose it as its tester, read as
+        superuser so that a task's tester learns it of a booking they cannot read yet."""
+        editable = self.sudo().filtered_domain(self._permission_domain("edit"))
+        person = self.env[MODEL_PERSON]._current()
+        rights = []
+        for booking in self.sudo():
+            can_book = booking in editable
+            rights.append((can_book, bool(person) and booking.person_id == person and not can_book))
+        return rights
+
+    def action_book(self):
+        """Open the dialog that places the proposed booking: the head schedules it, its tester proposes it."""
+        self.ensure_one()
+        if self.status != "proposed":
+            raise UserError(self.env._("Only a proposed booking takes a slot of your choice."))
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Book Machine") if self.can_book else self.env._("Propose Booking"),
+            "res_model": MODEL_MACHINE_BOOKING_BOOK,
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_booking_id": self.id},
+        }
 
     def _propose(self, start, machine):
         """Put the proposed booking at start on the machine, linked to its testing method, where its tester, the machine
@@ -59,6 +103,30 @@ class MachineBookingProposal(models.Model, MachineBookingProposalBase):
         )
         self._set({"machine_id": machine.id, "starts_at": start, "ends_at": start + length, "is_pinned": True})
         self._plan(department)
+        if not self.env.su and not self.can_book:
+            self._notify_proposed()
+
+    def _notify_proposed(self):
+        """Tell the head of the booking's department that its tester proposed a slot for approval."""
+        self.ensure_one()
+        booking = self.sudo()
+        head = booking.department_id.manager_id.user_id
+        if not head or head == self.env.user:
+            return
+        zone = self.env.company.tz or "UTC"
+        self.env[MODEL_MAIL_MESSAGE].raise_event(
+            EVENT_MACHINE_BOOKING_PROPOSED,
+            booking,
+            f"machine_booking:{booking.id}:{booking.starts_at}:{booking.machine_id.id}:proposed",
+            self.env._(
+                "%(person)s proposes %(booking)s at %(start)s for your approval.",
+                person=booking.person_id.name,
+                booking=booking.display_name,
+                start=format_datetime(self.env, booking.starts_at, tz=zone),
+            ),
+            subject=booking.display_name,
+            partners=head.partner_id,
+        )
 
     def _method_length(self, machine, way):
         """The length of the booking by its testing method: on the machine, from the machine's link to the method; without

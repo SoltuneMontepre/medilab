@@ -58,6 +58,17 @@
         </field>
     </record>
 
+    <record id="view_medilab_collection_report_trend" model="ir.ui.view">
+        <field name="name">medilab.receivable.report.trend.collection</field>
+        <field name="model">medilab.receivable.report</field>
+        <field name="arch" type="xml">
+            <trend string="Collection" date="sent_date">
+                <field name="days_to_pay" type="measure" better="down" />
+                <field name="paid_on_time" type="measure" better="up" />
+            </trend>
+        </field>
+    </record>
+
     <record id="view_medilab_collection_report_pivot" model="ir.ui.view">
         <field name="name">medilab.receivable.report.pivot.collection</field>
         <field name="model">medilab.receivable.report</field>
@@ -119,9 +130,10 @@
         <field name="name">Collection</field>
         <field name="res_model">medilab.receivable.report</field>
         <field name="path">collection-reports</field>
-        <field name="view_mode">pivot,list,graph</field>
+        <field name="view_mode">trend,pivot,list,graph</field>
         <field name="domain">[('timing', '!=', False)]</field>
         <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'trend', 'view_id': ref('view_medilab_collection_report_trend')}),
             (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_medilab_collection_report_pivot')}),
             (0, 0, {'view_mode': 'list', 'view_id': ref('view_medilab_collection_report_list')}),
             (0, 0, {'view_mode': 'graph', 'view_id': ref('view_medilab_collection_report_graph')})]" />

@@ -1,7 +1,12 @@
-from odoo.tests import tagged
+from datetime import datetime
+
+from odoo.tests import Form, tagged
+from odoo.tools import html2plaintext
 
 from .order_case import OrderCase
+from odoo.addons.sol_commerce.constants.models import MODEL_QUOTATION_SEND
 from odoo.addons.sol_commerce.constants.notifications import EVENT_QUOTATION_SENT
+from odoo.addons.sol_laboratory.services.notice_text import notice_datetime
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 
@@ -36,7 +41,26 @@ class TestQuotationLanguage(OrderCase):
 
         self.assertIn("is ready", (self.notice(order).body or ""))
 
+    def test_the_dialog_writes_money_and_the_deadline_as_the_customer_language_does(self):
+        self.sales.lang = "vi_VN"
+        self.contact.lang = "en_US"
+        order = self.make_quotable_order()
+        action = order.with_user(self.sales).with_context(medilab_quotation_dialog=True).action_send_quotation()
+        form = Form(
+            self.env[MODEL_QUOTATION_SEND].with_user(self.sales).with_context(**action["context"], lang="vi_VN")
+        )
+        deadline = datetime(2030, 1, 2, 11, 18, 18)
+        form.payment_deadline = deadline
+        form.save().action_send()
+
+        body = html2plaintext(self.notice(order).body or "")
+        # The deadline is written in the customer's language and time zone, whoever sends the quotation.
+        customer = self.env["mail.message"]._recipient_env(self.contact)
+        self.assertIn(f"{int(order.amount_total):,}", body)
+        self.assertIn(f"before {notice_datetime(customer, deadline)}.", body)
+
     def test_the_notice_without_an_advance_follows_the_customer_language(self):
+        self.allow_credit()
         order = self.make_quotable_order()
         order.advance_method = "none"
         self.head.lang = "en_US"

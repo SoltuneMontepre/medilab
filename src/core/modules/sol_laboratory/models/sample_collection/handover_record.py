@@ -18,6 +18,7 @@ from odoo.addons.sol_laboratory.constants.models import (
 )
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_HANDOVER_RECORD_SIGNED
 from odoo.addons.sol_laboratory.constants.xml_ids import HANDOVER_RECORD_REPORT
+from odoo.addons.sol_laboratory.services.notice_text import notice_datetime
 from odoo.addons.sol_laboratory.services.signing_confirmation import SigningConfirmationRequired
 
 if TYPE_CHECKING:
@@ -152,6 +153,16 @@ class HandoverRecord(models.Model, HandoverRecordBase):
             )
         return person
 
+    def _email_facts(self):
+        """The record number, its test request and when the samples were handed over, as a customer's email sums them
+        up."""
+        self.ensure_one()
+        return [
+            (self.env._("Record number"), self.code),
+            (self.env._("Test request"), self.request_id.code),
+            (self.env._("Handed over at"), notice_datetime(self.env, self.handed_over_at)),
+        ]
+
     def _sign(self, signature, device=None):
         self.ensure_one()
         if self.status != "draft":
@@ -195,7 +206,7 @@ class HandoverRecord(models.Model, HandoverRecordBase):
             EVENT_HANDOVER_RECORD_SIGNED,
             self,
             f"handover_record:{self.id}:signed",
-            self.with_context(lang=partner.lang).env._("Handover record %s is attached.", self.code),
+            lambda env: env._("Handover record %s is attached.", self.code),
             subject=self.code,
             partners=partner,
             attachments=pdf_attachment,

@@ -3,7 +3,6 @@ from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import format_datetime
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_IR_ATTACHMENT, MODEL_TEST_REPORT_CANDIDATE
 from odoo.addons.sol_laboratory.services import report_stamp
@@ -51,30 +50,38 @@ class TestReportCandidateStamp(models.Model, TestReportCandidateStampBase):
             ) from None
         return {"signature_box_page": page, "signature_box": ",".join(str(value) for value in box)}
 
+    def _is_current(self):
+        return bool(self.sudo().signature_box) and super()._is_current()
+
     def _stamp(self, signers):
-        """Stamp the signers in the box of the candidate's PDF, in order, and keep the result as its stamped PDF. A PDF
-        without a box, migrated from before signature images, is issued as it is."""
+        """Stamp the signers in the box of the candidate's PDF, in order, and keep the result as its stamped PDF."""
         self.ensure_one()
         candidate = self.sudo()
         candidate._clear_stamp()
         if not candidate.signature_box:
-            return
-        report = candidate.report_id
-        env = report._print_env()
-        tz = self.env.company.tz or "UTC"
+            raise UserError(
+                self.env._(
+                    "The prepared PDF has no box for the report's signatures; prepare the PDF again before signing."
+                )
+            )
+        if not candidate.attachment_id or not candidate.attachment_id.raw:
+            raise UserError(
+                self.env._("The report's signatures could not be stamped on its PDF; prepare the PDF again.")
+            )
         rows = [
             {
                 "image": bytes(signer["image"].raw) if signer["image"] else None,
-                "lines": [
-                    signer["name"],
-                    signer["level"],
-                    format_datetime(env, signer["signed_at"], tz=tz, dt_format="short") if signer["signed_at"] else "",
-                ],
+                "lines": [signer["name"], signer["level"], signer["signed_on"]],
             }
             for signer in signers
         ]
-        box = tuple(float(value) for value in candidate.signature_box.split(","))
-        pdf = report_stamp.stamp(bytes(candidate.attachment_id.raw), candidate.signature_box_page, box, rows)
+        try:
+            box = tuple(float(value) for value in candidate.signature_box.split(","))
+            pdf = report_stamp.stamp(bytes(candidate.attachment_id.raw), candidate.signature_box_page, box, rows)
+        except (report_stamp.ReportStampFailed, ValueError):
+            raise UserError(
+                self.env._("The report's signatures could not be stamped on its PDF; prepare the PDF again.")
+            ) from None
         attachment = (
             self.env[MODEL_IR_ATTACHMENT]
             .sudo()
@@ -99,9 +106,15 @@ class TestReportCandidateStamp(models.Model, TestReportCandidateStampBase):
             attachments.unlink()
 
     def _signed_pdf(self):
-        """The PDF to digitally sign and issue: the stamped one, or the PDF itself when it has no box."""
+        """The PDF to digitally sign and issue: the stamped PDF with the report's signatures."""
         self.ensure_one()
         candidate = self.sudo()
-        if candidate.signature_box and not candidate.stamped_attachment_id:
+        if not candidate.signature_box:
+            raise UserError(
+                self.env._(
+                    "The prepared PDF has no box for the report's signatures; prepare the PDF again before signing."
+                )
+            )
+        if not candidate.stamped_attachment_id:
             raise UserError(self.env._("The report's signatures are not stamped on its PDF yet."))
-        return bytes((candidate.stamped_attachment_id or candidate.attachment_id).raw)
+        return bytes(candidate.stamped_attachment_id.raw)

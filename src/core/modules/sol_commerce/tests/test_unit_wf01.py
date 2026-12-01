@@ -10,12 +10,11 @@ from lxml import etree
 from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import Form, HttpCase, tagged
-from odoo.tools import format_datetime, html2plaintext
+from odoo.tools import html2plaintext
 from odoo.tools.safe_eval import safe_eval
 
 from .order_case import OrderCase
 from odoo.addons.sol_commerce.constants.models import (
-    MODEL_CUSTOMER_SALES_TERMS,
     MODEL_QUOTATION,
     MODEL_QUOTATION_SEND,
     MODEL_SALE_ORDER,
@@ -28,6 +27,7 @@ from odoo.addons.sol_commerce.constants.notifications import (
 from odoo.addons.sol_commerce.constants.xml_ids import PUBLIC_PARTNER
 from odoo.addons.sol_laboratory.constants.models import MODEL_TASK
 from odoo.addons.sol_laboratory.constants.notifications import VIETNAM_ZONE
+from odoo.addons.sol_laboratory.services.notice_text import notice_datetime
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 PASSWORD = "portal-unit-wf01-pass-1"
@@ -277,8 +277,8 @@ class TestUnitWf01(HttpCase, OrderCase):
         notice = self.notices(order, EVENT_QUOTATION_SENT, self.contact)
         self.assertEqual(len(notice), 1)
         self.assertEqual(notice.attachment_ids, quotation.attachment_id)
-        localized = order.with_user(user).with_context(lang=order._get_lang())
-        return quotation, notice, format_datetime(localized.env, order.payment_deadline)
+        reader = self.env["mail.message"]._recipient_env(self.contact)
+        return quotation, notice, notice_datetime(reader, order.payment_deadline)
 
     def test_sales_sends_a_full_percentage_advance_with_its_pdf_and_one_open_request(self):
         order = self.make_quotable_order()
@@ -303,6 +303,7 @@ class TestUnitWf01(HttpCase, OrderCase):
         )
 
     def test_the_head_of_sales_sends_without_an_advance_and_no_payment_request(self):
+        self.allow_credit()
         order = self.make_quotable_order()
         form = self.send_dialog(order, self.head)
         form.advance_mode = "none"
@@ -420,7 +421,7 @@ class TestUnitWf01(HttpCase, OrderCase):
         self.assertTrue(self.header_button_shown(order, self.sales, "action_start_sample_collection"))
 
     def test_the_head_of_sales_confirms_a_credit_customer_s_sales_order_sent_without_an_advance(self):
-        self.env[MODEL_CUSTOMER_SALES_TERMS].create({"customer_id": self.customer_record.id, "allow_credit": True})
+        self.allow_credit()
         order = self.make_quotable_order()
         order.write({"source": "sales", "advance_method": "none", "user_id": self.head.id})
         samples = order.sample_ids
@@ -450,6 +451,7 @@ class TestUnitWf01(HttpCase, OrderCase):
         self.assertFalse(order.test_request_id)
 
     def test_sales_confirms_a_portal_order_the_customer_accepted_without_an_advance(self):
+        self.allow_credit()
         order = self.make_quotable_order()
         order.write({"advance_method": "none", "user_id": self.head.id})
         samples = order.sample_ids
@@ -460,5 +462,5 @@ class TestUnitWf01(HttpCase, OrderCase):
         order.with_user(self.head).action_confirm_order()
 
         self.assert_confirmed_with_expected_samples(order, samples)
-        self.assertFalse(order.on_credit)
-        self.assert_balance_requested(order, 0)
+        self.assertTrue(order.on_credit)
+        self.assertFalse(order.sudo().payment_request_ids)

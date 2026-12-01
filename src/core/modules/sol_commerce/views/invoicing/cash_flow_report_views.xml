@@ -17,6 +17,17 @@
         </field>
     </record>
 
+    <record id="view_medilab_cash_flow_report_trend" model="ir.ui.view">
+        <field name="name">medilab.cash.flow.report.trend</field>
+        <field name="model">medilab.cash.flow.report</field>
+        <field name="arch" type="xml">
+            <trend string="Cash Flow" date="date">
+                <count string="Payments" />
+                <field name="amount" type="measure" better="up" string="Received" />
+            </trend>
+        </field>
+    </record>
+
     <record id="view_medilab_cash_flow_report_pivot" model="ir.ui.view">
         <field name="name">medilab.cash.flow.report.pivot</field>
         <field name="model">medilab.cash.flow.report</field>
@@ -77,7 +88,7 @@
         <field name="name">Cash Flow</field>
         <field name="res_model">medilab.cash.flow.report</field>
         <field name="path">cash-flow-reports</field>
-        <field name="view_mode">pivot,graph,list</field>
+        <field name="view_mode">trend,pivot,graph,list</field>
         <field name="domain">[('status', '=', 'confirmed')]</field>
     </record>
 

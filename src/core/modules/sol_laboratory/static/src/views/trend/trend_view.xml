@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="sol_laboratory.TrendView">
+        <div t-att-class="this.props.className" t-ref="this.rootRef">
+            <Layout display="this.props.display">
+                <t t-set-slot="control-panel-additional-actions">
+                    <CogMenu/>
+                </t>
+                <t t-set-slot="control-panel-actions">
+                    <SearchBar toggler="this.searchBarToggler"/>
+                </t>
+                <t t-set-slot="control-panel-navigation-additional">
+                    <t t-component="this.searchBarToggler.component" t-props="this.searchBarToggler.props"/>
+                </t>
+                <t t-if="this.model.isReady()">
+                    <t t-component="this.props.Renderer" model="this.model" data="this.model.data" openMeasure.bind="this.openMeasure"/>
+                </t>
+            </Layout>
+        </div>
+    </t>
+
+    <t t-name="sol_laboratory.TrendRenderer">
+        <div class="o_trend h-100 overflow-auto">
+            <div t-if="this.props.data.periods.length" class="o_trend_grid">
+                <t t-foreach="this.props.data.cards" t-as="card" t-key="card.measure.name">
+                    <TrendCard card="card"
+                               field="this.model.fieldOf(card.measure)"
+                               periods="this.props.data.periods"
+                               interval="this.props.data.interval"
+                               onOpen="this.props.openMeasure"/>
+                </t>
+            </div>
+            <div t-else="" class="o_view_nocontent">
+                <div class="o_nocontent_help">
+                    <p class="o_view_nocontent_empty_folder">No data</p>
+                    <p>Change the filters to show other periods.</p>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="sol_laboratory.TrendCard">
+        <t t-set="change" t-value="this.change"/>
+        <div class="o_trend_card" role="button" tabindex="0"
+             t-att-aria-label="this.props.card.measure.string"
+             t-on-click="() => this.props.onOpen(this.props.card.measure)"
+             t-on-keydown="this.onKeydown">
+            <div class="o_trend_card_header">
+                <h3 class="o_trend_card_title" t-out="this.props.card.measure.string"/>
+                <span class="o_trend_card_value" t-out="this.latest === null ? '–' : this.format(this.latest)"/>
+                <span class="o_trend_card_period" t-out="this.latestLabel"/>
+                <span t-if="change" class="o_trend_card_change" t-att-class="'text-' + change.tone">
+                    <i class="oi" t-att-data-icon="change.icon" aria-hidden="true"/>
+                    <t t-out="change.text"/>
+                </span>
+            </div>
+            <div class="o_trend_card_chart">
+                <canvas t-ref="this.chart.ref"/>
+            </div>
+        </div>
+    </t>
+
+</templates>

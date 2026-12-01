@@ -238,15 +238,22 @@ class SubcontractDispatch(models.Model, SubcontractDispatchBase):
         self.sudo().write({"status": status, **vals})
 
     @api.model
-    def _portal_domain(self, user):
-        """The sent and received dispatches of the subcontractor the portal user works for."""
-        subcontractors = user.partner_id.commercial_partner_id.sudo().subcontractor_ids
-        return Domain("subcontractor_id", "in", subcontractors.ids) & Domain("status", "in", SENT_STATUSES)
+    def _portal_subcontractors(self, user):
+        """The subcontractors the portal user works for."""
+        return user.partner_id.commercial_partner_id.sudo().subcontractor_ids
 
     @api.model
-    def _portal_dispatches(self, user, dispatch_id=None):
+    def _portal_domain(self, user, status=None):
+        """The sent and received dispatches of the subcontractor the portal user works for, or those of one status."""
+        statuses = [status] if status in SENT_STATUSES else SENT_STATUSES
+        return Domain("subcontractor_id", "in", self._portal_subcontractors(user).ids) & Domain(
+            "status", "in", statuses
+        )
+
+    @api.model
+    def _portal_dispatches(self, user, dispatch_id=None, status=None):
         # Read with full rights: the portal pages show them without the customer.
-        domain = self._portal_domain(user)
+        domain = self._portal_domain(user, status)
         return self.with_user(user).sudo().search(domain & Domain("id", "=", dispatch_id) if dispatch_id else domain)
 
     def _portal_enter_result(self, sample_test_id, value, value_text):

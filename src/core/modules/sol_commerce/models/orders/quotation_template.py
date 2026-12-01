@@ -65,4 +65,5 @@ class QuotationTemplate(models.Model, ReportTemplateBase):
                 *(("line", *bound(name)) for name in QUOTATION_TOTAL_BINDINGS),
                 ("block", *bound("payment_details")),
             ],
+            logo=self.env[MODEL_TEST_REPORT]._letterhead_logo(),
         )

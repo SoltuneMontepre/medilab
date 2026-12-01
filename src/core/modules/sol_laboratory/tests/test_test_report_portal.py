@@ -62,20 +62,17 @@ class TestTestReportPortal(HttpCase, ReportCase):
         cards = cast("list[html.HtmlElement]", page.xpath("//a[@href='/my/test-reports']"))
 
         self.assertEqual(len(cards), 1)
-        self.assertIn("Test Reports", cards[0].text_content())
+        self.assertIn("test reports", cards[0].text_content().lower())
         self.assertFalse(any("d-none" in ancestor.get("class", "").split() for ancestor in cards[0].iterancestors()))
 
-    def test_a_customer_without_issued_reports_sees_the_hidden_test_reports_card(self):
+    def test_a_customer_without_issued_reports_is_offered_none(self):
         self.authenticate("farm.portal", "farm.portal")
 
         counters = self.make_jsonrpc_request("/my/counters", {"counters": {"test_report_count": "client_category"}})
         self.assertEqual(counters["test_report_count"], 0)
         page = html.fromstring(self.url_open("/my").text)
-        cards = cast("list[html.HtmlElement]", page.xpath("//a[@href='/my/test-reports']"))
 
-        self.assertEqual(len(cards), 1)
-        self.assertIn("Test Reports", cards[0].text_content())
-        self.assertTrue(any("d-none" in ancestor.get("class", "").split() for ancestor in cards[0].iterancestors()))
+        self.assertFalse(page.xpath("//a[starts-with(@href, '/my/test-reports/')]"))
 
     def test_a_report_not_issued_cannot_be_downloaded(self):
         self.complete()

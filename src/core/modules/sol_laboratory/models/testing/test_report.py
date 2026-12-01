@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
-from odoo.tools import format_date
+from odoo.tools import format_date, format_datetime
 
 from odoo.addons.sol_laboratory.constants.approvals import DECISION_SIGNED, STATE_APPROVED
 from odoo.addons.sol_laboratory.constants.jobs import TEST_REPORT_PREPARE_JOB
@@ -215,7 +215,7 @@ class TestReport(models.Model, TestReportBase):
                 EVENT_TEST_REPORT_DELIVERED,
                 report,
                 f"test_report:{report.id}:delivered",
-                report.with_context(lang=recipient.lang).env._("Test report %s is attached.", report.code),
+                lambda env, report=report: env._("Test report %s is attached.", report.code),
                 subject=report.code,
                 partners=recipient,
                 attachments=report.attachment_id,
@@ -293,7 +293,16 @@ class TestReport(models.Model, TestReportBase):
             body,
             subject=self.code,
             partners=partner,
+            reference=self.code,
         )
+
+    def _email_facts(self):
+        """The report number, its test request and when it was issued, as a customer's email sums them up."""
+        self.ensure_one()
+        facts = [(self.env._("Report number"), self.code), (self.env._("Test request"), self.request_id.code)]
+        if self.issued_at:
+            facts.append((self.env._("Issued on"), format_date(self.env, self.issued_at)))
+        return facts
 
     def _issued_notice(self):
         """The event raised, the document the results are released on, the contact told and the text in their
@@ -388,6 +397,11 @@ class TestReport(models.Model, TestReportBase):
             f"{labels[key]}: {value}" for key, value in (("phone", partner.phone), ("tax_id", partner.vat)) if value
         ]
         return list(filter(None, [partner.name, ", ".join(filter(None, address)), " – ".join(contact)]))
+
+    def _letterhead_logo(self):
+        """The bytes of the laboratory's logo, which a new template's letterhead prints; empty without a logo."""
+        logo = self.env.company.sudo().logo
+        return bytes(logo) if logo else b""
 
     def _print_header(self):
         """The customer, the dates and the numbers the report starts with."""
@@ -530,10 +544,17 @@ class TestReport(models.Model, TestReportBase):
                 # The copy of the signer's image the signature kept; empty for a signature given before images.
                 "image": row.signature_attachment_id,
                 "signed_at": row.create_date,
+                "signed_on": report._print_signed_at(row.create_date),
             }
             for row in rows
         }
         return list(signers.values())
+
+    def _print_signed_at(self, moment):
+        """When a signature was given, as the report prints it in the laboratory's time zone."""
+        if not moment:
+            return ""
+        return format_datetime(self._print_env(), moment, tz=self.env.company.tz or "UTC", dt_format="short")
 
 
 def _side_by_side(texts):

@@ -92,7 +92,17 @@ describe("SF-01 Invoicing and payment collection", () => {
       cy.contains("h2", "Balance payment request");
       cy.get("button[name=method][value=payos]").click();
       cy.get("#payos-pending").should("be.visible");
-      openRequestPayosLink(order.request).then((link) => notifyPayos(transfer(link)));
+      openRequestPayosLink(order.request).then((link) => {
+        // PayOS sends the browser back with its own query; only the signed notification records the money.
+        cy.visit(`/payment/payos/return?code=00&cancel=false&status=PAID&orderCode=${link.reference}`);
+        cy.get("#payos-confirming").should("be.visible");
+        requestInvoices(order.request).should("be.empty");
+        notifyPayos(transfer(link));
+        cy.get("#payos-check-again").click();
+        cy.get("#payos-paid").should("be.visible");
+        cy.get("#payos-document").click();
+        cy.location("pathname").should("eq", `/orders/${order.id}`);
+      });
       requestInvoices(order.request).then(([invoice]) => {
         expect(invoice.invoice_kind).to.equal("final");
         expect(invoice.state).to.equal("posted");

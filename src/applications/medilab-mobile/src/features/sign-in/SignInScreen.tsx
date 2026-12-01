@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { ApiError, UnreachableError } from "../../api";
+import { serverChangeable } from "../../config";
 import { LOCALES, type MessageKey } from "../../i18n";
 import { useT } from "../../locale";
 import { serverUrlError } from "../../server";
@@ -27,7 +28,7 @@ type Problem = { kind: "message"; key: MessageKey } | { kind: "refused"; text: s
 const LOGO = require("../../../assets/logo.png");
 
 /** Signs the person in with their MediLab login, in the language they choose, as the web's sign-in page does. The
- * server is the build's own until the person changes it. */
+ * server is the build's own; only a development build lets the person change it. */
 export function SignInScreen() {
   const t = useT();
   const session = useSession();
@@ -126,7 +127,7 @@ export function SignInScreen() {
                   onSubmitEditing={submit}
                 />
               </View>
-              {changingServer ? (
+              {serverChangeable && changingServer && (
                 <View style={styles.field}>
                   <Text style={shared.label}>{t("signIn.server")}</Text>
                   <TextInput
@@ -139,7 +140,8 @@ export function SignInScreen() {
                     keyboardType="url"
                   />
                 </View>
-              ) : (
+              )}
+              {serverChangeable && !changingServer && (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={t("signIn.changeServer")}

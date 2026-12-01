@@ -51,23 +51,24 @@ class ScheduledJob(models.Model, ScheduledJobBase):
         today, horizon = self._quality_registration_window()
         if not today <= registration.valid_until <= horizon:
             return
-        date = format_date(self.env, registration.valid_until)
-        if registration.valid_until == today:
-            kind = "today"
-            body = self.env._(
-                "The quality registration %(name)s expires today, %(date)s. From tomorrow its mark is no longer "
-                "printed on reports.",
-                name=registration.display_name,
-                date=date,
-            )
-        else:
-            kind = "soon"
-            body = self.env._(
+        kind = "today" if registration.valid_until == today else "soon"
+
+        def body(env):
+            date = format_date(env, registration.valid_until)
+            if kind == "today":
+                return env._(
+                    "The quality registration %(name)s expires today, %(date)s. From tomorrow its mark is no longer "
+                    "printed on reports.",
+                    name=registration.display_name,
+                    date=date,
+                )
+            return env._(
                 "The quality registration %(name)s expires on %(date)s. Renew it before then, or its mark is no "
                 "longer printed on reports.",
                 name=registration.display_name,
                 date=date,
             )
+
         self.env[MODEL_MAIL_MESSAGE].raise_event(
             EVENT_QUALITY_REGISTRATION_EXPIRY,
             registration,

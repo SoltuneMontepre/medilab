@@ -69,13 +69,14 @@ Technical names used in Python live in the `constants/` package at the root of t
 | `constants/audit.py`       | How the audit trail masks values, such as `MASK_PERSONAL`                                   |
 | `constants/jobs.py`        | Context keys of scheduled jobs and what the cleanup job removes, such as `CLEANUP_KINDS`    |
 | `constants/locks.py`       | The bus notification and release reasons of document locks, such as `LOCK_BUS_TYPE`         |
+| `constants/portal.py`      | Names of the portal home's counters, such as `DISPATCH_COUNTER`                             |
 | `constants/routes.py`      | Route options that `odoo.http` does not declare, such as `FRONTEND_PAGE` and `DEVICE_KEY`   |
 | `constants/stock.py`       | Statuses of lots and containers and the Odoo states receipts rely on, such as `CONTAINER_SEALED` |
 | `constants/signing.py`     | Digital signing jobs, certificate statuses, contexts and paths, such as `DIGITAL_SIGNING_JOB` |
 | `constants/items.py`       | Kinds of stock items and how they are tracked, such as `KIND_SOLUTION`                      |
 | `constants/laboratory_files.py` | Member roles, sync modes and access levels of laboratory folders and files, the sources of file versions, Office extensions, and the codes of their refusals, such as `FOLDER_SHARE` |
 | `constants/laboratory_editing.py` | Statuses of online editing sessions and of the editing service's callbacks, the files edited online, the editing service's addresses, secret and token header, and the codes of their refusals, such as `OPEN_STATUSES` |
-| `constants/statistics.py`  | Context keys of the testing statistics' period, such as `STATISTICS_FROM`                  |
+| `constants/statistics.py`  | Context keys of the testing statistics' period and the months it covers without one, such as `STATISTICS_FROM` |
 | `constants/report_templates.py` | States of report template versions, the data bindings of report DOCX files, the statuses of prepared PDFs and the context key naming the one a signer reviewed, such as `REQUIRED_BINDINGS` |
 | `constants/laboratory_api.py` | The path of the laboratory files API, the HTTP status of each refusal code and the limits on signing in, such as `ERROR_STATUSES` |
 | `constants/mobile_updates.py` | The paths, contract and catalog variable of Medilab Mobile's public update routes and the kinds of its releases, such as `KIND_CODE` |

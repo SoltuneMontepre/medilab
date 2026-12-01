@@ -56,4 +56,5 @@ class PaymentReceiptTemplate(models.Model, ReportTemplateBase):
             number,
             scalars,
             [("block", name, labels[key]) for name, key in RECEIPT_BLOCK_BINDINGS.items()],
+            logo=reports._letterhead_logo(),
         )
