@@ -64,6 +64,24 @@ class TestStepRoomBookings(SchedulingCase, LocationCase):
         )
         self.assertEqual(booking.room_event_ids.location_id, self.room)
 
+    def test_the_events_of_a_booking_are_titled_in_each_readers_language(self):
+        self.env["res.lang"]._activate_lang("vi_VN")
+        self.room.update_field_translations("name", {"vi_VN": "Phòng chuẩn bị mẫu"})
+        self.test.parameter_id.update_field_translations("name", {"vi_VN": "Chì (Pb)"})
+
+        booking = self.scheduled()
+
+        code = self.test.sample_id.code
+        english = self.test.parameter_id.with_context(lang="en_US").name
+        room = booking.room_event_ids[:1]
+        self.assertEqual(room.with_context(lang="vi_VN").name, f"Phòng chuẩn bị mẫu: {code}: Chì (Pb)")
+        self.assertEqual(
+            room.with_context(lang="en_US").name, f"{self.room.with_context(lang='en_US').name}: {code}: {english}"
+        )
+        self.assertEqual(
+            booking.calendar_event_id.with_context(lang="vi_VN").name, f"{booking.machine_id.name}: {code}: Chì (Pb)"
+        )
+
     def test_a_room_booking_shows_on_the_testers_calendar_and_the_rooms_schedule(self):
         booking = self.scheduled()
         for event in booking.room_event_ids:

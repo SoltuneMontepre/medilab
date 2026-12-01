@@ -469,10 +469,10 @@ class Task(models.Model, TaskBase):
                     event.with_context(**{CALENDAR_SYNC_CONTEXT: CALENDAR_SYNC_TOKEN}).unlink()
                 continue
             stop = task.planned_end or task.planned_start + timedelta(hours=1)
-            # The event is the assignee's, in their language.
+            # The note is the assignee's, in their language; the title reads in each reader's.
             own = task.with_env(staff_env(task.env, user))
             values = {
-                "name": own.name,
+                "name": in_every_language(self.env, lambda lang, task=task: task.with_context(lang=lang).name or ""),
                 "description": own.note or False,
                 "start": task.planned_start,
                 "stop": stop,
