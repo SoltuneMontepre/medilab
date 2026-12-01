@@ -83,12 +83,12 @@ class TestNotificationEmail(TransactionCase):
 
         self.assertEqual(self.sent(self.organiser.partner_id)["subject"], f"{self.event.name} – Quality review")
         self.assertEqual(mail.email_from, formataddr((self.company.name, "lab@medilab.example")))
-        self.assertIn(f"/logo.png?company={self.company.id}", mail.body_html)
-        self.assertIn("Open document", mail.body_html)
-        self.assertIn(f"/mail/view?model=calendar.event&amp;res_id={meeting.id}", mail.body_html)
-        self.assertIn("/odoo/action-sol_laboratory.action_medilab_notification_preference", mail.body_html)
-        self.assertNotIn("Dear", mail.body_html)
-        self.assertNotIn("Kind regards", mail.body_html)
+        self.assertIn(f"/logo.png?company={self.company.id}", str(mail.body_html or ""))
+        self.assertIn("Open document", str(mail.body_html or ""))
+        self.assertIn(f"/mail/view?model=calendar.event&amp;res_id={meeting.id}", str(mail.body_html or ""))
+        self.assertIn("/odoo/action-sol_laboratory.action_medilab_notification_preference", str(mail.body_html or ""))
+        self.assertNotIn("Dear", str(mail.body_html or ""))
+        self.assertNotIn("Kind regards", str(mail.body_html or ""))
 
     def test_an_email_leaves_once_and_replies_reach_the_company_without_a_person_in_charge(self):
         bot = self.env.ref("base.user_root")
@@ -104,7 +104,7 @@ class TestNotificationEmail(TransactionCase):
         customer = self.env["res.partner"].create({"name": "Le Van Khoa", "email": "khoa@nuocsach.example"})
         self.raise_notice(self.meeting(user_id=self.env.ref("base.user_root").id), customer)
 
-        body = self.mail_to(customer).body_html
+        body = str(self.mail_to(customer).body_html or "")
 
         self.assertNotIn("OdooBot", body)
         self.assertIn(f"contact {self.company.name}", body)
@@ -117,11 +117,13 @@ class TestNotificationEmail(TransactionCase):
         for user in (english, vietnamese):
             env = self.env(context=dict(self.env.context, lang=user.lang, tz=user.tz))
             mail = self.mail_to(user.partner_id)
-            self.assertIn(env._("Starts at %(start)s.", start=notice_datetime(env, self.start)), mail.body_html)
+            self.assertIn(
+                env._("Starts at %(start)s.", start=notice_datetime(env, self.start)), str(mail.body_html or "")
+            )
             self.assertTrue(
                 self.sent(user.partner_id)["subject"].startswith(self.event.with_context(lang=user.lang).name)
             )
-            self.assertFalse(SECONDS.search(mail.body_html), user.lang)
+            self.assertFalse(SECONDS.search(str(mail.body_html or "")), user.lang)
         self.assertNotEqual(self.sent(english.partner_id)["subject"], self.sent(vietnamese.partner_id)["subject"])
 
     def test_a_customer_without_a_portal_account_is_greeted_signed_for_and_told_whom_to_ask(self):
@@ -132,24 +134,26 @@ class TestNotificationEmail(TransactionCase):
 
         self.assertEqual(self.sent(customer)["subject"], f"{self.event.name} – BG-0037")
         self.assertEqual(self.sent(customer)["reply_to"], self.organiser.email_formatted)
-        self.assertIn("Dear Pham Thi Hoa,", mail.body_html)
-        self.assertIn("Kind regards,", mail.body_html)
-        self.assertIn("If you have any questions, contact Organiser: 0901 234 567", mail.body_html)
-        self.assertNotIn("/mail/view", mail.body_html)
-        self.assertNotIn("notification_preference", mail.body_html)
+        self.assertIn("Dear Pham Thi Hoa,", str(mail.body_html or ""))
+        self.assertIn("Kind regards,", str(mail.body_html or ""))
+        self.assertIn("If you have any questions, contact Organiser: 0901 234 567", str(mail.body_html or ""))
+        self.assertNotIn("/mail/view", str(mail.body_html or ""))
+        self.assertNotIn("notification_preference", str(mail.body_html or ""))
 
     def test_a_notice_about_a_person_names_no_document(self):
         partner = self.organiser.partner_id
         self.raise_notice(partner, partner)
 
         self.assertEqual(self.sent(partner)["subject"], self.event.name)
-        self.assertNotIn("/mail/view", self.mail_to(partner).body_html)
+        self.assertNotIn("/mail/view", str(self.mail_to(partner).body_html or ""))
 
     def test_a_company_without_a_logo_shows_the_medilab_mark(self):
         self.company.logo = False
         self.raise_notice(self.meeting(), self.organiser.partner_id)
 
-        self.assertIn("/sol_laboratory/static/description/icon.png", self.mail_to(self.organiser.partner_id).body_html)
+        self.assertIn(
+            "/sol_laboratory/static/description/icon.png", str(self.mail_to(self.organiser.partner_id).body_html or "")
+        )
 
     def test_a_corrected_address_is_asked_to_confirm_with_a_button(self):
         partner = self.env["res.partner"].create({"name": "Bounced customer", "email": "old@example.com"})
@@ -159,9 +163,9 @@ class TestNotificationEmail(TransactionCase):
 
         mail = self.env["mail.mail"].search([("email_to", "=", "new@example.com"), ("email_confirmation", "=", True)])
 
-        self.assertIn("Confirm email address", mail.body_html)
-        self.assertIn("medilab/email/confirm/confirm-token", mail.body_html)
-        self.assertIn("Dear Bounced customer,", mail.body_html)
+        self.assertIn("Confirm email address", str(mail.body_html or ""))
+        self.assertIn("medilab/email/confirm/confirm-token", str(mail.body_html or ""))
+        self.assertIn("Dear Bounced customer,", str(mail.body_html or ""))
         self.assertEqual(mail.email_from, formataddr((self.company.name, "lab@medilab.example")))
         self.assertEqual(mail._prepare_outgoing_list()[0]["reply_to"], mail.email_from)
 
@@ -177,5 +181,5 @@ class TestNotificationEmail(TransactionCase):
 
         invitation = self.env["mail.mail"].search([("subject", "ilike", "Team meeting")], limit=1)
         self.assertTrue(invitation)
-        self.assertIn(f"/logo.png?company={self.company.id}", invitation.body_html)
-        self.assertNotIn("notification_preference", invitation.body_html)
+        self.assertIn(f"/logo.png?company={self.company.id}", str(invitation.body_html or ""))
+        self.assertNotIn("notification_preference", str(invitation.body_html or ""))

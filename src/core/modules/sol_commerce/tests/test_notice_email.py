@@ -32,13 +32,13 @@ class TestNoticeEmail(OrderCase):
 
         sent = mail._prepare_outgoing_list()[0]
         self.assertTrue(sent["subject"].endswith(f" – {quotation.code}"))
-        self.assertIn(">Pay<", mail.body_html)
-        self.assertIn(f"{order.get_base_url()}/orders/{order.id}", mail.body_html)
-        self.assertIn("Dear Pham Thi Hoa,", mail.body_html)
+        self.assertIn(">Pay<", str(mail.body_html or ""))
+        self.assertIn(f"{order.get_base_url()}/orders/{order.id}", str(mail.body_html or ""))
+        self.assertIn("Dear Pham Thi Hoa,", str(mail.body_html or ""))
         for text in ("Order number", order.name, "Total", order.currency_id.format(order.amount_total)):
-            self.assertIn(text, mail.body_html)
-        self.assertIn("Payment deadline", mail.body_html)
-        self.assertIn("Nguyen Thi Thu", mail.body_html)
+            self.assertIn(text, str(mail.body_html or ""))
+        self.assertIn("Payment deadline", str(mail.body_html or ""))
+        self.assertIn("Nguyen Thi Thu", str(mail.body_html or ""))
         self.assertEqual(sent["reply_to"], self.sales.email_formatted)
         self.assertTrue(mail.attachment_ids)
 
@@ -48,5 +48,5 @@ class TestNoticeEmail(OrderCase):
 
         mail = self.quotation_email(order)
 
-        self.assertNotIn(">Pay<", mail.body_html)
-        self.assertIn("If you have any questions, contact Nguyen Thi Thu: 0909 111 222", mail.body_html)
+        self.assertNotIn(">Pay<", str(mail.body_html or ""))
+        self.assertIn("If you have any questions, contact Nguyen Thi Thu: 0909 111 222", str(mail.body_html or ""))

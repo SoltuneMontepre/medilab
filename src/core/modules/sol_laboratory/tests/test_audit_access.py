@@ -7,6 +7,7 @@ from .audit_case import AuditCase
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_CHANGE,
     MODEL_AUDIT_ENTRY,
+    MODEL_CALENDAR_ATTENDEE,
     MODEL_DIGITAL_SIGNATURE,
     MODEL_DISCUSS_CHANNEL,
     MODEL_DISCUSS_CHANNEL_MEMBER,
@@ -94,10 +95,12 @@ class TestAuditAccess(AuditCase):
         # menus, window actions and reports change when modules are installed, sequences only number documents,
         # accesses follow from permissions, groups from roles and permissions, and the mail server comes from the
         # environment. Currencies only write their amounts in words. Conversations and their members are Odoo's Discuss
-        # records, whose messages are not audited either.
+        # records, whose messages are not audited either. Calendar attendees are Odoo's, extended only so that bookings
+        # send no invitations.
         unaudited = {
             MODEL_AUDIT_ENTRY,
             MODEL_AUDIT_CHANGE,
+            MODEL_CALENDAR_ATTENDEE,
             MODEL_SIGNATURE,
             MODEL_SIGNING_PROCESS,
             MODEL_DIGITAL_SIGNATURE,

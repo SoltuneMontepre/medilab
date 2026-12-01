@@ -119,7 +119,7 @@ class TestUnitWf04(ResultCase):
         self.assertEqual(booking.status, "done")
         message = self.sent_messages(result)
         self.assertEqual(message.notification_ids.res_partner_id, self.head.user_id.partner_id)
-        self.assertIn(f"Result {result.display_name} was sent for approval.", str(message.body))
+        self.assertIn(f"Result {result._email_reference()} was sent for approval.", str(message.body))
         self.assertEqual(result.check_warning or False, warning)
 
     def test_wf04_01_a_value_equal_to_the_lod_suggests_the_below_loq_text_and_keeps_the_value(self):
