@@ -4,7 +4,7 @@ The state diagrams of the detailed design in the capstone report, one per design
 
 ## Reading a diagram
 
-- A black dot starts a lifecycle and a ringed dot ends it; each final state has its own.
+- A black dot starts a lifecycle and a ringed dot ends it.
 - A box is a state and an arrow is the event that moves the record to its next state.
 - A frame holds the lifecycle of one record when a figure shows more than one.
 

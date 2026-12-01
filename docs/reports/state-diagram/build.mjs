@@ -1,6 +1,6 @@
 // Writes the picture of each state diagram of readme.md into final/, named after its "## Figure" heading.
 // Mermaid draws these blocks with curved or overlapping lines, so the build lays each one out itself with
-// ELK: lines at right angles, every label inside its frame, and one end dot under each final state.
+// ELK: lines at right angles, every label inside its frame, and one start and one end dot for each lifecycle.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -55,22 +55,16 @@ function parse(block) {
   const root = { id: "root", children: [], edges: [], layoutOptions: { ...LAYOUT, "elk.padding": `[top=${MARGIN},left=${MARGIN},bottom=${MARGIN},right=${MARGIN}]` } };
   const known = new Map();
   let frame = root;
-  let ends = 0;
   const node = (id, declaration) => {
     const kind = /:::start/.test(declaration) ? "start" : /:::stop/.test(declaration) ? "stop" : "state";
-    if (known.get(id)?.kind === "stop" || kind === "stop") {
-      // Each final state gets its own end dot, so no two arrows meet at one.
-      known.set(id, { kind: "stop" });
-      const end = { id: `${id}-${ends++}`, kind: "stop", width: DOT, height: DOT };
-      frame.children.push(end);
-      return end;
-    }
     if (known.has(id)) return known.get(id);
     const label = kind === "state" ? declaration.match(/\(([^()]+)\)/)[1] : "";
+    // One port on each dot: arrows leave the start dot, and reach the end dot, as one line.
+    const port = kind === "start" ? { id: `${id}-out`, x: DOT / 2, y: DOT } : { id: `${id}-in`, x: DOT / 2, y: 0 };
     const made = kind === "state"
       ? { id, kind, label, width: Math.max(120, label.length * CHAR_WIDTH + 36), height: STATE_HEIGHT }
-      // One port under the start dot, so its arrows share one line until they part.
-      : { id, kind, width: DOT, height: DOT, layoutOptions: { "elk.portConstraints": "FIXED_POS", "elk.layered.layering.layerConstraint": "FIRST" }, ports: [{ id: `${id}-out`, x: DOT / 2, y: DOT, width: 0, height: 0 }] };
+      : { id, kind, width: DOT, height: DOT, ports: [{ ...port, width: 0, height: 0 }],
+        layoutOptions: { "elk.portConstraints": "FIXED_POS", "elk.layered.layering.layerConstraint": kind === "start" ? "FIRST" : "LAST" } };
     known.set(id, made);
     frame.children.push(made);
     return made;
@@ -91,7 +85,7 @@ function parse(block) {
       frame.edges.push({
         id: `e${frame.edges.length}-${frame.id}`,
         sources: [source.kind === "start" ? `${source.id}-out` : source.id],
-        targets: [target.id],
+        targets: [target.kind === "stop" ? `${target.id}-in` : target.id],
         labels: text ? [{ id: `l${frame.edges.length}-${frame.id}`, text, lines, width: Math.max(...lines.map((part) => part.length)) * CHAR_WIDTH + 12, height: lines.length * LINE_HEIGHT + 4, layoutOptions: { "elk.edgeLabels.inline": "true" } }] : [],
       });
     }
