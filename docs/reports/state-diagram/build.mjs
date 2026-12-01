@@ -240,6 +240,29 @@ function route(container) {
     straighten(edge, "target", points);
     points.reverse();
   }
+  // Two steps of a staircase become one corner where the way is clear.
+  const within = (from, to, by) => {
+    const pull = (value, other) => value + Math.sign(other - value) * Math.min(by, Math.abs(other - value) / 2);
+    return around({ x: pull(from.x, to.x), y: pull(from.y, to.y) }, { x: pull(to.x, from.x), y: pull(to.y, from.y) });
+  };
+  const flatten = (edge, points) => {
+    const own = [nodeOf(edge, "source"), nodeOf(edge, "target")];
+    for (let index = 0; index + 4 < points.length; index++) {
+      const [a, b, c, d, e] = points.slice(index, index + 5);
+      const upright = a.x === b.x && b.y === c.y && c.x === d.x && d.y === e.y;
+      const level = a.y === b.y && b.x === c.x && c.y === d.y && d.x === e.x;
+      if ((!upright && !level) || labelsOn(edge, b, c).length || labelsOn(edge, c, d).length) continue;
+      const corner = upright ? { x: a.x, y: e.y } : { x: e.x, y: a.y };
+      const stretches = [within(a, corner, CLEARANCE + 1), within(corner, e, CLEARANCE + 1)];
+      const through = own.some((node) => stretches.some((box) => overlaps({ left: box.left + CLEARANCE, right: box.right - CLEARANCE, top: box.top + CLEARANCE, bottom: box.bottom - CLEARANCE },
+        node.x, node.y, node.x + node.width, node.y + node.height)));
+      if (through || stretches.some((box) => !free(box, own, [edge]))) continue;
+      const before = clashes([...lines]);
+      points.splice(index + 1, 3, corner);
+      if (clashes([...lines]) > before) points.splice(index + 1, 1, b, c, d);
+    }
+  };
+  for (const [edge, points] of lines) flatten(edge, points);
   return lines;
 }
 

@@ -46,10 +46,10 @@ flowchart TD
         qs(( )):::start -->|Sales sends the quotation| Sent(Sent)
         Sent -->|Customer accepts or pays| Accepted(Accepted)
         Sent -->|Customer declines with a reason| Declined(Declined)
-        Sent -->|Payment deadline passes| Expired(Expired)
-        Expired -->|Sales extends the deadline| Sent
         Sent -->|Sales sends a revision| Replaced(Replaced)
         Declined -->|Sales sends a revision| Replaced
+        Sent -->|Payment deadline passes| Expired(Expired)
+        Expired -->|Sales extends the deadline| Sent
         Accepted --> qe((( ))):::stop
         Replaced --> qe
     end
