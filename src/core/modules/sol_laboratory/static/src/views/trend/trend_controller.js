@@ -36,6 +36,12 @@ export class TrendController extends Component {
     const domain = searchModel.globalDomain || [];
     const searchState = searchModel.exportState();
     searchState.query = searchState.query.filter(({ searchItemId }) => !GROUP_BY_TYPES.includes(searchModel.searchItems[searchItemId]?.type));
+    for (const { searchItemId } of searchState.query) {
+      const item = searchState.searchItems[searchItemId];
+      if (item?.type === "favorite") {
+        item.groupBys = [];
+      }
+    }
     const views = config.views.filter(([, type]) => type !== "trend");
     views.sort(([, a], [, b]) => (b === "graph") - (a === "graph"));
     await this.action.doAction(

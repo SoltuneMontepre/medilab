@@ -95,6 +95,9 @@ export class TrendModel extends Model {
   searchBounds(searchParams) {
     let lower = null;
     let upper = null;
+    if (new Domain(searchParams.domain).toList().some((item) => item === "|" || item === "!")) {
+      return { lower, upper };
+    }
     for (const [, operator, value] of this.dateLeaves(searchParams.domain)) {
       const date = typeof value === "string" ? this.parseDate(value) : null;
       if (!date) {
@@ -210,16 +213,21 @@ export class TrendModel extends Model {
       };
       const series = new Map();
       for (const group of grouped) {
-        const label = seriesSpecs.map((spec) => this.groupLabel(spec, group[spec])).join(" / ");
-        if (!series.has(label)) {
-          series.set(label, []);
+        const key = JSON.stringify(seriesSpecs.map((spec) => group[spec]));
+        if (!series.has(key)) {
+          series.set(key, { label: seriesSpecs.map((spec) => this.groupLabel(spec, group[spec])).join(" / "), groups: [] });
         }
-        series.get(label).push(group);
+        series.get(key).groups.push(group);
       }
+      const seen = new Map();
       return {
         measure,
         values: valuesOf(totals),
-        series: [...series].map(([label, groups]) => ({ label, values: valuesOf(groups) })),
+        series: [...series.values()].map(({ label, groups }) => {
+          const count = (seen.get(label) || 0) + 1;
+          seen.set(label, count);
+          return { label: count > 1 ? `${label} (${count})` : label, values: valuesOf(groups) };
+        }),
       };
     });
     return { periods, cards, range, interval, seriesGroupBy: seriesSpecs };
