@@ -18633,6 +18633,12 @@ msgid "The code of a testing method must be unique."
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_fixed.py:0
+msgid "The code of test request %(code)s cannot be changed."
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_import_form
 msgid "The code when left empty"
 msgstr ""
@@ -18662,6 +18668,14 @@ msgstr ""
 #. module: sol_laboratory
 #: model:mail.message.subtype,description:sol_laboratory.event_handover_record_signed
 msgid "The customer signed a handover record"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_fixed.py:0
+msgid ""
+"The customer and request date of test request %(code)s cannot be changed "
+"once it is confirmed or comes from an order."
 msgstr ""
 
 #. module: sol_laboratory
