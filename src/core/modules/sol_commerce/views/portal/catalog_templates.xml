@@ -566,8 +566,7 @@
                         <dt class="fw-normal text-muted">Priority</dt>
                         <dd class="mb-0" t-out="dict(order._fields['priority_request']._description_selection(order.env))[order.priority_request]" />
                     </div>
-                    <!-- Before the quotation is sent, the order's return date is only an estimate, which the customer does not see. -->
-                    <t t-set="committed" t-value="order.test_request_id.sudo().committed_date or (order._frozen_by_quotation() and order.committed_date)" />
+                    <t t-set="committed" t-value="order.portal_return_date()" />
                     <div t-if="committed" class="d-flex gap-2">
                         <dt class="fw-normal text-muted">Expected return date</dt>
                         <dd class="mb-0" t-out="committed" t-options="{'widget': 'date'}" />

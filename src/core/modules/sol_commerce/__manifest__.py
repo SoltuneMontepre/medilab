@@ -73,6 +73,7 @@
         "views/portal/language_templates.xml",
         "views/portal/navigation_templates.xml",
         "views/portal/home_templates.xml",
+        "views/portal/home_customer_templates.xml",
         "views/support/support_request_views.xml",
         "views/support/sale_order_views.xml",
         "views/support/rating_rating_views.xml",

@@ -65,6 +65,41 @@
     object-fit: cover;
 }
 
+// A customer's figures: a large number over a small label, each opening its page.
+.o_medilab_home_figure_value {
+    color: $ml-text;
+    font-size: $h4-font-size;
+    font-weight: $font-weight-semibold;
+    line-height: $ml-line-height-tight;
+}
+
+.o_medilab_home_icon_sm {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 1.25rem;
+}
+
+// A row of Needs your action keeps its button beside its facts, and under them when the row is too narrow.
+.o_medilab_home_action_text {
+    flex: 1 1 14rem;
+}
+
+// The fold of Needs your action names what its button does: show the other rows, or fold them again.
+.o_medilab_home_more {
+    .oi {
+        transition: transform $ml-duration $ml-ease;
+    }
+
+    &[aria-expanded="true"] .oi {
+        transform: rotate(180deg);
+    }
+
+    &[aria-expanded="true"] .o_medilab_home_more_closed,
+    &[aria-expanded="false"] .o_medilab_home_more_open {
+        display: none;
+    }
+}
+
 // The header's links light up on hover as the back office navbar's entries do.
 header#top .navbar-dark .nav-link {
     border-radius: $ml-radius-sm;

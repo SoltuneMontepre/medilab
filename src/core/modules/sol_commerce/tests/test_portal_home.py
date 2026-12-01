@@ -21,20 +21,13 @@ class TestPortalHome(PortalCase):
         self.assertNotIn('href="/my/orders"', text)
         self.assertNotIn('href="/my/quotes"', text)
 
-    def test_the_order_card_counts_the_customer_orders_when_the_page_is_drawn(self):
-        self.make_order([(self.lead_product, 1)], status="submitted")
-
-        tree = self.tree("/my")
-
-        self.assertEqual(
-            self.texts(tree, f"{CARDS}[@href='/orders']//*[contains(@class, 'o_medilab_home_count')]/text()"), ["1"]
-        )
+    def test_the_home_is_drawn_without_odoo_counters(self):
         self.assertFalse(
-            self.find(tree, "//*[contains(@class, 'o_portal_doc_spinner') or contains(@class, 'o_portal_my_home')]")
+            self.find(
+                self.tree("/my"),
+                "//*[contains(@class, 'o_portal_doc_spinner') or contains(@class, 'o_portal_my_home')]",
+            )
         )
-
-    def test_a_customer_sees_the_orders_and_support_before_any_document(self):
-        self.assertEqual(self.texts(self.tree("/my"), f"{CARDS}/@href"), ["/orders", "/support"])
 
     def test_the_settings_are_links_of_the_profile_and_not_cards(self):
         tree = self.tree("/my")
