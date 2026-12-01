@@ -267,13 +267,7 @@ class SaleOrder(models.Model, SaleOrderBase):
         self.ensure_one()
         if not self.partner_id:
             return
-        # The notice goes to the contact, in their language, whoever changed the status.
-        env = self.with_context(lang=self.partner_id.lang or self.env.lang).env
-        subject, body = {
-            STATUS_SUBMITTED: (env._("Order was submitted"), env._("Order %s was submitted.", self.name)),
-            STATUS_CLAIMED: (env._("Order was claimed"), env._("Order %s was claimed by the laboratory.", self.name)),
-            STATUS_CANCELLED: (env._("Order was cancelled"), env._("Order %s was cancelled.", self.name)),
-        }[status]
+        subject, body = self._status_notice(status)
         try:
             with self.env.cr.savepoint():
                 self.env[MODEL_MAIL_MESSAGE].raise_event(
@@ -286,6 +280,25 @@ class SaleOrder(models.Model, SaleOrderBase):
                 )
         except Exception:
             _logger.exception("Order notice was not queued")
+
+    def _status_notice(self, status):
+        """The subject and text of the notice of a status, as functions of the environment that writes them, so each
+        reader reads their own language whoever changed the status."""
+        name = self.name
+        return {
+            STATUS_SUBMITTED: (
+                lambda env: env._("Order was submitted"),
+                lambda env: env._("Order %s was submitted.", name),
+            ),
+            STATUS_CLAIMED: (
+                lambda env: env._("Order was claimed"),
+                lambda env: env._("Order %s was claimed by the laboratory.", name),
+            ),
+            STATUS_CANCELLED: (
+                lambda env: env._("Order was cancelled"),
+                lambda env: env._("Order %s was cancelled.", name),
+            ),
+        }[status]
 
     def customer_cancel_mode(self):
         self.ensure_one()
