@@ -1,1 +1,199 @@
-<mxfile host="app.diagrams.net"><diagram name="Figure 4.3.4.3 Sample test and machine booking" id="state"><mxGraphModel dx="0" dy="0" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" math="0" shadow="0"><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="test" value="Sample test" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fontSize=14;container=1;collapsible=0;fillColor=none;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="520.8" y="12" width="687.4" height="898" as="geometry"/></mxCell><mxCell id="test-ts" value="" style="ellipse;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="test"><mxGeometry x="339" y="46" width="24" height="24" as="geometry"/></mxCell><mxCell id="test-Waiting" value="Waiting" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="test"><mxGeometry x="291" y="162" width="120" height="40" as="geometry"/></mxCell><mxCell id="test-Assigned" value="Assigned" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="test"><mxGeometry x="291" y="312" width="120" height="40" as="geometry"/></mxCell><mxCell id="test-Outsourced" value="Outsourced" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="test"><mxGeometry x="505" y="312" width="120" height="40" as="geometry"/></mxCell><mxCell id="test-Testing" value="Testing" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="test"><mxGeometry x="311" y="480" width="120" height="40" as="geometry"/></mxCell><mxCell id="test-Entered" value="Result entered" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="test"><mxGeometry x="201" y="650" width="142.39999999999998" height="40" as="geometry"/></mxCell><mxCell id="test-Approved" value="Approved" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="test"><mxGeometry x="212" y="764" width="120" height="40" as="geometry"/></mxCell><mxCell id="test-TestCancelled" value="Cancelled" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="test"><mxGeometry x="56" y="480" width="120" height="40" as="geometry"/></mxCell><mxCell id="test-te" value="" style="ellipse;html=1;shape=endState;aspect=fixed;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="test"><mxGeometry x="260" y="848" width="24" height="24" as="geometry"/></mxCell><mxCell id="test-e0-test" value="Department receives the&lt;br&gt;sample" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="test" source="test-ts" target="test-Waiting"><mxGeometry x="0" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="test-e1-test" value="Head assigns or tester&lt;br&gt;claims" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="test" source="test-Waiting" target="test-Assigned"><mxGeometry x="0.164" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="test-e2-test" value="Head outsources the test" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="test" source="test-Waiting" target="test-Outsourced"><mxGeometry x="0.676" relative="1" as="geometry"><Array as="points"><mxPoint x="565" y="182"/></Array><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="test-e3-test" value="Booking starts" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.667;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="test" source="test-Assigned" target="test-Testing"><mxGeometry x="0" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="test-e4-test" value="Tester sends the result" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.667;exitY=1;exitDx=0;exitDy=0;entryX=0.499;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="test" source="test-Testing" target="test-Entered"><mxGeometry x="-0.387" relative="1" as="geometry"><Array as="points"><mxPoint x="391" y="542"/><mxPoint x="446" y="542"/><mxPoint x="446" y="608"/><mxPoint x="272" y="608"/></Array><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="test-e5-test" value="Subcontractor's result&lt;br&gt;is entered" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="test" source="test-Outsourced" target="test-Entered"><mxGeometry x="-0.451" relative="1" as="geometry"><Array as="points"><mxPoint x="565" y="670"/></Array><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="test-e6-test" value="Head rejects the result" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.253;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="test" source="test-Entered" target="test-Testing"><mxGeometry x="-0.33" relative="1" as="geometry"><Array as="points"><mxPoint x="237" y="500"/></Array><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="test-e7-test" value="Head approves the result" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.499;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="test" source="test-Entered" target="test-Approved"><mxGeometry x="0" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="test-e8-test" value="Head cancels with a&lt;br&gt;reason" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.333;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="test" source="test-Waiting" target="test-TestCancelled"><mxGeometry x="0.4" relative="1" as="geometry"><Array as="points"><mxPoint x="96" y="182"/></Array><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="test-e9-test" value="Head cancels with a&lt;br&gt;reason" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.667;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="test" source="test-Assigned" target="test-TestCancelled"><mxGeometry x="0.083" relative="1" as="geometry"><Array as="points"><mxPoint x="211" y="332"/><mxPoint x="211" y="458"/><mxPoint x="136" y="458"/></Array><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="test-e10-test" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="test" source="test-Approved" target="test-te"><mxGeometry x="0" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="test-e11-test" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="test" source="test-TestCancelled" target="test-te"><mxGeometry x="0" relative="1" as="geometry"><Array as="points"><mxPoint x="116" y="826"/><mxPoint x="272" y="826"/></Array><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="booking" value="Machine booking" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fontSize=14;container=1;collapsible=0;fillColor=none;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="12" y="12" width="488.79999999999995" height="728" as="geometry"/></mxCell><mxCell id="booking-bs" value="" style="ellipse;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="booking"><mxGeometry x="175" y="46" width="24" height="24" as="geometry"/></mxCell><mxCell id="booking-Proposed" value="Proposed" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="booking"><mxGeometry x="127" y="144" width="120" height="40" as="geometry"/></mxCell><mxCell id="booking-Scheduled" value="Scheduled" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="booking"><mxGeometry x="290" y="312" width="120" height="40" as="geometry"/></mxCell><mxCell id="booking-InProgress" value="In progress" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="booking"><mxGeometry x="310" y="462" width="120" height="40" as="geometry"/></mxCell><mxCell id="booking-Done" value="Done" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="booking"><mxGeometry x="310" y="594" width="120" height="40" as="geometry"/></mxCell><mxCell id="booking-BookingCancelled" value="Cancelled" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="booking"><mxGeometry x="126" y="462" width="120" height="40" as="geometry"/></mxCell><mxCell id="booking-be" value="" style="ellipse;html=1;shape=endState;aspect=fixed;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="booking"><mxGeometry x="358" y="678" width="24" height="24" as="geometry"/></mxCell><mxCell id="booking-e0-booking" value="Plan proposes a slot" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="booking" source="booking-bs" target="booking-Proposed"><mxGeometry x="0" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="booking-e1-booking" value="Head approves the&lt;br&gt;booking" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.667;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="booking" source="booking-Proposed" target="booking-Scheduled"><mxGeometry x="0.528" relative="1" as="geometry"><Array as="points"><mxPoint x="370" y="164"/></Array><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="booking-e2-booking" value="Machine becomes&lt;br&gt;unavailable" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="booking" source="booking-Scheduled" target="booking-Proposed"><mxGeometry x="0.49" relative="1" as="geometry"><Array as="points"><mxPoint x="187" y="332"/></Array><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="booking-e3-booking" value="Booking starts" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.667;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="booking" source="booking-Scheduled" target="booking-InProgress"><mxGeometry x="0" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="booking-e4-booking" value="Tester sends the result" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="booking" source="booking-InProgress" target="booking-Done"><mxGeometry x="0.196" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="booking-e5-booking" value="Test is cancelled" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.333;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="booking" source="booking-Proposed" target="booking-BookingCancelled"><mxGeometry x="0.022" relative="1" as="geometry"><Array as="points"><mxPoint x="157" y="206"/><mxPoint x="97" y="206"/><mxPoint x="97" y="440"/><mxPoint x="166" y="440"/></Array><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="booking-e6-booking" value="Booking is cancelled" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.333;exitY=1;exitDx=0;exitDy=0;entryX=0.667;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="booking" source="booking-Scheduled" target="booking-BookingCancelled"><mxGeometry x="0.53" relative="1" as="geometry"><Array as="points"><mxPoint x="330" y="374"/><mxPoint x="206" y="374"/></Array><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="booking-e7-booking" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="booking" source="booking-Done" target="booking-be"><mxGeometry x="0" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="booking-e8-booking" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="booking" source="booking-BookingCancelled" target="booking-be"><mxGeometry x="0" relative="1" as="geometry"><Array as="points"><mxPoint x="186" y="656"/><mxPoint x="370" y="656"/></Array><mxPoint as="offset"/></mxGeometry></mxCell></root></mxGraphModel></diagram></mxfile>
+<mxfile host="Electron">
+  <diagram name="Figure 4.3.4.3 Sample test and machine booking" id="state">
+    <mxGraphModel dx="2112" dy="1041" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="test" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fontSize=14;container=1;collapsible=0;fillColor=none;strokeColor=#000000;" value="Sample test" vertex="1">
+          <mxGeometry x="527" y="0" width="663" height="898" as="geometry" />
+        </mxCell>
+        <mxCell id="test-ts" parent="test" style="ellipse;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="340.2" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="test-Waiting" parent="test" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" value="Waiting" vertex="1">
+          <mxGeometry height="40" width="120" x="292.2" y="162" as="geometry" />
+        </mxCell>
+        <mxCell id="test-Assigned" parent="test" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" value="Assigned" vertex="1">
+          <mxGeometry height="40" width="120" x="292.2" y="298" as="geometry" />
+        </mxCell>
+        <mxCell id="test-Outsourced" parent="test" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" value="Outsourced" vertex="1">
+          <mxGeometry height="40" width="120" x="498" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="test-Testing" parent="test" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" value="Testing" vertex="1">
+          <mxGeometry height="40" width="120" x="292.8" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="test-Entered" parent="test" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" value="Result entered" vertex="1">
+          <mxGeometry height="40" width="142.39999999999998" x="281.6" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="test-Approved" parent="test" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" value="Approved" vertex="1">
+          <mxGeometry height="40" width="120" x="292.2" y="764" as="geometry" />
+        </mxCell>
+        <mxCell id="test-TestCancelled" parent="test" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" value="Cancelled" vertex="1">
+          <mxGeometry height="40" width="120" x="49" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="test-te" parent="test" style="ellipse;html=1;shape=endState;aspect=fixed;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="340.2" y="848" as="geometry" />
+        </mxCell>
+        <mxCell id="test-e0-test" edge="1" parent="test" source="test-ts" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="test-Waiting" value="Department receives the&lt;br&gt;sample">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="test-e1-test" edge="1" parent="test" source="test-Waiting" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="test-Assigned" value="Head assigns or tester&lt;br&gt;claims">
+          <mxGeometry relative="1" x="0.164" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="test-e2-test" edge="1" parent="test" source="test-Waiting" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="test-Outsourced" value="Head outsources the test">
+          <mxGeometry relative="1" x="0.676" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="558" y="182" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="test-e3-test" edge="1" parent="test" source="test-Assigned" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="test-Testing" value="Booking starts">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="test-e4-test" edge="1" parent="test" source="test-Testing" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.499;entryY=0;entryDx=0;entryDy=0;" target="test-Entered" value="Tester sends the result">
+          <mxGeometry relative="1" x="-0.4158" y="-1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="test-e5-test" edge="1" parent="test" source="test-Outsourced" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="test-Entered" value="Subcontractor&#39;s result&lt;br&gt;is entered">
+          <mxGeometry relative="1" x="-0.451" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="558" y="670" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="test-e6-test" edge="1" parent="test" source="test-Entered" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="test-Testing" value="Head rejects the result">
+          <mxGeometry relative="1" x="-0.1985" y="-2" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="252.2" y="670" />
+              <mxPoint x="252.2" y="500" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="test-e7-test" edge="1" parent="test" source="test-Entered" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.499;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="test-Approved" value="Head approves the result">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="test-e8-test" edge="1" parent="test" source="test-Waiting" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.333;entryY=0;entryDx=0;entryDy=0;" target="test-TestCancelled" value="Head cancels with a&lt;br&gt;reason">
+          <mxGeometry relative="1" x="0.4" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="89" y="182" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="test-e9-test" edge="1" parent="test" source="test-Assigned" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="test-TestCancelled" value="Head cancels with a&lt;br&gt;reason">
+          <mxGeometry relative="1" x="0.1533" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="204" y="318" />
+              <mxPoint x="204" y="500" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="test-e10-test" edge="1" parent="test" source="test-Approved" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="test-te" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="test-e11-test" edge="1" parent="test" source="test-TestCancelled" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="test-te" value="">
+          <mxGeometry relative="1" x="0.0014" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="109" y="826" />
+              <mxPoint x="352.2" y="826" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="booking" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fontSize=14;container=1;collapsible=0;fillColor=none;strokeColor=#000000;" value="Machine booking" vertex="1">
+          <mxGeometry x="0" y="0" width="503" height="736" as="geometry" />
+        </mxCell>
+        <mxCell id="booking-bs" parent="booking" style="ellipse;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="247" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="booking-Proposed" parent="booking" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" value="Proposed" vertex="1">
+          <mxGeometry height="40" width="127.65957446808513" x="195.17" y="146" as="geometry" />
+        </mxCell>
+        <mxCell id="booking-Scheduled" parent="booking" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" value="Scheduled" vertex="1">
+          <mxGeometry height="40" width="127.65957446808513" x="195.17" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="booking-InProgress" parent="booking" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" value="In progress" vertex="1">
+          <mxGeometry height="40" width="127.65957446808513" x="279" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="booking-Done" parent="booking" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" value="Done" vertex="1">
+          <mxGeometry height="40" width="127.65957446808513" x="279" y="586" as="geometry" />
+        </mxCell>
+        <mxCell id="booking-BookingCancelled" parent="booking" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" value="Cancelled" vertex="1">
+          <mxGeometry height="40" width="127.65957446808513" x="111.34" y="586" as="geometry" />
+        </mxCell>
+        <mxCell id="booking-be" parent="booking" style="ellipse;html=1;shape=endState;aspect=fixed;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="247" y="686" as="geometry" />
+        </mxCell>
+        <mxCell id="booking-e0-booking" edge="1" parent="booking" source="booking-bs" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="booking-Proposed" value="Plan proposes a slot">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="booking-e1-booking" edge="1" parent="booking" source="booking-Proposed" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="booking-Scheduled" value="Head approves the&lt;br&gt;booking">
+          <mxGeometry relative="1" x="0.2344" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="booking-e2-booking" edge="1" parent="booking" source="booking-Scheduled" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="booking-Proposed" value="Machine becomes&lt;br&gt;unavailable">
+          <mxGeometry relative="1" x="-0.0966" y="10" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="429" y="330.11" />
+              <mxPoint x="429" y="166.22" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="booking-e3-booking" edge="1" parent="booking" source="booking-Scheduled" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="booking-InProgress" value="Booking starts">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="booking-e4-booking" edge="1" parent="booking" source="booking-InProgress" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="booking-Done" value="Tester sends the result">
+          <mxGeometry relative="1" x="0.196" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="booking-e5-booking" edge="1" parent="booking" source="booking-Proposed" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="booking-BookingCancelled" value="Test is cancelled">
+          <mxGeometry relative="1" x="-0.1006" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="79" y="162" />
+              <mxPoint x="79" y="606" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="booking-e6-booking" edge="1" parent="booking" source="booking-Scheduled" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="booking-BookingCancelled" value="Booking is cancelled">
+          <mxGeometry relative="1" x="0.5325" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="booking-e7-booking" edge="1" parent="booking" source="booking-Done" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="booking-be" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="booking-e8-booking" edge="1" parent="booking" source="booking-BookingCancelled" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="booking-be" value="">
+          <mxGeometry relative="1" x="0.0014" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

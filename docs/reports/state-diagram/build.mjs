@@ -1,13 +1,13 @@
-// Writes the picture of each state diagram of readme.md into final/, named after its "## Figure" heading.
-// Mermaid draws these blocks with curved or overlapping lines, so the build lays each one out itself with
-// ELK: lines at right angles, every label inside its frame, and one start and one end dot for each lifecycle.
+// Writes the picture of each state diagram into final/ from its draw.io file in drawio/, with draw.io.
+// The draw.io files are finished by hand. With --drawio, the build first writes them anew from the Mermaid
+// blocks of readme.md, replacing the ones there: it lays each block out with ELK, with lines at right angles,
+// every label inside its frame, and one start and one end dot for each lifecycle.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { writePicture } from "../sequence-diagram/picture.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const CHAR_WIDTH = 7.6;
@@ -271,61 +271,6 @@ function routed(container) {
   return (container.lines ??= route(container));
 }
 
-function draw(graph) {
-  const parts = [];
-  const escape = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  const frameOf = (container, dx, dy) => {
-    const lines = routed(container);
-    for (const child of container.children ?? []) {
-      const x = dx + child.x, y = dy + child.y;
-      if (child.children) {
-        parts.push(`<rect x="${x}" y="${y}" width="${child.width}" height="${child.height}" class="frame"/>`,
-          `<text x="${x + child.width / 2}" y="${y + 24}" class="title">${escape(child.title)}</text>`);
-        frameOf(child, x, y);
-      } else if (child.kind === "state") {
-        parts.push(`<rect x="${x}" y="${y}" width="${child.width}" height="${child.height}" rx="5" class="state"/>`,
-          `<text x="${x + child.width / 2}" y="${y + child.height / 2 + 5}">${escape(child.label)}</text>`);
-      } else {
-        const cx = x + DOT / 2, cy = y + DOT / 2;
-        parts.push(child.kind === "start" ? `<circle cx="${cx}" cy="${cy}" r="${DOT / 2 - 1}"/>`
-          : `<circle cx="${cx}" cy="${cy}" r="${DOT / 2 - 1}" class="state"/><circle cx="${cx}" cy="${cy}" r="${DOT / 2 - 5}"/>`);
-      }
-    }
-    for (const [edge, line] of lines) {
-      const points = line.map((point) => ({ x: dx + point.x, y: dy + point.y }));
-      parts.push(`<polyline points="${points.map((point) => `${point.x},${point.y}`).join(" ")}" class="line"/>`);
-      for (const label of edge.labels ?? []) {
-        const x = dx + label.x, y = dy + label.y;
-        parts.push(`<rect x="${x}" y="${y}" width="${label.width}" height="${label.height}" fill="#fff"/>`,
-          ...label.lines.map((text, index) => `<text x="${x + label.width / 2}" y="${y + 15 + index * LINE_HEIGHT}">${escape(text)}</text>`));
-      }
-    }
-  };
-  frameOf(graph, 0, 0);
-  const width = Math.ceil(graph.width), height = Math.ceil(graph.height);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="middle">
-<defs><marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<style>.frame,.state{fill:#fff;stroke:#000;stroke-width:1.3}.line{fill:none;stroke:#000;stroke-width:1.3;marker-end:url(#arrow)}.title{font-weight:bold}</style>
-${parts.join("\n")}
-</svg>`;
-  return { svg, width, height };
-}
-
-/** The side of its state on which each end of each line lies after a first layout, by edge. */
-function sidesOf(container, sides = new Map()) {
-  const states = (container.children ?? []).filter((child) => child.kind === "state");
-  const sideOf = (id, point) => {
-    const state = states.find((candidate) => candidate.id === id);
-    if (!state) return undefined;
-    return point.x === state.x ? "left" : point.x === state.x + state.width ? "right" : point.y === state.y ? "top" : "bottom";
-  };
-  for (const [edge, points] of routed(container)) {
-    sides.set(edge.id, { source: sideOf(edge.sources[0], points[0]), target: sideOf(edge.targets[0], points[points.length - 1]) });
-  }
-  for (const child of container.children ?? []) if (child.children) sidesOf(child, sides);
-  return sides;
-}
-
 /** The layout as a draw.io file: every frame, state, dot and line as a cell that can be moved by hand. */
 function drawio(graph, name) {
   const escape = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -385,21 +330,32 @@ function drawio(graph, name) {
     + `<root><mxCell id="0"/><mxCell id="1" parent="0"/>${cells.join("")}</root></mxGraphModel></diagram></mxfile>\n`;
 }
 
-const readme = readFileSync(join(here, "readme.md"), "utf8");
-const figures = [...readme.matchAll(/^## (Figure .+)\n+```mermaid\n([\s\S]*?)```/gm)];
-const elk = loadElk();
-for (const old of readdirSync(join(here, "final"))) rmSync(join(here, "final", old));
-for (const [, name, block] of figures) {
-  // Lay out twice: the first layout shows on which side each line meets a state, and the second keeps those sides
-  // while it centres the lines on them. Keep the second unless it makes more lines cross or run through labels.
-  const first = await elk.layout(parse(block));
-  const second = await elk.layout(parse(block, sidesOf(first)));
-  const layout = conflicts(second) <= conflicts(first) ? second : first;
-  const { svg, width, height } = draw(layout);
-  // With --drawio, also write each layout as a draw.io file to finish by hand; this replaces the files there.
-  if (process.argv.includes("--drawio")) {
-    mkdirSync(join(here, "drawio"), { recursive: true });
-    writeFileSync(join(here, "drawio", `${name}.drawio`), drawio(layout, name));
+const drawings = join(here, "drawio");
+if (process.argv.includes("--drawio")) {
+  const readme = readFileSync(join(here, "readme.md"), "utf8");
+  const elk = loadElk();
+  mkdirSync(drawings, { recursive: true });
+  for (const [, name, block] of readme.matchAll(/^## (Figure .+)\n+```mermaid\n([\s\S]*?)```/gm)) {
+    // Lay out twice: the first layout shows on which side each line meets a state, and the second keeps those
+    // sides while it centres the lines on them. Keep the second unless it makes more lines cross or run
+    // through labels.
+    const first = await elk.layout(parse(block));
+    const second = await elk.layout(parse(block, sidesOf(first)));
+    writeFileSync(join(drawings, `${name}.drawio`), drawio(conflicts(second) <= conflicts(first) ? second : first, name));
   }
-  writePicture(svg, width, height, join(here, "final", `${name}.png`));
+}
+
+const program = [
+  process.env.DRAWIO,
+  join(process.env.LOCALAPPDATA ?? "", "Programs", "draw.io", "draw.io.exe"),
+  "C:/Program Files/draw.io/draw.io.exe",
+  "/Applications/draw.io.app/Contents/MacOS/draw.io",
+  "/usr/bin/drawio",
+].find((path) => path && existsSync(path));
+if (!program) throw new Error("draw.io not found; set DRAWIO to its path.");
+for (const old of readdirSync(join(here, "final"))) rmSync(join(here, "final", old));
+for (const drawing of readdirSync(drawings).filter((name) => name.endsWith(".drawio"))) {
+  const picture = join(here, "final", drawing.replace(/\.drawio$/, ".png"));
+  execFileSync(program, ["--export", "--format", "png", "--scale", "2", "--border", "10", "--output", picture, join(drawings, drawing)], { stdio: "ignore" });
+  console.log(picture);
 }

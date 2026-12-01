@@ -1,1 +1,193 @@
-<mxfile host="app.diagrams.net"><diagram name="Figure 4.3.1.3 Quotation and order management" id="state"><mxGraphModel dx="0" dy="0" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" math="0" shadow="0"><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="order" value="Order" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fontSize=14;container=1;collapsible=0;fillColor=none;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="12" y="12" width="584.6" height="728" as="geometry"/></mxCell><mxCell id="order-os" value="" style="ellipse;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="order"><mxGeometry x="167" y="46" width="24" height="24" as="geometry"/></mxCell><mxCell id="order-Draft" value="Draft" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="order"><mxGeometry x="87" y="198" width="120" height="40" as="geometry"/></mxCell><mxCell id="order-Submitted" value="Submitted" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="order"><mxGeometry x="335" y="198" width="120" height="40" as="geometry"/></mxCell><mxCell id="order-Claimed" value="Claimed" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="order"><mxGeometry x="335" y="312" width="120" height="40" as="geometry"/></mxCell><mxCell id="order-Confirmed" value="Confirmed" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="order"><mxGeometry x="87" y="444" width="120" height="40" as="geometry"/></mxCell><mxCell id="order-Completed" value="Completed" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="order"><mxGeometry x="33" y="594" width="120" height="40" as="geometry"/></mxCell><mxCell id="order-Cancelled" value="Cancelled" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="order"><mxGeometry x="335" y="594" width="120" height="40" as="geometry"/></mxCell><mxCell id="order-oe" value="" style="ellipse;html=1;shape=endState;aspect=fixed;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="order"><mxGeometry x="81" y="678" width="24" height="24" as="geometry"/></mxCell><mxCell id="order-e0-order" value="Sales creates the order" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.767;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="order" source="order-os" target="order-Draft"><mxGeometry x="0" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="order-e1-order" value="Customer submits the&lt;br&gt;cart" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="order" source="order-os" target="order-Submitted"><mxGeometry x="0.628" relative="1" as="geometry"><Array as="points"><mxPoint x="179" y="92"/><mxPoint x="395" y="92"/></Array><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="order-e2-order" value="Sales claims the order" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="order" source="order-Submitted" target="order-Claimed"><mxGeometry x="0" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="order-e3-order" value="Sales confirms the order" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="order" source="order-Claimed" target="order-Confirmed"><mxGeometry x="0.062" relative="1" as="geometry"><Array as="points"><mxPoint x="272" y="332"/><mxPoint x="272" y="464"/></Array><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="order-e4-order" value="Sales confirms the order" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="order" source="order-Draft" target="order-Confirmed"><mxGeometry x="-0.087" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="order-e5-order" value="Report is issued" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.333;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="order" source="order-Confirmed" target="order-Completed"><mxGeometry x="0.361" relative="1" as="geometry"><Array as="points"><mxPoint x="127" y="506"/><mxPoint x="93" y="506"/></Array><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="order-e6-order" value="Customer cancels" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="order" source="order-Submitted" target="order-Cancelled"><mxGeometry x="-0.038" relative="1" as="geometry"><Array as="points"><mxPoint x="492" y="218"/><mxPoint x="492" y="614"/></Array><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="order-e7-order" value="Customer or Sales&lt;br&gt;cancels" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="order" source="order-Claimed" target="order-Cancelled"><mxGeometry x="-0.074" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="order-e8-order" value="Cancellation request is&lt;br&gt;accepted" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.667;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="order" source="order-Confirmed" target="order-Cancelled"><mxGeometry x="0.161" relative="1" as="geometry"><Array as="points"><mxPoint x="167" y="506"/><mxPoint x="276" y="506"/><mxPoint x="276" y="614"/></Array><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="order-e9-order" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="order" source="order-Completed" target="order-oe"><mxGeometry x="0" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="order-e10-order" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="order" source="order-Cancelled" target="order-oe"><mxGeometry x="0" relative="1" as="geometry"><Array as="points"><mxPoint x="395" y="656"/><mxPoint x="93" y="656"/></Array><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="quotation" value="Quotation" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fontSize=14;container=1;collapsible=0;fillColor=none;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="616.6" y="12" width="952.2" height="634" as="geometry"/></mxCell><mxCell id="quotation-qs" value="" style="ellipse;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="quotation"><mxGeometry x="359" y="46" width="24" height="24" as="geometry"/></mxCell><mxCell id="quotation-Sent" value="Sent" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="quotation"><mxGeometry x="311" y="162" width="120" height="40" as="geometry"/></mxCell><mxCell id="quotation-Accepted" value="Accepted" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="quotation"><mxGeometry x="64" y="416" width="120" height="40" as="geometry"/></mxCell><mxCell id="quotation-Declined" value="Declined" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="quotation"><mxGeometry x="281" y="332" width="120" height="40" as="geometry"/></mxCell><mxCell id="quotation-Replaced" value="Replaced" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="quotation"><mxGeometry x="281" y="500" width="120" height="40" as="geometry"/></mxCell><mxCell id="quotation-Expired" value="Expired" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="quotation"><mxGeometry x="471" y="332" width="120" height="40" as="geometry"/></mxCell><mxCell id="quotation-qe" value="" style="ellipse;html=1;shape=endState;aspect=fixed;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="quotation"><mxGeometry x="329" y="584" width="24" height="24" as="geometry"/></mxCell><mxCell id="quotation-e0-quotation" value="Sales sends the&lt;br&gt;quotation" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="quotation" source="quotation-qs" target="quotation-Sent"><mxGeometry x="0" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="quotation-e1-quotation" value="Customer accepts or pays" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="quotation" source="quotation-Sent" target="quotation-Accepted"><mxGeometry x="0.382" relative="1" as="geometry"><Array as="points"><mxPoint x="124" y="182"/></Array><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="quotation-e2-quotation" value="Customer declines with a&lt;br&gt;reason" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="quotation" source="quotation-Sent" target="quotation-Declined"><mxGeometry x="0.292" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="quotation-e3-quotation" value="Sales sends a revision" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="quotation" source="quotation-Sent" target="quotation-Replaced"><mxGeometry x="-0.024" relative="1" as="geometry"><Array as="points"><mxPoint x="837" y="182"/><mxPoint x="837" y="520"/></Array><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="quotation-e4-quotation" value="Sales sends a revision" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="quotation" source="quotation-Declined" target="quotation-Replaced"><mxGeometry x="0" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="quotation-e5-quotation" value="Payment deadline passes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="quotation" source="quotation-Sent" target="quotation-Expired"><mxGeometry x="0.35" relative="1" as="geometry"><Array as="points"><mxPoint x="401" y="224"/><mxPoint x="718" y="224"/><mxPoint x="718" y="352"/></Array><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="quotation-e6-quotation" value="Sales extends the&lt;br&gt;deadline" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="quotation" source="quotation-Expired" target="quotation-Sent"><mxGeometry x="-0.683" relative="1" as="geometry"><Array as="points"><mxPoint x="531" y="244"/><mxPoint x="371" y="244"/></Array><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="quotation-e7-quotation" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="quotation" source="quotation-Accepted" target="quotation-qe"><mxGeometry x="0" relative="1" as="geometry"><Array as="points"><mxPoint x="124" y="562"/><mxPoint x="341" y="562"/></Array><mxPoint as="offset"/></mxGeometry></mxCell><mxCell id="quotation-e8-quotation" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="quotation" source="quotation-Replaced" target="quotation-qe"><mxGeometry x="0" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry></mxCell></root></mxGraphModel></diagram></mxfile>
+<mxfile host="Electron">
+  <diagram name="Figure 4.3.1.3 Quotation and order management" id="state">
+    <mxGraphModel dx="2454" dy="1249" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="order" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fontSize=14;container=1;collapsible=0;fillColor=none;strokeColor=#000000;" value="Order" vertex="1">
+          <mxGeometry x="0" y="0" width="544" height="725" as="geometry" />
+        </mxCell>
+        <mxCell id="order-os" parent="order" style="ellipse;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="20.937393089291824" width="20.937393089291824" x="261.55" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="order-Draft" parent="order" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" value="Draft" vertex="1">
+          <mxGeometry height="40" width="104.68696544645911" x="50.43" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="order-Submitted" parent="order" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" value="Submitted" vertex="1">
+          <mxGeometry height="40" width="104.68696544645911" x="332.21" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="order-Claimed" parent="order" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" value="Claimed" vertex="1">
+          <mxGeometry height="40" width="104.68696544645911" x="332.21" y="312" as="geometry" />
+        </mxCell>
+        <mxCell id="order-Confirmed" parent="order" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" value="Confirmed" vertex="1">
+          <mxGeometry height="40" width="104.68696544645911" x="50.43" y="312" as="geometry" />
+        </mxCell>
+        <mxCell id="order-Completed" parent="order" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" value="Completed" vertex="1">
+          <mxGeometry height="40" width="104.68696544645911" x="50.43" y="594" as="geometry" />
+        </mxCell>
+        <mxCell id="order-Cancelled" parent="order" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" value="Cancelled" vertex="1">
+          <mxGeometry height="40" width="104.68696544645911" x="334.83" y="594" as="geometry" />
+        </mxCell>
+        <mxCell id="order-oe" parent="order" style="ellipse;html=1;shape=endState;aspect=fixed;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="20.937393089291824" width="20.937393089291824" x="270.53" y="678" as="geometry" />
+        </mxCell>
+        <mxCell id="order-e0-order" edge="1" parent="order" source="order-os" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="order-Draft" value="Sales creates the order">
+          <mxGeometry relative="1" x="0.6458" y="10" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="281" y="90" />
+              <mxPoint x="113.24" y="90" />
+            </Array>
+            <mxPoint x="212.08" y="78" as="sourcePoint" />
+            <mxPoint x="85.36" y="206" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="order-e1-order" edge="1" parent="order" source="order-os" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="order-Submitted" value="Customer submits the&lt;br&gt;cart">
+          <mxGeometry relative="1" x="0.5168" y="-1" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="272" y="90" />
+              <mxPoint x="384.6" y="90" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="order-e2-order" edge="1" parent="order" source="order-Submitted" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="order-Claimed" value="Sales claims the order">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="order-e3-order" edge="1" parent="order" source="order-Claimed" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="order-Confirmed" value="Sales confirms the order">
+          <mxGeometry relative="1" x="-0.0049" y="-12" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="order-e4-order" edge="1" parent="order" source="order-Draft" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="order-Confirmed" value="Sales confirms the order">
+          <mxGeometry relative="1" x="-0.087" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="order-e5-order" edge="1" parent="order" source="order-Confirmed" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="order-Completed" value="Report is issued">
+          <mxGeometry relative="1" x="-0.124" y="10" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="102.77" y="506" />
+              <mxPoint x="102.77" y="506" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="order-e6-order" edge="1" parent="order" source="order-Submitted" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="order-Cancelled" value="Customer cancels">
+          <mxGeometry relative="1" x="-0.0392" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="460.45" y="180" />
+              <mxPoint x="460.45" y="614" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="order-e7-order" edge="1" parent="order" source="order-Claimed" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="order-Cancelled" value="Customer or Sales&lt;br&gt;cancels">
+          <mxGeometry relative="1" x="-0.074" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="order-e8-order" edge="1" parent="order" source="order-Confirmed" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="order-Cancelled" value="Cancellation request is&lt;br&gt;accepted">
+          <mxGeometry relative="1" x="0.2599" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="102.8" y="420" />
+              <mxPoint x="246" y="420" />
+              <mxPoint x="246" y="614" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="order-e9-order" edge="1" parent="order" source="order-Completed" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="order-oe" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="order-e10-order" edge="1" parent="order" source="order-Cancelled" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="order-oe" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="370.59" y="656" />
+              <mxPoint x="107.13" y="656" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="quotation" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fontSize=14;container=1;collapsible=0;fillColor=none;strokeColor=#000000;" value="Quotation" vertex="1">
+          <mxGeometry x="568" y="0" width="686" height="634" as="geometry" />
+        </mxCell>
+        <mxCell id="quotation-qs" parent="quotation" style="ellipse;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="247" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="quotation-Sent" parent="quotation" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" value="Sent" vertex="1">
+          <mxGeometry height="40" width="120" x="199" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="quotation-Accepted" parent="quotation" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" value="Accepted" vertex="1">
+          <mxGeometry height="40" width="120" x="48" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="quotation-Declined" parent="quotation" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" value="Declined" vertex="1">
+          <mxGeometry height="40" width="120" x="199" y="408" as="geometry" />
+        </mxCell>
+        <mxCell id="quotation-Replaced" parent="quotation" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" value="Replaced" vertex="1">
+          <mxGeometry height="40" width="120" x="199" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="quotation-Expired" parent="quotation" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;" value="Expired" vertex="1">
+          <mxGeometry height="40" width="120" x="538" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="quotation-qe" parent="quotation" style="ellipse;html=1;shape=endState;aspect=fixed;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="247" y="584" as="geometry" />
+        </mxCell>
+        <mxCell id="quotation-e0-quotation" edge="1" parent="quotation" source="quotation-qs" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="quotation-Sent" value="Sales sends the&lt;br&gt;quotation">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="quotation-e1-quotation" edge="1" parent="quotation" source="quotation-Sent" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="quotation-Accepted" value="Customer accepts or pays">
+          <mxGeometry relative="1" x="0.382" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="quotation-e2-quotation" edge="1" parent="quotation" source="quotation-Sent" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="quotation-Declined" value="Customer declines with a&lt;br&gt;reason">
+          <mxGeometry relative="1" x="0.0485" y="-1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="quotation-e3-quotation" edge="1" parent="quotation" source="quotation-Sent" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="quotation-Replaced" value="Sales sends a revision">
+          <mxGeometry relative="1" x="0.0385" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="259" y="300" />
+              <mxPoint x="388" y="300" />
+              <mxPoint x="388" y="520" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="quotation-e4-quotation" edge="1" parent="quotation" source="quotation-Declined" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="quotation-Replaced" value="Sales sends a revision">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="quotation-e5-quotation" edge="1" parent="quotation" source="quotation-Sent" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;" target="quotation-Expired" value="Payment deadline passes">
+          <mxGeometry relative="1" x="0.0361" y="12" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="quotation-e6-quotation" edge="1" parent="quotation" source="quotation-Expired" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0;exitY=0.25;exitDx=0;exitDy=0;entryX=1;entryY=0.25;entryDx=0;entryDy=0;" target="quotation-Sent" value="Sales extends the deadline">
+          <mxGeometry relative="1" x="-0.0683" y="-18" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="quotation-e7-quotation" edge="1" parent="quotation" source="quotation-Accepted" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="quotation-qe" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="quotation-e8-quotation" edge="1" parent="quotation" source="quotation-Replaced" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="quotation-qe" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

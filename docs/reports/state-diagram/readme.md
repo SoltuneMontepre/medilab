@@ -10,25 +10,38 @@ The state diagrams of the detailed design in the capstone report, one per design
 
 ## Files
 
+- [drawio](drawio): each diagram as a draw.io file, laid out by hand. These are what the pictures are made from.
 - [final](final): the picture of each diagram, named with its figure number in the report.
-- [drawio](drawio): each diagram as a draw.io file, to finish by hand in draw.io.
-- [build.mjs](build.mjs): the script that writes the pictures.
+- [build.mjs](build.mjs): the script that writes the pictures, and a first layout of a diagram.
 
 ## Changing a diagram
 
-Edit its Mermaid block here, then write the pictures from this folder:
+Open its file in `drawio` with draw.io desktop and change it there, then write the pictures from this folder:
 
 ```bash
 node build.mjs
 ```
 
-The build lays each diagram out itself instead of drawing it with Mermaid: lines at right angles, every label inside its frame and no two lines on top of each other. It lays each diagram out twice, the second time with every line fixed to the side of the state it met the first time, which lines states up under the lines that reach them, and keeps the layout whose lines cross and run through labels least. It reads frames, states, start and end dots and labelled arrows, written as in the blocks below. It needs Node.js with npm, which fetches the ELK layout library on the first run, and a Chromium browser, whose path `BROWSER` can give.
+The build needs Node.js and draw.io desktop, whose path `DRAWIO` can give.
 
-To write the draw.io files as well, add `--drawio`. This replaces the files in `drawio`, so a file changed by hand is lost unless it is committed or kept elsewhere first:
+## How the diagrams are laid out
+
+- Black lines on white, at right angles, with as few corners as the layout allows.
+- One start dot and one end dot for each lifecycle, of the same size.
+- The main path runs straight down the middle; branches leave it to the left and right.
+- A line reaches a state in the middle of a side, and lines to the end dot join before they reach it.
+- A label sits on its line and never crosses a frame or another line.
+- Each frame carries the name of its record and its content sits in the middle of it.
+
+## Starting a diagram from its states
+
+The Mermaid blocks below list the states and events of each diagram. With `--drawio`, the build lays each block out with the ELK layout library and writes it as a draw.io file to finish by hand. This replaces every file in `drawio`, so use it only for a new diagram, on a copy of this folder or with the hand-made files committed first:
 
 ```bash
 node build.mjs --drawio
 ```
+
+It needs npm as well, which fetches the ELK layout library on the first run.
 
 ## Figure 4.3.1.3 Quotation and order management
 
