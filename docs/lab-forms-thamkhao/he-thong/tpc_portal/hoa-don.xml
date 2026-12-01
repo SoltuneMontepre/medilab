@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Trích nguyên văn src/modules/tpc_portal/views/portal_templates.xml dòng 962-1196: các template in hóa đơn. -->
+<odoo>
+
+    <!-- Document header: logo, number, date. hien_nut adds the portal buttons. -->
+    <template id="hoa_don_dau">
+        <table class="tpc-hd-dau">
+            <tr>
+                <td>
+                    <img
+                        t-if="o.company_id.logo"
+                        class="tpc-hd-logo"
+                        t-att-src="image_data_uri(o.company_id.logo)"
+                        t-att-alt="o.company_id.name"
+                    />
+                    <span t-else="" class="tpc-hd-cong-ty" t-out="o.company_id.name"/>
+                </td>
+                <td class="text-end">
+                    <div class="tpc-hd-so">Hóa đơn #<t t-out="o.name"/></div>
+                    <div t-field="o.invoice_date"/>
+                    <div t-if="hien_nut" class="tpc-hd-nut-nhom d-print-none">
+                        <a
+                            t-if="o._has_to_be_paid()"
+                            href="#"
+                            role="button"
+                            class="btn btn-sm btn-primary"
+                            data-bs-toggle="modal"
+                            data-bs-target="#pay_with"
+                        ><i class="fa fa-credit-card"/> Thanh toán ngay</a>
+                        <a
+                            class="btn btn-sm tpc-hd-nut tpc-portal-in-hoa-don"
+                            t-att-href="o.get_portal_url(report_type='pdf')"
+                            target="_blank"
+                            role="button"
+                        ><i class="fa fa-print"/> In hóa đơn</a>
+                        <a
+                            class="btn btn-sm tpc-hd-nut tpc-portal-tai-hoa-don"
+                            t-att-href="'/my/invoices/%s/tai' % o.id"
+                            role="button"
+                        ><i class="fa fa-download"/> Tải hóa đơn</a>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </template>
+
+    <!-- Document body: four blocks and two tables. hien_nut adds the receipt downloads. -->
+    <template id="hoa_don_than">
+        <t t-set="khach_hang" t-value="o.partner_id"/>
+        <t t-set="nha_cung_cap" t-value="o.company_id.partner_id"/>
+        <t t-set="thanh_toan" t-value="o._portal_chi_tiet_thanh_toan()"/>
+        <t t-set="tien" t-value="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+        <div class="tpc-hd-muc">
+            <table class="tpc-hd-hai-cot">
+                <tr>
+                    <td>
+                        <h6>Khách hàng</h6>
+                        <div t-out="khach_hang.name"/>
+                        <table class="tpc-hd-dong">
+                            <tr><th>Điện thoại:</th><td t-out="khach_hang.phone"/></tr>
+                            <tr><th>Email:</th><td class="tpc-hd-lien-ket" t-out="khach_hang.email"/></tr>
+                            <tr>
+                                <th>Địa chỉ:</th>
+                                <td t-out="khach_hang.dia_chi_tieng_viet or khach_hang._display_address(without_company=True)"/>
+                            </tr>
+                        </table>
+                    </td>
+                    <td>
+                        <h6>Nhà cung cấp</h6>
+                        <div t-out="nha_cung_cap.name"/>
+                        <table class="tpc-hd-dong">
+                            <tr t-if="nha_cung_cap.vat"><th>MST:</th><td t-out="nha_cung_cap.vat"/></tr>
+                            <tr><th>Điện thoại:</th><td t-out="nha_cung_cap.phone"/></tr>
+                            <tr><th>Email:</th><td class="tpc-hd-lien-ket" t-out="nha_cung_cap.email"/></tr>
+                            <tr>
+                                <th>Địa chỉ:</th>
+                                <td t-out="nha_cung_cap.dia_chi_tieng_viet or nha_cung_cap._display_address(without_company=True)"/>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div class="tpc-hd-muc">
+            <table class="tpc-hd-hai-cot">
+                <tr>
+                    <td>
+                        <h6>Hóa đơn</h6>
+                        <table class="tpc-hd-dong">
+                            <tr><th>Mã hóa đơn:</th><td t-out="o.name"/></tr>
+                            <tr><th>Ngày tạo:</th><td><span t-field="o.invoice_date"/></td></tr>
+                            <tr><th>Hạn thanh toán:</th><td><span t-field="o.invoice_date_due"/></td></tr>
+                            <tr><th>Đã thanh toán:</th><td><span t-out="o.amount_total - o.amount_residual" t-options="tien"/></td></tr>
+                            <tr><th>Tổng tiền:</th><td class="tpc-hd-cam"><span t-field="o.amount_total"/></td></tr>
+                        </table>
+                    </td>
+                    <td>
+                        <h6>Trạng thái thanh toán</h6>
+                        <t t-call="tpc_portal.hoa_don_trang_thai">
+                            <t t-set="hoa_don" t-value="o"/>
+                        </t>
+                        <div class="mt-2">Hình thức thanh toán:</div>
+                        <t t-set="hinh_thuc" t-value="o._portal_hinh_thuc_thanh_toan(thanh_toan)"/>
+                        <div
+                            t-foreach="hinh_thuc"
+                            t-as="phuong_thuc"
+                            class="tpc-hd-phuong-thuc"
+                        ><i t-attf-class="fa {{ phuong_thuc[1] }}"/> <t t-out="phuong_thuc[0]"/></div>
+                        <div t-if="not hinh_thuc" class="tpc-hd-phuong-thuc">Chưa có</div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div class="tpc-hd-muc">
+            <h6>Chi tiết hóa đơn</h6>
+            <table class="tpc-hd-bang">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Dịch vụ / chỉ tiêu</th>
+                        <th class="text-end">Số lượng</th>
+                        <th class="text-end">Số tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        t-foreach="o.invoice_line_ids.sorted('sequence').filtered(lambda line: line.display_type == 'product')"
+                        t-as="line"
+                    >
+                        <td t-out="line_index + 1"/>
+                        <td><span t-field="line.name" t-options="{'widget': 'text'}"/></td>
+                        <td class="text-end"><span t-field="line.quantity"/></td>
+                        <td class="text-end text-nowrap"><span t-field="line.price_subtotal"/></td>
+                    </tr>
+                    <tr class="tpc-hd-tong tpc-hd-tong--dau">
+                        <td colspan="2"/>
+                        <td class="text-nowrap">Thành tiền</td>
+                        <td class="text-end text-nowrap"><span t-field="o.amount_untaxed"/></td>
+                    </tr>
+                    <tr class="tpc-hd-tong">
+                        <td colspan="2"/>
+                        <td class="text-nowrap">VAT (<t t-out="o._portal_thue_suat()"/>)</td>
+                        <td class="text-end text-nowrap"><span t-field="o.amount_tax"/></td>
+                    </tr>
+                    <tr class="tpc-hd-tong">
+                        <td colspan="2"/>
+                        <td class="text-nowrap"><strong>TỔNG CỘNG</strong></td>
+                        <td class="text-end text-nowrap tpc-hd-cam"><span t-field="o.amount_total"/></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="tpc-hd-muc">
+            <h6>Chi tiết thanh toán</h6>
+            <table class="tpc-hd-bang">
+                <thead>
+                    <tr>
+                        <th>Ngày giao dịch</th>
+                        <th>Hình thức thanh toán</th>
+                        <th>Mã giao dịch</th>
+                        <th class="text-end">Tổng cộng</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="thanh_toan" t-as="dong">
+                        <td><span t-out="dong['ngay']" t-options="{'widget': 'date'}"/></td>
+                        <td t-out="dong['phuong_thuc']"/>
+                        <td t-out="dong['ma_giao_dich']"/>
+                        <td class="text-end text-nowrap"><span t-out="dong['so_tien']" t-options="tien"/></td>
+                    </tr>
+                    <tr t-if="not thanh_toan">
+                        <td>-</td>
+                        <td>Chưa có</td>
+                        <td>Chưa có</td>
+                        <!-- 0.0, not 0: t-out="0" is the t-call body slot. -->
+                        <td class="text-end text-nowrap"><span t-out="0.0" t-options="tien"/></td>
+                    </tr>
+                    <tr class="tpc-hd-tong tpc-hd-tong--dau">
+                        <td colspan="2"/>
+                        <td class="text-nowrap"><strong>Số tiền còn nợ</strong></td>
+                        <td class="text-end text-nowrap tpc-hd-cam">
+                            <!-- str(): QWeb drops a falsy 0.0 attribute. -->
+                            <span t-field="o.amount_residual" t-att-data-amount-residual="str(o.amount_residual)"/>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <t t-if="hien_nut">
+                <t t-set="phieu_thu" t-value="o._portal_phieu_thu()"/>
+                <div t-if="phieu_thu" class="tpc-portal-tai-phieu-thu d-print-none">
+                    <a
+                        t-foreach="phieu_thu"
+                        t-as="phieu"
+                        class="btn btn-sm tpc-hd-nut mt-2 me-2"
+                        t-att-href="'/my/invoices/%s/phieu-thu/%s' % (o.id, phieu.id)"
+                        t-att-data-payment-id="phieu.id"
+                    ><i class="fa fa-download"/> Tải phiếu thu<t t-if="phieu.name"> — <t t-out="phieu.name"/></t></a>
+                </div>
+            </t>
+        </div>
+    </template>
+
+    <!--
+        account.move._get_name_invoice_report (core localization hook) sends
+        out_invoice here, so every caller of account.report_invoice — In /
+        Tải hóa đơn, backend Print, Send — gets the same document. Credit
+        notes and bills keep core's layout.
+    -->
+    <template id="report_invoice_hoa_don" inherit_id="account.report_invoice">
+        <xpath expr="//t[@t-call='account.report_invoice_document']" position="after">
+            <t
+                t-elif="o._get_name_invoice_report() == 'tpc_portal.report_hoa_don_document'"
+                t-call="tpc_portal.report_hoa_don_document"
+                t-lang="lang"
+            />
+        </xpath>
+    </template>
+
+    <!-- PDF: document header in the page header (fills the paperformat top margin), body in the article. -->
+    <template id="report_hoa_don_document">
+        <t t-set="o" t-value="o.with_context(lang=lang)"/>
+        <div class="header tpc-hd tpc-hd--in">
+            <t t-call="tpc_portal.hoa_don_dau"/>
+        </div>
+        <div
+            class="article tpc-hd tpc-hd--in"
+            t-att-data-oe-model="o._name"
+            t-att-data-oe-id="o.id"
+            t-att-data-oe-lang="o.env.context.get('lang')"
+        >
+            <t t-call="tpc_portal.hoa_don_than"/>
+        </div>
+        <div class="footer tpc-hd tpc-hd--in">
+            <div t-if="report_type == 'pdf'" class="o_footer_content tpc-hd-chan">
+                Trang <span class="page"/> / <span class="topage"/>
+            </div>
+        </div>
+    </template>
+</odoo>

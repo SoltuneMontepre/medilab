@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chạy tay luồng chính</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f2f5f7;--card:#fff;--ink:#14263a;--muted:#5a6b7b;--line:#d5dee6;
+  --brand:#0b4a8b;--brand-ink:#fff;--accent:#0b6bcb;--soft:#e8f1fb;
+  --ok:#137a3a;--ok-bg:#e3f4e8;--bad:#b42318;--bad-bg:#fde8e6;--block:#8a5a00;--block-bg:#fdf1d8;
+  --warn-bg:#fff6e0;--warn-line:#f0c46b;--code-bg:#eef2f6;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,Arial,sans-serif}
+a{color:var(--accent)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #2f80ed;outline-offset:2px}
+
+.top{position:sticky;top:0;z-index:5;background:var(--brand);color:var(--brand-ink)}
+.top-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 20px}
+.top h1{font-size:18px;margin:0;font-weight:650;letter-spacing:-.01em}
+.top .spacer{flex:1}
+.top select{max-width:min(520px,100%);border:0;border-radius:8px;padding:6px 10px;background:#fff;color:var(--ink)}
+.top details{position:relative}
+.top summary{list-style:none;cursor:pointer;border:1px solid #ffffff66;border-radius:8px;padding:6px 12px}
+.top summary::-webkit-details-marker{display:none}
+.codes{position:absolute;right:0;top:calc(100% + 8px);width:min(360px,92vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #0b1f3a33;padding:14px;display:grid;gap:8px}
+.codes label{display:grid;grid-template-columns:130px 1fr;align-items:center;gap:8px;font-size:14px}
+.codes input{border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-family:Consolas,monospace}
+.codes p{margin:0;font-size:13px;color:var(--muted)}
+.bars{display:flex;gap:3px;padding:0 20px 8px}
+.bars button{flex:1;height:8px;border:0;border-radius:4px;background:#ffffff40;padding:0}
+.bars button.done{background:#8fd3a4}.bars button.fail{background:#ff9b8f}.bars button.blocked{background:#f4c66a}
+.bars button.here{background:#fff;outline:2px solid #fff;outline-offset:1px}
+
+.layout{display:grid;grid-template-columns:minmax(360px,440px) minmax(0,1fr);gap:18px;max-width:1500px;margin:0 auto;padding:18px 20px 96px}
+.panel,.viewer{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.panel{padding:18px 20px;align-self:start}
+.flow{font-size:13px;color:var(--accent);font-weight:650;display:flex;justify-content:space-between;gap:8px}
+.panel h2{font-size:23px;line-height:1.25;margin:6px 0 12px;letter-spacing:-.015em}
+.who{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:10px;padding:10px 12px}
+.avatar{flex:none;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--brand)}
+.who-text{flex:1;min-width:0}
+.who-text b{display:block}
+.who-text span{font-size:13px;color:var(--muted)}
+.open{flex:none;font-size:13px;font-weight:600;text-decoration:none;border:1px solid var(--accent);border-radius:8px;padding:5px 10px;background:#fff}
+.switch{margin-top:10px;border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:10px;padding:9px 12px;font-size:14px}
+.switch b{display:block}
+.panel h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 6px}
+.panel ol,.panel ul{margin:0;padding-left:22px}
+.panel li{margin:4px 0}
+.code{font-family:Consolas,monospace;font-size:13.5px;background:var(--code-bg);border-radius:5px;padding:1px 5px;white-space:nowrap}
+.code.blank{color:var(--muted);font-style:italic;font-family:inherit}
+kbd{font-family:Consolas,monospace;font-size:13px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:#fff}
+.record{margin-top:12px;font-size:14px;background:#eef7f0;border-radius:10px;padding:8px 12px}
+.past{margin-top:12px;font-size:14px;border-left:4px solid var(--warn-line);padding:4px 10px;color:#5b4a1d}
+.result{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.result .opts{display:flex;gap:8px;flex-wrap:wrap}
+.result .opts button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px}
+.result .opts button[aria-pressed=true][data-r=ok]{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);font-weight:650}
+.result .opts button[aria-pressed=true][data-r=fail]{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);font-weight:650}
+.result .opts button[aria-pressed=true][data-r=blocked]{background:var(--block-bg);border-color:var(--block);color:var(--block);font-weight:650}
+.result textarea{width:100%;margin-top:8px;min-height:58px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;resize:vertical}
+
+.viewer{padding:12px;display:flex;flex-direction:column;gap:10px;min-height:420px}
+.stage{background:#e9eef3;border-radius:10px;height:calc(100vh - 320px);min-height:360px;padding:8px}
+.stage img{display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-in;filter:url(#sharpen)}
+.lightbox{position:fixed;inset:0;z-index:20;background:#0b1622f2;display:flex;flex-direction:column}
+.lightbox img{flex:1;min-height:0;width:100%;object-fit:contain;filter:url(#sharpen);cursor:zoom-out}
+.lb-bar{display:flex;align-items:center;gap:12px;padding:10px 16px;color:#e8eef5;font-size:14px}
+.lb-bar span{flex:1}
+.lb-bar a{color:#9fd0ff}
+.lb-bar button{border:1px solid #ffffff66;background:transparent;color:#fff;border-radius:8px;padding:5px 12px}
+.cap{display:flex;align-items:center;gap:10px;font-size:14px}
+.cap span{flex:1}
+.cap button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.thumbs button{flex:none;border:2px solid transparent;border-radius:8px;padding:0;background:none;width:112px}
+.thumbs button[aria-current=true]{border-color:var(--accent)}
+.thumbs img{display:block;width:100%;height:70px;object-fit:cover;object-position:top;border-radius:6px}
+.empty{margin:auto;max-width:460px;text-align:center;color:var(--muted);padding:40px 16px}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+.links{font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+td .open{display:inline-block;margin-top:6px}
+.small{color:var(--muted);font-size:13px}
+.tablewrap{overflow-x:auto;padding:6px}
+
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#ffffffee;backdrop-filter:blur(6px);border-top:1px solid var(--line)}
+.bottom-row{max-width:1500px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bottom button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 18px;font-weight:600}
+.bottom button.primary{background:var(--brand);border-color:var(--brand);color:#fff;padding:9px 26px}
+.bottom button:disabled{opacity:.4;cursor:default}
+.bottom .hint{flex:1;text-align:center;font-size:13px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:8px 14px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+
+@media (max-width:980px){
+  .layout{grid-template-columns:1fr;padding:12px 16px 96px}
+  .stage{height:70vh}
+  .top-row{padding:10px 16px}.bars{padding:0 16px 8px}
+  .bottom-row{padding:10px 16px}.bottom .hint{display:none}
+}
+@media (max-width:520px){
+  .top select{width:100%}
+  .codes label{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="sharpen" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.2" result="blur"/><feComposite in="SourceGraphic" in2="blur" operator="arithmetic" k1="0" k2="2.2" k3="-1.2" k4="0"/></filter></svg>
+<header class="top">
+  <div class="top-row">
+    <h1>Chạy tay luồng chính</h1>
+    <span class="spacer"></span>
+    <select id="jump" aria-label="Đến bước"></select>
+    <details id="codesBox">
+      <summary>Sổ mã</summary>
+      <div class="codes" id="codes">
+        <p>Ghi mã khi hệ thống cấp; các bước sau tự điền mã vào hướng dẫn.</p>
+      </div>
+    </details>
+  </div>
+  <div class="bars" id="bars" aria-label="Tiến độ"></div>
+</header>
+
+<main class="layout">
+  <section class="panel" aria-live="polite">
+    <div class="flow"><span id="flow"></span><span id="count"></span></div>
+    <h2 id="title"></h2>
+    <div class="who" id="who"></div>
+    <div class="switch" id="switch" hidden></div>
+    <h3>Làm</h3>
+    <ol id="do"></ol>
+    <h3 id="expectHead">Mong đợi</h3>
+    <ul id="expect"></ul>
+    <div class="record" id="record" hidden></div>
+    <div class="past" id="past" hidden></div>
+    <div class="result" id="result">
+      <div class="opts" role="group" aria-label="Kết quả bước">
+        <button type="button" data-r="ok" aria-pressed="false">Đạt</button>
+        <button type="button" data-r="fail" aria-pressed="false">Không đạt</button>
+        <button type="button" data-r="blocked" aria-pressed="false">Bị chặn</button>
+      </div>
+      <textarea id="note" placeholder="Ghi chú: điểm khác biệt, mã bản ghi"></textarea>
+    </div>
+  </section>
+  <section class="viewer" id="viewer"></section>
+</main>
+
+<nav class="bottom" aria-label="Chuyển bước">
+  <div class="bottom-row">
+    <button type="button" id="prev">← Trước</button>
+    <span class="hint"><kbd>←</kbd> <kbd>→</kbd> chuyển ảnh, hết ảnh thì sang bước · <kbd>Ctrl</kbd> hoặc <kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd> chuyển bước · bấm ảnh để phóng to</span>
+    <button type="button" class="primary" id="next">Tiếp →</button>
+  </div>
+</nav>
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lb-bar"><span id="lbCap"></span><a id="lbOrig" target="_blank" rel="noopener">Mở ảnh gốc ↗</a><button type="button" id="lbClose">Đóng · Esc</button></div>
+  <img id="lbImg" alt="">
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+const E27 = 'evidence/2026-11-27-browser/';
+const E28 = 'evidence/2026-11-28-browser/';
+const LG = 'evidence/2026-11-28-login/';
+const PORT = 8069;
+
+const ROLES = {
+  customer: {name:'Khách hàng', login:'demo.customer', host:'customer.localhost', who:'Phạm Thị Hoa · Công ty TNHH Nước Uống Sạch · portal', mark:'P'},
+  sales: {name:'Nhân viên kinh doanh', login:'demo.sales', host:'sales.localhost', who:'Nguyễn Thị Thu · giao diện tiếng Việt', mark:'N'},
+  accountant: {name:'Kế toán', login:'demo.accountant', host:'accountant.localhost', who:'Lê Thị Hạnh', mark:'L'},
+  delivery: {name:'Nhân viên giao nhận mẫu', login:'demo.sample_delivery_staff', host:'delivery.localhost', who:'Võ Văn Tài', mark:'V'},
+  head: {name:'Trưởng phòng Chemistry', login:'demo.head_of_department', host:'head.localhost', who:'Hoàng Văn Minh', mark:'H'},
+  tester: {name:'Thử nghiệm viên', login:'demo.tester', host:'tester.localhost', who:'Đặng Thị Lan', mark:'D'},
+  subcontractor: {name:'Thầu phụ', login:'demo.subcontractor', host:'subcontractor.localhost', who:'Công ty TNHH Kiểm nghiệm Phương Bắc · portal', mark:'T'},
+  labhead: {name:'Trưởng phòng thí nghiệm', login:'demo.lab_head', host:'labhead.localhost', who:'Bùi Thị Ngọc', mark:'B'},
+  mobile: {name:'Nhân viên giao nhận mẫu trên Medilab Mobile', login:'demo.sample_delivery_staff', app:true, who:'Điện thoại hoặc emulator, khách ký trên máy', mark:'📱'},
+};
+
+const CODES = [
+  ['don','Mã đơn','S000xx'],
+  ['yc','Yêu cầu thử nghiệm','YC.yy.mm.xxxx'],
+  ['ptnNuoc','Mẫu nước','PTN mẫu nước'],
+  ['ptnBap','Mẫu bắp cải','PTN mẫu bắp cải'],
+  ['bbgn','Biên bản giao nhận','BBGN.yyyy.xxxx'],
+  ['pgtp','Phiếu gửi thầu phụ','PGTP.yyyy.xxxx'],
+  ['report','Phiếu kết quả','số phiếu kết quả'],
+];
+
+const FLOWS = {
+  prep:'Chuẩn bị',
+  wf01:'WF-01 Order to confirmed test request',
+  wf02:'WF-02 Sample reception and handover',
+  wf03:'WF-03 Testing assignment and scheduling',
+  wf04:'WF-04 Result entry and approval',
+  wf05:'WF-05 Outsourced testing',
+  wf06:'WF-06 Report signing, release and delivery',
+  end:'Kết thúc',
+};
+
+const STEPS = [
+  {flow:'prep', title:'Mở mỗi vai một tab', view:'roles',
+   do:['Kiểm demo local đang chạy: <a href="http://localhost:8069/web/login" target="_blank" rel="noopener">localhost:8069/web/login</a> hiện trang Log in.',
+       'Ghi commit của checkout và trạng thái ký số Viettel Sign (cần ở bước ký của WF-06 Report signing, release and delivery) vào báo cáo.',
+       'Mở mỗi vai bằng địa chỉ riêng trong bảng bên phải. Mỗi địa chỉ giữ phiên đăng nhập riêng, nên đăng nhập mỗi vai một lần rồi chỉ chuyển tab khi đổi vai.',
+       'Nút <b>Mở tab</b> ở mỗi bước luôn mở lại đúng tab của vai đó.'],
+   expect:['Mọi địa chỉ <span class="code">*.localhost:8069</span> mở cùng database demo.',
+           'Không muốn nhiều tab: dùng một cửa sổ ẩn danh hoặc profile riêng cho mỗi vai, hoặc bấm avatar góc phải trên → Log out rồi đăng nhập vai khác.']},
+  {flow:'prep', title:'Đăng nhập: gõ tên đăng nhập', login:true,
+   do:['Trên tab của vai, trang Log in hiện ra.', 'Bấm ô <b>Email</b>, gõ tên đăng nhập của vai, ví dụ <span class="code">demo.sales</span>.'],
+   expect:['Tên đăng nhập của từng vai nằm ở bảng của bước trước và ở thẻ vai của mỗi bước.'],
+   imgs:[[LG+'DANG-NHAP-01-o-email.jpg','Ô Email']]},
+  {flow:'prep', title:'Đăng nhập: gõ mật khẩu', login:true,
+   do:['Bấm ô <b>Password</b>, gõ mật khẩu demo.', 'Mật khẩu ghi trong <a href="../../conventions/demo_data.md" target="_blank" rel="noopener">Demo data</a>; mọi tài khoản <span class="code">demo.*</span> dùng chung một mật khẩu.'],
+   expect:['Ô mật khẩu hiện dấu chấm.'],
+   imgs:[[LG+'DANG-NHAP-02-o-password.jpg','Ô Password']]},
+  {flow:'prep', title:'Đăng nhập: bấm Log in', login:true,
+   do:['Bấm <b>Log in</b>.', 'Kiểm chữ cái trên avatar góc phải trên để biết đang dùng tài khoản nào.'],
+   expect:['Khách hàng và thầu phụ vào portal; nhân viên vào giao diện Odoo.', 'Avatar hiện chữ cái đầu tên người dùng, ví dụ <b>V</b> là Vo Van Tai.'],
+   imgs:[[LG+'DANG-NHAP-03-nut-log-in.jpg','Nút Log in'],[E27+'DOI-TK-03-nhan-vien-giao-nhan-mau.jpg','Sau khi đăng nhập: avatar V của nhân viên giao nhận mẫu']]},
+
+  {"flow": "wf01", "role": "customer", "title": "Khách đăng nhập portal và chọn chỉ tiêu", "do": ["Đăng nhập portal bằng demo.customer.", "Mở Catalog, bấm <b>Add</b> ở Lead (Pb) rồi ở Chlorpyrifos.", "Mở giỏ, bấm <b>Continue</b>."], "expect": ["Portal có Catalog, My orders, Support, Account.", "Giỏ chỉ có chỉ tiêu, giá và số lượng; khách không chọn loại mẫu."], "imgs": [["evidence/2026-12-01-fr/DOI-TK-01-khach-hang-dang-nhap.jpg", "Đăng nhập portal"], ["evidence/2026-12-01-fr/WF01-01a-FR-CUS-02-them-lead.jpg", "Add ở Lead (Pb)"], ["evidence/2026-12-01-fr/WF01-01b-FR-CUS-02-them-chlorpyrifos.jpg", "Add ở Chlorpyrifos"], ["evidence/2026-12-01-fr/WF01-01c-gio-hang.jpg", "Giỏ hàng"], ["evidence/2026-12-01-fr/WF01-01d-nut-continue.jpg", "Nút Continue"]], "url": "/catalog"},
+  {"flow": "wf01", "role": "customer", "title": "Khách chọn lấy mẫu tại nhà và gửi đơn", "do": ["Ở Your details, chọn <b>At the customer’s address</b>, ngày lấy mẫu và buổi sáng.", "Bấm <b>Submit order</b>."], "expect": ["Portal báo đơn đã vào hàng đợi kinh doanh, kèm mã đơn.", "Chưa thu tiền; Sales sẽ gửi báo giá."], "imgs": [["evidence/2026-12-01-fr/WF01-02a-FR-CUS-02-chi-tiet-lay-mau-nut-submit.jpg", "Chi tiết lấy mẫu và nút Submit order"], ["evidence/2026-12-01-fr/WF01-02b-order-submitted-S00091.jpg", "Đơn S00091 đã gửi"]], "record": ["don"]},
+  {"flow": "wf01", "role": "sales", "title": "Sales nhận phụ trách đơn", "do": ["Mở <b>Đơn chưa có người phụ trách</b>.", "Bấm <b>Nhận phụ trách</b> ở dòng {don}."], "expect": ["Đơn chuyển Đã có người phụ trách; chuyên viên là Nguyễn Thị Thu."], "imgs": [["evidence/2026-12-01-fr/DOI-TK-02-sales-dang-nhap.jpg", "Đăng nhập demo.sales"], ["evidence/2026-12-01-fr/WF01-03a-FR-SAL-07a-nut-nhan-phu-trach.jpg", "Nút Nhận phụ trách"], ["evidence/2026-12-01-fr/WF01-03b-da-nhan-don.jpg", "Đã nhận đơn"]], "url": "/odoo/unclaimed-orders"},
+  {"flow": "wf01", "role": "sales", "title": "Sales chọn loại mẫu và cách thử", "do": ["Trên đơn {don}, ở dòng Lead (Pb), chọn loại mẫu <b>Nước uống đóng chai</b>.", "Lưu đơn."], "expect": ["Cách thử SMEWW 3113B:2023, trạng thái công nhận và nhu cầu mẫu tự điền.", "Ngày trả dự kiến được tính và báo kịp hạn."], "imgs": [["evidence/2026-12-01-fr/WF01-04a-FR-SAL-12-o-loai-mau.jpg", "Ô loại mẫu còn trống"], ["evidence/2026-12-01-fr/WF01-04b-chon-nuoc-uong-dong-chai.jpg", "Chọn Nước uống đóng chai"], ["evidence/2026-12-01-fr/WF01-04c-FR-SAL-09a-da-luu-ngay-tra-va-kip-han.jpg", "Đã lưu, ngày trả kịp hạn"]], "past": "ô Cách Thử của dòng Chlorpyrifos để trống trên form Sales, dù portal hiện EN 15662:2018."},
+  {"flow": "wf01", "role": "sales", "title": "Sales gửi báo giá kèm tạm ứng 30% và chiết khấu 5%", "do": ["Bấm <b>Gửi báo giá</b>.", "Chọn Chuyển khoản, tạm ứng 30%.", "Nhập chiết khấu 5%, bấm <b>Áp dụng</b>.", "Bấm <b>Gửi</b>."], "expect": ["Dòng Chiết khấu được thêm, tổng và khoản tạm ứng tính lại.", "Báo giá 00xx 26/BG-VTT bản 1; email Quotation sent tới khách trong Mailpit.", "Với giá demo: chiết khấu −44.000 ₫, tổng 919.600 ₫, tạm ứng 275.880 ₫."], "imgs": [["evidence/2026-12-01-fr/WF01-05a-nut-gui-bao-gia.jpg", "Nút Gửi báo giá"], ["evidence/2026-12-01-fr/WF01-05b-hop-thoai-gui-bao-gia.jpg", "Hộp thoại gửi báo giá"], ["evidence/2026-12-01-fr/WF01-06a-phuong-thuc-thanh-toan.jpg", "Phương thức thanh toán"], ["evidence/2026-12-01-fr/WF01-06b-tam-ung.jpg", "Tạm ứng"], ["evidence/2026-12-01-fr/WF01-06c-loai-chiet-khau-con-so-tien-co-dinh.jpg", "Loại chiết khấu"], ["evidence/2026-12-01-fr/WF01-06d-FR-SAL-02-nut-ap-dung-chiet-khau.jpg", "Nút Áp dụng chiết khấu"], ["evidence/2026-12-01-fr/WF01-06e-nut-gui.jpg", "Nút Gửi"], ["evidence/2026-12-01-fr/WF01-06f-da-gui-bao-gia.jpg", "Đã gửi báo giá"]], "past": "danh sách loại chiết khấu vẫn có Số tiền cố định."},
+  {"flow": "wf01", "role": "customer", "title": "Khách xem đơn và báo giá", "do": ["Mở <b>My orders</b>, mở đơn {don}.", "Bấm <b>View quotation</b>."], "expect": ["Đơn hiện ngày trả kết quả dự kiến.", "Báo giá có dòng, chiết khấu, tổng, mẫu dự kiến và bảng Revisions; khách chấp nhận bằng cách trả tạm ứng."], "imgs": [["evidence/2026-12-01-fr/WF01-07a-DOI-TK-03-khach-my-orders.jpg", "My orders"], ["evidence/2026-12-01-fr/WF01-07b-FR-CUS-06a-don-tren-portal.jpg", "Đơn trên portal"], ["evidence/2026-12-01-fr/WF01-07c-nut-view-quotation.jpg", "Nút View quotation"], ["evidence/2026-12-01-fr/WF01-07d-FR-CUS-04a-bao-gia.jpg", "Báo giá trên portal"]], "url": "/my/orders"},
+  {"flow": "wf01", "role": "customer", "title": "Khách báo đã chuyển khoản tạm ứng", "do": ["Bấm <b>Bank transfer</b>.", "Nhập giờ nhận tiền (không được ở tương lai) và tham chiếu {don|WF01-%-30}.", "Bấm <b>Report bank transfer</b>."], "expect": ["Giờ ở tương lai bị từ chối.", "Khoản tạm ứng chuyển Pending verification."], "imgs": [["evidence/2026-12-01-fr/WF01-08a-nut-bank-transfer.jpg", "Nút Bank transfer"], ["evidence/2026-12-01-fr/WF01-08b-khung-bao-chuyen-khoan.jpg", "Khung báo chuyển khoản"], ["evidence/2026-12-01-fr/WF01-08c-tu-choi-gio-tuong-lai.jpg", "Từ chối giờ ở tương lai"], ["evidence/2026-12-01-fr/WF01-08d-nut-report-bank-transfer.jpg", "Nút Report bank transfer"], ["evidence/2026-12-01-fr/WF01-08e-FR-CUS-07a-cho-xac-minh.jpg", "Chờ xác minh"]], "past": "khung Bank transfer không hiện số tài khoản hay nội dung chuyển khoản."},
+  {"flow": "wf01", "role": "accountant", "title": "Kế toán xác minh tạm ứng", "do": ["Mở khoản thu nháp có tham chiếu {don|WF01-%-30}.", "Bấm <b>Xác nhận</b>."], "expect": ["Phiếu thu Đã đối chiếu, có hóa đơn; đơn chuyển Đã tạm ứng."], "imgs": [["evidence/2026-12-01-fr/DOI-TK-04-ke-toan.jpg", "Đăng nhập demo.accountant"], ["evidence/2026-12-01-fr/WF01-10a-FR-FIN-01a-khoan-thu-cho-xac-minh.jpg", "Khoản thu chờ xác minh"], ["evidence/2026-12-01-fr/WF01-10b-nut-xac-nhan.jpg", "Nút Xác nhận"], ["evidence/2026-12-01-fr/WF01-10c-phieu-thu-PBNK1-2026-00071-da-doi-chieu.jpg", "Phiếu thu đã đối chiếu"]], "url": "/odoo/payments"},
+  {"flow": "wf01", "role": "sales", "title": "Sales xác nhận đơn, hệ thống tạo yêu cầu thử nghiệm", "do": ["Mở lại đơn {don}, bấm <b>Xác nhận đơn hàng</b>."], "expect": ["Đơn Đã xác nhận; yêu cầu thử nghiệm YC… được tạo, mỗi mẫu có mã PTN riêng.", "Đơn có nút Bắt đầu thu mẫu dù còn số dư."], "imgs": [["evidence/2026-12-01-fr/WF01-11a-DOI-TK-05-sales-nut-xac-nhan-don-hang.jpg", "Nút Xác nhận đơn hàng"], ["evidence/2026-12-01-fr/WF01-11b-FR-SAL-05-da-xac-nhan-YC.26.11.0053.jpg", "Đã xác nhận, có yêu cầu thử nghiệm"]], "record": ["yc"]},
+  {"flow": "wf02", "role": "sales", "title": "Sales hẹn lịch lấy mẫu", "do": ["Bấm <b>Bắt đầu thu mẫu</b>.", "Giữ lịch hẹn và nhân viên đề xuất, bấm <b>Bắt đầu thu mẫu</b>."], "expect": ["Hộp thoại đề xuất giờ theo ngày khách chọn và nhân viên còn trống.", "Nhiệm vụ lấy mẫu vào hàng đợi giao nhận."], "imgs": [["evidence/2026-12-01-fr/WF02-01a-nut-bat-dau-thu-mau.jpg", "Nút Bắt đầu thu mẫu"], ["evidence/2026-12-01-fr/WF02-01b-FR-REC-01a-lich-hen-lay-mau.jpg", "Lịch hẹn lấy mẫu"], ["evidence/2026-12-01-fr/WF02-01c-nhiem-vu-vao-hang-doi.jpg", "Nhiệm vụ vào hàng đợi"]]},
+  {"flow": "wf02", "role": "delivery", "title": "Nhân viên giao nhận nhận việc lấy mẫu", "do": ["Mở trang Nhiệm vụ.", "Bấm <b>Nhận việc</b> ở nhiệm vụ lấy mẫu, rồi <b>Bắt đầu</b>."], "expect": ["Trang Nhiệm vụ có việc của tôi, việc tiếp theo, hàng đợi, việc đã xong.", "Nhiệm vụ chuyển Đang làm."], "imgs": [["evidence/2026-12-01-fr/DOI-TK-06-giao-nhan-dang-nhap.jpg", "Đăng nhập demo.sample_delivery_staff"], ["evidence/2026-12-01-fr/WF02-02a-FR-REC-02-nut-nhan-viec.jpg", "Nút Nhận việc"], ["evidence/2026-12-01-fr/WF02-02b-da-nhan-viec.jpg", "Đã nhận việc"], ["evidence/2026-12-01-fr/WF02-02c-nut-bat-dau.jpg", "Nút Bắt đầu"], ["evidence/2026-12-01-fr/WF02-02d-da-bat-dau.jpg", "Đã bắt đầu"]], "url": "/odoo/tasks", "past": "phần nhắc lịch lấy mẫu chưa kiểm."},
+  {"flow": "wf02", "role": "delivery", "title": "Tiếp nhận mẫu nước", "do": ["Mở yêu cầu {yc}, xem hai mã PTN.", "Mở mẫu nước: trạng thái vật lý, lượng nhận, tình trạng Tốt, nơi lưu.", "Bấm <b>Tiếp nhận</b>."], "expect": ["Mỗi mẫu một mã PTN.yy.mm.xxxx.", "Tab Ảnh trên web chỉ đọc; chụp ảnh mẫu làm trên mobile.", "Mẫu Đã nhận; hệ thống tạo bàn giao tới phòng Hóa học."], "imgs": [["evidence/2026-12-01-fr/WF02-03a-yeu-cau-YC.26.11.0053.jpg", "Yêu cầu thử nghiệm"], ["evidence/2026-12-01-fr/WF02-03b-FR-REC-06a-hai-ma-PTN.jpg", "Hai mã PTN"], ["evidence/2026-12-01-fr/WF02-03c-form-mau-nuoc.jpg", "Form mẫu nước"], ["evidence/2026-12-01-fr/WF02-03d-FR-REC-04b-tab-anh-chi-doc-tren-web.jpg", "Tab Ảnh chỉ đọc trên web"], ["evidence/2026-12-01-fr/WF02-03e-nut-tiep-nhan.jpg", "Nút Tiếp nhận"], ["evidence/2026-12-01-fr/WF02-03f-FR-REC-01b-mau-nuoc-da-nhan.jpg", "Mẫu nước đã nhận"]], "url": "/odoo/test-requests", "record": ["ptnNuoc", "ptnBap"], "past": "tab Ảnh chỉ đọc trên web; chụp ảnh mẫu chỉ làm được trên Medilab Mobile."},
+  {"flow": "wf02", "role": "delivery", "title": "Tiếp nhận mẫu bắp cải", "do": ["Bấm <b>Tiếp nhận</b> khi chưa chọn trạng thái vật lý để cho thấy quy tắc bắt buộc.", "Mở {ptnBap}, điền đủ rồi tiếp nhận."], "expect": ["Thiếu trạng thái vật lý thì bị từ chối.", "Tình trạng có ba giá trị Tốt, Không dùng được, Không đủ lượng.", "Hai mẫu Đã nhận; yêu cầu chuyển Đã nhận mẫu."], "imgs": [["evidence/2026-12-01-fr/WF02-04a-tu-choi-thieu-trang-thai-vat-ly.jpg", "Từ chối khi thiếu trạng thái vật lý"], ["evidence/2026-12-01-fr/WF02-04b-mau-bap-cai-da-nhan.jpg", "Mẫu bắp cải đã nhận"], ["evidence/2026-12-01-fr/WF02-04c-hai-mau-da-nhan.jpg", "Hai mẫu đã nhận"]]},
+  {"flow": "wf02", "role": "delivery", "title": "Lập biên bản giao nhận mẫu", "do": ["Mở Biên bản giao nhận, bấm <b>Mới</b>.", "Chọn yêu cầu {yc}, người giao, người nhận; mỗi mẫu một dòng với số dự kiến, số thực tế, lượng, tình trạng.", "Bấm <b>Lưu</b>."], "expect": ["Biên bản ở trạng thái nháp; trên web không có nút ký, khách ký trên Medilab Mobile."], "imgs": [["evidence/2026-12-01-fr/WF02-05a-yeu-cau-da-nhan-mau-con-nut-moi.jpg", "Yêu cầu đã nhận mẫu"], ["evidence/2026-12-01-fr/WF02-05b-danh-sach-bien-ban.jpg", "Danh sách biên bản"], ["evidence/2026-12-01-fr/WF02-05c-nut-moi-bien-ban.jpg", "Nút Mới"], ["evidence/2026-12-01-fr/WF02-05d-FR-REC-04c-dien-bien-ban.jpg", "Điền biên bản"], ["evidence/2026-12-01-fr/WF02-05e-hai-dong-mau-nut-luu.jpg", "Hai dòng mẫu và nút Lưu"], ["evidence/2026-12-01-fr/WF02-05f-BBGN.2026.0005-nhap-khong-co-nut-ky-tren-web.jpg", "Biên bản nháp, không có nút ký trên web"]], "url": "/odoo/handover-records", "record": ["bbgn"]},
+  {"flow": "wf02", "role": "delivery", "title": "Thử in tem trước khi khách ký", "do": ["Trên {yc}, bấm <b>In tem</b>."], "expect": ["Bị từ chối: khách phải ký biên bản trước khi in tem."], "imgs": [["evidence/2026-12-01-fr/WF02-06a-nut-in-tem.jpg", "Nút In tem"], ["evidence/2026-12-01-fr/WF02-06b-tu-choi-in-tem-khi-chua-ky.jpg", "Từ chối in tem khi chưa ký"]]},
+  {"flow": "wf02", "role": "mobile", "title": "Khách ký biên bản trên Medilab Mobile", "do": ["Trên điện thoại, đăng nhập demo.sample_delivery_staff.", "Mở {bbgn}, bấm <b>Cho khách hàng ký</b>, nhập mã xác thực ký 6 số.", "Khách ký vào khung, bấm <b>Xác nhận và ký</b>."], "expect": ["Biên bản Đã ký, ghi thiết bị, thời điểm và tạo PDF; email biên bản tới khách.", "App hiện việc đang mở, hàng đợi và biên bản Chờ ký, Đã ký."], "imgs": [["evidence/2026-12-01-fr/DOI-TK-07-mobile-giao-nhan-dang-nhap.png", "Đăng nhập Medilab Mobile"], ["evidence/2026-12-01-fr/MOBILE-01-FR-INT-09b-trang-viec.png", "Trang Việc trên mobile"], ["evidence/2026-12-01-fr/WF02-07a-mobile-bien-ban-nut-cho-khach-ky.png", "Nút Cho khách hàng ký"], ["evidence/2026-12-01-fr/WF02-07b-mobile-yeu-cau-ma-xac-thuc-ky.png", "Mã xác thực ký"], ["evidence/2026-12-01-fr/WF02-07c-mobile-FR-REC-04d-khach-ky.png", "Khách ký"], ["evidence/2026-12-01-fr/WF02-07d-mobile-nut-xac-nhan-va-ky.png", "Nút Xác nhận và ký"], ["evidence/2026-12-01-fr/WF02-07e-mobile-sau-khi-ky.png", "Sau khi ký"]], "phone": true},
+  {"flow": "wf02", "role": "delivery", "title": "In tem sau khi ký", "do": ["Bấm <b>In tem</b> lần nữa, mở PDF."], "expect": ["Tem có mã PTN đầy đủ, mã yêu cầu, hạn và mã QR; không có tên khách."], "imgs": [["evidence/2026-12-01-fr/WF02-08-FR-REC-06b-tem-mau-QR.jpg", "Tem mẫu có mã QR"]]},
+  {"flow": "wf02", "role": "delivery", "title": "Nhân viên giao nhận thử quét tem", "do": ["Mở Quét tem mẫu, nhập {ptnNuoc}."], "expect": ["Bị từ chối vì nhân viên giao nhận không thuộc phòng thử mẫu."], "imgs": [["evidence/2026-12-01-fr/WF02-09a-quet-tem-giao-nhan-nhap-ma.jpg", "Nhập mã ở màn hình quét tem"], ["evidence/2026-12-01-fr/WF02-09b-tu-choi-giao-nhan-khong-thuoc-phong.jpg", "Bị từ chối"]]},
+  {"flow": "wf02", "role": "head", "title": "Trưởng phòng quét nhận hai mẫu", "do": ["Đăng nhập demo.head_of_department, mở Quét tem mẫu.", "Nhập lần lượt {ptnNuoc} và {ptnBap}, bấm <b>Receive</b>."], "expect": ["Thông báo Chemistry received cho từng mẫu.", "Mỗi chỉ tiêu có một nhiệm vụ thử nghiệm trong hàng đợi Chemistry."], "imgs": [["evidence/2026-12-01-fr/DOI-TK-08-truong-phong-hoa-dang-nhap.jpg", "Đăng nhập trưởng phòng Hóa"], ["evidence/2026-12-01-fr/WF02-10a-FR-REC-08-quet-tem-nut-receive.jpg", "Quét tem, nút Receive"], ["evidence/2026-12-01-fr/WF02-10b-chemistry-received-0092.jpg", "Chemistry received mẫu nước"], ["evidence/2026-12-01-fr/WF02-10c-quet-0093.jpg", "Quét mẫu bắp cải"], ["evidence/2026-12-01-fr/WF02-10d-FR-REC-07-hang-doi-chemistry.jpg", "Hàng đợi Chemistry"]]},
+  {"flow": "wf03", "role": "head", "title": "Trưởng phòng giao mẫu nước cho thử nghiệm viên", "do": ["Mở Department Queue, nhóm Chemistry.", "Bấm <b>Assign Sample</b> ở {ptnNuoc}, chọn Đặng Thị Lan, bấm <b>Assign</b>."], "expect": ["Chỉ thử nghiệm viên được phép thử chỉ tiêu mới có trong danh sách.", "Nhiệm vụ rời hàng đợi; trang Tasks của trưởng phòng có mục To approve."], "imgs": [["evidence/2026-12-01-fr/WF03-01a-FR-HOD-01a-nut-assign-sample.jpg", "Nút Assign Sample"], ["evidence/2026-12-01-fr/WF03-01b-chon-nguoi-nut-assign.jpg", "Chọn người và nút Assign"], ["evidence/2026-12-01-fr/WF03-01c-da-giao-viec.jpg", "Đã giao việc"]], "url": "/odoo/department-queue"},
+  {"flow": "wf03", "role": "tester", "title": "Thử nghiệm viên xem việc, đề xuất máy và các bước", "do": ["Đăng nhập demo.tester, mở Tasks rồi My Tasks.", "Mở nhiệm vụ: xem đề xuất máy và giờ, tab Method Steps, tab Bookings."], "expect": ["Thử nghiệm viên chỉ thấy mã PTN, loại mẫu và cách thử; không có tên khách hay mã đơn.", "Đề xuất máy và giờ chưa giữ chỗ tới khi trưởng phòng duyệt; thử nghiệm viên không tự duyệt.", "Method Steps liệt kê các bước với số phút và nơi làm."], "imgs": [["evidence/2026-12-01-fr/DOI-TK-09-thu-nghiem-vien-dang-nhap.jpg", "Đăng nhập demo.tester"], ["evidence/2026-12-01-fr/WF03-02a-FR-TES-01a-trang-tasks.jpg", "Trang Tasks"], ["evidence/2026-12-01-fr/WF03-02b-my-tasks-nhiem-vu-0092.jpg", "My Tasks"], ["evidence/2026-12-01-fr/WF03-02c-FR-TES-03a-de-xuat-may-va-gio.jpg", "Đề xuất máy và giờ"], ["evidence/2026-12-01-fr/WF03-02d-FR-TES-05-method-steps.jpg", "Method Steps"], ["evidence/2026-12-01-fr/WF03-02e-bookings-proposed.jpg", "Lịch đặt Proposed"]], "url": "/odoo/my-tasks"},
+  {"flow": "wf03", "role": "head", "title": "Trưởng phòng duyệt lịch đặt máy", "do": ["Mở chỉ tiêu, bấm <b>Approve Booking</b>."], "expect": ["Lịch đặt chuyển Scheduled, trước hạn nội bộ."], "imgs": [["evidence/2026-12-01-fr/WF03-03a-DOI-TK-10-truong-phong-nut-approve-booking.jpg", "Nút Approve Booking"], ["evidence/2026-12-01-fr/WF03-03b-FR-HOD-05-lich-scheduled.jpg", "Lịch Scheduled"]]},
+  {"flow": "wf04", "role": "tester", "title": "Bắt đầu thử nghiệm", "do": ["Trên lịch đặt, bấm <b>Start</b>."], "expect": ["Chỉ tiêu chuyển Testing, lịch In progress; nhật ký ghi từng bước chuyển trạng thái."], "imgs": [["evidence/2026-12-01-fr/WF04-01a-DOI-TK-11-thu-nghiem-vien-nut-start.jpg", "Nút Start"], ["evidence/2026-12-01-fr/WF04-01b-FR-TES-02a-testing-in-progress.jpg", "Testing in progress"]]},
+  {"flow": "wf04", "role": "tester", "title": "Nhập kết quả, xem cảnh báo, ký và gửi duyệt", "do": ["Mở nhiệm vụ {ptnNuoc}, bấm <b>Enter Result</b>, nhập 0,018, bấm <b>Save</b>.", "Bấm <b>Send for Approval</b>, nhập mã xác thực ký 6 số."], "expect": ["Form giữ sẵn đơn vị, LOD, LOQ, cách thử và máy.", "Cảnh báo giá trị lệch hơn 3 độ lệch chuẩn so với kết quả đã duyệt, vẫn gửi được.", "Kết quả chuyển Awaiting Approval."], "imgs": [["evidence/2026-12-01-fr/WF04-02a-nut-enter-result.jpg", "Nút Enter Result"], ["evidence/2026-12-01-fr/WF04-02b-form-ket-qua.jpg", "Form kết quả"], ["evidence/2026-12-01-fr/WF04-02c-FR-TES-16-canh-bao-bat-thuong-nut-save.jpg", "Cảnh báo bất thường và nút Save"], ["evidence/2026-12-01-fr/WF04-02d-nut-send-for-approval.jpg", "Nút Send for Approval"], ["evidence/2026-12-01-fr/WF04-02e-FR-TES-11b-ma-xac-thuc-ky.jpg", "Mã xác thực ký"], ["evidence/2026-12-01-fr/WF04-02f-awaiting-approval.jpg", "Awaiting Approval"]]},
+  {"flow": "wf04", "role": "head", "title": "Trưởng phòng duyệt kết quả", "do": ["Mở Tasks, mục To approve, mở Results to approve.", "Mở kết quả, bấm <b>Approve</b>, nhập mã xác thực ký."], "expect": ["Kết quả Approved, có nút Request a Change."], "imgs": [["evidence/2026-12-01-fr/WF04-03a-DOI-TK-12-truong-phong-trang-tasks-to-approve.jpg", "Trang Tasks: To approve"], ["evidence/2026-12-01-fr/WF04-03b-results-to-approve.jpg", "Results to approve"], ["evidence/2026-12-01-fr/WF04-03c-FR-HOD-10a-nut-approve.jpg", "Nút Approve"], ["evidence/2026-12-01-fr/WF04-03d-ma-xac-thuc-ky-truong-phong.jpg", "Mã xác thực ký của trưởng phòng"], ["evidence/2026-12-01-fr/WF04-03e-ket-qua-approved.jpg", "Kết quả Approved"]], "url": "/odoo/tasks"},
+  {"flow": "wf05", "role": "head", "title": "Cảnh báo trễ hạn và gửi thầu phụ", "do": ["Mở chỉ tiêu Chlorpyrifos của {ptnBap}: xem cảnh báo nguy cơ trễ hạn.", "Mở Outsourcing Suggestions, bấm <b>Outsource</b>, xác nhận cách thử của thầu phụ."], "expect": ["Không máy nào kịp hạn nội bộ nên hệ thống gợi ý gửi thầu phụ cùng phương pháp.", "Chỉ tiêu Outsourced và vào phiếu gửi nháp PGTP…."], "imgs": [["evidence/2026-12-01-fr/WF05-01a-FR-HOD-06-canh-bao-tre-han-va-goi-y-thau-phu.jpg", "Cảnh báo trễ hạn và gợi ý thầu phụ"], ["evidence/2026-12-01-fr/WF05-01b-FR-HOD-11a-outsourcing-suggestions-nut-outsource.jpg", "Outsourcing Suggestions, nút Outsource"], ["evidence/2026-12-01-fr/WF05-01c-xac-nhan-cach-thu-thau-phu.jpg", "Xác nhận cách thử của thầu phụ"], ["evidence/2026-12-01-fr/WF05-01d-phieu-gui-nhap-PGTP.2026.0007.jpg", "Phiếu gửi nháp"]], "url": "/odoo/outsourcing-suggestions", "record": ["pgtp"]},
+  {"flow": "wf05", "role": "head", "title": "Chọn người mang phiếu gửi", "do": ["Trên {pgtp}, chọn Võ Văn Tài mang phiếu, bấm <b>Save</b>."], "expect": ["Phiếu nháp có người mang."], "imgs": [["evidence/2026-12-01-fr/WF05-02-chon-nguoi-mang-nut-save.jpg", "Chọn người mang, nút Save"]]},
+  {"flow": "wf05", "role": "delivery", "title": "Nhân viên giao nhận mang mẫu đi", "do": ["Mở Phiếu gửi cần vận chuyển, mở {pgtp}.", "Bấm <b>Bàn giao</b>, để trống dịch vụ chuyển phát, xác nhận."], "expect": ["Phiếu Sent với ngày gửi và ngày hẹn kết quả; có nút Giao thất bại."], "imgs": [["evidence/2026-12-01-fr/WF05-03a-DOI-TK-13-giao-nhan-phieu-gui-can-van-chuyen.jpg", "Phiếu gửi cần vận chuyển"], ["evidence/2026-12-01-fr/WF05-03b-FR-REC-10-nut-ban-giao.jpg", "Nút Bàn giao"], ["evidence/2026-12-01-fr/WF05-03c-hop-thoai-ban-giao.jpg", "Hộp thoại bàn giao"], ["evidence/2026-12-01-fr/WF05-03d-da-gui-hen-06-12.jpg", "Đã gửi, hẹn 06-12"]], "url": "/odoo/dispatches-to-carry"},
+  {"flow": "wf05", "role": "subcontractor", "title": "Thầu phụ nhận mẫu và nhập kết quả trên portal", "do": ["Đăng nhập demo.subcontractor, mở <b>Dispatches</b>.", "Mở PGTP.2026.0001, bấm <b>Confirm Receipt</b>, nhập kết quả, bấm <b>Enter</b>."], "expect": ["Thầu phụ chỉ thấy phiếu của mình với mã PTN, loại mẫu, chỉ tiêu, phương pháp; không thấy khách hàng.", "Kết quả ghi người nhập và chuyển Awaiting Approval."], "imgs": [["evidence/2026-12-01-fr/DOI-TK-14-thau-phu-dang-nhap.jpg", "Đăng nhập demo.subcontractor"], ["evidence/2026-12-01-fr/WF05-04a-portal-thau-phu-nut-dispatches.jpg", "Nút Dispatches"], ["evidence/2026-12-01-fr/WF05-04b-FR-SUB-01-danh-sach-phieu-gui.jpg", "Danh sách phiếu gửi"], ["evidence/2026-12-01-fr/WF05-04c-nut-confirm-receipt.jpg", "Nút Confirm Receipt"], ["evidence/2026-12-01-fr/WF05-04d-da-nhan-o-nhap-ket-qua.jpg", "Đã nhận, ô nhập kết quả"], ["evidence/2026-12-01-fr/WF05-04e-FR-SUB-02-nut-enter.jpg", "Nút Enter"], ["evidence/2026-12-01-fr/WF05-04f-ket-qua-awaiting-approval.jpg", "Kết quả Awaiting Approval"]], "url": "/my/dispatches", "past": "demo.subcontractor thuộc Công ty TNHH Kiểm nghiệm Phương Bắc. Thầu phụ của đơn demo không có tài khoản portal, nên bước này dùng phiếu PGTP.2026.0001 có sẵn."},
+  {"flow": "wf05", "role": "head", "title": "Trưởng phòng đánh dấu phiếu gửi đã nhận và theo dõi lịch thầu phụ", "do": ["Mở {pgtp}, bấm <b>Mark Received</b>.", "Mở Outsourcing Schedule."], "expect": ["Phiếu ghi ngày gửi, ngày hẹn, ngày nhận.", "Lịch tháng vẽ từng phiếu gửi theo thầu phụ."], "imgs": [["evidence/2026-12-01-fr/WF05-A2-01a-DOI-TK-15-truong-phong-nut-mark-received.jpg", "Nút Mark Received"], ["evidence/2026-12-01-fr/WF05-A2-01b-phieu-gui-received.jpg", "Phiếu gửi Received"], ["evidence/2026-12-01-fr/WF05-A2-01c-FR-HOD-14-outsourcing-schedule.jpg", "Outsourcing Schedule"]]},
+  {"flow": "wf05", "role": "tester", "title": "Thử nghiệm viên nhập kết quả thầu phụ gửi về", "do": ["Mở chỉ tiêu Chlorpyrifos của {ptnBap} đang Outsourced, bấm <b>Enter Result</b>, nhập 4,2, <b>Save</b>, gửi duyệt."], "expect": ["Form có đơn vị, LOD, LOQ và tên thầu phụ, không có máy.", "Kết quả Awaiting Approval."], "imgs": [["evidence/2026-12-01-fr/WF05-A2-02a-DOI-TK-16-thu-nghiem-vien-nut-enter-result.jpg", "Nút Enter Result"], ["evidence/2026-12-01-fr/WF05-A2-02b-FR-TES-13-nhap-4.2-nut-save.jpg", "Nhập 4,2 và nút Save"], ["evidence/2026-12-01-fr/WF05-A2-02c-awaiting-approval-khong-hoi-ma-trong-10-phut.jpg", "Awaiting Approval"]]},
+  {"flow": "wf05", "role": "head", "title": "Trưởng phòng duyệt kết quả thầu phụ", "do": ["Mở kết quả, bấm <b>Approve</b>."], "expect": ["Kết quả thầu phụ đi qua đúng luồng duyệt thường.", "Hai mẫu hoàn thành, hệ thống tạo phiếu kết quả nháp."], "imgs": [["evidence/2026-12-01-fr/WF05-A2-03a-DOI-TK-17-truong-phong-nut-approve.jpg", "Nút Approve"], ["evidence/2026-12-01-fr/WF05-A2-03b-FR-HOD-12-approved.jpg", "Đã duyệt"]]},
+  {"flow": "wf06", "role": "labhead", "title": "Trưởng phòng thí nghiệm nhận nhiệm vụ ký phiếu", "do": ["Đăng nhập demo.lab_head, mở Tasks.", "Bấm <b>Claim</b> ở nhiệm vụ Ký phiếu kết quả, mở phiếu nháp."], "expect": ["Phiếu nháp chỉ có sau khi mọi chỉ tiêu Approved; tab Results liệt kê đủ kết quả."], "imgs": [["evidence/2026-12-01-fr/DOI-TK-18-truong-phong-thi-nghiem-dang-nhap.jpg", "Đăng nhập demo.lab_head"], ["evidence/2026-12-01-fr/WF06-01a-FR-LAB-05-nhiem-vu-ky-trong-hang-doi-nut-claim.jpg", "Nhiệm vụ ký trong hàng đợi, nút Claim"], ["evidence/2026-12-01-fr/WF06-01b-da-nhan-nhiem-vu-ky.jpg", "Đã nhận nhiệm vụ ký"], ["evidence/2026-12-01-fr/WF06-01c-phieu-nhap-PKQ.2026.0008.jpg", "Phiếu nháp PKQ"]], "url": "/odoo/tasks", "record": ["report"], "past": "nhiệm vụ ký chưa có người phụ trách cho tới khi bấm Claim."},
+  {"flow": "wf06", "role": "labhead", "title": "Xem PDF, ký và phát hành phiếu kết quả", "do": ["Bấm <b>Review PDF</b>.", "Bấm <b>Sign</b>, xác nhận, nhập mã xác thực ký."], "expect": ["PDF song ngữ có số phiếu, hai mẫu với mã PTN, kết quả, đơn vị, phương pháp.", "Phiếu Issued; bản phát hành in chữ ký và tên người ký, chỉ còn nút Download PDF."], "imgs": [["evidence/2026-12-01-fr/WF06-02a-nut-review-pdf.jpg", "Nút Review PDF"], ["evidence/2026-12-01-fr/WF06-02b-nut-sign.jpg", "Nút Sign"], ["evidence/2026-12-01-fr/WF06-02c-xac-nhan-ky.jpg", "Xác nhận ký"], ["evidence/2026-12-01-fr/WF06-02d-ma-xac-thuc-ky.jpg", "Mã xác thực ký"], ["evidence/2026-12-01-fr/WF06-02e-FR-LAB-04-phieu-issued.jpg", "Phiếu Issued"]], "past": "mẫu phiếu nước uống được dùng cho cả mẫu bắp cải; dấu (*) ở dòng Lead (Pb) không có chú thích.", "links": [["PDF nháp xem trước", "evidence/2026-12-01-fr/WF06-02-PKQ.2026.0008-ban-nhap-xem-truoc.pdf"], ["PDF đã phát hành", "evidence/2026-12-01-fr/WF06-02-PKQ.2026.0008-da-phat-hanh.pdf"]]},
+  {"flow": "wf06", "role": "sales", "title": "Sales ghi nhận số dư bằng tiền mặt", "do": ["Trên đơn {don}, bấm <b>Ghi nhận thanh toán</b>.", "Chọn phương thức Tiền mặt, bấm <b>Ghi nhận</b>."], "expect": ["Khách chỉ nhận phiếu khi đơn trả đủ, nên số dư được thu trước khi giao.", "Thanh toán online qua PayOS không chạy trên local.", "Với giá demo, số dư là 643.720 ₫."], "imgs": [["evidence/2026-12-01-fr/WF06-03a-DOI-TK-19-sales-nut-ghi-nhan-thanh-toan.jpg", "Nút Ghi nhận thanh toán"], ["evidence/2026-12-01-fr/WF06-03b-hop-thoai-so-du-PayOS-chua-cau-hinh.jpg", "Hộp thoại số dư, PayOS chưa cấu hình"], ["evidence/2026-12-01-fr/WF06-03c-FR-FIN-01c-tien-mat-nut-ghi-nhan.jpg", "Tiền mặt, nút Ghi nhận"]], "past": "portal vẫn ghi Collection Method là Bank transfer cho yêu cầu số dư."},
+  {"flow": "wf06", "role": "accountant", "title": "Kế toán xác nhận khoản tiền mặt", "do": ["Mở khoản thu tiền mặt nháp, bấm <b>Xác nhận</b>."], "expect": ["Phiếu thu vào sổ Tiền mặt, ghi người và giờ xét duyệt; yêu cầu số dư Funded."], "imgs": [["evidence/2026-12-01-fr/WF06-03d-DOI-TK-20-ke-toan-khoan-thu-tien-mat-nhap.jpg", "Khoản thu tiền mặt nháp"], ["evidence/2026-12-01-fr/WF06-03e-FR-FIN-03a-nut-xac-nhan.jpg", "Nút Xác nhận"], ["evidence/2026-12-01-fr/WF06-03f-phieu-thu-PCSH1-2026-00004.jpg", "Phiếu thu tiền mặt"]], "url": "/odoo/payments"},
+  {"flow": "wf06", "role": "delivery", "title": "Giao phiếu kết quả", "do": ["Mở Phiếu chờ giao, bấm <b>Ghi nhận giao phiếu</b> ở {report}."], "expect": ["Phiếu có cách gửi và người nhận; sau khi ghi nhận thì rời danh sách chờ giao."], "imgs": [["evidence/2026-12-01-fr/WF06-03g-DOI-TK-21-giao-nhan-FR-REC-11b-nut-ghi-nhan-giao-phieu.jpg", "Nút Ghi nhận giao phiếu"], ["evidence/2026-12-01-fr/WF06-03h-phieu-da-roi-danh-sach-cho-giao.jpg", "Phiếu rời danh sách chờ giao"]], "url": "/odoo/reports-to-deliver", "past": "ghi nhận giao phiếu không có bước xác nhận."},
+  {"flow": "wf06", "role": "customer", "title": "Khách tải phiếu kết quả", "do": ["Mở <b>Test Reports</b> trên portal, bấm <b>Download</b> ở {report}.", "Mở Mailpit để cho xem email gửi khách."], "expect": ["Khách tải đúng PDF đã phát hành; đơn Completed, số dư Funded.", "Mailpit có email phiếu kết quả và các email trước đó của đơn.", "Hai mã mẫu trên phiếu khớp {ptnNuoc} và {ptnBap}."], "imgs": [["evidence/2026-12-01-fr/WF06-04a-DOI-TK-22-khach-FR-CUS-10-test-reports-nut-download.jpg", "Test Reports, nút Download"], ["evidence/2026-12-01-fr/WF06-04b-don-completed-so-du-funded.jpg", "Đơn Completed, số dư Funded"]], "url": "/my/test-reports"},
+
+  {flow:'end', title:'Ghi kết quả vào báo cáo', view:'summary',
+   do:['Bấm <b>Chép kết quả</b> bên phải để lấy bảng Markdown của mọi bước đã đánh dấu.', 'Dán vào phần Chạy tay của file luồng tương ứng, kèm mã bản ghi trong Sổ mã.'],
+   expect:['Một luồng đạt khi main path chạy tay đạt, mọi exception đạt hoặc ít nhất 80% đạt và có issue cho phần còn lại, ít nhất 95% browser test đạt, và không còn lỗi Critical hay High đang mở.']},
+];
+
+STEPS.forEach((s, i) => {
+  const before = STEPS.slice(0, i).filter(p => p.flow === s.flow).length;
+  s.n = before + 1;
+  s.id = s.flow + '-' + s.n;
+});
+const FLOW_SIZE = {};
+STEPS.forEach(s => { FLOW_SIZE[s.flow] = (FLOW_SIZE[s.flow] || 0) + 1; });
+
+const $ = id => document.getElementById(id);
+const KEY = 'medilab-main-flow-manual-run';
+const RESULT_LABEL = {ok:'Đạt', fail:'Không đạt', blocked:'Bị chặn'};
+let state = {pos:0, codes:{}, results:{}};
+try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+let pos = 0, imgIndex = 0;
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fill(text) {
+  return text.replace(/\{(\w+)(?:\|([^}]*))?\}/g, (_, k, pattern) => {
+    const def = CODES.find(c => c[0] === k);
+    const v = (state.codes[k] || '').trim();
+    const shape = s => pattern ? pattern.replace('%', s) : s;
+    return v ? `<span class="code">${esc(shape(v))}</span>` : `<span class="code blank">${esc(shape(def ? def[2] : k))}</span>`;
+  });
+}
+const roleUrl = (r, path) => `http://${r.host}:${PORT}${path || '/web/login'}`;
+const roleLink = (key, path, label) => {
+  const r = ROLES[key];
+  return `<a class="open" href="${roleUrl(r, path)}" target="mf-${key}" rel="opener">${label}</a>`;
+};
+
+function buildCodes() {
+  const box = $('codes');
+  CODES.forEach(([k, label, ph]) => {
+    const l = document.createElement('label');
+    l.innerHTML = `<span>${label}</span><input data-k="${k}" placeholder="${ph}" spellcheck="false">`;
+    const input = l.querySelector('input');
+    input.value = state.codes[k] || '';
+    input.addEventListener('input', () => { state.codes[k] = input.value; save(); renderText(); });
+    box.appendChild(l);
+  });
+}
+
+function buildJump() {
+  const sel = $('jump');
+  let group = null, flow = null;
+  STEPS.forEach((s, i) => {
+    if (s.flow !== flow) {
+      flow = s.flow;
+      group = document.createElement('optgroup');
+      group.label = FLOWS[flow];
+      sel.appendChild(group);
+    }
+    group.appendChild(new Option(`${s.n}. ${s.title}`, String(i)));
+  });
+  sel.addEventListener('change', () => go(Number(sel.value)));
+}
+
+function renderBars() {
+  const bars = $('bars');
+  bars.replaceChildren();
+  STEPS.forEach((s, i) => {
+    const b = document.createElement('button');
+    const r = state.results[s.id]?.r;
+    b.className = (r === 'ok' ? 'done' : r === 'fail' ? 'fail' : r === 'blocked' ? 'blocked' : '') + (i === pos ? ' here' : '');
+    b.title = `${FLOWS[s.flow]} · ${s.n}. ${s.title}`;
+    b.setAttribute('aria-label', b.title);
+    b.addEventListener('click', () => go(i));
+    bars.appendChild(b);
+  });
+}
+
+function renderWho(s) {
+  const who = $('who'), sw = $('switch');
+  if (!s.role && !s.login) { who.hidden = true; sw.hidden = true; return; }
+  who.hidden = false;
+  if (s.login) {
+    who.innerHTML = `<div class="avatar">→</div><div class="who-text"><b>Mọi vai</b><span>Làm cho từng vai lần đầu dùng tới</span></div>`;
+    sw.hidden = true;
+    return;
+  }
+  const r = ROLES[s.role];
+  const where = r.app ? 'Medilab Mobile' : `tab ${r.host}:${PORT}`;
+  who.innerHTML = `<div class="avatar">${r.mark}</div><div class="who-text"><b>${r.name}</b><span><span class="code">${r.login}</span> · ${r.who}</span></div>` +
+    (r.app ? '' : roleLink(s.role, s.url, 'Mở tab ↗'));
+  const prev = STEPS.slice(0, pos).reverse().find(p => p.role);
+  const first = !STEPS.slice(0, pos).some(p => p.role === s.role);
+  if (prev && prev.role === s.role) { sw.hidden = true; return; }
+  sw.hidden = false;
+  sw.innerHTML = first
+    ? `<b>Đổi vai: ${r.name}</b>${r.app ? 'Lần đầu dùng app: đăng nhập trên điện thoại như ảnh đầu tiên.' : `Lần đầu dùng vai này: mở ${where}, đăng nhập bằng <span class="code">${r.login}</span> theo <a href="#" data-go="1">các bước đăng nhập</a>.`}`
+    : `<b>Đổi vai: ${r.name}</b>Chuyển sang ${where}.`;
+  const back = sw.querySelector('[data-go]');
+  if (back) back.addEventListener('click', e => { e.preventDefault(); go(1); });
+}
+
+function renderText() {
+  const s = STEPS[pos];
+  $('flow').textContent = FLOWS[s.flow];
+  $('count').textContent = s.flow === 'prep' || s.flow === 'end' ? `${pos + 1}/${STEPS.length}` : `Bước ${s.n}/${FLOW_SIZE[s.flow]} · ${pos + 1}/${STEPS.length}`;
+  $('title').textContent = s.title;
+  renderWho(s);
+  $('do').innerHTML = s.do.map(t => `<li>${fill(t)}</li>`).join('');
+  $('expect').innerHTML = (s.expect || []).map(t => `<li>${fill(t)}</li>`).join('');
+  $('expectHead').hidden = !s.expect;
+  const rec = $('record');
+  if (s.record) {
+    rec.hidden = false;
+    rec.innerHTML = '<b>Ghi vào Sổ mã:</b> ' + s.record.map(k => {
+      const def = CODES.find(c => c[0] === k);
+      return `<a href="#" data-code="${k}">${def[1]}</a>${state.codes[k] ? ' = ' + fill('{' + k + '}') : ''}`;
+    }).join(', ');
+    rec.querySelectorAll('[data-code]').forEach(a => a.addEventListener('click', e => {
+      e.preventDefault();
+      $('codesBox').open = true;
+      $('codes').querySelector(`[data-k="${a.dataset.code}"]`).focus();
+    }));
+  } else rec.hidden = true;
+  const past = $('past');
+  past.hidden = !s.past;
+  if (s.past) past.innerHTML = '<b>Lượt trước:</b> ' + fill(s.past);
+  const res = state.results[s.id] || {};
+  $('result').hidden = s.flow === 'prep' || s.flow === 'end';
+  document.querySelectorAll('.opts button').forEach(b => b.setAttribute('aria-pressed', String(res.r === b.dataset.r)));
+  $('note').value = res.note || '';
+}
+
+function renderViewer() {
+  const s = STEPS[pos], v = $('viewer');
+  if (s.view === 'roles') {
+    v.innerHTML = `<div class="tablewrap"><table><thead><tr><th>Vai</th><th>Tên đăng nhập và tab</th></tr></thead><tbody>` +
+      Object.entries(ROLES).filter(([, r]) => !r.app).map(([k, r]) =>
+        `<tr><td><b>${r.name}</b><br><span class="small">${r.who}</span></td><td><span class="code">${r.login}</span><br>${roleLink(k, '', r.host + ':' + PORT + ' ↗')}</td></tr>`).join('') +
+      `</tbody></table></div>`;
+    return;
+  }
+  if (s.view === 'summary') {
+    const rows = STEPS.filter(p => p.flow !== 'prep' && p.flow !== 'end');
+    const by = {};
+    rows.forEach(p => { const r = state.results[p.id]?.r; (by[p.flow] ||= {ok:0, fail:0, blocked:0, none:0})[r || 'none']++; });
+    v.innerHTML = `<div class="tablewrap"><table><thead><tr><th>Luồng</th><th>Đạt</th><th>Không đạt</th><th>Bị chặn</th><th>Chưa ghi</th></tr></thead><tbody>` +
+      Object.entries(by).map(([f, c]) => `<tr><td>${FLOWS[f]}</td><td>${c.ok}</td><td>${c.fail}</td><td>${c.blocked}</td><td>${c.none}</td></tr>`).join('') +
+      `</tbody></table></div><div class="cap"><span></span><button type="button" id="copy">Chép kết quả</button><button type="button" id="clear">Xóa kết quả</button></div>`;
+    $('copy').addEventListener('click', copyResults);
+    $('clear').addEventListener('click', () => {
+      if (!confirm('Xóa mọi kết quả, ghi chú và Sổ mã đã lưu trên trình duyệt này?')) return;
+      state = {pos, codes:{}, results:{}}; save();
+      document.querySelectorAll('#codes input').forEach(i => { i.value = ''; });
+      render();
+    });
+    return;
+  }
+  const imgs = s.imgs || [];
+  if (!imgs.length) {
+    v.innerHTML = `<div class="empty"><b>Chưa có ảnh</b>${esc(s.empty || 'Làm theo hướng dẫn bên trái.')}</div>`;
+    return;
+  }
+  imgIndex = Math.min(imgIndex, imgs.length - 1);
+  const [src, cap] = imgs[imgIndex];
+  v.innerHTML =
+    `<div class="stage"><img src="${src}" alt="${esc(cap)}" title="Phóng to"></div>` +
+    `<div class="cap"><button type="button" id="ip" ${imgIndex === 0 ? 'disabled' : ''} aria-label="Ảnh trước">‹</button><span><b>Ảnh ${imgIndex + 1}/${imgs.length}</b> · ${esc(cap)}</span><a href="${src}" target="_blank" rel="noopener">Ảnh gốc ↗</a><button type="button" id="in" ${imgIndex === imgs.length - 1 ? 'disabled' : ''} aria-label="Ảnh sau">›</button></div>` +
+    (imgs.length > 1 ? `<div class="thumbs">${imgs.map(([t, c], i) => `<button type="button" data-i="${i}" aria-current="${i === imgIndex}" title="${esc(c)}"><img src="${t}" alt="" loading="lazy"></button>`).join('')}</div>` : '') +
+    (s.links ? `<div class="links">${s.links.map(([l, h]) => `<a href="${h}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join(' · ')}</div>` : '');
+  v.querySelectorAll('.thumbs button').forEach(b => b.addEventListener('click', () => { imgIndex = Number(b.dataset.i); renderViewer(); }));
+  $('ip').addEventListener('click', () => { imgIndex--; renderViewer(); });
+  $('in').addEventListener('click', () => { imgIndex++; renderViewer(); });
+  v.querySelector('.stage img').addEventListener('click', () => { $('lightbox').hidden = false; renderLightbox(); });
+  if (!$('lightbox').hidden) renderLightbox();
+  const ahead = imgs[imgIndex + 1];
+  if (ahead) new Image().src = ahead[0];
+}
+
+function renderLightbox() {
+  const s = STEPS[pos], imgs = s.imgs || [];
+  if (!imgs.length) { $('lightbox').hidden = true; return; }
+  const [src, cap] = imgs[imgIndex];
+  $('lbImg').src = src;
+  $('lbImg').alt = cap;
+  $('lbOrig').href = src;
+  $('lbCap').textContent = `${s.title} · Ảnh ${imgIndex + 1}/${imgs.length} · ${cap}`;
+}
+function stepImage(delta) {
+  const imgs = STEPS[pos].imgs || [];
+  const n = imgIndex + delta;
+  if (n >= 0 && n < imgs.length) { imgIndex = n; renderViewer(); return; }
+  if (delta > 0) { go(pos + 1); return; }
+  if (pos === 0) return;
+  go(pos - 1);
+  const last = (STEPS[pos].imgs || []).length - 1;
+  if (last > 0) { imgIndex = last; renderViewer(); }
+}
+
+function render() {
+  renderText();
+  renderViewer();
+  if (!$('lightbox').hidden) renderLightbox();
+  renderBars();
+  $('jump').value = String(pos);
+  $('prev').disabled = pos === 0;
+  $('next').disabled = pos === STEPS.length - 1;
+  $('next').textContent = pos === STEPS.length - 1 ? 'Hết' : 'Tiếp →';
+}
+
+function go(i) {
+  pos = Math.max(0, Math.min(STEPS.length - 1, i));
+  imgIndex = 0;
+  state.pos = pos; save();
+  if (location.hash !== '#' + STEPS[pos].id) history.replaceState(null, '', '#' + STEPS[pos].id);
+  render();
+  window.scrollTo({top:0});
+  const next = STEPS[pos + 1];
+  if (next?.imgs?.[0]) new Image().src = next.imgs[0][0];
+}
+
+function copyResults() {
+  const lines = ['| Luồng | Bước | Việc | Kết quả | Ghi chú |', '| --- | ---: | --- | --- | --- |'];
+  STEPS.filter(s => state.results[s.id]?.r || state.results[s.id]?.note).forEach(s => {
+    const r = state.results[s.id];
+    const cell = t => String(t || '').replace(/\|/g, '\\|').replace(/\n+/g, ' ');
+    lines.push(`| ${FLOWS[s.flow]} | ${s.n} | ${cell(s.title)} | ${RESULT_LABEL[r.r] || ''} | ${cell(r.note)} |`);
+  });
+  const codes = CODES.filter(([k]) => (state.codes[k] || '').trim()).map(([k, l]) => `${l}: ${state.codes[k].trim()}`);
+  const text = (codes.length ? 'Mã bản ghi: ' + codes.join(' · ') + '\n\n' : '') + lines.join('\n') + '\n';
+  const done = () => toast('Đã chép kết quả');
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text));
+  else fallbackCopy(text);
+}
+function fallbackCopy(text) {
+  const t = document.createElement('textarea');
+  t.value = text; document.body.appendChild(t); t.select();
+  try { document.execCommand('copy'); toast('Đã chép kết quả'); } catch { toast('Không chép được'); }
+  t.remove();
+}
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+document.querySelectorAll('.opts button').forEach(b => b.addEventListener('click', () => {
+  const s = STEPS[pos], cur = state.results[s.id] || {};
+  cur.r = cur.r === b.dataset.r ? undefined : b.dataset.r;
+  state.results[s.id] = cur; save();
+  renderText(); renderBars();
+}));
+$('note').addEventListener('input', () => {
+  const s = STEPS[pos];
+  state.results[s.id] = {...(state.results[s.id] || {}), note:$('note').value}; save();
+});
+$('prev').addEventListener('click', () => go(pos - 1));
+$('next').addEventListener('click', () => go(pos + 1));
+$('lbClose').addEventListener('click', () => { $('lightbox').hidden = true; });
+$('lbImg').addEventListener('click', () => { $('lightbox').hidden = true; });
+document.addEventListener('keydown', e => {
+  if (e.altKey || e.metaKey || ['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
+  if (e.key === 'Escape') { $('lightbox').hidden = true; return; }
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  e.preventDefault();
+  const d = e.key === 'ArrowRight' ? 1 : -1;
+  if (e.ctrlKey || e.shiftKey) go(pos + d); else stepImage(d);
+});
+window.addEventListener('hashchange', () => {
+  const i = STEPS.findIndex(s => '#' + s.id === location.hash);
+  if (i >= 0 && i !== pos) go(i);
+});
+
+buildCodes();
+buildJump();
+const fromHash = STEPS.findIndex(s => '#' + s.id === location.hash);
+go(fromHash >= 0 ? fromHash : Math.min(state.pos || 0, STEPS.length - 1));
+</script>
+</body>
+</html>

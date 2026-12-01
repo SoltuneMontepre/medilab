@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_saleorder_document" inherit_id="sale.report_saleorder_document">
+        <!-- Dòng trả trước không có số lượng thật; ẩn cột số lượng cho dòng này thay vì hiện "0,00". -->
+        <xpath expr="//td[@name='td_product_quantity']" position="replace">
+            <td name="td_product_quantity" class="o_td_quantity text-end">
+                <t t-if="not line.is_downpayment">
+                    <span t-field="line.product_uom_qty" class="text-nowrap">3</span>
+                    <span t-field="line.product_uom_id">units</span>
+                    <span t-if="line.product_uom_id != line.product_id.uom_id" class="text-muted small">
+                        <t t-set="quantity_in_product_uom" t-value="line.product_uom_id._compute_quantity(line.product_uom_qty, line.product_id.uom_id)"/>
+                        <br/><span t-esc="quantity_in_product_uom" t-options="{'widget': 'float', 'decimal_precision': 'Product Unit'}"/> <span t-field="line.product_id.uom_id"/>
+                    </span>
+                </t>
+            </td>
+        </xpath>
+        <!-- Đơn giá của dòng trả trước hiện lại ở cột Số tiền bên dưới, không lặp lại ở đây. -->
+        <xpath expr="//td[@name='td_product_priceunit']" position="replace">
+            <td name="td_product_priceunit" class="text-end text-nowrap">
+                <t t-if="not line.is_downpayment">
+                    <span
+                        t-if="not collapse_prices and line.discount &lt; 0"
+                        t-out="(1 - line.discount / 100.0) * line.price_unit"
+                        t-options='{"widget": "float", "decimal_precision": "Product Price"}'
+                    />
+                    <span
+                        t-elif="not collapse_prices"
+                        t-field="line.price_unit"
+                    >
+                        25.00
+                    </span>
+                </t>
+            </td>
+        </xpath>
+        <!-- Số tiền trả trước hiện ở đây thay vì để trống. -->
+        <xpath expr="//td[@name='td_product_subtotal']" position="replace">
+            <td name="td_product_subtotal" class="text-end o_price_total">
+                <t t-if="line.is_downpayment and not collapse_prices">
+                    <span t-field="line.price_unit">27.00</span>
+                </t>
+                <t t-if="not line.is_downpayment and not collapse_prices">
+                    <span
+                        t-if="price_field == 'price_subtotal'"
+                        t-field="line.price_subtotal"
+                    >
+                        27.00
+                    </span>
+                    <span t-else="" t-field="line.price_total">
+                        27.00
+                    </span>
+                </t>
+            </td>
+        </xpath>
+        <!-- Cạnh chữ ký khách hàng cũ (gần như luôn trống từ khi bỏ ký cấp khách hàng), hiện
+             thêm người lập báo giá và người phê duyệt (ký số) song song. -->
+        <xpath expr="//div[@name='signature']" position="after">
+            <t t-set="dong_ky_duyet" t-value="doc.sudo()._get_current_line('quan_ly_kinh_doanh')"/>
+            <div class="row mt-4" name="tpc_signature">
+                <div class="col-6">
+                    <strong>Người lập báo giá</strong>
+                    <div t-field="doc.user_id.signature"/>
+                </div>
+                <div class="col-6" t-if="dong_ky_duyet">
+                    <strong>Người phê duyệt</strong>
+                    <img
+                        t-if="dong_ky_duyet.attachment_id"
+                        t-att-src="image_data_uri(dong_ky_duyet.attachment_id.datas)"
+                        style="max-height: 3cm; max-width: 6cm;"
+                    />
+                    <div t-field="dong_ky_duyet.signed_by"/>
+                    <div t-field="dong_ky_duyet.signed_at"/>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Wizard "In báo giá" (sale.order.print.wizard) chỉ liệt kê báo cáo bật cờ này; không bật thì
+         danh sách biểu mẫu rỗng và không in được báo giá. -->
+    <record id="sale.action_report_saleorder" model="ir.actions.report">
+        <field name="bieu_mau_hien_thi" eval="True"/>
+    </record>
+</odoo>

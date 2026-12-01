@@ -1,0 +1,344 @@
+<odoo>
+    <data>
+
+        <record id="kho_giay_qrcode" model="report.paperformat">
+            <field name="name">Khổ giấy in QRCode</field>
+            <field name="default" eval="True"/>
+            <field name="format">custom</field>
+            <field name="page_height">30</field>
+            <field name="page_width">40</field>
+            <field name="margin_top">0</field>
+            <field name="margin_bottom">0</field>
+            <field name="margin_left">0</field>
+            <field name="margin_right">0</field>
+            <field name="header_spacing">25</field>
+            <field name="orientation">Portrait</field>
+        </record>
+        <!-- ======================= -->
+        <!-- TEM NHÃN MẪU TRÊN CÙNG 1 PHIẾU-->
+        <!-- ======================= -->
+    	<template id="tpc_thu_nghiem.qrcode_mau">
+            <t t-call="web.basic_layout">
+                <meta charset="utf-8"/>
+                <style>
+                    .page {
+                        page-break-after: always;
+                    }
+                </style>
+                <t t-foreach="docs" t-as="o">
+
+                    <div class="page" style="font-size:10px;">
+
+                        <table width="100%">
+                            <tr>
+                                <td style="width:30%; vertical-align:middle; text-align:center;">
+                                    <!-- QR quét để nhận mẫu tại PTN (`action_nhan_mau`). -->
+                                    <img t-if="o.qr_image" t-att-src="image_data_uri(o.qr_image)" style="width:100%;"/>
+                                </td>
+                                <th style="text-align:left;">
+                                    <span style="font-size:14px;">
+                                        <b>YCTN: <span t-field="o.yeu_cau_thu_nghiem.name"/></b>
+                                    </span>
+                                    <br/>   
+                                    <span style="font-size:14px;">
+                                        <b>MSM: <span t-field="o.name"/></b>
+                                    </span>
+                                    <br/>
+
+                                    <span style="font-size:12px;">
+                                        <b>TM: <span t-field="o.ten_mau_theo_kh"/></b>
+                                    </span>
+                                    <br/>
+                                    <span style="font-size:12px;">
+                                        <b>Ngày trả KQ: <span t-field="o.ngay_tra_ket_qua" t-options='{"widget": "datetime"}'/></b>
+                                    </span>
+                                    <br/>
+                                    
+                                    
+                                </th>
+                            </tr>
+                        </table>
+
+                    </div>
+
+                </t>
+            </t>
+        </template>
+             
+		<record id="in_qrcode_mau" model="ir.actions.report">
+            <field name="name">Tem Mẫu đã mã hóa</field>
+            <field name="model">danh.sach.mau</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">tpc_thu_nghiem.qrcode_mau</field>
+            <field name="report_file">tpc_thu_nghiem.qrcode_mau_file</field>
+            <field name="print_report_name">'%s' % (object.name)</field>
+            <field name="paperformat_id" ref="tpc_thu_nghiem.kho_giay_qrcode"/>
+            <field name="binding_model_id" ref="tpc_thu_nghiem.model_danh_sach_mau"/>
+            <field name="binding_type">report</field>
+            <field name="group_ids" eval="[
+                    (4, ref('tpc_phan_quyen.group_giao_nhan_mau')),
+                   
+                ]"/>
+		</record>
+       
+        <!-- ======================= -->
+        <!-- TEM NHÃN MẪU -->
+        <!-- ======================= -->
+       
+        <record id="paperformat_a7_qrcode" model="report.paperformat">
+            <field name="name">Khổ giấy A7</field>
+            <field name="default" eval="False"/>
+            <field name="format">A8</field>
+            <field name="orientation">Portrait</field>
+
+            <field name="margin_top">5</field>
+            <field name="margin_bottom">5</field>
+            <field name="margin_left">5</field>
+            <field name="margin_right">5</field>
+
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">0</field>
+            <field name="dpi">90</field>
+        </record>
+        <template id="qrcode_mau_don">
+            <t t-call="web.basic_layout">
+                <meta charset="utf-8"/>
+                <style>
+                    .page {
+                        page-break-after: always;
+                    }
+                </style>
+                <t t-foreach="docs" t-as="o">
+
+                    <div class="page" style="font-size:10px;">
+
+                        <table width="100%">
+                            <tr>
+                                <th style="text-align:left;">
+
+                                    <span style="font-size:14px;">
+                                        <b>Khách hàng: <span t-field="o.khach_hang_chu_the.name"/></b>
+                                    </span>
+                                    <br/>
+
+                                    <span style="font-size:12px;">
+                                        <b>Đơn hàng: <span t-field="o.yeu_cau_thu_nghiem.sale_id.name"/></b>
+                                    </span>
+                                    <br/>
+                                    <span style="font-size:12px;">
+                                        <b>Số lượng mẫu: <span t-field="o.so_luong"/></b>
+                                    </span>
+                                    <br/>
+                                    <span style="font-size:12px;">
+                                        <b>Ngày lấy mẫu: <span t-field="o.ngay_lay_mau"/></b>
+                                    </span>
+                                    <br/>
+                                    <span style="font-size:12px;">
+                                        <b>Người lấy mẫu: <span t-field="o.nguoi_lay_mau.name"/></b>
+                                    </span>
+                                    <br/>
+                                    <span style="font-size:12px;">
+                                        <b>Số container: <span t-field="o.so_container"/></b>
+                                    </span>
+                                    <br/>
+                                    <span style="font-size:12px;">
+                                        <b>Biển số xe: <span t-field="o.bien_so_xe"/></b>
+                                    </span>
+                                    <br/>
+                                    <span style="font-size:12px;">
+                                        <b>Số romooc: <span t-field="o.so_romooc"/></b>
+                                    </span>
+                                    <br/>
+                                </th>
+                            </tr>
+                        </table>
+
+                    </div>
+
+                </t>
+            </t>
+        </template>
+
+        <!-- ======================= -->
+        <!-- ACTION REPORT -->
+        <!-- ======================= -->
+
+        <record id="action_print_qrcode_mau" model="ir.actions.report">
+            <field name="name">Tem nhãn đi lấy mẫu</field>
+            <field name="model">danh.sach.mau</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">tpc_thu_nghiem.qrcode_mau_don</field>
+            <field name="report_file">tpc_thu_nghiem.qrcode_mau_don</field>
+            <field name="print_report_name">'%s' % (object.name)</field>
+            <field name="paperformat_id" ref="tpc_thu_nghiem.paperformat_a7_qrcode"/>
+            <field name="binding_model_id" ref="tpc_thu_nghiem.model_danh_sach_mau"/>
+            <field name="binding_type">report</field>
+            <field name="group_ids" eval="[
+                    (4, ref('tpc_phan_quyen.group_di_lay_mau')),
+                   
+                ]"/>
+        </record>
+        <template id="bien_ban_lay_mau">
+            <t t-call="web.basic_layout">
+
+                <div class="page" style="padding:0; margin:0;">
+
+                    <!-- ================= CSS ================= -->
+                    <style>
+                        table {
+                            width: 100%;
+                            border-collapse: collapse;
+                        }
+
+                        table, th, td {
+                            border: 1px solid black !important;
+                        }
+
+                        th, td {
+                            padding: 4px;
+                            font-size: 12px;
+                        }
+
+                        .group-page {
+                            page-break-after: always;
+                        }
+
+                        .header {
+                            text-align: center;
+                            margin-bottom: 10px;
+                        }
+
+                        .sign-box {
+                            display: flex;
+                            justify-content: space-between;
+                            margin-top: 40px;
+                        }
+
+                        .sign-box div {
+                            width: 45%;
+                            text-align: center;
+                        }
+
+                        .sign-line {
+                            height: 60px;
+                        }
+                    </style>
+
+                    <!-- ================= HEADER ================= -->
+                    <t t-set="company" t-value="env.company"/>
+
+                    <div style="text-align:center; font-size:18px; font-weight:bold; margin:10px 0;">
+
+                        <t t-if="company.logo">
+                            <img t-att-src="image_data_uri(company.logo)"
+                                style="max-height:70px;"/>
+                        </t>
+
+                        <div style="font-size:12px;">
+                            <div><strong t-esc="company.name"/></div>
+                            <div t-esc="company.street or ''"/>
+                            <div>
+                                <t t-esc="company.phone or ''"/>
+                                <t t-if="company.email"> | <t t-esc="company.email"/></t>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ================= TITLE ================= -->
+                    <div style="text-align:center; font-size:18px; font-weight:bold; margin:10px 0;">
+                        BIÊN BẢN LẤY MẪU
+                    </div>
+
+                    <!-- ================= GROUP BY CUSTOMER ================= -->
+
+                    <t t-set="customers" t-value="docs.mapped('khach_hang_chu_the')"/>
+
+                    <t t-foreach="customers" t-as="kh">
+
+                        <div class="group-page">
+
+                            <!-- ================= CUSTOMER INFO ================= -->
+                            <div style="margin:10px 0; font-size:13px;">
+                                <strong>Khách hàng:</strong>
+                                <span t-esc="kh.name"/>
+                            </div>
+
+                            <!-- ================= TABLE ================= -->
+                            <table>
+
+                                <tr style="background:#f2f2f2;">
+                                    <th>STT</th>
+                                    <th>Tên mẫu</th>
+                                    <th>Số lượng</th>
+                                    <th>Số container</th>
+                                    <th>Biển số xe</th>
+                                    <th>Số Romooc</th>
+                                    <th>Mã vùng trồng</th>
+                                    <th>Mã đóng gói</th>
+                                </tr>
+
+                                <t t-set="lines"
+                                t-value="docs.filtered(lambda o: o.khach_hang_chu_the.id == kh.id)"/>
+                                <t t-set="counter" t-value="0"/>
+                                <t t-foreach="lines" t-as="o">
+                                    <t t-set="counter" t-value="counter + 1"/>
+                                    <tr>
+                                        <td>
+                                            <t t-esc="counter"/>
+                                        </td>
+
+                                        <td><t t-esc="o.ten_mau_theo_kh or ''"/></td>
+                                        <td><t t-esc="o.so_luong or ''"/></td>
+                                        <td><t t-esc="o.so_container or ''"/></td>
+                                        <td><t t-esc="o.bien_so_xe or ''"/></td>
+                                        <td><t t-esc="o.so_romooc or ''"/></td>
+                                        <td><t t-esc="o.ma_vung_trong or ''"/></td>
+                                        <td><t t-esc="o.ma_dong_goi or ''"/></td>
+                                    </tr>
+
+                                </t>
+
+                            </table>
+
+                            <!-- ================= SIGNATURE ================= -->
+                            <div style="margin-top:40px;">
+
+                                <div style="float:left;width:45%;text-align:center;">
+                                    <strong>NGƯỜI ĐI LẤY MẪU</strong>
+                                    <div style="height:80px;"></div>
+                                    (Ký, ghi rõ họ tên)
+                                </div>
+                            
+                                <div style="float:right;width:45%;text-align:center;">
+                                    <strong>KHÁCH HÀNG</strong>
+                                    <div style="height:80px;"></div>
+                                    (Ký, ghi rõ họ tên)
+                                </div>
+                            
+                                <div style="clear:both;"></div>
+                            
+                            </div>
+
+                        </div>
+
+                    </t>
+
+                </div>
+
+            </t>
+        </template>
+        <record id="paperformat_bien_ban_lay_mau_landscape" model="report.paperformat">
+            <field name="name">Biên bản lấy mẫu - Landscape</field>
+            <field name="default" eval="False"/>
+            <field name="format">A4</field>
+            <field name="orientation">Landscape</field>
+            <field name="margin_top">10</field>
+            <field name="margin_bottom">10</field>
+            <field name="margin_left">10</field>
+            <field name="margin_right">10</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">5</field>
+            <field name="dpi">90</field>
+        </record>
+    </data>
+</odoo>
