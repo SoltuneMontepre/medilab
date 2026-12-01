@@ -1,3 +1,7 @@
+import io
+
+from lxml import etree
+
 from odoo.exceptions import AccessError
 from odoo.fields import Command
 from odoo.tests import new_test_user, tagged
@@ -6,6 +10,8 @@ from .request_case import RequestCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REQUEST_READER_GROUP
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
+
+PHOTO = b"\x89PNG\r\n\x1a\nphoto"
 
 
 @tagged("post_install", "-at_install")
@@ -25,7 +31,8 @@ class TestSamplePhoto(RequestCase):
             login="photo.delivery",
             groups=(
                 f"base.group_user,{reader.format('sample')},{TEST_REQUEST_READER_GROUP},"
-                "sol_laboratory.group_permission_sample_create_all"
+                "sol_laboratory.group_permission_sample_create_all,"
+                "sol_laboratory.group_permission_sample_handover_create_all"
             ),
         )
 
@@ -67,3 +74,62 @@ class TestSamplePhoto(RequestCase):
             self.sample.with_user(self.delivery).action_attach_photo(b"\x89PNG\r\n\x1a\nphoto", "testing.png")
 
         self.assertFalse(self.sample.photo_ids)
+
+    def upload(self, sample, name="received.png"):
+        """The photo the user uploads to the sample from its form, as the web client's upload route does."""
+        return (
+            self.env["ir.attachment"]
+            .with_user(sample.env.user)
+            ._upload_file(
+                io.BytesIO(PHOTO),
+                {"name": name, "mimetype": "image/png", "res_model": MODEL_SAMPLE, "res_id": sample.id},
+            )
+        )
+
+    def photo_field(self, user):
+        arch = etree.fromstring(self.env[MODEL_SAMPLE].with_user(user).get_view(view_type="form")["arch"])
+        return next(iter(arch.xpath("//field[@name='photo_ids']")), None)
+
+    def test_delivery_attaches_a_photo_on_the_web_to_a_received_sample(self):
+        self.sample.status = "received"
+        sample = self.sample.with_user(self.delivery)
+
+        self.assertTrue(sample.lock_take()["taken"])
+        photo = self.upload(sample)
+        sample.write({"photo_ids": [Command.link(photo.id)]})
+
+        self.assertEqual(sample.photo_ids, photo)
+        self.assertEqual((photo.res_model, photo.res_id), (MODEL_SAMPLE, sample.id))
+
+    def test_delivery_attaches_a_photo_with_the_intake_of_an_expected_sample(self):
+        sample = self.sample.with_user(self.delivery)
+
+        photo = self.upload(sample, "collected.png")
+        sample.write({"received_quantity": "1 bottle", "photo_ids": [Command.link(photo.id)]})
+
+        self.assertEqual(sample.photo_ids, photo)
+        self.assertEqual(self.sample.received_quantity, "1 bottle")
+
+    def test_delivery_cannot_upload_a_photo_once_the_sample_is_tested(self):
+        self.sample.status = "testing"
+        with self.assertRaises(AccessError):
+            self.upload(self.sample.with_user(self.delivery))
+
+    def test_delivery_links_only_photos_they_uploaded_to_the_sample(self):
+        other = self.create_request().sample_ids.with_user(self.delivery)
+        theirs = self.upload(other)
+        document = self.env["ir.attachment"].create(
+            {"name": "contract.pdf", "raw": b"%PDF", "res_model": MODEL_SAMPLE, "res_id": self.sample.id}
+        )
+
+        for attachment in (theirs, document):
+            with self.subTest(attachment=attachment.name), self.assertRaises(AccessError):
+                self.sample.with_user(self.delivery).write({"photo_ids": [Command.link(attachment.id)]})
+        self.assertFalse(self.sample.photo_ids)
+        self.assertEqual((theirs.res_model, theirs.res_id), (MODEL_SAMPLE, other.id))
+
+    def test_delivery_may_add_photos_on_the_form_until_the_sample_is_tested(self):
+        field = self.photo_field(self.delivery)
+
+        self.assertEqual(field.get("readonly"), "status not in ('expected', 'on_hold', 'received')")
+        self.assertIsNone(self.photo_field(self.tester))

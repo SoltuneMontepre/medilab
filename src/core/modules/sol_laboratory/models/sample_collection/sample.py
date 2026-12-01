@@ -57,6 +57,8 @@ EXPECTED_INTAKE_FIELDS = HELD_INTAKE_FIELDS | {
     "container_type",
 }
 INTAKE_FIELDS = {"expected": EXPECTED_INTAKE_FIELDS, "on_hold": HELD_INTAKE_FIELDS}
+# Statuses of a sample being collected or received, when staff who may not edit it still attach its photos.
+COLLECTION_PHOTO_STATUSES = ("expected", "collecting", "on_hold", "received")
 
 
 def _intake_readonly(node):
@@ -252,12 +254,8 @@ class Sample(models.Model, SampleBase):
         return samples
 
     def write(self, vals):
-        if (
-            vals
-            and self._has_intake_only_access()
-            and all(vals.keys() <= INTAKE_FIELDS.get(sample.status or "", frozenset()) for sample in self)
-        ):
-            return self._write_receipt(vals)
+        if vals and self and self._writable_without_edit(vals):
+            return self._write_as_intake(vals)
         if vals.get("status") and vals["status"] != "disposed" and any(sample.status == "disposed" for sample in self):
             raise UserError(
                 self.env._(
@@ -294,20 +292,50 @@ class Sample(models.Model, SampleBase):
         handovers = self.env[MODEL_SAMPLE_HANDOVER]
         return not self._has_permission("edit") and "all" in handovers._user_scopes("create")
 
+    def _writable_without_edit(self, vals):
+        """Whether a user who may not edit the samples may still write the values: the intake of an arriving sample,
+        and the photos they uploaded to a sample being collected or received."""
+        if self._has_permission("edit"):
+            return False
+        intake = self._has_intake_only_access()
+        for sample in self:
+            allowed = INTAKE_FIELDS.get(sample.status or "", frozenset()) if intake else frozenset()
+            if sample._can_attach_collection_photo():
+                allowed |= {"photo_ids"}
+            if not vals.keys() <= allowed:
+                return False
+        return "photo_ids" not in vals or self._links_own_photos(vals["photo_ids"])
+
+    def _links_own_photos(self, commands):
+        """Whether the commands only link photos the user uploaded to this sample."""
+        if len(self) != 1 or any(command[0] != Command.LINK for command in commands):
+            return False
+        ids = {command[1] for command in commands}
+        photos = self.env[MODEL_IR_ATTACHMENT].sudo().browse(ids).exists()
+        own = (self._name, self.id, False, self.env.uid)
+        return len(photos) == len(ids) and all(
+            (photo.res_model, photo.res_id, photo.res_field, photo.create_uid.id) == own for photo in photos
+        )
+
     @api.model
     def get_view(self, view_id=None, view_type="form", **options):
         view = super().get_view(view_id, view_type, **options)
         if view_type == "form" and self._has_intake_only_access():
             arch = etree.fromstring(view["arch"])
             arch.set("edit", "True")
+            photos = self._attaches_collection_photos()
             for node in arch.iter("field"):
-                if next(node.iterancestors("field"), None) is None:
+                if node.get("name") == "photo_ids" and photos:
+                    # Photos are added, never removed, while the sample is collected or received.
+                    node.set("readonly", f"status not in {COLLECTION_PHOTO_STATUSES}")
+                    node.set("class", "o_sample_photos_add_only")
+                elif next(node.iterancestors("field"), None) is None:
                     node.set("readonly", _intake_readonly(node))
             view["arch"] = etree.tostring(arch, encoding="unicode")
         return view
 
     def lock_take(self):
-        if self._has_intake_only_access() and self.status in INTAKE_FIELDS:
+        if (self._has_intake_only_access() and self.status in INTAKE_FIELDS) or self._can_attach_collection_photo():
             self.check_access("read")
             return super(Sample, self.sudo()).lock_take()
         return super().lock_take()
@@ -315,6 +343,9 @@ class Sample(models.Model, SampleBase):
     def _write_receipt(self, vals):
         if not self._has_intake_only_access():
             return self.write(vals)
+        return self._write_as_intake(vals)
+
+    def _write_as_intake(self, vals):
         self.check_access("read")
         locks = self._check_lock()
         result = self.sudo().write(vals)
@@ -587,13 +618,17 @@ class Sample(models.Model, SampleBase):
         """The mobile app attaches a photo taken when the sample is collected or received."""
         return self._attach_photo(self._photo_values(photo, name))
 
-    def _can_attach_collection_photo(self):
+    @api.model
+    def _attaches_collection_photos(self):
+        """Whether the user, who may not edit samples, attaches the photos of the samples they collect or receive."""
         return (
             not self._has_permission("edit")
             and "all" in self._user_scopes("create")
             and self.env.user.has_group(TEST_REQUEST_READER_GROUP)
-            and self.status in ("expected", "collecting", "on_hold", "received")
         )
+
+    def _can_attach_collection_photo(self):
+        return self._attaches_collection_photos() and self.status in COLLECTION_PHOTO_STATUSES
 
     def _attach_photo(self, values, device=None, key=None):
         sample = self
