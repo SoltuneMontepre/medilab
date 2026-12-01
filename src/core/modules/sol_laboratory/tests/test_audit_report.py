@@ -61,7 +61,10 @@ class TestAuditReport(AuditCase):
         # An administrator of a company without a document layout prints without setting one up first.
         action = self.env[MODEL_AUDIT_REPORT].create({"date_from": self.today, "date_to": self.today}).action_print()
 
-        html, _type = self.env["ir.actions.report"]._render_qweb_html(AUDIT_REPORT_ACTION, report.ids)
+        # The period covers whole days of the user who prints, so the auditor prints their own report.
+        html, _type = (
+            self.env["ir.actions.report"].with_user(self.auditor)._render_qweb_html(AUDIT_REPORT_ACTION, report.ids)
+        )
         report.action_export()
 
         self.assertEqual(action["type"], "ir.actions.report")

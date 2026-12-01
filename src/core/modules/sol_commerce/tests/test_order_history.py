@@ -22,7 +22,8 @@ class TestOrderHistory(PortalCase):
 
         self.assertIn(self.lead_product.name, row)
         self.assertIn(self.package_product.name, row)
-        self.assertIn(format_date(self.env, order.submitted_at), row)
+        # The portal shows the date in the time zone of the customer who reads it.
+        self.assertIn(format_date(self.env(user=self.portal), order.submitted_at), row)
 
     def test_the_history_is_paged(self):
         orders = self.env["sale.order"]

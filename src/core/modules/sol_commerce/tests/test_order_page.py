@@ -38,10 +38,12 @@ class TestOrderPage(PortalCase):
 
         text = self.find(self.tree(f"/orders/{order.id}"), "//dl[@id='order_dates']")[0].text_content()
 
+        # The portal shows the dates in the time zone of the customer who reads them.
+        portal_env = self.env(user=self.portal)
         self.assertIn("Submitted", text)
-        self.assertIn(format_date(self.env, order.submitted_at), text)
+        self.assertIn(format_date(portal_env, order.submitted_at), text)
         self.assertIn("Quotation deadline", text)
-        self.assertIn(format_date(self.env, order.payment_deadline), text)
+        self.assertIn(format_date(portal_env, order.payment_deadline), text)
 
     def dates(self, order):
         return self.find(self.tree(f"/orders/{order.id}"), "//dl[@id='order_dates']")[0].text_content()
