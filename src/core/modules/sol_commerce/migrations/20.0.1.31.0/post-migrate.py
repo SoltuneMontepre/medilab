@@ -2,7 +2,8 @@ from odoo.addons.sol_laboratory.services.translations import reload_vietnamese
 
 VIEW = "ir.ui.view"
 
-# Views whose Vietnamese changed: the salesperson and VAT use the glossary terms, and missing payments are posted.
+# Records whose Vietnamese changed: the salesperson and VAT use the glossary terms, missing payments are posted and
+# the catalog total is a total at list prices.
 CHANGED = [
     ("ir.model.fields", "field_sale_order__catalog_total"),
     (VIEW, "payment_request_summary"),
