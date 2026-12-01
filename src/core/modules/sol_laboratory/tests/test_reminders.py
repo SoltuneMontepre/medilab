@@ -112,6 +112,6 @@ class TestReminders(SchedulingCase):
         self.tester.user_id.tz = VIETNAM_ZONE
         booking = self.booked(self.test)
         self.env[MODEL_SCHEDULED_JOB]._run_key(REMIND)
-        start = format_datetime(self.env, booking.starts_at, tz=VIETNAM_ZONE)
+        start = format_datetime(self.env, booking.starts_at, tz=VIETNAM_ZONE, dt_format="short")
         self.assertIn("3:00", start)
         self.assertEqual(self.reminders(booking).body, f"<p>Starts at {start}.</p>")

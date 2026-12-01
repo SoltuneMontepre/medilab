@@ -1,11 +1,12 @@
 from datetime import datetime
 
 from odoo.tests import Form, tagged
-from odoo.tools import format_datetime, html2plaintext
+from odoo.tools import html2plaintext
 
 from .order_case import OrderCase
 from odoo.addons.sol_commerce.constants.models import MODEL_QUOTATION_SEND
 from odoo.addons.sol_commerce.constants.notifications import EVENT_QUOTATION_SENT
+from odoo.addons.sol_laboratory.services.notice_text import notice_datetime
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 
@@ -53,9 +54,10 @@ class TestQuotationLanguage(OrderCase):
         form.save().action_send()
 
         body = html2plaintext(self.notice(order).body or "")
-        english = self.env(user=self.sales, context={"lang": "en_US"})
+        # The deadline is written in the customer's language and time zone, whoever sends the quotation.
+        customer = self.env["mail.message"]._recipient_env(self.contact)
         self.assertIn(f"{int(order.amount_total):,}", body)
-        self.assertIn(f"before {format_datetime(english, deadline, dt_format='short')}.", body)
+        self.assertIn(f"before {notice_datetime(customer, deadline)}.", body)
 
     def test_the_notice_without_an_advance_follows_the_customer_language(self):
         self.allow_credit()

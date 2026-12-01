@@ -634,7 +634,7 @@ class Sample(models.Model, SampleBase):
                 EVENT_SAMPLE_INSUFFICIENT,
                 sample,
                 f"sample:{sample.id}:insufficient",
-                self.env._("Sample %s arrived insufficient and is on hold.", sample.code),
+                lambda env, sample=sample: env._("Sample %s arrived insufficient and is on hold.", sample.code),
                 subject=sample.code,
                 partners=heads,
             )

@@ -12,6 +12,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_LOCK_MIXIN,
     MODEL_PERMISSION_MIXIN,
 )
+from odoo.addons.sol_laboratory.services.notice_text import notice_datetime
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_location_unavailability as LocationUnavailabilityBase
@@ -65,7 +66,6 @@ class LocationUnavailability(models.Model, LocationUnavailabilityBase):
     def _return_bookings(self):
         """Return the scheduled machine bookings whose step rooms the intervals overlap to the plan, with the bookings
         sharing their machine interval, which use the same rooms."""
-        zone = self.env.company.tz or "UTC"
         for closure in self.sudo():
             events = (
                 self.env[MODEL_CALENDAR_EVENT]
@@ -81,11 +81,12 @@ class LocationUnavailability(models.Model, LocationUnavailabilityBase):
             for booking in events.machine_booking_id:
                 bookings |= booking._sharing()
             bookings.filtered(lambda booking: booking.status == "scheduled")._return_to_plan(
-                self.env._(
+                # The reason the person entered is kept as written; the rest is in the reader's language.
+                lambda env, closure=closure: env._(
                     "%(location)s cannot be used from %(start)s to %(end)s: %(reason)s",
-                    location=closure.location_id.display_name,
-                    start=format_datetime(self.env, closure.starts_at, tz=zone),
-                    end=format_datetime(self.env, closure.ends_at, tz=zone),
+                    location=closure.location_id.with_context(lang=env.lang).display_name,
+                    start=notice_datetime(env, closure.starts_at),
+                    end=notice_datetime(env, closure.ends_at),
                     reason=closure.reason,
                 )
             )

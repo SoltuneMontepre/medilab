@@ -190,7 +190,7 @@ class SampleTestPriority(models.Model, SampleTestPriorityBase):
                 EVENT_SAMPLE_TEST_AT_RISK,
                 test,
                 f"sample_test:{test.id}:at_risk:{stamp}",
-                self.env._("%s is at risk of missing its internal due date.", test.display_name),
+                lambda env, test=test: env._("%s is at risk of missing its internal due date.", test.display_name),
                 subject=test.sample_id.code,
                 partners=test._risk_partners(),
             )
