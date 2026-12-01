@@ -59,24 +59,13 @@
     font-size: $ml-font-size-md;
 }
 
-// A figure of the subcontractor's dispatches opens the matching list, shaded on hover.
-.o_medilab_home_figure {
-    color: $ml-text;
-    background-color: $ml-bg;
-
-    &:hover,
-    &:focus-visible {
-        background-color: $ml-primary-light;
-    }
-}
-
 .o_medilab_home_avatar {
     width: 3.5rem;
     height: 3.5rem;
     object-fit: cover;
 }
 
-// A customer's figures: a large number over a small label, each opening its page.
+// The portal home's figures: a large number over a small label, each opening its page.
 .o_medilab_home_figure_value {
     color: $ml-text;
     font-size: $h4-font-size;

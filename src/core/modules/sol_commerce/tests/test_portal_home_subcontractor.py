@@ -8,7 +8,7 @@ from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 from odoo.addons.sol_laboratory.tests.dispatch_case import DispatchCase
 
 NAVIGATION = "//ul[contains(@class, 'o_medilab_portal_navigation')]//a/@href"
-CARDS = "//a[contains(@class, 'o_medilab_home_card')]"
+CARDS = "//a[contains(@class, 'o_medilab_home_card') and not(contains(@class, 'o_medilab_home_figure'))]"
 FIGURES = "//a[contains(@class, 'o_medilab_home_figure')]"
 AWAITING = "//section[contains(@class, 'o_medilab_home_awaiting')]"
 DUE = "//section[contains(@class, 'o_medilab_home_due')]"

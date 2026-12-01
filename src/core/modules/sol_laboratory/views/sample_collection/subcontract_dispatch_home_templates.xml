@@ -2,32 +2,14 @@
 <odoo>
     <!-- The subcontractor's work on the portal home; overview is what _portal_overview returns. -->
     <template id="portal_home_dispatches" name="Portal home: dispatches">
-        <div class="card mb-3 o_medilab_home_dispatches">
-            <div class="card-body">
-                <div class="d-flex align-items-center gap-3 mb-3">
-                    <span class="o_medilab_home_icon">
-                        <i class="oi" data-icon="local_shipping" aria-hidden="true" />
-                    </span>
-                    <h2 class="h5 mb-0">Dispatches</h2>
-                </div>
-                <div class="row row-cols-2 row-cols-md-4 g-2">
-                    <div class="col">
-                        <t t-call="sol_laboratory.portal_home_figure" url="'/my/dispatches'" count="overview['count']">All dispatches</t>
-                    </div>
-                    <div class="col">
-                        <t t-call="sol_laboratory.portal_home_figure" url="'/my/dispatches?status=sent'" count="len(overview['awaiting'])">Awaiting receipt</t>
-                    </div>
-                    <div class="col">
-                        <t t-call="sol_laboratory.portal_home_figure" url="'/my/dispatches?status=received'" count="len(overview['due'])">In progress</t>
-                    </div>
-                    <div class="col">
-                        <t t-call="sol_laboratory.portal_home_figure" url="'/my/dispatches'" count="len(overview['overdue'])" danger="True">Overdue</t>
-                    </div>
-                </div>
-            </div>
+        <div class="row row-cols-2 row-cols-md-4 g-2 mb-4 o_medilab_home_dispatches">
+            <t t-call="sol_laboratory.portal_home_dispatch_figure" url="'/my/dispatches'" icon="'local_shipping'" count="overview['count']">All dispatches</t>
+            <t t-call="sol_laboratory.portal_home_dispatch_figure" url="'/my/dispatches?status=sent'" icon="'move_to_inbox'" count="len(overview['awaiting'])">Awaiting receipt</t>
+            <t t-call="sol_laboratory.portal_home_dispatch_figure" url="'/my/dispatches?status=received'" icon="'hourglass_top'" count="len(overview['due'])">In progress</t>
+            <t t-call="sol_laboratory.portal_home_dispatch_figure" url="'/my/dispatches'" icon="'event_busy'" count="len(overview['overdue'])" danger="True">Overdue</t>
         </div>
 
-        <section class="card mb-3 o_medilab_home_awaiting">
+        <section class="card mb-4 o_medilab_home_awaiting">
             <t t-call="sol_laboratory.portal_home_section_header" count="len(overview['awaiting'])">Awaiting receipt</t>
             <p t-if="not overview['awaiting']" class="card-body text-muted mb-0">No dispatch is waiting for you to confirm its receipt.</p>
             <ul t-else="" class="list-group list-group-flush">
@@ -54,7 +36,7 @@
             </ul>
         </section>
 
-        <section class="card mb-3 o_medilab_home_due">
+        <section class="card mb-4 o_medilab_home_due">
             <t t-call="sol_laboratory.portal_home_section_header" count="len(overview['due'])">Results due</t>
             <p t-if="not overview['due']" class="card-body text-muted mb-0">No received dispatch is waiting for results.</p>
             <div t-else="" class="list-group list-group-flush">
@@ -83,7 +65,7 @@
             </div>
         </section>
 
-        <section class="card mb-3 o_medilab_home_rejected">
+        <section class="card mb-4 o_medilab_home_rejected">
             <t t-call="sol_laboratory.portal_home_section_header" count="len(overview['rejected'])">Rejected results to enter again</t>
             <p t-if="not overview['rejected']" class="card-body text-muted mb-0">No result of yours was rejected.</p>
             <div t-else="" class="list-group list-group-flush">
@@ -112,16 +94,23 @@
         </section>
     </template>
 
-    <template id="portal_home_figure" name="Portal home figure">
-        <a t-att-href="url" class="d-block h-100 rounded p-2 text-decoration-none o_medilab_home_figure">
-            <div t-attf-class="fs-3 fw-semibold lh-sm #{'text-danger' if danger and count else ''}" t-out="count" />
-            <div class="small text-muted"><t t-out="0" /></div>
-        </a>
+    <template id="portal_home_dispatch_figure" name="Portal home dispatch figure">
+        <div class="col">
+            <a t-att-href="url" class="card h-100 text-decoration-none o_medilab_home_card o_medilab_home_figure">
+                <div class="card-body p-3">
+                    <div t-attf-class="o_medilab_home_figure_value #{'text-danger' if danger and count else ''}" t-out="count" />
+                    <div class="d-flex align-items-start gap-2 mt-1 small text-muted">
+                        <i class="oi mt-1" t-att-data-icon="icon" aria-hidden="true" />
+                        <span><t t-out="0" /></span>
+                    </div>
+                </div>
+            </a>
+        </div>
     </template>
 
     <template id="portal_home_section_header" name="Portal home section header">
         <div class="card-header bg-transparent d-flex align-items-center gap-2">
-            <h2 class="h6 mb-0 me-auto"><t t-out="0" /></h2>
+            <h2 class="h5 mb-0 me-auto"><t t-out="0" /></h2>
             <span t-if="count" class="badge rounded-pill text-bg-light border" t-out="count" />
         </div>
     </template>

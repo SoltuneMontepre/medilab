@@ -100,7 +100,7 @@ describe("Portal navigation", () => {
     cy.signInAs("subcontractor");
     cy.visit("/my");
     expectLinks(["/my/dispatches", "/my/account"]);
-    cy.get("a.o_medilab_home_card").should("not.exist");
+    cy.get("a.o_medilab_home_card:not(.o_medilab_home_figure)").should("not.exist");
     cy.get("a.o_medilab_home_figure")
       .then((figures) => [...figures].map((figure) => figure.getAttribute("href")))
       .should("deep.equal", ["/my/dispatches", "/my/dispatches?status=sent", "/my/dispatches?status=received", "/my/dispatches"]);
