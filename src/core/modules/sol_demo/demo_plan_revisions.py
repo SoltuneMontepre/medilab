@@ -34,7 +34,7 @@ SCENARIOS = (
         "LAB-GC-02",
         "Foods of plant origin — Determination of diazinon residues by gas chromatography",
         "Võ Thị Mai",
-        ("Cải bắp chợ Bình Điền lô 2101", "Cải bắp chợ Bình Điền lô 2102", "Cải bắp chợ Bình Điền lô 2103"),
+        ("Bắp cải VinEco 1 kg, lô 2101", "Bắp cải VinEco 1 kg, lô 2102", "Bắp cải VinEco 1 kg, lô 2103"),
         False,
     ),
     (
@@ -43,7 +43,7 @@ SCENARIOS = (
         "LAB-GC-03",
         "Foods of plant origin — Determination of malathion residues by gas chromatography",
         "Bùi Văn Nam",
-        ("Cải bắp chợ Bình Điền lô 2201", "Cải bắp chợ Bình Điền lô 2202", "Cải bắp chợ Bình Điền lô 2203"),
+        ("Bắp cải VinEco 1 kg, lô 2201", "Bắp cải VinEco 1 kg, lô 2202", "Bắp cải VinEco 1 kg, lô 2203"),
         True,
     ),
 )

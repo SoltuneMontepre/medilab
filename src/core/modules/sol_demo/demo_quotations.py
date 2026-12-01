@@ -244,7 +244,7 @@ def _quotable_order(
     line.sample_id = env[MODEL_ORDER_SAMPLE].create(
         {
             "order_id": order.id,
-            "customer_sample_name": "Nước uống đóng chai 500 ml",
+            "customer_sample_name": "Nước khoáng La Vie 500 mL, lô 2501",
             "sample_type_id": env.ref("sol_demo.demo_sample_type_bottled_water").id,
             "physical_state": "liquid",
         }

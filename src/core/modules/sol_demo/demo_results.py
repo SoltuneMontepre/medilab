@@ -17,10 +17,10 @@ TESTER = "sol_demo.demo_res_users_tester"
 LEAD = "sol_demo.demo_test_parameter_lead"
 
 SAMPLE_NAMES = (
-    "Nước khoáng An Phú 500 mL lô 0925",
-    "Nước uống đóng chai An Phú 1 L lô 0926",
-    "Nước tinh khiết An Phú 19 L lô 0927",
-    "Nước khoáng An Phú 330 mL lô 0928",
+    "Nước khoáng La Vie 500 mL, lô 0925",
+    "Nước tinh khiết Aquafina 1,5 L, lô 0926",
+    "Nước uống đóng bình La Vie 19 L, lô 0927",
+    "Nước khoáng có ga Vĩnh Hảo 330 mL, lô 0928",
 )
 
 
@@ -79,7 +79,7 @@ def seed_assessments(env):
     tester = env.ref(TESTER)
     lead = env.ref(LEAD)
     customer = env.ref("sol_demo.demo_customer_green_farm")
-    water = _received_request(env, customer, [("Nước suối Green Farm 500 mL lô 1103", (lead,))])
+    water = _received_request(env, customer, [("Nước khoáng Vĩnh Hảo 500 mL, lô 1103", (lead,))])
     below_lod = _enter(env, tester, _test(water.sample_ids, lead), value=0.0005)
     below_lod.with_user(tester).value_text = below_lod.value_suggestion
     langs = [code for code, _name in env["res.lang"].get_installed()]
@@ -91,7 +91,7 @@ def seed_assessments(env):
     cabbage = _received_request(
         env,
         customer,
-        [("Bắp cải Green Farm lô 1104", (arsenic,))],
+        [("Bắp cải VinEco 1 kg, lô 1104", (arsenic,))],
         sample_type="sol_demo.demo_sample_type_cabbage",
         physical_state="solid",
         regulation="sol_demo.demo_regulation_qcvn_8_2",
@@ -115,7 +115,7 @@ def seed_warned_result(env):
     tester = env.ref(TESTER)
     lead = env.ref(LEAD)
     request = _received_request(
-        env, env.ref("sol_demo.demo_customer_an_phu"), [("Nước khoáng An Phú 500 mL lô 0929", (lead,))]
+        env, env.ref("sol_demo.demo_customer_an_phu"), [("Nước khoáng La Vie 500 mL, lô 0929", (lead,))]
     )
     warned = _enter(env, tester, _test(request.sample_ids, lead), value=0.0095, conclusion="pass")
     warned.with_user(tester).action_sign()
