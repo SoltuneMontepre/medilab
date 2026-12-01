@@ -133,7 +133,7 @@ class AuditReport(models.TransientModel, AuditReportBase):
                 "note": entry.note or "",
             }
             changes = [
-                {"field": change.field_label, "old_value": change.old_value or "", "new_value": change.new_value or ""}
+                {"field": change.field_label, "old_value": change.old_text or "", "new_value": change.new_text or ""}
                 for change in entry.change_ids
             ]
             rows += [{**entry_row, **change} for change in changes or [NO_CHANGE]]
