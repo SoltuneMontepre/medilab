@@ -1,0 +1,4 @@
+// Photos staff may add to a sample but not remove.
+.o_sample_photos_add_only .o_attachment .o_attachment_delete {
+  display: none;
+}
