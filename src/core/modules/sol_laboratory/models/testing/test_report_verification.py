@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
 from odoo.tools import format_date
+from odoo.tools.binary import BinaryBytes
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_DIGITAL_SIGNATURE,
@@ -48,6 +49,11 @@ class TestReport(models.Model, TestReportBase):
         return self.env[MODEL_IR_ACTIONS_REPORT].barcode(
             "QR", self._verification_url(), width=VERIFICATION_QR_PIXELS, height=VERIFICATION_QR_PIXELS, barLevel="M"
         )
+
+    def _verification_qr_image(self):
+        """The QR code as the printed report's images are: a binary that knows its mimetype, which Odoo reads when it
+        prints a PDF."""
+        return BinaryBytes(self._verification_qr())
 
     @api.model
     def _by_verification_token(self, token):
