@@ -52,7 +52,8 @@ class TestFeedbackPortal(HttpCase, SupportCase):
         response = self.post_feedback("9", "")
 
         self.assertEqual(response.status_code, 303)
-        self.assertIn("error=", response.headers["Location"])
+        self.assertNotIn("error=", response.headers["Location"])
+        self.assertIn("Give a rating from 1 to 5.", self.url_open(response.headers["Location"]).text)
         self.env.invalidate_all()
         self.assertFalse(self.order.feedback_rating)
 

@@ -150,7 +150,7 @@ describe("WF-01 Order to confirmed test request", () => {
       .should((read) => {
         expect(read.source).to.equal("sales");
         expect(read.order_status).to.equal("claimed");
-        expect(read.user_id[1]).to.equal("Nguyen Thi Thu");
+        expect(read.user_id[1]).to.equal("Nguyễn Thị Thu");
       });
   });
 

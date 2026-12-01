@@ -85,10 +85,24 @@ class ScheduledJob(models.Model, ScheduledJobBase):
                 Domain("status", "in", ("scheduled", "in_progress"))
                 & Domain("machine_id", "!=", False)
                 & Domain("ends_at", "<", fields.Datetime.now())
+                & Domain("sample_test_id.status", "!=", "cancelled")
             )
         )
 
     def _queue_machine_bookings_overrun(self):
+        # A measurement of a cancelled test kept its place until its end, which ends it.
+        ended = (
+            self.env[MODEL_MACHINE_BOOKING]
+            .sudo()
+            .search(
+                Domain("status", "=", "in_progress")
+                & Domain("ends_at", "<", fields.Datetime.now())
+                & Domain("sample_test_id.status", "=", "cancelled")
+            )
+        )
+        if ended:
+            ended._set({"status": "done"})
+            ended._plan(ended.department_id)
         # The item key holds the end, so a booking is notified once for each end it overruns.
         for booking in self._overrun_bookings():
             self.queue(MACHINE_BOOKINGS_OVERRUN_JOB, f"machine_booking:{booking.id}:{booking.ends_at}", booking)

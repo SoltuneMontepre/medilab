@@ -46,14 +46,9 @@ class SaleOrderPriority(models.Model, SaleOrderPriorityBase):
         priority = fields.Boolean(string="Priority Order", compute="_compute_priority", store=True)
         # True when the order is an accepted priority order or still awaits a priority decision, so lists sort it first.
         is_priority_attention = fields.Boolean(compute="_compute_priority", store=True)
-        # Distinct priority badge shown in order lists and the order header.
+        # The priority mark shown in order lists and the order header; a standard order has none.
         priority_badge = fields.Selection(
-            [
-                ("priority", "Priority"),
-                ("requested", "Priority requested"),
-                ("declined", "Priority declined"),
-                ("standard", "Standard"),
-            ],
+            [("priority", "Priority"), ("requested", "Priority requested")],
             string="Priority",
             compute="_compute_priority_badge",
         )
@@ -101,10 +96,8 @@ class SaleOrderPriority(models.Model, SaleOrderPriorityBase):
                 order.priority_badge = "priority"
             elif order.priority_request == "requested":
                 order.priority_badge = "requested"
-            elif order.priority_request == "declined":
-                order.priority_badge = "declined"
             else:
-                order.priority_badge = "standard"
+                order.priority_badge = False
 
     def _standard_return_date(self) -> date | Literal[False]:
         """The day results come back by the standard turnaround from the day the estimate starts; False without one."""

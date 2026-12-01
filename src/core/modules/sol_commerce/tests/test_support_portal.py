@@ -77,7 +77,8 @@ class TestSupportPortal(HttpCase, SupportCase):
         response = self.post_request("  ")
 
         self.assertEqual(response.status_code, 303)
-        self.assertIn("error=", response.headers["Location"])
+        self.assertNotIn("error=", response.headers["Location"])
+        self.assertIn("Give the request a subject.", self.url_open(response.headers["Location"]).text)
         self.assertFalse(self.env[MODEL_SUPPORT_REQUEST].search([("opened_by_id", "=", self.portal.id)]))
 
     def test_list_shows_only_the_customers_requests(self):

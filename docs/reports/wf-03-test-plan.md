@@ -572,7 +572,8 @@ SELECT b.id FROM medilab_machine_booking b JOIN medilab_task t ON t.id = b.task_
 -- P8 closed test with an open booking (mandatory)
 SELECT b.id FROM medilab_machine_booking b JOIN medilab_sample_test s ON s.id = b.sample_test_id
  WHERE b.status IN ('queued','scheduled','in_progress')
-   AND s.status IN ('cancelled','outsourced','approved','result_entered');
+   AND s.status IN ('cancelled','outsourced','approved','result_entered')
+   AND NOT (s.status = 'cancelled' AND b.status = 'in_progress');
 ```
 
 ### 8.4 Failure injection
@@ -598,7 +599,7 @@ SELECT b.id FROM medilab_machine_booking b JOIN medilab_sample_test s ON s.id = 
 | P5 | Queued or scheduled booking: `person_id` = task assignee | **Mandatory** | R14 |
 | P6 | For tests in waiting or assigned: waiting ⇔ task open with no assignee; assigned ⇔ task assigned | **Mandatory, restricted** | R05. A `testing` test legitimately keeps `testing` when its task returns to the queue |
 | P7 | Active booking whose person has a user: one person event with matching times, user and no alarm; room events = bookable active steps with their offsets; task planned = min/max | **Mandatory, conditional on user** | R18; no user gives no event (ASG-008b) |
-| P8 | Cancelled, outsourced, result_entered or approved test has no open booking | **Mandatory** | R16, R17 |
+| P8 | Cancelled, outsourced, result_entered or approved test has no open booking, except the running measurement of a cancelled test, which keeps its place until its end | **Mandatory** | R16, R17 |
 | P9 | **Scheduled** booking ends ≤ machine `usable_until` | **Mandatory, scheduled only** | R15 keeps in_progress bookings |
 | P10 | Scheduler-placed booking ends ≤ due date | **Conditional:** only right after a scheduler placement | Moves (Q10) and due-date edits (Q16) may legitimately exceed it today |
 | P11 | Length = slot length of the (way, machine) link | **Conditional:** only while the way and link are unchanged since placement | DAT-004 and master-data edits |
@@ -805,7 +806,7 @@ The UTC conversions above were checked once more: +7 local `HH:MM` = UTC `HH−7
 | CON-013 | External room booking vs schedule | A person's `calendar.event.create` of the room vs the scheduled booking's `_sync_room_events`; each order forced | **CT:** the exclusion constraint decides; no retry. Schedule first: the person's booking is refused, and the schedule keeps its machine, person and room events. Room first: the person's event stays; the schedule is refused by the room's exclusion constraint, naming the person's event, with nothing left, or (Q3) placed elsewhere with all its events after a retried conflict. P2 and P7 hold | I, P0, Cov, A |
 | CON-014 | One tester, two machines | `_set` both | **CT (Q2 provisional):** P12 holds. **DF:** overlap committed | I, P0, Miss, B (+Q2) |
 | CON-015 | Two departments scheduling at once through the real global queue, against a queued booking the fixture holds (a third department whose only machine is under repair); other tests' queued bookings kept | Each department's booking `create`; the first, the second or neither committing first; and one department refused after its replan | **CT:** both commit within `retrying()`'s budget, each with one consistent booking for its own tester, machine and room; the held booking and other queued bookings keep their status, slot and way, and their tests their outsourcing suggestion; a refused department leaves nothing and the other commits; invariants for all three departments. Every retry follows a serialization failure or deadlock; whether a conflict happens is recorded, not asserted (no fairness or isolation policy, Q-scope). Runs without `sol_demo` | I, P1, Cov, A |
-| CON-016 | Result entry vs reassign (running) | `test_result.create` vs `task.write` | **CT:** booking done; P8 | I, P2, Miss, A |
+| CON-016 | Result entry vs reassign (running) | `test_result.create` vs `task.write` | **CT:** booking in progress until the result is sent; P8 | I, P2, Miss, A |
 | CON-017 | Resubmit after a client timeout | A committed schedule over HTTP, its answer discarded, then the same RPC again | **CT:** the resend is refused (`UserError` "… is already waiting for or holding a machine."), a safe rejection rather than an idempotent success; the fixture graph, with `write_date`, and the database-wide row counts of bookings, events, audit, attachments, messages and notifications are unchanged; invariants hold | H, P1, Cov, A |
 | CON-018 | Head and runner move to different slots | `_set` | **CT:** final slot is one of the two targets; rooms and event consistent | I, P1, Miss, A |
 | CON-019 | Claim while the head saves a note on the queued task | Claim: `action_claim` entry; note: `write` entry, or the form's `web_read` after the flushed write (the row held) | **CT:** claim committed first: the note retries and both persist. Note committed first: the claim retries and succeeds. **DF, confirmed (DC-08):** with the note written but not committed, the claim is refused "already claimed" and the task stays open and unassigned; kept out of the suite until the fix (Section 5.1) | I, P1, Part, B |
@@ -975,7 +976,7 @@ PR #373 blocks only P1 cells (SCH-026 runner cell).
 | Scenario | Test method | Verified assertions |
 |---|---|---|
 | Helper | `test_schedule_invariants.py`: `test_each_invariant_fails_on_a_schedule_that_breaks_it_and_the_broken_state_is_rolled_back` | Section 9.1 |
-| STA-001 | `test_schedule_state_machine.py`: `test_a_received_sample_test_goes_from_its_queue_to_a_done_booking` | Real receipt, claim, schedule, start and result. The test, task and booking statuses until scheduling, then the test and booking statuses after start and result. The done booking keeps its calendar event and times |
+| STA-001 | `test_schedule_state_machine.py`: `test_a_received_sample_test_goes_from_its_queue_to_a_done_booking` | Real receipt, claim, schedule, start and result. The test, task and booking statuses until scheduling, then the test and booking statuses after start, result entry and the measurement marked finished. The done booking keeps its calendar event and times |
 | STA-002 | `test_a_booking_takes_only_the_transitions_of_its_status` | 5 booking statuses × 4 actions (start, done, cancel, move). Allowed cells check the outcome. Refused cells check the exact message and an unchanged graph |
 | SCH-001 | `test_schedule_recommendation.py`: `test_a_parameter_no_department_machine_runs_is_suggested_for_outsourcing_and_cannot_be_scheduled` | As in Section 10, row SCH-001 (R06, R07, R11; `head-of-department.md:13,55`) |
 | SCH-003 | `test_the_machine_that_finishes_first_wins_over_the_one_that_starts_first` | M120 is shown free at 08:00, yet the booking goes to M40, 08:30–09:15, and M120 gets none |
@@ -1013,7 +1014,7 @@ PR #373 blocks only P1 cells (SCH-026 runner cell).
 | CON-013 | `test_a_schedule_racing_a_committed_room_booking_books_neither_the_room_nor_the_machine` | Same; the person's booking commits first | The person's event stays; the schedule's outcome is checked by `assert_lost_slot`, as for CON-003, with the person's event as the holder |
 | CON-009 | `test_booking_races.py`: `test_a_cancel_racing_a_committed_start_is_refused_and_the_booking_runs` | Booking `_set(in_progress)` vs `_set(cancelled)`; start commits first | The cancel retries and is refused ("Only a queued or scheduled booking can be cancelled."); the booking runs with its times and both events; the test is testing |
 | CON-009 | `test_a_start_racing_a_committed_cancel_is_refused_and_the_booking_stays_cancelled` | Same; cancel commits first | The start retries and is refused ("Only a scheduled booking can be started."); the booking is cancelled with no events; test and task assigned, no planned times |
-| CON-009 | `test_a_test_cancelled_after_its_booking_starts_cancels_the_running_booking` | `_set(in_progress)` vs the test's `action_cancel` through the wizard; start commits first | The cancellation retries and commits; the running booking is cancelled too (R16), with no events; test and task cancelled |
+| CON-009 | `test_a_test_cancelled_after_its_booking_starts_keeps_the_running_booking_until_its_end` | `_set(in_progress)` vs the test's `action_cancel` through the wizard; start commits first | The cancellation retries and commits; the running booking is cancelled too (R16), with no events; test and task cancelled |
 | CON-009 | `test_a_start_racing_a_committed_test_cancellation_is_refused` | Same; cancellation commits first | The start retries and is refused; test, task and booking cancelled; no events |
 | CON-015 | `test_schedule_queue_races.py`: `test_two_departments_scheduling_at_once_both_commit_when_the_first_commits_first`, `…_when_the_second_commits_first`, `…_in_either_order` | Two departments, each with its own tester, machine and room; each department's booking `create`; the fixture's held queued booking and other queued bookings kept in the queue | Both commit, every retry after a serialization failure or deadlock; each department has one consistent booking with its events and rooms, its other test unchanged; the held and other queued bookings and their tests keep their content; invariants for all three departments |
 | CON-015 | `test_a_department_refused_after_its_replan_leaves_the_other_departments_schedule_committed` | Same, unordered; the second department refused once, with a `UserError` whose message no other code raises, after its replan, at its own room booking | The first commits as above; the second's graph, with `write_date`, is unchanged; the queue keeps its content |
@@ -1099,7 +1100,7 @@ The browser rows that prove a path part also close UI-004, UI-006, UI-008 and UI
 
 **Issue #318** asks for demo data whose recommendation always books a room, and for `TC-WF03-A2 partial` (formerly `TC-WF03-A5`) to book through Schedule on a fresh sample. Evidence in the repository:
 
-- The `chromium_vi` way has one link to the UV-Vis spectrophotometer (60 minutes) and a step in the colorimetry room; the Schedule button books both for a fresh sample (`TC-WF03-A2 partial`).
+- The `nitrite_spectrometry` way has one link to the UV-Vis spectrophotometer (60 minutes) and a step in the colorimetry room; the Schedule button books both for a fresh sample (`TC-WF03-A2 partial`).
 - The test asserts the room events at 15 and 45 minutes, the Room Bookings tab, the tester's calendar events, the Calendar list, and that removing or archiving a room event alone is refused with the state unchanged.
 - The issue requires a passing rerun on the same database, unchanged recommendations in the other WF-03 tests and a green `e2e` job in `ci-core`.
 

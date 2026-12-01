@@ -151,9 +151,20 @@ class SaleOrderDates(models.Model, SaleOrderDatesBase):
 
     @api.onchange("expected_collection_date")
     def _onchange_pickup_on_working_day(self):
-        """Warn Sales of a pickup day the laboratory does not work, on which the collection starts the next working
-        day, and of a pickup too late for the expected return date the customer was given."""
+        """Warn Sales of a pickup day that has passed, of one the laboratory does not work, on which the collection
+        starts the next working day, and of a pickup too late for the expected return date the customer was given."""
         day = self.expected_collection_date
+        if day and self.state == "draft" and day < fields.Date.context_today(self):
+            return {
+                "warning": {
+                    "title": self.env._("Check the pickup day"),
+                    "message": self.env._(
+                        "%s has passed. Agree a pickup day still to come with the customer before sending the "
+                        "quotation.",
+                        format_date(self.env, day),
+                    ),
+                }
+            }
         messages = []
         day_off = bool(day and self._days_off(day, day))
         if day_off:

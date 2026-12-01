@@ -374,6 +374,10 @@
     }
 
     @media (max-width: 991.98px) {
+        .o_task_row_name {
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
         .o_task_dashboard_inner {
             padding: 1.25rem 1rem 2rem;
         }

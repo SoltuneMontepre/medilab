@@ -1,11 +1,11 @@
 import base64
-from urllib.parse import quote
 
 from odoo import http
 from odoo.exceptions import AccessError, UserError
 from odoo.http import request
 
 from odoo.addons.portal.controllers.portal import CustomerPortal
+from odoo.addons.sol_commerce.controllers.portal_error import pop_error, redirect_with_error
 from odoo.addons.sol_laboratory.constants.models import MODEL_CUSTOMER
 from odoo.addons.sol_laboratory.constants.routes import FRONTEND_PAGE
 from odoo.addons.sol_laboratory.services.request_env import request_env
@@ -20,6 +20,7 @@ class CustomerAccount(CustomerPortal):
     def _prepare_my_account_rendering_values(self, *args, **kwargs):
         values = super()._prepare_my_account_rendering_values(*args, **kwargs)
         values["medilab_customer"] = self._customer()
+        values["medilab_error"] = pop_error()
         return values
 
     def _prepare_address_form_values(self, partner_sudo, *args, **kwargs):
@@ -46,7 +47,7 @@ class CustomerAccount(CustomerPortal):
     def logo(self, logo=None, **kwargs):
         data = logo.read() if logo else b""
         if not data:
-            return request.redirect(f"{ACCOUNT_PATH}?error={quote(request_env()._('Choose a logo to upload.'))}")
+            return redirect_with_error(ACCOUNT_PATH, request_env()._("Choose a logo to upload."))
         return self._run(lambda customer: customer.write({"image_1920": base64.b64encode(data).decode()}), ACCOUNT_PATH)
 
     @http.route("/my/logo/remove", type="http", auth="user", methods=["POST"], **FRONTEND_PAGE)
@@ -54,23 +55,23 @@ class CustomerAccount(CustomerPortal):
         return self._run(lambda customer: customer.write({"image_1920": False}), ACCOUNT_PATH)
 
     @http.route(CONTACTS_PATH, type="http", auth="user", **FRONTEND_PAGE)
-    def contacts(self, error=None, **kwargs):
+    def contacts(self, **kwargs):
         customer = self._business()
         if not customer:
             return request.redirect(ACCOUNT_PATH)
         return request.render(
-            "sol_commerce.contact_list", {"customer": customer, "contacts": customer._contacts(), "error": error}
+            "sol_commerce.contact_list", {"customer": customer, "contacts": customer._contacts(), "error": pop_error()}
         )
 
     @http.route(["/my/contacts/new", "/my/contacts/<int:contact_id>"], type="http", auth="user", **FRONTEND_PAGE)
-    def contact(self, contact_id=None, error=None, **kwargs):
+    def contact(self, contact_id=None, **kwargs):
         customer = self._business()
         if not customer:
             return request.redirect(ACCOUNT_PATH)
         contact = self._contact(customer, contact_id) if contact_id else request_env()["res.partner"]
         if contact_id and not contact:
             return request.redirect(CONTACTS_PATH)
-        return request.render("sol_commerce.contact_form", {"contact": contact, "error": error})
+        return request.render("sol_commerce.contact_form", {"contact": contact, "error": pop_error()})
 
     @http.route("/my/contacts/save", type="http", auth="user", methods=["POST"], **FRONTEND_PAGE)
     def save_contact(self, contact_id=None, **form):
@@ -82,7 +83,7 @@ class CustomerAccount(CustomerPortal):
             customer.save_contact(form, contact)
         except (AccessError, UserError) as error:
             back = f"/my/contacts/{contact_id}" if contact_id else "/my/contacts/new"
-            return request.redirect(f"{back}?error={quote(str(error))}")
+            return redirect_with_error(back, error)
         return request.redirect(CONTACTS_PATH)
 
     @http.route("/my/contacts/<int:contact_id>/remove", type="http", auth="user", methods=["POST"], **FRONTEND_PAGE)
@@ -110,7 +111,7 @@ class CustomerAccount(CustomerPortal):
         try:
             action(customer)
         except (AccessError, UserError) as error:
-            return request.redirect(f"{back}?error={quote(str(error))}")
+            return redirect_with_error(back, error)
         return request.redirect(back)
 
     def _run_on_contact(self, contact_id, action):
@@ -121,5 +122,5 @@ class CustomerAccount(CustomerPortal):
         try:
             action(customer, contact)
         except (AccessError, UserError) as error:
-            return request.redirect(f"/my/contacts?error={quote(str(error))}")
+            return redirect_with_error(CONTACTS_PATH, error)
         return request.redirect(CONTACTS_PATH)

@@ -351,15 +351,21 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
                 self.assertEqual(self.state(self.test, task), before)
                 self.assertFalse(self.notices(ASSIGNED_EVENT, task)[0])
 
-    def test_approving_from_the_sample_test_after_its_room_was_taken_approves_the_recalculated_slot(self):
+    def test_approving_from_the_sample_test_after_its_room_was_taken_proposes_the_recalculated_slot_first(self):
         self.testing_task(self.test, self.tester)
         self.assertEqual(self.test.booking_ids.starts_at, MONDAY)
         self.book(self.room, MONDAY, hours=0.25)
 
+        warning = self.test.with_user(self.head.user_id).action_approve_booking()
+
+        start = MONDAY + SLOT
+        self.assertEqual(warning["params"]["type"], "warning")
+        proposal = self.test.booking_ids.filtered(lambda booking: booking.status != "cancelled")
+        self.assertEqual((proposal.status, proposal.starts_at), ("proposed", start))
+
         self.test.with_user(self.head.user_id).action_approve_booking()
 
         booking = self.test.booking_ids.filtered(lambda booking: booking.status == "scheduled")
-        start = MONDAY + SLOT
         self.assertEqual(
             (booking.machine_id, booking.person_id, booking.starts_at, booking.ends_at),
             (self.fast, self.tester, start, start + RUN),

@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.fields import Command
-from odoo.tools import format_list
+from odoo.tools import email_normalize, format_list
 
 from odoo.addons.sol_commerce.constants.models import (
     MODEL_CANCELLATION_REQUEST,
@@ -17,7 +17,6 @@ from odoo.addons.sol_commerce.constants.notifications import EVENT_ORDER_UPDATED
 from odoo.addons.sol_commerce.constants.orders import (
     ADVANCE_NONE,
     BALANCE_AT_COLLECTION,
-    BALANCE_BEFORE_COLLECTION,
     BALANCE_BEFORE_REPORT,
     CUSTOMER_CANCELLABLE,
     FINISHED_STATUSES,
@@ -132,12 +131,11 @@ class SaleOrder(models.Model, SaleOrderBase):
         )
         # The percentage or fixed amount of the advance, depending on the advance mode.
         advance_value = fields.Float()
-        # When the balance after the advance is due: before the samples are collected, when they are collected, or
-        # before the report is released: before collection for a portal order, before the report for one Sales creates.
-        # Sales sets it on the quotation; the customer may pay it in several payments.
+        # When the balance after the advance is due: when the samples are collected, or before the report is released.
+        # Sales sets it on the quotation; the customer may pay it in several payments, and neither holds back sample
+        # collection or testing.
         balance_due = fields.Selection(
             [
-                (BALANCE_BEFORE_COLLECTION, "Before sample collection"),
                 (BALANCE_AT_COLLECTION, "At sample collection"),
                 (BALANCE_BEFORE_REPORT, "Before the report"),
             ],
@@ -222,8 +220,6 @@ class SaleOrder(models.Model, SaleOrderBase):
                 vals.setdefault("source", SOURCE_SALES)
                 vals.setdefault("user_id", self.env.uid)
                 vals.setdefault("order_status", STATUS_CLAIMED)
-            portal = vals.get("source", SOURCE_PORTAL) == SOURCE_PORTAL
-            vals.setdefault("balance_due", BALANCE_BEFORE_COLLECTION if portal else BALANCE_BEFORE_REPORT)
             if vals.get("order_status") == STATUS_SUBMITTED and not vals.get("submitted_at"):
                 vals["submitted_at"] = now
             if vals.get("order_status") == STATUS_CLAIMED and not vals.get("claimed_at"):
@@ -426,6 +422,8 @@ class SaleOrder(models.Model, SaleOrderBase):
         email = (visitor.get("email") or "").strip()
         if not email:
             raise UserError(self.env._("Enter an e-mail address."))
+        if not email_normalize(email):
+            raise UserError(self.env._("Enter a valid e-mail address."))
         if not name:
             raise UserError(self.env._("Enter your name."))
         partner = (

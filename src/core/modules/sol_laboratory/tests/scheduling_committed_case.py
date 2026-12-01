@@ -347,7 +347,9 @@ class SchedulingCommittedCase(TransactionCase):
             "P8: a closed test has an open booking": SQL(
                 "SELECT b.id FROM medilab_machine_booking b JOIN medilab_sample_test s ON s.id = b.sample_test_id"
                 " WHERE b.sample_test_id = ANY(%s) AND b.status IN ('proposed', 'scheduled', 'in_progress')"
-                " AND s.status IN ('cancelled', 'outsourced', 'approved', 'result_entered')",
+                " AND s.status IN ('cancelled', 'outsourced', 'approved', 'result_entered')"
+                # A measurement of a cancelled test that had started keeps its place until its end.
+                " AND NOT (s.status = 'cancelled' AND b.status = 'in_progress')",
                 self.test_ids,
             ),
             "P12: a person holds two reserved bookings at once outside one shared interval": SQL(

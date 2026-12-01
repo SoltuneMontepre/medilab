@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="sol_laboratory.Overview">
+        <div class="o_action o_overview h-100 overflow-auto">
+            <div t-if="this.state.data" class="o_overview_inner">
+                <header class="o_overview_head">
+                    <h1>Overview</h1>
+                    <button type="button" class="btn btn-secondary"
+                            t-att-disabled="this.state.busy"
+                            t-on-click="() => this.refresh()">
+                        <i class="oi" data-icon="refresh" aria-hidden="true"/>
+                        <span>Refresh</span>
+                    </button>
+                </header>
+
+                <p t-if="!this.state.data.sections.length" class="o_overview_empty">
+                    Nothing to show: you can read none of the documents counted here.
+                </p>
+
+                <div t-if="this.state.data.deadlines.length" class="o_overview_deadlines">
+                    <t t-foreach="this.state.data.deadlines" t-as="deadline" t-key="deadline.key">
+                        <section class="o_overview_deadline"
+                                 t-att-class="deadline.count ? 'o_overview_tone_' + deadline.tone : 'o_overview_zero'"
+                                 t-att-aria-labelledby="'o_overview_deadline_' + deadline.key">
+                            <h2 t-att-id="'o_overview_deadline_' + deadline.key">
+                                <i class="oi" t-att-data-icon="deadline.icon" aria-hidden="true"/>
+                                <span t-out="deadline.label"/>
+                            </h2>
+                            <strong class="o_overview_deadline_count" t-out="deadline.count"/>
+                            <ul t-if="deadline.parts.length" class="o_overview_deadline_parts list-unstyled mb-0">
+                                <t t-foreach="deadline.parts" t-as="part" t-key="part.section">
+                                    <li>
+                                        <button type="button" class="o_overview_link"
+                                                t-on-click="() => this.open(part.section, deadline.key)">
+                                            <span t-out="part.label"/>
+                                            <strong t-out="part.count"/>
+                                        </button>
+                                    </li>
+                                </t>
+                            </ul>
+                        </section>
+                    </t>
+                </div>
+
+                <div class="o_overview_sections">
+                    <t t-foreach="this.state.data.sections" t-as="section" t-key="section.key">
+                        <section class="o_overview_section" t-att-aria-labelledby="'o_overview_' + section.key">
+                            <header class="o_overview_section_head">
+                                <h2 t-att-id="'o_overview_' + section.key">
+                                    <i class="oi" t-att-data-icon="section.icon" aria-hidden="true"/>
+                                    <span t-out="section.label"/>
+                                </h2>
+                                <div class="o_overview_figures">
+                                    <t t-foreach="section.extras" t-as="extra" t-key="extra.key">
+                                        <button type="button" class="o_overview_figure"
+                                                t-att-class="extra.count ? 'o_overview_tone_' + extra.tone : 'o_overview_zero'"
+                                                t-on-click="() => this.open(section.key, extra.key)">
+                                            <span t-out="extra.label"/>
+                                            <strong t-out="extra.count"/>
+                                        </button>
+                                    </t>
+                                    <button t-if="section.total" type="button" class="o_overview_figure o_overview_total"
+                                            t-on-click="() => this.open(section.key, section.total.key)">
+                                        <span t-out="section.total.label"/>
+                                        <strong t-out="section.total.count"/>
+                                    </button>
+                                </div>
+                            </header>
+                            <div class="o_overview_bar" role="group" t-att-aria-label="section.label"
+                                 t-att-class="{ o_overview_bar_empty: !this.barCount(section) }">
+                                <t t-foreach="section.statuses" t-as="status" t-key="status.key">
+                                    <button t-if="status.count" type="button" class="o_overview_segment"
+                                            t-att-class="'o_overview_tone_' + status.tone"
+                                            t-att-style="'flex-grow: ' + status.count"
+                                            t-att-title="status.label + ': ' + status.count"
+                                            t-att-aria-label="status.label + ': ' + status.count"
+                                            t-on-click="() => this.open(section.key, status.key)"/>
+                                </t>
+                            </div>
+                            <ul class="o_overview_legend list-unstyled mb-0">
+                                <t t-foreach="section.statuses" t-as="status" t-key="status.key">
+                                    <li>
+                                        <button type="button" class="o_overview_legend_item"
+                                                t-att-class="status.count ? 'o_overview_tone_' + status.tone : 'o_overview_zero'"
+                                                t-on-click="() => this.open(section.key, status.key)">
+                                            <i class="o_overview_swatch" aria-hidden="true"/>
+                                            <span t-out="status.label"/>
+                                            <strong t-out="status.count"/>
+                                        </button>
+                                    </li>
+                                </t>
+                            </ul>
+                        </section>
+                    </t>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

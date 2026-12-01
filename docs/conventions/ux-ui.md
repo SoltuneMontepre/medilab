@@ -32,6 +32,17 @@ Rules every screen follows, so the interface reads as one product. Colors by mea
 - **Resizable chatter.** On a wide window, dragging the edge between a form and its chatter or its audit log panel resizes that panel. A button at the end of the chatter's top bar or of the audit log's heading collapses the panel to a narrow strip at the right, which expands it again when clicked. The width and whether it is collapsed are kept in the browser's local storage only, once for both panels.
 - **Predefined options.** Offer the common choices as one-click filters, groupings, default values or quick picks, and keep a custom option for anything else.
 
+## Responsive staff web client
+
+Each staff role can complete its desktop workflows on a phone or tablet, including actions in forms and dialogs.
+
+- On a phone, lookup lists show records as cards. Keep the record identifier, status and actions readable, and preserve the destination of each record link.
+- On a tablet, use the available space. Keep the table when the identifier, status and main actions fit. Switch lookup results to cards when these would be clipped.
+- Data-entry and comparison tables and timelines scroll within their own region. Keep the page and its main actions within the viewport.
+- Keep the list layout switch and selection count in the control panel, clear of the navbar and the scrolling table. Highlight the whole selected card.
+- On phones, the app and account menu headers match the navbar's colour and height, including when the page title wraps. Each app uses the same icon and background colour in the desktop drawer, filtered search results and mobile menu. The app menu identifies the current section.
+- Check phone and tablet viewport sizes against the desktop layout. Include data entry, approval and signing for roles that have those actions, with enough room for the active field and its controls.
+
 ## Medilab Mobile
 
 The phone app follows the rules above and the web's patterns, adapted to a phone held in one hand.

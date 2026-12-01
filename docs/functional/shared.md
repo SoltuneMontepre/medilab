@@ -312,6 +312,54 @@ Acceptance criteria:
 - A message in a group conversation is pushed to every member except its author and those who muted it.
 - A record discussion does not grant access to records the participant cannot read.
 
+#### SH-13 Overview
+
+The Reports app opens on the overview: first the work that is due, then each kind of document by status.
+
+- **Sections.** Each installed module adds the sections of its documents.
+
+| Section       | Module     | Total                              | Status bar                                                                                                                      | Beside the total                           | Deadline                                               |
+| ------------- | ---------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------ |
+| Test requests | Laboratory | Every request that is not a draft  | Confirmed, sample received, testing, awaiting approval, completed, reported, cancelled                                          | None                                       | Expected return date of requests not yet completed     |
+| Samples       | Laboratory | Every sample                       | Expected, received, on hold, rejected, testing, awaiting approval, completed, reported, retained, disposed, returned, cancelled | None                                       | None                                                   |
+| Sample tests  | Laboratory | Every sample test                  | Waiting, assigned, testing, outsourced, result entered, approved, cancelled                                                     | Rejected results                           | Due date of sample tests not approved or cancelled     |
+| Handovers     | Laboratory | None                               | Samples expected, sample handovers on their way to a department, those a department received                                    | None                                       | None                                                   |
+| Orders        | E-commerce | Every confirmed or completed order | Confirmed, completed                                                                                                            | None                                       | Expected return date of confirmed orders               |
+| Invoices      | E-commerce | Every customer invoice             | Draft, not paid, partially paid, in payment, paid, reversed, blocked, cancelled                                                 | Posted invoices with an amount left to pay | Due date of posted invoices with an amount left to pay |
+
+- **Work due first.** Three figures open the overview: what is overdue, due today and due in the next three days, by the person's own day, each totalled across the sections with a deadline and split into the count of each section. The counts are made when the overview opens, so they are right after midnight without anything being recalculated.
+- **Status bar.** Each section shows its total and its records by status as one bar, each status a segment as long as its count, in the order the document moves through them. Below the bar each status is named with its count. A count that is not a status, such as rejected results, sits beside the total. Colours follow the meaning of the status: waiting is yellow, in progress blue, done green, cancelled, rejected or blocked red, draft or reversed grey.
+- **Opening a count.** Every count opens the list of that document with the same records, in the document's own list: a total, a segment of the bar or its name below it, and each section's part of a deadline.
+- **Access.** Every internal user opens the overview. A section shows to the people who can read its document and open its list, and counts only the records they can read, such as those of their department. A person who can read none of them sees that there is nothing to show.
+- **Whole history.** Counts cover every record, with no period. A status with no record still shows its name and zero below the bar.
+- **Refreshing.** The counts are read when the overview opens and when the person refreshes it.
+
+Acceptance criteria:
+
+- A person sees only the sections of the documents they can read, and each count equals the number of records in the list it opens.
+- A head of department who reads only the sample tests of their department sees only those counted.
+- A sample test whose due date passed yesterday counts as overdue today without any change to it.
+- A sample test that is approved or cancelled counts under no deadline.
+- Without the E-commerce module, the overview has no order or invoice section.
+
+#### SH-14 Own work details
+
+A person reads where they work and which roles they hold in their own preferences, beside their contact details under their name.
+
+- **What it shows.** The person's department, their team, and the roles they hold as tags. A role held until a date is shown like any other role, without its date. Permissions given to the person directly are not shown.
+- **Read only.** None of it can be changed there; an administrator changes it on the person.
+- **Own details only.** A person reads their own roles this way without being able to read the roles of anyone else.
+- **Empty values.** The team is hidden when the person belongs to no team.
+- **Users without a person.** An internal user no person signs in as sees no work details.
+- **Web only.** Medilab Mobile does not show these details.
+
+Acceptance criteria:
+
+- A person with two roles sees both as tags, with their department, in their preferences.
+- A person without a team sees no team.
+- A user without a person sees no work details.
+- A person who cannot read roles still sees their own.
+
 ## II. External systems integration
 
 All integrations are optional and enabled in the settings. Credentials come from configuration files (SH-03), never from the database. Every call is logged in the audit trail (SH-05), and a provider outage never loses a business action: it is queued and retried (SH-09).

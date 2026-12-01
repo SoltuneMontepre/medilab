@@ -31,6 +31,7 @@ from odoo.addons.sol_laboratory.models.testing.machine_booking import (
     RoomUse,
     SimulationPreload,
     _round_up,
+    held_past_end,
 )
 from odoo.addons.sol_laboratory.models.testing.sample_test_priority import PRIORITY_RANKS
 
@@ -353,10 +354,7 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
         all_machines.service_ids.fetch(["machine_id", "kind", "service_date", "downtime_start", "downtime_end"])
         usable_until = cast("dict[int, datetime]", {machine.id: machine._usable_until() for machine in all_machines})
         held_bookings = (
-            bookings.search_fetch(
-                [("machine_id", "in", all_machines.ids), ("status", "=", "in_progress"), ("ends_at", "<=", now)],
-                ["machine_id"],
-            )
+            bookings.search_fetch(Domain("machine_id", "in", all_machines.ids) & held_past_end(now), ["machine_id"])
             if all_machines
             else bookings.browse()
         )

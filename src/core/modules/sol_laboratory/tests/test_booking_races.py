@@ -69,7 +69,7 @@ class TestBookingRaces(ScheduleRaceCase):
         self.assertEqual((graph["tests"][0]["status"], graph["tasks"][0]["status"]), ("assigned", "assigned"))
         self.committed(self.assert_committed_invariants)
 
-    def test_a_test_cancelled_after_its_booking_starts_cancels_the_running_booking(self):
+    def test_a_test_cancelled_after_its_booking_starts_keeps_the_running_booking_until_its_end(self):
         outcomes = self.race(
             self.booking_action("action_start"),
             self.cancel_test,
@@ -82,7 +82,9 @@ class TestBookingRaces(ScheduleRaceCase):
         self.assert_retried_on_conflict("second")
         graph = self.committed(self.graph)
         self.assertEqual((graph["tests"][0]["status"], graph["tasks"][0]["status"]), ("cancelled", "cancelled"))
-        self.assert_cancelled_with_its_events(graph)
+        [booking] = graph["bookings"]
+        self.assertEqual(booking["status"], "in_progress")
+        self.assertEqual(len(graph["events"]), 2, graph)
         self.committed(self.assert_committed_invariants)
 
     def test_a_start_racing_a_committed_test_cancellation_is_refused(self):

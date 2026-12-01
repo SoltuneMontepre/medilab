@@ -4,8 +4,9 @@ import { cancellation, openCancelTest } from "./screens";
 import {
   ADMINISTRATOR,
   PARAMETERS,
+  WATERS,
   assign,
-  assignedChromium,
+  assignedNitrite,
   awayFromQuarterHour,
   book,
   receivedSample,
@@ -20,25 +21,25 @@ afterEach(releaseFixtures);
 
 describe("SF-10 cancelling a sample test", () => {
   it("TC-SF10-A3 partial lets the head cancel a booked test with a reason and ends only its own booking", () => {
-    receivedSample([PARAMETERS.chromium, PARAMETERS.ph]).then((sample) => {
+    receivedSample([PARAMETERS.nitrite, PARAMETERS.ph], { water: WATERS.domestic }).then((sample) => {
       assign(sample);
-      const [chromium, ph] = sample.tests;
+      const [nitrite, ph] = sample.tests;
       awayFromQuarterHour();
-      book(chromium).then((booking) =>
-        assignedChromium().then(({ test: other }) =>
+      book(nitrite).then((booking) =>
+        assignedNitrite().then(({ test: other }) =>
           book(other).then(() =>
             scheduleState([ph]).then((phBefore) =>
               scheduleState([other]).then((otherBefore) =>
-                scheduleState([chromium]).then((before) => {
+                scheduleState([nitrite]).then((before) => {
                   expect(before.bookings[0].status).to.equal("scheduled");
                   cy.signInAs("head_of_department");
-                  cy.openRecord(chromium);
+                  cy.openRecord(nitrite);
                   openCancelTest();
                   // A blank reason is refused on the dialog, which stays open with everything as it was.
                   cy.get(".modal .o_field_widget[name=reason]").should("not.have.class", "o_field_invalid");
                   cy.get(".modal button[name=action_cancel]").click();
                   cy.get(".modal .o_field_widget[name=reason]").should("have.class", "o_field_invalid");
-                  scheduleState([chromium]).should("deep.equal", before);
+                  scheduleState([nitrite]).should("deep.equal", before);
 
                   cy.get(".modal .o_field_widget[name=reason] textarea").type(REASON);
                   cy.get(".modal button[name=action_cancel]").click();
@@ -48,14 +49,14 @@ describe("SF-10 cancelling a sample test", () => {
                     .should("not.exist");
 
                   refAs(ADMINISTRATOR, "sol_demo.demo_person_head_of_department").then((head) =>
-                    cancellation(chromium).should((read) => {
+                    cancellation(nitrite).should((read) => {
                       expect(read.status).to.equal("cancelled");
                       expect(read.cancel_reason).to.equal(REASON);
                       expect(read.cancelled_by_id[0]).to.equal(head.id);
                       expect(read.cancelled_at).to.be.a("string");
                     }),
                   );
-                  scheduleState([chromium]).should((after) => {
+                  scheduleState([nitrite]).should((after) => {
                     expect(after.tasks[0].status).to.equal("cancelled");
                     expect(after.tasks[0].planned_start).to.equal(false);
                     expect(after.tasks[0].planned_end).to.equal(false);
@@ -80,7 +81,7 @@ describe("SF-10 cancelling a sample test", () => {
   });
 
   it("TC-SF10-A3 partial keeps the Cancel Test action from a tester and refuses it over RPC", () => {
-    assignedChromium().then(({ test }) => {
+    assignedNitrite().then(({ test }) => {
       cy.signInAs("tester");
       cy.openRecord(test);
       cy.get(".o_statusbar_buttons").should("be.visible").and("contain", "Mark Urgent");

@@ -53,6 +53,28 @@
         </field>
     </record>
 
+    <record id="view_users_form_preferences_work" model="ir.ui.view">
+        <field name="name">res.users.preferences.form.inherit.sol_laboratory.work</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form_simple_modif" />
+        <field name="arch" type="xml">
+            <xpath expr="//*[hasclass('o_form_header_details')]" position="attributes">
+                <attribute name="class" add="position-relative" separator=" " />
+            </xpath>
+            <xpath expr="//*[hasclass('o_form_header_details')]" position="inside">
+                <field name="has_person" invisible="1" />
+                <div name="work" class="o_medilab_user_work" invisible="not has_person">
+                    <label for="person_department_id" string="Department" />
+                    <field name="person_department_id" options="{'no_open': True}" />
+                    <label for="person_team_id" invisible="not person_team_id" />
+                    <field name="person_team_id" options="{'no_open': True}" invisible="not person_team_id" />
+                    <label for="person_role_tags" />
+                    <field name="person_role_tags" />
+                </div>
+            </xpath>
+        </field>
+    </record>
+
     <record id="view_res_users_unlinked_list" model="ir.ui.view">
         <field name="name">res.users.unlinked.list</field>
         <field name="model">res.users</field>
@@ -78,6 +100,7 @@
         <field name="name">Unlinked Users</field>
         <field name="res_model">res.users</field>
         <field name="path">unlinked-users</field>
+        <field name="group_ids" eval="[Command.set([ref('group_role_administrator')])]" />
         <field name="view_mode">list,form</field>
         <field
             name="view_ids"

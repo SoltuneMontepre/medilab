@@ -440,6 +440,8 @@ model SaleOrder {
   quotation_follow_up String?            @db.VarChar
   /// When the customer submitted the order.
   submitted_at      DateTime?
+  /// The date the customer's order list shows and sorts by: the submission, or the creation before it.
+  listed_at         DateTime?
   /// When a salesperson claimed the order.
   claimed_at        DateTime?
   /// When the first quotation of the order was sent.

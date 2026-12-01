@@ -32,9 +32,9 @@ class TestBalanceDue(OrderCase):
         order.with_user(self.sales).action_confirm_order()
         return order
 
-    def test_a_verified_advance_releases_collection_while_the_portal_balance_is_open(self):
+    def test_a_verified_advance_releases_collection_while_the_balance_is_open(self):
         staff = self.route_collection_to_delivery_staff()
-        order = self.confirmed("before_collection")
+        order = self.confirmed("at_collection")
         request = order.test_request_id
         balance = order.payment_request_id
 
@@ -49,8 +49,8 @@ class TestBalanceDue(OrderCase):
         self.assertTrue(order._withholds_report())
 
     def test_upgrade_migration_keeps_confirmed_request_and_advance_releases_hold(self):
-        funded = self.confirmed("before_collection")
-        unpaid = self.confirmed("before_collection")
+        funded = self.confirmed("at_collection")
+        unpaid = self.confirmed("at_collection")
         unpaid.payment_request_ids.filtered(lambda ask: ask.kind == "advance").state = "open"
         self.env.flush_all()
 
@@ -100,7 +100,7 @@ class TestBalanceDue(OrderCase):
         self.assertEqual(request.status, "sample_received")
 
     def test_a_received_order_shows_no_collection_hold(self):
-        order = self.confirmed("before_collection")
+        order = self.confirmed("at_collection")
         order.test_request_id.status = "sample_received"
         order.invalidate_recordset(["show_unpaid_warning", "payment_notice"])
 
@@ -111,7 +111,7 @@ class TestBalanceDue(OrderCase):
         order = self.sent_order()
 
         with self.assertRaises(UserError):
-            order.with_user(self.sales).balance_due = "before_collection"
+            order.with_user(self.sales).balance_due = "at_collection"
 
     def test_an_unclaimed_collection_due_within_a_day_is_raised_with_the_salesperson(self):
         self.route_collection_to_delivery_staff()

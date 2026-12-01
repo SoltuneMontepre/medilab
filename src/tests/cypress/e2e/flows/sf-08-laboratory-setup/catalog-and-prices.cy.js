@@ -1,6 +1,7 @@
 import { newRecord, save } from "../../../support/form";
 import { becomeVisitor, call, callRefused, refAs, resolveRecord } from "../../../support/odoo";
 import { orderAt } from "../wf-01-order-to-test-request/setup";
+import { unique, unpricedParameter } from "./setup";
 
 describe("SF-08 catalog, prices and taxes (F-01, F-02)", () => {
   it("TC-F01-01 shows a parameter of a sub-group when the catalog is filtered by its parent group", () => {
@@ -38,21 +39,24 @@ describe("SF-08 catalog, prices and taxes (F-01, F-02)", () => {
   });
 
   it("TC-F02-03 does not offer a parameter without a price and tax", () => {
-    cy.visit("/catalog");
-    cy.contains(".card h3", "Lead (Pb)").should("be.visible");
-    cy.contains(".card h3", "Chromium (VI)").should("not.exist");
-    orderAt("claimed").then((order) => {
-      cy.signInAs("sales");
-      cy.openRecord(order);
-      cy.intercept("POST", "/web/dataset/call_kw/product.*/*search*").as("productSearch");
-      cy.get(".o_field_widget[name=product_line_ids] .o_field_x2many_list_row_add button").first().click();
-      cy.get(".o_selected_row .o_field_widget[name=product_template_id] input").type("Cadmi");
-      cy.wait("@productSearch")
-        .its("response.body")
-        .should((body) => {
-          expect(body.error).to.be.undefined;
-          expect(JSON.stringify(body.result)).not.to.contain("Cadmium");
-        });
+    unpricedParameter(unique("Antimony (Sb)")).then((parameter) => {
+      cy.visit("/catalog");
+      cy.contains(".card h3", "Lead (Pb)").should("be.visible");
+      cy.visit(`/catalog?name=${encodeURIComponent(parameter.name)}`);
+      cy.contains(".card h3", parameter.name).should("not.exist");
+      orderAt("claimed").then((order) => {
+        cy.signInAs("sales");
+        cy.openRecord(order);
+        cy.intercept("POST", "/web/dataset/call_kw/product.*/*search*").as("productSearch");
+        cy.get(".o_field_widget[name=product_line_ids] .o_field_x2many_list_row_add button").first().click();
+        cy.get(".o_selected_row .o_field_widget[name=product_template_id] input").type(parameter.name);
+        cy.wait("@productSearch")
+          .its("response.body")
+          .should((body) => {
+            expect(body.error).to.be.undefined;
+            expect(JSON.stringify(body.result)).not.to.contain(parameter.name);
+          });
+      });
     });
   });
 });

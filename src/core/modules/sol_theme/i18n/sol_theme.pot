@@ -18,6 +18,7 @@ msgstr ""
 #. module: sol_theme
 #. odoo-javascript
 #: code:addons/sol_theme/static/src/xml/app_drawer.xml:0
+#: code:addons/sol_theme/static/src/xml/mobile_menus.xml:0
 msgid "Applications"
 msgstr ""
 
@@ -195,6 +196,48 @@ msgstr ""
 
 #. module: sol_theme
 #. odoo-javascript
+#: code:addons/sol_theme/static/src/xml/responsive_list.xml:0
+msgid "Table"
+msgstr ""
+
+#. module: sol_theme
+#. odoo-javascript
 #: code:addons/sol_theme/static/src/js/odoo_translations.js:0
 msgid "No messages yet."
+msgstr ""
+
+#. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/xml/responsive_list.xml:0
+msgid "Cards"
+msgstr ""
+
+#. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/xml/mobile_menus.xml:0
+msgid "All Apps"
+msgstr ""
+
+#. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/js/odoo_translations.js:0
+msgid "selected"
+msgstr ""
+
+#. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/js/odoo_translations.js:0
+msgid "Select all"
+msgstr ""
+
+#. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/xml/responsive_list.xml:0
+msgid "Unselect All"
+msgstr ""
+
+#. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/js/odoo_translations.js:0
+msgid "You will not receive any notifications"
 msgstr ""

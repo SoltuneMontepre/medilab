@@ -1,17 +1,27 @@
 from pathlib import Path
 
 from odoo.modules.module import load_script
-from odoo.tests import HttpCase, new_test_user, tagged
+from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
 from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER
-from odoo.addons.sol_laboratory.constants.models import MODEL_CUSTOMER
+from odoo.addons.sol_laboratory.constants.models import MODEL_CUSTOMER, MODEL_REGULATION
+from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 from odoo.addons.sol_laboratory.tests.report_case import ReportCase
 
 POST_MIGRATE = Path(__file__).resolve().parents[1] / "migrations" / "20.0.1.45.0" / "post-migrate.py"
 
 
+class FreeDemoRegulationCode(TransactionCase):
+    """Renames the demo's QCVN 01-1:2018/BYT before the report case creates its own regulation with that code."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        reference_as(cls.env[MODEL_REGULATION], "sol_demo.demo_regulation_qcvn_01_1").code = "QCVN 01-1:2018/BYT (demo)"
+
+
 @tagged("post_install", "-at_install")
-class TestDemoReportPaymentMigration(HttpCase, ReportCase):
+class TestDemoReportPaymentMigration(HttpCase, ReportCase, FreeDemoRegulationCode):
     """An upgraded demo pays report orders through accounting before delivery and portal release."""
 
     @classmethod
