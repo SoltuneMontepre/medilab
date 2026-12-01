@@ -3,7 +3,7 @@ from odoo.fields import Command
 from odoo.tests import tagged
 
 from .request_case import RequestCase
-from .signing_ready import SIGNATURE_PNG
+from .signing_ready import SIGNATURE_PNG, sign_shown
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_DEPARTMENT,
     MODEL_DEPARTMENT_HANDOVER,
@@ -77,7 +77,7 @@ class TestDepartmentHandover(RequestCase):
         self.env["ir.actions.report"]._render_qweb_html(SAMPLE_LABEL_REPORT, sample.ids)
 
     def signed(self, sample):
-        self.handover_for(sample).action_sign(SIGNATURE_PNG)
+        sign_shown(self.handover_for(sample), SIGNATURE_PNG)
 
     def hand_over_as_staff(self, samples, department):
         return self.env[MODEL_SAMPLE_HANDOVER].with_user(self.staff.user_id).hand_over(samples.ids, department.id)

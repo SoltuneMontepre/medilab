@@ -11,6 +11,14 @@ const DEPARTMENT_RECEIVERS = {
   "sol_demo.demo_hr_department_microbiology": "demo.microbiology_tester",
 };
 
+// The customer signs a handover record once it was shown to them as its PDF: the signature names the record shown by
+// its preview token.
+export function signShown(recordId, signature) {
+  return callAs(STAFF, "medilab.handover.record", "read", [[recordId], ["preview_token"]]).then(([{ preview_token: token }]) =>
+    callAs(STAFF, "medilab.handover.record", "action_sign", [[recordId], signature, token]),
+  );
+}
+
 // Sample delivery staff print the label of a received sample, after the customer signs for it when no record lists it
 // signed yet, and hand it over to each department that tests it and does not have it yet.
 export function handOver(sample) {
@@ -27,7 +35,7 @@ export function handOver(sample) {
             received_by_id: staff,
             sample_ids: [[0, 0, { sample_id: sample.id, quantity: "1 chai", condition: "good" }]],
           },
-        ]).then((record) => callAs(STAFF, "medilab.handover.record", "action_sign", [[record], SIGNATURE])),
+        ]).then((record) => signShown(record, SIGNATURE)),
       );
       callAs(STAFF, "medilab.test.request", "action_print_labels", [[read.request_id[0]]]);
     }

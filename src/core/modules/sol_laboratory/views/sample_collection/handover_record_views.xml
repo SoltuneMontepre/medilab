@@ -26,6 +26,13 @@
         <field name="arch" type="xml">
             <form duplicate="0">
                 <header>
+                    <button
+                        name="action_open_customer_signing"
+                        type="object"
+                        string="Have the Customer Sign"
+                        class="btn-primary"
+                        invisible="status != 'draft' or not sample_ids or not id"
+                    />
                     <field name="status" widget="statusbar" statusbar_visible="draft,signed" />
                 </header>
                 <sheet>
@@ -74,6 +81,33 @@
                         </page>
                     </notebook>
                 </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_medilab_handover_record_signing_form" model="ir.ui.view">
+        <field name="name">medilab.handover.record.signing.form</field>
+        <field name="model">medilab.handover.record.signing</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="record_id" invisible="1" />
+                <field name="preview_token" invisible="1" />
+                <field name="read_to_end" invisible="1" />
+                <p>The customer reads the handover record to its end, then signs in the box.</p>
+                <widget name="handover_record_preview" />
+                <group invisible="not read_to_end">
+                    <field name="signature" widget="signature" />
+                </group>
+                <footer>
+                    <button
+                        name="action_confirm"
+                        type="object"
+                        string="Sign"
+                        class="btn-success"
+                        invisible="not read_to_end or not signature"
+                    />
+                    <button special="cancel" string="Discard" />
+                </footer>
             </form>
         </field>
     </record>

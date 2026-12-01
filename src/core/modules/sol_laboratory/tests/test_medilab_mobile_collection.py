@@ -68,7 +68,8 @@ class TestMedilabMobileCollection(PhoneCalls, RequestCase):
 
     def sign(self, record_id):
         self.answered(self.confirm_signing(self.staff))
-        body = {"signature": base64.b64encode(SIGNATURE).decode(), "confirmed": True}
+        preview = self.answered(self.on_phone(self.staff, "GET", f"/handover-records/{record_id}/preview"))
+        body = {"signature": base64.b64encode(SIGNATURE).decode(), "confirmed": True, "preview_token": preview["token"]}
         return self.answered(self.on_phone(self.staff, "POST", f"/handover-records/{record_id}/sign", body))
 
     def test_starting_on_the_phone_shows_the_samples_collecting_with_the_draft_record(self):

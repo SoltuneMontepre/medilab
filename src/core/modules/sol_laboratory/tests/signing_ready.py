@@ -76,3 +76,9 @@ def make_ready(person, image=True, authenticator=True, window=True):
         person.signing_confirmed_until = fields.Datetime.now() + timedelta(days=1)
     person.flush_recordset()
     return person.sudo(False)
+
+
+def sign_shown(record, signature):
+    """Have the customer sign a handover record after it was shown to them as its PDF."""
+    record.action_sign(signature, record._preview_token())
+    return record

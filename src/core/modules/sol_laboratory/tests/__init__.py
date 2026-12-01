@@ -61,6 +61,7 @@ from . import (
     test_feasibility_reason_groups,
     test_filestore_bucket,
     test_handover_record,
+    test_handover_record_preview,
     test_handover_record_template,
     test_internal_users,
     test_interruptions,

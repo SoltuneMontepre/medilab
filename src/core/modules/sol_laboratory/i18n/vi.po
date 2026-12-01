@@ -854,6 +854,12 @@ msgid "Add sync rules to any laboratory folder"
 msgstr "Thêm quy tắc đồng bộ vào mọi thư mục phòng thí nghiệm"
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_preview.py:0
+msgid "Add the samples to handover record %s before showing it."
+msgstr "Hãy thêm mẫu vào biên bản giao nhận mẫu %s trước khi cho khách hàng xem."
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__additional_identifiers
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__additional_identifiers
 msgid "Additional Identifiers"
@@ -2237,6 +2243,7 @@ msgstr "Tạo từ máy tính"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_signing__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_item__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_run__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_content__create_uid
@@ -2347,6 +2354,7 @@ msgstr "Người tạo"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_signing__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_item__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_run__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_content__create_date
@@ -2538,6 +2546,13 @@ msgstr "Xác Nhận Của Khách Hàng"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__customer_sample_name
 msgid "Customer's Sample Name"
 msgstr "Tên mẫu của khách hàng"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_preview.py:0
+#: model:ir.model,name:sol_laboratory.model_medilab_handover_record_signing
+msgid "Customer's Signature"
+msgstr "Chữ ký khách hàng"
 
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_customer
@@ -2910,6 +2925,7 @@ msgstr "Cấp dưới trực tiếp"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_change_request_reject_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_committed_date_change_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_department_handover_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_handover_record_signing_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_reject_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_book_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_arrival_form
@@ -3016,6 +3032,7 @@ msgstr "Hiển thị báo cáo PDF mẫu hóa đơn"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_signing__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_item__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_run__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_content__display_name
@@ -4150,6 +4167,37 @@ msgstr "Bàn giao tới phòng ban"
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_preview.py:0
+msgid ""
+"Handover record %s changed after it was shown, or was not shown. Show it to "
+"the customer again before they sign."
+msgstr "Biên bản giao nhận mẫu %s đã thay đổi sau khi cho khách hàng xem, hoặc chưa được cho xem. Hãy cho khách hàng xem lại trước khi ký."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_preview.py:0
+msgid "Handover record %s is signed; open its PDF instead."
+msgstr "Biên bản giao nhận mẫu %s đã được ký; hãy mở tệp PDF của biên bản."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_handover_record_form
+msgid "Have the Customer Sign"
+msgstr "Cho khách hàng ký"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_signing.py:0
+msgid "Have the customer read the handover record to its end before signing."
+msgstr "Hãy cho khách hàng đọc biên bản giao nhận mẫu đến cuối trước khi ký."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_signing.py:0
+msgid "Have the customer sign in the box."
+msgstr "Hãy cho khách hàng ký vào khung."
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task_collection_trip.py:0
 msgid ""
 "Have the customer sign the handover record of %s before confirming the "
@@ -4312,6 +4360,7 @@ msgstr "Hr trạng thái hiện diện"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_signing__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_item__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_run__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_content__id
@@ -5144,6 +5193,7 @@ msgstr "Hoạt động gần nhất"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_signing__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_item__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_run__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_content__write_uid
@@ -5254,6 +5304,7 @@ msgstr "Cập nhật lần cuối bởi"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_signing__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_item__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_run__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_content__write_date
@@ -7749,6 +7800,12 @@ msgid "Prepare the report's PDF and review it before signing."
 msgstr "Hãy chuẩn bị bản PDF của phiếu kết quả và xem lại trước khi ký."
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__preview_token
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_signing__preview_token
+msgid "Preview Token"
+msgstr "Mã bản xem trước"
+
+#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/views/timeline/timeline_view.xml:0
 msgid "Previous"
@@ -7953,6 +8010,11 @@ msgstr "Dữ liệu thô, tài liệu Office và tệp báo cáo không được
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_permission__action__read
 msgid "Read"
 msgstr "Xem"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_signing__read_to_end
+msgid "Read To End"
+msgstr "Đã đọc đến cuối"
 
 #. module: sol_laboratory
 #: model:medilab.permission,name:sol_laboratory.permission_approval_chain_read_all
@@ -8496,6 +8558,12 @@ msgstr "Phòng ban thử nghiệm"
 #: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
 msgid "Tests Sent"
 msgstr "Phép thử gửi đi"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_handover_record_signing_form
+msgid ""
+"The customer reads the handover record to its end, then signs in the box."
+msgstr "Khách hàng đọc biên bản giao nhận mẫu đến cuối trang, rồi ký vào khung."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -9060,6 +9128,7 @@ msgstr "Xem nhiệm vụ chờ nhận"
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_audit_entry__action__sign
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_permission__action__sign
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_handover_record_signing_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_form_signing
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
 msgid "Sign"
@@ -9077,6 +9146,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_signature
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__signature_attachment_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_signing__signature
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_test_report_document
 msgid "Signature"
@@ -12089,6 +12159,7 @@ msgstr "Thời điểm bàn giao"
 #: model:ir.actions.report,name:sol_laboratory.action_report_handover_record
 #: model:ir.model,name:sol_laboratory.model_medilab_handover_record
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__record_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_signing__record_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 msgid "Handover Record"
@@ -12179,6 +12250,8 @@ msgid "Only an expected sample can be received."
 msgstr "Chỉ mẫu đang chờ mới có thể tiếp nhận."
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/sample_collection/handover_preview/handover_record_preview.xml:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__attachment_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__attachment_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__attachment_id
@@ -21977,7 +22050,7 @@ msgstr "Chữ ký mới"
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_preview.py:0
 msgid ""
 "Only %s, who took the samples, has the customer sign handover record %s."
 msgstr "Chỉ %s, người đã nhận mẫu, mới để khách ký biên bản giao nhận %s."

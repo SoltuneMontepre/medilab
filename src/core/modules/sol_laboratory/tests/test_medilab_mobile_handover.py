@@ -73,7 +73,8 @@ class TestMedilabMobileHandover(PhoneCalls, RequestCase):
         """Have the customer sign on the person's phone, once the person entered a signing code there."""
         if confirmed and not self.phone_of(person).sudo().signing_confirmed_until:
             self.answered(self.confirm_signing(person))
-        return self.on_phone(person, "POST", f"/handover-records/{self.record.id}/sign", body or signature_body())
+        shown = {"preview_token": self.record._preview_token(), **(body or signature_body())}
+        return self.on_phone(person, "POST", f"/handover-records/{self.record.id}/sign", shown)
 
     def phone_of(self, person):
         self.on_phone(person, "GET", "/me")
@@ -121,7 +122,8 @@ class TestMedilabMobileHandover(PhoneCalls, RequestCase):
         self.answered(self.sign(self.staff))
         other = self.signed_in_key(self.staff.user_id, "another-phone", name="Galaxy A55", platform="android")
 
-        refused = self.api("POST", f"/handover-records/{self.record.id}/sign", signature_body(), key=other)
+        body = {**signature_body(), "preview_token": self.record._preview_token()}
+        refused = self.api("POST", f"/handover-records/{self.record.id}/sign", body, key=other)
 
         self.assertApiRefused(ACTION_REFUSED, refused)
         self.assertEqual(self.record.signed_device_id, self.phone_of(self.staff))
@@ -158,7 +160,8 @@ class TestMedilabMobileHandover(PhoneCalls, RequestCase):
         self.answered(self.confirm_signing(self.staff))
         other = self.signed_in_key(self.staff.user_id, "another-phone", name="Galaxy A55", platform="android")
 
-        refused = self.api("POST", f"/handover-records/{self.record.id}/sign", signature_body(), key=other)
+        body = {**signature_body(), "preview_token": self.record._preview_token()}
+        refused = self.api("POST", f"/handover-records/{self.record.id}/sign", body, key=other)
 
         self.assertApiRefused(CONFIRMATION_REQUIRED, refused)
         self.assertEqual(self.record.status, "draft")

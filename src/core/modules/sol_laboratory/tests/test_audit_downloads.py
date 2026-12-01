@@ -3,6 +3,7 @@ from odoo.tests import HttpCase, new_test_user, tagged
 
 from .audit_case import AuditLookup
 from .request_case import RequestCase
+from .signing_ready import sign_shown
 from odoo.addons.sol_laboratory.constants.models import MODEL_IR_ATTACHMENT
 from odoo.addons.sol_laboratory.constants.xml_ids import SAMPLE_LABEL_REPORT
 
@@ -16,7 +17,7 @@ class TestAuditDownloads(AuditLookup, RequestCase, HttpCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.report = cls.env.ref(SAMPLE_LABEL_REPORT)
-        cls.handover_for(cls.sample).action_sign(b"signature-bytes")
+        sign_shown(cls.handover_for(cls.sample), b"signature-bytes")
         # A label prints only for a received sample.
         cls.sample.write({"status": "received", "received_at": fields.Datetime.now()})
         new_test_user(cls.env, login=LOGIN, password=LOGIN, groups="sol_laboratory.group_role_administrator")

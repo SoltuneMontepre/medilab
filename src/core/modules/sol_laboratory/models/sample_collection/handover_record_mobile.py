@@ -1,3 +1,4 @@
+import base64
 from typing import TYPE_CHECKING
 
 from odoo import api, models
@@ -123,7 +124,14 @@ class HandoverRecordMobile(models.Model, HandoverRecordMobileBase):
             raise LaboratoryFileError(
                 PERMISSION_DENIED, self.env._("You may not have handover record %s signed.", self.code)
             )
-        self._sign(_decoded_signature(self.env, values["signature"]), device)
+        signature = _decoded_signature(self.env, values["signature"])
+        self._check_shown(values["preview_token"])
+        self._sign(signature, device)
+
+    def _mobile_preview(self):
+        """The draft record as the PDF that will be issued, in base64, with the token signing it needs."""
+        self.ensure_one()
+        return {"token": self._preview_token(), "pdf": base64.b64encode(self._preview_pdf()).decode()}
 
 
 def _decoded_signature(env, data):
