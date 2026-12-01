@@ -4,22 +4,24 @@ The state diagrams of the detailed design in the capstone report, one per design
 
 ## Reading a diagram
 
-- A black dot starts a lifecycle and a ringed dot ends it.
+- A black dot starts a lifecycle and a ringed dot ends it; each final state has its own.
 - A box is a state and an arrow is the event that moves the record to its next state.
 - A frame holds the lifecycle of one record when a figure shows more than one.
 
 ## Files
 
 - [final](final): the picture of each diagram, named with its figure number in the report.
-- [mermaid.json](mermaid.json): the black-and-white theme of the pictures, with lines drawn at right angles.
+- [build.mjs](build.mjs): the script that writes the pictures.
 
 ## Changing a diagram
 
-Edit its Mermaid block here, then write the pictures from this folder with the build of the [sequence diagrams](../sequence-diagram/readme.md):
+Edit its Mermaid block here, then write the pictures from this folder:
 
 ```bash
-node ../sequence-diagram/build.mjs .
+node build.mjs
 ```
+
+The build lays each diagram out itself instead of drawing it with Mermaid: lines at right angles, every label inside its frame and no two lines on top of each other. It reads frames, states, start and end dots and labelled arrows, written as in the blocks below. It needs Node.js with npm, which fetches the ELK layout library on the first run, and a Chromium browser, whose path `BROWSER` can give.
 
 ## Figure 4.3.1.3 Quotation and order management
 

@@ -14,6 +14,7 @@ The sequence diagrams of the detailed design in the capstone report, one per des
 - [final](final): the picture of each diagram, named with its figure number in the report.
 - [mermaid.json](mermaid.json): the black-and-white theme of the pictures.
 - [build.mjs](build.mjs): the script that writes the pictures.
+- [picture.mjs](picture.mjs): the step that turns a drawing into a picture, shared with the state diagrams.
 
 ## Changing a diagram
 
@@ -23,7 +24,7 @@ Edit its Mermaid block here, then write the pictures from this folder:
 node build.mjs
 ```
 
-The build draws each diagram with Mermaid, lengthens the arrows so they touch the bars, keeps the labels clear of the lines and names each picture after its heading. Given another folder, it builds the diagrams of that folder's readme. It needs Node.js and a Chromium browser, whose path `BROWSER` can give.
+The build draws each diagram with Mermaid, lengthens the arrows so they touch the bars, keeps the labels clear of the lines and names each picture after its heading. It needs Node.js and a Chromium browser, whose path `BROWSER` can give.
 
 ## Figure 4.3.1.2 Quotation and order management
 
