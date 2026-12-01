@@ -120,6 +120,9 @@ class Signature(models.Model, SignatureBase):
         # A signature stays in the record whoever signed it, so it never stops its signer from being archived.
         return Domain.FALSE
 
+    def _files_locked(self):
+        return True
+
     def _withdraw(self, process_completed=False):
         for signature in self:
             signature._check_withdrawable(process_completed)

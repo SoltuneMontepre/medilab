@@ -71,7 +71,7 @@ class TestMedilabMobileHandover(PhoneCalls, RequestCase):
 
     def sign(self, person, body=None, confirmed=True):
         """Have the customer sign on the person's phone, once the person entered a signing code there."""
-        if confirmed:
+        if confirmed and not self.phone_of(person).sudo().signing_confirmed_until:
             self.answered(self.confirm_signing(person))
         return self.on_phone(person, "POST", f"/handover-records/{self.record.id}/sign", body or signature_body())
 

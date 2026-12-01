@@ -1,6 +1,6 @@
 from psycopg2 import IntegrityError
 
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.fields import Command
 from odoo.tests import Form, new_test_user, tagged
 from odoo.tests.form import O2MProxy
@@ -147,10 +147,17 @@ class TestHandoverRecord(RequestCase):
         self.record.action_sign(SIGNATURE_PNG)
 
         staff_image = self.record.sudo().staff_signature_attachment_id
+        customer_image = self.record.sudo().signature_attachment_id
         person_image = self.record.received_by_id._signing_image()
         self.assertEqual(bytes(staff_image.raw), bytes(person_image.raw))
         self.assertEqual((staff_image.res_model, staff_image.res_id), (MODEL_HANDOVER_RECORD, self.record.id))
         self.assertNotEqual(staff_image, person_image)
+        self.assertEqual(bytes(staff_image.with_user(self.editor).raw), bytes(person_image.raw))
+        self.assertEqual(bytes(customer_image.with_user(self.editor).raw), SIGNATURE_PNG)
+        outsider = new_test_user(self.env, login="handover.outsider", groups="base.group_user")
+        for image in (staff_image, customer_image):
+            with self.subTest(attachment=image.name), self.assertRaises(AccessError):
+                image.with_user(outsider).check_access("read")
 
     def test_only_the_staff_member_who_took_the_samples_has_the_customer_sign(self):
         other = make_ready(

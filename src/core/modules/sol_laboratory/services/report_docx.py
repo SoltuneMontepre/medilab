@@ -111,7 +111,7 @@ def details(rows):
 def signatures(signers):
     """A block of a block binding: each signer's level over the room to sign and the signer's name, side by side. A
     signer is (level, name), or (level, name, picture) with the signature to print in that room: its bytes, or its key
-    in the images fill() gets."""
+    in the images fill() gets, or (level, name, picture, signed_on) with the signing time printed under the name."""
     return ("signatures", [tuple(signer) for signer in signers])
 
 
@@ -391,10 +391,10 @@ def _signatures(signers, media=None):
     for start in range(0, len(signers), SIGNERS_PER_ROW):
         line = etree.SubElement(grid, _w("tr"))
         etree.SubElement(etree.SubElement(line, _w("trPr")), _w("cantSplit"))
-        for (level, name, *picture), width in zip(signers[start : start + SIGNERS_PER_ROW], widths, strict=False):
+        for (level, name, *rest), width in zip(signers[start : start + SIGNERS_PER_ROW], widths, strict=False):
             cell = _cell(line, width)
             cell.append(_paragraph(level, bold=True, align=CENTER))
-            data = picture[0] if picture else None
+            data = rest[0] if rest else None
             if media and isinstance(data, str):
                 data = media.images.get(data)
             signed = _picture(data, media) if data and media else None
@@ -405,6 +405,8 @@ def _signatures(signers, media=None):
                 for _line in range(3):
                     cell.append(_paragraph(""))
             cell.append(_paragraph(name, bold=True, align=CENTER))
+            if len(rest) > 1 and rest[1]:
+                cell.append(_paragraph(rest[1], align=CENTER))
     return grid
 
 

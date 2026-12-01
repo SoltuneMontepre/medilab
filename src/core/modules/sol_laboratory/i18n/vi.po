@@ -13052,7 +13052,6 @@ msgstr "Đánh dấu đã nhận"
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__method
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
 msgid "Method"
@@ -21854,3 +21853,73 @@ msgstr "Không thể chọn %s: thầu phụ đã lưu trữ."
 #: code:addons/sol_laboratory/models/master_data/parameter_method.py:0
 msgid "It cannot be ordered online; contact Sales."
 msgstr "Không thể đặt trực tuyến; vui lòng liên hệ bộ phận kinh doanh."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/person_signature.py:0
+msgid "Enter your password to set up your signing authenticator."
+msgstr "Nhập mật khẩu của bạn để thiết lập ứng dụng xác thực ký."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/signing_confirmation.py:0
+msgid "Only a person of the laboratory signs documents."
+msgstr "Chỉ nhân sự của phòng thí nghiệm mới ký được tài liệu."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/person_signature.py:0
+msgid ""
+"Only an administrator removes a signature or resets a signing authenticator."
+msgstr ""
+"Chỉ quản trị viên mới xóa được chữ ký hoặc đặt lại ứng dụng xác thực ký."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_my_signature__password
+msgid "Password"
+msgstr "Mật khẩu"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__signing_totp_last_counter
+msgid "Signing Totp Last Counter"
+msgstr "Bộ đếm mã xác thực ký gần nhất"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/person_signature.py:0
+msgid "The password is wrong."
+msgstr "Mật khẩu không đúng."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_candidate_stamp.py:0
+#: code:addons/sol_laboratory/models/testing/test_report_issue.py:0
+msgid ""
+"The prepared PDF has no box for the report's signatures; prepare the PDF "
+"again before signing."
+msgstr ""
+"Bản PDF đã chuẩn bị chưa có ô cho chữ ký của phiếu kết quả; hãy chuẩn bị lại"
+" PDF trước khi ký."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_candidate_stamp.py:0
+msgid ""
+"The report's signatures could not be stamped on its PDF; prepare the PDF "
+"again."
+msgstr ""
+"Không đóng được chữ ký của phiếu kết quả lên bản PDF; hãy chuẩn bị lại PDF."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/services/signing_confirmation.py:0
+msgid "The signature image has too many pixels; use a smaller image."
+msgstr "Ảnh chữ ký có quá nhiều điểm ảnh; hãy dùng ảnh nhỏ hơn."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/person_signature.py:0
+msgid ""
+"This code was already used. Wait for the next code your authenticator shows."
+msgstr ""
+"Mã này đã được sử dụng. Hãy đợi mã tiếp theo trên ứng dụng xác thực của bạn."

@@ -51,7 +51,8 @@ class TestReport(models.Model, TestReportBase):
         return level
 
     def _check_signable_candidate(self):
-        """The prepared PDF the signer signs: the one they reviewed, still matching the report's sources."""
+        """The prepared PDF the signer signs: the one they reviewed, with its signature box and still matching the
+        report's sources."""
         candidate = self._candidate()
         if not candidate:
             raise UserError(self.env._("Prepare the report's PDF and review it before signing."))
@@ -59,6 +60,12 @@ class TestReport(models.Model, TestReportBase):
         if reviewed and reviewed != candidate.id:
             raise UserError(
                 self.env._("A new PDF of the report was prepared since you opened it; review it before signing.")
+            )
+        if not candidate.sudo().signature_box:
+            raise UserError(
+                self.env._(
+                    "The prepared PDF has no box for the report's signatures; prepare the PDF again before signing."
+                )
             )
         if not candidate._is_current():
             raise UserError(

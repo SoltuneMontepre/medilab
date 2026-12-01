@@ -376,6 +376,7 @@ describe("WF-06 feature acceptance criteria", () => {
         refAs(ADMIN, BY_EMAIL).then((report) => {
           reportHtml(report).should((html) => {
             expect(html).to.contain(head);
+            expect(html).to.contain("data:image/png;base64,");
             expect(html).not.to.contain(tester);
           });
           callAs(
@@ -383,12 +384,22 @@ describe("WF-06 feature acceptance criteria", () => {
             "medilab.signature",
             "search_read",
             [[["document_model", "=", REPORT], ["document_id", "=", report.id], ["decision", "=", "signed"], ["withdrawn_at", "=", false]]],
-            { fields: ["signer_name"] },
+            { fields: ["signer_name", "signature_attachment_id"] },
           ).then((signatures) => {
             const names = signatures.map((row) => row.signer_name);
             expect(names).to.include(labHead);
             expect(names).not.to.include(tester);
+            for (const row of signatures) {
+              expect(row.signature_attachment_id, `signature image of ${row.signer_name}`).to.be.an("array");
+            }
           });
+          readAs(report, ["attachment_id"])
+            .then(({ attachment_id }) => downloaded(`/web/content/${attachment_id[0]}?download=true`))
+            .then((pdfBase64) => {
+              const pdfLatin1 = Cypress.Buffer.from(pdfBase64, "base64").toString("latin1");
+              expect(pdfLatin1).to.contain("/Subtype /Image");
+              expect(pdfLatin1).not.to.contain("MEDILABSIGNATURES");
+            });
         });
       },
     );

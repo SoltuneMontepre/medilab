@@ -10179,7 +10179,6 @@ msgstr ""
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__method
 msgid "Method"
 msgstr ""
 
@@ -21241,4 +21240,69 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/master_data/parameter_method.py:0
 msgid "It cannot be ordered online; contact Sales."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/person_signature.py:0
+msgid "Enter your password to set up your signing authenticator."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/signing_confirmation.py:0
+msgid "Only a person of the laboratory signs documents."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/person_signature.py:0
+msgid ""
+"Only an administrator removes a signature or resets a signing authenticator."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_my_signature__password
+msgid "Password"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__signing_totp_last_counter
+msgid "Signing Totp Last Counter"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/person_signature.py:0
+msgid "The password is wrong."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_candidate_stamp.py:0
+#: code:addons/sol_laboratory/models/testing/test_report_issue.py:0
+msgid ""
+"The prepared PDF has no box for the report's signatures; prepare the PDF "
+"again before signing."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_candidate_stamp.py:0
+msgid ""
+"The report's signatures could not be stamped on its PDF; prepare the PDF "
+"again."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/services/signing_confirmation.py:0
+msgid "The signature image has too many pixels; use a smaller image."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/person_signature.py:0
+msgid ""
+"This code was already used. Wait for the next code your authenticator shows."
 msgstr ""
