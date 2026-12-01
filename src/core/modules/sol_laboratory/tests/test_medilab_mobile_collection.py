@@ -8,6 +8,7 @@ from .request_case import RequestCase
 from odoo.addons.sol_laboratory.constants.laboratory_files import NOT_FOUND, PERMISSION_DENIED
 from odoo.addons.sol_laboratory.constants.medilab_mobile import ACTION_REFUSED
 from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE, MODEL_TASK
+from odoo.addons.sol_laboratory.services.record_id import persisted_id
 
 # The customer's handwritten signature as the phone draws it: a PNG.
 SIGNATURE = base64.b64decode(
@@ -136,7 +137,7 @@ class TestMedilabMobileCollection(PhoneCalls, RequestCase):
         self.answered(self.at_site(record_id, self.sample))
         self.sign(record_id)
         self.staff.permission_ids = [
-            Command.unlink(self.env.ref("sol_laboratory.permission_sample_handover_create_all").id)
+            Command.unlink(persisted_id(self.env.ref("sol_laboratory.permission_sample_handover_create_all")))
         ]
 
         refused = self.on_phone(self.staff, "POST", f"/tasks/{self.task.id}/samples-arrived", {})

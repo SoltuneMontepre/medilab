@@ -106,7 +106,7 @@ class HandoverRecordMobile(models.Model, HandoverRecordMobileBase):
         }
         if values.get("actual_count"):
             line_values["actual_count"] = values["actual_count"]
-        line = self.sample_ids.filtered(lambda line: line.sample_id.id == sample.id)
+        line = self.sample_ids.filtered(lambda line: bool(line.sample_id == sample))
         if line:
             line.write(line_values)
         else:
