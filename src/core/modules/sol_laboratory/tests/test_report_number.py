@@ -67,6 +67,8 @@ class TestReportNumber(ReportCase):
     def test_an_abandoned_reservation_is_never_given_again(self):
         self.complete()
         report = self.report().sudo()
+        # Another report took the year's first number.
+        self.reserve(fields.Date.context_today(report.with_context(tz=self.env.company.tz)))
         printing = type(self.env["ir.actions.report"])
         with (
             self.assertRaises(UserError),
@@ -79,7 +81,7 @@ class TestReportNumber(ReportCase):
 
         report._prepare_pdf()
 
-        self.assertRegex(assert_instance(report.code, str), r"^00002\.\d{4}/KQ-VTT$")
+        self.assertRegex(assert_instance(report.code, str), r"^00003\.\d{4}/KQ-VTT$")
 
     def test_the_head_prints_the_number_beside_the_request_code(self):
         self.complete()
