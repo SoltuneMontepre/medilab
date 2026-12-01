@@ -42,7 +42,7 @@ A binding is a content control whose tag is `medilab:` followed by the binding's
 | `verification_qr` | The QR code of the report's verification address ([Verification](digital-signing.md#verification)), filled when the PDF is prepared; on the first page beside the number |
 | `report_date` | The day the PDF is prepared, filled then |
 | `request_code` | The test request's code, labelled Mã số/Code |
-| `customer_name`, `customer_address` | The customer's name and address |
+| `customer_name`, `customer_address` | The name and address of the party on the report that Sales confirmed in the [request details](../functional/ecommerce_module/features/sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22-us-s27), or else the customer's |
 | `received_dates` | The first and last day the reported samples were received |
 | `samples` | For each sample: its name and lab code, sample type, amount received, condition, first recorded analysis start, conclusion, one per line beside its label, and a ruled table with a shaded header row whose rows are numbered: parameter, result, unit, limit and method; a paragraph of its own |
 | `approvers` | The approvers of the reported results side by side, three to a row: each level over the image of the approver's signature, or the room to sign without one, and the approver's name and signing time; a paragraph of its own |

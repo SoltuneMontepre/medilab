@@ -407,16 +407,15 @@ class TestReport(models.Model, TestReportBase):
         """The customer, the dates and the numbers the report starts with."""
         report = self.sudo()
         env = report._print_env()
-        partner = report.request_id.customer_id.partner_id
-        address = (line.strip() for line in partner._display_address(without_name=True).splitlines())
+        name, address = report.request_id._report_party_lines()
         received = sorted(filter(None, report.result_ids.sample_id.mapped("received_at")))
         # The first and the last day samples arrived.
         received_days = [report._laboratory_day(moment) for moment in received[:1] + received[-1:]]
         return {
             "number": report.code or "",
             "request": report.request_id.code,
-            "customer": partner.name,
-            "address": ", ".join(filter(None, address)),
+            "customer": name,
+            "address": address,
             "received": " – ".join(dict.fromkeys(format_date(env, day) for day in received_days)),
             "date": format_date(env, report._report_day()),
         }

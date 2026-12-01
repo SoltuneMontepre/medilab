@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_test_request_form_details" model="ir.ui.view">
+        <field name="name">medilab.test.request.form.details</field>
+        <field name="model">medilab.test.request</field>
+        <field name="inherit_id" ref="sol_laboratory.view_medilab_test_request_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='report_recipient_id']" position="before">
+                <field name="report_party_id" placeholder="The customer" />
+                <field name="delivery_address" invisible="delivery_method == 'in_person'" />
+                <field name="printed_copies" />
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Customer Request" name="customer_request">
+                    <group>
+                        <group>
+                            <field name="purpose" />
+                            <field name="return_untested" />
+                            <field name="return_note" invisible="not return_untested" />
+                        </group>
+                        <group>
+                            <field name="customer_note" />
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

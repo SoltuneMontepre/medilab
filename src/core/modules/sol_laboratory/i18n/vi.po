@@ -22158,3 +22158,78 @@ msgid ""
 "This code was already used. Wait for the next code your authenticator shows."
 msgstr ""
 "Mã này đã được sử dụng. Hãy đợi mã tiếp theo trên ứng dụng xác thực của bạn."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__customer_note
+msgid "Customer Note"
+msgstr "Ghi chú của khách hàng"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form_details
+msgid "Customer Request"
+msgstr "Yêu cầu của khách hàng"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__delivery_address
+msgid "Delivery Address"
+msgstr "Địa chỉ gửi phiếu kết quả"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_request_party__email
+msgid "E-mail"
+msgstr "Email"
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_request_party_edit_all
+msgid "Edit parties on documents"
+msgstr "Sửa bên đứng tên trên chứng từ"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__report_party_id
+msgid "On the Report"
+msgstr "Trên phiếu kết quả"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_request_party_edit_all
+msgid "Permission: request.party.edit.all"
+msgstr "Quyền: request.party.edit.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_request_party_read_all
+msgid "Permission: request.party.read.all"
+msgstr "Quyền: request.party.read.all"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__printed_copies
+msgid "Printed Copies"
+msgstr "Số bản in"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__purpose
+msgid "Purpose of Testing"
+msgstr "Mục đích thử nghiệm"
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_request_party_read_all
+msgid "Read parties on documents"
+msgstr "Xem bên đứng tên trên chứng từ"
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_request_party
+msgid "Request Party"
+msgstr "Bên Đứng Tên"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__return_note
+msgid "Return Note"
+msgstr "Ghi chú trả mẫu"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__return_untested
+msgid "Return Untested Material"
+msgstr "Trả lại phần mẫu không thử"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form_details
+msgid "The customer"
+msgstr "Khách hàng"

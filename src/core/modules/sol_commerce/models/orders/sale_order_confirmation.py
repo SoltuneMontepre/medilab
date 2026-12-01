@@ -364,8 +364,12 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
                 priority=self.priority,
                 turnaround_days=self.turnaround_days,
                 report_recipient=self.partner_id if self.partner_id != self.customer_id else False,
+                report_language=self.report_language or "bilingual",
+                delivery_method=self.delivery_method or "in_person",
+                details=self._test_request_details(),
             )
         )
+        self._copy_invoice_party()
         on_credit = self._qualifies_for_credit(customer)
         self.sudo().on_credit = on_credit
         self._set_status(STATUS_CONFIRMED, {"test_request_id": request.id, "confirmed_at": fields.Datetime.now()})

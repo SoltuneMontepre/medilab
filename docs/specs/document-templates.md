@@ -137,8 +137,8 @@ A PDF printed from a template carries no embedded electronic invoice file, which
 | `invoice_kind` | Advance, final or adjustment | No |
 | `invoice_date`, `due_date` | The day of the invoice and the day it is due | No |
 | `order_number` | The order the invoice bills | No |
-| `customer_name` | The customer's company | Yes |
-| `customer_address`, `customer_tax_id` | The customer's address and the company's tax number | No |
+| `customer_name` | The party on the invoice that Sales confirmed in the [request details](../functional/ecommerce_module/features/sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22-us-s27), or else the customer's company | Yes |
+| `customer_address`, `customer_tax_id` | The address and tax ID of the party on the invoice, or else the customer's address and the company's tax number | No |
 | `lines` | A ruled table of the invoiced lines with numbered rows: parameter or package, quantity, unit price, taxes and amount. A section or a note prints its text alone; a paragraph of its own | Yes |
 | `amount_untaxed`, `amount_total` | The totals, with the currency | Only `amount_total` |
 | `taxes` | The tax collected, one right-aligned line per tax; a paragraph of its own | No |
