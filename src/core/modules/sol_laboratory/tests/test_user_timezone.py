@@ -7,6 +7,7 @@ from odoo.modules.module import load_script
 from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_RES_USERS
+from odoo.addons.sol_laboratory.services.record_id import persisted_id
 
 COMPANY_ZONE = "Asia/Ho_Chi_Minh"
 POST_MIGRATE = Path(__file__).resolve().parents[1] / "migrations" / "20.0.1.70.0" / "post-migrate.py"
@@ -44,7 +45,7 @@ class TestUserTimezone(TransactionCase):
             {"login": "binh.signup", "name": "Nguyen Van Binh", "password": secrets.token_urlsafe()}
         )
 
-        self.assertEqual(self.users.browse(user.id).tz, COMPANY_ZONE)
+        self.assertEqual(self.users.browse(persisted_id(user)).tz, COMPANY_ZONE)
 
     def test_an_invited_contact_gets_the_company_time_zone(self):
         partner = (
