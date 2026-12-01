@@ -94,8 +94,8 @@ function parse(block) {
   return root;
 }
 
-/** The lines of a frame. Where a line would jog round the corner of the state it leaves or reaches, it runs
- * straight into the side of that state instead, when nothing stands in the way. */
+/** The lines of a frame. Where a line would sidestep just before the state it leaves or reaches, it runs
+ * straight on instead, into the side of the state if it comes from beside it, when nothing stands in the way. */
 function route(container) {
   const states = (container.children ?? []).filter((child) => child.kind === "state");
   const lines = new Map((container.edges ?? []).map((edge) => {
@@ -119,13 +119,26 @@ function route(container) {
     if (!state || points.length < 3) return;
     const [on, step, turn, beyond] = points;
     const outside = turn.x < state.x ? "left" : turn.x > state.x + state.width ? "right" : "";
-    if (on.x !== step.x || step.y !== turn.y || !outside || taken.has(id + outside)) return;
+    if (on.x !== step.x || step.y !== turn.y) return;
+    // The stretch to drop must not be the one that carries the label of the line.
+    const labelled = (from, to) => (edge.labels ?? []).some((label) => label.x < Math.max(from.x, to.x) && label.x + label.width > Math.min(from.x, to.x)
+      && label.y < Math.max(from.y, to.y) && label.y + label.height > Math.min(from.y, to.y));
+    if (labelled(on, step) || labelled(step, turn)) return;
+    const rest = beyond && beyond.x === turn.x ? 3 : 2;
+    if (!outside) {
+      // The line already runs above or below the state: drop the sidestep and meet the state where it is.
+      const direct = { x: turn.x, y: on.y };
+      const inside = turn.x > state.x + CLEARANCE && turn.x < state.x + state.width - CLEARANCE;
+      if (inside && free(edge, state, turn, direct)) points.splice(0, rest, direct);
+      return;
+    }
+    if (taken.has(id + outside)) return;
     const middle = state.y + state.height / 2;
     const side = { x: outside === "left" ? state.x : state.x + state.width, y: middle };
     const corner = { x: turn.x, y: middle };
     if (!free(edge, state, turn, corner) || !free(edge, state, corner, side)) return;
     taken.add(id + outside);
-    points.splice(0, beyond && beyond.x === turn.x ? 3 : 2, side, corner);
+    points.splice(0, rest, side, corner);
   };
   for (const [edge, points] of lines) {
     straighten(edge, edge.sources[0], points);
