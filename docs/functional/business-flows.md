@@ -84,34 +84,36 @@ flowchart TD
 ## WF-02 Sample reception and handover
 
 - **Trigger:** samples arrive at the laboratory, sample delivery staff collect them from the customer, or a sample must be collected again after a failed delivery to a subcontractor (WF-05 Outsourced testing).
-- **Result:** every sample is coded, labelled and received, and its testing tasks wait in the queue of each department that tests it.
-- **Stories:** US-SD01, US-SD02, US-SD03, US-SD04, US-SD05, US-SD07, US-SD08, US-SD09, US-SD10, US-SD11, US-SD12, US-HD06, US-HD07.
+- **Result:** every sample is coded, labelled, received into the central store and handed over, and its testing tasks wait in the queue of each department that tests it.
+- **Stories:** US-SD01, US-SD02, US-SD03, US-SD04, US-SD05, US-SD07, US-SD08, US-SD09, US-SD10, US-SD11, US-SD12, US-SD16, US-SD17, US-SD18, US-SD19, US-HD06, US-HD07.
 - **Features:** [F-15](../reports/feature-list/readme.md#f-15-test-requests-and-lab-codes), [F-16](../reports/feature-list/readme.md#f-16-sample-collection-and-handover-record), [F-17](../reports/feature-list/readme.md#f-17-reception-labels-and-department-handover), [F-18](../reports/feature-list/readme.md#f-18-insufficient-and-rejected-samples).
-- **States:** sample expected → received, or → on hold → received, or → rejected, decided by its condition before receipt; a sample whose delivery to a subcontractor failed → on hold → received; test request paid → sample received.
+- **States:** sample expected → received → in department, or expected → collecting → received → in department when it is collected at the customer's site, or → on hold → received, or → rejected, decided by its condition before receipt; a sample whose delivery to a subcontractor failed → on hold → received; test request paid → sample received; handover to a department delivering → received.
 - **Starts from:** a confirmed order whose test request is paid and expects its samples.
-- **Main path:** The customer brings the samples; sample delivery staff adjust the calculated expected samples to the actual handover, record conditions and differences, obtain the customer's signature, print labels and hand samples to their departments.
+- **Main path:** The customer brings the samples; sample delivery staff adjust the calculated expected samples to the actual handover, record conditions and differences, show the customer the handover record and obtain their signature, receive the samples into the central store, print labels and hand the samples over to their departments, which record their receipt.
 - **Alternative paths:**
-  - WF-02-A1: Sample delivery staff claim the collection task sales started on the confirmed order and collect the samples at the customer's site, take photos through the web interface and obtain the customer's confirmation signature. Collection feasibility includes the configurable travel buffer, 60 minutes by default.
-  - WF-02-A3: A sample tested by two departments is handed to both, and each records its own receipt.
+  - WF-02-A1: Sample delivery staff claim the collection task sales started on the confirmed order and do the collection in Medilab Mobile: they start the collection when they leave, which sets the samples to collecting, record each sample's state, amount, condition and photos at the customer's site, show the customer the handover record and obtain their confirmation signature, and confirm the arrival back at the laboratory, which receives the samples. They print the labels on the web and hand the samples over by scanning them. Collection feasibility includes the configurable travel buffer, 60 minutes by default.
+  - WF-02-A3: A sample tested by two departments has one handover to each, and each records its own receipt.
 - **Exceptions:**
   - WF-02-E1: An insufficient sample goes on hold; the head of department asks for more; the collection task brings it back to received.
   - WF-02-E2: A mistake in a signed handover record is corrected with a new record; the old one is kept.
   - WF-02-E3: Fewer samples wait for another collection or Sales cancels the missing part.
   - WF-02-E4: Extra samples and excess material are recorded with the actual handover the customer confirms. Testing stays within the agreed scope: they add no test, change no order and stay with the sample until the customer asks for them back; SF-04 Sample retention, return and disposal owns the return.
   - WF-02-E5: A sample whose delivery to a subcontractor failed is requested again: the head of department asks for the same sample, which keeps its lab code and sample tests and waits on hold; its collection task brings it back to received.
-- **Acceptance criteria:** See [Sample delivery staff](laboratory_module/features/sample-delivery-staff.md) and [Head of department](laboratory_module/features/head-of-department.md). An unusable sample is rejected with its condition note and gets no testing task. A person outside the department scanning the label is refused. Confirming a test request without a sample, or a sample without a parameter, is refused. Receiving a sample of a test request that is not paid is refused. With E-commerce, creating a test request without an order is refused. A signed handover record cannot be edited.
+- **Acceptance criteria:** See [Sample delivery staff](laboratory_module/features/sample-delivery-staff.md) and [Head of department](laboratory_module/features/head-of-department.md). An unusable sample is rejected with its condition note and gets no testing task. A person outside the department scanning the label is refused. Confirming a test request without a sample, or a sample without a parameter, is refused. Receiving a sample of a test request that is not paid is refused. With E-commerce, creating a test request without an order is refused. A signed handover record cannot be edited. Printing the label of a sample not yet received is refused, and so is confirming the arrival of a collection whose handover record is unsigned.
 
 ```mermaid
 flowchart TD
     subgraph lane5 ["Customer"]
         c1[Hand over the samples]
-        c2[Confirm actual samples and sign the record]
+        c2[Read the handover record, confirm actual samples and sign]
     end
     subgraph lane6 ["Sample delivery staff"]
+        d0[Start the collection at the customer's site] --> d1
         d1[Adjust expected samples and record differences] --> d2{Condition?}
-        d2 -->|good| d3[Record receipt, time, amount and storage]
+        d2 -->|good| d3[Record time, amount and condition]
         d2 -->|insufficient| d7[Put on hold]
-        d4[Print label and hand accepted samples to departments]
+        d5[Receive into the central store; confirm the arrival of a collection]
+        d4[Print labels and hand the samples over to each department]
         d8[Collect more sample]
     end
     subgraph lane7 ["Head of department"]
@@ -121,7 +123,7 @@ flowchart TD
     end
     c1 --> d1
     d2 -->|unusable| reject[Reject sample] --> rejected([Sample rejected])
-    d3 --> c2 --> d4 --> h2 --> done([Testing tasks in department queues])
+    d3 --> c2 --> d5 --> d4 --> h2 --> done([Testing tasks in department queues])
     c2 -.->|extra samples or excess material| keep[Kept with the sample, no test added; returned on request] --> sf04([SF-04 Sample retention, return and disposal])
     d7 --> h1 --> d8 --> d1
     wf05([WF-05: delivery to the subcontractor failed]) --> h3 --> d8
@@ -296,13 +298,14 @@ flowchart TD
 - **Features:** [F-43](../reports/feature-list/readme.md#f-43-report-signing-and-digital-signature), [F-45](../reports/feature-list/readme.md#f-45-report-delivery-and-download), [F-47](../reports/feature-list/readme.md#f-47-notifications-and-preferences), [F-49](../reports/feature-list/readme.md#f-49-languages-and-bilingual-reports).
 - **States:** test report draft → signing → issued (→ replaced), where signing retains final internal approval while required digital signing is pending; test request completed → reported and order completed only on issue.
 - **Starts from:** test requests whose sample tests are all approved or cancelled, with their draft reports.
-- **Main path:** MediLab fills the draft from an available template version and approved business data, validates it and prepares the read-only PDF with its reserved number, and the Lab Head is notified. Nobody edits the draft. The Lab Head reviews that PDF, its approved results and any requested regulation basis, then gives final internal approval. With digital signing enabled, MediLab digitally signs that same PDF and stores it before issuing the report. Issue makes the reserved number official, updates the request and order, and enables delivery and customer notification.
+- **Main path:** MediLab fills the draft from an available template version and approved business data, validates it and prepares the read-only PDF with its reserved number and the QR code of its verification address, and the Lab Head is notified. Nobody edits the draft. The Lab Head reviews that PDF, its approved results and any requested regulation basis, then gives final internal approval. With digital signing enabled, MediLab digitally signs that same PDF and stores it before issuing the report. Issue makes the reserved number official, updates the request and order, and enables delivery and customer notification.
 - **Alternative paths:**
   - WF-06-A1: The report is delivered in person or by post; recording it sends no e-mail.
   - WF-06-A2: The request asks for an English, a Vietnamese or a bilingual report.
   - WF-06-A3: A request with a cancelled test issues a report without it.
   - WF-06-A4: With digital signing disabled, MediLab stores the reviewed PDF without a digital signature and issues it after final internal approval.
   - WF-06-A5: The Lab Head chooses a different available template; MediLab prepares a new PDF, which needs fresh review. A draft with signatures must first follow the permitted withdrawal order.
+  - WF-06-A7: Anyone holding the report scans its QR code and opens its verification page, which shows the issued PDF as stored, or that the report was replaced and by which number.
   - WF-06-A6: A customer collecting the report in person asks for the extra samples or excess material back; sample delivery staff return them and record what, when, by whom and to whom, without changing the sample's state.
 - **Exceptions:**
   - WF-06-E1: Viettel Sign is unavailable or cannot complete signing: keep the internal approvals and the reviewed PDF, leave the report unissued and retry that same PDF. Issue and notify only after the signed PDF is stored; a replacement leaves the previous report current until then.

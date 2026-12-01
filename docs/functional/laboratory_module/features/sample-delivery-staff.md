@@ -11,6 +11,9 @@ Sample delivery staff (nhân viên giao nhận mẫu) collect samples at the cus
 - **US-SD03** As sample delivery staff, I want to mark a collection task done when the samples are collected, so that the laboratory expects them.
 - **US-SD04** As sample delivery staff, I want to take photos of a sample when I collect or receive it, so that its state is on record.
 - **US-SD05** As sample delivery staff, I want the customer to sign a handover record when they hand samples over, so that both sides have proof of what was handed over.
+- **US-SD16** As sample delivery staff, I want to start a collection when I leave for the customer's site and confirm when the samples are back at the laboratory, so that everyone sees where the samples are.
+- **US-SD17** As sample delivery staff, I want to record each sample's state, amount, condition and photos at the customer's site on my phone, so that I enter them once, where I see the sample.
+- **US-SD18** As sample delivery staff, I want to show the customer the handover record as it will be issued before they sign, so that they sign what they have read.
 
 ### Receiving samples
 
@@ -20,6 +23,7 @@ Sample delivery staff (nhân viên giao nhận mẫu) collect samples at the cus
 - **US-SD10** As sample delivery staff, I want to record a sample that cannot be tested as unusable, with the reason, so that the system rejects it and nobody works on it.
 - **US-SD11** As sample delivery staff, I want to put an insufficient sample on hold and report it to the head of department, so that it can be collected again.
 - **US-SD12** As sample delivery staff, I want to hand a received sample over to each department that tests it, so that every department knows it has the sample.
+- **US-SD19** As sample delivery staff, I want to hand labelled samples over to a department by scanning their labels on my phone, so that the handover is recorded where the samples change hands.
 
 ### Carrying outsourced samples
 
@@ -35,7 +39,7 @@ Sample delivery staff (nhân viên giao nhận mẫu) collect samples at the cus
 
 ## II. Feature details
 
-### 1. Collecting samples (US-SD01 to US-SD05)
+### 1. Collecting samples (US-SD01 to US-SD05, US-SD16 to US-SD18)
 
 Sample collection tasks follow [SH-10](../../shared.md#sh-10-tasks-and-to-do-list); reminders follow [SH-11](../../shared.md#sh-11-schedules-and-reminders).
 
@@ -44,9 +48,11 @@ Sample collection tasks follow [SH-10](../../shared.md#sh-10-tasks-and-to-do-lis
 | Scheduled task | Sales schedules a sample collection task on a confirmed order with **Start sample collection**: one task of the order's test request, in the shared queue of sample delivery staff, planned from the appointment Sales agreed with the customer to its end, 60 minutes later by default, at the place Sales entered, by default the customer's address. Its note gives whom to contact, the expected samples and, when the balance falls due before or at collection, the amount still due. The claimer's calendar event shows the place and the note and links to the test request. Sample delivery staff claim it; one nobody has claimed a day before its appointment is raised with the order's salesperson. Receiving the last expected sample of the request marks the task done. An order has at most one open collection task. The administrator routes the Sample collection task type to the role of sample delivery staff. A head of department's request to collect a sample again schedules one too. |
 | Travel time | Reserve a configurable travel buffer between collection appointments, 60 minutes by default, when checking whether the staff member can take them: claiming or being assigned a collection closer than the buffer to another of their open collections is refused. |
 | Done by hand   | The task is marked done once the samples are collected.                                                           |
-| Photos | Attach sample photos through the web interface when collecting or receiving a sample. Testers never see them. |
+| Collection trip | Everything a collection needs is done in [Medilab Mobile](../applications/medilab-mobile.md#collecting-and-receiving-samples-us-sd04-us-sd05-us-sd16-to-us-sd19); the web shows it and offers the same actions. **Start collection** on the claimed task, pressed when leaving for the site, sets the request's expected samples to collecting (đang đi lấy mẫu tại khách hàng). **Samples arrived** (mẫu đã về đến đơn vị), pressed back at the laboratory once the handover record is signed, receives every sample the record lists in good condition, with the state, amount and condition note the record holds and the storage place staff may enter, and asks for none of them again. A sample recorded as unusable at the site is rejected, and an insufficient one is put on hold, when the record is signed. The lists of test requests and samples filter by these statuses. |
+| At the site | For each sample collected, staff record its physical state, the amount, its condition (good, unusable or insufficient) with a note, and its photos. These are the record's actual samples and conditions. |
+| Photos | Attach sample photos when collecting or receiving a sample, through the web interface or with the phone's camera. Testers never see them. |
 | Sampling location | When a sample is collected or received, the location it was taken from, such as sampling point RO-01, can be chosen from the locations. |
-| Handover record | Record the staff member, appointment and collection time, actual samples and amounts, conditions, differences from the order, the customer's signature and the signature of the staff member who took the samples, applied from their account ([SH-04](../../shared.md#sh-04-signatures-and-digital-signing)). Choosing the request lists its samples still to be handed over, including those handed over short; samples are not created from the record. A request can have several collections. Email the signed PDF, which shows both signatures; correct a signed record by a new record, preserving the old one. The PDF opens with the laboratory's letterhead and the record's number, lists the samples in a numbered ruled table, and ends with both parties side by side: who handed over and who received, each with their signature. On an installation with ONLYOFFICE it prints from the laboratory's own [handover record template](../../../specs/document-templates.md#handover-record), in the customer's language. |
+| Handover record | Record the staff member, appointment and collection time, actual samples and amounts, conditions, differences from the order, the customer's signature and the signature of the staff member who took the samples, applied from their account ([SH-04](../../shared.md#sh-04-signatures-and-digital-signing)). Choosing the request lists its samples still to be handed over, including those handed over short; samples are not created from the record. Before the customer signs, staff show them the record as the PDF that will be issued, with what was just recorded; the customer can sign only after reaching its end. A request can have several collections. Email the signed PDF, which shows both signatures; correct a signed record by a new record, preserving the old one. The PDF opens with the laboratory's letterhead and the record's number, lists the samples in a numbered ruled table, and ends with both parties side by side: who handed over and who received, each with their signature. On an installation with ONLYOFFICE it prints from the laboratory's own [handover record template](../../../specs/document-templates.md#handover-record), in the customer's language. |
 | Actual samples | Adjust the expected samples calculated from method sampling requirements to what is actually handed over for customer confirmation, including extra samples and excess material. Fewer samples wait for another collection or Sales cancels the missing part. Testing stays within the agreed scope: extra samples and excess material add no test and stay with the sample until the customer asks for them back ([Returning samples](#5-returning-samples-us-sd15)). |
 
 Acceptance criteria:
@@ -60,10 +66,14 @@ Acceptance criteria:
 - One request can record several collections and their differences from expected samples.
 - Extra samples and excess material recorded at handover add no sample test.
 - Signing a handover record stores the customer's signature, the receiving staff member's signature, when and on which device it was signed, and emails the PDF to the customer.
+- Starting a collection sets the expected samples of its request to collecting; a sample the customer brings to the laboratory is never collecting.
+- Confirming the arrival before the handover record is signed is refused; after it, the samples the record lists in good condition are received with the record's state, amount and condition, and no receipt form asks for them again.
+- A sample recorded as unusable at the site is rejected when the record is signed, and an insufficient one is on hold; neither is received on arrival.
+- The customer cannot sign before the record's PDF has been shown to its end, and the PDF signed is the one shown.
 - Only the staff member who took the samples has the customer sign, after confirming with their authenticator code.
 - A signed handover record cannot be edited.
 
-### 2. Receiving samples (US-SD07 to US-SD12)
+### 2. Receiving samples (US-SD07 to US-SD12, US-SD19)
 
 Follows the reception rules and the sample lifecycle in the [Laboratory overview](../overview.md#reception).
 
@@ -72,10 +82,10 @@ Follows the reception rules and the sample lifecycle in the [Laboratory overview
 | Test request | With E-commerce, every test request comes from an order sales confirmed ([Sales, Confirmation](../../ecommerce_module/features/sales.md#4-confirmation-us-s12-us-s15)), and nobody creates one without an order. A customer who brings samples to the laboratory goes through sales first. The system confirms the request, while the order tracks its payment or `On credit` status; sample delivery staff do not confirm it. They receive its samples once the request is confirmed and the order has no payment hold; until then the samples wait at reception. Without E-commerce, sample delivery staff create the request, its samples and their ways directly and confirm it. Once a collection is scheduled, the test request shows its appointment, address, collector and the contact to reach, and opens its collection task. |
 | Identification QR | Use only the sample's QR for identification and handover; test requests and handover documents have no separate identification QR. |
 | Return estimate | The test request shows the estimated return date of its samples and parameters. |
-| Label         | The label shows the lab code, the test request's code, the date results are due and a QR code of the lab code, and nothing about the customer. The lab code runs across the top in the largest type, over the QR code beside the request code and the due date; every text fits the 50 × 30 mm label. |
-| Receipt       | Staff first decide the sample's condition: good, unusable or insufficient. Receipt of a sample in good condition records when and by whom it was received, its physical state (solid, liquid, gas or semi-solid), the amount received, its condition note and where it is stored; a sample without a physical state cannot be received. The system rejects an unusable sample; an insufficient one is put on hold. |
+| Label         | The label shows the lab code, the test request's code, the date results are due and a QR code of the lab code, and nothing about the customer. The lab code runs across the top in the largest type, over the QR code beside the request code and the due date; every text fits the 50 × 30 mm label. Labels are printed from the web interface, on the computer the label printer is connected to, and only for a received sample. |
+| Receipt       | Staff first decide the sample's condition: good, unusable or insufficient. Receipt of a sample in good condition records when and by whom it was received, its physical state (solid, liquid, gas or semi-solid), the amount received, its condition note and where it is stored; a sample without a physical state cannot be received. The system rejects an unusable sample; an insufficient one is put on hold. A sample the customer brings is received this way at the counter; one collected at the customer's site is received by **Samples arrived** ([Collecting samples](#1-collecting-samples-us-sd01-to-us-sd05-us-sd16-to-us-sd18)). A received sample waits in the central store, where staff may name its storage place. |
 | Testing tasks | A testing task for each of a sample's tests enters the queue of the department that does the work when that department scans the sample's label. |
-| Handover      | The sample is handed over to each department that tests it; the department records when and by whom it received it.         |
+| Handover to departments | Receiving a sample hands it to nobody. Staff hand labelled, received samples over to a department that tests them (bàn giao tới phòng ban): in Medilab Mobile they scan the labels and choose the department, or on the web they select the samples and the department. Only the departments that test a sample are offered, and a sample tested by two departments needs one handover to each. A handover is delivering until the department records when and by whom it received the sample, then received. The list of handovers shows both statuses. |
 
 Acceptance criteria:
 
@@ -84,11 +94,14 @@ Acceptance criteria:
 - With E-commerce, a test request has no Confirm action for anyone.
 - The customer signs for each sample before its label is printed. For a request delivered in several collections, **Print Labels** prints the samples already covered by a signed handover record. When none has been signed for, staff see a message to obtain the signature.
 - A sample's label shows its lab code, test request code, results due date and QR code, but not the customer or the customer's name for the sample.
-- Recording the receipt of a sample in good condition sets it to received and hands it over to each department that tests it, with no testing task yet; an unusable or insufficient sample is never received first.
+- Recording the receipt of a sample in good condition sets it to received and creates no handover and no testing task; an unusable or insufficient sample is never received first.
+- Printing the label of a sample that is expected or collecting is refused.
+- Handing over a sample that has no printed label, or to a department that tests none of its parameters, is refused.
+- A handover is delivering until its department records the receipt; the first receipt sets the sample to in department.
 - A rejected sample keeps its condition note and gets no testing tasks.
 - A sample received again after a failed subcontract delivery keeps its sample tests and testing tasks and gets no new ones.
 - An insufficient sample is on hold, and its head of department is told.
-- A sample handed over to two departments shows both handovers and which department has received it.
+- A sample tested by two departments is handed over twice, shows both handovers and which department has received it.
 - Scanning identifies the individual sample; the test request and handover document do not add another identification QR.
 
 ### 3. Carrying outsourced samples (US-SD13)

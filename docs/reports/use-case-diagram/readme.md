@@ -75,7 +75,7 @@ The script stops without writing when the tables are inconsistent. It prints the
 | Manage Customer Profiles | Manage Orders and Customers | US-S03 |  |
 | Invite and Deduplicate Customers | Manage Orders and Customers | US-S04 |  |
 | Fix Bounced Email | Manage Orders and Customers | US-S24 |  |
-| Manage Quotations |  |  | [Sales §2](../../functional/ecommerce_module/features/sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22) |
+| Manage Quotations |  |  | [Sales §2](../../functional/ecommerce_module/features/sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22-us-s27) |
 | Prepare Quotation | Manage Quotations | US-S05 |  |
 | Apply Discount | Manage Quotations | US-S06 |  |
 | Send Quotation with Advance | Manage Quotations | US-S07 |  |
@@ -104,13 +104,13 @@ The Head of Sales has no user stories yet; each use case names the rule it comes
 
 | Use case | Part of | Stories | Source |
 | --- | --- | --- | --- |
-| Approve Quotations |  |  | [Sales §2](../../functional/ecommerce_module/features/sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22) |
-| Set Approval Thresholds | Approve Quotations |  | [Sales §2](../../functional/ecommerce_module/features/sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22) |
-| Approve Quotation Above Threshold | Approve Quotations |  | [Sales §2](../../functional/ecommerce_module/features/sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22) |
-| Send Quotation Without Advance | Approve Quotations |  | [Sales §2](../../functional/ecommerce_module/features/sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22) |
+| Approve Quotations |  |  | [Sales §2](../../functional/ecommerce_module/features/sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22-us-s27) |
+| Set Approval Thresholds | Approve Quotations |  | [Sales §2](../../functional/ecommerce_module/features/sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22-us-s27) |
+| Approve Quotation Above Threshold | Approve Quotations |  | [Sales §2](../../functional/ecommerce_module/features/sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22-us-s27) |
+| Send Quotation Without Advance | Approve Quotations |  | [Sales §2](../../functional/ecommerce_module/features/sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22-us-s27) |
 | Allow Ordering on Credit |  |  | [Sales §4](../../functional/ecommerce_module/features/sales.md#4-confirmation-us-s12-us-s15) |
 | Approve Cancellation After Collection |  |  | [Sales §5](../../functional/ecommerce_module/features/sales.md#5-cancellation-us-s16-us-s17) |
-| Recover Mismatched Templates |  |  | [Sales §2](../../functional/ecommerce_module/features/sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22), [E-commerce Administrator §3](../../functional/ecommerce_module/features/admin.md#3-order-templates) |
+| Recover Mismatched Templates |  |  | [Sales §2](../../functional/ecommerce_module/features/sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22-us-s27), [E-commerce Administrator §3](../../functional/ecommerce_module/features/admin.md#3-order-templates) |
 
 ### System
 
@@ -123,7 +123,7 @@ Each use case is a scheduled job (SH-09). A story that describes a job is drawn 
 | Warn of Expiring Registrations |  |  | [Laboratory Administrator §1](../../functional/laboratory_module/features/admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28) |
 | Warn of Expiring Certificate |  |  | [3. Viettel Sign (digital signature)](../../functional/shared.md#3-viettel-sign-digital-signature) |
 | Send Start Reminders |  | US-T04, US-SD02 | [SH-11](../../functional/shared.md#sh-11-schedules-and-reminders) |
-| Expire Unpaid Quotations |  |  | [Sales §2](../../functional/ecommerce_module/features/sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22) |
+| Expire Unpaid Quotations |  |  | [Sales §2](../../functional/ecommerce_module/features/sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22-us-s27) |
 | Remind of Overdue Invoices |  | US-A12 | [Accountant §2](../../functional/ecommerce_module/features/accountant.md#2-payments-us-a06-to-us-a13) |
 | Check Pending Payments |  |  | [2. PayOS (payments)](../../functional/shared.md#2-payos-payments) |
 
@@ -209,12 +209,12 @@ Notifications (US-C07, US-C18) repeats stories of Account and profile and of Tra
 
 | Use case | Part of | Stories | Source |
 | --- | --- | --- | --- |
-| Collect Samples |  |  | [Sample Delivery Staff §1](../../functional/laboratory_module/features/sample-delivery-staff.md#1-collecting-samples-us-sd01-to-us-sd05) |
+| Collect Samples |  |  | [Sample Delivery Staff §1](../../functional/laboratory_module/features/sample-delivery-staff.md#1-collecting-samples-us-sd01-to-us-sd05-us-sd16-to-us-sd18) |
 | View Collection Tasks | Collect Samples | US-SD01 |  |
 | Complete Collection | Collect Samples | US-SD03 |  |
 | Photograph Samples | Collect Samples | US-SD04 |  |
 | Record Customer Handover | Collect Samples | US-SD05 |  |
-| Receive Samples |  |  | [Sample Delivery Staff §2](../../functional/laboratory_module/features/sample-delivery-staff.md#2-receiving-samples-us-sd07-to-us-sd12) |
+| Receive Samples |  |  | [Sample Delivery Staff §2](../../functional/laboratory_module/features/sample-delivery-staff.md#2-receiving-samples-us-sd07-to-us-sd12-us-sd19) |
 | View Expected Samples | Receive Samples | US-SD07 |  |
 | Print Sample Labels | Receive Samples | US-SD08 |  |
 | Record Sample Receipt | Receive Samples | US-SD09 |  |
