@@ -168,6 +168,7 @@ from . import (
     test_location_bookings,
     test_locations,
     test_locations_in_testing,
+    test_login_language,
     test_machine_conditions,
     test_machine_method_migration,
     test_machine_scheduling,

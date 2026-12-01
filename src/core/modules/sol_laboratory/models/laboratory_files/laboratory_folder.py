@@ -40,6 +40,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLE,
 )
 from odoo.addons.sol_laboratory.constants.xml_ids import FOLDER_ADMINISTRATION_GROUP, LABORATORY_FILES_GROUP
+from odoo.addons.sol_laboratory.fields.written_text import WrittenChar
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
 from odoo.addons.sol_laboratory.services.laboratory_paths import is_name, normal_text
 
@@ -47,6 +48,13 @@ if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_laboratory_folder as LaboratoryFolderBase
 else:
     LaboratoryFolderBase = object
+
+
+def _normal_name(value):
+    """The name in one Unicode form, in each language of a name written in every language."""
+    if isinstance(value, dict):
+        return {lang: normal_text(text) for lang, text in value.items()}
+    return normal_text(value)
 
 
 # Thư Mục Phòng Thí Nghiệm
@@ -60,8 +68,8 @@ class LaboratoryFolder(models.Model, LaboratoryFolderBase):
     _audit_children = ("member_ids", "rule_ids", "file_ids")
 
     if not TYPE_CHECKING:
-        # Name people see.
-        name = fields.Char(required=True)
+        # Name people see, in every installed language; a sample's folder is named after its category in each one.
+        name = WrittenChar(required=True, translate=True)
         # Name of the folder, unique for its owner; it is the name the folder was created with and never changes.
         root = fields.Char(required=True, readonly=True)
         # The user who owns the folder.
@@ -124,7 +132,8 @@ class LaboratoryFolder(models.Model, LaboratoryFolderBase):
         administrator = self.env.su or self.env.user.has_group(FOLDER_ADMINISTRATION_GROUP)
         for vals in vals_list:
             vals.update(self._normal_names(vals))
-            vals.setdefault("root", vals.get("name"))
+            if isinstance(vals.get("name"), str):
+                vals.setdefault("root", vals["name"])
             # The laboratory files permission creates folders of one's own; a sample's folders come from the sample.
             if not administrator and (
                 vals.get("owner_id", self.env.uid) != self.env.uid or vals.get("sample_id") or vals.get("category")
@@ -231,7 +240,7 @@ class LaboratoryFolder(models.Model, LaboratoryFolderBase):
     @api.model
     def _normal_names(self, vals):
         # The same name typed on two computers is the same text, whatever Unicode form each one used.
-        return {name: normal_text(vals[name]) for name in ("name", "root") if vals.get(name)}
+        return {name: _normal_name(vals[name]) for name in ("name", "root") if vals.get(name)}
 
     def _check_not_archived(self):
         # There is no unarchiving, so an archived folder is only read; administrators still remove its members.
