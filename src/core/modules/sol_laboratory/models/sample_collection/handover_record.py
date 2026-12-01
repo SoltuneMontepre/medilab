@@ -130,26 +130,19 @@ class HandoverRecord(models.Model, HandoverRecordBase):
         if any(record.status == "signed" for record in self):
             raise UserError(self.env._("A signed handover record cannot be deleted."))
 
-    def action_sign(self, signature):
-        """Record the customer's handwritten signature, as PNG bytes. Only Medilab Mobile's route records the phone it
-        was signed on, from the key that signed the phone in."""
+    def action_sign(self, signature, preview_token):
+        """Record the customer's handwritten signature, as PNG bytes, on the record shown to them as its PDF with the
+        preview token. Only Medilab Mobile's route records the phone it was signed on, from the key that signed the
+        phone in."""
         for record in self:
+            record._check_shown(preview_token)
             record._sign(signature)
 
     def _check_staff_may_sign(self):
         """Refuse having the customer sign unless the person is the staff member who took the samples, with a signature
         image, a signing authenticator and an open signing window."""
         self.ensure_one()
-        person = self.env[MODEL_PERSON]._current()
-        if person != self.sudo().received_by_id:
-            raise UserError(
-                self.env._(
-                    "Only %s, who took the samples, has the customer sign handover record %s.",
-                    self.sudo().received_by_id.name,
-                    self.code,
-                )
-            )
-        person._signing_check_ready()
+        person = self._check_staff_ready()
         if not person._signing_window_open():
             raise SigningConfirmationRequired(
                 self.env._("Enter a code of your signing authenticator before the customer signs.")

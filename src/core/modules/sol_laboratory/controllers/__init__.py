@@ -4,6 +4,7 @@ from . import (
     brevo,
     dispatch_portal,
     email_confirmation,
+    handover_record_preview,
     laboratory_api_attachments,
     laboratory_api_calendar,
     laboratory_api_change_requests,

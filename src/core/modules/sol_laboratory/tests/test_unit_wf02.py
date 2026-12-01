@@ -167,7 +167,11 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
 
     def sign_on_phone(self, record):
         self.answered(self.confirm_signing(self.tai))
-        body = {"signature": base64.b64encode(SIGNATURE).decode(), "confirmed": True}
+        body = {
+            "signature": base64.b64encode(SIGNATURE).decode(),
+            "confirmed": True,
+            "preview_token": record._preview_token(),
+        }
         return self.on_phone(self.tai, "POST", f"/handover-records/{record.id}/sign", body)
 
     def test_a_record_of_a_customer_without_an_email_is_signed_on_the_phone_and_not_emailed(self):

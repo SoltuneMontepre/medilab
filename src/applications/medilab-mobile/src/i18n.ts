@@ -416,6 +416,12 @@ const messages = {
     en: "The customer signed this record, so you can only read it.",
   },
   "handover.sign": { vi: "Cho khách hàng ký", en: "Have the customer sign" },
+  "handover.preview": { vi: "Biên bản sẽ phát hành", en: "The record as it will be issued" },
+  "handover.readToEnd": {
+    vi: "Khách hàng đọc biên bản đến cuối trang để có thể ký.",
+    en: "The customer reads the record to its end to be able to sign.",
+  },
+  "handover.readDone": { vi: "Khách hàng đã đọc đến cuối biên bản.", en: "The customer has read the record to its end." },
   "handover.noAuthenticator": {
     vi: "Bạn cần cài ứng dụng xác thực ký và lưu chữ ký của mình trước khi cho khách hàng ký.",
     en: "Set up your signing authenticator and keep your signature before the customer signs.",

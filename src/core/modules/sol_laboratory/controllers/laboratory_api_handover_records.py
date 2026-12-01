@@ -22,6 +22,12 @@ class LaboratoryApiHandoverRecords(http.Controller):
         return readable(device.env[MODEL_HANDOVER_RECORD].browse(record_id))._mobile_detail()
 
     @laboratory_api_route(
+        "/handover-records/<int:record_id>/preview", ["GET"], "previewHandoverRecord", permission=False
+    )
+    def preview_record(self, device, _body, record_id):
+        return readable(device.env[MODEL_HANDOVER_RECORD].browse(record_id))._mobile_preview()
+
+    @laboratory_api_route(
         "/handover-records/<int:record_id>/samples/<int:sample_id>", ["PUT"], "recordHandoverSample", permission=False
     )
     def record_sample(self, device, body, record_id, sample_id):

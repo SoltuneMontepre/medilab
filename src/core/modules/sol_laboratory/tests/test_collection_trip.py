@@ -3,7 +3,7 @@ from odoo.fields import Command
 from odoo.tests import tagged
 
 from .request_case import RequestCase
-from .signing_ready import SIGNATURE_PNG, make_ready
+from .signing_ready import SIGNATURE_PNG, make_ready, sign_shown
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_HANDOVER_RECORD,
     MODEL_PERMISSION,
@@ -121,7 +121,7 @@ class TestCollectionTrip(RequestCase):
     def test_the_arrival_receives_the_signed_samples_with_the_record_values_and_the_storage_place(self):
         record = self.start()
         self.record(record, self.sample, physical_state="liquid", quantity="3 bottles of 1 L", condition_note="Cold")
-        record.action_sign(SIGNATURE_PNG)
+        sign_shown(record, SIGNATURE_PNG)
 
         received = self.arrive("Fridge 2, shelf B")
 
@@ -142,7 +142,7 @@ class TestCollectionTrip(RequestCase):
         record = self.start()
         self.record(record, self.sample, physical_state="liquid")
         self.record(record, self.second, physical_state="liquid")
-        record.action_sign(SIGNATURE_PNG)
+        sign_shown(record, SIGNATURE_PNG)
 
         self.env[MODEL_SAMPLE_ARRIVAL].with_user(self.staff.user_id).create({"task_id": self.task.id}).action_confirm()
 
@@ -154,7 +154,7 @@ class TestCollectionTrip(RequestCase):
         self.record(record, self.sample, physical_state="liquid", condition="unusable", condition_note="Leaked")
         self.record(record, self.second, condition="insufficient", condition_note="Half a bottle", quantity="500 mL")
 
-        record.action_sign(SIGNATURE_PNG)
+        sign_shown(record, SIGNATURE_PNG)
 
         self.assertEqual((self.sample.status, self.sample.condition_note), ("rejected", "Leaked"))
         self.assertEqual((self.second.status, self.second.received_quantity), ("on_hold", "500 mL"))
@@ -166,7 +166,7 @@ class TestCollectionTrip(RequestCase):
         self.sample.physical_state = False
         record = self.start()
         self.record(record, self.sample)
-        record.action_sign(SIGNATURE_PNG)
+        sign_shown(record, SIGNATURE_PNG)
 
         with self.assertRaisesRegex(UserError, "solid, liquid, gas or semi-solid"):
             self.arrive()
@@ -174,7 +174,7 @@ class TestCollectionTrip(RequestCase):
     def test_only_the_assignee_who_may_receive_samples_confirms_the_arrival(self):
         record = self.start()
         self.record(record, self.sample, physical_state="liquid")
-        record.action_sign(SIGNATURE_PNG)
+        sign_shown(record, SIGNATURE_PNG)
         other = self.person("Tran Van Binh", "binh.trip", STAFF_PERMISSIONS)
 
         with self.assertRaises((AccessError, UserError)):

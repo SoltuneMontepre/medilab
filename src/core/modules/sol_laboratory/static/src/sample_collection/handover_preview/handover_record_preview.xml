@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="sol_laboratory.HandoverRecordPreview">
+        <div class="o_handover_record_preview">
+            <iframe class="o_handover_record_preview_pdf" t-att-src="this.url" title="PDF" t-on-load="this.onLoad"/>
+        </div>
+    </t>
+
+</templates>

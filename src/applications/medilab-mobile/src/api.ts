@@ -469,6 +469,12 @@ export interface HandoverRecord extends HandoverRecordSummary {
   can_sign: boolean;
 }
 
+/** A draft handover record as the PDF that will be issued, in base64, with the token signing it sends back. */
+export interface HandoverPreview {
+  token: string;
+  pdf: string;
+}
+
 export interface HandoverRecordPage {
   records: HandoverRecordSummary[];
   next_after: number | null;

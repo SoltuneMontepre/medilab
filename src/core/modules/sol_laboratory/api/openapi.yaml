@@ -2076,6 +2076,43 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
+  /handover-records/{record_id}/preview:
+    parameters:
+      - name: record_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: previewHandoverRecord
+      tags: [Handover records]
+      summary: Gives the draft record as the PDF that will be issued, which the customer reads before signing.
+      description: |
+        The PDF prints in the customer's language, from the laboratory's template when there is one, with what was
+        recorded and without the signatures yet. `token` fingerprints what the PDF prints; signing sends it back and is
+        refused when the record changed since. A signed record, or one without samples, is refused with
+        `action_refused`; a record the person may not read answers `not_found`.
+      responses:
+        "200":
+          description: The record's PDF and its token.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HandoverPreview"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
   /handover-records/{record_id}/samples/{sample_id}:
     parameters:
       - name: record_id
@@ -2147,7 +2184,8 @@ paths:
         the staff member who took the samples, or one without a signature image or signing authenticator, is refused
         with `action_refused`, and a person who may not edit the record with `permission_denied`. The staff member's
         signature image is recorded with the customer's; while this phone's signing window is closed, signing is
-        refused with `confirmation_required`.
+        refused with `confirmation_required`. `preview_token` is the token of the PDF the customer was shown; a record
+        changed since it was shown is refused with `action_refused`.
       requestBody:
         required: true
         content:
@@ -5140,11 +5178,28 @@ components:
           description: Where the samples are stored in the central store, such as "Fridge 2, shelf B".
           type: [string, "null"]
           maxLength: 200
+    HandoverPreview:
+      type: object
+      additionalProperties: false
+      required: [token, pdf]
+      properties:
+        token:
+          description: Fingerprint of what the PDF prints, which signing sends back.
+          type: string
+        pdf:
+          description: The PDF in base64.
+          type: string
+          contentEncoding: base64
     HandoverSignature:
       type: object
       additionalProperties: false
-      required: [signature, confirmed]
+      required: [signature, confirmed, preview_token]
       properties:
+        preview_token:
+          description: The token of the record's PDF the customer read before signing.
+          type: string
+          minLength: 1
+          maxLength: 128
         signature:
           description: The customer's handwritten signature as a PNG in base64, at most 1 MiB once decoded.
           type: string
