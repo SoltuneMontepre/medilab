@@ -113,7 +113,7 @@ describe("WF-06 Report release", () => {
             step("The issued report has its number and PDF, and its test request is reported");
             expect(issued.status).to.equal("issued");
             expect(issued.code).to.match(/^\d{5}\.\d{4}\/KQ-VTT$/);
-            expect(issued.attachment_id[1]).to.equal(`${issued.code}.pdf`);
+            expect(issued.attachment_id[1]).to.equal(`${issued.code.replace("/", "-")}.pdf`);
             expect(issued.withheld_for_payment).to.equal(false);
             readAs({ model: "medilab.test.request", id: issued.request_id[0] }, ["status"]).its("status").should("eq", "reported");
             callAs(ADMIN, "sale.order", "search_read", [[["test_request_id", "=", issued.request_id[0]]]], {
