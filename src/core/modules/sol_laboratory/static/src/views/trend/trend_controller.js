@@ -8,7 +8,7 @@ import { SearchBar } from "@web/search/search_bar/search_bar";
 import { useSearchBarToggler } from "@web/search/search_bar/search_bar_toggler";
 import { standardViewProps } from "@web/views/standard_view_props";
 
-const GROUP_BY_TYPES = ["groupBy", "dateGroupBy"];
+const GROUP_BY_TYPES = new Set(["groupBy", "dateGroupBy"]);
 
 export class TrendController extends Component {
   static template = "sol_laboratory.TrendView";
@@ -35,7 +35,7 @@ export class TrendController extends Component {
     const { range, interval, seriesGroupBy } = this.model.data;
     const domain = searchModel.globalDomain || [];
     const searchState = searchModel.exportState();
-    searchState.query = searchState.query.filter(({ searchItemId }) => !GROUP_BY_TYPES.includes(searchModel.searchItems[searchItemId]?.type));
+    searchState.query = searchState.query.filter(({ searchItemId }) => !GROUP_BY_TYPES.has(searchModel.searchItems[searchItemId]?.type));
     for (const { searchItemId } of searchState.query) {
       const item = searchState.searchItems[searchItemId];
       if (item?.type === "favorite") {

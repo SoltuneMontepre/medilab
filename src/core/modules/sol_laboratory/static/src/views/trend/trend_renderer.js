@@ -24,6 +24,13 @@ const LONG_LABELS = {
   month: (date) => date.toLocaleString({ month: "long", year: "numeric" }),
 };
 
+// The sign and icon of a change, by the sign of its difference.
+const TRENDS = {
+  1: { sign: "+", icon: "trending_up" },
+  [-1]: { sign: "−", icon: "trending_down" },
+  0: { sign: "", icon: "trending_flat" },
+};
+
 // Formats a measure's values as its field, or its widget, does.
 function makeFormatter(measure, field) {
   if (measure.widget && formatters.contains(measure.widget)) {
@@ -86,12 +93,10 @@ export class TrendCard extends Component {
       tone = direction > 0 === (measure.better === "up") ? "success" : "danger";
     }
     const amount = this.format(Math.abs(delta));
+    const { sign, icon } = TRENDS[direction];
     return {
-      text: _t("%(change)s vs %(period)s", {
-        change: direction > 0 ? `+${amount}` : direction < 0 ? `−${amount}` : amount,
-        period: LONG_LABELS[interval](periods[periods.length - 2]),
-      }),
-      icon: direction > 0 ? "trending_up" : direction < 0 ? "trending_down" : "trending_flat",
+      text: _t("%(change)s vs %(period)s", { change: `${sign}${amount}`, period: LONG_LABELS[interval](periods.at(-2)) }),
+      icon,
       tone,
     };
   }

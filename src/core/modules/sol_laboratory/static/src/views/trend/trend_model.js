@@ -9,8 +9,8 @@ const { DateTime } = luxon;
 
 export const INTERVALS = ["day", "week", "month", "quarter", "year"];
 // Aggregators whose empty period is zero; any other, such as an average, leaves the period without a value.
-const ADDITIVE = ["sum", "count", "count_distinct"];
-const DATE_TYPES = ["date", "datetime"];
+const ADDITIVE = new Set(["sum", "count", "count_distinct"]);
+const DATE_TYPES = new Set(["date", "datetime"]);
 // The first and last day a report shows without a date filter, as ISO dates, such as a chosen period's.
 export const RANGE_FROM = "trend_date_from";
 export const RANGE_TO = "trend_date_to";
@@ -58,7 +58,7 @@ export class TrendModel extends Model {
   defaultRangeOf(searchParams) {
     const filtersDates = new Domain(searchParams.domain)
       .toList()
-      .some((leaf) => Array.isArray(leaf) && DATE_TYPES.includes(this.meta.fields[leaf[0]]?.type));
+      .some((leaf) => Array.isArray(leaf) && DATE_TYPES.has(this.meta.fields[leaf[0]]?.type));
     if (filtersDates) {
       return null;
     }
@@ -163,6 +163,22 @@ export class TrendModel extends Model {
     return String(value);
   }
 
+  // The range's periods, else those from the search's bounds or the records' periods, up to the current one unless
+  // later periods have records.
+  periodsOf(keys, range, { lower, upper }, interval) {
+    if (range) {
+      return this.periodsBetween(range.start, range.end.minus({ milliseconds: 1 }), interval);
+    }
+    const first = lower || (keys.length && DateTime.fromISO(keys[0]));
+    const lastRecord = keys.length ? DateTime.fromISO(keys.at(-1)) : null;
+    const now = DateTime.local();
+    let last = upper || lastRecord;
+    if (last && last > now) {
+      last = lastRecord > now ? lastRecord : now;
+    }
+    return first && last && first <= last ? this.periodsBetween(first, last, interval) : [];
+  }
+
   async fetch(searchParams) {
     const { measures, resModel } = this.meta;
     const interval = this.intervalOf(searchParams);
@@ -176,30 +192,15 @@ export class TrendModel extends Model {
     const read = (groupBy) => this.orm.formattedReadGroup(resModel, domain, groupBy, [...new Set([COUNT, ...aggregates])], { context });
     const [totals, grouped] = await Promise.all([read([dateSpec]), seriesSpecs.length ? read([dateSpec, ...seriesSpecs]) : Promise.resolve([])]);
 
-    let periods = [];
     const keys = totals
       .map((group) => this.periodKey(group[dateSpec], interval))
       .filter(Boolean)
       .sort();
-    if (range) {
-      periods = this.periodsBetween(range.start, range.end.minus({ milliseconds: 1 }), interval);
-    } else {
-      const first = lower || (keys.length && DateTime.fromISO(keys[0]));
-      // Periods after the current one show only when they have records.
-      const lastRecord = keys.length ? DateTime.fromISO(keys[keys.length - 1]) : null;
-      const now = DateTime.local();
-      let last = upper || lastRecord;
-      if (last && last > now) {
-        last = lastRecord && lastRecord > now ? DateTime.max(lastRecord, now) : now;
-      }
-      if (first && last && first <= last) {
-        periods = this.periodsBetween(first, last, interval);
-      }
-    }
+    const periods = this.periodsOf(keys, range, { lower, upper }, interval);
     const index = new Map(periods.map((period, position) => [period.toISODate(), position]));
 
     const cards = measures.map((measure, position) => {
-      const empty = ADDITIVE.includes(this.aggregateOf(measure)) ? 0 : null;
+      const empty = ADDITIVE.has(this.aggregateOf(measure)) ? 0 : null;
       const valuesOf = (groups) => {
         const values = periods.map(() => empty);
         for (const group of groups) {

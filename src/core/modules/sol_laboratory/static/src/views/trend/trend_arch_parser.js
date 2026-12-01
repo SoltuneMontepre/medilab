@@ -12,7 +12,7 @@ export class TrendArchParser {
       if (node.tagName === "trend") {
         archInfo.title = node.getAttribute("string") || "";
         archInfo.dateField = node.getAttribute("date");
-        const months = parseInt(node.getAttribute("months"), 10);
+        const months = Number.parseInt(node.getAttribute("months"), 10);
         if (months > 0) {
           archInfo.months = months;
         }
