@@ -4,10 +4,10 @@ from odoo import http
 from odoo.http import request
 
 from odoo.addons.portal.controllers.portal import CustomerPortal
-from odoo.addons.sol_commerce.controllers.sale_portal import ORDER_COUNTER
+from odoo.addons.sol_commerce.constants.portal import ORDER_COUNTER
 from odoo.addons.sol_laboratory.constants.models import MODEL_CUSTOMER, MODEL_SUBCONTRACT_DISPATCH
+from odoo.addons.sol_laboratory.constants.portal import DISPATCH_COUNTER
 from odoo.addons.sol_laboratory.constants.routes import FRONTEND_PAGE
-from odoo.addons.sol_laboratory.controllers.dispatch_portal import DISPATCH_COUNTER
 from odoo.addons.sol_laboratory.services.request_env import request_env
 
 SUPPORT_ENTRY = "sol_commerce.portal_entry_support"
@@ -21,11 +21,13 @@ ICONS = {
     "/my/addresses": "location_on",
     "/my/security": "lock",
     "/my/notifications": "notifications",
+    "/my/conversations": "forum",
+    "/my/payment_method": "payments",
 }
 DEFAULT_ICON = "article"
 
 
-class PortalHome(CustomerPortal):
+class MedilabPortalHome(CustomerPortal):
     """The portal home lists the person's documents and settings, counted when the page is drawn."""
 
     @http.route(["/my", "/my/home"], type="http", auth="user", **FRONTEND_PAGE)
@@ -44,8 +46,11 @@ class PortalHome(CustomerPortal):
         always = {ORDER_COUNTER} if customer else set()
         if subcontractor:
             always.add(DISPATCH_COUNTER)
-        support = env.ref(SUPPORT_ENTRY)
-        settings = cards.filtered(lambda entry: entry.is_config_card and entry != support)
+        support = env.ref(SUPPORT_ENTRY, raise_if_not_found=False)
+        # A setting with a counter, such as Conversations, shows as a document card.
+        settings = cards.filtered(
+            lambda entry: entry.is_config_card and entry != support and not entry.placeholder_count
+        )
         documents = []
         for entry in cards - settings:
             if entry == support:

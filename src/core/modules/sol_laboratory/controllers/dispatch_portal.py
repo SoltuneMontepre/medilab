@@ -4,11 +4,11 @@ from odoo.http import request
 
 from odoo.addons.portal.controllers.portal import CustomerPortal
 from odoo.addons.sol_laboratory.constants.models import MODEL_SUBCONTRACT_DISPATCH
+from odoo.addons.sol_laboratory.constants.portal import DISPATCH_COUNTER
 from odoo.addons.sol_laboratory.constants.routes import FRONTEND_PAGE
 from odoo.addons.sol_laboratory.models.sample_collection.subcontract_dispatch import SENT_STATUSES
 from odoo.addons.sol_laboratory.services.request_env import request_env
 
-DISPATCH_COUNTER = "dispatch_count"
 # The session key holding why the last result entered on a dispatch page was refused.
 ERROR_KEY = "sol_laboratory_dispatch_error"
 # Address of the subcontractor's list of dispatches.
@@ -33,7 +33,7 @@ class MedilabDispatchPortal(CustomerPortal):
         values.update(
             page_name="dispatches",
             dispatches=dispatches._portal_dispatches(request_env().user, status=status),
-            has_dispatches=bool(self._dispatches()),
+            has_dispatches=bool(dispatches.sudo().search_count(dispatches._portal_domain(request_env().user), limit=1)),
             statuses=[(value, labels[value]) for value in SENT_STATUSES],
             status=status,
         )

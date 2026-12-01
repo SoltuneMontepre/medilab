@@ -30,8 +30,15 @@ class TestPortalHomeSubcontractor(HttpCase, DispatchCase):
 
     def texts(self, path):
         found = self.home().xpath(path)
-        self.assertIsInstance(found, list)
-        return [str(value) for value in found] if isinstance(found, list) else []
+        if not isinstance(found, list):
+            self.fail(f"{path} matches no values.")
+        return [str(value) for value in found]
+
+    def count(self):
+        return [
+            value.strip()
+            for value in self.texts(f"{DISPATCH_CARD}//*[contains(@class, 'o_medilab_home_count')]/text()")
+        ]
 
     def card_text(self):
         return " ".join(self.texts(f"{DISPATCH_CARD}//text()")).split()
@@ -42,16 +49,11 @@ class TestPortalHomeSubcontractor(HttpCase, DispatchCase):
     def test_the_home_counts_the_dispatches_and_those_awaiting_receipt(self):
         dispatch = self.send_dispatch(self.outsource())
 
-        self.assertEqual(
-            [
-                count.strip()
-                for count in self.texts(f"{DISPATCH_CARD}//*[contains(@class, 'o_medilab_home_count')]/text()")
-            ],
-            ["1"],
-        )
+        self.assertEqual(self.count(), ["1"])
         self.assertIn("1 awaiting receipt", " ".join(self.card_text()))
 
         dispatch.action_receive()
+        self.assertEqual(self.count(), ["1"])
         self.assertNotIn("awaiting", self.card_text())
 
     def test_the_home_shows_the_dispatches_before_the_first_one_and_no_customer_card(self):
