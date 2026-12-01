@@ -199,7 +199,7 @@ class TestMachineScheduling(SchedulingCase):
 
         self.assertEqual((booking.starts_at, booking.ends_at), (later, later + 3 * SLOT))
         self.assertEqual((waiting.status, waiting.starts_at), ("proposed", MONDAY))
-        with self.assertRaises(AccessError):
+        with self.assertRaisesRegex(UserError, "The scheduler sets"):
             own.write({"person_id": self.other_tester.id})
         own.action_start()
         with self.assertRaisesRegex(UserError, "Only a scheduled booking can be moved"):

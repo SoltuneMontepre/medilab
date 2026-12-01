@@ -73,6 +73,20 @@ class TestOrderAccess(OrderCase):
         self.assertFalse(invoices_buttons(self.head))
         self.assertTrue(invoices_buttons(invoicing))
 
+    def test_the_laboratory_answers_stay_read_only_on_an_order_sales_may_edit(self):
+        arch = etree.fromstring(self.env[MODEL_SALE_ORDER].with_user(self.sales).get_view(view_type="form")["arch"])
+
+        def readonly(name):
+            # The form's own field, not the invisible copy the view adds for a condition that reads it.
+            node = next(
+                node for node in arch.iter("field") if node.get("name") == name and node.get("invisible") != "True"
+            )
+            return node.get("readonly") or ""
+
+        for name in ("can_perform_reason", "in_time_reason", "turnaround_missing", "unmarked_tests"):
+            self.assertNotIn("order_can_edit", readonly(name), name)
+        self.assertIn("order_can_edit", readonly("requested_date"))
+
     def test_a_salesperson_analyses_only_their_own_orders(self):
         mine = self.make_confirmed_order()
         theirs = self.make_confirmed_order()

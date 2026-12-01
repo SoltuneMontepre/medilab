@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
+from odoo.tools import format_list
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ACCREDITATION_SCOPE_LINE,
@@ -427,7 +428,9 @@ class SampleTest(models.Model, SampleTestBase):
             task.write({"status": "assigned" if task.assignee_id else "open", "done_at": False})
 
     def action_approve_booking(self):
-        """Approve each current proposed slot, recalculating the plan only when its proposal is missing or stale."""
+        """Approve each current proposed slot, recalculating the plan only when its proposal is missing or stale. A slot
+        of the assignee that was taken meanwhile is not approved: the plan proposes a new one for the head to check."""
+        moved = self.browse()
         for test in self:
             task = test._testing_task()
             if test.sudo().booking_ids.filtered(lambda booking: booking.status in ("scheduled", "in_progress")):
@@ -435,6 +438,11 @@ class SampleTest(models.Model, SampleTestBase):
             if not task.assignee_id:
                 raise UserError(self.env._("Assign %s to a person before approving its booking.", test.display_name))
             proposal = test._proposed_booking()
+            seen = (
+                (proposal, proposal.starts_at, proposal.machine_id)
+                if proposal and proposal.ends_at and proposal.person_id == task.assignee_id
+                else None
+            )
             if (
                 not test._awaits_plan()
                 or not proposal
@@ -446,9 +454,26 @@ class SampleTest(models.Model, SampleTestBase):
             ):
                 self.env[MODEL_MACHINE_BOOKING]._plan(task.sudo().department_id)
                 proposal = test._proposed_booking()
+            if seen and seen != (proposal, proposal.starts_at, proposal.machine_id):
+                moved |= test
+                continue
             if not proposal or not proposal.ends_at:
                 raise UserError(self.env._("No machine can finish %s before its due date.", test.display_name))
             proposal.with_env(self.env).action_approve()
+        if moved:
+            return {
+                "type": "ir.actions.client",
+                "tag": "display_notification",
+                "params": {
+                    "type": "warning",
+                    "message": self.env._(
+                        "The proposed slot of %s was taken meanwhile. Check the new proposed slot and approve it again.",
+                        format_list(self.env, moved.mapped("display_name")),
+                    ),
+                    "next": {"type": "ir.actions.client", "tag": "soft_reload"},
+                },
+            }
+        return True
 
     def action_enter_result(self):
         self.ensure_one()
@@ -588,8 +613,9 @@ class SampleTest(models.Model, SampleTestBase):
         tests.sample_id._follow_tests()
 
     def _release_bookings(self):
-        """The tests leave the machines: their open bookings are cancelled and their departments' plans recalculated."""
-        bookings = self.sudo().booking_ids._open()
+        """The tests leave the machines: their bookings not started are cancelled and their departments' plans
+        recalculated. A measurement already started keeps its place on the machine until its end."""
+        bookings = self.sudo().booking_ids._open().filtered(lambda booking: booking.status != "in_progress")
         if bookings:
             bookings._set({"status": "cancelled"})
             bookings._plan(bookings.department_id)

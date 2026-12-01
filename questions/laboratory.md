@@ -106,3 +106,14 @@
 ## Related documents
 
 - [Laboratory overview](../docs/functional/laboratory_module/overview.md)
+
+## Scheduler
+
+- **A booking never started.** A scheduled booking whose end passes without being started is missed and keeps its reservations. Does it also hold its machine, as a measurement running past its end does, so that the plan and reschedules place nothing on that machine until someone acts? (US-T03)
+- **Planned finish in slot choice.** The slot that finishes earliest wins. Is that the end of the machine interval, or the planned finish including the last room step? (US-HD12)
+- **Urgent work across departments.** When urgent work of one department needs a machine slot another department's scheduled booking holds, does the revision move that booking, for its own head to approve, or does the urgent test wait? (US-HD12)
+- **OverTime during leave.** When planned OverTime and approved leave of one tester overlap, which wins? (US-HD14)
+- **A head who approves their own move.** A tester approving their own booking is not told of it. Is a head who approves a plan revision that moves their own booking told with `machine_booking.moved`? (US-T02)
+- **Pinned and approved.** A booking the head places by hand is pinned until it is cancelled, done or returned to the plan, but approving a booking unpins it. Does a booking the head placed by hand stay pinned once approved? (US-HD04)
+- **Date passed or not before the date.** When the promised date has passed, the order could show either In time reason group. Which one comes first? (US-S26)
+- **The tester during an unattended run.** A run longer than its tester's working day, such as a 48-hour incubation, starts in the tester's working time and the machine runs on after it. The tester stays reserved for the whole run, so they take no other booking for two days. Is the tester free once the run is loaded, and is someone needed to take the run out at its end? (US-HD12, US-T03)

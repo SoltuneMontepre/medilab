@@ -70,6 +70,10 @@ class TestScheduleStateMachine(ScheduleInvariantsCase):
             {"sample_test_id": self.test.id, "value": 0.008}
         )
         test_status, _task_status, booking_status = self.statuses(self.test)
+        self.assertEqual((test_status, booking_status), ("testing", "in_progress"))
+
+        booking.with_user(self.tester.user_id).action_done()
+        test_status, _task_status, booking_status = self.statuses(self.test)
         self.assertEqual((test_status, booking_status), ("testing", "done"))
         self.assertEqual(booking.calendar_event_id, event)
         self.assertEqual((event.start, event.stop), (MONDAY, MONDAY + 3 * SLOT))

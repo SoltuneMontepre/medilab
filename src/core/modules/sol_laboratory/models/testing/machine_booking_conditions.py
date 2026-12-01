@@ -3,10 +3,15 @@ from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.fields import Domain
 from odoo.tools import format_date
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING, MODEL_RES_CONFIG_SETTINGS
-from odoo.addons.sol_laboratory.models.testing.machine_booking import SIMULATION_PRELOAD_CONTEXT, SimulationPreload
+from odoo.addons.sol_laboratory.models.testing.machine_booking import (
+    SIMULATION_PRELOAD_CONTEXT,
+    SimulationPreload,
+    held_past_end,
+)
 from odoo.addons.sol_laboratory.services.type_values import value_as
 
 if TYPE_CHECKING:
@@ -34,9 +39,7 @@ class MachineBookingConditions(models.Model, MachineBookingConditionsBase):
         }
         now = fields.Datetime.now()
         # The measurements past their end that still hold the machines of the bookings.
-        held = self.sudo().search(
-            [("machine_id", "in", self.machine_id.ids), ("status", "=", "in_progress"), ("ends_at", "<=", now)]
-        )
+        held = self.sudo().search(Domain("machine_id", "in", self.machine_id.ids) & held_past_end(now))
         for booking in self:
             machine = booking.machine_id.sudo()
             start, end = booking.starts_at, booking.ends_at
@@ -127,12 +130,9 @@ class MachineBookingConditions(models.Model, MachineBookingConditionsBase):
             return machine.id in preload.held_machines
         return bool(
             self.sudo().search_count(
-                [
-                    ("machine_id", "=", machine.id),
-                    ("status", "=", "in_progress"),
-                    ("ends_at", "<=", now),
-                    ("id", "not in", ignore.ids if ignore else []),
-                ],
+                Domain("machine_id", "=", machine.id)
+                & held_past_end(now)
+                & Domain("id", "not in", ignore.ids if ignore else []),
                 limit=1,
             )
         )

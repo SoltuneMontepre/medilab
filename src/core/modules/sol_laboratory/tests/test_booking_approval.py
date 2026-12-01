@@ -231,6 +231,90 @@ class TestBookingApproval(SchedulingCase, LocationCase):
         self.assertEqual(self.machine_slot(), MONDAY)
         self.assertFalse(self.notices(APPROVED_EVENT, booking)[0])
 
+    def test_approving_from_the_test_a_slot_taken_meanwhile_proposes_a_new_one_without_approving_it(self):
+        booking = self.propose()
+        self.book(self.room, MONDAY, hours=0.25)
+
+        action = self.test.with_user(self.head.user_id).action_approve_booking()
+
+        self.assertEqual(action["params"]["type"], "warning")
+        proposal = self.test.booking_ids.filtered(lambda other: other.status != "cancelled")
+        self.assertEqual(proposal.status, "proposed")
+        self.assertNotEqual(proposal.starts_at, MONDAY)
+        self.assertFalse(proposal.calendar_event_id)
+        self.assertFalse(self.notices(APPROVED_EVENT, booking)[0])
+
+        self.test.with_user(self.head.user_id).action_approve_booking()
+
+        self.assertEqual(proposal.status, "scheduled")
+
+    def test_a_slot_pinned_past_the_due_date_is_not_approved(self):
+        booking = self.propose()
+        booking.with_user(self.tester.user_id).write({"starts_at": MONDAY + timedelta(hours=2)})
+        self.assertTrue(booking.is_pinned)
+
+        self.test.write({"due_date": MONDAY + timedelta(hours=1), "due_date_reason": "The customer asked"})
+
+        self.assertEqual(booking.starts_at, MONDAY + timedelta(hours=2))
+        with self.assertRaisesRegex(UserError, "No machine can finish"):
+            booking.with_user(self.head.user_id).action_approve()
+        self.assertEqual(booking.status, "proposed")
+
+    def test_a_proposal_made_outside_the_plan_is_approved_only_as_its_method_runs(self):
+        self.propose()
+        bookings = self.env[MODEL_MACHINE_BOOKING]
+        other = self.new_test(MONDAY + timedelta(days=5))
+        self.testing_task(other, self.tester)
+        values = {
+            "sample_test_id": other.id,
+            "task_id": other._testing_task().id,
+            "person_id": self.tester.id,
+            "machine_id": self.fast.id,
+            "method_id": self.method.id,
+            "status": "proposed",
+        }
+        too_long = bookings.create(
+            {**values, "starts_at": MONDAY + timedelta(days=1), "ends_at": MONDAY + timedelta(days=1, hours=3)}
+        )
+        with self.assertRaisesRegex(UserError, "does not match its testing method"):
+            too_long.with_user(self.head.user_id).action_approve()
+
+        foreign = bookings.create(
+            {
+                **values,
+                "method_id": self.method.copy({"name": "Unused method", "code": "UNUSED-01"}).id,
+                "starts_at": MONDAY + timedelta(days=1),
+                "ends_at": MONDAY + timedelta(days=1) + RUN,
+            }
+        )
+        with self.assertRaisesRegex(UserError, "No way of testing"):
+            foreign.with_user(self.head.user_id).action_approve()
+
+        other.with_user(self.head.user_id).action_approve_booking()
+        second = bookings.create(
+            {**values, "starts_at": MONDAY + timedelta(days=2), "ends_at": MONDAY + timedelta(days=2) + RUN}
+        )
+        with self.assertRaisesRegex(UserError, "already holding a machine"):
+            second.with_user(self.head.user_id).action_approve()
+
+    def test_the_tester_and_pin_of_a_booking_are_not_written_directly(self):
+        booking = self.propose()
+        booking.with_user(self.head.user_id).action_approve()
+
+        for values in ({"person_id": self.other_tester.id}, {"is_pinned": True}, {"task_id": False}):
+            with self.assertRaisesRegex(UserError, "The scheduler sets"):
+                booking.with_user(self.head.user_id).write(values)
+        self.assertEqual((booking.person_id, booking.is_pinned), (self.tester, False))
+
+    def test_a_proposal_of_a_task_nobody_holds_is_not_put_in_a_slot_by_hand(self):
+        self.testing_task(self.test)
+        booking = self.test.booking_ids
+        self.assertFalse(booking.person_id)
+
+        with self.assertRaisesRegex(UserError, "Assign"):
+            booking.with_user(self.head.user_id).write({"starts_at": MONDAY + timedelta(hours=2)})
+        self.assertFalse(booking.is_pinned)
+
     def test_a_head_who_is_the_tester_is_not_told_of_their_own_approval(self):
         task = self.testing_task(self.test, self.head)
         booking = self.test.booking_ids
