@@ -1,5 +1,6 @@
 import json
 import logging
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from psycopg2 import IntegrityError
@@ -130,7 +131,7 @@ class MailMessage(models.Model, MailMessageBase):
         return env(su=True)
 
     @api.model
-    def _in_every_language(self, text, reader, shape=str):
+    def _in_every_language(self, text, reader, shape: Callable[[object], str] = str):
         """A text the system writes, as a function of an environment, in every installed language and the reader's time
         zone; False for a text given as it is, such as a code or what a person typed."""
         if not callable(text):

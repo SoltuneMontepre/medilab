@@ -472,7 +472,7 @@ class Task(models.Model, TaskBase):
             # The note is the assignee's, in their language; the title reads in each reader's.
             own = task.with_env(staff_env(task.env, user))
             values = {
-                "name": in_every_language(self.env, lambda lang, task=task: task.with_context(lang=lang).name),
+                "name": in_every_language(self.env, lambda lang, task=task: task.with_context(lang=lang).name or ""),
                 "description": own.note or False,
                 "start": task.planned_start,
                 "stop": stop,

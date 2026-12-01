@@ -106,7 +106,7 @@ class TestNotifications(TransactionCase):
         )
 
         self.assertEqual(message.subject, "Reminder")
-        self.assertIn("Weigh the sample", message.body)
+        self.assertIn("Weigh the sample", assert_instance(message.body, str))
         vietnamese = message.with_context(lang="vi_VN")
         self.assertEqual((vietnamese.reader_subject, vietnamese.reader_body), ("Nhắc việc", "<p>Cân mẫu</p>"))
         self.assertEqual(message.with_context(lang="en_US").reader_subject, "Reminder")

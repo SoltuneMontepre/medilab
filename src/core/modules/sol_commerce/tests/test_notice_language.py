@@ -3,6 +3,7 @@ from odoo.tests import tagged
 from .order_case import OrderCase
 from odoo.addons.sol_commerce.constants.orders import COLLECTION_PICKUP, STATUS_CLAIMED
 from odoo.addons.sol_laboratory.constants.models import MODEL_MAIL_MESSAGE, MODEL_RES_LANG
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 ENGLISH = "en_US"
 VIETNAMESE = "vi_VN"
@@ -30,7 +31,9 @@ class TestNoticeLanguage(OrderCase):
 
         notice = self.notice(f"order:{order.id}:claimed").with_context(lang=VIETNAMESE)
         self.assertEqual(notice.reader_subject, "Đơn hàng đã được tiếp nhận")
-        self.assertIn(f"Đơn hàng {order.name} đã được phòng thử nghiệm tiếp nhận.", notice.reader_body)
+        self.assertIn(
+            f"Đơn hàng {order.name} đã được phòng thử nghiệm tiếp nhận.", assert_instance(notice.reader_body, str)
+        )
         self.assertEqual(notice.with_context(lang=ENGLISH).reader_subject, "Order was claimed")
 
     def test_a_payment_notice_writes_the_amount_as_each_language_does(self):
@@ -51,15 +54,15 @@ class TestNoticeLanguage(OrderCase):
         order.with_context(lang=ENGLISH)._prefill_collection()
 
         self.assertEqual(order.collection_method, COLLECTION_PICKUP)
-        self.assertIn("Việt Nam", order.with_context(lang=VIETNAMESE).collection_address)
-        self.assertIn("Vietnam", order.with_context(lang=ENGLISH).collection_address)
+        self.assertIn("Việt Nam", assert_instance(order.with_context(lang=VIETNAMESE).collection_address, str))
+        self.assertIn("Vietnam", assert_instance(order.with_context(lang=ENGLISH).collection_address, str))
 
     def test_an_address_sent_back_unchanged_keeps_its_other_languages(self):
         self.customer.write({"street": "12 Nguyen Hue", "city": "Ho Chi Minh", "country_id": self.vietnam.id})
         order = self.make_order([(self.lead_product, 1)])
         order._prefill_collection()
-        shown = order.with_context(lang=VIETNAMESE).collection_address
+        shown = assert_instance(order.with_context(lang=VIETNAMESE).collection_address, str)
 
         order.with_context(lang=VIETNAMESE)._save_portal_collection({"collection_address": shown.replace("\n", "\r\n")})
 
-        self.assertIn("Vietnam", order.with_context(lang=ENGLISH).collection_address)
+        self.assertIn("Vietnam", assert_instance(order.with_context(lang=ENGLISH).collection_address, str))

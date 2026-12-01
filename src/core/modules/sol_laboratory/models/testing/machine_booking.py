@@ -618,12 +618,12 @@ class MachineBooking(models.Model, MachineBookingBase):
             if (task.planned_start, task.planned_end) != (planned["planned_start"], planned["planned_end"]):
                 task.write(planned)
 
-    def _event_name(self, lang, place=None):
+    def _event_name(self, lang: str, place=None) -> str:
         """The title of the booking's event in the language: the machine, or the room it books, then the test."""
         self.ensure_one()
         booking = self.sudo().with_context(lang=lang)
         place = (place or booking.machine_id).with_context(lang=lang)
-        return f"{place.name}: {booking.display_name}" if place else booking.display_name
+        return f"{place.name}: {booking.display_name}" if place else booking.display_name or ""
 
     def _sync_room_events(self):
         """Book the locations of the method's steps for the step times of an active booking, on its person's calendar.

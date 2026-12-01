@@ -47,7 +47,7 @@ class TestLaboratoryFolderAdministration(LaboratoryFilesCase):
         self.assertIn(self.outsider, self.folder.member_ids.user_id)
 
     def test_archiving_sets_the_retention_date_from_the_retention_period(self):
-        today = fields.Date.context_today(self.folder)
+        today = fields.Date.context_today(self.folder.with_user(self.administrator))
         other = self.env[MODEL_LABORATORY_FOLDER].create({"name": "AAS", "owner_id": self.tester.id})
 
         self.folder.with_user(self.administrator).action_archive_folder()
