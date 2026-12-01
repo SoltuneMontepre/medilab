@@ -17,6 +17,8 @@ const STATE_HEIGHT = 40;
 const DOT = 24;
 const MARGIN = 12;
 const CLEARANCE = 10;
+const SIDE_RUN = 30;
+const PORT_SIDES = { left: "WEST", right: "EAST", top: "NORTH", bottom: "SOUTH" };
 const LAYOUT = {
   "elk.algorithm": "layered",
   "elk.direction": "DOWN",
@@ -52,7 +54,7 @@ function wrap(text) {
 }
 
 /** Read a Mermaid flowchart block of states: frames, states, start and end dots and labelled arrows. */
-function parse(block) {
+function parse(block, sides = new Map()) {
   const root = { id: "root", children: [], edges: [], layoutOptions: { ...LAYOUT, "elk.padding": `[top=${MARGIN},left=${MARGIN},bottom=${MARGIN},right=${MARGIN}]` } };
   const known = new Map();
   let frame = root;
@@ -83,10 +85,18 @@ function parse(block) {
       const source = node(from, fromDeclaration);
       const target = node(to, toDeclaration);
       const lines = text ? wrap(text) : [];
+      const id = `e${frame.edges.length}-${frame.id}`;
+      // In the second layout, a line meets a state on the side the first layout brought it to.
+      const sidePort = (state, side, name) => {
+        state.layoutOptions = { "elk.portConstraints": "FIXED_SIDE" };
+        (state.ports ??= []).push({ id: name, width: 0, height: 0, layoutOptions: { "elk.port.side": PORT_SIDES[side] } });
+        return name;
+      };
+      const chosen = sides.get(id) ?? {};
       frame.edges.push({
-        id: `e${frame.edges.length}-${frame.id}`,
-        sources: [source.kind === "start" ? `${source.id}-out` : source.id],
-        targets: [target.kind === "stop" ? `${target.id}-in` : target.id],
+        id,
+        sources: [source.kind === "start" ? `${source.id}-out` : chosen.source ? sidePort(source, chosen.source, `${id}-from`) : source.id],
+        targets: [target.kind === "stop" ? `${target.id}-in` : chosen.target ? sidePort(target, chosen.target, `${id}-to`) : target.id],
         labels: text ? [{ id: `l${frame.edges.length}-${frame.id}`, text, lines, width: Math.max(...lines.map((part) => part.length)) * CHAR_WIDTH + 12, height: lines.length * LINE_HEIGHT + 4, layoutOptions: { "elk.edgeLabels.inline": "true" } }] : [],
       });
     }
@@ -94,65 +104,155 @@ function parse(block) {
   return root;
 }
 
+/** How many times one of the lines runs through the label of another line or crosses another line. */
+function clashes(lines) {
+  const stretches = lines.flatMap(([edge, points]) => points.slice(1).map((point, index) => ({
+    edge, left: Math.min(point.x, points[index].x), right: Math.max(point.x, points[index].x),
+    top: Math.min(point.y, points[index].y), bottom: Math.max(point.y, points[index].y),
+  })));
+  let count = 0;
+  for (const [edge] of lines) {
+    for (const label of edge.labels ?? []) {
+      count += stretches.filter((stretch) => stretch.edge !== edge && stretch.left < label.x + label.width && stretch.right > label.x
+        && stretch.top < label.y + label.height && stretch.bottom > label.y).length;
+    }
+  }
+  for (const flat of stretches.filter((stretch) => stretch.top === stretch.bottom)) {
+    count += stretches.filter((upright) => upright.edge !== flat.edge && upright.left === upright.right
+      && upright.left > flat.left && upright.left < flat.right && flat.top > upright.top && flat.top < upright.bottom).length;
+  }
+  return count;
+}
+
+/** The clashes of a whole layout. */
+function conflicts(container) {
+  return clashes([...routed(container)]) + (container.children ?? []).filter((child) => child.children).reduce((sum, child) => sum + conflicts(child), 0);
+}
+
 /** The lines of a frame. Where a line would sidestep just before the state it leaves or reaches, it runs
- * straight on instead, into the side of the state if it comes from beside it, when nothing stands in the way. */
+ * straight on instead: into the side of the state if it comes from beside it, otherwise into the middle of
+ * the state, which moves under the line. Each change is made only when nothing stands in the way. */
 function route(container) {
   const states = (container.children ?? []).filter((child) => child.kind === "state");
   const lines = new Map((container.edges ?? []).map((edge) => {
     const section = edge.sections[0];
     return [edge, [section.startPoint, ...(section.bendPoints ?? []), section.endPoint].map(({ x, y }) => ({ x, y }))];
   }));
+  const nodes = (container.children ?? []).filter((child) => !child.children);
+  // The state or dot an end of an edge lies on, named itself or by one of its ports.
+  const nodeOf = (edge, end) => nodes.find((node) => node.id === edge[`${end}s`][0] || node.ports?.some((port) => port.id === edge[`${end}s`][0]));
+  const stateOf = (edge, end) => states.find((state) => state === nodeOf(edge, end));
   const taken = new Set();
-  const free = (edge, state, from, to) => {
-    const left = Math.min(from.x, to.x) - CLEARANCE, right = Math.max(from.x, to.x) + CLEARANCE;
-    const top = Math.min(from.y, to.y) - CLEARANCE, bottom = Math.max(from.y, to.y) + CLEARANCE;
-    const hits = (x1, y1, x2, y2) => x1 < right && x2 > left && y1 < bottom && y2 > top;
-    return !states.some((other) => other !== state && hits(other.x, other.y, other.x + other.width, other.y + other.height))
-      && ![...lines].some(([other, points]) => other !== edge && (
-        (other.labels ?? []).some((label) => hits(label.x, label.y, label.x + label.width, label.y + label.height))
-        || points.some((point, index) => index && hits(Math.min(point.x, points[index - 1].x), Math.min(point.y, points[index - 1].y),
-          Math.max(point.x, points[index - 1].x), Math.max(point.y, points[index - 1].y)))));
+  const moved = new Set();
+  const overlaps = (box, x1, y1, x2, y2) => x1 < box.right && x2 > box.left && y1 < box.bottom && y2 > box.top;
+  const around = (from, to, margin = CLEARANCE) => ({
+    left: Math.min(from.x, to.x) - margin, right: Math.max(from.x, to.x) + margin,
+    top: Math.min(from.y, to.y) - margin, bottom: Math.max(from.y, to.y) + margin,
+  });
+  // Whether the box touches no state or dot but the exempt ones, and no label or line of the other edges.
+  const free = (box, exempt, ignored) => !nodes.some((other) => !exempt.includes(other) && overlaps(box, other.x, other.y, other.x + other.width, other.y + other.height))
+    && ![...lines].some(([other, points]) => !ignored.includes(other) && (
+      (other.labels ?? []).some((label) => overlaps(box, label.x, label.y, label.x + label.width, label.y + label.height))
+      || points.some((point, index) => index && overlaps(box, Math.min(point.x, points[index - 1].x), Math.min(point.y, points[index - 1].y),
+        Math.max(point.x, points[index - 1].x), Math.max(point.y, points[index - 1].y)))));
+  const labelsOn = (edge, from, to) => (edge.labels ?? []).filter((label) => overlaps(around(from, to, 0), label.x, label.y, label.x + label.width, label.y + label.height));
+  // Move the state sideways so the line of the edge meets its middle. The ends of the other lines on it move
+  // with it, and so does any state or dot that a straight line ties it to.
+  const slide = (edge, state, by) => {
+    const group = new Set([state]);
+    const shifted = new Set();
+    const involved = new Set([edge]);
+    const pending = [state];
+    while (pending.length) {
+      const node = pending.pop();
+      for (const [other, points] of lines) {
+        if (other === edge) continue;
+        const last = points.length - 1;
+        const ends = [];
+        if (nodeOf(other, "source") === node) ends.push([points[0], points[1], nodeOf(other, "target")]);
+        if (nodeOf(other, "target") === node) ends.push([points[last], points[last - 1], nodeOf(other, "source")]);
+        for (const [end, next, far] of ends) {
+          involved.add(other);
+          shifted.add(end);
+          if (end.x !== next.x) continue;
+          for (const item of [next, ...labelsOn(other, end, next)]) shifted.add(item);
+          if (points.length === 2) {
+            if (!group.has(far)) pending.push(far);
+            group.add(far);
+            continue;
+          }
+          // Lines that run along the same stretch, as on the way to the end dot, move with it and stay joined.
+          for (const [line, path] of lines) {
+            if (line === edge || line === other) continue;
+            for (let index = 1; index < path.length; index++) {
+              const [from, to] = [path[index - 1], path[index]];
+              const along = from.x === end.x && to.x === end.x && Math.min(from.y, to.y) < Math.max(end.y, next.y) && Math.max(from.y, to.y) > Math.min(end.y, next.y);
+              if (!along) continue;
+              if (index === 1 || index === path.length - 1) return false;
+              shifted.add(from).add(to);
+              involved.add(line);
+            }
+          }
+        }
+      }
+    }
+    for (const node of group) {
+      const box = { left: node.x + by - CLEARANCE, right: node.x + by + node.width + CLEARANCE, top: node.y, bottom: node.y + node.height };
+      if (box.left < 0 || box.right > container.width || !free(box, [...group], [...involved])) return false;
+    }
+    // Give the move up when it makes lines clash that did not before.
+    const before = clashes([...lines]);
+    for (const item of [...group, ...shifted]) item.x += by;
+    if (clashes([...lines]) <= before) return true;
+    for (const item of [...group, ...shifted]) item.x -= by;
+    return false;
   };
   // The end of a line as it leaves or reaches a state: on the state, a short step away, then across to `turn`.
-  const straighten = (edge, id, points) => {
-    const state = states.find((candidate) => candidate.id === id);
+  const straighten = (edge, end, points) => {
+    const state = stateOf(edge, end);
+    const id = state?.id;
     if (!state || points.length < 3) return;
     const [on, step, turn, beyond] = points;
-    const outside = turn.x < state.x ? "left" : turn.x > state.x + state.width ? "right" : "";
-    if (on.x !== step.x || step.y !== turn.y) return;
     // The stretch to drop must not be the one that carries the label of the line.
-    const labelled = (from, to) => (edge.labels ?? []).some((label) => label.x < Math.max(from.x, to.x) && label.x + label.width > Math.min(from.x, to.x)
-      && label.y < Math.max(from.y, to.y) && label.y + label.height > Math.min(from.y, to.y));
-    if (labelled(on, step) || labelled(step, turn)) return;
+    if (on.x !== step.x || step.y !== turn.y || labelsOn(edge, on, step).length || labelsOn(edge, step, turn).length) return;
     const rest = beyond && beyond.x === turn.x ? 3 : 2;
+    // A line counts as coming from beside the state only when it runs clear of it.
+    const outside = turn.x < state.x - SIDE_RUN ? "left" : turn.x > state.x + state.width + SIDE_RUN ? "right" : "";
     if (!outside) {
-      // The line already runs above or below the state: drop the sidestep and meet the state where it is.
       const direct = { x: turn.x, y: on.y };
-      const inside = turn.x > state.x + CLEARANCE && turn.x < state.x + state.width - CLEARANCE;
-      if (inside && free(edge, state, turn, direct)) points.splice(0, rest, direct);
+      if (!free(around(turn, direct), [state], [edge])) return;
+      const centred = !moved.has(id) && slide(edge, state, turn.x - on.x);
+      if (centred) moved.add(id);
+      if (centred || (turn.x > state.x + CLEARANCE && turn.x < state.x + state.width - CLEARANCE)) points.splice(0, rest, direct);
       return;
     }
     if (taken.has(id + outside)) return;
     const middle = state.y + state.height / 2;
     const side = { x: outside === "left" ? state.x : state.x + state.width, y: middle };
     const corner = { x: turn.x, y: middle };
-    if (!free(edge, state, turn, corner) || !free(edge, state, corner, side)) return;
+    if (!free(around(turn, corner), [state], [edge]) || !free(around(corner, side), [state], [edge])) return;
     taken.add(id + outside);
     points.splice(0, rest, side, corner);
   };
   for (const [edge, points] of lines) {
-    straighten(edge, edge.sources[0], points);
+    straighten(edge, "source", points);
     points.reverse();
-    straighten(edge, edge.targets[0], points);
+    straighten(edge, "target", points);
     points.reverse();
   }
   return lines;
+}
+
+/** The lines of a frame, routed once. */
+function routed(container) {
+  return (container.lines ??= route(container));
 }
 
 function draw(graph) {
   const parts = [];
   const escape = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const frameOf = (container, dx, dy) => {
+    const lines = routed(container);
     for (const child of container.children ?? []) {
       const x = dx + child.x, y = dy + child.y;
       if (child.children) {
@@ -168,7 +268,7 @@ function draw(graph) {
           : `<circle cx="${cx}" cy="${cy}" r="${DOT / 2 - 1}" class="state"/><circle cx="${cx}" cy="${cy}" r="${DOT / 2 - 5}"/>`);
       }
     }
-    for (const [edge, line] of route(container)) {
+    for (const [edge, line] of lines) {
       const points = line.map((point) => ({ x: dx + point.x, y: dy + point.y }));
       parts.push(`<polyline points="${points.map((point) => `${point.x},${point.y}`).join(" ")}" class="line"/>`);
       for (const label of edge.labels ?? []) {
@@ -188,11 +288,30 @@ ${parts.join("\n")}
   return { svg, width, height };
 }
 
+/** The side of its state on which each end of each line lies after a first layout, by edge. */
+function sidesOf(container, sides = new Map()) {
+  const states = (container.children ?? []).filter((child) => child.kind === "state");
+  const sideOf = (id, point) => {
+    const state = states.find((candidate) => candidate.id === id);
+    if (!state) return undefined;
+    return point.x === state.x ? "left" : point.x === state.x + state.width ? "right" : point.y === state.y ? "top" : "bottom";
+  };
+  for (const [edge, points] of routed(container)) {
+    sides.set(edge.id, { source: sideOf(edge.sources[0], points[0]), target: sideOf(edge.targets[0], points[points.length - 1]) });
+  }
+  for (const child of container.children ?? []) if (child.children) sidesOf(child, sides);
+  return sides;
+}
+
 const readme = readFileSync(join(here, "readme.md"), "utf8");
 const figures = [...readme.matchAll(/^## (Figure .+)\n+```mermaid\n([\s\S]*?)```/gm)];
 const elk = loadElk();
 for (const old of readdirSync(join(here, "final"))) rmSync(join(here, "final", old));
 for (const [, name, block] of figures) {
-  const { svg, width, height } = draw(await elk.layout(parse(block)));
+  // Lay out twice: the first layout shows on which side each line meets a state, and the second keeps those sides
+  // while it centres the lines on them. Keep the second unless it makes more lines cross or run through labels.
+  const first = await elk.layout(parse(block));
+  const second = await elk.layout(parse(block, sidesOf(first)));
+  const { svg, width, height } = draw(conflicts(second) <= conflicts(first) ? second : first);
   writePicture(svg, width, height, join(here, "final", `${name}.png`));
 }
