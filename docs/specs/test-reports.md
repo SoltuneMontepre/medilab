@@ -34,7 +34,7 @@ New reports of a language use the latest available version of the first test rep
 
 #### Bindings
 
-A binding is a content control whose tag is `medilab:` followed by the binding's name, in the body, a header or a footer. A new template opens with the laboratory's letterhead (its name, address, phone and tax number), then the centered title over the report number, the other one-line bindings in a table of labels and values, and the `samples` and `approvers` bindings under their headings. MediLab fills each one and locks it against deletion and editing (`sdtContentLocked`); the editor keeps the lock, and the server still checks every value.
+A binding is a content control whose tag is `medilab:` followed by the binding's name, in the body, a header or a footer. A new template opens with the laboratory's letterhead (its logo beside its name, address, phone and tax number, over a rule), in Arial, then the centered title over the report number, the other one-line bindings in a table of labels and values, and the `samples` and `approvers` bindings under their headings. MediLab fills each one and locks it against deletion and editing (`sdtContentLocked`); the editor keeps the lock, and the server still checks every value.
 
 | Binding | Prints |
 | --- | --- |

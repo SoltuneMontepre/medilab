@@ -158,6 +158,7 @@ class ReportTemplate(models.Model, ReportTemplateBase):
             number,
             scalars,
             [("block", name, labels[BINDING_LABELS[name]]) for name in BLOCK_BINDINGS],
+            logo=reports._letterhead_logo(),
         )
 
     def _draft_version(self):

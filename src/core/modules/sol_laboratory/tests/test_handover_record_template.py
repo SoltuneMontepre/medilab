@@ -61,6 +61,14 @@ class TestHandoverRecordTemplate(RequestCase):
     def last_docx(self):
         return list(self.bucket.objects.values())[-1]
 
+    def pictures(self, docx):
+        with zipfile.ZipFile(io.BytesIO(docx)) as package:
+            return {name for name in package.namelist() if name.startswith("word/media/")}
+
+    def template_pictures(self, template):
+        """The pictures of the template's own DOCX: the laboratory's logo in its letterhead."""
+        return self.pictures(self.bucket.objects[template.file_id.current_version_id.sudo().content_id.object_key])
+
     def test_new_template_holds_every_handover_binding(self):
         template = self.new_template()
         docx = self.bucket.objects[template.file_id.current_version_id.sudo().content_id.object_key]
@@ -70,7 +78,7 @@ class TestHandoverRecordTemplate(RequestCase):
         self.assertEqual(template._bindings()["required"], HANDOVER_REQUIRED_BINDINGS)
 
     def test_signed_record_prints_from_the_template_with_the_customers_signature(self):
-        self.available_template("en")
+        template = self.available_template("en")
         record = self.handover_for(self.sample)
         self.conversion.reset_mock()
 
@@ -84,21 +92,20 @@ class TestHandoverRecordTemplate(RequestCase):
         self.assertIn(self.sample.code, filled["samples"][0])
         self.assertIn("Tran Van Khach", filled["signatures"][0])
         with zipfile.ZipFile(io.BytesIO(docx)) as package:
-            pictures = [name for name in package.namelist() if name.startswith("word/media/medilab-")]
             relationships = package.read("word/_rels/document.xml.rels").decode()
             types = package.read("[Content_Types].xml").decode()
-        self.assertEqual(len(pictures), 1)
-        self.assertIn(pictures[0].removeprefix("word/"), relationships)
+        signatures = self.pictures(docx) - self.template_pictures(template)
+        self.assertEqual(len(signatures), 1)
+        self.assertIn(signatures.pop().removeprefix("word/"), relationships)
         self.assertIn('Extension="png"', types)
 
     def test_signature_that_is_no_picture_leaves_the_room_to_sign_empty(self):
-        self.available_template("en")
+        template = self.available_template("en")
         record = self.handover_for(self.sample)
 
         record.action_sign(b"signature-bytes")
 
-        with zipfile.ZipFile(io.BytesIO(self.last_docx())) as package:
-            self.assertFalse([name for name in package.namelist() if name.startswith("word/media/")])
+        self.assertEqual(self.pictures(self.last_docx()), self.template_pictures(template))
         self.assertEqual(record.status, "signed")
 
     def test_record_is_signed_with_the_built_in_layout_while_onlyoffice_does_not_convert(self):

@@ -30,6 +30,8 @@ CONTENT_TYPES_PART = "[Content_Types].xml"
 IMAGE_FORMATS = {"PNG": ("png", "image/png"), "JPEG": ("jpeg", "image/jpeg")}
 # The room a signature takes, in English Metric Units: 50 by 20 mm.
 SIGNATURE_BOX = (1800000, 720000)
+# The room the laboratory's logo takes in the letterhead: 22 by 22 mm.
+LOGO_BOX = (792000, 792000)
 XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
 # The parts of a document that print text: its body, headers and footers.
 TEXT_PARTS = re.compile(r"word/(document|header\d*|footer\d*)\.xml\Z")
@@ -43,6 +45,8 @@ MARGIN = "1134"
 # The width between the margins, which the columns of a table share.
 CONTENT_WIDTH = 9638
 LABEL_WIDTH = 3000
+# The column of the letterhead holding the logo.
+LOGO_WIDTH = 1400
 HEADER_FILL = "D9D9D9"
 TITLE_SIZE = "32"
 CENTER = "center"
@@ -80,8 +84,8 @@ DOCUMENT_RELATIONSHIPS = (
 STYLES = (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
     f'<w:styles xmlns:w="{W}"><w:docDefaults>'
-    '<w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" '
-    'w:eastAsia="Times New Roman"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:rPrDefault>'
+    '<w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial" '
+    'w:eastAsia="Arial"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:rPrDefault>'
     '<w:pPrDefault><w:pPr><w:spacing w:after="60" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault>'
     "</w:docDefaults></w:styles>"
 )
@@ -136,16 +140,23 @@ def block_bindings(docx):
     return {name for root in _parts(docx).values() for name, control in _controls(root) if _is_block(_content(control))}
 
 
-def fill(docx, values, images=None):
+def fill(docx, values, images=None, leave_out_empty=False):
     """The document with each binding named in values holding its value, locked: a text for a scalar binding, a list
     of paragraph(), table(), details(), signatures() and signature_box() blocks for a block binding. images gives the
-    bytes of each picture a signatures() block names by a key."""
+    bytes of each picture a signatures() block names by a key. With leave_out_empty, a binding that prints nothing is
+    left out with its line: the table row whose bindings all print nothing, the heading right before a block binding,
+    or the paragraph whose bindings all print nothing and whose other text is only their label."""
     parts = _parts(docx)
     media = _Media(images or {})
     for filename, root in parts.items():
+        empty = []
         for name, control in list(_controls(root)):
             if name in values:
                 _set(control, values[name], media if filename == BODY else None)
+                if leave_out_empty and not _prints(values[name]):
+                    empty.append(control)
+        for control in empty:
+            _leave_out(control, empty)
     return _write(docx, parts, media)
 
 
@@ -164,16 +175,17 @@ def with_block(docx, name, label):
     return _write(docx, parts)
 
 
-def starter(title, letterhead, number, labels, sections):
-    """A first template: the laboratory's letterhead, the title over the document's number, each other scalar
-    binding beside its label, then the sections in order, every binding locked against deletion. number and the items
-    of labels are (binding name, label) pairs. A section is ("block", name, label) for a block binding under its
-    heading, ("plain", name, label) for a block binding without a heading, or ("line", name, label) for a scalar
-    binding after its label on a right-aligned line."""
+def starter(title, letterhead, number, labels, sections, logo=None):
+    """A first template: the laboratory's letterhead, the logo beside its lines when logo holds a PNG or JPEG picture,
+    over a rule, then the title over the document's number, each other scalar binding beside its label, then the
+    sections in order, every binding locked against deletion. number and the items of labels are (binding name,
+    label) pairs. A section is ("block", name, label) for a block binding under its heading, ("plain", name, label)
+    for a block binding without a heading, or ("line", name, label) for a scalar binding after its label on a
+    right-aligned line."""
     body = etree.Element(_w("body"))
-    for index, line in enumerate(letterhead):
-        body.append(_paragraph(line, bold=not index))
-    body.append(_paragraph(""))
+    media = _Media({})
+    body.append(_letterhead(letterhead, logo, media))
+    body.append(_rule())
     body.append(_paragraph(title, bold=True, align=CENTER, size=TITLE_SIZE))
     body.append(_bound_line(*number, align=CENTER))
     body.append(_paragraph(""))
@@ -206,7 +218,36 @@ def starter(title, letterhead, number, labels, sections):
         archive.writestr("word/_rels/document.xml.rels", DOCUMENT_RELATIONSHIPS)
         archive.writestr("word/styles.xml", STYLES)
         archive.writestr("word/document.xml", _xml(document))
-    return buffer.getvalue()
+    return _write(buffer.getvalue(), {BODY: document}, media) if media.pictures else buffer.getvalue()
+
+
+def _letterhead(lines, logo, media):
+    """The laboratory's lines, its name in bold, beside the logo when it prints."""
+    widths = [LOGO_WIDTH, CONTENT_WIDTH - LOGO_WIDTH]
+    picture = _picture(logo, media, LOGO_BOX, "Logo", align=None) if logo else None
+    grid = _grid(widths if picture is not None else [CONTENT_WIDTH])
+    row = etree.SubElement(grid, _w("tr"))
+    if picture is not None:
+        _middle(_cell(row, widths[0])).append(picture)
+    cell = _middle(_cell(row, widths[-1] if picture is not None else CONTENT_WIDTH))
+    for index, line in enumerate(lines or [""]):
+        cell.append(_paragraph(line, bold=not index))
+    return grid
+
+
+def _middle(cell):
+    etree.SubElement(cell.find("w:tcPr", NS), _w("vAlign"), {_w("val"): "center"})
+    return cell
+
+
+def _rule():
+    """An empty paragraph ruled underneath, which ends the letterhead."""
+    line = etree.Element(_w("p"))
+    borders = etree.SubElement(etree.SubElement(line, _w("pPr")), _w("pBdr"))
+    etree.SubElement(
+        borders, _w("bottom"), {_w("val"): "single", _w("sz"): "12", _w("space"): "1", _w("color"): "auto"}
+    )
+    return line
 
 
 def _w(name):
@@ -264,10 +305,13 @@ class _Media:
                 size = picture.size
         except (UnidentifiedImageError, KeyError, OSError, ValueError):
             return None
-        filename = f"word/media/medilab-{hashlib.sha256(data).hexdigest()[:16]}.{extension}"
+        # Named by its bytes, so a picture the document already holds, such as the logo of its letterhead, keeps its
+        # file and relationship.
+        digest = hashlib.sha256(data).hexdigest()[:16]
+        filename = f"word/media/medilab-{digest}.{extension}"
         self._data[filename] = data
         self._types[extension] = media_type
-        return self.pictures.setdefault(filename, f"rIdMedilab{len(self.pictures) + 1}"), size
+        return self.pictures.setdefault(filename, f"rIdMedilab{digest}"), size
 
     def files(self, source):
         """The parts to add to or replace in the package: the pictures, the body's relationships naming them and the
@@ -342,9 +386,62 @@ def _set(control, value, media=None):
     if block:
         for element in [_paragraph(value)] if isinstance(value, str) else [_block(item, media) for item in value]:
             content.append(element)
+        if not len(content):
+            # A table cell must keep a paragraph.
+            content.append(_paragraph(""))
     else:
         text = value if isinstance(value, str) else " ".join(_text(_block(item)) for item in value)
         content.append(_run(text, style))
+
+
+def _prints(value):
+    return bool(value.strip()) if isinstance(value, str) else bool(value)
+
+
+def _leave_out(control, empty):
+    """Removes the line of a binding that prints nothing, unless another binding of that line prints something."""
+    if control.getparent() is None:
+        return
+    row = next(control.iterancestors(_w("tr")), None)
+    if row is not None:
+        if row.getparent() is not None and all(found in empty for _name, found in _controls(row)):
+            grid = row.getparent()
+            grid.remove(row)
+            if grid.find("w:tr", NS) is None and grid.getparent() is not None:
+                grid.getparent().remove(grid)
+        return
+    if _is_block(_content(control)):
+        heading = control.getprevious()
+        if heading is not None and _is_heading(heading):
+            heading.getparent().remove(heading)
+        control.getparent().remove(control)
+        return
+    line = next(control.iterancestors(_w("p")), None)
+    if line is None or line.getparent() is None or not all(found in empty for _name, found in _controls(line)):
+        return
+    if not _own_text(line) or _own_text(line).endswith(":"):
+        line.getparent().remove(line)
+
+
+def _is_heading(element):
+    """Whether the element is a paragraph of bold text alone, without a binding."""
+    if element.tag != _w("p") or next(_controls(element), None) is not None or not _text(element):
+        return False
+    return all(run.find("w:rPr/w:b", NS) is not None for run in element.iter(_w("r")) if _text(run))
+
+
+def _own_text(line):
+    """The paragraph's text outside its bindings."""
+    texts = []
+    for node in line.iter(_w("t")):
+        ancestors = []
+        for ancestor in node.iterancestors():
+            if ancestor is line:
+                break
+            ancestors.append(ancestor)
+        if not any(ancestor.tag == _w("sdt") for ancestor in ancestors):
+            texts.append(node.text or "")
+    return "".join(texts).strip()
 
 
 def _block(item, media=None):
@@ -410,26 +507,27 @@ def _signatures(signers, media=None):
     return grid
 
 
-def _picture(data, media):
-    """A centered paragraph printing the picture within the room of a signature, or None when it cannot print."""
+def _picture(data, media, box=SIGNATURE_BOX, name="Signature", align=CENTER):
+    """A paragraph printing the picture within the room, a signature's unless box says otherwise, or None when it
+    cannot print."""
     stored = media.add(data)
     if not stored:
         return None
     relationship_id, (width, height) = stored
-    scale = min(SIGNATURE_BOX[0] / max(width, 1), SIGNATURE_BOX[1] / max(height, 1))
+    scale = min(box[0] / max(width, 1), box[1] / max(height, 1))
     size = {"cx": str(int(width * scale)), "cy": str(int(height * scale))}
-    line = _paragraph("", align=CENTER)
+    line = _paragraph("", align=align)
     drawing = etree.SubElement(etree.SubElement(line, _w("r")), _w("drawing"))
     inline = etree.SubElement(
         drawing, f"{{{WP}}}inline", {"distT": "0", "distB": "0", "distL": "0", "distR": "0"}, nsmap={"wp": WP}
     )
     etree.SubElement(inline, f"{{{WP}}}extent", size)
-    etree.SubElement(inline, f"{{{WP}}}docPr", {"id": "1", "name": "Signature"})
+    etree.SubElement(inline, f"{{{WP}}}docPr", {"id": "1", "name": name})
     graphic = etree.SubElement(inline, f"{{{A}}}graphic", nsmap={"a": A})
     data_node = etree.SubElement(graphic, f"{{{A}}}graphicData", {"uri": PIC})
     picture = etree.SubElement(data_node, f"{{{PIC}}}pic", nsmap={"pic": PIC})
     properties = etree.SubElement(picture, f"{{{PIC}}}nvPicPr")
-    etree.SubElement(properties, f"{{{PIC}}}cNvPr", {"id": "0", "name": "Signature"})
+    etree.SubElement(properties, f"{{{PIC}}}cNvPr", {"id": "0", "name": name})
     etree.SubElement(properties, f"{{{PIC}}}cNvPicPr")
     fill_node = etree.SubElement(picture, f"{{{PIC}}}blipFill")
     etree.SubElement(fill_node, f"{{{A}}}blip", {f"{{{R}}}embed": relationship_id}, nsmap={"r": R})

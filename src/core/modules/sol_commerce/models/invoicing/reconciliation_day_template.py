@@ -65,4 +65,5 @@ class ReconciliationDayTemplate(models.Model, ReportTemplateBase):
                 *(("block", name, labels[key]) for name, key in RECONCILIATION_BLOCK_BINDINGS.items()),
                 *(("line", name, labels[names[name]]) for name in RECONCILIATION_TOTAL_BINDINGS),
             ],
+            logo=reports._letterhead_logo(),
         )
