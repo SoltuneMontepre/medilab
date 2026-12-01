@@ -162,7 +162,7 @@ class SaleOrderFeasibility(models.Model, SaleOrderFeasibilityBase):
             }
         order = self.sudo()
         urgent = bool(order.priority)
-        start = fields.Datetime.now() if urgent else order._estimate_start()
+        start = order._collection_start(order.expected_collection_date) if urgent else order._estimate_start()
         # A draft is placed as its estimate is; a sent quotation as the plan will place it, by its expected return date.
         order_date = order.committed_date if order in order._frozen_by_quotation() or urgent else False
         return (
