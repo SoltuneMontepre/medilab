@@ -51,8 +51,8 @@ class TestReportSignatureStamp(ReportPreparationCase):
             relationships = docx.read("word/_rels/document.xml.rels").decode()
             images = [docx.read(name) for name in media]
         self.assertTrue(media)
-        # The letterhead of the report's template prints the laboratory's logo besides.
-        self.assertEqual(set(images) - {report._letterhead_logo()}, {SIGNATURE_PNG})
+        # The letterhead of the report's template prints the laboratory's logo besides, and its head the verification QR.
+        self.assertEqual(set(images) - {report._letterhead_logo(), report._verification_qr()}, {SIGNATURE_PNG})
         self.assertIn("<w:drawing>", body)
         self.assertIn("rIdMedilab", relationships)
         self.assertIn(approver["signed_on"], body)

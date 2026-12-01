@@ -48,7 +48,7 @@ A binding is a content control whose tag is `medilab:` followed by the binding's
 | `approvers` | The approvers of the reported results side by side, three to a row: each level over the image of the approver's signature, or the room to sign without one, and the approver's name and signing time; a paragraph of its own |
 | `report_signatures` | An empty box where the report's own signatures are stamped after its last level signs ([Report signatures](#report-signatures)); a paragraph of its own |
 
-A template version cannot become available while it misses one of these bindings, names a `medilab:` binding MediLab does not fill, or places `samples`, `approvers` or `report_signatures` inside a line of text.
+A template version cannot become available while it misses one of these bindings, names a `medilab:` binding MediLab does not fill, or places `samples`, `approvers`, `report_signatures` or `verification_qr` inside a line of text. A new template prints `verification_qr` at the right of the report number and the request code. A draft generated from a template version made before this binding existed gets it in a paragraph of its own right after the report number.
 
 ### Generating a draft
 

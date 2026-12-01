@@ -2446,6 +2446,8 @@ model TestReport {
   language        String      @db.VarChar
   /// When the report was issued.
   issued_at       DateTime?
+  /// Random value of 128 bits in the address of the report's verification page, /verify/<token>, which the QR code on its PDF opens; never derived from its number.
+  verification_token String   @unique @db.VarChar
   /// The PDF of the issued report: its prepared PDF, signed by Viettel Sign while digital signing is on; empty until the report is issued.
   attachment_id   Int?
   /// When the report was delivered to the customer by the request's delivery method.

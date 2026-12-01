@@ -61,16 +61,16 @@ SCALAR_BINDINGS = (
     "received_dates",
 )
 # Bindings holding paragraphs and tables, which a template places as paragraphs of their own.
-BLOCK_BINDINGS = ("samples", "approvers", "report_signatures")
+BLOCK_BINDINGS = ("samples", "approvers", "report_signatures", "verification_qr")
 # Every binding an available template version must hold.
 REQUIRED_BINDINGS = SCALAR_BINDINGS + BLOCK_BINDINGS
 # The labels the head of a test report prints its number and its test request's code under, in every language, as
 # the laboratory's printed forms show them.
 REPORT_NUMBER_LABEL = "Số/No"
 REQUEST_CODE_LABEL = "Mã số/Code"
-# Bindings filled when the PDF is prepared, from the reserved number and the day of preparation; a draft leaves them
-# empty.
-ISSUE_BINDINGS = ("report_number", "report_date")
+# Bindings filled when the PDF is prepared, from the reserved number, the day of preparation and the report's
+# verification address; a draft leaves them empty.
+ISSUE_BINDINGS = ("report_number", "report_date", "verification_qr")
 # The statuses of a prepared PDF candidate: waiting for the lab head's review, replaced by a newer preparation or no
 # longer matching its sources, or issued.
 CANDIDATE_REVIEW = "review"

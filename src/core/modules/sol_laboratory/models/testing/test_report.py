@@ -378,6 +378,7 @@ class TestReport(models.Model, TestReportBase):
                 "method": env._("Method"),
                 "signatures": env._("Approved By"),
                 "signed": env._("Signed By"),
+                "verification": env._("Verification QR"),
                 "results": env._("Samples and Results"),
                 "sample_type": env._("Sample Type"),
                 "amount": env._("Amount Received"),

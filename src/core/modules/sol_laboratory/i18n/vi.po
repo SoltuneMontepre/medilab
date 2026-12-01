@@ -3776,6 +3776,7 @@ msgstr "Hệ số"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_page
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_item_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_run_search
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
 msgid "Failed"
 msgstr "Thất bại"
 
@@ -9056,6 +9057,7 @@ msgstr "Thống kê"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_search
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
 msgid "Status"
 msgstr "Trạng thái"
 
@@ -13462,6 +13464,7 @@ msgstr "Tải Xuống"
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_digital_signature_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
 msgid "Download PDF"
 msgstr "Tải PDF"
 
@@ -13498,6 +13501,7 @@ msgstr "Thời điểm phát hành"
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
 msgid "Issued on"
 msgstr "Ngày phát hành"
 
@@ -14633,6 +14637,7 @@ msgstr "Chỉ quản trị viên mới được đọc chứng thư số từ Vi
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_page
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
 msgid "Passed"
 msgstr "Đạt"
 
@@ -14707,6 +14712,7 @@ msgstr "Ký bằng %(certificate)s lúc %(time)s"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_page
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
 msgid "Signed with the laboratory's certificate"
 msgstr "Ký bằng chứng thư số của phòng thí nghiệm"
 
@@ -14761,6 +14767,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_page
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
 msgid "The digital signature verifies"
 msgstr "Chữ ký số hợp lệ"
 
@@ -14778,6 +14785,7 @@ msgstr "Tệp PDF đã ký này đã được lưu."
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_page
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
 msgid "Unchanged since it was signed"
 msgstr "Không bị thay đổi kể từ khi ký"
 
@@ -17878,6 +17886,7 @@ msgstr "Phiên Bản Mẫu Phiếu Kết Quả"
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
 msgid "Report number"
 msgstr "Số phiếu kết quả"
 
@@ -22151,3 +22160,64 @@ msgid ""
 "This code was already used. Wait for the next code your authenticator shows."
 msgstr ""
 "Mã này đã được sử dụng. Hãy đợi mã tiếp theo trên ứng dụng xác thực của bạn."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
+msgid ", which is the one in force."
+msgstr ", là phiếu đang có hiệu lực."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
+msgid "Digital signature of the issued PDF"
+msgstr "Chữ ký số của bản PDF đã phát hành"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
+msgid "No test report matches this address."
+msgstr "Không có phiếu kết quả nào khớp với địa chỉ này."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
+msgid "The laboratory issued this report without a digital signature."
+msgstr "Phòng thí nghiệm đã phát hành phiếu này không kèm chữ ký số."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
+msgid "The laboratory issued this report."
+msgstr "Phòng thí nghiệm đã phát hành phiếu này."
+
+#. module: sol_laboratory
+#: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_test_report_verification_token_unique
+msgid "The verification address of a test report must be unique."
+msgstr "Địa chỉ xác minh của phiếu kết quả phải là duy nhất."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
+msgid "This report was replaced by report"
+msgstr "Phiếu này đã được thay thế bằng phiếu"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
+msgid "This test report is not issued yet."
+msgstr "Phiếu kết quả này chưa được phát hành."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "Verification QR"
+msgstr "Mã QR xác minh"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__verification_token
+msgid "Verification Token"
+msgstr "Mã xác minh"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
+msgid "Verify a test report"
+msgstr "Xác minh phiếu kết quả"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
+msgid "View PDF"
+msgstr "Xem PDF"

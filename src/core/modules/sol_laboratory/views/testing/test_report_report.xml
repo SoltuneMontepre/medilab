@@ -34,10 +34,23 @@
                 <t t-set="lines" t-value="report._letterhead(labels)" />
             </t>
             <h2 class="medilab_title" t-out="labels['title']" />
-            <div class="medilab_number">
-                <div t-out="labels['number'] + ': ' + header['number']" />
-                <div t-out="labels['request'] + ': ' + header['request']" />
-            </div>
+            <!-- The QR code opens the report's own verification page, with digital signing on or off. -->
+            <table style="width: 100%; margin-bottom: 6mm">
+                <tr>
+                    <td style="vertical-align: middle">
+                        <div t-out="labels['number'] + ': ' + header['number']" />
+                        <div t-out="labels['request'] + ': ' + header['request']" />
+                    </td>
+                    <td style="width: 27mm; text-align: right; vertical-align: middle">
+                        <img
+                            class="medilab_verification_qr"
+                            t-att-src="image_data_uri(report._verification_qr())"
+                            t-att-alt="labels['verification']"
+                            style="width: 25mm; height: 25mm"
+                        />
+                    </td>
+                </tr>
+            </table>
             <table class="medilab_details">
                 <tr t-foreach="[key for key in header if key not in ('number', 'request')]" t-as="key">
                     <td class="medilab_label" t-out="labels[key]" />
