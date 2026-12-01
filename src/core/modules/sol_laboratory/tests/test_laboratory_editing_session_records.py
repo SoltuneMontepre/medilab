@@ -102,12 +102,13 @@ class TestLaboratoryEditingSessionRecords(LaboratoryEditingCase):
 
         self.assertEqual(session.status, COMMITTED)
 
-    def test_a_session_saves_one_version(self):
+    def test_an_ended_session_saves_no_further_version(self):
         session = self.new_session()
         session.committed_version_id = self.save(self.file, "bản 2")
+        session.write({"status": COMMITTED, "committed_version_id": self.save(self.file, "bản 3").id})
 
         with self.assertRaises(UserError):
-            session.committed_version_id = self.save(self.file, "bản 3")
+            session.committed_version_id = self.save(self.file, "bản 4")
 
     def test_a_session_opens_and_saves_versions_of_its_own_file(self):
         other = self.file_of("2026/Bản nháp.docx")

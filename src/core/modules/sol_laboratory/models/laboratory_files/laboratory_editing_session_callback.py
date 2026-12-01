@@ -20,7 +20,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_RES_CONFIG_SETTINGS,
     MODEL_RES_USERS,
 )
-from odoo.addons.sol_laboratory.services import laboratory_bucket
+from odoo.addons.sol_laboratory.services import laboratory_bucket, office_parts
 from odoo.addons.sol_laboratory.services.editing_callback_logging import record_staged_document
 from odoo.addons.sol_laboratory.services.editing_service_health import is_editing_service_up
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
@@ -40,8 +40,8 @@ else:
 
 # The editor of each Office extension.
 DOCUMENT_TYPES = {"docx": "word", "xlsx": "cell", "pptx": "slide"}
-# Statuses that are only activity: someone is editing, or a force save, which is off.
-ACTIVITY_STATUSES = (CALLBACK_EDITING, CALLBACK_FORCE_SAVED, CALLBACK_FORCE_SAVE_FAILED)
+# Statuses that are only activity: someone is editing, or the editing service could not make a save while editing.
+ACTIVITY_STATUSES = (CALLBACK_EDITING, CALLBACK_FORCE_SAVE_FAILED)
 
 
 # Phiên Chỉnh Sửa Trực Tuyến
@@ -61,8 +61,8 @@ class LaboratoryEditingSession(models.Model, LaboratoryEditingSessionBase):
     def _editor_config(self, user, callback_url, ui_theme="theme-light"):
         """The editor configuration of the session for the user: the editing service reads the base version from a
         presigned address of its content, never through Odoo, and calls back on callback_url. It is signed for as long
-        as that address lasts, the file address lifetime of the settings. Force save is off, and the editor shows the
-        interface theme."""
+        as that address lasts, the file address lifetime of the settings. Force save is on, so saving in the editor
+        stores a version at once, and the editor shows the interface theme."""
         self.ensure_one()
         secret = jwt_secret()
         if not secret:
@@ -87,7 +87,7 @@ class LaboratoryEditingSession(models.Model, LaboratoryEditingSessionBase):
                 "mode": "edit",
                 "lang": (user.lang or "en_US").split("_")[0],
                 "user": {"id": str(user.id), "name": user.name},
-                "customization": {"forcesave": False, "uiTheme": ui_theme},
+                "customization": {"forcesave": True, "uiTheme": ui_theme},
             },
         }
         return {**config, "token": sign(config, secret, lifetime_seconds)}
@@ -121,8 +121,8 @@ class LaboratoryEditingSession(models.Model, LaboratoryEditingSessionBase):
         if status in ACTIVITY_STATUSES:
             self._touch()
             return True
-        if status == CALLBACK_READY_TO_SAVE:
-            return self._receive_save(fields)
+        if status in (CALLBACK_READY_TO_SAVE, CALLBACK_FORCE_SAVED):
+            return self._receive_save(fields, final=status == CALLBACK_READY_TO_SAVE)
         if status == CALLBACK_SAVE_FAILED:
             self._fail(self.env._("The editing service could not save the document."))
             return True
@@ -131,9 +131,10 @@ class LaboratoryEditingSession(models.Model, LaboratoryEditingSessionBase):
             return True
         raise EditingCallbackRefused(f"The callback's status {status} is not one the editing service sends.")
 
-    def _receive_save(self, fields):
-        """Fetch the saved document and store it as the session's save. A session a save has already ended fetches
-        nothing, as this is the editing service repeating a call it got no answer to."""
+    def _receive_save(self, fields, final):
+        """Fetch the saved document and store it as a save of the session: the final one once everyone has left, or
+        one made while people edit, which leaves the session open unless the document is over the limit. A session a
+        save has already ended fetches nothing, as this is the editing service repeating a call it got no answer to."""
         self.ensure_one()
         if self.sudo().status in SAVED_STATUSES:
             return True
@@ -147,24 +148,30 @@ class LaboratoryEditingSession(models.Model, LaboratoryEditingSessionBase):
             self._fail(self.env._("The saved document is over 5 GiB, the largest file kept."))
             return True
         except SavedDocumentUnavailable:
-            self._keep_saving()
+            if final:
+                self._keep_saving()
+            else:
+                self._touch()
             return False
         if not editor:
-            self._fail(
-                self.env._(
-                    "The editing service named nobody who can save the file; the saved content is kept under %s.",
-                    content.object_key,
-                )
+            reason = self.env._(
+                "The editing service named nobody who can save the file; the saved content is kept under %s.",
+                content.object_key,
             )
-            return True
-        self._store_save(content=content, editor=editor, editors=editors)
-        return True
+            if final:
+                self._fail(reason)
+            else:
+                self.sudo()._audit("edit", reason)
+            return final
+        version = self._store_save(content=content, editor=editor, editors=editors, final=final)
+        return final or bool(version)
 
     def _store_saved_document(self, chunks):
         """Write the chunks of a saved document to a new object, computing its size and SHA-256 on the way, and return
         the verified content _store_save() takes: the new content, or the content already stored with that SHA-256.
-        While the bucket cannot be reached nothing is stored, and the save waits for the editing service to call back
-        again.
+        A document with the parts of the session's last save, which is still the file's current version, is the content
+        of that save, as the editing service writes it again with new ZIP timestamps once everyone has left. While the
+        bucket cannot be reached nothing is stored, and the save waits for the editing service to call back again.
 
         When Odoo runs the request again, the document is written again to another object; the first has no content
         that counts, and reconciliation deletes it."""
@@ -178,6 +185,17 @@ class LaboratoryEditingSession(models.Model, LaboratoryEditingSessionBase):
             content._fail()
             raise
         record_staged_document(self.id, content.object_key, sha256, size)
+        session = self.sudo()
+        last = session.committed_version_id
+        if (
+            last
+            and last == session.file_id.current_version_id
+            and last.size == size
+            and last.sha256 != sha256
+            and office_parts.same_parts(content.object_key, last.content_id.object_key)
+        ):
+            content._fail()
+            return last.content_id
         return content._settle(sha256, size)
 
     def _editors_of(self, fields):

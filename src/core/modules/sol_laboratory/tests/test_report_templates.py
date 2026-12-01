@@ -3,6 +3,7 @@ import zipfile
 
 from PIL import Image
 
+from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 from odoo.tools.binary import BinaryBytes
@@ -223,3 +224,16 @@ class TestReportTemplates(ReportPreparationCase):
         self.assertEqual(session.status, OPEN)
         with self.assertRaisesRegex(UserError, "still editing"):
             version.action_make_available()
+
+    def test_open_editing_session_blocks_preview_until_it_saves(self):
+        template = self.new_template()
+        version = self.draft(template)
+        sessions = self.env[MODEL_LABORATORY_EDITING_SESSION].with_user(self.template_admin.user_id)
+        session = sessions._open_for(template.file_id.with_user(self.template_admin.user_id))
+        with self.assertRaisesRegex(UserError, "not been saved"):
+            version.action_preview()
+        self.assertFalse(version.preview_attachment_id)
+
+        session.sudo().last_saved_at = fields.Datetime.now()
+        version.action_preview()
+        self.assertTrue(version.preview_attachment_id)

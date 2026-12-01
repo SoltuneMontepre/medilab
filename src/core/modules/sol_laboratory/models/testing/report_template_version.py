@@ -114,6 +114,23 @@ class ReportTemplateVersion(models.Model, ReportTemplateVersionBase):
                 self.env._("An available template version never changes; create a new draft version to edit it.")
             )
 
+    def _check_editors_saved(self):
+        """Refuse while an editor has the template open: its changes are not the file's last save yet."""
+        if self.sudo().template_id.file_id._open_editing_sessions():
+            raise UserError(self.env._("Someone is still editing this template; wait until the editor has saved it."))
+
+    def _check_open_editors_saved(self):
+        """Refuse while an editor has the template open and has stored no save: the file's last save has none of its
+        changes."""
+        sessions = self.sudo().template_id.file_id._open_editing_sessions()
+        if any(not session.last_saved_at for session in sessions):
+            raise UserError(
+                self.env._(
+                    "This template is open in the editor and has not been saved there; save it in the editor or close "
+                    "the editor, then preview it."
+                )
+            )
+
     def action_edit(self):
         """Open the draft's DOCX in the online editor."""
         self.ensure_one()
@@ -126,10 +143,12 @@ class ReportTemplateVersion(models.Model, ReportTemplateVersionBase):
         }
 
     def action_preview(self):
-        """Fill the draft's last save with example data, convert it to PDF and show it."""
+        """Fill the draft's last save with example data, convert it to PDF and show it, once an editor that has it
+        open has saved."""
         self.ensure_one()
         self._check_permission("edit")
         self._check_draft()
+        self._check_open_editors_saved()
         version = self.sudo()
         docx = version._docx()
         name = self.env._("Preview of %s", version.display_name)
@@ -174,8 +193,7 @@ class ReportTemplateVersion(models.Model, ReportTemplateVersionBase):
         self._check_draft()
         version = self.sudo()
         docx = version._docx()
-        if version.template_id.file_id._open_editing_sessions():
-            raise UserError(self.env._("Someone is still editing this template; wait until the editor has saved it."))
+        self._check_editors_saved()
         try:
             self._check_bindings(docx.content_id._read_bytes())
         except laboratory_bucket.BucketUnavailable:
@@ -204,8 +222,7 @@ class ReportTemplateVersion(models.Model, ReportTemplateVersionBase):
             raise UserError(self.env._("A new version starts from an available version."))
         if template._draft_version():
             raise UserError(self.env._("The template already has a draft version; edit that one."))
-        if template.file_id._open_editing_sessions():
-            raise UserError(self.env._("Someone is still editing this template; wait until the editor has saved it."))
+        self._check_editors_saved()
         # The unique index of drafts is checked against the states written so far.
         self.flush_model(["state"])
         draft = version.create({"template_id": template.id, "number": max(template.version_ids.mapped("number")) + 1})

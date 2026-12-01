@@ -1,5 +1,7 @@
 import hashlib
+import io
 import os
+import zipfile
 from datetime import datetime, timedelta
 from unittest.mock import patch
 
@@ -33,6 +35,14 @@ from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 SAVED_PATH = "/cache/files/data/session_902/output.xlsx/output.xlsx"
 CONTENT = "Kết quả HPLC, sửa trực tuyến".encode()
 SAVED_SHA256 = hashlib.sha256(CONTENT).hexdigest()
+
+
+def office_document(text, written_at):
+    """A one-part Office document of the text, its ZIP entry dated when the editing service wrote it."""
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr(zipfile.ZipInfo("word/document.xml", date_time=written_at), text)
+    return buffer.getvalue()
 
 
 @tagged("post_install", "-at_install")
@@ -212,8 +222,70 @@ class TestLaboratoryEditingCallbacks(LaboratoryEditingCase):
         self.assertNothingStored()
         self.assertEqual(self.service.asked, [])
 
+    def force_save(self, editor=None, **values):
+        values.setdefault("url", f"{PUBLIC_URL}{SAVED_PATH}?md5=abc&expires=1&filename=output.xlsx")
+        return self.call(6, users=[str((editor or self.member).id)], forcesavetype=1, **values)
+
+    def test_saving_while_editing_adds_a_version_for_who_saved_and_keeps_the_session_open(self):
+        self.assertTrue(self.force_save())
+
+        version = self.file.current_version_id
+        self.assertEqual((version.source, version.user_id, version.sha256), (EDITED_ONLINE, self.member, SAVED_SHA256))
+        self.assertEqual((self.session.status, self.session.committed_version_id), (OPEN, version))
+        self.assertTrue(self.session.last_saved_at)
+
+    def test_the_save_after_everyone_left_with_what_was_saved_while_editing_adds_nothing(self):
+        self.force_save()
+
+        self.assertTrue(self.save_online())
+
+        self.assertEqual(len(self.file.version_ids), 2)
+        self.assertEqual(self.session.status, COMMITTED)
+
+    def test_the_save_after_everyone_left_written_again_with_new_zip_timestamps_adds_nothing(self):
+        self.service.answer(SAVED_PATH, office_document("Kết quả HPLC", (2026, 11, 30, 9, 0, 0)))
+        self.force_save()
+        saved = self.file.current_version_id
+        self.service.answer(SAVED_PATH, office_document("Kết quả HPLC", (2026, 11, 30, 9, 5, 0)))
+
+        self.assertTrue(self.save_online())
+
+        self.assertEqual((len(self.file.version_ids), self.file.current_version_id), (2, saved))
+        self.assertEqual((self.session.status, self.session.committed_version_id), (COMMITTED, saved))
+
+    def test_the_save_after_everyone_left_with_a_changed_part_adds_a_version(self):
+        self.service.answer(SAVED_PATH, office_document("Kết quả HPLC", (2026, 11, 30, 9, 0, 0)))
+        self.force_save()
+        self.service.answer(SAVED_PATH, office_document("Kết quả HPLD", (2026, 11, 30, 9, 5, 0)))
+
+        self.assertTrue(self.save_online())
+
+        self.assertEqual(len(self.file.version_ids), 3)
+        self.assertEqual(self.session.committed_version_id, self.file.current_version_id)
+
+    def test_a_save_while_editing_that_cannot_be_read_now_leaves_the_session_open(self):
+        self.service.answer(SAVED_PATH, status=500)
+
+        self.assertFalse(self.force_save())
+
+        self.assertNothingStored()
+        self.assertFalse(self.session.last_saved_at)
+
+    def test_a_save_while_editing_naming_nobody_who_can_save_leaves_the_session_open(self):
+        self.assertFalse(self.call(6, url=f"{PUBLIC_URL}{SAVED_PATH}", users=[], forcesavetype=1))
+
+        self.assertEqual((self.session.status, len(self.file.version_ids)), (OPEN, 1))
+        self.assertIn(self.saved_key(), (self.entries(self.session, "edit")[-1].note or ""))
+
+    def test_a_save_while_editing_on_any_other_origin_is_refused(self):
+        with self.assertRaises(EditingCallbackRefused):
+            self.force_save(url=f"https://attacker.example{SAVED_PATH}")
+
+        self.assertNothingStored()
+        self.assertEqual(self.service.asked, [])
+
     def test_someone_editing_is_activity_and_writes_no_entry(self):
-        for status in (1, 6, 7):
+        for status in (1, 7):
             with self.subTest(status=status):
                 self.session.sudo().last_activity_at = fields.Datetime.now() - timedelta(hours=1)
 

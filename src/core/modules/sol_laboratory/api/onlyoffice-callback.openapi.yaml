@@ -18,7 +18,7 @@ paths:
   /medilab/laboratory-files/callback/{callback_token}:
     post:
       operationId: receiveEditingCallback
-      summary: Receives a checked Document Server activity or final-save callback.
+      summary: Receives a checked Document Server activity, force-save or final-save callback.
       x-onlyoffice-authentication:
         callbackToken: Required path capability, verified against its stored SHA-256.
         signature: Verified custom-header JWT or body JWT; every supplied token must agree.
@@ -119,6 +119,8 @@ components:
           type: array
           items:
             type: string
+        forcesavetype:
+          type: integer
         history:
           type: object
           properties:
@@ -138,7 +140,7 @@ components:
         - if:
             properties:
               status:
-                const: 2
+                enum: [2, 6]
           then:
             required: [url]
             properties:

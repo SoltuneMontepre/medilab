@@ -57,7 +57,7 @@ class TestLaboratoryEditingAvailability(LaboratoryEditingCase):
         self.assertRefused(NOT_EDITABLE, self.open, self.tester, csv)
         self.health_check.assert_not_called()
 
-    def test_the_editor_configuration_is_signed_with_force_save_off(self):
+    def test_the_editor_configuration_is_signed_with_force_save_on(self):
         session = self.open(self.tester)
 
         config = session._editor_config(self.tester, CALLBACK_URL)
@@ -80,7 +80,7 @@ class TestLaboratoryEditingAvailability(LaboratoryEditingCase):
         self.assertEqual(config["documentType"], "cell")
         self.assertEqual(config["editorConfig"]["callbackUrl"], CALLBACK_URL)
         self.assertEqual(config["editorConfig"]["user"], {"id": str(self.tester.id), "name": self.tester.name})
-        self.assertIs(config["editorConfig"]["customization"]["forcesave"], False)
+        self.assertIs(config["editorConfig"]["customization"]["forcesave"], True)
         self.assertEqual(config["editorConfig"]["customization"]["uiTheme"], "theme-light")
 
     def test_each_office_document_opens_in_its_editor(self):

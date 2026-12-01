@@ -12,7 +12,7 @@
                 <script t-if="config_json" defer="defer" t-att-src="assets + 'editor.js?v=' + asset_version" />
             </head>
             <body>
-                <main id="laboratory-editor" t-att-data-editor-config="config_json" t-att-data-script-url="script_url">
+                <main id="laboratory-editor" t-att-data-editor-config="config_json" t-att-data-script-url="script_url" t-att-data-saved-url="saved_url" t-att-data-saved-at="saved_at">
                     <header>
                         <h1 t-if="config_json" t-out="title" />
                         <h1 t-else="">Online editor</h1>
@@ -20,7 +20,7 @@
                             <t t-if="config_json">Loading editor...</t>
                             <t t-else="" t-out="message" />
                         </p>
-                        <p t-if="config_json" class="save-notice">Opening the editor does not confirm a save. Check version history after editing.</p>
+                        <p t-if="config_json" class="save-notice">Save in the editor to store a version in MediLab. Closing the editor once everyone has finished saves too.</p>
                         <a t-if="retry_path" id="editor-retry" t-att-href="retry_path" t-att-hidden="bool(config_json)">Reopen editor</a>
                     </header>
                     <section t-if="config_json" id="editor-region" aria-label="Document editor" tabindex="-1">
@@ -31,7 +31,8 @@
                         <p data-message="connecting">Connecting to the editor...</p>
                         <p data-message="ready">Editor ready.</p>
                         <p data-message="editing">Changes are being edited.</p>
-                        <p data-message="sent">Changes sent to the editing service. MediLab save is not confirmed.</p>
+                        <p data-message="sent">Changes are not saved to MediLab yet. Save in the editor before closing it.</p>
+                        <p data-message="saved">Saved to MediLab.</p>
                         <p data-message="failed">The editor could not connect or reported an error. Your save is not confirmed.</p>
                         <p data-message="expired">The editor needs a fresh configuration. Reopen to check access and the current session.</p>
                         <p data-message="timeout">The editor is taking longer to connect. You can wait or reopen it.</p>

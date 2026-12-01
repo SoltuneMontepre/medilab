@@ -3515,10 +3515,12 @@ model LaboratoryEditingSession {
   status               String         @db.VarChar
   /// The user who opened the session.
   opened_by_id         Int
-  /// The version the session saved.
+  /// The last version the session saved.
   committed_version_id Int?           @unique
   /// When someone last worked in the session; a session idle for 12 hours expires.
   last_activity_at     DateTime
+  /// When MediLab last stored a save of the session.
+  last_saved_at        DateTime?
   /// The file edited.
   file                 LaboratoryFile @relation(fields: [file_id], references: [id], onDelete: Restrict)
   /// The version the session opened.

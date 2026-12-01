@@ -933,8 +933,8 @@ msgstr "Phiên chỉnh sửa chỉ mở và lưu phiên bản của chính tệp
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/laboratory_files/laboratory_editing_session.py:0
-msgid "An editing session saves one version."
-msgstr "Mỗi phiên chỉnh sửa lưu một phiên bản."
+msgid "An editing session that has ended saves no further version."
+msgstr "Phiên chỉnh sửa đã kết thúc không lưu thêm phiên bản."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -8624,6 +8624,26 @@ msgstr "Lưu lúc"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_editing_session__committed_version_id
 msgid "Saved Version"
 msgstr "Phiên bản đã lưu"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.laboratory_editor_page
+msgid "Saved to MediLab."
+msgstr "Đã lưu vào MediLab."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_editing_session__last_saved_at
+msgid "Last Saved"
+msgstr "Lưu lần cuối"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/report_template_version.py:0
+msgid ""
+"This template is open in the editor and has not been saved there; save it in "
+"the editor or close the editor, then preview it."
+msgstr ""
+"Mẫu này đang mở trong trình chỉnh sửa và chưa được lưu ở đó; hãy lưu trong "
+"trình chỉnh sửa hoặc đóng trình chỉnh sửa rồi xem trước."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -16327,11 +16347,11 @@ msgstr "Đang tải trình chỉnh sửa..."
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.laboratory_editor_page
 msgid ""
-"Opening the editor does not confirm a save. Check version history after "
-"editing."
+"Save in the editor to store a version in MediLab. Closing the editor once "
+"everyone has finished saves too."
 msgstr ""
-"Mở trình chỉnh sửa chưa xác nhận việc lưu. Kiểm tra lịch sử phiên bản sau "
-"khi chỉnh sửa."
+"Bấm Lưu trong trình chỉnh sửa để lưu một phiên bản vào MediLab. Đóng trình "
+"chỉnh sửa khi mọi người đã xong cũng sẽ lưu."
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.laboratory_editor_page
@@ -16365,9 +16385,11 @@ msgstr "Đang chỉnh sửa thay đổi."
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.laboratory_editor_page
-msgid "Changes sent to the editing service. MediLab save is not confirmed."
+msgid ""
+"Changes are not saved to MediLab yet. Save in the editor before closing it."
 msgstr ""
-"Đã gửi thay đổi đến dịch vụ chỉnh sửa. Chưa xác nhận việc lưu vào MediLab."
+"Thay đổi chưa được lưu vào MediLab. Hãy bấm Lưu trong trình chỉnh sửa trước "
+"khi đóng."
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.laboratory_editor_page

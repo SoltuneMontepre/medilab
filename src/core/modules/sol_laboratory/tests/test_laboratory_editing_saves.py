@@ -28,12 +28,68 @@ class TestLaboratoryEditingSaves(LaboratoryEditingCase):
         super().setUp()
         self.session = self.new_session()
 
-    def store(self, content, session=None, editor=None, editors=None):
+    def store(self, content, session=None, editor=None, editors=None, final=True):
         """The save of the editing service once its content is stored, as the callback makes it."""
         editor = editor or self.tester
         return (session or self.session)._store_save(
-            content=self.stored(content), editor=editor, editors=editors or editor
+            content=self.stored(content), editor=editor, editors=editors or editor, final=final
         )
+
+    def test_saving_while_editing_adds_a_version_and_keeps_the_session_open(self):
+        version = self.store("Kết quả, lưu lần 1", final=False)
+
+        self.assertEqual((version.source, self.file.current_version_id), (EDITED_ONLINE, version))
+        self.assertEqual((self.session.status, self.session.committed_version_id), (OPEN, version))
+        self.assertTrue(self.session.last_saved_at)
+
+    def test_each_save_while_editing_follows_the_one_before(self):
+        self.store("Kết quả, lưu lần 1", final=False)
+
+        second = self.store("Kết quả, lưu lần 2", final=False)
+        last = self.store("Kết quả, lưu lần cuối")
+
+        self.assertEqual((second.source, last.source, last.number), (EDITED_ONLINE, EDITED_ONLINE, 4))
+        self.assertEqual(self.file.current_version_id, last)
+        self.assertEqual((self.session.status, self.session.committed_version_id), (COMMITTED, last))
+
+    def test_leaving_after_a_save_while_editing_ends_the_session_committed(self):
+        version = self.store("Kết quả, lưu lần 1", final=False)
+        other = self.new_session(file=self.other_file())
+        saved = self.store("Kết quả khác, lưu lần 1", session=other, final=False)
+
+        self.assertEqual(self.store("Kết quả, lưu lần 1"), version)
+        other._close_unchanged()
+
+        self.assertEqual(len(self.file.version_ids), 2)
+        self.assertEqual((self.session.status, self.session.committed_version_id), (COMMITTED, version))
+        self.assertEqual((other.status, other.committed_version_id), (COMMITTED, saved))
+
+    def test_a_save_while_editing_after_the_file_changed_is_a_conflict_and_so_are_the_next(self):
+        self.store("Kết quả, lưu lần 1", final=False)
+        synced = self.save(self.file, "Kết quả, bản từ máy tính", user=self.member)
+
+        second = self.store("Kết quả, lưu lần 2", final=False)
+        last = self.store("Kết quả, lưu lần cuối")
+
+        self.assertEqual((second.source, last.source), (CONFLICT, CONFLICT))
+        self.assertEqual(self.file.current_version_id, synced)
+        self.assertEqual((self.session.status, self.session.committed_version_id), (SESSION_CONFLICT, last))
+
+    def test_a_save_while_editing_by_someone_who_cannot_write_leaves_the_session_open(self):
+        self.env[MODEL_LABORATORY_FOLDER_MEMBER].search(
+            [("folder_id", "=", self.folder.id), ("user_id", "=", self.member.id)]
+        ).unlink()
+
+        self.assertFalse(self.store("Kết quả, lưu lần 1", editor=self.member, final=False))
+
+        self.assertEqual((self.session.status, len(self.file.version_ids)), (OPEN, 1))
+        self.assertFalse(self.session.last_saved_at)
+        self.assertIn(self.member.name, (self.entries(self.session, "edit")[-1].note or ""))
+
+    def other_file(self):
+        file = self.file_of("2026/Kết quả khác.xlsx")
+        self.save(file, "Kết quả khác, bản 1")
+        return file
 
     def test_saving_in_the_editor_adds_a_version_marked_edited_online_that_becomes_current(self):
         version = self.store("Kết quả, sửa trực tuyến")
