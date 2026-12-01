@@ -4,10 +4,11 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
+// The folder to build: the one given, or the sequence diagrams.
+const here = process.argv[2] ? resolve(process.argv[2]) : dirname(fileURLToPath(import.meta.url));
 const ARROW_GAP = 4;
 const BAR_MARGIN = 6;
 const LABEL_GAP = 12;
@@ -54,6 +55,8 @@ function correct(svg) {
   // Start the label of a message to itself beside the lifeline instead of across it.
   svg = svg.replace(/<text x="([\d.]+)"([^>]*?) text-anchor="middle"([^>]*class="messageText"[^>]*>[^<]*<\/text><path d="M ([\d.]+),)/g,
     (_, x, before, rest, loopStart) => `<text x="${Number(loopStart) + LABEL_GAP}"${before} text-anchor="start"${rest}`);
+  // Square the rounded corners of the lines of a state diagram.
+  svg = svg.replace(/(<path d=")([^"]*)("[^>]*flowchart-link)/g, (_, open, path, rest) => open + path.replace(/Q([-\d.]+),([-\d.]+) [-\d.]+,[-\d.]+/g, "L$1,$2") + rest);
   const [, , , width, height] = svg.match(/viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"/).map(Number);
   svg = svg.replace(/<svg /, `<svg width="${width}" height="${height}" `).replace(/(<svg [^>]*style=")/, "$1background:#fff;");
   return { svg, width: Math.ceil(width), height: Math.ceil(height) };

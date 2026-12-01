@@ -10,6 +10,7 @@ Documents, diagrams and supporting material that belong to no other folder.
 - [Activity diagrams](activity-diagram/readme.md): the system activity map and an activity diagram per business flow, with the script that builds their website, PDF and zip
 - [Activity diagram website](https://soltunemontepre.github.io/medilab/): the system activity map with a page per flow, built by `activity-diagram/site/build.py` and published with GitHub Pages
 - [Sequence diagrams](sequence-diagram/readme.md): the sequence diagrams of the capstone report's detailed design, with people and systems as lifelines and actions as arrows
+- [State diagrams](state-diagram/readme.md): the state diagrams of the capstone report's detailed design, with the statuses the system stores and the events that change them
 - [Package diagram](package-diagram/readme.md): the UML package diagram of the capstone report, with the modules it covers and the Odoo packages they depend on
 - [Payment model choices](payment-model/payment-options.drawio): the three ways of recording an advance and the chosen one, what a payment waiting for the accountant blocks, and the states of a customer allowed to pay later, with a picture of each page
 - [Review 2 commitment (BM04)](BM04_hoang/SWP490_GFA26SE153_R2_Commitment_v1.1.pdf): the features, workflows, demo scenarios and tests the team commits to for Defense 1.1, as version 1.1, version 1.0 and their comparison, with the workflow guideline it follows
