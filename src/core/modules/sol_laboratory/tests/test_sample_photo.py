@@ -132,5 +132,5 @@ class TestSamplePhoto(RequestCase):
     def test_delivery_may_add_photos_on_the_form_until_the_sample_is_tested(self):
         field = assert_instance(self.photo_field(self.delivery), etree._Element)
 
-        self.assertEqual(field.get("readonly"), "status not in ('expected', 'on_hold', 'received')")
+        self.assertEqual(field.get("readonly"), "status not in ('expected', 'collecting', 'on_hold', 'received')")
         self.assertIsNone(self.photo_field(self.tester))
