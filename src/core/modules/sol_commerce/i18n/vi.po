@@ -262,6 +262,22 @@ msgid "<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>Back 
 msgstr "<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>Quay lại giỏ hàng"
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>Back to "
+"the invoice"
+msgstr ""
+"<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>Quay lại hóa đơn"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>Back to "
+"the order"
+msgstr ""
+"<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>Quay lại đơn hàng"
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
 msgid "<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>Catalog"
 msgstr "<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>Danh mục"
@@ -387,11 +403,23 @@ msgid "<i class=\"oi me-1\" data-icon=\"filter_alt\" aria-hidden=\"true\"/>Filte
 msgstr "<i class=\"oi me-1\" data-icon=\"filter_alt\" aria-hidden=\"true\"/>Lọc"
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
+msgid "<i class=\"oi me-1\" data-icon=\"person\" aria-hidden=\"true\"/>My account"
+msgstr ""
+"<i class=\"oi me-1\" data-icon=\"person\" aria-hidden=\"true\"/>Tài khoản của tôi"
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_list
 msgid "<i class=\"oi me-1\" data-icon=\"person_add\" aria-hidden=\"true\"/>Add a contact"
 msgstr ""
 "<i class=\"oi me-1\" data-icon=\"person_add\" aria-hidden=\"true\"/>Thêm "
 "người liên hệ"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
+msgid "<i class=\"oi me-1\" data-icon=\"refresh\" aria-hidden=\"true\"/>Check again"
+msgstr ""
+"<i class=\"oi me-1\" data-icon=\"refresh\" aria-hidden=\"true\"/>Kiểm tra lại"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
@@ -2181,6 +2209,11 @@ msgstr "Đã xác nhận"
 #: model:ir.model.fields,field_description:sol_commerce.field_res_config_settings__confirmation_feasibility
 msgid "Confirming an Order That Is No Longer Feasible"
 msgstr "Xác Nhận Đơn Không Còn Khả Thi"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
+msgid "Confirming your payment"
+msgstr "Đang xác nhận thanh toán"
 
 #. module: sol_commerce
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
@@ -4058,6 +4091,11 @@ msgid "No particular date"
 msgstr "Không yêu cầu ngày cụ thể"
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
+msgid "No payment matches this PayOS link."
+msgstr "Không có thanh toán nào khớp với liên kết PayOS này."
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "No payments recorded yet."
 msgstr "Chưa có thanh toán nào được ghi nhận."
@@ -4703,6 +4741,19 @@ msgid "Owed"
 msgstr "Còn nợ"
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
+msgid "PayOS confirmed your transfer."
+msgstr "PayOS đã xác nhận giao dịch chuyển khoản của bạn."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
+msgid ""
+"PayOS has not confirmed this payment yet. This page checks again every few "
+"seconds."
+msgstr ""
+"PayOS chưa xác nhận thanh toán này. Trang này tự kiểm tra lại sau vài giây."
+
+#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
 msgid "Payment Amount"
@@ -4713,6 +4764,11 @@ msgstr "Số tiền thanh toán"
 #: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
 msgid "Payment Date"
 msgstr "Ngày thanh toán"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
+msgid "Payment cancelled"
+msgstr "Đã hủy thanh toán"
 
 #. module: sol_commerce
 #. odoo-python
@@ -5044,6 +5100,11 @@ msgid "Payment method"
 msgstr "Phương thức thanh toán"
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
+msgid "Payment not found"
+msgstr "Không tìm thấy thanh toán"
+
+#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/account_payment.py:0
 msgid "Payment of %(amount)s was recorded."
@@ -5053,6 +5114,11 @@ msgstr "Đã ghi nhận khoản thanh toán %(amount)s."
 #: model:mail.message.subtype,name:sol_commerce.event_payment_receipt
 msgid "Payment receipt"
 msgstr "Biên lai thanh toán"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
+msgid "Payment received"
+msgstr "Đã nhận thanh toán"
 
 #. module: sol_commerce
 #. odoo-python
@@ -7321,6 +7387,13 @@ msgstr ""
 #: code:addons/sol_commerce/models/support/support_request_mobile.py:0
 msgid "This Idempotency-Key was already sent with another request."
 msgstr "Idempotency-Key này đã được gửi kèm một yêu cầu khác."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
+msgid ""
+"This PayOS payment was cancelled or has expired. Nothing was paid with it."
+msgstr ""
+"Thanh toán PayOS này đã bị hủy hoặc đã hết hạn. Chưa có khoản tiền nào được trả qua thanh toán này."
 
 #. module: sol_commerce
 #. odoo-python
