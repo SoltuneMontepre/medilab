@@ -98,6 +98,9 @@ class TestHandoverRecordTemplate(RequestCase):
         self.assertEqual(len(signatures), 1)
         self.assertIn(signatures.pop().removeprefix("word/"), relationships)
         self.assertIn('Extension="png"', types)
+        drawings = report_docx._parts(docx)["word/document.xml"].iter(f"{{{report_docx.WP}}}docPr")
+        identifiers = [drawing.get("id") for drawing in drawings]
+        self.assertEqual(len(identifiers), len(set(identifiers)))
 
     def test_signature_that_is_no_picture_leaves_the_room_to_sign_empty(self):
         template = self.available_template("en")

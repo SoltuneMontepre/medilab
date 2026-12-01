@@ -157,6 +157,7 @@ def fill(docx, values, images=None, leave_out_empty=False):
                     empty.append(control)
         for control in empty:
             _leave_out(control, empty)
+    _number_drawings(parts.values())
     return _write(docx, parts, media)
 
 
@@ -219,6 +220,12 @@ def starter(title, letterhead, number, labels, sections, logo=None):
         archive.writestr("word/styles.xml", STYLES)
         archive.writestr("word/document.xml", _xml(document))
     return _write(buffer.getvalue(), {BODY: document}, media) if media.pictures else buffer.getvalue()
+
+
+def _number_drawings(roots):
+    """Gives every drawing of the document its own id, as the format requires, counting through its parts."""
+    for number, properties in enumerate((found for root in roots for found in root.iter(f"{{{WP}}}docPr")), 1):
+        properties.set("id", str(number))
 
 
 def _letterhead(lines, logo, media):
@@ -427,11 +434,17 @@ def _is_heading(element):
     """Whether the element is a paragraph of bold text alone, without a binding."""
     if element.tag != _w("p") or next(_controls(element), None) is not None or not _text(element):
         return False
-    return all(run.find("w:rPr/w:b", NS) is not None for run in element.iter(_w("r")) if _text(run))
+    return all(_bold(run) for run in element.iter(_w("r")) if _text(run))
+
+
+def _bold(run):
+    """Whether the run is bold: it has a bold property that does not turn bold off."""
+    bold = run.find("w:rPr/w:b", NS)
+    return bold is not None and bold.get(_w("val"), "true").lower() not in ("false", "0", "off")
 
 
 def _own_text(line):
-    """The paragraph's text outside its bindings."""
+    """The paragraph's text outside its bindings; the text of another content control counts as its own."""
     texts = []
     for node in line.iter(_w("t")):
         ancestors = []
@@ -439,9 +452,14 @@ def _own_text(line):
             if ancestor is line:
                 break
             ancestors.append(ancestor)
-        if not any(ancestor.tag == _w("sdt") for ancestor in ancestors):
+        if not any(ancestor.tag == _w("sdt") and _is_binding(ancestor) for ancestor in ancestors):
             texts.append(node.text or "")
     return "".join(texts).strip()
+
+
+def _is_binding(control):
+    tag = control.find("w:sdtPr/w:tag", NS)
+    return tag is not None and tag.get(_w("val"), "").startswith(BINDING_TAG_PREFIX)
 
 
 def _block(item, media=None):
@@ -507,7 +525,7 @@ def _signatures(signers, media=None):
     return grid
 
 
-def _picture(data, media, box=SIGNATURE_BOX, name="Signature", align=CENTER):
+def _picture(data, media, box=SIGNATURE_BOX, name="Signature", align: str | None = CENTER):
     """A paragraph printing the picture within the room, a signature's unless box says otherwise, or None when it
     cannot print."""
     stored = media.add(data)

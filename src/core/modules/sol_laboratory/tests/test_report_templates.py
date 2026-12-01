@@ -99,6 +99,33 @@ class TestReportTemplates(ReportPreparationCase):
         for printed in ("Customer", "Example Co.", "Total: 9"):
             self.assertIn(printed, text)
 
+    def test_text_that_is_no_heading_or_label_is_kept_when_its_binding_prints_nothing(self):
+        docx = report_docx.starter(
+            "Title",
+            ["Laboratory"],
+            ("number", "No."),
+            [],
+            [("block", "payment", "Payment details"), ("line", "owed", "Owed")],
+        )
+        parts = report_docx._parts(docx)
+        body = parts["word/document.xml"]
+        w = report_docx._w
+        # The paragraph before the payment details turns bold off, so it is no heading.
+        heading = next(line for line in body.iter(w("p")) if report_docx._text(line) == "Payment details")
+        heading.find("w:r/w:rPr/w:b", report_docx.NS).set(w("val"), "false")
+        # The owed line holds the text of a content control that is no binding.
+        owed = next(line for line in body.iter(w("p")) if report_docx._text(line).startswith("Owed"))
+        terms = report_docx._control("terms", report_docx._run("Terms apply."))
+        terms.find("w:sdtPr/w:tag", report_docx.NS).set(w("val"), "terms")
+        owed.append(terms)
+        docx = report_docx._write(docx, parts)
+
+        filled = report_docx.fill(docx, {"number": "1", "payment": [], "owed": ""}, leave_out_empty=True)
+        text = report_docx._text(report_docx._parts(filled)["word/document.xml"])
+
+        self.assertIn("Payment details", text)
+        self.assertIn("Terms apply.", text)
+
     def test_missing_binding_prevents_availability(self):
         template = self.new_template()
         version = self.draft(template)
