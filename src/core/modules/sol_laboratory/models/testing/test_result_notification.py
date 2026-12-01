@@ -33,7 +33,9 @@ class TestResultNotification(models.Model, TestResultNotificationBase):
             EVENT_TEST_RESULT_SENT,
             result,
             f"test_result:{result.id}:{result.document_version}:sent",
-            lambda env: env._("Result %s was sent for approval.", result._email_reference()),
+            lambda env: env._(
+                "Result %s was sent for approval.", result.with_context(lang=env.lang)._email_reference()
+            ),
             subject=result._email_reference(),
             partners=heads,
         )

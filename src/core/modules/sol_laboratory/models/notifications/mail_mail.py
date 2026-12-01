@@ -67,9 +67,15 @@ class MailMail(models.Model, MailMailBase):
             or not email["email_to_normalized"]
             or not set(email["email_to_normalized"]) <= covered
         ]
+        event = self.sudo().mail_message_id.subtype_id
         for email in emails:
             if self.notice_subject:
                 email["subject"] = self.notice_subject
+            elif not self.subject and event:
+                # An email queued before notices had subjects of their own is titled with its event, in the
+                # recipient's language.
+                lang = (email["partner_id"] or self.recipient_ids[:1]).lang
+                email["subject"] = event.with_context(lang=lang or self.env.lang).name
             if self.notice_reply_to:
                 email["reply_to"] = self.notice_reply_to
         return emails

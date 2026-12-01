@@ -111,7 +111,7 @@ class TestNotificationEmail(TransactionCase):
 
     def test_each_recipient_reads_the_email_in_their_language_and_time_zone_without_seconds(self):
         english = self.staff("English", "english.email", "en_US", "Asia/Ho_Chi_Minh")
-        vietnamese = self.staff("Vietnamese", "vietnamese.email", "vi_VN", "Asia/Bangkok")
+        vietnamese = self.staff("Vietnamese", "vietnamese.email", "vi_VN", "Asia/Tokyo")
         self.raise_notice(self.meeting(), english.partner_id | vietnamese.partner_id)
 
         for user in (english, vietnamese):

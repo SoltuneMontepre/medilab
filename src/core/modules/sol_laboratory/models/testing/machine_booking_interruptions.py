@@ -135,8 +135,8 @@ class MachineBookingInterruptions(models.Model, MachineBookingInterruptionsBase)
                     "%(machine)s stopped during %(booking)s, so its measurement ended. Record the data measured so "
                     "far on the interrupted result, which the head of department assesses as usable, needing a retest "
                     "or needing more sample.",
-                    machine=booking.machine_id.display_name,
-                    booking=booking.display_name,
+                    machine=booking.machine_id.with_context(lang=env.lang).display_name,
+                    booking=booking.with_context(lang=env.lang).display_name,
                 ),
                 subject=result._email_reference(),
                 partners=booking.person_id.user_id.partner_id | booking.department_id.manager_id.user_id.partner_id,
@@ -146,7 +146,8 @@ class MachineBookingInterruptions(models.Model, MachineBookingInterruptionsBase)
 
     def _return_to_plan(self, reason):
         """Return the scheduled bookings to their department's plan for a new slot, and tell the head of each one's
-        department why; nobody else is assigned."""
+        department why; nobody else is assigned. ``reason`` writes why in the language and time zone of the environment
+        it is given."""
         if not self:
             return
         starts = {booking: start for booking in self if isinstance(start := booking.starts_at, datetime)}
@@ -157,9 +158,9 @@ class MachineBookingInterruptions(models.Model, MachineBookingInterruptionsBase)
             def body(env, booking=booking):
                 text = env._(
                     "%(booking)s, planned from %(start)s, went back to the plan. %(reason)s",
-                    booking=booking.display_name,
+                    booking=booking.with_context(lang=env.lang).display_name,
                     start=notice_datetime(env, starts[booking]),
-                    reason=reason,
+                    reason=reason(env),
                 )
                 planned = booking.starts_at
                 return (
