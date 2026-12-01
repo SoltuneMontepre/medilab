@@ -7,5 +7,9 @@ vars:
 tasks:
   payos:webhook:
     desc: "Register Odoo's PayOS webhook URL on the payment channel of the infra keys"
+    silent: true
+    preconditions:
+      - sh: doppler --version
+        msg: "doppler not found. Install: https://docs.doppler.com/docs/install-cli"
     cmds:
       - doppler run --project {{.DOPPLER_PROJECT}} --config {{.PAYOS_DOPPLER_CONFIG}} -- python tools/scripts/payos_webhook.py {{.PAYOS_WEBHOOK_URL}}
