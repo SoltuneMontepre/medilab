@@ -52,7 +52,9 @@ COLLECTION_DIALOG = "medilab_collection_dialog"
 AWAITING_SAMPLE_STATUSES = ("draft", "confirmed")
 # Badge color of each sample status in the collected samples table; any other status is grey.
 SAMPLE_STATUS_BADGES = {
+    "collecting": "text-bg-info",
     "received": "text-bg-info",
+    "in_department": "text-bg-info",
     "testing": "text-bg-info",
     "awaiting_approval": "text-bg-warning",
     "on_hold": "text-bg-warning",

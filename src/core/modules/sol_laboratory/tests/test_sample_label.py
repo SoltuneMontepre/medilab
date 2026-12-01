@@ -1,5 +1,6 @@
 import re
 
+from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 from odoo.tools import format_date
@@ -10,8 +11,14 @@ from odoo.addons.sol_laboratory.constants.xml_ids import HANDOVER_RECORD_REPORT,
 
 @tagged("post_install", "-at_install")
 class TestSampleLabel(RequestCase):
+    def received(self, samples):
+        """The samples, received into the central store, which a label needs."""
+        samples.write({"status": "received", "received_at": fields.Datetime.now()})
+        return samples
+
     def test_label_shows_codes_due_date_and_qr_code_but_not_the_customer(self):
         self.handover_for(self.sample).action_sign(b"signature-bytes")
+        self.received(self.sample)
         html = self.env["ir.actions.report"]._render_qweb_html(SAMPLE_LABEL_REPORT, self.sample.ids)[0].decode()
         due_date = self.sample.test_ids.due_date
 
@@ -41,6 +48,7 @@ class TestSampleLabel(RequestCase):
         draft = self.handover_for(self.sample)
         other = self.sample.copy({"request_id": self.request.id})
         self.handover_for(other).action_sign(b"signature-bytes")
+        self.received(self.sample | other)
 
         report = self.env["ir.actions.report"]
         with self.assertRaisesRegex(UserError, "sign the handover"):

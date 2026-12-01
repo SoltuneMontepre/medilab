@@ -161,7 +161,7 @@ class TestSampleReception(RequestCase):
         self.assertEqual(sample.lock_take(), {"taken": True})
         sample.lock_release("cancelled")
 
-    def test_good_receipt_hands_the_sample_over_and_its_scan_queues_a_testing_task_for_each_in_house_test(self):
+    def test_good_receipt_hands_the_sample_to_nobody_and_a_scan_after_the_handover_queues_each_in_house_test(self):
         subcontractor_id, _name = self.env[MODEL_SUBCONTRACTOR].name_create("Outside Lab")
         outside = self.create_parameter("Arsenic (As)", self.group)
         way = self.env[MODEL_PARAMETER_METHOD].create(
@@ -181,8 +181,10 @@ class TestSampleReception(RequestCase):
         self.assertEqual(sample.storage_location, "Fridge 2, shelf B")
         self.assertTrue(sample.received_at)
         self.assertEqual(sample.received_by_id, self.staff)
-        self.assertEqual(sample.handover_ids.department_id, self.department)
+        self.assertFalse(sample.handover_ids)
         self.assertFalse(self.queued_tasks(sample))
+        self.hand_over(sample)
+        self.assertEqual(sample.handover_ids.department_id, self.department)
 
         insider = self.department_person("Nguyen Van An", "an.scan", self.department)
         self.env[MODEL_SAMPLE_HANDOVER].with_user(insider.user_id).receive_by_label(sample.code)
@@ -288,7 +290,7 @@ class TestSampleReception(RequestCase):
         with self.assertRaises(UserError):
             sample.with_user(head.user_id).action_request_recollection()
 
-    def test_more_sample_receives_it_and_hands_it_over(self):
+    def test_more_sample_receives_it_for_a_handover(self):
         self.request.action_confirm()
         sample = self.receive("50 mL", "insufficient")
 
@@ -297,7 +299,8 @@ class TestSampleReception(RequestCase):
         self.assertEqual(sample.status, "received")
         self.assertEqual(sample.received_by_id, self.staff)
         self.assertEqual(self.request.status, "sample_received")
-        self.assertEqual(sample.handover_ids.department_id, self.department)
+        self.assertFalse(sample.handover_ids)
+        self.hand_over(sample)
         insider = self.department_person("Nguyen Van An", "an.scan", self.department)
         self.env[MODEL_SAMPLE_HANDOVER].with_user(insider.user_id).receive_by_label(sample.code)
         self.assertTrue(self.queued_tasks(sample))
@@ -333,6 +336,7 @@ class TestSampleReception(RequestCase):
         self.env[MODEL_SAMPLE_TEST].create({"sample_id": self.sample.id, "parameter_id": parameter.id})
         chemist = self.department_person("Nguyen Van An", "an.scan", self.department)
         sample = self.receive("1 L", "good")
+        self.hand_over(sample)
 
         self.env[MODEL_SAMPLE_HANDOVER].with_user(chemist.user_id).receive_by_label(sample.code)
 
@@ -346,6 +350,7 @@ class TestSampleReception(RequestCase):
 
     def test_only_the_department_can_scan_the_sample_label(self):
         sample = self.receive("1 L", "good")
+        self.hand_over(sample)
         insider = self.department_person("Nguyen Van An", "an.scan", self.department)
         microbiology = self.env[MODEL_DEPARTMENT].create({"name": "Microbiology"})
         outsider = self.department_person("Tran Thi Binh", "binh.scan", microbiology)
@@ -359,6 +364,7 @@ class TestSampleReception(RequestCase):
 
     def test_a_department_receipt_is_recorded_only_by_scanning_the_label(self):
         sample = self.receive("1 L", "good")
+        self.hand_over(sample)
         microbiology = self.env[MODEL_DEPARTMENT].create({"name": "Microbiology"})
         clerk = self.env[MODEL_PERSON].create(
             {

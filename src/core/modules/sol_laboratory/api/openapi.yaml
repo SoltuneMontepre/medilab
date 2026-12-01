@@ -1472,6 +1472,45 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
+  /sample-handovers:
+    post:
+      operationId: handOverSamples
+      tags: [Samples]
+      summary: Hands the scanned samples over to a department that tests them.
+      description: |
+        Creates one handover of each sample to the department, delivering until a person of the department scans the
+        label. A sample whose label was not printed, that is not received, that the department tests none of the
+        parameters of or that the department already has is refused with `action_refused` and nothing is handed over.
+        A person who may not hand samples over is refused with `permission_denied`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SampleHandoverRequest"
+      responses:
+        "200":
+          description: The samples handed over.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HandedOverSamples"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
   /samples/{sample_id}:
     parameters:
       - name: sample_id
@@ -4146,6 +4185,7 @@ components:
             - assign_tasks
             - read_handover_records
             - scan_samples
+            - hand_over_samples
             - sign_results
             - sign_reports
             - sign_change_requests
@@ -4161,6 +4201,9 @@ components:
               type: boolean
             scan_samples:
               description: Whether the person records receipts or hands samples over, which both edit sample handovers.
+              type: boolean
+            hand_over_samples:
+              description: Whether the person hands labelled, received samples over to the departments that test them.
               type: boolean
             sign_results:
               description: Whether results can wait for the person's signature after the tester sent them.
@@ -4492,6 +4535,8 @@ components:
         - tasks
         - can_add_photos
         - tests_samples
+        - label_printed
+        - handover_departments
       properties:
         id:
           type: integer
@@ -4538,6 +4583,49 @@ components:
         tests_samples:
           description: Whether the person is in a department and authorized to test a parameter, so receives samples and claims their testing tasks.
           type: boolean
+        label_printed:
+          description: Whether the sample's label was printed, which handing it over to a department needs.
+          type: boolean
+        handover_departments:
+          description: >-
+            The departments the person may hand the sample over to: those that test it and do not have it yet, while it
+            is labelled and received; empty for a person who may not hand samples over.
+          type: array
+          items:
+            $ref: "#/components/schemas/HandoverDepartment"
+    HandoverDepartment:
+      type: object
+      additionalProperties: false
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+    SampleHandoverRequest:
+      description: The scanned samples and the department they are handed over to.
+      type: object
+      additionalProperties: false
+      required: [sample_ids, department_id]
+      properties:
+        sample_ids:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: integer
+        department_id:
+          type: integer
+    HandedOverSamples:
+      type: object
+      additionalProperties: false
+      required: [samples]
+      properties:
+        samples:
+          description: The samples handed over, each with its new handover.
+          type: array
+          items:
+            $ref: "#/components/schemas/Sample"
     SamplePhotoList:
       type: object
       additionalProperties: false

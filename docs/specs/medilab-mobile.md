@@ -1,6 +1,6 @@
 # Medilab Mobile
 
-Stories: SH-10, SH-11, SH-12, US-T30, US-T31, US-HD06, US-HD17, US-LH01, US-LH02, US-LH03, US-S23, US-SD04, US-SD05, US-SD16, US-SD17
+Stories: SH-10, SH-11, SH-12, US-T30, US-T31, US-HD06, US-HD17, US-LH01, US-LH02, US-LH03, US-S23, US-SD04, US-SD05, US-SD12, US-SD16, US-SD17, US-SD19
 
 ## Goal
 
@@ -133,6 +133,7 @@ A push is created when a notification is delivered on the push channel ([SH-11](
 | ----- | ---- |
 | `GET /samples/lookup?code=` | The sample of the lab code, as the person may see it, with its handover to the person's department and the unassigned testing tasks of their department on it |
 | `POST /samples/receive` | Records the receipt of the scanned code by the person's department, through `receive_by_label()` |
+| `POST /sample-handovers` | Hands the scanned samples over to a department that tests them, through `hand_over()` |
 | `POST /samples/{sample_id}/claim` | Claims the listed testing tasks of the sample through `action_claim()` |
 | `GET /samples/{sample_id}` | The sample as the person may see it |
 
@@ -140,6 +141,7 @@ A push is created when a notification is delivered on the push channel ([SH-11](
 - The sample is read with the person's rights and answers only the fields they may read: a tester never gets the customer, the customer's name for the sample or its photos. The customer and the customer's name come only to a person who reads every test request, and are null for anyone else.
 - A sample not handed over to the person's department, or a person in no department, is refused by `receive_by_label()` with `action_refused` and records nothing. Scanning a received sample again keeps the first receipt. The app offers to record the receipt only while the sample's handover to the person's department is not received and they may edit it (`can_receive`), and says that a sample without one was not handed over to their department.
 - The tasks offered and claimed are the sample's open testing tasks in the person's own department's queue; any other task is refused with `action_refused`, and one someone else claimed first with `already_claimed`. A claim takes every listed task or none.
+- Handing samples over takes the scanned samples' ids and a department and creates one handover of each, delivering until a person of the department scans the label; the first department's receipt puts the sample in department. The whole call is refused with `action_refused` when a sample's label was not printed, a sample is not received, the department tests none of a sample's parameters or already has it, and with `permission_denied` for a person who may not create sample handovers. A sample's answer gives `label_printed` and `handover_departments`, the departments the person may hand it over to: those that test it and do not have it yet, empty while it is not labelled and received or for a person who may not hand samples over. The app offers the departments that every scanned sample lists, and `GET /me` says with `hand_over_samples` whether to offer handing over at all.
 - `GET /me` says with `scan_samples` whether the person may edit sample handovers, which recording a receipt and handing samples over need, so the app offers scanning only then. A sample's answer says with `tests_samples` whether the person is in a department and authorized to test a parameter; the app shows their department's handover and testing tasks only to them, and the handover to anyone the sample was handed over to.
 
 ### Testing at the bench

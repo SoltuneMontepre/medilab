@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_department_handover_form" model="ir.ui.view">
+        <field name="name">medilab.department.handover.form</field>
+        <field name="model">medilab.department.handover</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="department_ids" invisible="1" />
+                    <field name="department_id" options="{'no_create': True, 'no_open': True}" />
+                    <field name="sample_ids" widget="many2many_tags" options="{'no_create': True}" />
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Hand Over" class="btn-success" />
+                    <button special="cancel" string="Discard" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_medilab_department_handover" model="ir.actions.act_window">
+        <field name="name">Hand Over to a Department</field>
+        <field name="res_model">medilab.department.handover</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

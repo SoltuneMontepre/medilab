@@ -35,7 +35,7 @@ else:
 # The statuses of a test still open for work: it can be measured, scheduled or cancelled.
 OPEN_STATUSES = ("waiting", "assigned", "testing")
 # The statuses of a sample while results can be entered for its tests.
-OPEN_SAMPLE_STATUSES = ("received", "testing")
+OPEN_SAMPLE_STATUSES = ("received", "in_department", "testing")
 # The statuses of a sample test while a result can be entered for it: open, or sent to a subcontractor.
 MEASURABLE_STATUSES = (*OPEN_STATUSES, "outsourced")
 FINISHED_STATUSES = ("approved", "cancelled")

@@ -1,5 +1,6 @@
 from . import (
     committed_date_change,
+    department_handover,
     expected_sampling,
     handover_record,
     handover_record_document,

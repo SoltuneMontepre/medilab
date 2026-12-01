@@ -209,6 +209,35 @@ const messages = {
   "newTask.invalidDeadline": { vi: "Hạn chót không phải ngày giờ hợp lệ.", en: "The deadline is not a valid date and time." },
   "newTask.submit": { vi: "Tạo", en: "Create" },
   "scan.title": { vi: "Quét tem mẫu", en: "Scan a sample label" },
+  "scan.handOver": { vi: "Bàn giao tới phòng ban", en: "Hand over to a department" },
+  "handOver.title": { vi: "Bàn giao tới phòng ban", en: "Hand over to a department" },
+  "handOver.hint": {
+    vi: "Quét tem của từng mẫu đã về đơn vị, rồi chọn phòng ban nhận.",
+    en: "Scan the label of each received sample, then choose the department that receives them.",
+  },
+  "handOver.add": { vi: "Thêm mẫu", en: "Add the sample" },
+  "handOver.samples": { vi: "Mẫu bàn giao", en: "Samples to hand over" },
+  "handOver.none": { vi: "Chưa quét mẫu nào.", en: "No sample scanned yet." },
+  "handOver.remove": { vi: "Bỏ {code}", en: "Remove {code}" },
+  "handOver.department": { vi: "Phòng ban nhận", en: "Receiving department" },
+  "handOver.noDepartment": {
+    vi: "Không có phòng ban nào thử nghiệm tất cả các mẫu này.",
+    en: "No department tests all these samples.",
+  },
+  "handOver.unlabelled": {
+    vi: "Chưa in tem cho {code}. Hãy in tem trên MediLab bản web trước khi bàn giao.",
+    en: "The label of {code} was not printed. Print it on MediLab on the web before handing it over.",
+  },
+  "handOver.nowhere": {
+    vi: "{code} không còn phòng ban nào để bàn giao.",
+    en: "{code} has no department left to hand it over to.",
+  },
+  "handOver.confirm": { vi: "Bàn giao", en: "Hand over" },
+  "handOver.confirmText": {
+    vi: "Bàn giao {count} mẫu tới {department}. Mỗi mẫu ở trạng thái đang giao cho tới khi phòng ban quét tem.",
+    en: "Hand {count} samples over to {department}. Each stays delivering until the department scans its label.",
+  },
+  "handOver.done": { vi: "Đã bàn giao {count} mẫu tới {department}.", en: "{count} samples handed over to {department}." },
   "scan.hint": { vi: "Hướng camera vào mã QR trên tem mẫu.", en: "Point the camera at the QR code on the sample's label." },
   "scan.cameraNeeded": {
     vi: "MediLab cần quyền dùng camera để đọc tem mẫu. Bạn vẫn có thể nhập mã PTN.",

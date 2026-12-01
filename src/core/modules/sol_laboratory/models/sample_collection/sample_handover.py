@@ -25,13 +25,16 @@ else:
 
 # Fields only scanning the sample's label sets, for the scanner's department.
 RECEIPT_FIELDS = frozenset({"received_at", "received_by_id"})
+# The statuses of a sample that can be handed over to a department: in the central store, or already held by another
+# department that tests it.
+HANDOVER_STATUSES = ("received", "in_department", "testing")
 
 
-# Bàn Giao Mẫu
+# Bàn Giao Tới Phòng Ban
 class SampleHandover(models.Model, SampleHandoverBase):
     _name = MODEL_SAMPLE_HANDOVER
     _inherit = [MODEL_PERMISSION_MIXIN, MODEL_LOCK_MIXIN, MODEL_AUDIT_MIXIN]
-    _description = "Sample Handover"
+    _description = "Department Handover"
     _order = "id desc"
     _rec_name = "sample_id"
     _permission_actions = ("read", "create", "edit")
@@ -47,16 +50,28 @@ class SampleHandover(models.Model, SampleHandoverBase):
         received_by_id = fields.Many2one(
             MODEL_PERSON, string="Received By", readonly=True, copy=False, ondelete="restrict"
         )
+        # Delivering until the department records its receipt by scanning the label, then received.
+        status = fields.Selection(
+            [("delivering", "Delivering"), ("received", "Received")],
+            compute="_compute_status",
+            store=True,
+            index=True,
+        )
 
     _sample_department_unique = models.Constraint(
         "UNIQUE(sample_id, department_id)", "This sample is already handed over to this department."
     )
     _department_received_idx = models.Index("(department_id, received_at)")
 
+    @api.depends("received_at")
+    def _compute_status(self):
+        for handover in self:
+            handover.status = "received" if handover.received_at else "delivering"
+
     @api.model_create_multi
     def create(self, vals_list):
-        samples = self.env[MODEL_SAMPLE].browse([vals["sample_id"] for vals in vals_list])
-        blocked = samples.filtered(lambda sample: sample.status != "received")
+        samples = self.env[MODEL_SAMPLE].sudo().browse([vals["sample_id"] for vals in vals_list])
+        blocked = samples.filtered(lambda sample: sample.status not in HANDOVER_STATUSES)
         if blocked:
             raise UserError(
                 self.env._(
@@ -68,6 +83,9 @@ class SampleHandover(models.Model, SampleHandoverBase):
             for vals in vals_list:
                 for name in RECEIPT_FIELDS:
                     vals.pop(name, None)
+                self._check_handover(
+                    samples.browse(vals["sample_id"]), self.env[MODEL_DEPARTMENT].browse(vals["department_id"])
+                )
         handovers = super().create(vals_list)
         handovers.filtered("received_at")._queue_testing()
         return handovers
@@ -101,6 +119,40 @@ class SampleHandover(models.Model, SampleHandoverBase):
         self.env[MODEL_MACHINE_BOOKING]._plan(self.sudo().department_id)
 
     @api.model
+    def _check_handover(self, sample, department):
+        """Refuse handing over a sample whose label was never printed, or to a department that tests none of its
+        parameters."""
+        sample = sample.sudo()
+        if not sample.label_printed_at:
+            raise UserError(self.env._("Print the label of %s before handing it over.", sample.code))
+        if department not in sample._test_departments():
+            raise UserError(
+                self.env._(
+                    "%(department)s tests none of the parameters of %(sample)s.",
+                    department=department.sudo().display_name,
+                    sample=sample.code,
+                )
+            )
+        if self.sudo().search_count([("sample_id", "=", sample.id), ("department_id", "=", department.id)]):
+            raise UserError(
+                self.env._(
+                    "%(sample)s is already handed over to %(department)s.",
+                    sample=sample.code,
+                    department=department.sudo().display_name,
+                )
+            )
+
+    @api.model
+    def hand_over(self, sample_ids, department_id):
+        """Sample delivery staff hand labelled, received samples over to a department that tests them: one handover
+        each, delivering until the department scans the label."""
+        department = self.env[MODEL_DEPARTMENT].browse(department_id).exists()
+        samples = self.env[MODEL_SAMPLE].browse(sample_ids).exists()
+        if not department or not samples:
+            raise UserError(self.env._("Choose the samples and the department to hand them over to."))
+        return self.create([{"sample_id": sample.id, "department_id": department.id} for sample in samples])
+
+    @api.model
     def receive_by_label(self, code):
         sample = self.env[MODEL_SAMPLE].search([("code", "=", code)], limit=1)
         if not sample:
@@ -123,4 +175,7 @@ class SampleHandover(models.Model, SampleHandoverBase):
         if not handover.received_at:
             handover.check_access("write")
             handover.sudo().write({"received_at": fields.Datetime.now(), "received_by_id": person.id})
+            # The first department that receives the sample holds it.
+            if sample.sudo().status == "received":
+                sample.sudo().status = "in_department"
         return handover

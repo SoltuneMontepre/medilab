@@ -281,6 +281,7 @@ class TestRequest(models.Model, TestRequestBase):
 
     def action_print_labels(self):
         samples = self.sample_ids._samples_for_labels(allow_partial=True)
+        samples._mark_labels_printed()
         return self.env.ref(SAMPLE_LABEL_REPORT).report_action(samples, config=False)
 
     def _next_statuses(self):

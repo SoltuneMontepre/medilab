@@ -1063,8 +1063,10 @@ model Sample {
   regulation_id        Int?
   /// Free notes about the sample.
   note                 String?      @db.Text
-  /// expected, collecting (being collected at the customer's site), received (in the laboratory's central store), on_hold, rejected, testing, awaiting_approval, completed, reported, retained, disposed, returned or cancelled.
+  /// expected, collecting (being collected at the customer's site), received (in the laboratory's central store), in_department (held by a department that tests it), on_hold, rejected, testing, awaiting_approval, completed, reported, retained, disposed, returned or cancelled.
   status               String       @db.VarChar
+  /// When sample delivery staff first printed the sample's label, which handing it over to a department needs.
+  label_printed_at     DateTime?
   /// When the laboratory received the sample in good condition; empty for an unusable or insufficient arrival.
   received_at          DateTime?
   /// Person who received the sample in good condition.
@@ -2268,7 +2270,7 @@ model SubcontractDispatchTest {
   @@map("medilab_subcontract_dispatch_test_rel")
 }
 
-/// The handover of a received sample to one department that tests it. Unique on (sample_id, department_id).
+/// Handover to a department (bàn giao tới phòng ban): a labelled, received sample handed by sample delivery staff to one department that tests it. Unique on (sample_id, department_id).
 model SampleHandover {
   /// Row identifier.
   id             Int        @id @default(autoincrement())
@@ -2280,6 +2282,8 @@ model SampleHandover {
   received_at    DateTime?
   /// Person in the department who received it.
   received_by_id Int?
+  /// delivering until the department scans the label, then received.
+  status         String     @db.VarChar
   /// The sample handed over.
   sample         Sample     @relation(fields: [sample_id], references: [id], onDelete: Cascade)
   /// The department that receives it.
@@ -2289,6 +2293,7 @@ model SampleHandover {
 
   @@unique([sample_id, department_id])
   @@index([department_id, received_at])
+  @@index([status])
   @@map("medilab_sample_handover")
 }
 

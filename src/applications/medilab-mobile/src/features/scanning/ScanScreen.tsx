@@ -6,6 +6,7 @@ import { StyleSheet, Text, TextInput, View } from "react-native";
 import type { Sample } from "../../api";
 import { failed, type Load } from "../../load";
 import { useT } from "../../locale";
+import { usePersonRead } from "../../person";
 import { useSession } from "../../session";
 import { styles as shared } from "../../styles";
 import { colors, radius, space } from "../../theme";
@@ -21,6 +22,7 @@ import { Sheet } from "../shared/Sheet";
 export function ScanScreen() {
   const t = useT();
   const { call } = useSession();
+  const person = usePersonRead();
   const [permission, requestPermission] = useCameraPermissions();
   const [focused, setFocused] = useState(false);
   const [typed, setTyped] = useState("");
@@ -103,6 +105,14 @@ export function ScanScreen() {
         {missing && <Text style={shared.error}>{t("scan.missing")}</Text>}
         <Button label={t("scan.open")} icon="magnify" tone="primary" testID="scan-open" onPress={() => open(typed)} />
       </Sheet>
+      {!!person?.me.can.hand_over_samples && (
+        <Button
+          label={t("scan.handOver")}
+          icon="truck-delivery-outline"
+          testID="scan-hand-over"
+          onPress={() => router.push("/hand-over")}
+        />
+      )}
       {problem?.load.state === "unreachable" && <Unreachable onRetry={() => open(problem.code)} />}
       {problem?.load.state === "gone" && (
         <Text accessibilityRole="alert" style={shared.error}>

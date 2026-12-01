@@ -141,6 +141,7 @@ export interface Me {
     assign_tasks: boolean;
     read_handover_records: boolean;
     scan_samples: boolean;
+    hand_over_samples?: boolean;
     sign_results: boolean;
     sign_reports: boolean;
     sign_change_requests: boolean;
@@ -263,6 +264,14 @@ export interface Sample {
   tasks: Task[];
   can_add_photos: boolean;
   tests_samples: boolean;
+  label_printed: boolean;
+  handover_departments: HandoverDepartment[];
+}
+
+/** A department that tests a sample and does not have it yet, which the person may hand it over to. */
+export interface HandoverDepartment {
+  id: number;
+  name: string;
 }
 
 /** A photo of a sample MediLab has. */

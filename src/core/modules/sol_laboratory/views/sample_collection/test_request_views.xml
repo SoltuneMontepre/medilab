@@ -211,6 +211,7 @@
                 <filter name="priority" string="Priority" domain="[('priority', '=', True)]" />
                 <filter name="samples_collecting" string="Samples Collecting" domain="[('sample_ids.status', '=', 'collecting')]" />
                 <filter name="samples_received" string="Samples Received" domain="[('sample_ids.status', '=', 'received')]" />
+                <filter name="samples_in_department" string="Samples in Departments" domain="[('sample_ids.status', '=', 'in_department')]" />
                 <filter name="cancelled" string="Cancelled" domain="[('status', '=', 'cancelled')]" />
                 <group>
                     <filter name="group_by_status" string="Status" context="{'group_by': 'status'}" />

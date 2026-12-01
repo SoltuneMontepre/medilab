@@ -2,6 +2,7 @@ import { choose, newRecord, openMenu, openRow, openTab, pick, save, search } fro
 import { MENU } from "../../../support/menus";
 import { confirmSigningOnPhone, onPhone, signedInPhone } from "../../../support/mobile";
 import { callAs, callRefused, refAs } from "../../../support/odoo";
+import { handOver } from "../../../support/reception";
 import { step } from "../../../support/steps";
 import { sentDispatch } from "../wf-05-outsourced-testing/setup";
 import { PARAMETERS, PNG, STAFF, collectionTask, draftRecord, inMinutes, orderCollectionTask, orderRequest, receive, signedRecord, staffRequest, testingTasks } from "./setup";
@@ -115,19 +116,39 @@ describe("WF-02 Sample reception and handover", () => {
       });
 
       step("Staff print the labels of the samples the customer signed for");
+      // The received sample waits in the central store, handed over to nobody.
+      cy.readRecord(sample, ["handover_ids"]).its("handover_ids").should("have.length", 0);
       openMenu(MENU.laboratory, MENU.requests, MENU.testRequests);
       openRow(request.code);
       cy.intercept("POST", "/report/download").as("labels");
       cy.get(".o_statusbar_buttons button[name=action_print_labels]").click();
       cy.wait("@labels").its("response.headers.content-type").should("include", "application/pdf");
+      cy.readRecord(sample, ["label_printed_at"]).its("label_printed_at").should("be.a", "string");
       testingTasks(sample).should("have.length", 0);
+
+      step("Staff hand the labelled sample over to the department that tests it");
+      openMenu(MENU.laboratory, MENU.samples, MENU.sampleList);
+      search(sample.code);
+      cy.contains(".o_data_row", sample.code).find(".o_list_record_selector input").check();
+      cy.contains(".o_control_panel button, .o_list_buttons button", "Hand Over").click();
+      pick("department_id", "Chemistry");
+      cy.get(".modal button[name=action_confirm]").click();
+      cy.get(".modal").should("not.exist");
+      cy.readRecord(sample, ["handover_ids", "status"]).then(({ handover_ids, status }) => {
+        expect(status).to.equal("received");
+        cy.readRecord({ model: "medilab.sample.handover", id: handover_ids[0] }, ["status"]).its("status").should("eq", "delivering");
+      });
 
       step("The head of department scans the label, which queues the sample's testing task");
       cy.signInAs("head_of_department");
       scanned(sample.code);
-      cy.readRecord(sample, ["handover_ids"]).then(({ handover_ids }) =>
-        cy.readRecord({ model: "medilab.sample.handover", id: handover_ids[0] }, ["received_at"]).its("received_at").should("be.a", "string"),
-      );
+      cy.readRecord(sample, ["handover_ids", "status"]).then(({ handover_ids, status }) => {
+        expect(status).to.equal("in_department");
+        cy.readRecord({ model: "medilab.sample.handover", id: handover_ids[0] }, ["received_at", "status"]).should((handover) => {
+          expect(handover.received_at).to.be.a("string");
+          expect(handover.status).to.equal("received");
+        });
+      });
       testingTasks(sample).should((tasks) => {
         expect(tasks, "testing tasks").to.have.length(1);
         expect(tasks[0].department_id[1]).to.equal("Chemistry");
@@ -243,8 +264,9 @@ describe("WF-02 Sample reception and handover", () => {
 
   it("TC-WF02-A3 hands a sample tested by two departments to both, and each records its own receipt", () => {
     staffRequest({ samples: [[PARAMETERS.lead, PARAMETERS.coliforms]] }).then(({ samples: [sample] }) => {
-      step("Staff receive a sample that two departments test");
+      step("Staff receive a sample that two departments test and hand it over to both");
       receive(sample);
+      handOver(sample);
       step("Chemistry scans the label");
       cy.signInAs("head_of_department");
       scanned(sample.code);
@@ -297,6 +319,7 @@ describe("WF-02 Sample reception and handover", () => {
       cy.readRecord(sample, ["status"]).its("status").should("eq", "received");
       cy.readRecord(request, ["status"]).its("status").should("eq", "sample_received");
       testingTasks(sample).should("have.length", 0);
+      handOver(sample);
 
       step("The head of department scans the label, which queues the sample's testing task");
       cy.signInAs("head_of_department");
@@ -361,6 +384,7 @@ describe("WF-02 Sample reception and handover", () => {
     staffRequest().then(({ samples: [sample] }) => {
       step("Staff receive the sample for Chemistry");
       receive(sample);
+      handOver(sample);
       step("Sample delivery staff, outside Chemistry, scan its label and are refused");
       cy.signInAs("sample_delivery_staff");
       cy.expectRefusal({
@@ -519,6 +543,22 @@ describe("WF-02 feature acceptance criteria", () => {
           });
         }),
       );
+    });
+  });
+
+  it("TC-F17-03 refuses the label of a sample not yet received and the handover of a sample whose label was not printed", () => {
+    staffRequest().then((request) => {
+      const [sample] = request.samples;
+      signedRecord(request, sample);
+      cy.signInAs("sample_delivery_staff");
+      step("Printing the label of an expected sample is refused");
+      callRefused("medilab.test.request", "action_print_labels", [[request.id]]).should("contain", "only for a received sample");
+      step("Handing over a received sample whose label was not printed is refused");
+      receive(sample);
+      refAs(STAFF, "sol_demo.demo_hr_department_chemistry").then(({ id }) =>
+        callRefused("medilab.sample.handover", "hand_over", [[sample.id], id]).should("contain", "Print the label"),
+      );
+      cy.readRecord(sample, ["handover_ids"]).its("handover_ids").should("have.length", 0);
     });
   });
 

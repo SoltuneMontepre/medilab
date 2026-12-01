@@ -24,6 +24,8 @@ export function sample(values: Partial<Sample> = {}): Sample {
     tasks: [LEAD],
     can_add_photos: false,
     tests_samples: true,
+    label_printed: true,
+    handover_departments: [],
     ...values,
   };
 }

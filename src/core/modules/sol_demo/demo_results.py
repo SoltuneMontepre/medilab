@@ -6,6 +6,7 @@ from odoo.fields import Command
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_IR_MODEL_DATA,
     MODEL_PERSON,
+    MODEL_SAMPLE_HANDOVER,
     MODEL_SAMPLE_TEST,
     MODEL_TASK,
     MODEL_TEST_REQUEST,
@@ -166,6 +167,7 @@ def _receive(env, request):
     request.sample_ids.with_user(env.ref("sol_demo.demo_res_users_sample_delivery_staff")).action_receive(
         "2 bottles", "good"
     )
+    hand_over(env, request.sample_ids)
     _scan(env, request.sample_ids)
     env[MODEL_TASK].search(
         [("document_model", "=", MODEL_SAMPLE_TEST), ("document_id", "in", request.sample_ids.test_ids.ids)]
@@ -178,11 +180,22 @@ def _receive(env, request):
     )
 
 
+def hand_over(env, samples):
+    """Sample delivery staff print the received samples' labels and hand each over to the departments that test it."""
+    samples._mark_labels_printed()
+    handovers = env[MODEL_SAMPLE_HANDOVER].with_user(env.ref("sol_demo.demo_res_users_sample_delivery_staff"))
+    for sample in samples:
+        for department in sample._test_departments() - sample.handover_ids.department_id:
+            handovers.hand_over(sample.ids, department.id)
+
+
 def _scan(env, samples):
-    """A person of each department the samples are handed over to scans their labels, which queues its testing tasks."""
+    """A person of each department the samples are handed over to scans their labels, which queues its testing tasks
+    and puts the samples in their departments."""
     for handover in samples.handover_ids.sudo().filtered(lambda handover: not handover.received_at):
         person = env[MODEL_PERSON].search([("department_id", "=", handover.department_id.id)], limit=1)
         handover.write({"received_at": fields.Datetime.now(), "received_by_id": person.id})
+    samples.filtered(lambda sample: sample.status == "received").sudo().status = "in_department"
 
 
 def _test(sample, parameter):

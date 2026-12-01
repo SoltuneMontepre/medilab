@@ -4,6 +4,7 @@ from odoo import fields
 from odoo.fields import Command
 
 from .demo_orders import _xml_id
+from .demo_results import hand_over
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE,
     MODEL_MACHINE_METHOD,
@@ -167,6 +168,7 @@ def _received_test(env, parameter, sample_name, tester, expected_date):
     request.sample_ids.with_user(env.ref("sol_demo.demo_res_users_sample_delivery_staff")).action_receive(
         "1 kg", "good"
     )
+    hand_over(env, request.sample_ids)
     env[MODEL_SAMPLE_HANDOVER].with_user(head).receive_by_label(request.sample_ids.code)
     test = request.sample_ids.test_ids
     env[MODEL_TASK].search([("document_model", "=", test._name), ("document_id", "=", test.id)]).write(

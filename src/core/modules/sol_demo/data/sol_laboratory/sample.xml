@@ -194,12 +194,13 @@
         <field name="physical_state">liquid</field>
         <field name="sample_form">Sealed bottle</field>
         <field name="container_type">2 L PET bottle</field>
-        <field name="status">received</field>
+        <field name="status">in_department</field>
         <field name="received_at" eval="DateTime.now().strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
         <field name="received_quantity">2 bottles of 2 L</field>
         <field name="condition">good</field>
         <field name="storage_location">Fridge 2, shelf B</field>
+        <field name="label_printed_at" eval="DateTime.now().strftime('%Y-%m-%d %H:%M:%S')" />
     </record>
     <record id="demo_sample_reception_damaged" model="medilab.sample">
         <field name="request_id" ref="demo_test_request_reception" />
@@ -318,33 +319,36 @@
         <field name="customer_sample_name">Nước tinh khiết Đồng Xanh 500 mL</field>
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="physical_state">liquid</field>
-        <field name="status">received</field>
+        <field name="status">in_department</field>
         <field name="received_at" eval="(DateTime.now() - relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
         <field name="received_quantity">2 bottles</field>
         <field name="condition">good</field>
+        <field name="label_printed_at" eval="DateTime.now().strftime('%Y-%m-%d %H:%M:%S')" />
     </record>
     <record id="demo_sample_lead_marked_urgent" model="medilab.sample">
         <field name="request_id" ref="demo_test_request_reception" />
         <field name="customer_sample_name">Nước suối đóng chai An Phú 500 mL</field>
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="physical_state">liquid</field>
-        <field name="status">received</field>
+        <field name="status">in_department</field>
         <field name="received_at" eval="(DateTime.now() - relativedelta(hours=6)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
         <field name="received_quantity">2 bottles</field>
         <field name="condition">good</field>
+        <field name="label_printed_at" eval="DateTime.now().strftime('%Y-%m-%d %H:%M:%S')" />
     </record>
     <record id="demo_sample_lead_due_soon" model="medilab.sample">
         <field name="request_id" ref="demo_test_request_reception" />
         <field name="customer_sample_name">Nước khoáng Vĩnh An 500 mL</field>
         <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
         <field name="physical_state">liquid</field>
-        <field name="status">received</field>
+        <field name="status">in_department</field>
         <field name="received_at" eval="(DateTime.now() - relativedelta(hours=4)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
         <field name="received_quantity">2 bottles</field>
         <field name="condition">good</field>
+        <field name="label_printed_at" eval="DateTime.now().strftime('%Y-%m-%d %H:%M:%S')" />
     </record>
     <record id="demo_sample_lead_outsourcing" model="medilab.sample">
         <field name="request_id" ref="demo_test_request_reception" />
@@ -448,6 +452,7 @@
         <field name="received_quantity">2 bottles of 500 mL</field>
         <field name="condition">good</field>
         <field name="storage_location">Fridge 1, shelf A</field>
+        <field name="label_printed_at" eval="DateTime.now().strftime('%Y-%m-%d %H:%M:%S')" />
     </record>
     <record id="demo_sample_lead_overrun" model="medilab.sample">
         <field name="request_id" ref="demo_test_request_reception" />
@@ -537,5 +542,6 @@
         <field name="condition">good</field>
         <field name="storage_location">Tủ lạnh 1, ngăn A</field>
         <field name="test_ids" eval="[Command.create({'parameter_id': ref('demo_test_parameter_ph')})]" />
+        <field name="label_printed_at" eval="DateTime.now().strftime('%Y-%m-%d %H:%M:%S')" />
     </record>
 </odoo>
