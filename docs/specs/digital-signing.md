@@ -4,7 +4,7 @@ Stories: SH-04
 
 ## Goal
 
-A fully signed document prints as a PDF that Viettel Sign digitally signed with the laboratory's certificate, stored once and returned on every download. A document still under approval prints as a marked draft. Anyone can check a signed PDF on a public page. An outage of Viettel Sign never loses the approval: the signing waits and is retried.
+A fully signed document prints as a PDF that Viettel Sign digitally signed with the laboratory's certificate, stored once and returned on every download. A document still under approval prints as a marked draft. Anyone can check a signed PDF on a public page, and anyone holding a test report opens its original from the QR code it prints. An outage of Viettel Sign never loses the approval: the signing waits and is retried.
 
 ## Design
 
@@ -52,6 +52,8 @@ A fully signed document prints as a PDF that Viettel Sign digitally signed with 
 
 - `/verify` is a public page where a visitor uploads a PDF. It shows three checks: the digital signature verifies with the certificate the file carries, that certificate is one of the laboratory's, and the content is unchanged: the signature covers the whole file and the file is, byte for byte, one the system stored, found by its SHA-256. The file is valid when all three pass.
 - A valid file also shows the document, when it was signed, the certificate with its status and validity as Viettel Sign last reported them, and the signatures of the document's approval chain that stand on the signed version: signer, role, level and time.
+- Every test report has its own address, `/verify/<token>`, where the token is a random value of at least 128 bits kept on the report and never derived from its number. The report's PDF prints the address as a QR code, with digital signing on or off. The page needs no sign-in and shows the report's number, issue date and status, the three checks run on the stored issued PDF when it is digitally signed, and the stored PDF to view or download. A report that is not issued yet shows only that it is not issued. A replaced report shows a warning with the replacement's number and still offers its own PDF. An unknown token shows that no report matches and reveals nothing else.
+- The address gives the report to whoever holds its printed copy, and to nobody who has only its number.
 - Signed PDFs carry no timestamp or long-term validation data. A signature records who authorized the document and is responsible for it, so a file signed while its certificate was valid stays valid on `/verify` after the certificate expires; the page shows the certificate as expired. A PDF reader may report such a signature's validity as unknown.
 
 ### Document types of this feature
