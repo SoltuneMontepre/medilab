@@ -1,6 +1,6 @@
 // Writes the picture of each diagram of readme.md into final/, named after its "## Figure" heading.
-// Mermaid stops an arrow short of the bar it points at and starts a bar level with its first arrow,
-// so each drawing is corrected before a browser turns it into a picture.
+// Mermaid stops an arrow short of the bar it points at, starts a bar level with its first arrow and
+// writes labels across lifelines, so each drawing is corrected before a browser turns it into a picture.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
@@ -10,6 +10,14 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const ARROW_GAP = 4;
 const BAR_MARGIN = 6;
+const LABEL_GAP = 12;
+// Run in the page: puts a white box behind every label, which clears the lifelines and bars it crosses.
+const CLEAR_LABELS = `for (const label of document.querySelectorAll(".messageText,.loopText")) {
+  const box = label.getBBox();
+  const back = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  for (const [name, value] of [["x", box.x - 3], ["y", box.y], ["width", box.width + 6], ["height", box.height], ["fill", "#fff"]]) back.setAttribute(name, value);
+  label.parentNode.insertBefore(back, label);
+}`;
 const SCALE = 2;
 
 function findBrowser() {
@@ -42,6 +50,9 @@ function correct(svg) {
   // Let each bar start above its first arrow and end below its last one.
   svg = svg.replace(/<rect x="([\d.]+)" y="([\d.]+)"([^>]*?) height="([\d.]+)"([^>]*class="activation)/g, (_, x, y, mid, height, rest) =>
     `<rect x="${x}" y="${Number(y) - BAR_MARGIN}"${mid} height="${Number(height) + 2 * BAR_MARGIN}"${rest}`);
+  // Start the label of a message to itself beside the lifeline instead of across it.
+  svg = svg.replace(/<text x="([\d.]+)"([^>]*?) text-anchor="middle"([^>]*class="messageText"[^>]*>[^<]*<\/text><path d="M ([\d.]+),)/g,
+    (_, x, before, rest, loopStart) => `<text x="${Number(loopStart) + LABEL_GAP}"${before} text-anchor="start"${rest}`);
   const [, , , width, height] = svg.match(/viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"/).map(Number);
   svg = svg.replace(/<svg /, `<svg width="${width}" height="${height}" `).replace(/(<svg [^>]*style=")/, "$1background:#fff;");
   return { svg, width: Math.ceil(width), height: Math.ceil(height) };
@@ -57,7 +68,7 @@ try {
   names.forEach((name, index) => {
     const { svg, width, height } = correct(readFileSync(join(work, `d-${index + 1}.svg`), "utf8"));
     const page = join(work, `${index + 1}.html`);
-    writeFileSync(page, `<!doctype html><body style="margin:0;background:#fff">${svg}</body>`);
+    writeFileSync(page, `<!doctype html><body style="margin:0;background:#fff">${svg}<script>${CLEAR_LABELS}</script></body>`);
     execFileSync(browser, ["--headless=new", "--disable-gpu", "--hide-scrollbars", `--force-device-scale-factor=${SCALE}`,
       `--window-size=${width},${height}`, `--screenshot=${join(here, "final", `${name}.png`)}`, pathToFileURL(page).href], { stdio: "ignore" });
     console.log(`${name}.png\t${width * SCALE}\t${height * SCALE}`);
