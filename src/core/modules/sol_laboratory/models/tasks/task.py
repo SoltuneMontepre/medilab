@@ -623,7 +623,8 @@ class Task(models.Model, TaskBase):
 
     @api.model
     def _today_bounds(self):
-        tz_name = self.env.user.tz or "UTC"
+        # The person's day in their own time zone, else the company's.
+        tz_name = self.env.user.tz or self.env.company.tz or "UTC"
         today = fields.Date.context_today(self.with_context(tz=tz_name))
         start = datetime.combine(today, time.min, tzinfo=ZoneInfo(tz_name)).astimezone(UTC).replace(tzinfo=None)
         return start, start + timedelta(days=1)
