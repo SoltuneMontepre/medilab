@@ -281,7 +281,7 @@ class LaboratoryEditingSession(models.Model, LaboratoryEditingSessionBase):
                 session._audit("edit", reason)
             return self.env[MODEL_LABORATORY_FILE_VERSION]
         now = fields.Datetime.now()
-        vals = {"last_saved_at": now, "last_activity_at": now}
+        vals: dict[str, object] = {"last_saved_at": now, "last_activity_at": now}
         if version != current:
             saved = version
             vals["committed_version_id"] = version.id

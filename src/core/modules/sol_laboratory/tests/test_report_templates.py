@@ -1,6 +1,7 @@
 import io
 import zipfile
 
+from lxml import etree
 from PIL import Image
 
 from odoo import fields
@@ -20,6 +21,7 @@ from odoo.addons.sol_laboratory.constants.models import (
 from odoo.addons.sol_laboratory.constants.report_templates import ARCHIVED, AVAILABLE, DRAFT, REQUIRED_BINDINGS
 from odoo.addons.sol_laboratory.services import report_docx
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 
 @tagged("post_install", "-at_install")
@@ -113,11 +115,11 @@ class TestReportTemplates(ReportPreparationCase):
         w = report_docx._w
         # The paragraph before the payment details turns bold off, so it is no heading.
         heading = next(line for line in body.iter(w("p")) if report_docx._text(line) == "Payment details")
-        heading.find("w:r/w:rPr/w:b", report_docx.NS).set(w("val"), "false")
+        assert_instance(heading.find("w:r/w:rPr/w:b", report_docx.NS), etree._Element).set(w("val"), "false")
         # The owed line holds the text of a content control that is no binding.
         owed = next(line for line in body.iter(w("p")) if report_docx._text(line).startswith("Owed"))
         terms = report_docx._control("terms", report_docx._run("Terms apply."))
-        terms.find("w:sdtPr/w:tag", report_docx.NS).set(w("val"), "terms")
+        assert_instance(terms.find("w:sdtPr/w:tag", report_docx.NS), etree._Element).set(w("val"), "terms")
         owed.append(terms)
         docx = report_docx._write(docx, parts)
 
