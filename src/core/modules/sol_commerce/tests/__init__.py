@@ -22,6 +22,7 @@ from . import (
     test_invoice_payment_details,
     test_invoice_tasks,
     test_invoice_template,
+    test_invoice_title,
     test_invoices,
     test_notice_email,
     test_notice_portal,
