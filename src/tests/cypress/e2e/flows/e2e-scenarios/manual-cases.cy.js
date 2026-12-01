@@ -55,7 +55,7 @@ const issuedPdf = (report) =>
 function expectIssued(report, request, order) {
   readAs(report, ["status", "code", "attachment_id"]).should((read) => {
     expect(read.status).to.equal("issued");
-    expect(read.code).to.match(/^PKQ\.\d{4}\.\d+$/);
+    expect(read.code).to.match(/^\d{5}\.\d{4}\/KQ-VTT$/);
     expect(read.attachment_id, "issued PDF").to.be.an("array");
   });
   readAs(request, ["status"]).its("status").should("eq", "reported");

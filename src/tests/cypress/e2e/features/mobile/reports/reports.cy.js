@@ -68,7 +68,7 @@ describe("Medilab Mobile test report signing on the web", () => {
             signIn(LAB_HEAD);
             cy.visit(`/odoo/test-reports/${reportId}`);
             cy.get(".o_statusbar_status button[data-value=issued]").should("have.class", "o_arrow_button_current");
-            cy.get(".o_field_widget[name=attachment_id]").should("contain", `${issued.code}.pdf`);
+            cy.get(".o_field_widget[name=attachment_id]").should("contain", `${issued.code.replace("/", "-")}.pdf`);
             cy.get(".o_form_view .o_statusbar_buttons button[name=action_request_sign]:visible").should("not.exist");
           });
         });

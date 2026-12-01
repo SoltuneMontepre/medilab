@@ -40,7 +40,7 @@ class TestReportBuiltInPdf(ReportCase):
         self.assertFalse(candidate.template_version_id or candidate.docx_version_id or report.draft_file_id)
         self.conversion.assert_not_called()
         self.health_check.assert_not_called()
-        self.assertRegex(report.code or "", r"^PKQ\.")
+        self.assertRegex(report.code or "", r"^\d{5}\.\d{4}/KQ-VTT$")
         self.assertEqual(candidate.report_number, report.code)
         self.assertTrue(bytes(candidate.attachment_id.raw).startswith(b"%PDF"))
         self.assertTrue(report._print_draft_mark())

@@ -1,6 +1,6 @@
 {
     "name": "Medilab - Laboratory",
-    "version": "20.0.1.66.0",
+    "version": "20.0.1.68.0",
     "summary": "Laboratory testing core: test catalog, parameters, samples, results and machines.",
     "category": "Services/Laboratory",
     "author": "Soltune Montepre",
@@ -54,8 +54,6 @@
         "views/sample_collection/handover_record_views.xml",
         "views/sample_collection/sample_handover_views.xml",
         "views/sample_collection/sample_scan_views.xml",
-        "views/sample_collection/sample_arrival_views.xml",
-        "views/sample_collection/department_handover_views.xml",
         "views/sample_collection/sample_label_report.xml",
         "views/sample_collection/sample_return_views.xml",
         "views/sample_collection/sample_views.xml",

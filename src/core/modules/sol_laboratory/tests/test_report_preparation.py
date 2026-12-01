@@ -66,7 +66,7 @@ class TestReportPreparation(ReportPreparationCase):
     def test_preparing_reserves_the_number_and_freezes_the_candidate(self):
         report, candidate = self.prepared()
         self.assertEqual(candidate.status, CANDIDATE_REVIEW)
-        self.assertRegex(report.code or "", r"^PKQ\.")
+        self.assertRegex(report.code or "", r"^\d{5}\.\d{4}/KQ-VTT$")
         self.assertEqual(report.status, "draft")
         self.assertEqual(candidate.report_number, report.code)
         self.assertEqual(candidate.template_version_id, self.template.version_ids)

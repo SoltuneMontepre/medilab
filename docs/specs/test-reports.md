@@ -48,7 +48,7 @@ A binding is a content control whose tag is `medilab:` followed by the binding's
 | `approvers` | The approvers of the reported results side by side, three to a row: each level over the image of the approver's signature, or the room to sign without one, and the approver's name and signing time; a paragraph of its own |
 | `report_signatures` | An empty box where the report's own signatures are stamped after its last level signs ([Report signatures](#report-signatures)); a paragraph of its own |
 
-A template version cannot become available while it misses one of these bindings, names a `medilab:` binding MediLab does not fill, or places `samples`, `approvers` or `report_signatures` inside a line of text.
+A template version cannot become available while it misses one of these bindings, names a `medilab:` binding MediLab does not fill, or places `samples`, `approvers`, `report_signatures` or `verification_qr` inside a line of text. A new template prints `verification_qr` at the right of the report number and the request code. A draft generated from a template version made before this binding existed gets it in a paragraph of its own right after the report number.
 
 ### Generating a draft
 
@@ -72,7 +72,7 @@ A report's draft is one DOCX file in the shipped **Test Report Drafts** laborato
 Preparing a PDF freezes one candidate for approval:
 
 1. Validate the chosen template, required content and business-data versions. Check result versions and preserve the exact snapshot used, including customer details that actually print.
-2. Resolve all printed issue metadata, including the report number and visible signer information, and store it in the final DOCX source version before conversion. Reserve the number for this report version before review; reservation does not issue the report. An abandoned reservation remains in history and is not assigned to another report. The number is `NNNNN.YYMM/KQ-<code>`: `NNNNN` counts the reservations of the calendar year from 00001, `YYMM` is the year and month of the reservation, and `<code>` is the laboratory's document code, the one its quotation numbers end with, such as `00001.2612/KQ-VTT`. The report has no other number.
+2. Resolve all printed issue metadata, including the report number and visible signer information, and store it in the final DOCX source version before conversion. Reserve the number for this report version before review; reservation does not issue the report. An abandoned reservation remains in history and is not assigned to another report. The number is `NNNNN.YYMM/KQ-<code>`: `NNNNN` counts the reservations of the calendar year from 00001, `YYMM` is the year and month of the reservation, and `<code>` is the laboratory's document code, the one its quotation numbers end with, such as `00001.2612/KQ-VTT`. The code is written at the end of the report sequence's format in Code formats, `.%(y)s%(month)s/KQ-VTT`, as it ends the quotation sequence's, ` %(y)s/BG-VTT`. The report has no other number. Its PDF and DOCX files are named after the number with its slash replaced by a hyphen, such as `00001.2612-KQ-VTT.pdf`.
 3. Convert that DOCX to PDF and store the candidate with its hash and the identifiers of its DOCX, template and data versions. Required generated metadata must be part of this candidate, rather than added by re-rendering after approval.
 4. Present that candidate for review. Its draft status is clear in the interface; a marked draft print is a separate preview copy, never the source used for digital signing.
 

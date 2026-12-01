@@ -24,7 +24,11 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_RESULT,
 )
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_TEST_REPORT_DELIVERED, EVENT_TEST_REPORT_ISSUED
-from odoo.addons.sol_laboratory.constants.report_templates import CANDIDATE_PRINT_CONTEXT
+from odoo.addons.sol_laboratory.constants.report_templates import (
+    CANDIDATE_PRINT_CONTEXT,
+    REPORT_NUMBER_LABEL,
+    REQUEST_CODE_LABEL,
+)
 from odoo.addons.sol_laboratory.constants.signing import VERIFY_PATH
 from odoo.addons.sol_laboratory.constants.tasks import REPORT_DRAFTED_TRIGGER
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REPORT_REPORT, TEST_RESULT_READER_GROUP
@@ -61,7 +65,8 @@ class TestReport(models.Model, TestReportBase):
     _digital_signing_report = TEST_REPORT_REPORT
 
     if not TYPE_CHECKING:
-        # Unique report number from a sequence, such as PKQ.2026.0001; reserved when its PDF is first prepared.
+        # Unique number of the letter the report goes out under, from a sequence, such as 00001.2612/KQ-VTT; reserved
+        # when its PDF is first prepared.
         code = fields.Char(string="Report Number", readonly=True, copy=False)
         # The test request reported.
         request_id = fields.Many2one(
@@ -359,8 +364,6 @@ class TestReport(models.Model, TestReportBase):
                 "title": env._("Test Report"),
                 "draft": env._("Draft, not digitally signed"),
                 "verify": env._("Digitally signed. Verify this report at %s", verify_url),
-                "number": env._("Report No."),
-                "request": env._("Test Request"),
                 "customer": env._("Customer"),
                 "address": env._("Address"),
                 "received": env._("Samples Received"),
@@ -375,6 +378,7 @@ class TestReport(models.Model, TestReportBase):
                 "method": env._("Method"),
                 "signatures": env._("Approved By"),
                 "signed": env._("Signed By"),
+                "verification": env._("Verification QR"),
                 "results": env._("Samples and Results"),
                 "sample_type": env._("Sample Type"),
                 "amount": env._("Amount Received"),
@@ -386,7 +390,11 @@ class TestReport(models.Model, TestReportBase):
             }
 
         per_lang = [labels(self.with_context(lang=lang).env) for lang in langs]
-        return {key: _side_by_side(texts[key] for texts in per_lang) for key in per_lang[0]}
+        return {
+            **{key: _side_by_side(texts[key] for texts in per_lang) for key in per_lang[0]},
+            "number": REPORT_NUMBER_LABEL,
+            "request": REQUEST_CODE_LABEL,
+        }
 
     @api.model
     def _letterhead(self, labels):
@@ -555,6 +563,11 @@ class TestReport(models.Model, TestReportBase):
         if not moment:
             return ""
         return format_datetime(self._print_env(), moment, tz=self.env.company.tz or "UTC", dt_format="short")
+
+
+def file_stem(number):
+    """The report number as the name of a file: its slash would make it a folder."""
+    return (number or "").replace("/", "-")
 
 
 def _side_by_side(texts):
