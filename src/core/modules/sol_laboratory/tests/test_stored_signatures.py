@@ -215,6 +215,17 @@ class TestStoredSignatures(ResultCase):
             kept.with_user(admin.user_id).check_access("read")
         self.assertFalse(self.env[MODEL_IR_ATTACHMENT].with_user(admin.user_id).search([("id", "=", kept.id)]))
 
+    def test_confirming_without_a_code_asks_for_one_and_counts_no_wrong_code(self):
+        result = self.enter()
+        self.tester.sudo().signing_confirmed_until = False
+
+        asked = self.confirm(self.request_sign(result, self.tester), self.tester, False)
+
+        step = self.env[MODEL_SIGNING_CONFIRMATION].browse(asked["res_id"])
+        self.assertIn("Enter the code", assert_instance(step.error, str))
+        self.assertFalse(self.rows(result))
+        self.assertEqual(self.tester.sudo().signing_code_failures, 0)
+
     def test_a_used_signing_code_cannot_be_replayed(self):
         first = self.enter()
         second = self.enter(test=self.add_test())
