@@ -16,6 +16,7 @@ const LABEL_LINE = 24;
 const STATE_HEIGHT = 40;
 const DOT = 24;
 const MARGIN = 12;
+const CLEARANCE = 10;
 const LAYOUT = {
   "elk.algorithm": "layered",
   "elk.direction": "DOWN",
@@ -93,6 +94,48 @@ function parse(block) {
   return root;
 }
 
+/** The lines of a frame. Where a line would jog round the corner of the state it leaves or reaches, it runs
+ * straight into the side of that state instead, when nothing stands in the way. */
+function route(container) {
+  const states = (container.children ?? []).filter((child) => child.kind === "state");
+  const lines = new Map((container.edges ?? []).map((edge) => {
+    const section = edge.sections[0];
+    return [edge, [section.startPoint, ...(section.bendPoints ?? []), section.endPoint].map(({ x, y }) => ({ x, y }))];
+  }));
+  const taken = new Set();
+  const free = (edge, state, from, to) => {
+    const left = Math.min(from.x, to.x) - CLEARANCE, right = Math.max(from.x, to.x) + CLEARANCE;
+    const top = Math.min(from.y, to.y) - CLEARANCE, bottom = Math.max(from.y, to.y) + CLEARANCE;
+    const hits = (x1, y1, x2, y2) => x1 < right && x2 > left && y1 < bottom && y2 > top;
+    return !states.some((other) => other !== state && hits(other.x, other.y, other.x + other.width, other.y + other.height))
+      && ![...lines].some(([other, points]) => other !== edge && (
+        (other.labels ?? []).some((label) => hits(label.x, label.y, label.x + label.width, label.y + label.height))
+        || points.some((point, index) => index && hits(Math.min(point.x, points[index - 1].x), Math.min(point.y, points[index - 1].y),
+          Math.max(point.x, points[index - 1].x), Math.max(point.y, points[index - 1].y)))));
+  };
+  // The end of a line as it leaves or reaches a state: on the state, a short step away, then across to `turn`.
+  const straighten = (edge, id, points) => {
+    const state = states.find((candidate) => candidate.id === id);
+    if (!state || points.length < 3) return;
+    const [on, step, turn, beyond] = points;
+    const outside = turn.x < state.x ? "left" : turn.x > state.x + state.width ? "right" : "";
+    if (on.x !== step.x || step.y !== turn.y || !outside || taken.has(id + outside)) return;
+    const middle = state.y + state.height / 2;
+    const side = { x: outside === "left" ? state.x : state.x + state.width, y: middle };
+    const corner = { x: turn.x, y: middle };
+    if (!free(edge, state, turn, corner) || !free(edge, state, corner, side)) return;
+    taken.add(id + outside);
+    points.splice(0, beyond && beyond.x === turn.x ? 3 : 2, side, corner);
+  };
+  for (const [edge, points] of lines) {
+    straighten(edge, edge.sources[0], points);
+    points.reverse();
+    straighten(edge, edge.targets[0], points);
+    points.reverse();
+  }
+  return lines;
+}
+
 function draw(graph) {
   const parts = [];
   const escape = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -112,9 +155,8 @@ function draw(graph) {
           : `<circle cx="${cx}" cy="${cy}" r="${DOT / 2 - 1}" class="state"/><circle cx="${cx}" cy="${cy}" r="${DOT / 2 - 5}"/>`);
       }
     }
-    for (const edge of container.edges ?? []) {
-      const section = edge.sections[0];
-      const points = [section.startPoint, ...(section.bendPoints ?? []), section.endPoint].map((point) => ({ x: dx + point.x, y: dy + point.y }));
+    for (const [edge, line] of route(container)) {
+      const points = line.map((point) => ({ x: dx + point.x, y: dy + point.y }));
       parts.push(`<polyline points="${points.map((point) => `${point.x},${point.y}`).join(" ")}" class="line"/>`);
       for (const label of edge.labels ?? []) {
         const x = dx + label.x, y = dy + label.y;
