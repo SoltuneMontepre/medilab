@@ -3,7 +3,6 @@ from typing import TYPE_CHECKING
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
-from odoo.tools import format_datetime
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_MIXIN,
@@ -19,6 +18,7 @@ from odoo.addons.sol_laboratory.constants.models import (
 )
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_MACHINE_BOOKING_MOVED
 from odoo.addons.sol_laboratory.constants.xml_ids import BOOKING_READER_GROUPS
+from odoo.addons.sol_laboratory.services.notice_text import notice_datetime
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_plan_revision_move as PlanRevisionMoveBase
@@ -187,34 +187,36 @@ class PlanRevisionMove(models.Model, PlanRevisionMoveBase):
 
     def _notify_combined(self):
         """Tell each tester once where a combination moved their bookings."""
-        zone = self.env.company.tz or "UTC"
         by_tester = {}
         for move in self.sudo():
             tester = move.booking_id.person_id.user_id
             if tester and tester != self.env.user:
                 by_tester.setdefault(tester, []).append(move)
         for tester, moves in by_tester.items():
-            lines = "; ".join(
-                self.env._(
-                    "%(booking)s from %(old)s to %(new)s",
-                    booking=move.booking_id.display_name,
-                    old=format_datetime(self.env, move.previous_starts_at or move.starts_at, tz=zone),
-                    new=format_datetime(self.env, move.starts_at, tz=zone),
+
+            def body(env, moves=moves):
+                lines = "; ".join(
+                    env._(
+                        "%(booking)s from %(old)s to %(new)s",
+                        booking=move.booking_id.display_name,
+                        old=notice_datetime(env, move.previous_starts_at or move.starts_at),
+                        new=notice_datetime(env, move.starts_at),
+                    )
+                    for move in moves
                 )
-                for move in moves
-            )
+                return env._("Your bookings moved to combined runs: %s.", lines)
+
             self.env[MODEL_MAIL_MESSAGE].raise_event(
                 EVENT_MACHINE_BOOKING_MOVED,
                 moves[0].booking_id,
                 f"plan_revision:{moves[0].revision_id.id}:{tester.id}:moved",
-                self.env._("Your bookings moved to combined runs: %s.", lines),
+                body,
                 subject=self.env._("Combined runs"),
                 partners=tester.partner_id,
             )
 
     def _notify_moved(self):
         """Tell the tester of each moved booking where it moved to."""
-        zone = self.env.company.tz or "UTC"
         stamp = fields.Datetime.to_string(fields.Datetime.now())
         for move in self.sudo():
             booking = move.booking_id
@@ -225,11 +227,11 @@ class PlanRevisionMove(models.Model, PlanRevisionMoveBase):
                 EVENT_MACHINE_BOOKING_MOVED,
                 booking,
                 f"machine_booking:{booking.id}:{tester.id}:{stamp}:moved",
-                self.env._(
+                lambda env, booking=booking, move=move: env._(
                     "%(booking)s moved from %(old)s to %(new)s.",
                     booking=booking.display_name,
-                    old=format_datetime(self.env, move.previous_starts_at or move.starts_at, tz=zone),
-                    new=format_datetime(self.env, move.starts_at, tz=zone),
+                    old=notice_datetime(env, move.previous_starts_at or move.starts_at),
+                    new=notice_datetime(env, move.starts_at),
                 ),
                 subject=booking.display_name,
                 partners=tester.partner_id,

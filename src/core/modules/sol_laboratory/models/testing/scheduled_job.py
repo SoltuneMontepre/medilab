@@ -43,7 +43,7 @@ class ScheduledJob(models.Model, ScheduledJobBase):
             EVENT_SAMPLE_TEST_AT_RISK,
             partner,
             item.item_key,
-            self.env._(
+            lambda env: env._(
                 "Sample tests still at risk of missing their internal due date: %s",
                 ", ".join(f"{test.sample_id.code}: {test.display_name}" for test in tests),
             ),

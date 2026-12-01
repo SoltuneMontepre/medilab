@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 03:09+0000\n"
-"PO-Revision-Date: 2026-12-01 03:09+0000\n"
+"POT-Creation-Date: 2026-12-01 04:10+0000\n"
+"PO-Revision-Date: 2026-12-01 04:10+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -3552,6 +3552,11 @@ msgid "Calendar"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_calendar_attendee
+msgid "Calendar Attendee Information"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_calendar_event
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__calendar_event_id
 msgid "Calendar Event"
@@ -4010,6 +4015,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/views/trend/trend_view.xml:0
 msgid "Change the filters to show other periods."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_email
+msgid "Change your notification settings"
 msgstr ""
 
 #. module: sol_laboratory
@@ -4544,16 +4554,14 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
-msgid "Confirm receipt of %s before entering its results."
+#: code:addons/sol_laboratory/models/notifications/res_partner.py:0
+msgid "Confirm email address"
 msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/notifications/res_partner.py:0
-msgid ""
-"Confirm your corrected email address by opening <a href=\"%s\">this "
-"link</a>."
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
+msgid "Confirm receipt of %s before entering its results."
 msgstr ""
 
 #. module: sol_laboratory
@@ -5333,7 +5341,6 @@ msgstr ""
 #: model:ir.model,name:sol_laboratory.model_medilab_customer
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__customer_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__customer_id
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
 msgid "Customer"
 msgstr ""
@@ -5544,6 +5551,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/views/timeline/timeline_renderer.js:0
 msgid "Deadline: %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/notifications/mail_message_email.py:0
+msgid "Dear %s,"
 msgstr ""
 
 #. module: sol_laboratory
@@ -6080,6 +6093,7 @@ msgid "Display Invoice Template Pdf Report"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_calendar_attendee__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_calendar_event__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_discuss_channel__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_discuss_channel_member__display_name
@@ -8172,6 +8186,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+msgid "Handed over at"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: code:addons/sol_laboratory/models/testing/report_template.py:0
 #: model:ir.actions.report,name:sol_laboratory.action_report_handover_record
@@ -8377,6 +8397,7 @@ msgid "Hr Presence State"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_calendar_attendee__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_calendar_event__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_discuss_channel__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_discuss_channel_member__id
@@ -8641,6 +8662,18 @@ msgstr ""
 msgid ""
 "If the sanitized phone number is on the blacklist, the contact won't receive"
 " mass mailing sms anymore, from any list"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/notifications/mail_message_email.py:0
+msgid "If you have any questions, contact %(name)s: %(ways)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/notifications/mail_message_email.py:0
+msgid "If you have any questions, contact %s."
 msgstr ""
 
 #. module: sol_laboratory
@@ -8985,6 +9018,12 @@ msgid "Issued At"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "Issued on"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_certificate__issuer
 msgid "Issuer"
 msgstr ""
@@ -9132,6 +9171,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_sync_rule_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_search
 msgid "Kind"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_email
+msgid "Kind regards,"
 msgstr ""
 
 #. module: sol_laboratory
@@ -11094,6 +11138,16 @@ msgid "Nothing to show: you can read none of the documents counted here."
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_mail_mail__notice_reply_to
+msgid "Notice Reply To"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_mail_mail__notice_subject
+msgid "Notice Subject"
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/notifications/mail_message.py:0
 msgid ""
@@ -11857,6 +11911,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_report_template_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_report_template_version_form
 msgid "Open Preview"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/notifications/mail_message_email.py:0
+msgid "Open document"
 msgstr ""
 
 #. module: sol_laboratory
@@ -15513,6 +15573,12 @@ msgid "Record how the customer agreed to the new date."
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+msgid "Record number"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_overtime_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_overtime_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
@@ -15902,6 +15968,12 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_report_template_version
 msgid "Report Template Version"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "Report number"
 msgstr ""
 
 #. module: sol_laboratory
@@ -17567,6 +17639,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/notifications/scheduled_job.py:0
+#: code:addons/sol_laboratory/tests/test_notification_email.py:0
 msgid "Starts at %(start)s."
 msgstr ""
 
@@ -17915,7 +17988,6 @@ msgstr ""
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__vat
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__vat
-#: model:res.country,vat_label:base.vn
 msgid "Tax ID"
 msgstr ""
 
@@ -18073,6 +18145,13 @@ msgstr ""
 #. module: sol_laboratory
 #: model:mail.message.subtype,name:sol_laboratory.event_test_report_delivered
 msgid "Test report sent"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "Test request"
 msgstr ""
 
 #. module: sol_laboratory
@@ -20695,6 +20774,12 @@ msgid "View Type"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/notifications/mail_message_email.py:0
+msgid "View in the customer portal"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__visa_expire
 msgid "Visa Expiration Date"
 msgstr ""
@@ -21166,6 +21251,11 @@ msgid "You no longer hold a lock on %s; lock it again."
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_email
+msgid "You receive this email because of your notification settings."
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/laboratory_files/laboratory_file_version_signing.py:0
 msgid "You saved this version, so another person must sign it."
@@ -21186,6 +21276,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/master_data/customer.py:0
 msgid "Your citizen ID is already registered."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/notifications/res_partner.py:0
+msgid ""
+"Your email address was corrected. Confirm it so that we can send you our "
+"emails again; until then, you find our notices in the customer portal."
 msgstr ""
 
 #. module: sol_laboratory

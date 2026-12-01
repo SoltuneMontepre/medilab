@@ -169,6 +169,6 @@ class TestLocationBookings(PeopleCase, LocationCase):
         message = self.env[MODEL_MAIL_MESSAGE].search(
             [("notification_key", "=like", f"calendar:{booking.id}:reminder:%")]
         )
-        start = format_datetime(self.env, booking.start, tz=VIETNAM_ZONE)
-        self.assertNotEqual(start, format_datetime(self.env, booking.start, tz="UTC"))
+        start = format_datetime(self.env, booking.start, tz=VIETNAM_ZONE, dt_format="short")
+        self.assertNotEqual(start, format_datetime(self.env, booking.start, tz="UTC", dt_format="short"))
         self.assertEqual(message.body, f"<p>Starts at {start} in {booking.location}.</p>")

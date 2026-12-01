@@ -33,7 +33,7 @@ class TestResultNotification(models.Model, TestResultNotificationBase):
             EVENT_TEST_RESULT_SENT,
             result,
             f"test_result:{result.id}:{result.document_version}:sent",
-            self.env._("Result %s was sent for approval.", result.display_name),
-            subject=result.display_name,
+            lambda env: env._("Result %s was sent for approval.", result._email_reference()),
+            subject=result._email_reference(),
             partners=heads,
         )

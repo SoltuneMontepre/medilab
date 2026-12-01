@@ -176,7 +176,7 @@ class SigningCertificate(models.Model, SigningCertificateBase):
             if certificate.status == CERTIFICATE_REVOKED:
                 certificate._raise_alert(
                     "revoked",
-                    self.env._(
+                    lambda env, certificate=certificate: env._(
                         "Viettel Sign reports the certificate %s as revoked; it no longer signs.", certificate.name
                     ),
                 )
@@ -185,19 +185,19 @@ class SigningCertificate(models.Model, SigningCertificateBase):
             elif certificate.status == CERTIFICATE_EXPIRED:
                 certificate._raise_alert(
                     "expired",
-                    self.env._(
+                    lambda env, certificate=certificate: env._(
                         "The certificate %(name)s expired on %(date)s; it no longer signs.",
                         name=certificate.name,
-                        date=format_date(self.env, certificate.valid_to),
+                        date=format_date(env, certificate.valid_to),
                     ),
                 )
             else:
                 certificate._raise_alert(
                     "expiring",
-                    self.env._(
+                    lambda env, certificate=certificate: env._(
                         "The certificate %(name)s expires on %(date)s. Renew it before then, or digital signing stops.",
                         name=certificate.name,
-                        date=format_date(self.env, certificate.valid_to),
+                        date=format_date(env, certificate.valid_to),
                     ),
                 )
 

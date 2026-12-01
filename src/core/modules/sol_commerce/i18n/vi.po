@@ -1261,6 +1261,8 @@ msgid "Always sent"
 msgstr "Luôn được gửi"
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/account_payment.py:0
 #: code:addons/sol_commerce/models/invoicing/invoice_document.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cash_flow_report__amount
@@ -1301,6 +1303,12 @@ msgstr "Còn phải trả"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation__amount_total
 msgid "Amount Total"
 msgstr "Tổng Tiền"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/account_move.py:0
+msgid "Amount due"
+msgstr "Số tiền còn phải trả"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.expected_sampling
@@ -2872,6 +2880,12 @@ msgid "Due by"
 msgstr "Hạn thanh toán"
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/account_move.py:0
+msgid "Due date"
+msgstr "Ngày đến hạn"
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_sample_collection_start__duration_minutes
 msgid "Duration (minutes)"
 msgstr "Thời lượng (phút)"
@@ -3571,6 +3585,12 @@ msgstr "Loại Hóa Đơn"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_revenue_report_search
 msgid "Invoice date"
 msgstr "Ngày hóa đơn"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/account_move.py:0
+msgid "Invoice number"
+msgstr "Số hóa đơn"
 
 #. module: sol_commerce
 #. odoo-python
@@ -4550,6 +4570,12 @@ msgid "Order date"
 msgstr "Ngày đặt hàng"
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_customer.py:0
+msgid "Order number"
+msgstr "Số đơn hàng"
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_list
 msgid "Order number, parameter or package"
 msgstr "Số đơn hàng, chỉ tiêu hoặc gói dịch vụ"
@@ -4789,6 +4815,8 @@ msgid "Partner"
 msgstr "Đối tác"
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/notifications/mail_message.py:0
 #: model:ir.model,name:sol_commerce.model_account_payment_register
 msgid "Pay"
 msgstr "Thanh toán"
@@ -4973,11 +5001,15 @@ msgid "Payment confirmation"
 msgstr "Xác nhận thanh toán"
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/account_payment.py:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cash_flow_report_search
 msgid "Payment date"
 msgstr "Ngày thanh toán"
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_customer.py:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Payment deadline"
 msgstr "Hạn thanh toán"
@@ -5852,6 +5884,8 @@ msgid "Recorded payments"
 msgstr "Các khoản thanh toán đã ghi nhận"
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/account_payment.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_collection__reference
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_agreement__reference
 msgid "Reference"
@@ -7484,9 +7518,10 @@ msgid "To pay in another way, talk to your salesperson first."
 msgstr "Muốn thanh toán theo cách khác, vui lòng trao đổi với chuyên viên sales trước."
 
 #. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/invoicing/invoice_document.py:0
+#: code:addons/sol_commerce/models/orders/sale_order_customer.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
-#: code:addons/sol_commerce/models/system/overview.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_receivable_report__amount_total
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cash_flow_report_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_outstanding_report_list

@@ -19,6 +19,7 @@ from odoo.addons.sol_commerce.constants.orders import (
     STATUS_WAITING,
 )
 from odoo.addons.sol_laboratory.constants.models import MODEL_CUSTOMER
+from odoo.addons.sol_laboratory.services.notice_text import notice_datetime
 
 CUSTOMER_STATUSES = [
     (STATUS_DRAFT, "Draft"),
@@ -124,6 +125,17 @@ class SaleOrderCustomer(models.Model, SaleOrderBase):
         for order in self:
             order.access_url = f"/orders/{order.id}"
         return result
+
+    def _email_facts(self):
+        """The order number, its total and its payment deadline, as a customer's email sums them up."""
+        self.ensure_one()
+        facts = [
+            (self.env._("Order number"), self.name or ""),
+            (self.env._("Total"), self.currency_id.format(self.amount_total)),
+        ]
+        if self.payment_deadline:
+            facts.append((self.env._("Payment deadline"), notice_datetime(self.env, self.payment_deadline)))
+        return facts
 
     @api.model
     def _portal_orders_domain(self, user):

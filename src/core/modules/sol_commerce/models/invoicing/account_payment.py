@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.fields import Command
+from odoo.tools import format_date
 from odoo.tools.misc import formatLang
 
 from odoo.addons.sol_commerce.constants.models import MODEL_ACCOUNT_PAYMENT, MODEL_PAYMENT_REQUEST
@@ -297,6 +298,17 @@ class AccountPayment(models.Model, AccountPaymentBase):
                 "activity_type_id": self.env.ref("mail.mail_activity_data_todo").id,
             }
         )
+
+    def _email_facts(self):
+        """The amount, the date and the reference of the payment, as a customer's email sums them up."""
+        self.ensure_one()
+        facts = [
+            (self.env._("Amount"), formatLang(self.env, self.amount, currency_obj=self.currency_id)),
+            (self.env._("Payment date"), format_date(self.env, self.date)),
+        ]
+        if self.memo:
+            facts.append((self.env._("Reference"), self.memo))
+        return facts
 
     def _queue_customer_notice(self, code, kind):
         """Queue the customer notice after the payment is saved. A provider outage does not undo it."""

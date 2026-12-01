@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 from odoo import api, models
 
 from odoo.addons.sol_commerce.constants.models import MODEL_NOTIFICATION_CONTACT
+from odoo.addons.sol_commerce.constants.notifications import PAYMENT_EVENTS
 from odoo.addons.sol_laboratory.constants.models import MODEL_MAIL_MESSAGE
 
 if TYPE_CHECKING:
@@ -32,3 +33,10 @@ class MailMessage(models.Model, MailMessageBase):
             )
             collected = (collected if event.mandatory else collected - replaced) | route.contact_id
         return collected
+
+    @api.model
+    def _notice_button_label(self, event, customer):
+        """A customer's email that asks for a payment opens its page in the portal to pay."""
+        if customer and event.code in PAYMENT_EVENTS:
+            return self.env._("Pay")
+        return super()._notice_button_label(event, customer)

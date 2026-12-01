@@ -23,6 +23,10 @@ class MailMail(models.Model, MailMailBase):
     if not TYPE_CHECKING:
         # True only for the link that confirms a corrected bounced address.
         email_confirmation = fields.Boolean(default=False, copy=False)
+        # The subject the email's one recipient reads, in their language; the message it shares keeps its own.
+        notice_subject = fields.Char(copy=False)
+        # The address a reply to the email reaches, such as the salesperson of the customer's order.
+        notice_reply_to = fields.Char(copy=False)
 
     def send(self, auto_commit=False, raise_exception=False, post_send_callback=None):
         blocked = self.filtered(lambda mail: not mail.email_confirmation and mail._has_bounced_recipient())
@@ -50,14 +54,24 @@ class MailMail(models.Model, MailMailBase):
         )
 
     def _prepare_outgoing_list(self, mail_server=False, doc_to_followers=None):
-        # The email shares its message's subject; a notice without one is titled with its event in each recipient's
-        # language. Its address line has no partner of its own and goes to the notice's one recipient.
+        # A notice's email is written for its one recipient. Its subject and reply address are its own, since the
+        # subject and reply address of the email are those of the message every recipient shares.
         emails = super()._prepare_outgoing_list(mail_server=mail_server, doc_to_followers=doc_to_followers)
-        event = self.sudo().mail_message_id.subtype_id
-        if not self.subject and event:
-            for email in emails:
-                lang = (email["partner_id"] or self.recipient_ids[:1]).lang
-                email["subject"] = event.with_context(lang=lang or self.env.lang).name
+        # Odoo sends one copy to the address line and one to each recipient, so an email addressed to its recipient
+        # both ways leaves once, as the recipient's.
+        covered = {address for email in emails if email["partner_id"] for address in email["email_to_normalized"]}
+        emails = [
+            email
+            for email in emails
+            if email["partner_id"]
+            or not email["email_to_normalized"]
+            or not set(email["email_to_normalized"]) <= covered
+        ]
+        for email in emails:
+            if self.notice_subject:
+                email["subject"] = self.notice_subject
+            if self.notice_reply_to:
+                email["reply_to"] = self.notice_reply_to
         return emails
 
     def _has_bounced_recipient(self):

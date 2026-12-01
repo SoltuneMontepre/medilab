@@ -272,6 +272,11 @@ Tasks with a planned time, bookings of sample tests and resource reservations ap
 - **Undelivered email.** An email that failed temporarily is sent again up to a number of times at an interval an administrator sets, 3 times 1 hour apart by default; when the last attempt fails, it is handled as a permanent bounce. A permanent bounce flags the address, and no automatic email goes to it until Sales corrects it. The salesperson of the order the notice is about, or otherwise the Sales queue, gets a task to contact the customer, done when the customer sees the notice or the salesperson records how they reached the customer. A corrected address receives a confirmation link; emails to it resume once the customer opens the link, and until then the customer gets notices in the portal only.
 - **Built on Odoo Discuss.** A notification is an Odoo message (`mail.message`) on the document it is about, and an event is a message subtype (`mail.message.subtype`). In the application it is an Odoo inbox notification, shown as a pop-up through the bus. By e-mail it goes through Odoo's mail queue, which retries it. On Medilab Mobile it is a push through Firebase Cloud Messaging, which the push job sends and retries.
 - **Channel choices.** A person's choice of channels extends Odoo's own notification preference on their user: Odoo's choice, in the application or by e-mail, is their default for every event, and their preferences add a choice per event and supported channel. A push to Medilab Mobile is on for every event once the person has a signed-in phone, until they turn it off for the event; a mandatory event's push cannot be turned off.
+- **Email layout.** Every email the laboratory sends has one layout: a band in the theme's primary colour with the company's logo, or the MediLab mark when the company has none, and its name; the document above a title that names the event; the text; and a footer with the company's address and contacts. Its subject is the event, a dash and the document, such as "Quotation sent – 0037 26/BG-VTT". It comes from the company, by name, at the company's address.
+- **Emails to customers.** An email to a customer greets them by name, sums up the document in a short table, such as an order's number, total and payment deadline, and is signed by the person in charge of the document, such as the order's salesperson, whom a reply reaches. Its button opens the document's page in the customer portal; the email of a quotation, a balance payment request or an invoice says Pay and opens the page where the customer pays. A customer without a portal account, or a document without a page there, gets no button and is told whom to contact instead. A customer's email has no unsubscribe link: its notices are mandatory.
+- **Emails to staff.** An email to one of the laboratory's people holds the notification's text and a button that opens the document in the application; its footer says it follows their notification settings and links to them.
+- **Language and dates.** Each recipient reads the email in their own language, with dates and times in their time zone and without seconds.
+- **Calendar invitations.** A planned task, a machine booking and a location booking send no Odoo invitation or change email, since their notifications and reminders tell the people concerned. A meeting people make sends Odoo's invitation in the laboratory's email layout.
 
 Acceptance criteria:
 
@@ -293,6 +298,9 @@ Acceptance criteria:
 - An email that failed temporarily is sent again at most the set number of times, then handled as a permanent bounce.
 - No automatic email goes to a bounced address until Sales corrects it and the customer opens the confirmation link.
 - A permanent bounce gives the order's salesperson a task to contact the customer.
+- The email of a sent quotation to a customer with a portal account says Pay and opens the order's page in the portal; without a portal account it has no button and names the salesperson to contact.
+- Two recipients of the same notification each read its email in their own language and time zone, without seconds.
+- A location booking with attendees sends them no calendar invitation email; a meeting without a location does, in the laboratory's email layout.
 
 #### SH-12 Conversations
 
@@ -396,7 +404,7 @@ The system sends all e-mail through Brevo's SMTP relay, set as Odoo's outgoing m
 
 The system takes online payments through PayOS, added as a payment provider of Odoo's payment framework (`payment.provider`). Each payment is an Odoo payment transaction, and a confirmed one posts an Odoo payment and the invoice for its amount. The PayOS keys come from the configuration file, not from the provider record.
 
-- Used for advance and balance payment requests and for the final invoices of customers on credit. The customer pays from the portal or from a payment link in an e-mail.
+- Used for advance and balance payment requests and for the final invoices of customers on credit. The customer pays from the portal, which the Pay button of the payment request's e-mail opens.
 - Payment methods are whatever PayOS offers (for example bank transfer by QR code); administrators enable or disable them in the settings, and the portal shows only those enabled.
 - A payment is confirmed only by the provider's signed notification, never by the customer's browser returning to the website. The signature is verified, and a repeated notification creates no second payment.
 - A confirmed payment is recorded against the invoice and updates its payment status automatically; partial payments are supported.

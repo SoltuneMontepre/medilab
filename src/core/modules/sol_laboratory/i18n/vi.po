@@ -1462,6 +1462,11 @@ msgid "Calendar"
 msgstr "Lịch"
 
 #. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_calendar_attendee
+msgid "Calendar Attendee Information"
+msgstr "Thông tin người tham dự lịch"
+
+#. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine_service__kind__calibration
 msgid "Calibration"
 msgstr "Hiệu chuẩn"
@@ -2518,6 +2523,12 @@ msgstr "Hạn chót"
 #: code:addons/sol_laboratory/static/src/views/timeline/timeline_renderer.js:0
 msgid "Deadline: %s"
 msgstr "Hạn chót: %s"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/notifications/mail_message_email.py:0
+msgid "Dear %s,"
+msgstr "Kính gửi %s,"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation_limit__decimals
@@ -4365,6 +4376,18 @@ msgstr ""
 "nhận SMS hàng loạt nữa, từ bất kỳ danh sách nào"
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/notifications/mail_message_email.py:0
+msgid "If you have any questions, contact %(name)s: %(ways)s."
+msgstr "Nếu có thắc mắc, vui lòng liên hệ %(name)s: %(ways)s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/notifications/mail_message_email.py:0
+msgid "If you have any questions, contact %s."
+msgstr "Nếu có thắc mắc, vui lòng liên hệ %s."
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__ignore_abnormal_invoice_amount
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__ignore_abnormal_invoice_amount
 msgid "Ignore Abnormal Invoice Amount"
@@ -4715,6 +4738,11 @@ msgstr "Khóa"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_search
 msgid "Kind"
 msgstr "Loại"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_email
+msgid "Kind regards,"
+msgstr "Trân trọng,"
 
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_laboratory_file_lock
@@ -7929,6 +7957,12 @@ msgstr "Hãy ghi lại cách khách hàng đã đồng ý với ngày mới."
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+msgid "Record number"
+msgstr "Số biên bản"
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 msgid "Record No."
 msgstr "Số biên bản"
@@ -10294,6 +10328,12 @@ msgid "View Type"
 msgstr "Loại giao diện"
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/notifications/mail_message_email.py:0
+msgid "View in the customer portal"
+msgstr "Xem trên cổng thông tin khách hàng"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__visa_expire
 msgid "Visa Expiration Date"
 msgstr "Ngày hết hạn visa"
@@ -10522,6 +10562,11 @@ msgstr "Bạn không có chữ ký nào trên chứng từ này để rút lại
 #: code:addons/sol_laboratory/models/laboratory_files/laboratory_file_locking.py:0
 msgid "You no longer hold a lock on %s; lock it again."
 msgstr "Bạn không còn giữ khóa trên %s; hãy khóa lại."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_email
+msgid "You receive this email because of your notification settings."
+msgstr "Bạn nhận được email này theo cài đặt thông báo của bạn."
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__zip
@@ -11555,6 +11600,7 @@ msgid "Add the samples to handover record %s before signing it."
 msgstr "Thêm mẫu vào biên bản giao nhận mẫu %s trước khi ký."
 
 #. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__amount
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__quantity
@@ -11731,6 +11777,12 @@ msgstr "Thời điểm giao"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 msgid "Handed Over By"
 msgstr "Người giao"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+msgid "Handed over at"
+msgstr "Thời điểm bàn giao"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -12528,6 +12580,14 @@ msgstr "Người này không phải là người liên hệ của bạn."
 #: code:addons/sol_laboratory/models/master_data/customer.py:0
 msgid "Your citizen ID is already registered."
 msgstr "Số căn cước công dân của bạn đã được đăng ký."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/notifications/res_partner.py:0
+msgid ""
+"Your email address was corrected. Confirm it so that we can send you our "
+"emails again; until then, you find our notices in the customer portal."
+msgstr "Địa chỉ email của Quý khách đã được sửa. Vui lòng xác nhận để chúng tôi tiếp tục gửi email cho Quý khách; trong thời gian chờ, Quý khách xem các thông báo trên cổng thông tin khách hàng."
 
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_ir_access
@@ -13376,6 +13436,12 @@ msgid "Issued At"
 msgstr "Thời điểm phát hành"
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "Issued on"
+msgstr "Ngày phát hành"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__limit_decimals
 msgid "Limit Decimals"
 msgstr "Số thập phân của giới hạn"
@@ -13551,6 +13617,13 @@ msgstr "Phiếu kết quả %s được đính kèm."
 #: model:mail.message.subtype,name:sol_laboratory.event_test_report_delivered
 msgid "Test report sent"
 msgstr "Đã gửi phiếu kết quả"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "Test request"
+msgstr "Yêu cầu thử nghiệm"
 
 #. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_test_report_code_unique
@@ -13729,6 +13802,11 @@ msgstr "Báo cáo nhật ký hoạt động %(start)s - %(end)s.xlsx"
 #: code:addons/sol_laboratory/static/src/views/trend/trend_view.xml:0
 msgid "Change the filters to show other periods."
 msgstr "Đổi bộ lọc để xem các kỳ khác."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_email
+msgid "Change your notification settings"
+msgstr "Thay đổi cài đặt thông báo"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_entry__change_ids
@@ -17586,6 +17664,12 @@ msgid "Open Preview"
 msgstr "Mở Bản Xem Trước"
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/notifications/mail_message_email.py:0
+msgid "Open document"
+msgstr "Mở chứng từ"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__origin
 msgid "Origin"
 msgstr "Nguồn Gốc"
@@ -17719,6 +17803,12 @@ msgstr "Mẫu Phiếu Kết Quả"
 #: model:ir.model,name:sol_laboratory.model_medilab_report_template_version
 msgid "Report Template Version"
 msgstr "Phiên Bản Mẫu Phiếu Kết Quả"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "Report number"
+msgstr "Số phiếu kết quả"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
@@ -18336,6 +18426,7 @@ msgid "Testing Statistics Period"
 msgstr "Kỳ Thống Kê Thử Nghiệm"
 
 #. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/system/overview.py:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_list
 msgid "Total"
@@ -20608,12 +20699,6 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/notifications/res_partner.py:0
-msgid "Confirm your corrected email address by opening <a href=\"%s\">this link</a>."
-msgstr "Xác nhận địa chỉ email mới bằng cách mở <a href=\"%s\">liên kết này</a>."
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/notifications/res_partner.py:0
 msgid "Confirm your email address"
 msgstr "Xác nhận địa chỉ email"
 
@@ -21401,6 +21486,16 @@ msgstr ""
 "Không có gì để hiển thị: bạn không được đọc chứng từ nào được đếm ở đây."
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_mail_mail__notice_reply_to
+msgid "Notice Reply To"
+msgstr "Địa chỉ trả lời thông báo"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_mail_mail__notice_subject
+msgid "Notice Subject"
+msgstr "Tiêu đề thông báo"
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/system/overview.py:0
 msgid "On the way to a department"
@@ -21492,6 +21587,12 @@ msgstr "Mã của bộ xác thực mới"
 #: code:addons/sol_laboratory/models/system/signing_confirmation.py:0
 msgid "Confirm Your Signature"
 msgstr "Xác nhận chữ ký"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/notifications/res_partner.py:0
+msgid "Confirm email address"
+msgstr "Xác nhận địa chỉ email"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_my_signature__current_signature

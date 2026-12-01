@@ -2,7 +2,6 @@ from typing import TYPE_CHECKING
 
 from odoo import fields, models
 from odoo.fields import Domain
-from odoo.tools import format_datetime
 
 from odoo.addons.sol_laboratory.constants.jobs import (
     MACHINE_BOOKINGS_COMBINE_RUNS_JOB,
@@ -19,6 +18,7 @@ from odoo.addons.sol_laboratory.constants.notifications import (
     EVENT_MACHINE_BOOKING_MISSED,
     EVENT_MACHINE_BOOKING_OVERRUN,
 )
+from odoo.addons.sol_laboratory.services.notice_text import notice_datetime
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_scheduled_job as ScheduledJobBase
@@ -61,15 +61,14 @@ class ScheduledJob(models.Model, ScheduledJobBase):
         booking = item._document()
         if not booking or not booking.exists() or not booking._missed():
             return
-        zone = self.env.company.tz or "UTC"
         self.env[MODEL_MAIL_MESSAGE].raise_event(
             EVENT_MACHINE_BOOKING_MISSED,
             booking,
             f"machine_booking:{booking.id}:{booking.starts_at}:missed",
-            self.env._(
+            lambda env: env._(
                 "%(booking)s was due to start at %(start)s and has not started: start it or reschedule it.",
                 booking=booking.display_name,
-                start=format_datetime(self.env, booking.starts_at, tz=zone),
+                start=notice_datetime(env, booking.starts_at),
             ),
             subject=booking.display_name,
             partners=booking.person_id.user_id.partner_id | booking.department_id.manager_id.user_id.partner_id,
@@ -126,18 +125,21 @@ class ScheduledJob(models.Model, ScheduledJobBase):
             & Domain("status", "=", "scheduled")
             & Domain("starts_at", "=", later.starts_at)
         )
-        zone = self.env.company.tz or "UTC"
-        body = self.env._(
-            "%(booking)s on %(machine)s ended at %(end)s without its result or a finished measurement, so it still "
-            "holds the machine.",
-            booking=booking.display_name,
-            machine=booking.machine_id.display_name,
-            end=format_datetime(self.env, booking.ends_at, tz=zone),
-        )
-        if following:
-            body += " " + self.env._(
-                "At risk: %s.", ", ".join(next_booking.display_name or "" for next_booking in following)
+
+        def body(env):
+            text = env._(
+                "%(booking)s on %(machine)s ended at %(end)s without its result or a finished measurement, so it "
+                "still holds the machine.",
+                booking=booking.display_name,
+                machine=booking.machine_id.display_name,
+                end=notice_datetime(env, booking.ends_at),
             )
+            if following:
+                text += " " + env._(
+                    "At risk: %s.", ", ".join(next_booking.display_name or "" for next_booking in following)
+                )
+            return text
+
         bookings = booking | following
         self.env[MODEL_MAIL_MESSAGE].raise_event(
             EVENT_MACHINE_BOOKING_OVERRUN,

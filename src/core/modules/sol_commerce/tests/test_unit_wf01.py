@@ -10,7 +10,7 @@ from lxml import etree
 from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import Form, HttpCase, tagged
-from odoo.tools import format_datetime, html2plaintext
+from odoo.tools import html2plaintext
 from odoo.tools.safe_eval import safe_eval
 
 from .order_case import OrderCase
@@ -27,6 +27,7 @@ from odoo.addons.sol_commerce.constants.notifications import (
 from odoo.addons.sol_commerce.constants.xml_ids import PUBLIC_PARTNER
 from odoo.addons.sol_laboratory.constants.models import MODEL_TASK
 from odoo.addons.sol_laboratory.constants.notifications import VIETNAM_ZONE
+from odoo.addons.sol_laboratory.services.notice_text import notice_datetime
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 PASSWORD = "portal-unit-wf01-pass-1"
@@ -276,8 +277,8 @@ class TestUnitWf01(HttpCase, OrderCase):
         notice = self.notices(order, EVENT_QUOTATION_SENT, self.contact)
         self.assertEqual(len(notice), 1)
         self.assertEqual(notice.attachment_ids, quotation.attachment_id)
-        localized = order.with_user(user).with_context(lang=order._get_lang())
-        return quotation, notice, format_datetime(localized.env, order.payment_deadline, dt_format="short")
+        reader = self.env["mail.message"]._recipient_env(self.contact)
+        return quotation, notice, notice_datetime(reader, order.payment_deadline)
 
     def test_sales_sends_a_full_percentage_advance_with_its_pdf_and_one_open_request(self):
         order = self.make_quotable_order()
