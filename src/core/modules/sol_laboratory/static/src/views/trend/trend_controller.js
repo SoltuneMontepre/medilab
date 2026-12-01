@@ -34,12 +34,19 @@ export class TrendController extends Component {
     const { dateField } = this.model.meta;
     const { range, interval, seriesGroupBy } = this.model.data;
     const domain = searchModel.globalDomain || [];
-    const searchState = searchModel.exportState();
+    const searchState = JSON.parse(JSON.stringify(searchModel.exportState()));
     searchState.query = searchState.query.filter(({ searchItemId }) => !GROUP_BY_TYPES.has(searchModel.searchItems[searchItemId]?.type));
+    // A favorite comes back as a plain filter of its conditions, as the graph would otherwise restore its groupings.
     for (const { searchItemId } of searchState.query) {
       const item = searchState.searchItems[searchItemId];
       if (item?.type === "favorite") {
-        item.groupBys = [];
+        searchState.searchItems[searchItemId] = {
+          id: item.id,
+          groupId: item.groupId,
+          type: "filter",
+          description: item.description,
+          domain: item.domain,
+        };
       }
     }
     const views = config.views.filter(([, type]) => type !== "trend");
