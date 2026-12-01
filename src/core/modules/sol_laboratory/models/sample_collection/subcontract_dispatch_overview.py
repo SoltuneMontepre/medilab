@@ -5,6 +5,7 @@ from odoo import api, fields, models
 
 from odoo.addons.sol_laboratory.constants.approvals import STATE_REJECTED
 from odoo.addons.sol_laboratory.constants.models import MODEL_SUBCONTRACT_DISPATCH
+from odoo.addons.sol_laboratory.constants.portal import PORTAL_VIEW_DUE, PORTAL_VIEWS
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_subcontract_dispatch as SubcontractDispatchBase
@@ -17,10 +18,9 @@ class SubcontractDispatchOverview(models.Model, SubcontractDispatchBase):
     _inherit = MODEL_SUBCONTRACT_DISPATCH
 
     @api.model
-    def _portal_overview(self, user):
-        """The dispatches to receive, those whose results are due, the rejected results to enter again and the
-        figures of all the dispatches of the portal user's subcontractor; samples only by lab code."""
-        dispatches = self._portal_dispatches(user)
+    def _portal_work(self, dispatches, user):
+        """The dispatches to receive by date sent, those whose results are due by expected date with their tests
+        still waiting for a result, and the overdue ones of both."""
         today = fields.Date.context_today(self.with_user(user))
         awaiting = dispatches.filtered(lambda dispatch: dispatch.status == "sent").sorted(
             lambda dispatch: (dispatch.sent_date or date.min, dispatch.id)
@@ -31,6 +31,24 @@ class SubcontractDispatchOverview(models.Model, SubcontractDispatchBase):
             lambda dispatch: (dispatch.expected_date or date.max, dispatch.id)
         )
         overdue = (awaiting | due).filtered(lambda dispatch: dispatch.expected_date and dispatch.expected_date < today)
+        return awaiting, due, overdue, open_tests
+
+    @api.model
+    def _portal_listed(self, user, view=None):
+        """The dispatches the Dispatches page lists for a status or for one of the portal home's figures."""
+        if view not in PORTAL_VIEWS:
+            return self._portal_dispatches(user, status=view)
+        dispatches = self._portal_dispatches(user)
+        _awaiting, due, overdue, _open_tests = self._portal_work(dispatches, user)
+        shown = due if view == PORTAL_VIEW_DUE else overdue
+        return dispatches.filtered(lambda dispatch: dispatch in shown)
+
+    @api.model
+    def _portal_overview(self, user):
+        """The dispatches to receive, those whose results are due, the rejected results to enter again and the
+        figures of all the dispatches of the portal user's subcontractor; samples only by lab code."""
+        dispatches = self._portal_dispatches(user)
+        awaiting, due, overdue, open_tests = self._portal_work(dispatches, user)
         rejected = []
         for dispatch in due:
             for test in open_tests[dispatch]:

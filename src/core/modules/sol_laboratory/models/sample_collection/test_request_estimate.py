@@ -108,11 +108,12 @@ class TestRequestEstimate(models.Model, TestRequestEstimateBase):
         }
 
     @api.model
-    def _check_priority(self, ways, requested_date):
-        """Whether testing a test for each way in the list can return results by the requested date. The check only
-        reads: it places the whole order from today, as urgent work, after the urgent work the laboratory holds, and
-        counts a subcontracted way's turnaround from today. The latest finish plus the safety margin is the earliest
-        feasible date. Returns that date, or False with the reasons it cannot be given."""
+    def _check_priority(self, ways, requested_date, start=None):
+        """Whether testing a test for each way in the list can return results by the requested date when the samples
+        can be tested from start, now when not given. The check only reads: it places the whole order from start, as
+        urgent work, after the urgent work the laboratory holds, and counts a subcontracted way's turnaround from
+        start. The latest finish plus the safety margin is the earliest feasible date. Returns that date, or False
+        with the reasons it cannot be given."""
         # The reasons are groups Sales may see, which name no way, machine or tester.
         for way in ways:
             if way.sudo().subcontractor_id and not way.sudo().turnaround_days:
@@ -121,7 +122,7 @@ class TestRequestEstimate(models.Model, TestRequestEstimateBase):
                     "feasible": False,
                     "reasons": [self._feasibility_reason_text(REASON_LAB_DATA_INCOMPLETE)],
                 }
-        earliest = self._earliest_return(ways, fields.Datetime.now(), 0, urgent=True, strict=True)
+        earliest = self._earliest_return(ways, start or fields.Datetime.now(), 0, urgent=True, strict=True)
         if not earliest["date"]:
             return {
                 "date": False,

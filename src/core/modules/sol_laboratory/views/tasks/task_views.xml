@@ -10,7 +10,7 @@
                 <field name="can_propose_booking" column_invisible="1" />
                 <field name="name" />
                 <field name="type_id" optional="show" />
-                <field name="deadline" widget="remaining_days" invisible="status in ('done', 'cancelled')" />
+                <field name="deadline" widget="relative_date" invisible="status in ('done', 'cancelled')" />
                 <field name="planned_start" optional="hide" />
                 <field name="proposed_start" string="Proposed Start" optional="show" />
                 <field name="proposed_previous_start" string="Moved From" optional="show" decoration-warning="proposed_previous_start" />
@@ -50,7 +50,7 @@
             <list action="action_open_document" type="object" create="0" duplicate="0">
                 <field name="name" />
                 <field name="type_id" optional="show" />
-                <field name="deadline" widget="remaining_days" />
+                <field name="deadline" widget="relative_date" />
                 <field name="location_display" optional="show" />
                 <field name="department_id" optional="show" groups="sol_laboratory.group_permission_task_read_all" />
                 <!-- The slot the plan proposes, worked out again for whoever claims the task. -->
@@ -291,6 +291,10 @@
         <field name="view_mode">list,calendar,timeline,form</field>
         <field name="domain">[('is_mine', '=', True), ('status', 'in', ('assigned', 'in_progress'))]</field>
         <field name="context">{'timeline_row_field': 'type_id', 'view_switcher_left': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No task is assigned to you</p>
+            <p>A task assigned to you or claimed from your queues shows here until it is done.</p>
+        </field>
     </record>
 
     <record id="action_medilab_task_finished" model="ir.actions.act_window">
@@ -300,6 +304,10 @@
         <field name="view_mode">list,calendar,timeline,form</field>
         <field name="domain">[('is_mine', '=', True), ('status', '=', 'done')]</field>
         <field name="context">{'create': False, 'timeline_row_field': 'type_id', 'view_switcher_left': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No finished task yet</p>
+            <p>A task you finish moves here.</p>
+        </field>
     </record>
 
     <record id="action_medilab_task_awaiting" model="ir.actions.act_window">

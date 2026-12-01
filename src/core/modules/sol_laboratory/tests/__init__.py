@@ -330,6 +330,7 @@ from . import (
     test_test_report_rejection,
     test_test_report_signing,
     test_test_request_deletion,
+    test_test_request_fixed_fields,
     test_test_request_from_order,
     test_test_request_lifecycle,
     test_test_request_paid_step_migration,
@@ -352,6 +353,8 @@ from . import (
     test_unit_wf05,
     test_unit_wf05_portal,
     test_unit_wf06,
+    test_user_timezone,
     test_viettel_sign_client,
+    test_view_widgets,
     test_ways_of_testing_list,
 )

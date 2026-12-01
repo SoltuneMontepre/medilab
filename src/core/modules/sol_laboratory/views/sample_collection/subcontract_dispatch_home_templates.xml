@@ -5,8 +5,8 @@
         <div class="row row-cols-2 row-cols-md-4 g-2 mb-4 o_medilab_home_dispatches">
             <t t-call="sol_laboratory.portal_home_dispatch_figure" url="'/my/dispatches'" icon="'local_shipping'" count="overview['count']">All dispatches</t>
             <t t-call="sol_laboratory.portal_home_dispatch_figure" url="'/my/dispatches?status=sent'" icon="'move_to_inbox'" count="len(overview['awaiting'])">Awaiting receipt</t>
-            <t t-call="sol_laboratory.portal_home_dispatch_figure" url="'/my/dispatches?status=received'" icon="'hourglass_top'" count="len(overview['due'])">In progress</t>
-            <t t-call="sol_laboratory.portal_home_dispatch_figure" url="'/my/dispatches'" icon="'event_busy'" count="len(overview['overdue'])" danger="True">Overdue</t>
+            <t t-call="sol_laboratory.portal_home_dispatch_figure" url="'/my/dispatches?status=due'" icon="'hourglass_top'" count="len(overview['due'])">Results due</t>
+            <t t-call="sol_laboratory.portal_home_dispatch_figure" url="'/my/dispatches?status=overdue'" icon="'event_busy'" count="len(overview['overdue'])" danger="True">Overdue</t>
         </div>
 
         <section class="card mb-4 o_medilab_home_awaiting">
