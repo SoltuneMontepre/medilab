@@ -202,6 +202,7 @@ class TestRequest(models.Model, TestRequestBase):
         requested_date: date | str | Literal[False] = False,
         priority=False,
         turnaround_days=0,
+        details=None,
     ):
         # E-commerce calls this when an order is confirmed, with one entry per sample on the quotation. The samples keep
         # the regulations the customer accepted; an entry's sampling is the sampling snapshot it keeps, copied onto the
@@ -219,6 +220,7 @@ class TestRequest(models.Model, TestRequestBase):
                 "delivery_method": delivery_method,
                 "delivery_note": delivery_note,
                 "report_recipient_id": report_recipient.id if report_recipient else False,
+                **(details or {}),
                 "sample_ids": [
                     Command.create(
                         {

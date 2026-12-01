@@ -1070,6 +1070,7 @@ msgstr ""
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__customer_address
 #: model_terms:ir.ui.view,arch_db:sol_commerce.signup_customer_fields
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
 msgid "Address"
 msgstr ""
 
@@ -2173,6 +2174,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__partner_id
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_queue
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
 msgid "Contact"
 msgstr ""
 
@@ -2899,6 +2901,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__partner_email
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
 msgid "E-mail"
 msgstr ""
 
@@ -3988,6 +3991,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_service_package_search
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_tax_search
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
 msgid "Name"
 msgstr ""
 
@@ -5247,6 +5251,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.signup_customer_fields
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
 msgid "Phone"
 msgstr ""
 
@@ -5444,6 +5449,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_search
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_quotation_send__testing_speed__priority
 msgid "Priority"
 msgstr ""
 
@@ -6097,6 +6103,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__requested_date
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__requested_date
 msgid "Requested Date"
 msgstr ""
 
@@ -6360,6 +6367,8 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__sample_ids
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__sample_ids
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
 msgid "Samples"
 msgstr ""
 
@@ -6803,6 +6812,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/invoice_document.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
 msgid "Tax ID"
 msgstr ""
 
@@ -8192,4 +8202,246 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_method__drop_off
 msgid "Drop-off at the laboratory"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__amount_en
+msgid "Amount (English)"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__amount_vi
+msgid "Amount (Vietnamese)"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__report_language__bilingual
+msgid "Bilingual"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__delivery_method__email
+msgid "By Email"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__delivery_method__post
+msgid "By Post"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_request_details.py:0
+msgid "Complete the party on the report before sending the quotation: %s."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__customer_note
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__customer_note
+msgid "Customer Note"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
+msgid "Customer Request"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__customer_amount
+msgid "Customer's Amount"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__report_language__en
+msgid "English"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__delivery_method__in_person
+msgid "In Person"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__invoice_party_address
+msgid "Invoice Party Address"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__invoice_party_contact
+msgid "Invoice Party Contact"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__invoice_party_email
+msgid "Invoice Party E-mail"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__invoice_party_name
+msgid "Invoice Party Name"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__invoice_party_phone
+msgid "Invoice Party Phone"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__invoice_party_vat
+msgid "Invoice Party Tax ID"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__name_en
+msgid "Name (English)"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__name_vi
+msgid "Name (Vietnamese)"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/order_sample_statement.py:0
+msgid "Not retained"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_account_bank_statement_line__invoice_party_id
+#: model:ir.model.fields,field_description:sol_commerce.field_account_move__invoice_party_id
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__invoice_party_id
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
+msgid "On the Invoice"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_party_id
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
+msgid "On the Report"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__delivery_method__other
+msgid "Other"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__printed_copies
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__printed_copies
+msgid "Printed Copies"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__purpose
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__purpose
+msgid "Purpose of Testing"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__delivery_method
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__delivery_method
+msgid "Report Delivery"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__delivery_address
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__delivery_address
+msgid "Report Delivery Address"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__report_language
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_language
+msgid "Report Language"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__report_party_address
+msgid "Report Party Address"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__report_party_contact
+msgid "Report Party Contact"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__report_party_email
+msgid "Report Party E-mail"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__report_party_name
+msgid "Report Party Name"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__report_party_phone
+msgid "Report Party Phone"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__report_party_vat
+msgid "Report Party Tax ID"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
+msgid "Request Details"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/order_sample_statement.py:0
+msgid "Retained %(days)s days"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__retention
+msgid "Retention"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__return_note
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__return_note
+msgid "Return Note"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__return_untested
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__return_untested
+msgid "Return Untested Material"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.report_invoice_document_laboratory
+msgid "Tax ID:"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__testing_fields
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__testing_fields
+msgid "Testing Fields"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__testing_speed
+msgid "Testing Speed"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__testing_speed_note
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__testing_speed_note
+msgid "Testing Speed Note"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__report_language__vi
+msgid "Vietnamese"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_quotation_send__testing_speed__standard
+msgid "Standard"
 msgstr ""

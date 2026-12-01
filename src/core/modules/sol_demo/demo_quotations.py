@@ -153,6 +153,51 @@ def seed_dates(env):
         _xml_id(env, f"demo_sale_order_dates_{name}", order)
 
 
+def seed_request_details(env):
+    """Two quotations whose report names Sao Mai, the customer's client, while the invoice stays with the customer, with
+    a purpose, a return of untested material and two printed copies: one sent, the other accepted and confirmed, so its
+    test request carries the details."""
+    if env.ref("sol_demo.demo_sale_order_request_details", raise_if_not_found=False):
+        return
+    sales = env.ref(SALES)
+    head = env.ref("sol_demo.demo_res_users_head_of_sales")
+    lead = _product(env, "parameter_id", env.ref(LEAD_PRICE).parameter_id.id)
+    orders = []
+    for _name in ("sent", "confirmed"):
+        order = _credit_order(env, lead, _sales_tax(env, 10))
+        order.sample_ids.write({"name_vi": "Nước khoáng La Vie 500 mL, lô 2411", "name_en": "La Vie mineral water 500 mL, lot 2411"})
+        order.sample_ids.write({"amount_vi": "2 chai 500 mL", "amount_en": "2 bottles of 500 mL"})
+        _as(order, head).with_context(medilab_quotation_dialog=True).action_send_quotation()
+        order.report_party_id.write(
+            {
+                "name": "Công ty TNHH Thực phẩm Sao Mai",
+                "address": "45 Lê Lợi, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh",
+                "vat": "0315678901",
+                "contact_name": "Đặng Thị Lan",
+                "phone": "028 3822 4567",
+                "email": "lan.dang@saomai.example",
+            }
+        )
+        order.write(
+            {
+                "purpose": "Hồ sơ công bố sản phẩm nước khoáng",
+                "return_untested": True,
+                "return_note": "Trả phần mẫu còn lại khi nhận phiếu kết quả.",
+                "report_language": "bilingual",
+                "delivery_method": "post",
+                "delivery_address": "45 Lê Lợi, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh",
+                "printed_copies": 2,
+                "customer_note": "Giữ chai thẳng đứng khi vận chuyển.",
+            }
+        )
+        _as(order, head).action_send_quotation()
+        orders.append(order)
+    orders[1]._latest_quotation()._accept()
+    orders[1].with_user(sales).action_confirm_order()
+    _xml_id(env, "demo_sale_order_request_details", orders[0])
+    _xml_id(env, "demo_sale_order_request_details_confirmed", orders[1])
+
+
 def _other_way(line):
     """A way of testing offered for the line's parameter other than the one it has, or empty."""
     return (line._offered_ways() - line.parameter_method_id)[:1]
