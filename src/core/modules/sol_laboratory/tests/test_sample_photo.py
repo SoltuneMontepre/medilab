@@ -6,6 +6,7 @@ from odoo.exceptions import AccessError
 from odoo.fields import Command
 from odoo.tests import new_test_user, tagged
 
+from .assertions import assert_instance
 from .request_case import RequestCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REQUEST_READER_GROUP
@@ -88,7 +89,7 @@ class TestSamplePhoto(RequestCase):
 
     def photo_field(self, user):
         arch = etree.fromstring(self.env[MODEL_SAMPLE].with_user(user).get_view(view_type="form")["arch"])
-        return next(iter(arch.xpath("//field[@name='photo_ids']")), None)
+        return arch.find(".//field[@name='photo_ids']")
 
     def test_delivery_attaches_a_photo_on_the_web_to_a_received_sample(self):
         self.sample.status = "received"
@@ -96,7 +97,7 @@ class TestSamplePhoto(RequestCase):
 
         self.assertTrue(sample.lock_take()["taken"])
         photo = self.upload(sample)
-        sample.write({"photo_ids": [Command.link(photo.id)]})
+        sample.write({"photo_ids": [Command.link(persisted_id(photo))]})
 
         self.assertEqual(sample.photo_ids, photo)
         self.assertEqual((photo.res_model, photo.res_id), (MODEL_SAMPLE, sample.id))
@@ -105,7 +106,7 @@ class TestSamplePhoto(RequestCase):
         sample = self.sample.with_user(self.delivery)
 
         photo = self.upload(sample, "collected.png")
-        sample.write({"received_quantity": "1 bottle", "photo_ids": [Command.link(photo.id)]})
+        sample.write({"received_quantity": "1 bottle", "photo_ids": [Command.link(persisted_id(photo))]})
 
         self.assertEqual(sample.photo_ids, photo)
         self.assertEqual(self.sample.received_quantity, "1 bottle")
@@ -124,12 +125,12 @@ class TestSamplePhoto(RequestCase):
 
         for attachment in (theirs, document):
             with self.subTest(attachment=attachment.name), self.assertRaises(AccessError):
-                self.sample.with_user(self.delivery).write({"photo_ids": [Command.link(attachment.id)]})
+                self.sample.with_user(self.delivery).write({"photo_ids": [Command.link(persisted_id(attachment))]})
         self.assertFalse(self.sample.photo_ids)
         self.assertEqual((theirs.res_model, theirs.res_id), (MODEL_SAMPLE, other.id))
 
     def test_delivery_may_add_photos_on_the_form_until_the_sample_is_tested(self):
-        field = self.photo_field(self.delivery)
+        field = assert_instance(self.photo_field(self.delivery), etree._Element)
 
         self.assertEqual(field.get("readonly"), "status not in ('expected', 'on_hold', 'received')")
         self.assertIsNone(self.photo_field(self.tester))
