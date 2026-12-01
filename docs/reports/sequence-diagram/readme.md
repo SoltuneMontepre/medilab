@@ -344,7 +344,7 @@ sequenceDiagram
     deactivate M
 ```
 
-## Figure 4.3.9.2 Laboratory file upload, conflict and sync
+## Figure 4.3.8.2 Laboratory file upload, conflict and sync
 
 ```mermaid
 sequenceDiagram
