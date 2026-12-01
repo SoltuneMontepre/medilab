@@ -11,6 +11,8 @@ export const INTERVALS = ["day", "week", "month", "quarter", "year"];
 // Aggregators whose empty period is zero; any other, such as an average, leaves the period without a value.
 const ADDITIVE = new Set(["sum", "count", "count_distinct"]);
 const DATE_TYPES = new Set(["date", "datetime"]);
+const LOWER_OPERATORS = new Set([">=", ">"]);
+const UPPER_OPERATORS = new Set(["<", "<="]);
 // The first and last day a report shows without a date filter, as ISO dates, such as a chosen period's.
 export const RANGE_FROM = "trend_date_from";
 export const RANGE_TO = "trend_date_to";
@@ -93,26 +95,20 @@ export class TrendModel extends Model {
 
   // The first and last day the search's own date conditions allow, where they say.
   searchBounds(searchParams) {
-    let lower = null;
-    let upper = null;
     if (new Domain(searchParams.domain).toList().some((item) => item === "|" || item === "!")) {
-      return { lower, upper };
+      return { lower: null, upper: null };
     }
+    const lowers = [];
+    const uppers = [];
     for (const [, operator, value] of this.dateLeaves(searchParams.domain)) {
       const date = typeof value === "string" ? this.parseDate(value) : null;
-      if (!date) {
-        continue;
-      }
-      if ([">=", ">"].includes(operator) && (!lower || date < lower)) {
-        lower = date;
-      } else if (["<", "<="].includes(operator)) {
-        const last = operator === "<" ? date.minus({ milliseconds: 1 }) : date;
-        if (!upper || last > upper) {
-          upper = last;
-        }
+      if (date && LOWER_OPERATORS.has(operator)) {
+        lowers.push(date);
+      } else if (date && UPPER_OPERATORS.has(operator)) {
+        uppers.push(operator === "<" ? date.minus({ milliseconds: 1 }) : date);
       }
     }
-    return { lower, upper };
+    return { lower: DateTime.min(...lowers) || null, upper: DateTime.max(...uppers) || null };
   }
 
   // Weeks start on the day of the user's language, as Odoo groups them.
@@ -174,7 +170,7 @@ export class TrendModel extends Model {
     const now = DateTime.local();
     let last = upper || lastRecord;
     if (last && last > now) {
-      last = lastRecord > now ? lastRecord : now;
+      last = DateTime.max(lastRecord || now, now);
     }
     return first && last && first <= last ? this.periodsBetween(first, last, interval) : [];
   }

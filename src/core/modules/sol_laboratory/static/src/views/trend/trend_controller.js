@@ -34,7 +34,7 @@ export class TrendController extends Component {
     const { dateField } = this.model.meta;
     const { range, interval, seriesGroupBy } = this.model.data;
     const domain = searchModel.globalDomain || [];
-    const searchState = JSON.parse(JSON.stringify(searchModel.exportState()));
+    const searchState = structuredClone(searchModel.exportState());
     searchState.query = searchState.query.filter(({ searchItemId }) => !GROUP_BY_TYPES.has(searchModel.searchItems[searchItemId]?.type));
     // A favorite comes back as a plain filter of its conditions, as the graph would otherwise restore its groupings.
     for (const { searchItemId } of searchState.query) {
