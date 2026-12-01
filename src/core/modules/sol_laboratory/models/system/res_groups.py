@@ -42,7 +42,7 @@ class ResGroups(models.Model, ResGroupsBase):
         names = {role.group_id.id: role.name for role in roles}
         for group in self:
             if group._origin.id in names:
-                group.full_name = names[group._origin.id]
+                group["full_name"] = names[group._origin.id]
 
     def _added_users(self, commands):
         ids = set()
