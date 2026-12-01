@@ -46,6 +46,7 @@ export class TrendController extends Component {
           type: "filter",
           description: item.description,
           domain: item.domain,
+          context: Object.fromEntries(Object.entries(item.context || {}).filter(([key]) => key !== "group_by")),
         };
       }
     }
