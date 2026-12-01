@@ -11223,6 +11223,8 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_mail_mail__notice_subject
+#: model:ir.model.fields,field_description:sol_laboratory.field_mail_mail__reader_subject
+#: model:ir.model.fields,field_description:sol_laboratory.field_mail_message__reader_subject
 msgid "Notice Subject"
 msgstr ""
 
@@ -16230,7 +16232,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_result.py:0
+#: code:addons/sol_laboratory/models/testing/test_result_notification.py:0
 msgid "Result %(result)s was rejected: %(reason)s"
 msgstr ""
 
@@ -21579,4 +21581,25 @@ msgstr ""
 #. module: sol_laboratory
 #: model:mail.template,subject:sol_laboratory.mail_template_task_reminder
 msgid "{{ object.name }}"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_calendar_event__name
+msgid "Meeting Subject"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_mail_mail__reader_body
+#: model:ir.model.fields,field_description:sol_laboratory.field_mail_message__reader_body
+msgid "Notice Text"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.laboratory.folder,name:sol_laboratory.laboratory_folder_report_templates
+msgid "Report Templates"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.laboratory.folder,name:sol_laboratory.laboratory_folder_report_drafts
+msgid "Test Report Drafts"
 msgstr ""

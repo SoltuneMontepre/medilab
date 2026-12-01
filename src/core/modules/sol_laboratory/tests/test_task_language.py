@@ -32,7 +32,7 @@ class TestTaskLanguage(TaskCase):
 
         self.assertEqual(task.with_context(lang=ENGLISH).name, "Đo chì mẫu PTN-0042")
 
-    def test_the_calendar_event_is_in_the_assignee_s_language(self):
+    def test_the_calendar_event_is_titled_in_each_language(self):
         self.chemist.user_id.lang = VIETNAMESE
         task = self.receive_sample(self.chemistry).with_context(lang=ENGLISH)
 
@@ -46,4 +46,7 @@ class TestTaskLanguage(TaskCase):
         )
 
         event = self.env["calendar.event"].sudo().search([("medilab_task_id", "=", task.id)])
-        self.assertEqual(event.name, f"Kiểm nghiệm chỉ tiêu: {self.chemistry.display_name}")
+        self.assertEqual(
+            event.with_context(lang=VIETNAMESE).name, f"Kiểm nghiệm chỉ tiêu: {self.chemistry.display_name}"
+        )
+        self.assertEqual(event.with_context(lang=ENGLISH).name, f"Testing a parameter: {self.chemistry.display_name}")
