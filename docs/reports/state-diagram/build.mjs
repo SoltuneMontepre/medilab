@@ -2,7 +2,7 @@
 // Mermaid draws these blocks with curved or overlapping lines, so the build lays each one out itself with
 // ELK: lines at right angles, every label inside its frame, and one start and one end dot for each lifecycle.
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -326,6 +326,65 @@ function sidesOf(container, sides = new Map()) {
   return sides;
 }
 
+/** The layout as a draw.io file: every frame, state, dot and line as a cell that can be moved by hand. */
+function drawio(graph, name) {
+  const escape = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const cells = [];
+  const STYLES = {
+    frame: "rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fontSize=14;container=1;collapsible=0;fillColor=none;strokeColor=#000000;",
+    state: "rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#000000;",
+    start: "ellipse;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;",
+    stop: "ellipse;html=1;shape=endState;aspect=fixed;fillColor=#000000;strokeColor=#000000;",
+    line: "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;fontSize=14;labelBackgroundColor=#ffffff;",
+  };
+  const box = (id, parent, node, style, value = "") => cells.push(`<mxCell id="${id}" value="${escape(value)}" style="${style}" vertex="1" parent="${parent}">`
+    + `<mxGeometry x="${node.x}" y="${node.y}" width="${node.width}" height="${node.height}" as="geometry"/></mxCell>`);
+  const frameOf = (container, parent, prefix) => {
+    const nodes = (container.children ?? []).filter((child) => !child.children);
+    for (const child of container.children ?? []) {
+      if (child.children) {
+        box(`${child.id}`, parent, child, STYLES.frame, child.title);
+        frameOf(child, child.id, `${child.id}-`);
+      } else {
+        box(prefix + child.id, parent, child, STYLES[child.kind], child.label);
+      }
+    }
+    const nodeOf = (name) => nodes.find((node) => node.id === name || node.ports?.some((port) => port.id === name));
+    for (const [edge, points] of routed(container)) {
+      const [source, target] = [nodeOf(edge.sources[0]), nodeOf(edge.targets[0])];
+      const [first, last] = [points[0], points[points.length - 1]];
+      const at = (node, point) => [(point.x - node.x) / node.width, (point.y - node.y) / node.height].map((value) => Math.round(value * 1000) / 1000);
+      const [exitX, exitY] = at(source, first);
+      const [entryX, entryY] = at(target, last);
+      // The label sits where the layout put it, as a share of the way along the line.
+      const lengths = points.slice(1).map((point, index) => Math.abs(point.x - points[index].x) + Math.abs(point.y - points[index].y));
+      const total = lengths.reduce((sum, length) => sum + length, 0);
+      const label = edge.labels?.[0];
+      let along = 0;
+      if (label) {
+        const centre = { x: label.x + label.width / 2, y: label.y + label.height / 2 };
+        let best = Infinity, walked = 0;
+        points.slice(1).forEach((point, index) => {
+          const from = points[index];
+          const near = { x: Math.min(Math.max(centre.x, Math.min(from.x, point.x)), Math.max(from.x, point.x)), y: Math.min(Math.max(centre.y, Math.min(from.y, point.y)), Math.max(from.y, point.y)) };
+          const distance = Math.abs(near.x - centre.x) + Math.abs(near.y - centre.y);
+          if (distance < best) [best, along] = [distance, walked + Math.abs(near.x - from.x) + Math.abs(near.y - from.y)];
+          walked += lengths[index];
+        });
+      }
+      const position = label && total ? Math.round((2 * along / total - 1) * 1000) / 1000 : 0;
+      const bends = points.slice(1, -1).map((point) => `<mxPoint x="${point.x}" y="${point.y}"/>`).join("");
+      cells.push(`<mxCell id="${prefix}${edge.id}" value="${escape((label?.lines ?? []).join("<br>"))}" `
+        + `style="${STYLES.line}exitX=${exitX};exitY=${exitY};exitDx=0;exitDy=0;entryX=${entryX};entryY=${entryY};entryDx=0;entryDy=0;" `
+        + `edge="1" parent="${parent}" source="${prefix}${source.id}" target="${prefix}${target.id}">`
+        + `<mxGeometry x="${position}" relative="1" as="geometry">${bends ? `<Array as="points">${bends}</Array>` : ""}<mxPoint as="offset"/></mxGeometry></mxCell>`);
+    }
+  };
+  frameOf(graph, "1", "");
+  return `<mxfile host="app.diagrams.net"><diagram name="${escape(name)}" id="state"><mxGraphModel dx="0" dy="0" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" math="0" shadow="0">`
+    + `<root><mxCell id="0"/><mxCell id="1" parent="0"/>${cells.join("")}</root></mxGraphModel></diagram></mxfile>\n`;
+}
+
 const readme = readFileSync(join(here, "readme.md"), "utf8");
 const figures = [...readme.matchAll(/^## (Figure .+)\n+```mermaid\n([\s\S]*?)```/gm)];
 const elk = loadElk();
@@ -335,6 +394,12 @@ for (const [, name, block] of figures) {
   // while it centres the lines on them. Keep the second unless it makes more lines cross or run through labels.
   const first = await elk.layout(parse(block));
   const second = await elk.layout(parse(block, sidesOf(first)));
-  const { svg, width, height } = draw(conflicts(second) <= conflicts(first) ? second : first);
+  const layout = conflicts(second) <= conflicts(first) ? second : first;
+  const { svg, width, height } = draw(layout);
+  // With --drawio, also write each layout as a draw.io file to finish by hand; this replaces the files there.
+  if (process.argv.includes("--drawio")) {
+    mkdirSync(join(here, "drawio"), { recursive: true });
+    writeFileSync(join(here, "drawio", `${name}.drawio`), drawio(layout, name));
+  }
   writePicture(svg, width, height, join(here, "final", `${name}.png`));
 }

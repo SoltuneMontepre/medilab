@@ -11,6 +11,7 @@ The state diagrams of the detailed design in the capstone report, one per design
 ## Files
 
 - [final](final): the picture of each diagram, named with its figure number in the report.
+- [drawio](drawio): each diagram as a draw.io file, to finish by hand in draw.io.
 - [build.mjs](build.mjs): the script that writes the pictures.
 
 ## Changing a diagram
@@ -22,6 +23,12 @@ node build.mjs
 ```
 
 The build lays each diagram out itself instead of drawing it with Mermaid: lines at right angles, every label inside its frame and no two lines on top of each other. It lays each diagram out twice, the second time with every line fixed to the side of the state it met the first time, which lines states up under the lines that reach them, and keeps the layout whose lines cross and run through labels least. It reads frames, states, start and end dots and labelled arrows, written as in the blocks below. It needs Node.js with npm, which fetches the ELK layout library on the first run, and a Chromium browser, whose path `BROWSER` can give.
+
+To write the draw.io files as well, add `--drawio`. This replaces the files in `drawio`, so a file changed by hand is lost unless it is committed or kept elsewhere first:
+
+```bash
+node build.mjs --drawio
+```
 
 ## Figure 4.3.1.3 Quotation and order management
 
