@@ -66,6 +66,7 @@ from . import (
     test_portal_amounts,
     test_portal_dates,
     test_portal_home,
+    test_portal_home_subcontractor,
     test_portal_language,
     test_portal_navigation,
     test_price_period,

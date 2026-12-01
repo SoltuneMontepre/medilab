@@ -248,6 +248,15 @@ msgstr ""
 "hidden=\"true\"/>Thêm vào giỏ hàng"
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"add_shopping_cart\" aria-"
+"hidden=\"true\"/>New order"
+msgstr ""
+"<i class=\"oi me-1\" data-icon=\"add_shopping_cart\" aria-"
+"hidden=\"true\"/>Tạo đơn hàng"
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
 msgid "<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>Back to cart"
 msgstr "<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>Quay lại giỏ hàng"
@@ -2793,6 +2802,11 @@ msgid "Discrepancies Acknowledged"
 msgstr "Đã Xác Nhận Chênh Lệch"
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_navigation
+msgid "Dispatches"
+msgstr "Phiếu Gửi Thầu Phụ"
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_account_move__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_account_payment__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_account_payment_register__display_name
@@ -2925,6 +2939,11 @@ msgstr "Sửa người nhận thông báo của khách hàng"
 #: model:medilab.permission,name:sol_commerce.permission_customer_sales_terms_edit_all
 msgid "Edit customer sales terms"
 msgstr "Sửa điều khoản bán hàng của khách hàng"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home
+msgid "Edit information"
+msgstr "Chỉnh sửa thông tin"
 
 #. module: sol_commerce
 #: model:medilab.permission,name:sol_commerce.permission_invoice_adjustment_edit_all
@@ -3943,6 +3962,11 @@ msgstr "Buổi sáng"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_invoice_adjustment__move_id
 msgid "Move"
 msgstr "Bút toán"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home
+msgid "My account"
+msgstr "Tài khoản của tôi"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
@@ -7258,6 +7282,11 @@ msgid "The technical code of this payment provider."
 msgstr "Mã kỹ thuật của nhà cung cấp thanh toán này."
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home
+msgid "There is nothing to show here yet."
+msgstr "Chưa có gì để hiển thị."
+
+#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order.py:0
 msgid "These items are no longer in the catalog and were left out: %s"
@@ -7835,6 +7864,11 @@ msgid ""
 msgstr ""
 "Số ngày làm việc từ ngày lấy mẫu dự kiến đến ngày sớm nhất mà đơn ưu tiên "
 "được yêu cầu."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home
+msgid "awaiting receipt"
+msgstr "phiếu chờ nhận"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
