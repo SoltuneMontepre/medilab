@@ -172,7 +172,7 @@ export class TrendModel extends Model {
     if (last && last > now) {
       last = DateTime.max(lastRecord || now, now);
     }
-    return first && last && first <= last ? this.periodsBetween(first, last, interval) : [];
+    return first && last && this.startOfPeriod(first, interval) <= last ? this.periodsBetween(first, last, interval) : [];
   }
 
   async fetch(searchParams) {
