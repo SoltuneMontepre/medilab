@@ -16,6 +16,7 @@ from . import (
     test_feedback_portal,
     test_finance_reports,
     test_in_person_order,
+    test_invoice_adjustment_currency,
     test_invoice_amount_in_words,
     test_invoice_notices,
     test_invoice_payment_details,
