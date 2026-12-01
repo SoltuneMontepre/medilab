@@ -39,6 +39,7 @@ class TestQuotationPortalDiscount(HttpCase, OrderCase):
     def test_the_line_discount_is_written_in_the_reader_language(self):
         self.env["res.lang"]._activate_lang("vi_VN")
         self.portal.lang = "vi_VN"
+        self.authenticate(self.portal.login, PASSWORD)
         self.order._catalog_lines().discount = 12.5
 
         self.assertIn(">12,5%<", self.send())
