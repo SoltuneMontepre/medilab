@@ -4,6 +4,7 @@ from odoo import api, fields, models
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_MIXIN,
+    MODEL_LOCK_MIXIN,
     MODEL_PERMISSION_MIXIN,
     MODEL_REQUEST_PARTY,
 )
@@ -17,7 +18,7 @@ else:
 # Bên Đứng Tên
 class RequestParty(models.Model, RequestPartyBase):
     _name = MODEL_REQUEST_PARTY
-    _inherit = [MODEL_PERMISSION_MIXIN, MODEL_AUDIT_MIXIN]
+    _inherit = [MODEL_PERMISSION_MIXIN, MODEL_LOCK_MIXIN, MODEL_AUDIT_MIXIN]
     _description = "Request Party"
     # Parties are created with the order or the test request that holds them, and copied with full rights.
     _permission_actions = ("read", "edit")

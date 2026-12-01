@@ -15261,6 +15261,7 @@ msgstr "Đang chỉnh sửa"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation_limit__lock_message
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_report_template__lock_message
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_report_template_version__lock_message
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_request_party__lock_message
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role__lock_message
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role_grant__lock_message
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__lock_message
@@ -15483,6 +15484,7 @@ msgstr "Người chờ"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation_limit__lock_watched
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_report_template__lock_watched
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_report_template_version__lock_watched
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_request_party__lock_watched
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role__lock_watched
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role_grant__lock_watched
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__lock_watched
