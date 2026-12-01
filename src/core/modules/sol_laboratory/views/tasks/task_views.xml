@@ -74,6 +74,8 @@
                     <field name="can_start" invisible="1" />
                     <field name="can_book_machine" invisible="1" />
                     <field name="can_propose_booking" invisible="1" />
+                    <field name="is_collection" invisible="1" />
+                    <field name="can_confirm_arrival" invisible="1" />
                     <button name="action_claim" type="object" string="Claim" class="btn-primary" invisible="not in_my_queue" />
                     <button name="action_book_machine" type="object" string="Book Machine" invisible="not can_book_machine" />
                     <button name="action_book_machine" type="object" string="Propose Booking" invisible="not can_propose_booking" />
@@ -82,7 +84,28 @@
                         type="object"
                         string="Start"
                         class="btn-primary"
-                        invisible="not can_start"
+                        invisible="not can_start or is_collection"
+                    />
+                    <!-- Pressed when leaving for the customer's site: the expected samples become collecting. -->
+                    <button
+                        name="action_start"
+                        type="object"
+                        string="Start Collection"
+                        class="btn-primary"
+                        invisible="not can_start or not is_collection"
+                    />
+                    <button
+                        name="action_open_arrival"
+                        type="object"
+                        string="Samples Arrived"
+                        class="btn-success"
+                        invisible="not can_confirm_arrival"
+                    />
+                    <button
+                        name="action_open_trip_record"
+                        type="object"
+                        string="Handover Record"
+                        invisible="not is_collection or not is_mine or status != 'in_progress'"
                     />
                     <button
                         name="action_done"

@@ -124,6 +124,12 @@ msgid "%(machine)s is not free for the measurement of %(result)s."
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_mobile.py:0
+msgid "%s is no longer waiting to be handed over."
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 msgid "<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>Dispatches"
 msgstr ""
@@ -1782,6 +1788,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_mobile.py:0
 msgid ""
 "A signed handover record cannot be changed. Create a new record instead."
 msgstr ""
@@ -3662,6 +3669,11 @@ msgid "Can Collect Again"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__can_confirm_arrival
+msgid "Can Confirm Arrival"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__can_decide
 msgid "Can Decide"
 msgstr ""
@@ -4363,6 +4375,12 @@ msgid "Collect Again"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__status__collecting
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_search
+msgid "Collecting"
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/sample.py:0
 msgid "Collecting %s again is already asked for."
@@ -4573,6 +4591,7 @@ msgid "Configuration"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_arrival_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_signing_confirmation_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Confirm"
@@ -5136,6 +5155,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role_grant__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__create_uid
@@ -5244,6 +5264,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role_grant__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__create_date
@@ -6044,6 +6065,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_committed_date_change_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_reject_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_book_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_arrival_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_scan_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_cancel_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_due_date_change_form
@@ -6232,6 +6254,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role_grant__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__display_name
@@ -7449,6 +7472,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_mobile.py:0
+msgid "Enter why %s is not in good condition."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/sample.py:0
 msgid "Enter why the sample cannot be tested."
 msgstr ""
@@ -8006,6 +8035,11 @@ msgid "Friday"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_arrival_form
+msgid "Fridge 2, shelf B"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_report__date_from
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__date_from
 msgid "From"
@@ -8038,6 +8072,7 @@ msgid "GLN"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_handover_record_sample__physical_state__gas
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__physical_state__gas
 msgid "Gas"
 msgstr ""
@@ -8235,6 +8270,7 @@ msgstr ""
 #: model:ir.model,name:sol_laboratory.model_medilab_handover_record
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__record_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 msgid "Handover Record"
 msgstr ""
 
@@ -8324,6 +8360,14 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_scheduled_job_search
 msgid "Has failed items"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_trip.py:0
+msgid ""
+"Have the customer sign the handover record of %s before confirming the "
+"samples' arrival."
 msgstr ""
 
 #. module: sol_laboratory
@@ -8538,6 +8582,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role_grant__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__id
@@ -8954,6 +8999,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__invoice_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__invoice_ids
 msgid "Invoices"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__is_collection
+msgid "Is Collection"
 msgstr ""
 
 #. module: sol_laboratory
@@ -9514,6 +9564,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role_grant__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__write_uid
@@ -9622,6 +9673,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role_grant__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__write_date
@@ -9809,6 +9861,7 @@ msgid "Linux"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_handover_record_sample__physical_state__liquid
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__physical_state__liquid
 msgid "Liquid"
 msgstr ""
@@ -12006,6 +12059,39 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_editing_session_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_form_editing
 msgid "Opened On"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__status__received
+msgid "Received at Laboratory"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_collection_trip.py:0
+msgid ""
+"Record whether %s is solid, liquid, gas or semi-solid on the handover record"
+" before confirming its arrival."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid ""
+"Sample delivery staff are collecting this sample at the customer's site. Samples Arrived on its\n"
+"                        collection task receives it with what the signed handover record holds."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_trip.py:0
+#: model:ir.model,name:sol_laboratory.model_medilab_sample_arrival
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+msgid "Samples Arrived"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
+msgid "Samples Collecting"
 msgstr ""
 
 #. module: sol_laboratory
@@ -14561,6 +14647,7 @@ msgid "Photos"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__physical_state
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__physical_state
 msgid "Physical State"
 msgstr ""
@@ -15508,10 +15595,10 @@ msgid "Receive More"
 msgstr ""
 
 #. module: sol_laboratory
-#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__status__received
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_subcontract_dispatch__status__received
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_handover_search
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_search
 msgid "Received"
 msgstr ""
@@ -16953,6 +17040,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
 msgid "Samples Received"
 msgstr ""
 
@@ -17056,6 +17144,30 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_editing_session__last_saved_at
 msgid "Last Saved"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+msgid "Start Collection"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_trip.py:0
+msgid "Start the collection of %s before confirming its arrival."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_trip.py:0
+msgid "Start the collection of %s first."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_arrival_form
+msgid ""
+"The samples the signed handover record lists in good condition are received with the state, amount\n"
+"                    and condition recorded at the customer's site."
 msgstr ""
 
 #. module: sol_laboratory
@@ -17178,6 +17290,7 @@ msgid "Self"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_handover_record_sample__physical_state__semi_solid
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__physical_state__semi_solid
 msgid "Semi-solid"
 msgstr ""
@@ -17636,6 +17749,7 @@ msgid "Snapshot"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_handover_record_sample__physical_state__solid
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__physical_state__solid
 msgid "Solid"
 msgstr ""
@@ -17850,6 +17964,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__storage_location
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__storage_location
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__storage_location
 msgid "Storage Location"
 msgstr ""
@@ -18039,6 +18154,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_task
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__task_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__task_id
 msgid "Task"
 msgstr ""
 
@@ -21388,6 +21504,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_mobile.py:0
 msgid "You may not have handover record %s signed."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_mobile.py:0
+msgid "You may not record samples on handover record %s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_collection_trip.py:0
+msgid "You may not record the receipt of samples."
 msgstr ""
 
 #. module: sol_laboratory

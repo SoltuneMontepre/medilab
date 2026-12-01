@@ -1250,6 +1250,9 @@ paths:
       operationId: startTask
       tags: [Tasks]
       summary: Starts a task assigned to the person.
+      description: |
+        Starting a sample collection task sets its expected samples collecting and opens the draft handover record staff
+        fill at the customer's site.
       responses:
         "200":
           description: The task, in progress.
@@ -1261,6 +1264,51 @@ paths:
           $ref: "#/components/responses/InvalidRequest"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /tasks/{task_id}/samples-arrived:
+    parameters:
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: confirmSamplesArrived
+      tags: [Tasks]
+      summary: Confirms that the samples of the person's started collection arrived at the laboratory.
+      description: |
+        Receives the collecting samples a signed handover record lists in good condition, with the state, amount and
+        condition note the record holds and the storage place given. Refused with `action_refused` while no handover
+        record of them is signed, for a task that is not a started collection, or for a person who may not record the
+        receipt of samples.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SamplesArrived"
+      responses:
+        "200":
+          description: The task, with its samples received.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskDetail"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
         "405":
@@ -1979,6 +2027,57 @@ paths:
           $ref: "#/components/responses/InvalidRequest"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /handover-records/{record_id}/samples/{sample_id}:
+    parameters:
+      - name: record_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: sample_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    put:
+      operationId: recordHandoverSample
+      tags: [Handover records]
+      summary: Records what staff see of a sample at the customer's site on the draft record.
+      description: |
+        Sets the record's line of the sample, or adds it: the physical state, the amount, the condition with its note,
+        the physical samples handed over and any excess material. The sample must be one of the record's test request
+        still waiting to be handed over; any other sample answers `not_found`. A signed record, a sample no longer
+        expected or collecting, or a sample not in good condition without a note is refused with `action_refused`, and
+        a person who may not edit the record's samples with `permission_denied`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HandoverSampleAtSite"
+      responses:
+        "200":
+          description: The record with the sample recorded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HandoverRecord"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
         "405":
@@ -4249,12 +4348,17 @@ components:
               type: array
               items:
                 $ref: "#/components/schemas/CollectionSample"
+            handover_record_id:
+              description: >-
+                The draft handover record a started collection fills at the customer's site; null for any other task and
+                before the collection starts.
+              type: [integer, "null"]
             actions:
               $ref: "#/components/schemas/TaskActions"
     CollectionSample:
       type: object
       additionalProperties: false
-      required: [id, code, sampling_location]
+      required: [id, code, sampling_location, status, status_label, recorded]
       properties:
         id:
           type: integer
@@ -4264,6 +4368,15 @@ components:
         sampling_location:
           description: Where the sample is taken from; empty when it is not set.
           type: string
+        status:
+          description: The sample's status, such as `expected`, `collecting` or `received`.
+          type: string
+        status_label:
+          description: The sample's status in the person's language.
+          type: string
+        recorded:
+          description: Whether staff recorded the sample at the customer's site on the collection's draft handover record.
+          type: boolean
     TaskStep:
       type: object
       additionalProperties: false
@@ -4281,7 +4394,7 @@ components:
       description: The actions the web's form shows the person on the task.
       type: object
       additionalProperties: false
-      required: [claim, start, done, assign]
+      required: [claim, start, done, assign, arrive]
       properties:
         claim:
           type: boolean
@@ -4290,6 +4403,9 @@ components:
         done:
           type: boolean
         assign:
+          type: boolean
+        arrive:
+          description: Whether the person may confirm that the samples of their started collection arrived.
           type: boolean
     NewTask:
       type: object
@@ -4802,6 +4918,7 @@ components:
         - received_by
         - signed_device
         - samples
+        - can_record
         - can_sign
       properties:
         id:
@@ -4832,6 +4949,9 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/HandoverRecordSample"
+        can_record:
+          description: Whether the record is a draft the person may record samples on at the customer's site.
+          type: boolean
         can_sign:
           description: Whether the record waits for the customer's signature and the person may have them sign it.
           type: boolean
@@ -4840,16 +4960,22 @@ components:
       type: object
       additionalProperties: false
       required:
+        - sample_id
         - code
         - sample_type
         - customer_sample_name
         - expected_count
         - actual_count
+        - physical_state
+        - physical_state_code
         - quantity
         - excess_material
         - condition
+        - condition_code
         - condition_note
       properties:
+        sample_id:
+          type: integer
         code:
           type: string
         sample_type:
@@ -4863,6 +4989,14 @@ components:
         actual_count:
           description: Physical samples actually handed over.
           type: integer
+        physical_state:
+          description: Whether the sample is solid, liquid, gas or semi-solid, in the person's language; empty when not recorded.
+          type: string
+        physical_state_code:
+          description: The physical state recorded at the site; null when not recorded.
+          oneOf:
+            - $ref: "#/components/schemas/PhysicalState"
+            - type: "null"
         quantity:
           description: The amount handed over, such as "2 bottles of 1 L".
           type: string
@@ -4871,8 +5005,53 @@ components:
         condition:
           description: The condition as handed over, in the person's language.
           type: string
+        condition_code:
+          $ref: "#/components/schemas/SampleCondition"
         condition_note:
           type: string
+    PhysicalState:
+      type: string
+      enum: [solid, liquid, gas, semi_solid]
+    SampleCondition:
+      type: string
+      enum: [good, unusable, insufficient]
+    HandoverSampleAtSite:
+      description: What staff record of a sample at the customer's site.
+      type: object
+      additionalProperties: false
+      required: [quantity, condition]
+      properties:
+        physical_state:
+          oneOf:
+            - $ref: "#/components/schemas/PhysicalState"
+            - type: "null"
+        quantity:
+          description: The amount handed over, such as "2 bottles of 1 L".
+          type: string
+          maxLength: 200
+          pattern: "\\S"
+        condition:
+          $ref: "#/components/schemas/SampleCondition"
+        condition_note:
+          description: Why the sample is unusable or insufficient; required unless it is in good condition.
+          type: [string, "null"]
+          maxLength: 2000
+        actual_count:
+          description: Physical samples handed over; the expected ones when left out.
+          type: integer
+          minimum: 1
+        excess_material:
+          description: Material handed over beyond what testing needs, such as "300 mL more than required".
+          type: [string, "null"]
+          maxLength: 200
+    SamplesArrived:
+      type: object
+      additionalProperties: false
+      properties:
+        storage_location:
+          description: Where the samples are stored in the central store, such as "Fridge 2, shelf B".
+          type: [string, "null"]
+          maxLength: 200
     HandoverSignature:
       type: object
       additionalProperties: false

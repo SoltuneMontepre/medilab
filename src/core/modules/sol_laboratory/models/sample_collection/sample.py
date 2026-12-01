@@ -42,10 +42,11 @@ if TYPE_CHECKING:
 else:
     SampleBase = object
 
-CANCELLABLE_STATUSES = ("expected", "received", "on_hold", "testing")
+CANCELLABLE_STATUSES = ("expected", "collecting", "received", "on_hold", "testing")
 FINISHED_STATUSES = ("rejected", "reported", "retained", "disposed", "returned", "cancelled")
 RECEIPT_STATUS = {"good": "received", "unusable": "rejected", "insufficient": "on_hold"}
 CONDITIONS = [("good", "Good"), ("unusable", "Unusable"), ("insufficient", "Insufficient")]
+PHYSICAL_STATES = [("solid", "Solid"), ("liquid", "Liquid"), ("gas", "Gas"), ("semi_solid", "Semi-solid")]
 HELD_INTAKE_FIELDS = frozenset({"received_quantity", "storage_location"})
 EXPECTED_INTAKE_FIELDS = HELD_INTAKE_FIELDS | {
     "physical_state",
@@ -118,9 +119,7 @@ class Sample(models.Model, SampleBase):
         # The sample type (nền mẫu), such as bottled drinking water.
         sample_type_id = fields.Many2one(MODEL_SAMPLE_TYPE, required=True, ondelete="restrict", index=True)
         # Whether the sample is solid, liquid, gas or semi-solid; an expected sample from an order gets it at receipt.
-        physical_state = fields.Selection(
-            [("solid", "Solid"), ("liquid", "Liquid"), ("gas", "Gas"), ("semi_solid", "Semi-solid")]
-        )
+        physical_state = fields.Selection(PHYSICAL_STATES)
         # Form the sample comes in, such as "whole bottle".
         sample_form = fields.Char(string="Form")
         # Container the sample comes in, such as "1 L bottle".
@@ -137,7 +136,8 @@ class Sample(models.Model, SampleBase):
         status = fields.Selection(
             [
                 ("expected", "Expected"),
-                ("received", "Received"),
+                ("collecting", "Collecting"),
+                ("received", "Received at Laboratory"),
                 ("on_hold", "On Hold"),
                 ("rejected", "Rejected"),
                 ("testing", "Testing"),
@@ -567,7 +567,7 @@ class Sample(models.Model, SampleBase):
             not self._has_permission("edit")
             and "all" in self._user_scopes("create")
             and self.env.user.has_group(TEST_REQUEST_READER_GROUP)
-            and self.status in ("expected", "on_hold", "received")
+            and self.status in ("expected", "collecting", "on_hold", "received")
         )
 
     def _attach_photo(self, values, device=None, key=None):

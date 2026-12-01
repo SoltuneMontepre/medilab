@@ -60,6 +60,7 @@
                                         domain="[('request_id', '=', parent.request_id)]"
                                         options="{'no_create': True}"
                                     />
+                                    <field name="physical_state" />
                                     <field name="expected_count" width="[120]" />
                                     <field name="actual_count" width="[120]" />
                                     <field name="extra_count" width="[120]" />

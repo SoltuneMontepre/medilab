@@ -136,7 +136,7 @@ describe("WF-02 Sample reception and handover", () => {
     });
   });
 
-  it("TC-WF02-A1 collects the samples at the customer's site from the collection task, with photos and the customer's signature", () => {
+  it("TC-WF02-A1 collects the samples at the customer's site: starts the trip, records them, has the record signed and confirms their arrival", () => {
     // Sales starts the collection on the confirmed order; the task waits in the queue of sample delivery staff.
     orderCollectionTask().then(({ request, task }) => {
       const [sample] = request.samples;
@@ -149,19 +149,69 @@ describe("WF-02 Sample reception and handover", () => {
         expect(read.status).to.equal("assigned");
         expect(read.planned_start).to.equal(false);
       });
-      step("Staff start the collection at the customer's site");
+      step("Staff start the collection when they leave for the customer's site");
       cy.openRecord(task);
-      cy.get(".o_statusbar_buttons button[name=action_start]").click();
-      cy.get(".o_statusbar_buttons button[name=action_start]").should("not.exist");
-      // The photo and the signature come from the phone of sample delivery staff.
-      step("Staff photograph the sample, and the customer signs the handover record");
-      callAs(STAFF, "medilab.sample", "action_attach_photo", [[sample.id], PNG, "collection.png"]);
-      signedRecord(request, sample);
-      step("Staff finish the collection task");
-      cy.get(".o_statusbar_buttons button[name=action_done]").click();
-      cy.get(".o_statusbar_buttons button[name=action_done]").should("not.exist");
-      cy.readRecord(task, ["status"]).its("status").should("eq", "done");
-      cy.readRecord(sample, ["photo_ids"]).its("photo_ids").should("have.length", 1);
+      cy.contains(".o_statusbar_buttons button", "Start Collection").click();
+      cy.contains(".o_statusbar_buttons button", "Samples Arrived").should("be.visible");
+      for (const each of request.samples) {
+        cy.readRecord(each, ["status"]).its("status").should("eq", "collecting");
+      }
+      // What is recorded at the site, the photo and the signature come from the phone of sample delivery staff.
+      signedInPhone(STAFF).then((key) => {
+        onPhone(key, "GET", `/tasks/${task.id}`).then(({ body: started }) => {
+          const recordId = started.handover_record_id;
+          expect(recordId, "draft handover record").to.be.a("number");
+          step("Staff record each sample's state, amount and condition at the site, and photograph it");
+          for (const each of request.samples) {
+            onPhone(key, "PUT", `/handover-records/${recordId}/samples/${each.id}`, {
+              physical_state: "liquid",
+              quantity: "2 chai 500 mL",
+              condition: "good",
+            })
+              .its("status")
+              .should("eq", 200);
+          }
+          callAs(STAFF, "medilab.sample", "action_attach_photo", [[sample.id], PNG, "collection.png"]);
+
+          step("Confirming the arrival before the customer signs is refused");
+          cy.expectRefusal({
+            read: () => cy.readRecord(sample, ["status", "write_date"]),
+            action: () => {
+              cy.contains(".o_statusbar_buttons button", "Samples Arrived").click();
+              cy.get(".modal button[name=action_confirm]").click();
+            },
+            message: "Have the customer sign the handover record",
+          });
+          cy.get(".o_error_dialog .modal-footer .btn-primary").click();
+          cy.contains(".modal .modal-footer button", "Discard").click();
+
+          step("The customer reads the handover record and signs it on the phone");
+          confirmSigningOnPhone(key);
+          onPhone(key, "POST", `/handover-records/${recordId}/sign`, { signature: PNG, confirmed: true })
+            .its("body.status")
+            .should("eq", "signed");
+
+          step("Back at the laboratory, staff confirm the samples arrived and name where they are stored");
+          cy.reload();
+          cy.contains(".o_statusbar_buttons button", "Samples Arrived").click();
+          cy.get(".modal .o_field_widget[name=storage_location] input").type("Tủ lạnh 2");
+          cy.get(".modal button[name=action_confirm]").click();
+          cy.get(".modal").should("not.exist");
+          cy.readRecord(sample, ["status", "physical_state", "received_quantity", "storage_location", "photo_ids"]).should(
+            (read) => {
+              expect(read).to.include({
+                status: "received",
+                physical_state: "liquid",
+                received_quantity: "2 chai 500 mL",
+                storage_location: "Tủ lạnh 2",
+              });
+              expect(read.photo_ids).to.have.length(1);
+            },
+          );
+          // The last sample received finishes the collection task.
+          cy.readRecord(task, ["status"]).its("status").should("eq", "done");
+        });
+      });
     });
   });
 

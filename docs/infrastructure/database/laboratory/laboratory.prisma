@@ -1063,7 +1063,7 @@ model Sample {
   regulation_id        Int?
   /// Free notes about the sample.
   note                 String?      @db.Text
-  /// expected, received, on_hold, rejected, testing, awaiting_approval, completed, reported, retained, disposed, returned or cancelled.
+  /// expected, collecting (being collected at the customer's site), received (in the laboratory's central store), on_hold, rejected, testing, awaiting_approval, completed, reported, retained, disposed, returned or cancelled.
   status               String       @db.VarChar
   /// When the laboratory received the sample in good condition; empty for an unusable or insufficient arrival.
   received_at          DateTime?
@@ -2382,6 +2382,8 @@ model HandoverRecordSample {
   extra_count    Int?
   /// Expected physical samples not handed over; they wait for another collection or Sales cancels them.
   missing_count  Int?
+  /// solid, liquid, gas or semi_solid, as staff see the sample at the customer's site; empty when not recorded.
+  physical_state String?   @db.VarChar
   /// Amount handed over, such as "2 bottles of 1 L".
   quantity  String         @db.VarChar
   /// Material handed over beyond what testing needs, such as "300 mL more than required"; it adds no test and stays with the sample.

@@ -10,6 +10,7 @@ from . import (
     task_authorization,
     task_booking,
     task_collection_travel,
+    task_collection_trip,
     task_laboratory_files,
     task_link_review,
     task_mobile,

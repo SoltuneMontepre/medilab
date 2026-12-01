@@ -6,9 +6,15 @@ from odoo.tools.mimetypes import guess_mimetype
 
 from odoo.addons.sol_laboratory.constants.laboratory_files import INVALID_REQUEST, PERMISSION_DENIED
 from odoo.addons.sol_laboratory.constants.medilab_mobile import SIGNATURE_MAX_BYTES
-from odoo.addons.sol_laboratory.constants.models import MODEL_HANDOVER_RECORD, MODEL_PERSON, MODEL_SAMPLE
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_HANDOVER_RECORD,
+    MODEL_HANDOVER_RECORD_SAMPLE,
+    MODEL_PERSON,
+    MODEL_SAMPLE,
+)
 from odoo.addons.sol_laboratory.services.laboratory_api import api_datetime
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
+from odoo.addons.sol_laboratory.services.mobile_documents import not_found
 from odoo.addons.sol_laboratory.services.mobile_uploads import decoded_base64
 
 if TYPE_CHECKING:
@@ -52,18 +58,58 @@ class HandoverRecordMobile(models.Model, HandoverRecordMobileBase):
         self.ensure_one()
         customer_visible = self.env[MODEL_SAMPLE]._customer_visible()
         conditions = dict(self.sample_ids._fields["condition"]._description_selection(self.env))
+        states = dict(self.sample_ids._fields["physical_state"]._description_selection(self.env))
         # The people are named as the web's form names them.
         named = self.sudo()
         return {
             **self._mobile_values()[0],
             "received_by": named.received_by_id.name or "",
             "signed_device": named.signed_device_id.name or "",
-            "samples": [line._mobile_values(customer_visible, conditions) for line in self.sample_ids],
+            "samples": [line._mobile_values(customer_visible, conditions, states) for line in self.sample_ids],
+            "can_record": self.status == "draft" and bool(self._filtered_access("write")),
             "can_sign": self.status == "draft"
             and bool(self.sample_ids)
             and bool(self._filtered_access("write"))
             and named.received_by_id == self.env[MODEL_PERSON]._current(),
         }
+
+    def _record_at_site_from_phone(self, sample_id, values):
+        """Record what staff see of a sample of the record's request at the customer's site: its physical state, the
+        amount, its condition with a note, the physical samples handed over and any excess material, as the record's
+        line of the sample, which this adds when the record has none. Checked with the person's rights."""
+        self.ensure_one()
+        if self.status != "draft":
+            raise UserError(self.env._("A signed handover record cannot be changed. Create a new record instead."))
+        lines = self.env[MODEL_HANDOVER_RECORD_SAMPLE]
+        if not self._filtered_access("write") or not (
+            lines._has_permission("create") and lines._has_permission("edit")
+        ):
+            raise LaboratoryFileError(
+                PERMISSION_DENIED, self.env._("You may not record samples on handover record %s.", self.code)
+            )
+        # The sample is one of the record's request, which the person reads with the record.
+        sample = self.env[MODEL_SAMPLE].sudo().browse(sample_id).exists()
+        if not sample or sample.request_id != self.sudo().request_id:
+            raise not_found(self.env)
+        if sample.status not in ("expected", "collecting"):
+            raise UserError(self.env._("%s is no longer waiting to be handed over.", sample.code))
+        condition = values["condition"]
+        if condition != "good" and not (values.get("condition_note") or "").strip():
+            raise UserError(self.env._("Enter why %s is not in good condition.", sample.code))
+        line_values = {
+            "physical_state": values.get("physical_state") or False,
+            "quantity": values["quantity"],
+            "condition": condition,
+            "condition_note": values.get("condition_note") or False,
+            "excess_material": values.get("excess_material") or False,
+        }
+        if values.get("actual_count"):
+            line_values["actual_count"] = values["actual_count"]
+        line = self.sample_ids.filtered(lambda line: line.sample_id.id == sample.id)
+        if line:
+            line.write(line_values)
+        else:
+            lines.create({**line_values, "record_id": self.id, "sample_id": sample.id})
 
     def _sign_from_phone(self, device, values):
         """Record the customer's signature with the phone of the key as the device it was signed on. The record signed

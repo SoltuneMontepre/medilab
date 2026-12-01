@@ -80,8 +80,18 @@ class TestMedilabMobilePhotos(PhoneCalls, RequestCase):
         self.assertEqual(task["location"], self.sample.sampling_location_id.display_name)
         self.assertEqual(
             task["samples"],
-            [{"id": self.sample.id, "code": self.sample.code, "sampling_location": task["location"]}],
+            [
+                {
+                    "id": self.sample.id,
+                    "code": self.sample.code,
+                    "sampling_location": task["location"],
+                    "status": "received",
+                    "status_label": "Received at Laboratory",
+                    "recorded": False,
+                }
+            ],
         )
+        self.assertIsNone(task["handover_record_id"])
         self.assertEqual([each["location"] for each in listed if each["id"] == self.collection.id], [task["location"]])
         self.assertTrue(task["actions"]["done"])
         self.assertEqual((done["status"], self.collection.status), ("done", "done"))

@@ -198,6 +198,12 @@ msgstr "%s đã kết thúc và không thể giao lại."
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_mobile.py:0
+msgid "%s is no longer waiting to be handed over."
+msgstr "%s không còn chờ bàn giao."
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_issue.py:0
 msgid "%s is not approved, so its PDF cannot be issued."
 msgstr "%s chưa được duyệt nên không thể phát hành bản PDF."
@@ -1525,6 +1531,11 @@ msgid "Can Change Due Date"
 msgstr "Có Thể Đổi Hạn Hoàn Thành"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__can_confirm_arrival
+msgid "Can Confirm Arrival"
+msgstr "Có thể xác nhận mẫu đã về"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__can_propose
 msgid "Can Propose"
 msgstr "Có Thể Đề Xuất"
@@ -1788,6 +1799,12 @@ msgid "Codes"
 msgstr "Mã"
 
 #. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__status__collecting
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_search
+msgid "Collecting"
+msgstr "Đang đi lấy mẫu tại khách hàng"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__color
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__color
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__color
@@ -1897,6 +1914,7 @@ msgid "Configuration"
 msgstr "Cấu hình"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_arrival_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_signing_confirmation_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Confirm"
@@ -2238,6 +2256,7 @@ msgstr "Tạo từ máy tính"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role_grant__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__create_uid
@@ -2346,6 +2365,7 @@ msgstr "Người tạo"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role_grant__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__create_date
@@ -2846,6 +2866,7 @@ msgstr "Cấp dưới trực tiếp"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_committed_date_change_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_reject_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_book_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_arrival_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_scan_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_cancel_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_due_date_change_form
@@ -2998,6 +3019,7 @@ msgstr "Hiển thị báo cáo PDF mẫu hóa đơn"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role_grant__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__display_name
@@ -3664,6 +3686,12 @@ msgstr ""
 "Hãy nhập %s ở trạng thái rắn, lỏng, khí hay bán rắn trước khi tiếp nhận."
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_mobile.py:0
+msgid "Enter why %s is not in good condition."
+msgstr "Hãy ghi lý do %s không ở tình trạng tốt."
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_editing_session_search
 msgid "Errors"
 msgstr "Lỗi"
@@ -3968,6 +3996,11 @@ msgid "Friday"
 msgstr "Thứ Sáu"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_arrival_form
+msgid "Fridge 2, shelf B"
+msgstr "Tủ lạnh 2, ngăn B"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__agreed_on_order
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__from_order
 msgid "From Order"
@@ -3980,6 +4013,7 @@ msgid "GLN"
 msgstr "GLN"
 
 #. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_handover_record_sample__physical_state__gas
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__physical_state__gas
 msgid "Gas"
 msgstr "Khí"
@@ -4060,6 +4094,14 @@ msgstr "Nhóm"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_parameter__group_ids
 msgid "Groups"
 msgstr "Nhóm Chỉ Tiêu"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_trip.py:0
+msgid ""
+"Have the customer sign the handover record of %s before confirming the "
+"samples' arrival."
+msgstr "Hãy cho khách hàng ký biên bản giao nhận mẫu của %s trước khi xác nhận mẫu đã về."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -4266,6 +4308,7 @@ msgstr "Hr trạng thái hiện diện"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role_grant__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__id
@@ -4614,6 +4657,11 @@ msgstr "Gửi hoá đơn"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__invoice_ids
 msgid "Invoices"
 msgstr "Hóa đơn"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__is_collection
+msgid "Is Collection"
+msgstr "Là nhiệm vụ lấy mẫu"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__is_current
@@ -5063,6 +5111,7 @@ msgstr "Hoạt động gần nhất"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role_grant__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__write_uid
@@ -5171,6 +5220,7 @@ msgstr "Cập nhật lần cuối bởi"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role_grant__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__write_date
@@ -5272,6 +5322,7 @@ msgid "Linux"
 msgstr "Linux"
 
 #. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_handover_record_sample__physical_state__liquid
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__physical_state__liquid
 msgid "Liquid"
 msgstr "Lỏng"
@@ -7563,6 +7614,7 @@ msgid "Phone Number"
 msgstr "Số điện thoại"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__physical_state
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__physical_state
 msgid "Physical State"
 msgstr "Trạng thái vật lý"
@@ -7993,13 +8045,18 @@ msgid "Receipt Reminder"
 msgstr "Nhắc nhở nhận hàng"
 
 #. module: sol_laboratory
-#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__status__received
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_subcontract_dispatch__status__received
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_handover_search
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_search
 msgid "Received"
 msgstr "Đã nhận"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__status__received
+msgid "Received at Laboratory"
+msgstr "Đã về đến đơn vị"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -8018,6 +8075,14 @@ msgstr "Số biên bản"
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 msgid "Record No."
 msgstr "Số biên bản"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_collection_trip.py:0
+msgid ""
+"Record whether %s is solid, liquid, gas or semi-solid on the handover record"
+" before confirming its arrival."
+msgstr "Hãy ghi %s ở trạng thái rắn, lỏng, khí hay bán rắn trên biên bản giao nhận mẫu trước khi xác nhận mẫu đã về."
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
@@ -8291,6 +8356,43 @@ msgid "Approve Content Removal"
 msgstr "Duyệt xóa nội dung"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid ""
+"Sample delivery staff are collecting this sample at the customer's site. Samples Arrived on its\n"
+"                        collection task receives it with what the signed handover record holds."
+msgstr "Nhân viên giao nhận mẫu đang lấy mẫu này tại khách hàng. Nút Mẫu đã về đến đơn vị trên nhiệm vụ lấy mẫu sẽ nhận mẫu với các thông tin trong biên bản giao nhận mẫu đã ký."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_trip.py:0
+#: model:ir.model,name:sol_laboratory.model_medilab_sample_arrival
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+msgid "Samples Arrived"
+msgstr "Mẫu đã về đến đơn vị"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
+msgid "Samples Collecting"
+msgstr "Mẫu đang đi lấy"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+msgid "Start Collection"
+msgstr "Bắt đầu đi lấy mẫu"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_trip.py:0
+msgid "Start the collection of %s before confirming its arrival."
+msgstr "Hãy bắt đầu đi lấy mẫu cho %s trước khi xác nhận mẫu đã về."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_trip.py:0
+msgid "Start the collection of %s first."
+msgstr "Hãy bắt đầu đi lấy mẫu cho %s trước."
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_letterhead
 msgid "Tax ID:"
 msgstr "Mã số thuế:"
@@ -8308,6 +8410,13 @@ msgid ""
 "The proposed slot of %s was taken meanwhile. Check the new proposed slot and"
 " approve it again."
 msgstr "Khung giờ đề xuất của %s vừa bị chiếm. Hãy kiểm tra khung giờ đề xuất mới và phê duyệt lại."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_arrival_form
+msgid ""
+"The samples the signed handover record lists in good condition are received with the state, amount\n"
+"                    and condition recorded at the customer's site."
+msgstr "Các mẫu có tình trạng tốt trong biên bản giao nhận mẫu đã ký được nhận với trạng thái, lượng mẫu và tình trạng đã ghi tại nơi lấy mẫu."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -8762,6 +8871,7 @@ msgid "Self"
 msgstr "Chính nó"
 
 #. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_handover_record_sample__physical_state__semi_solid
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__physical_state__semi_solid
 msgid "Semi-solid"
 msgstr "Bán rắn"
@@ -8947,6 +9057,7 @@ msgid "Skills"
 msgstr "Kỹ năng"
 
 #. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_handover_record_sample__physical_state__solid
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__physical_state__solid
 msgid "Solid"
 msgstr "Rắn"
@@ -9203,6 +9314,7 @@ msgstr "Thẻ"
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_task
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__task_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__task_id
 msgid "Task"
 msgstr "Nhiệm Vụ"
 
@@ -10631,6 +10743,18 @@ msgstr "Bạn không có chữ ký nào trên chứng từ này để rút lại
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_mobile.py:0
+msgid "You may not record samples on handover record %s."
+msgstr "Bạn không được ghi mẫu vào biên bản giao nhận mẫu %s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_collection_trip.py:0
+msgid "You may not record the receipt of samples."
+msgstr "Bạn không được ghi nhận việc nhận mẫu."
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/laboratory_files/laboratory_file_locking.py:0
 msgid "You no longer hold a lock on %s; lock it again."
 msgstr "Bạn không còn giữ khóa trên %s; hãy khóa lại."
@@ -11656,6 +11780,7 @@ msgstr "Một mẫu đến không đủ lượng và đang tạm giữ"
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_mobile.py:0
 msgid ""
 "A signed handover record cannot be changed. Create a new record instead."
 msgstr "Biên bản giao nhận mẫu đã ký không thể sửa. Hãy tạo biên bản mới."
@@ -11865,6 +11990,7 @@ msgstr "Thời điểm bàn giao"
 #: model:ir.model,name:sol_laboratory.model_medilab_handover_record
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__record_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 msgid "Handover Record"
 msgstr "Biên Bản Giao Nhận Mẫu"
 
@@ -12206,6 +12332,7 @@ msgstr "Thiết bị ký"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__storage_location
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__storage_location
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__storage_location
 msgid "Storage Location"
 msgstr "Vị trí lưu mẫu"
@@ -13646,6 +13773,7 @@ msgstr "Kết quả cần nhập"
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
 msgid "Samples Received"
 msgstr "Ngày nhận mẫu"
 

@@ -11,6 +11,8 @@ from . import (
     ir_attachment,
     ir_attachment_mobile,
     sample,
+    sample_arrival,
+    sample_collection_trip,
     sample_handover,
     sample_label,
     sample_laboratory_folders,

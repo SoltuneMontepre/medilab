@@ -185,21 +185,26 @@ export interface TaskStep {
 }
 
 /** A sample a collection task is for, and where it is taken from. */
+/** A sample a collection task is for, with its status and whether staff recorded it at the customer's site. */
 export interface CollectionSample {
   id: number;
   code: string;
   sampling_location: string;
+  status: string;
+  status_label: string;
+  recorded: boolean;
 }
 
-/** A task with its note, its method's steps, the samples a collection task is for and the actions the person may take
- * on it. */
+/** A task with its note, its method's steps, the samples a collection task is for, the draft handover record a
+ * started collection fills and the actions the person may take on it. */
 export interface TaskDetail extends Task {
   note: string;
   reassign_reason: string;
   assigned_by: string;
   steps: TaskStep[];
   samples: CollectionSample[];
-  actions: { claim: boolean; start: boolean; done: boolean; assign: boolean };
+  handover_record_id: number | null;
+  actions: { claim: boolean; start: boolean; done: boolean; assign: boolean; arrive: boolean };
 }
 
 /** The person's day, as the Tasks app opens on it. */
@@ -416,22 +421,42 @@ export interface HandoverRecordSummary {
 
 /** A sample on a handover record, with what was handed over against what was expected. */
 export interface HandoverRecordSample {
+  sample_id: number;
   code: string;
   sample_type: string;
   customer_sample_name: string | null;
   expected_count: number;
   actual_count: number;
+  physical_state: string;
+  physical_state_code: PhysicalState | null;
   quantity: string;
   excess_material: string;
   condition: string;
+  condition_code: SampleCondition;
   condition_note: string;
 }
 
-/** A handover record with its samples, the phone it was signed on and whether the customer may sign it now. */
+export type PhysicalState = "solid" | "liquid" | "gas" | "semi_solid";
+
+export type SampleCondition = "good" | "unusable" | "insufficient";
+
+/** What staff record of a sample at the customer's site. */
+export interface SampleAtSite {
+  physical_state: PhysicalState | null;
+  quantity: string;
+  condition: SampleCondition;
+  condition_note: string | null;
+  actual_count?: number;
+  excess_material: string | null;
+}
+
+/** A handover record with its samples, the phone it was signed on, whether staff may record samples on it at the site
+ * and whether the customer may sign it now. */
 export interface HandoverRecord extends HandoverRecordSummary {
   received_by: string;
   signed_device: string;
   samples: HandoverRecordSample[];
+  can_record: boolean;
   can_sign: boolean;
 }
 

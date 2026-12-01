@@ -9,7 +9,7 @@ export function sample(values: Partial<Sample> = {}): Sample {
   return {
     id: 42,
     code: "PTN.2026.0042",
-    status: "Đã nhận",
+    status: "Đã về đến đơn vị",
     sample_type: "Nước uống đóng chai",
     physical_state: "Lỏng",
     form: "Chai nguyên",

@@ -14,6 +14,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_LOCK_MIXIN,
     MODEL_PERMISSION_MIXIN,
     MODEL_PERSON,
+    MODEL_SAMPLE,
     MODEL_TEST_REQUEST,
 )
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_HANDOVER_RECORD_SIGNED
@@ -115,9 +116,11 @@ class HandoverRecord(models.Model, HandoverRecordBase):
     @api.onchange("request_id")
     def _onchange_request_id(self):
         samples = self.request_id.sample_ids.filtered(
-            lambda sample: sample.status == "expected"
-            and not sample.handover_line_ids.filtered(
-                lambda line: not line.missing_count and line.record_id != self._origin
+            lambda sample: (
+                sample.status in ("expected", "collecting")
+                and not sample.handover_line_ids.filtered(
+                    lambda line: not line.missing_count and line.record_id != self._origin
+                )
             )
         )
         self.sample_ids = [Command.clear()] + [Command.create({"sample_id": sample.id}) for sample in samples]
@@ -220,6 +223,8 @@ class HandoverRecord(models.Model, HandoverRecordBase):
                 "status": "signed",
             }
         )
+        # A sample collected at the customer's site and recorded there as unusable or insufficient is settled now.
+        self.env[MODEL_SAMPLE]._settle_at_site(self.sample_ids)
 
     def _files_locked(self):
         """True when a record's signature and PDF can no longer change."""

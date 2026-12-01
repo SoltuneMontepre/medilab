@@ -11,7 +11,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERMISSION_MIXIN,
     MODEL_SAMPLE,
 )
-from odoo.addons.sol_laboratory.models.sample_collection.sample import CONDITIONS
+from odoo.addons.sol_laboratory.models.sample_collection.sample import CONDITIONS, PHYSICAL_STATES
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_handover_record_sample as HandoverRecordSampleBase
@@ -51,6 +51,8 @@ class HandoverRecordSample(models.Model, HandoverRecordSampleBase):
         extra_count = fields.Integer(string="Extra Samples", compute="_compute_differences", store=True)
         # Expected physical samples not handed over; they wait for another collection or Sales cancels them.
         missing_count = fields.Integer(string="Missing Samples", compute="_compute_differences", store=True)
+        # Whether the sample handed over is solid, liquid, gas or semi-solid, as staff see it at the customer's site.
+        physical_state = fields.Selection(PHYSICAL_STATES)
         # Amount handed over, such as "2 bottles of 1 L".
         quantity = fields.Char(string="Amount", required=True)
         # Material handed over beyond what testing needs, such as "300 mL more than required"; it adds no test and

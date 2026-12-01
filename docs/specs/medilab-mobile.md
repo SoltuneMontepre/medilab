@@ -1,6 +1,6 @@
 # Medilab Mobile
 
-Stories: SH-10, SH-11, SH-12, US-T30, US-T31, US-HD06, US-HD17, US-LH01, US-LH02, US-LH03, US-S23, US-SD04, US-SD05
+Stories: SH-10, SH-11, SH-12, US-T30, US-T31, US-HD06, US-HD17, US-LH01, US-LH02, US-LH03, US-S23, US-SD04, US-SD05, US-SD16, US-SD17
 
 ## Goal
 
@@ -116,12 +116,13 @@ A push is created when a notification is delivered on the push channel ([SH-11](
 | `GET /tasks/{task_id}` | The task, its document's code and screen, and the actions the person may take on it |
 | `POST /tasks` | Creates a task by hand with a name, a note, an assignee and a deadline |
 | `POST /tasks/{task_id}/claim`, `/start`, `/done` | `action_claim()`, `action_start()`, `action_done()` |
+| `POST /tasks/{task_id}/samples-arrived` | `action_confirm_arrival()` with the storage place, on a started collection task |
 | `POST /tasks/{task_id}/assign` | Assigns or reassigns the task to a person or a department, with a reason when it moves away; a testing task stays in the department of its way of testing |
 | `GET /tasks/assignees?q=` | The people and departments the person may give a task to |
 
 - The lists search the person's tasks with `is_mine` and `in_my_queue`, as the web's to-do list and queues do, so both show the same tasks in the same order. A page's `next_after` is how many tasks the pages before it gave.
 - The actions of a task are the buttons the web's form shows the person: claim while it waits in their queue, start while it is theirs and assigned, unless it is the testing task of an outsourced test, mark done while it is theirs, and assign with the permission to edit it. `GET /me` says whether the person may create and assign tasks, from the same permissions, so the app shows the screens only with them.
-- A testing task gives its method's steps from `method_step_ids`: each step's minutes, instruction, note and location. A collection task gives its planned start and end, the samples it is for, which are its sample or its test request's samples as the person may read them, and their sampling locations as its place.
+- A testing task gives its method's steps from `method_step_ids`: each step's minutes, instruction, note and location. A collection task gives its planned start and end, the samples it is for, which are its sample or its test request's samples as the person may read them, each with its status and whether staff recorded it at the site, their sampling locations as its place, and, once started, the draft handover record the collection fills (`handover_record_id`).
 - Claiming a task someone else claimed first is refused with `already_claimed`; a task outside the person's queues with `action_refused`.
 - Assigning and reassigning run the `medilab.task.reassign` wizard's `action_confirm()` on the task, so its checks apply. Moving a task away from its person or department without a reason is refused with `action_refused`: the task refuses it, so the web refuses it the same way. A person outside the task's department takes the task to their department unless the request names one; naming a department and no person puts the task in that department's queue. A person without the permission to edit the task is refused with `permission_denied`.
 - Creating a task by hand creates a task of the general type with the person's rights, in the assignee's department; a task created on the phone never names a document ([SH-10](../functional/shared.md#sh-10-tasks-and-to-do-list)). The task keeps the phone it was created on and its `Idempotency-Key`. A person without the permission to create tasks is refused with `permission_denied`.
@@ -215,7 +216,9 @@ A push is created when a notification is delivered on the push channel ([SH-11](
 | `POST /samples/{sample_id}/photos` | Attaches a photo taken when the sample is collected or received, as `action_attach_photo()` does |
 | `GET /attachments/{attachment_id}` | Downloads a file, such as a photo, with the person's rights |
 
-- Collection tasks are tasks of the sample collection type, listed and marked done through the [task routes](#tasks). The app opens each sample a collection task is for, to photograph it.
+- Collection tasks are tasks of the sample collection type, listed and marked done through the [task routes](#tasks). The app opens each sample a collection task is for, to record it at the site and photograph it.
+- **Start collection** is `POST /tasks/{task_id}/start` on a collection task: it sets the expected samples it is for collecting and opens a draft handover record of their test request taken by the assignee, named after the request's report recipient or else the customer, unless the request already has one of theirs. A sample the customer brings to the laboratory is never collecting.
+- **Samples arrived** is `POST /tasks/{task_id}/samples-arrived`, offered by the task's `arrive` action while the person's collection is in progress and a sample is collecting. It receives the collecting samples a signed handover record lists in good condition, with the physical state, amount and condition note the record holds and the storage place sent, as `action_receive()` records a receipt. It is refused with `action_refused` while no signed record lists them, and with `permission_denied` for a person who may neither edit samples nor record their receipt (`sample_handover.create`). The collection task is done once none of its request's samples is expected or collecting.
 - Photos are the sample's `photo_ids`, which only a person who reads every test request reads. The sample's answer says with `can_add_photos` whether the person reads them and may change the sample, which attaching one needs; the app shows photos only then, so a tester never sees them. A tester's list is empty, a tester's download answers `not_found`, and a tester's photo is refused with `permission_denied`.
 - A photo is sent as a JPEG or PNG in base64, at most 10 MiB once decoded. It is attached with the person's rights and keeps the phone it was taken on and its `Idempotency-Key`.
 - **On the phone first.** The app keeps each photo the camera takes in its own folder before sending it, under a key it generates once. A photo MediLab did not get, with no connection or refused, stays on the phone and the sample's screen lists it, to send again with the same key or to discard.
@@ -226,8 +229,11 @@ A push is created when a notification is delivered on the push channel ([SH-11](
 | ----- | ---- |
 | `GET /handover-records?status=draft\|signed&after=&limit=` | The handover records of the status the person may read, latest handover first |
 | `GET /handover-records/{record_id}` | The record's code, test request, who handed the samples over and who took them, the samples it lists with what was handed over against what was expected, their amount, excess material and condition, and when and on which phone it was signed |
+| `PUT /handover-records/{record_id}/samples/{sample_id}` | Records a sample of the record's request at the customer's site on the draft record: its physical state, amount, condition and note, the physical samples handed over and any excess material |
 | `POST /handover-records/{record_id}/sign` | Records the customer's signature and the receiving staff member's signature through `_sign()` |
 
+- Recording a sample at the site sets the record's line of the sample, or adds it, with the person's rights; a record's answer says with `can_record` whether it is a draft they may edit. A sample not in good condition needs its note, a sample no longer expected or collecting and a signed record are refused with `action_refused`, a sample of another request answers `not_found`, and a person who may not edit the record or its samples is refused with `permission_denied`. Each line gives the physical state and condition as their labels and their codes (`physical_state_code`, `condition_code`), so the app fills its form with what was recorded.
+- Signing a record settles the collecting samples it lists that are not in good condition: an unusable one is rejected and an insufficient one put on hold, with the amount, state and note recorded at the site, and neither is received.
 - `GET /me` says with `read_handover_records` whether the person reads handover records, so the app shows them only then. A record's answer says with `can_sign` whether it waits for the customer's signature, lists samples, the person may edit it and is the staff member who took the samples, which signing needs; the app offers signing only then. A person who may not edit it is refused with `permission_denied`, and another staff member with `action_refused`.
 - The staff member's side follows [Signatures](signatures.md#printing-signatures): before handing the phone to the customer, the app checks that the staff member keeps a signature and a signing authenticator (offering **My signature** when either is missing), and that the window is open, asking for a code when it is not, so the customer's signature is not refused afterwards.
 - The test request, the people and the samples' codes and types are named as the web's form names them; the customer's name for a sample comes only to a person who reads every test request, as on a [sample](#scanning-sample-labels).
@@ -341,6 +347,7 @@ Like the Sync updates route, these two are plain `auth='none'` HTTP routes, outs
 - `medilab.task` has `created_by_device_id` and `idempotency_key`, unique together where the key is set: the phone a task was created on by hand and the key of its request.
 - `medilab.test.result` has `created_by_device_id` and `idempotency_key` the same way, for a result entered on a phone, and `check_warning`, the warnings of the sanity check it was sent with.
 - `ir.attachment` has `created_by_device_id` and `idempotency_key` the same way, for a sample photo sent from a phone.
+- `medilab.handover.record.sample` has `physical_state`, the state staff see the sample in at the customer's site, which the arrival copies onto the sample.
 - `medilab.handover.record.signed_device_id` names the phone's `medilab.laboratory.device`, which is never deleted, rather than its token, which the cleanup job removes once it is off.
 - `medilab.push.delivery` pushes either a notification or a message: `notification_id` or `message_id`, exactly one, each unique with the token.
 - `mail.message` has `posted_by_device_id` and `idempotency_key`, unique together where the key is set: the phone a message, a note or a support answer was posted from and the key of its request.

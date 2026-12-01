@@ -54,6 +54,7 @@
         "views/sample_collection/handover_record_views.xml",
         "views/sample_collection/sample_handover_views.xml",
         "views/sample_collection/sample_scan_views.xml",
+        "views/sample_collection/sample_arrival_views.xml",
         "views/sample_collection/sample_label_report.xml",
         "views/sample_collection/sample_return_views.xml",
         "views/sample_collection/sample_views.xml",

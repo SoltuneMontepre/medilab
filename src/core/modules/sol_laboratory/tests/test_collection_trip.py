@@ -1,0 +1,195 @@
+from odoo.exceptions import AccessError, UserError
+from odoo.fields import Command
+from odoo.tests import tagged
+
+from .request_case import RequestCase
+from .signing_ready import SIGNATURE_PNG, make_ready
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_HANDOVER_RECORD,
+    MODEL_PERMISSION,
+    MODEL_PERSON,
+    MODEL_SAMPLE_ARRIVAL,
+    MODEL_TASK,
+)
+from odoo.addons.sol_laboratory.services.model_lookup import reference_as
+from odoo.addons.sol_laboratory.services.record_id import persisted_id
+
+# What sample delivery staff may do on a collection trip, as the demo staff may.
+STAFF_PERMISSIONS = (
+    "test_request_read_all",
+    "sample_read_all",
+    "sample_handover_create_all",
+    "handover_record_read_all",
+    "handover_record_create_all",
+    "handover_record_edit_all",
+    "handover_record_sample_read_all",
+    "handover_record_sample_create_all",
+    "handover_record_sample_edit_all",
+)
+
+
+@tagged("post_install", "-at_install")
+class TestCollectionTrip(RequestCase):
+    """A collection at the customer's site: starting the collection task sets the request's expected samples
+    collecting, staff record each sample on the draft handover record, the customer signs it, and confirming the
+    arrival receives the samples with what the signed record holds."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.request.action_confirm()
+        cls.staff = make_ready(cls.person("Le Thi Lan", "lan.trip", STAFF_PERMISSIONS))
+        cls.second = cls.env["medilab.sample"].create(
+            {
+                "request_id": cls.request.id,
+                "customer_sample_name": "Lavie bottled water 500 mL",
+                "sample_type_id": cls.sample_type.id,
+                "test_ids": [Command.create({"parameter_id": cls.parameter.id})],
+            }
+        )
+        cls.task = cls.env[MODEL_TASK].create(
+            {
+                "type_id": cls.env.ref("sol_laboratory.task_type_sample_collection").id,
+                "name": "Collect the bottled water",
+                "assignee_id": cls.staff.id,
+                "document_model": cls.request._name,
+                "document_id": cls.request.id,
+            }
+        )
+
+    @classmethod
+    def person(cls, name, login, permissions):
+        return cls.env[MODEL_PERSON].create(
+            {
+                "name": name,
+                "login": login,
+                "permission_ids": [
+                    Command.set(
+                        [
+                            persisted_id(reference_as(cls.env[MODEL_PERMISSION], f"sol_laboratory.permission_{code}"))
+                            for code in permissions
+                        ]
+                    )
+                ],
+            }
+        )
+
+    def start(self):
+        self.task.with_user(self.staff.user_id).action_start()
+        return self.task._trip_record().with_user(self.staff.user_id)
+
+    def record(self, record, sample, **values):
+        record.write(
+            {
+                "sample_ids": [
+                    Command.create(
+                        {"sample_id": sample.id, "quantity": "2 bottles of 1 L", "condition": "good", **values}
+                    )
+                ]
+            }
+        )
+
+    def arrive(self, storage=None):
+        return self.task.with_user(self.staff.user_id).action_confirm_arrival(storage)
+
+    def test_starting_the_collection_sets_the_expected_samples_collecting_and_opens_a_draft_record(self):
+        record = self.start()
+
+        self.assertEqual(self.task.status, "in_progress")
+        self.assertEqual(set(self.request.sample_ids.mapped("status")), {"collecting"})
+        self.assertEqual((record.status, record.received_by_id), ("draft", self.staff))
+        self.assertEqual(record.request_id, self.request)
+        self.assertFalse(record.sample_ids)
+        self.assertTrue(self.task.with_user(self.staff.user_id).can_confirm_arrival)
+
+    def test_a_sample_brought_to_the_laboratory_is_received_without_ever_collecting(self):
+        self.sample.with_user(self.staff.user_id).action_receive("2 bottles of 1 L", "good")
+        self.start()
+
+        self.assertEqual(self.sample.status, "received")
+        self.assertEqual(self.second.status, "collecting")
+
+    def test_confirming_the_arrival_before_the_record_is_signed_is_refused(self):
+        record = self.start()
+        self.record(record, self.sample, physical_state="liquid")
+
+        with self.assertRaisesRegex(UserError, "Have the customer sign the handover record"):
+            self.arrive()
+
+        self.assertEqual(self.sample.status, "collecting")
+
+    def test_the_arrival_receives_the_signed_samples_with_the_record_values_and_the_storage_place(self):
+        record = self.start()
+        self.record(record, self.sample, physical_state="liquid", quantity="3 bottles of 1 L", condition_note="Cold")
+        record.action_sign(SIGNATURE_PNG)
+
+        received = self.arrive("Fridge 2, shelf B")
+
+        self.assertEqual(received, self.sample)
+        self.assertEqual(self.sample.status, "received")
+        self.assertEqual(
+            (self.sample.physical_state, self.sample.received_quantity, self.sample.condition_note),
+            ("liquid", "3 bottles of 1 L", "Cold"),
+        )
+        self.assertEqual(self.sample.storage_location, "Fridge 2, shelf B")
+        self.assertEqual(self.sample.received_by_id, self.staff)
+        self.assertEqual(self.request.status, "sample_received")
+        # The second sample was not handed over: it is still collected and keeps the trip open.
+        self.assertEqual(self.second.status, "collecting")
+        self.assertEqual(self.task.status, "in_progress")
+
+    def test_the_last_sample_received_finishes_the_collection_task(self):
+        record = self.start()
+        self.record(record, self.sample, physical_state="liquid")
+        self.record(record, self.second, physical_state="liquid")
+        record.action_sign(SIGNATURE_PNG)
+
+        self.env[MODEL_SAMPLE_ARRIVAL].with_user(self.staff.user_id).create({"task_id": self.task.id}).action_confirm()
+
+        self.assertEqual(set(self.request.sample_ids.mapped("status")), {"received"})
+        self.assertEqual(self.task.status, "done")
+
+    def test_unusable_and_insufficient_samples_are_settled_when_signed_and_never_received(self):
+        record = self.start()
+        self.record(record, self.sample, physical_state="liquid", condition="unusable", condition_note="Leaked")
+        self.record(record, self.second, condition="insufficient", condition_note="Half a bottle", quantity="500 mL")
+
+        record.action_sign(SIGNATURE_PNG)
+
+        self.assertEqual((self.sample.status, self.sample.condition_note), ("rejected", "Leaked"))
+        self.assertEqual((self.second.status, self.second.received_quantity), ("on_hold", "500 mL"))
+        with self.assertRaisesRegex(UserError, "Have the customer sign the handover record"):
+            self.arrive()
+        self.assertFalse((self.sample | self.second).filtered("received_at"))
+
+    def test_a_sample_without_its_physical_state_is_not_received_on_arrival(self):
+        self.sample.physical_state = False
+        record = self.start()
+        self.record(record, self.sample)
+        record.action_sign(SIGNATURE_PNG)
+
+        with self.assertRaisesRegex(UserError, "solid, liquid, gas or semi-solid"):
+            self.arrive()
+
+    def test_only_the_assignee_who_may_receive_samples_confirms_the_arrival(self):
+        record = self.start()
+        self.record(record, self.sample, physical_state="liquid")
+        record.action_sign(SIGNATURE_PNG)
+        other = self.person("Tran Van Binh", "binh.trip", STAFF_PERMISSIONS)
+
+        with self.assertRaises((AccessError, UserError)):
+            self.task.with_user(other.user_id).action_confirm_arrival()
+        self.staff.permission_ids = [
+            Command.unlink(persisted_id(self.env.ref("sol_laboratory.permission_sample_handover_create_all")))
+        ]
+        with self.assertRaises(AccessError):
+            self.arrive()
+        self.assertEqual(self.sample.status, "collecting")
+
+    def test_a_new_record_lists_the_collecting_samples_still_to_hand_over(self):
+        self.start()
+        record = self.env[MODEL_HANDOVER_RECORD].new({"request_id": self.request.id})
+
+        record._onchange_request_id()
+
+        self.assertEqual(record.sample_ids.sample_id, self.request.sample_ids)

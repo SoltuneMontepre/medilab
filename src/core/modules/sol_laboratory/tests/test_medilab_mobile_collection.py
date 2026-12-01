@@ -1,0 +1,144 @@
+import base64
+
+from odoo.fields import Command
+from odoo.tests import tagged
+
+from .mobile_phones import PhoneCalls, phone_person
+from .request_case import RequestCase
+from odoo.addons.sol_laboratory.constants.laboratory_files import NOT_FOUND, PERMISSION_DENIED
+from odoo.addons.sol_laboratory.constants.medilab_mobile import ACTION_REFUSED
+from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE, MODEL_TASK
+
+# The customer's handwritten signature as the phone draws it: a PNG.
+SIGNATURE = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+)
+# What sample delivery staff may do on a collection trip, as the demo staff may.
+STAFF_PERMISSIONS = (
+    "test_request_read_all",
+    "sample_read_all",
+    "sample_handover_create_all",
+    "handover_record_read_all",
+    "handover_record_create_all",
+    "handover_record_edit_all",
+    "handover_record_sample_read_all",
+    "handover_record_sample_create_all",
+    "handover_record_sample_edit_all",
+    "customer_read_all",
+)
+AT_SITE = {"physical_state": "liquid", "quantity": "2 bottles of 1 L", "condition": "good", "actual_count": 2}
+
+
+@tagged("post_install", "-at_install")
+class TestMedilabMobileCollection(PhoneCalls, RequestCase):
+    """A collection trip on Medilab Mobile: sample delivery staff start the collection, record each sample at the
+    customer's site on the draft handover record, have the customer sign it and confirm the samples' arrival."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.request.action_confirm()
+        cls.staff = phone_person(cls.env, "Le Thi Lan", "lan.trip", None, STAFF_PERMISSIONS)
+        cls.reader = phone_person(cls.env, "Pham Van Doc", "doc.trip", None, ("handover_record_read_all",))
+        cls.other = cls.env[MODEL_SAMPLE].create(
+            {
+                "request_id": cls.request.id,
+                "customer_sample_name": "Lavie bottled water 500 mL",
+                "sample_type_id": cls.sample_type.id,
+                "test_ids": [Command.create({"parameter_id": cls.parameter.id})],
+            }
+        )
+        cls.task = cls.env[MODEL_TASK].create(
+            {
+                "type_id": cls.env.ref("sol_laboratory.task_type_sample_collection").id,
+                "name": "Collect the bottled water",
+                "assignee_id": cls.staff.id,
+                "document_model": cls.request._name,
+                "document_id": cls.request.id,
+            }
+        )
+
+    def start(self):
+        return self.answered(self.on_phone(self.staff, "POST", f"/tasks/{self.task.id}/start"))
+
+    def at_site(self, record_id, sample, body=None, person=None):
+        return self.on_phone(
+            person or self.staff, "PUT", f"/handover-records/{record_id}/samples/{sample.id}", body or AT_SITE
+        )
+
+    def sign(self, record_id):
+        self.answered(self.confirm_signing(self.staff))
+        body = {"signature": base64.b64encode(SIGNATURE).decode(), "confirmed": True}
+        return self.answered(self.on_phone(self.staff, "POST", f"/handover-records/{record_id}/sign", body))
+
+    def test_starting_on_the_phone_shows_the_samples_collecting_with_the_draft_record(self):
+        before = self.answered(self.on_phone(self.staff, "GET", f"/tasks/{self.task.id}"))
+        started = self.start()
+
+        self.assertIsNone(before["handover_record_id"])
+        self.assertEqual(set(self.request.sample_ids.mapped("status")), {"collecting"})
+        self.assertEqual({sample["status"] for sample in started["samples"]}, {"collecting"})
+        self.assertTrue(started["handover_record_id"])
+        self.assertTrue(started["actions"]["arrive"])
+        self.assertFalse(any(sample["recorded"] for sample in started["samples"]))
+
+    def test_staff_record_a_sample_at_the_site_on_the_draft_record(self):
+        record_id = self.start()["handover_record_id"]
+
+        record = self.answered(self.at_site(record_id, self.sample))
+        changed = self.answered(self.at_site(record_id, self.sample, {**AT_SITE, "quantity": "3 bottles of 1 L"}))
+        task = self.answered(self.on_phone(self.staff, "GET", f"/tasks/{self.task.id}"))
+
+        self.assertTrue(record["can_record"])
+        [line] = changed["samples"]
+        self.assertEqual(
+            (line["sample_id"], line["physical_state_code"], line["quantity"], line["condition_code"]),
+            (self.sample.id, "liquid", "3 bottles of 1 L", "good"),
+        )
+        self.assertEqual(line["actual_count"], 2)
+        self.assertEqual({sample["id"]: sample["recorded"] for sample in task["samples"]}[self.sample.id], True)
+
+    def test_a_sample_not_in_good_condition_needs_a_note_and_another_request_sample_is_not_found(self):
+        record_id = self.start()["handover_record_id"]
+        foreign = self.create_request().sample_ids
+
+        refused = self.at_site(record_id, self.sample, {**AT_SITE, "condition": "unusable"})
+        missing = self.at_site(record_id, foreign)
+        reader = self.at_site(record_id, self.sample, person=self.reader)
+
+        self.assertApiRefused(ACTION_REFUSED, refused)
+        self.assertApiRefused(NOT_FOUND, missing)
+        self.assertApiRefused(PERMISSION_DENIED, reader)
+
+    def test_confirming_the_arrival_is_refused_until_the_record_is_signed_then_receives_the_samples(self):
+        record_id = self.start()["handover_record_id"]
+        self.answered(self.at_site(record_id, self.sample))
+
+        refused = self.on_phone(self.staff, "POST", f"/tasks/{self.task.id}/samples-arrived", {})
+        self.sign(record_id)
+        arrived = self.answered(
+            self.on_phone(
+                self.staff, "POST", f"/tasks/{self.task.id}/samples-arrived", {"storage_location": "Fridge 2"}
+            )
+        )
+
+        self.assertApiRefused(ACTION_REFUSED, refused)
+        statuses = {sample["id"]: sample["status"] for sample in arrived["samples"]}
+        self.assertEqual(statuses, {self.sample.id: "received", self.other.id: "collecting"})
+        self.assertEqual(
+            (self.sample.received_quantity, self.sample.storage_location, self.sample.physical_state),
+            ("2 bottles of 1 L", "Fridge 2", "liquid"),
+        )
+
+    def test_a_person_who_may_not_receive_samples_is_refused_the_arrival(self):
+        record_id = self.start()["handover_record_id"]
+        self.answered(self.at_site(record_id, self.sample))
+        self.sign(record_id)
+        self.staff.permission_ids = [
+            Command.unlink(self.env.ref("sol_laboratory.permission_sample_handover_create_all").id)
+        ]
+
+        refused = self.on_phone(self.staff, "POST", f"/tasks/{self.task.id}/samples-arrived", {})
+
+        self.assertApiRefused(PERMISSION_DENIED, refused)
+        self.assertEqual(self.sample.status, "collecting")

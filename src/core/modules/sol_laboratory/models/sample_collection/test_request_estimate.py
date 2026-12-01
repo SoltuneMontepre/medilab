@@ -153,10 +153,13 @@ class TestRequestEstimate(models.Model, TestRequestEstimateBase):
             ] or self._date_after_working_days(self.env[MODEL_SAMPLE_TEST]._local_day(now), request.turnaround_days)
 
     def _finish_collections(self):
-        """Mark done the open sample collection tasks of requests none of whose samples are still expected."""
+        """Mark done the open sample collection tasks of requests none of whose samples are still expected or being
+        collected."""
         tasks = self.env[MODEL_TASK].sudo()
         task_type = self.env[MODEL_TASK_TYPE].sudo().search([("code", "=", SAMPLE_COLLECTION_CODE)], limit=1)
-        for request in self.sudo().filtered(lambda request: "expected" not in request.sample_ids.mapped("status")):
+        for request in self.sudo().filtered(
+            lambda request: not {"expected", "collecting"} & set(request.sample_ids.mapped("status"))
+        ):
             tasks.search(
                 [
                     ("document_model", "=", request._name),

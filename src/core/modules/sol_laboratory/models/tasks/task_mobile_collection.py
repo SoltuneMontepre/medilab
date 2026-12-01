@@ -2,33 +2,20 @@ from typing import TYPE_CHECKING
 
 from odoo import models
 
-from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE, MODEL_TASK, MODEL_TEST_REQUEST
-from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_COLLECTION_CODE
+from odoo.addons.sol_laboratory.constants.models import MODEL_HANDOVER_RECORD, MODEL_TASK
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_task as TaskCollectionMobileBase
 else:
     TaskCollectionMobileBase = object
 
-# The field of a sample that names the document a collection task is on.
-SAMPLE_OF_DOCUMENT = {MODEL_SAMPLE: "id", MODEL_TEST_REQUEST: "request_id"}
 
-
-# Nhiệm Vụ: the samples a sample collection task is for and where they are taken from, which Medilab Mobile shows so
-# sample delivery staff open each sample to photograph it. It extends task_mobile, so it loads after it.
+# Nhiệm Vụ: the samples a sample collection task is for, where they are taken from and what staff recorded of each at
+# the customer's site, which Medilab Mobile shows so sample delivery staff fill the handover record and photograph each
+# sample. It extends task_mobile, so it loads after it.
 class TaskCollectionMobile(models.Model, TaskCollectionMobileBase):
     _name = MODEL_TASK
     _inherit = MODEL_TASK
-
-    def _collection_samples(self):
-        """The samples the collection task is for, as the person may read them: its sample, or the samples of its test
-        request. Any other task is for none."""
-        self.ensure_one()
-        samples = self.env[MODEL_SAMPLE]
-        field = SAMPLE_OF_DOCUMENT.get(self.document_model or "")
-        if not field or not self.document_id or self.sudo().type_id.code != SAMPLE_COLLECTION_CODE:
-            return samples
-        return samples.search([(field, "=", self.document_id)], order="code, id")
 
     def _mobile_values(self):
         """A collection task's place is where its samples are taken from, when the task has no other."""
@@ -41,12 +28,26 @@ class TaskCollectionMobile(models.Model, TaskCollectionMobileBase):
 
     def _mobile_detail(self):
         detail = super()._mobile_detail()
+        samples = self._collection_samples()
+        record = self._trip_record() if self.is_collection else self.env[MODEL_HANDOVER_RECORD]
+        statuses = dict(samples._fields["status"]._description_selection(self.env))
+        # What staff entered at the site, from the trip's draft record, read with full rights as its form shows it.
+        entered = {line.sample_id.id: line for line in record.sudo().sample_ids}
         detail["samples"] = [
             {
                 "id": sample.id,
                 "code": sample.code or "",
                 "sampling_location": sample.sampling_location_id.display_name or "",
+                "status": sample.status,
+                "status_label": statuses.get(sample.status or "", ""),
+                "recorded": sample.id in entered,
             }
-            for sample in self._collection_samples()
+            for sample in samples
         ]
+        detail["handover_record_id"] = record.id or None
         return detail
+
+    def _mobile_actions(self):
+        actions = super()._mobile_actions()
+        actions["arrive"] = self.can_confirm_arrival
+        return actions

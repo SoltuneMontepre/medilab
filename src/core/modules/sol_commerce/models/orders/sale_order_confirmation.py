@@ -239,7 +239,7 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
             request = order.test_request_id
             order.expects_samples = bool(request) and (
                 request.status in AWAITING_SAMPLE_STATUSES
-                or any(sample.status == "expected" for sample in request.sample_ids)
+                or any(sample.status in ("expected", "collecting") for sample in request.sample_ids)
             )
 
     def _can_collect_samples(self):
