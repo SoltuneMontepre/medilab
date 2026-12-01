@@ -63,11 +63,13 @@ class OrderSampleStatement(models.Model, OrderSampleStatementBase):
     def _write_name(self, lang, field):
         # A name is required, so an emptied one keeps the name it had in that language.
         for sample in self.filtered(field):
-            if sample[field] != sample.with_context(lang=lang).customer_sample_name:
-                sample.update_field_translations("customer_sample_name", {lang: sample[field]})
+            name = getattr(sample, field)
+            if name != sample.with_context(lang=lang).customer_sample_name:
+                sample.update_field_translations("customer_sample_name", {lang: name})
                 sample.invalidate_recordset(["customer_sample_name"])
 
     def _write_amount(self, lang, field):
         for sample in self:
-            if (sample[field] or False) != (sample.with_context(lang=lang).customer_amount or False):
-                sample.with_context(lang=lang).customer_amount = sample[field] or False
+            amount = getattr(sample, field) or False
+            if amount != (sample.with_context(lang=lang).customer_amount or False):
+                sample.with_context(lang=lang).customer_amount = amount

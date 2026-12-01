@@ -1,8 +1,10 @@
 from odoo.exceptions import UserError
 from odoo.tests import Form, tagged
+from odoo.tests.form import O2MProxy
 
 from .order_case import OrderCase
 from odoo.addons.sol_commerce.constants.models import MODEL_QUOTATION_SEND
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 
 @tagged("post_install", "-at_install")
@@ -20,7 +22,7 @@ class TestQuotationRequestDetails(OrderCase):
 
         for prefix in ("report", "invoice"):
             self.assertEqual(form[f"{prefix}_party_name"], self.customer.name)
-            self.assertIn(self.customer.street, form[f"{prefix}_party_address"])
+            self.assertIn(self.customer.street, assert_instance(form[f"{prefix}_party_address"], str))
             self.assertEqual(form[f"{prefix}_party_contact"], self.contact.name)
             self.assertEqual(form[f"{prefix}_party_email"], self.contact.email)
         self.assertNotEqual(order.report_party_id, order.invoice_party_id)
@@ -56,7 +58,7 @@ class TestQuotationRequestDetails(OrderCase):
     def test_the_customer_request_and_samples_are_kept_in_both_languages(self):
         order = self.make_quotable_order()
         form = self.dialog(order)
-        with form.sample_ids.edit(0) as sample:
+        with assert_instance(form.sample_ids, O2MProxy).edit(0) as sample:
             sample.name_vi = "Nuoc khoang La Vie 500 mL, lo 2411"
             sample.name_en = "La Vie mineral water 500 mL, lot 2411"
             sample.amount_vi = "2 chai"
