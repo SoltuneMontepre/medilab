@@ -145,8 +145,18 @@ msgid "<i class=\"oi me-1\" data-icon=\"save\" aria-hidden=\"true\"/>Enter"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_accountant
+msgid "Accountant"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
 msgid "All statuses"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_auditor
+msgid "Auditor"
 msgstr ""
 
 #. module: sol_laboratory
@@ -2349,6 +2359,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task.py:0
 #: model:medilab.role,name:sol_laboratory.role_administrator
+#: model:res.groups,name:sol_laboratory.group_role_administrator
 msgid "Administrator"
 msgstr ""
 
@@ -8333,6 +8344,16 @@ msgid "Head of Department"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_head_of_department
+msgid "Head of department"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_head_of_sales
+msgid "Head of sales"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_plan_revision_move__status__held_back
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_plan_revision_search
 msgid "Held Back"
@@ -9236,6 +9257,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
 msgid "Lab Code"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_lab_head
+msgid "Lab head"
 msgstr ""
 
 #. module: sol_laboratory
@@ -12027,6 +12053,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_editing_session_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_form_editing
 msgid "Opened On"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_sales
+msgid "Sales"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_sample_delivery_staff
+msgid "Sample delivery staff"
 msgstr ""
 
 #. module: sol_laboratory
@@ -16525,51 +16561,6 @@ msgid "Role Until a Date"
 msgstr ""
 
 #. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_accountant
-msgid "Role: accountant"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_administrator
-msgid "Role: administrator"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_auditor
-msgid "Role: auditor"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_head_of_department
-msgid "Role: head_of_department"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_head_of_sales
-msgid "Role: head_of_sales"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_lab_head
-msgid "Role: lab_head"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_sales
-msgid "Role: sales"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_sample_delivery_staff
-msgid "Role: sample_delivery_staff"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_tester
-msgid "Role: tester"
-msgstr ""
-
-#. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_role
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_permission__role_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__role_ids
@@ -18319,6 +18310,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__person_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__person_id
+#: model:res.groups,name:sol_laboratory.group_role_tester
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_overtime_search
 msgid "Tester"
 msgstr ""

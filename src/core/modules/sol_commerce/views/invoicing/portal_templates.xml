@@ -39,7 +39,7 @@
             <t t-set="statuses" t-value="dict(payment_request._fields['state']._description_selection(payment_request.env))" />
             <p><t t-out="statuses[payment_request.state]" /></p>
             <dl class="row">
-                <dt t-if="payment_request.advance_method" class="col-7">Collection Method</dt>
+                <dt t-if="payment_request.advance_method" class="col-7">Collection method</dt>
                 <dd t-if="payment_request.advance_method" class="col-5 text-end"><span t-field="payment_request.advance_method" /></dd>
                 <dt class="col-7">Requested amount</dt>
                 <dd class="col-5 text-end" id="payment_request_amount"><span t-field="payment_request.amount" /></dd>

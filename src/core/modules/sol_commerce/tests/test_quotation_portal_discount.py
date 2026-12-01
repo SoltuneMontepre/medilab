@@ -28,6 +28,21 @@ class TestQuotationPortalDiscount(HttpCase, OrderCase):
         self.assertIn("Discount", page)
         self.assertIn("12.5%", page)
 
+    def test_a_whole_line_discount_has_no_decimals(self):
+        self.order._catalog_lines().discount = 10
+
+        page = self.send()
+
+        self.assertIn(">10%<", page)
+        self.assertNotIn("10.0%", page)
+
+    def test_the_line_discount_is_written_in_the_reader_language(self):
+        self.env["res.lang"]._activate_lang("vi_VN")
+        self.portal.lang = "vi_VN"
+        self.order._catalog_lines().discount = 12.5
+
+        self.assertIn(">12,5%<", self.send())
+
     def test_the_quotation_shows_the_whole_quotation_discount_line(self):
         self.env[MODEL_SALE_ORDER_DISCOUNT].with_user(self.sales).with_context(active_id=self.order.id).create(
             {"discount_type": "so_discount", "discount_percentage": 0.05}

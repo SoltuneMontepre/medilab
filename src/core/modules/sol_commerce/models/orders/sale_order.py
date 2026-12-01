@@ -107,7 +107,7 @@ class SaleOrder(models.Model, SaleOrderBase):
         # Catalog items left out of this reorder because they are no longer sold.
         reorder_note = fields.Text(copy=False)
         # Total of the catalog prices times their quantities, excluding VAT.
-        catalog_total = fields.Monetary(compute="_compute_catalog_total")
+        catalog_total = fields.Monetary(string="Catalog total", compute="_compute_catalog_total")
         # Cancellation requests on the order.
         cancellation_request_ids = fields.One2many(MODEL_CANCELLATION_REQUEST, "order_id")
         # When the advance must be paid; 3 days after sending by default, set by sales.

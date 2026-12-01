@@ -38,7 +38,7 @@ class AccountPayment(models.Model, AccountPaymentBase):
 
     if not TYPE_CHECKING:
         # online, bank_transfer or cash.
-        method = fields.Selection(METHOD_SELECTION, string="Collection Method")
+        method = fields.Selection(METHOD_SELECTION, string="Collection method")
         # Request the payment was reported against or applied to after review.
         payment_request_id = fields.Many2one(MODEL_PAYMENT_REQUEST, ondelete="restrict", index=True, copy=False)
         # When the customer transferred the funds or Sales received cash.

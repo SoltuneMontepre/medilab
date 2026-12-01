@@ -41,7 +41,7 @@ class PaymentCollection(models.TransientModel, PaymentCollectionBase):
         # Whether PayOS is enabled for generating a live checkout QR on the active payment request.
         payos_available = fields.Boolean(compute="_compute_qr_info")
         # Active PayOS checkout URL for the order's current payment request, when already created.
-        payos_checkout_url = fields.Char(compute="_compute_qr_info")
+        payos_checkout_url = fields.Char(string="PayOS checkout URL", compute="_compute_qr_info")
         # VietQR or PayOS QR block shown when bank transfer is selected so Sales can show or print it for the client.
         qr_html = fields.Html(compute="_compute_qr_info", sanitize=False)
 

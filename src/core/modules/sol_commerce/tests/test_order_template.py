@@ -146,6 +146,7 @@ class TestOrderTemplate(TemplateCase):
     def test_dialog_checks_source_and_saves_named_template(self):
         source = self.template_source()
         action = source.with_user(self.sales).action_save_as_template()
+        self.assertEqual(action["name"], "Save as template")
         wizard = (
             self.env[action["res_model"]]
             .with_user(self.sales)
