@@ -11,12 +11,13 @@ const here = dirname(fileURLToPath(import.meta.url));
 const ARROW_GAP = 4;
 const BAR_MARGIN = 6;
 const LABEL_GAP = 12;
-// Run in the page: puts a white box behind every label, which clears the lifelines and bars it crosses.
-const CLEAR_LABELS = `for (const label of document.querySelectorAll(".messageText,.loopText")) {
+// Run in the page: draws every label last, on a white box, which clears the lifelines and bars it crosses.
+const CLEAR_LABELS = `const labels = new Set([...document.querySelectorAll(".messageText,.loopText,.sectionTitle")].map((part) => part.closest("text")));
+for (const label of labels) {
   const box = label.getBBox();
   const back = document.createElementNS("http://www.w3.org/2000/svg", "rect");
   for (const [name, value] of [["x", box.x - 3], ["y", box.y], ["width", box.width + 6], ["height", box.height], ["fill", "#fff"]]) back.setAttribute(name, value);
-  label.parentNode.insertBefore(back, label);
+  label.ownerSVGElement.append(back, label);
 }`;
 const SCALE = 2;
 
