@@ -257,7 +257,9 @@ class SaleOrderPriority(models.Model, SaleOrderPriorityBase):
         for order in self:
             if order.priority_request != "requested" or not order.requested_date:
                 raise UserError(self.env._("Only a priority request with a requested date can be accepted."))
-            check = self.env[MODEL_TEST_REQUEST]._check_priority(order._test_ways(), order.requested_date)
+            check = self.env[MODEL_TEST_REQUEST]._check_priority(
+                order._test_ways(), order.requested_date, order._collection_start(order.expected_collection_date)
+            )
             if not check["feasible"]:
                 if check["date"]:
                     raise UserError(
