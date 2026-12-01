@@ -3,13 +3,8 @@ from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import format_datetime
 
-from odoo.addons.sol_commerce.constants.models import (
-    MODEL_QUOTATION_SEND,
-    MODEL_SALE_ORDER,
-    MODEL_SALE_ORDER_DISCOUNT,
-)
+from odoo.addons.sol_commerce.constants.models import MODEL_QUOTATION_SEND, MODEL_SALE_ORDER
 from odoo.addons.sol_commerce.constants.orders import (
     ADVANCE_FIXED,
     ADVANCE_FULL,
@@ -53,16 +48,6 @@ class QuotationSend(models.TransientModel, QuotationSendBase):
         currency_id = fields.Many2one(related="order_id.currency_id")
         # The quotation's totals before tax, of tax and with tax.
         tax_totals = fields.Json(related="order_id.tax_totals")
-        # Whether the quotation discount is a percentage or a fixed amount.
-        discount_type = fields.Selection(
-            [("percentage", "Percentage"), ("amount", "Fixed amount")],
-            string="Quotation Discount",
-            default="percentage",
-        )
-        # Percentage taken off the whole quotation as one discount line when Sales applies it.
-        discount_percentage = fields.Float(string="Discount (%)")
-        # Amount taken off the whole quotation as one discount line when Sales applies it.
-        discount_amount = fields.Monetary(string="Discount Amount")
         # How the customer pays, how much of it in advance, and when the rest is due.
         payment_method = fields.Selection(related="order_id.payment_method", readonly=False)
         advance_mode = fields.Selection(related="order_id.advance_mode", readonly=False)
@@ -119,9 +104,6 @@ class QuotationSend(models.TransientModel, QuotationSendBase):
             if not order or not wizard.payment_deadline:
                 wizard.email_body = False
                 continue
-            localized = order.with_context(lang=order._get_lang())
-            deadline = format_datetime(localized.env, wizard.payment_deadline)
-            code = order.name
             if wizard.on_credit or wizard.advance_mode == ADVANCE_NONE:
                 advance_amount = 0
             elif wizard.advance_mode == ADVANCE_FULL:
@@ -132,19 +114,7 @@ class QuotationSend(models.TransientModel, QuotationSendBase):
                 advance_amount = min(wizard.advance_value, order.amount_total)
             else:
                 advance_amount = 0
-            if advance_amount > 0:
-                wizard.email_body = localized.env._(
-                    "Quotation %(code)s is ready. Pay the advance of %(amount)s before %(deadline)s.",
-                    code=code,
-                    amount=order.currency_id.format(advance_amount),
-                    deadline=deadline,
-                )
-            else:
-                wizard.email_body = localized.env._(
-                    "Quotation %(code)s is ready. Accept it before %(deadline)s.",
-                    code=code,
-                    deadline=deadline,
-                )
+            wizard.email_body = order._quotation_sent_text(order.name, max(advance_amount, 0), wizard.payment_deadline)
 
     @api.depends("partner_id", "partner_id.email", "partner_id.phone")
     def _compute_partner_contact(self):
@@ -188,35 +158,6 @@ class QuotationSend(models.TransientModel, QuotationSendBase):
         latest = order._latest_payment_deadline()
         values.setdefault("payment_deadline", min(deadline, latest) if latest else deadline)
         return values
-
-    def _reopen(self):
-        return {
-            "type": "ir.actions.act_window",
-            "res_model": self._name,
-            "res_id": self.id,
-            "view_mode": "form",
-            "target": "new",
-            "name": self.env._("Send Quotation"),
-            "context": {"dialog_size": "extra-large", "partner_display_name_hide_company": True},
-        }
-
-    def action_apply_discount(self):
-        """Take the percentage or the amount off the whole quotation as one discount line, then show the new totals."""
-        self.ensure_one()
-        if self.discount_type == "amount":
-            if self.discount_amount <= 0 or self.discount_amount > self.order_id.amount_untaxed:
-                raise UserError(self.env._("Give a discount amount above zero and at most the untaxed total."))
-            values = {"discount_type": "amount", "discount_amount": self.discount_amount}
-        else:
-            if self.discount_percentage <= 0 or self.discount_percentage > 100:
-                raise UserError(self.env._("Give a quotation discount between 0 and 100%."))
-            values = {"discount_type": "so_discount", "discount_percentage": self.discount_percentage / 100}
-        self.env[MODEL_SALE_ORDER_DISCOUNT].create(
-            {"sale_order_id": self.order_id.id, **values}
-        ).action_apply_discount()
-        self.write({"discount_percentage": 0, "discount_amount": 0})
-        self._compute_email_body()
-        return self._reopen()
 
     def action_preview(self):
         """The quotation PDF as the customer would receive it now."""

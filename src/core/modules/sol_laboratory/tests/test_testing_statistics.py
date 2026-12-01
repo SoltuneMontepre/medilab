@@ -13,7 +13,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TESTING_STATISTIC,
     MODEL_TESTING_STATISTIC_PERIOD,
 )
-from odoo.addons.sol_laboratory.constants.statistics import STATISTICS_FROM, STATISTICS_TO
+from odoo.addons.sol_laboratory.constants.statistics import STATISTICS_FROM, STATISTICS_TO, TREND_FROM, TREND_TO
 
 MEASURES = ("completed", "on_time", "turnaround_days", "overdue", "retests", "bookings", "booked_hours")
 OCTOBER = ("2026-10-01", "2026-10-31")
@@ -244,4 +244,7 @@ class TestTestingStatistics(ResultCase):
 
         action = period.action_show()
 
-        self.assertEqual(action["context"], {STATISTICS_FROM: OCTOBER[0], STATISTICS_TO: OCTOBER[1]})
+        self.assertEqual(
+            action["context"],
+            {STATISTICS_FROM: OCTOBER[0], STATISTICS_TO: OCTOBER[1], TREND_FROM: OCTOBER[0], TREND_TO: OCTOBER[1]},
+        )

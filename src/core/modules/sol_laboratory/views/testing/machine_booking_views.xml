@@ -12,6 +12,8 @@
             >
                 <field name="at_risk" column_invisible="1" />
                 <field name="is_missed" column_invisible="1" />
+                <field name="can_book" column_invisible="1" />
+                <field name="can_propose" column_invisible="1" />
                 <field name="display_name" string="Sample Test" />
                 <field name="machine_id" />
                 <field name="method_id" optional="hide" />
@@ -30,6 +32,8 @@
                     decoration-success="status == 'done'"
                     decoration-danger="status == 'cancelled'"
                 />
+                <button name="action_book" type="object" string="Book Machine" class="btn-sm" invisible="status != 'proposed' or not can_book" />
+                <button name="action_book" type="object" string="Propose Booking" class="btn-sm" invisible="status != 'proposed' or not can_propose" />
             </list>
         </field>
     </record>
@@ -40,6 +44,10 @@
         <field name="arch" type="xml">
             <form create="0" duplicate="0">
                 <header>
+                    <field name="can_book" invisible="1" />
+                    <field name="can_propose" invisible="1" />
+                    <button name="action_book" type="object" string="Book Machine" invisible="status != 'proposed' or not can_book" />
+                    <button name="action_book" type="object" string="Propose Booking" invisible="status != 'proposed' or not can_propose" />
                     <button
                         name="action_approve"
                         type="object"

@@ -3,6 +3,7 @@ from odoo.tests import tagged
 
 from .order_case import OrderCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_TASK
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 QUOTATION_TASK_TYPE = "sol_commerce.task_type_order_quotation"
 
@@ -51,8 +52,9 @@ class TestOrderTasks(OrderCase):
         order = self.submitted_order()
         task = self.task_of(order)
 
-        task.with_user(self.other_sales).action_claim()
+        action = assert_instance(task.with_user(self.other_sales).action_claim(), dict)
 
+        self.assertEqual((action["res_model"], action["res_id"]), ("sale.order", order.id))
         self.assertEqual(order.user_id, self.other_sales)
         self.assertEqual(order.order_status, "claimed")
         self.assertEqual(task.assignee_id, self.other_person)

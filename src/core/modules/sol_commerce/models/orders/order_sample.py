@@ -10,6 +10,8 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_REGULATION,
     MODEL_SAMPLE_TYPE,
 )
+from odoo.addons.sol_laboratory.fields.written_text import WrittenChar
+from odoo.addons.sol_laboratory.services.translations import in_every_language
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_order_sample as OrderSampleBase
@@ -29,8 +31,9 @@ class OrderSample(models.Model, OrderSampleBase):
     if not TYPE_CHECKING:
         # The order.
         order_id = fields.Many2one(MODEL_SALE_ORDER, required=True, ondelete="cascade", index=True)
-        # Name the customer gives the sample, such as "Lavie bottled water 1 L".
-        customer_sample_name = fields.Char(string="Customer's Sample Name", required=True)
+        # Name the customer gives the sample, such as "Lavie bottled water 1 L", or its sample type's name in each
+        # language when the customer gave none.
+        customer_sample_name = WrittenChar(string="Customer's Sample Name", required=True, translate=True)
         # The sample type (nền mẫu), such as bottled drinking water.
         sample_type_id = fields.Many2one(MODEL_SAMPLE_TYPE, required=True, ondelete="restrict")
         # Whether the sample is solid, liquid, gas or semi-solid; empty for a sample created when the quotation is sent
@@ -99,7 +102,9 @@ class OrderSample(models.Model, OrderSampleBase):
             else:
                 lines.append(line._test_values())
         return {
-            "customer_sample_name": self.customer_sample_name,
+            "customer_sample_name": in_every_language(
+                self.env, lambda lang: self.with_context(lang=lang).customer_sample_name or ""
+            ),
             "sample_type_id": self.sample_type_id.id,
             "physical_state": self.physical_state,
             "regulation_id": self.regulation_id.id,

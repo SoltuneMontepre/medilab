@@ -1,3 +1,4 @@
+from contextlib import suppress
 from urllib.parse import quote
 
 from odoo import http
@@ -81,9 +82,11 @@ class Catalog(http.Controller):
         if not line_id or not str(line_id).isdigit():
             return request_env()["sale.order.line"]
         variant = product.product_variant_ids[:1]
-        return self._cart()._catalog_lines().filtered(
-            lambda item: bool(item.id == int(line_id) and item.product_id == variant)
-        )[:1]
+        return (
+            self._cart()
+            ._catalog_lines()
+            .filtered(lambda item: bool(item.id == int(line_id) and item.product_id == variant))[:1]
+        )
 
     @http.route("/catalog/add", type="http", auth="public", methods=["POST"], **FRONTEND_PAGE)
     def add(self, product_tmpl_id, quantity="1", buy_now=None, **kwargs):
@@ -213,10 +216,8 @@ class Catalog(http.Controller):
         """Keep the contact and the collection on the order, and a visitor's own details in the session."""
         contact_id = values.get("contact_id")
         if contact_id and contact_id.isdigit():
-            try:
+            with suppress(UserError):
                 order.set_portal_contact(int(contact_id))
-            except UserError:
-                pass
         order._save_portal_collection(values)
         visitor = {key: (values.get(key) or "").strip() for key in ("name", "email", "phone")}
         if request_env().user._is_public():

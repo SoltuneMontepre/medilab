@@ -32,7 +32,8 @@ export class TrendController extends Component {
   async openMeasure(measure) {
     const { searchModel, config } = this.env;
     const { dateField } = this.model.meta;
-    const range = this.model.data.range;
+    const { range, interval, seriesGroupBy } = this.model.data;
+    const domain = searchModel.globalDomain || [];
     const searchState = searchModel.exportState();
     searchState.query = searchState.query.filter(({ searchItemId }) => !GROUP_BY_TYPES.includes(searchModel.searchItems[searchItemId]?.type));
     const views = config.views.filter(([, type]) => type !== "trend");
@@ -44,13 +45,13 @@ export class TrendController extends Component {
         res_model: this.props.resModel,
         views,
         search_view_id: [searchModel.searchViewId, ""],
-        domain: range ? [...this.props.domain, ...this.model.rangeDomain(range).toList()] : this.props.domain,
+        domain: range ? [...domain, ...this.model.rangeDomain(range).toList()] : domain,
         context: {
           ...this.props.context,
           graph_measure: measure.name,
           graph_mode: "line",
           graph_stacked: false,
-          graph_groupbys: [`${dateField}:${this.model.interval}`, ...this.model.seriesGroupBy],
+          graph_groupbys: [`${dateField}:${interval}`, ...seriesGroupBy],
         },
       },
       { props: { globalState: { searchModel: JSON.stringify(searchState) } } },

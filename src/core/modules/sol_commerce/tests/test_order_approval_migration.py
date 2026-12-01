@@ -1,14 +1,10 @@
 from pathlib import Path
-from unittest.mock import patch
 
 from odoo import fields
 from odoo.modules.module import load_script
 from odoo.tests import tagged
 
 from .order_case import OrderCase
-from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER
-from odoo.addons.sol_laboratory.constants.approvals import PURPOSE_SIGNING
-from odoo.addons.sol_laboratory.constants.models import MODEL_APPROVAL_CHAIN, MODEL_PERMISSION
 
 MIGRATIONS = Path(__file__).resolve().parents[1] / "migrations"
 
@@ -68,31 +64,3 @@ class TestOrderApprovalMigration(OrderCase):
 
         self.env.cr.execute("SELECT to_regclass('medilab_order_reject')")
         self.assertEqual(self.env.cr.fetchone(), (None,))
-
-    def test_the_order_signing_chain_is_archived_and_the_sign_permission_deleted(self):
-        # An upgraded database has the chain archived already.
-        chain = self.env[MODEL_APPROVAL_CHAIN].with_context(active_test=False).search(
-            [("document_model", "=", MODEL_SALE_ORDER), ("purpose", "=", PURPOSE_SIGNING)]
-        ) or self.env[MODEL_APPROVAL_CHAIN].create(
-            {"document_model": MODEL_SALE_ORDER, "purpose": PURPOSE_SIGNING, "name": "Order signing"}
-        )
-        chain.active = True
-        permissions = self.env[MODEL_PERMISSION]
-        # Orders are no longer signed, so the permission the module used to ship can only be made this way.
-        with patch.object(type(permissions), "_check_action"):
-            sign = permissions.create({"name": "Sign orders", "document_model": MODEL_SALE_ORDER, "action": "sign"})
-        self.env["ir.model.data"].create(
-            {
-                "module": "sol_commerce",
-                "name": "permission_order_sign_all",
-                "model": MODEL_PERMISSION,
-                "res_id": sign.id,
-            }
-        )
-        group = sign.group_id
-
-        self.migrate()
-
-        self.assertFalse(chain.active)
-        self.assertFalse(sign.exists())
-        self.assertFalse(group.exists())

@@ -461,12 +461,12 @@
             <xpath expr="//field[@name='order_line']/kanban/control/create[@name='add_note_control']" position="replace" />
             <xpath expr="//field[@name='order_line']/kanban/control/button[@name='action_add_from_catalog']" position="replace" />
             <xpath expr="//div[@name='so_button_below_order_lines']/widget[@name='combo_menu']" position="replace" />
-            <!-- Discounts are given in the Send quotation dialog, with the prices the customer receives. -->
+            <!-- Discounts are given before the quotation is sent, by whoever may change the order. -->
             <xpath expr="//div[@name='so_button_below_order_lines']/button[@name='action_open_discount_wizard'][not(@disabled)]" position="attributes">
-                <attribute name="invisible">1</attribute>
+                <attribute name="invisible">locked or state != 'draft' or not order_can_edit</attribute>
             </xpath>
             <xpath expr="//div[@name='so_button_below_order_lines']/widget[@name='discount_menu']" position="attributes">
-                <attribute name="invisible">1</attribute>
+                <attribute name="invisible">locked or state != 'draft' or not order_can_edit</attribute>
             </xpath>
             <!-- Prices are whole đồng and lines are counted in whole units; package parts carry neither their own price,
                  quantity nor drag handle. -->
@@ -506,7 +506,8 @@
                 <attribute name="invisible">display_type or is_downpayment or linked_line_id or linked_virtual_id</attribute>
             </xpath>
             <xpath expr="//list[@name='sol_list']/field[@name='discount']" position="attributes">
-                <attribute name="column_invisible">1</attribute>
+                <attribute name="readonly">parent.state != 'draft'</attribute>
+                <attribute name="invisible">display_type or is_downpayment or linked_line_id or linked_virtual_id</attribute>
             </xpath>
             <xpath expr="//list[@name='sol_list']/control/create[@name='add_product_control']" position="attributes">
                 <attribute name="string">Add a parameter or package</attribute>
@@ -561,7 +562,7 @@
                     decoration-success="accreditation == 'accredited'"
                     decoration-info="accreditation == 'subcontracted'"
                     decoration-warning="accreditation == 'not_accredited'"
-                    optional="show"
+                    optional="hide"
                     invisible="display_type"
                 />
                 <field name="expected_sample_count" readonly="1" optional="show" invisible="display_type or linked_line_id or linked_virtual_id" />

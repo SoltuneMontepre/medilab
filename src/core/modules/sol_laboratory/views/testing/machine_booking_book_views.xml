@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_machine_booking_book_form" model="ir.ui.view">
+        <field name="name">medilab.machine.booking.book.form</field>
+        <field name="model">medilab.machine.booking.book</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="can_book" invisible="1" />
+                <field name="authorized_person_ids" invisible="1" />
+                <field name="available_machine_ids" invisible="1" />
+                <field name="reason_required" invisible="1" />
+                <div class="alert alert-info" role="status" invisible="can_book">
+                    The head of department approves the slot you propose before it is reserved.
+                </div>
+                <group>
+                    <field name="booking_id" readonly="1" string="Sample Test" />
+                    <field
+                        name="person_id"
+                        readonly="not can_book"
+                        required="can_book"
+                        domain="[('id', 'in', authorized_person_ids)]"
+                        options="{'no_create': True}"
+                    />
+                    <field name="reason" invisible="not reason_required" required="reason_required" />
+                    <field
+                        name="machine_id"
+                        invisible="not available_machine_ids"
+                        required="available_machine_ids"
+                        options="{'no_create': True}"
+                    />
+                    <field name="starts_at" />
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Book" class="btn-primary" invisible="not can_book" />
+                    <button name="action_confirm" type="object" string="Propose" class="btn-primary" invisible="can_book" />
+                    <button special="cancel" string="Discard" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

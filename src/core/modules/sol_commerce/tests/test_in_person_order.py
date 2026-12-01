@@ -30,6 +30,7 @@ class TestInPersonOrder(OrderCase):
         self.assertEqual(order.balance_due, "before_report")
 
     def test_sales_confirms_its_order_without_an_advance_without_the_customer_accepting(self):
+        self.allow_credit()
         order = self.sales_order(advance_method="none", user_id=self.head.id)
         order.with_user(self.head).action_send_quotation()
 
@@ -37,8 +38,8 @@ class TestInPersonOrder(OrderCase):
 
         self.assertEqual(order.order_status, "confirmed")
         self.assertEqual(order._latest_quotation().status, "accepted")
-        # The balance requested on confirmation is no advance.
         self.assertEqual(order.quotation_follow_up, "accepted")
+        self.assertTrue(order.on_credit)
 
     def test_paying_the_advance_at_the_counter_lets_sales_confirm(self):
         order = self.sales_order()
@@ -52,6 +53,7 @@ class TestInPersonOrder(OrderCase):
         self.assertEqual(order.order_status, "confirmed")
 
     def test_a_portal_order_without_an_advance_still_waits_for_the_customer(self):
+        self.allow_credit()
         order = self.make_quotable_order()
         order.write({"advance_method": "none", "user_id": self.head.id})
         order.with_user(self.head).action_send_quotation()

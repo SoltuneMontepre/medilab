@@ -30,8 +30,8 @@ else:
 # task. It is completed when it is first approved, which the lab head sending its result back or a correction does not
 # move. It is overdue at a month's end when its due date has passed, it reached a department by then, and it was
 # neither approved nor cancelled by then; a test whose sample its department has not scanned, is on hold or waits for
-# payment has reached none. A row's id is its source's id and kind, times 1000 plus the month end an overdue row
-# counts at.
+# payment has reached none. A row's id is its source's id and kind, times one more than the number of month ends,
+# plus the month end an overdue row counts at.
 # ponytail: the CTEs read every task and test for each read; bound them by the period if reports slow down.
 QUERY = """
 WITH departments AS (
@@ -48,7 +48,7 @@ tests AS (
       JOIN medilab_sample sample ON sample.id = test.sample_id
       LEFT JOIN departments department ON department.sample_test_id = test.id
 )
-SELECT (test.id::bigint * 4) * 1000 AS id, 'completed' AS kind, test.approved_at AS date, test.department_id,
+SELECT (test.id::bigint * 4) * %(slots)s AS id, 'completed' AS kind, test.approved_at AS date, test.department_id,
        NULL::integer AS person_id, test.id AS sample_test_id, 1 AS completed,
        100.0 * (test.approved_at <= test.due_date)::int AS on_time,
        EXTRACT(EPOCH FROM test.approved_at - test.received_at) / 86400 AS turnaround_days,
@@ -56,7 +56,7 @@ SELECT (test.id::bigint * 4) * 1000 AS id, 'completed' AS kind, test.approved_at
   FROM tests test
  WHERE test.approved_at >= %(start)s AND test.approved_at < %(end)s
 UNION ALL
-SELECT (test.id::bigint * 4 + 1) * 1000 + snapshot.position, 'overdue', snapshot.at - INTERVAL '1 second',
+SELECT (test.id::bigint * 4 + 1) * %(slots)s + snapshot.position, 'overdue', snapshot.at - INTERVAL '1 second',
        test.department_id, NULL, test.id, 0, NULL, NULL, 1, 0, 0, 0.0
   FROM tests test
   JOIN unnest(%(snapshots)s::timestamp[]) WITH ORDINALITY AS snapshot(at, position)
@@ -65,7 +65,7 @@ SELECT (test.id::bigint * 4 + 1) * 1000 + snapshot.position, 'overdue', snapshot
    AND (test.approved_at IS NULL OR test.approved_at >= snapshot.at)
    AND (test.cancelled_at IS NULL OR test.cancelled_at >= snapshot.at)
 UNION ALL
-SELECT (result.id::bigint * 4 + 2) * 1000, 'retest', result.entered_at, test.department_id, NULL, test.id,
+SELECT (result.id::bigint * 4 + 2) * %(slots)s, 'retest', result.entered_at, test.department_id, NULL, test.id,
        0, NULL, NULL, 0, 1, 0, 0.0
   FROM medilab_test_result result
   JOIN tests test ON test.id = result.sample_test_id
@@ -79,7 +79,7 @@ SELECT (result.id::bigint * 4 + 2) * 1000, 'retest', result.entered_at, test.dep
            AND (earlier.entered_at, earlier.id) < (result.entered_at, result.id)
        )
 UNION ALL
-SELECT (booking.id::bigint * 4 + 3) * 1000, 'booking', booking.starts_at, booking.department_id, booking.person_id,
+SELECT (booking.id::bigint * 4 + 3) * %(slots)s, 'booking', booking.starts_at, booking.department_id, booking.person_id,
        booking.sample_test_id, 0, NULL, NULL, 0, 0, 1, EXTRACT(EPOCH FROM booking.ends_at - booking.starts_at) / 3600
   FROM medilab_machine_booking booking
  WHERE booking.status != 'cancelled' AND booking.starts_at >= %(start)s AND booking.starts_at < %(end)s
@@ -148,9 +148,17 @@ class TestingStatistic(models.Model, TestingStatisticBase):
         start, end = self._period_bounds()
         tasks = self.env[MODEL_TASK].sudo()
         testing_tasks = tasks._search(tasks._testing_domain()).subselect()
+        month_ends = self._month_ends()
         return SQL(
             "(%s)",
-            SQL(QUERY, start=start, end=end, snapshots=self._month_ends(), testing_tasks=testing_tasks),
+            SQL(
+                QUERY,
+                start=start,
+                end=end,
+                snapshots=month_ends,
+                slots=len(month_ends) + 1,
+                testing_tasks=testing_tasks,
+            ),
             to_flush=super()._table_sql._sql_tuple[2],
         )
 
@@ -185,6 +193,6 @@ class TestingStatistic(models.Model, TestingStatisticBase):
         now = fields.Datetime.now()
         ends = [self.env[MODEL_SAMPLE]._company_datetime(day, 0) for day in days]
         passed = [end for end in ends if end <= now]
-        if len(passed) < len(ends) and self._period_bounds()[0] < now:
+        if len(passed) < len(ends) and self._period_bounds()[0] < now and now not in passed:
             passed.append(now)
         return passed

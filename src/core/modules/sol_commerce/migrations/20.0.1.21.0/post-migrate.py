@@ -3,7 +3,7 @@ def migrate(cr, _version):
     cr.execute(
         """
         UPDATE medilab_task task
-           SET place = task.note, note = NULL
+           SET place = task.note->>'en_US', note = NULL
           FROM medilab_task_type task_type
          WHERE task.type_id = task_type.id
            AND task_type.code = 'sample_collection'

@@ -1,11 +1,13 @@
 from odoo.fields import Command
 from odoo.tests import tagged
+from odoo.tools.misc import formatLang
 
 from .invoicing_case import InvoicingCase
-from odoo.addons.sol_laboratory.constants.models import MODEL_PERSON, MODEL_ROLE, MODEL_TASK
+from odoo.addons.sol_laboratory.constants.models import MODEL_PERSON, MODEL_RES_LANG, MODEL_ROLE, MODEL_TASK
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
 
 POSTING_TASK_TYPE = "sol_commerce.task_type_invoice_posting"
+PAYMENT_TASK_TYPE = "sol_commerce.task_type_payment_review"
 
 
 @tagged("post_install", "-at_install")
@@ -72,3 +74,24 @@ class TestInvoiceTasks(InvoicingCase):
         payment.action_reject_payment()
 
         self.assertEqual(task.status, "cancelled")
+
+    def test_the_payment_task_reads_in_each_language_with_the_amount_now(self):
+        self.env[MODEL_RES_LANG]._activate_lang("vi_VN")
+        self.env.ref(PAYMENT_TASK_TYPE).update_field_translations("name", {"vi_VN": "Xác nhận thanh toán"})
+        invoice = self.sales_draft()
+        invoice.action_post()
+        payment = (
+            self.env["account.payment"]
+            .with_user(self.sales)
+            .with_context(lang="vi_VN")
+            .sudo()
+            .create_pending_payment(invoice, invoice.amount_residual, "bank_transfer")
+        )
+        task = self.task_of(payment)
+
+        payment.with_user(self.accountant).sudo().amount = invoice.amount_residual / 2
+
+        reference = payment.memo or payment.partner_id.name
+        for lang, type_name in (("en_US", "Payment confirmation"), ("vi_VN", "Xác nhận thanh toán")):
+            amount = formatLang(self.env(context={"lang": lang}), payment.amount, currency_obj=payment.currency_id)
+            self.assertEqual(task.with_context(lang=lang).name, f"{type_name}: {reference}, {amount}")

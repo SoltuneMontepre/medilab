@@ -131,7 +131,7 @@ flowchart TD
 
 - **Trigger:** a testing task enters the queue of its department.
 - **Result:** the test is assigned to an authorized person and booked in its agreed way once the head approves the booking, reserving required locations and a fit machine only when needed.
-- **Stories:** US-HD01, US-HD02, US-HD03, US-HD05, US-HD19, US-LH07, US-LH08, US-LH09, US-T01, US-T02, US-T04, US-T21, US-T31.
+- **Stories:** US-HD01, US-HD02, US-HD03, US-HD05, US-HD19, US-HD21, US-LH07, US-LH08, US-LH09, US-T01, US-T02, US-T04, US-T21, US-T31.
 - **Features:** [F-23](../reports/feature-list/readme.md#f-23-task-assignment-and-claiming), [F-24](../reports/feature-list/readme.md#f-24-booking-proposal-and-head-approval), [F-25](../reports/feature-list/readme.md#f-25-schedules-and-reminders), [F-26](../reports/feature-list/readme.md#f-26-room-booking-with-the-machine), [F-60](../reports/feature-list/readme.md#f-60-proposed-slot-for-testers).
 - **States:** sample test waiting → assigned → testing; booking proposed → scheduled → in progress → done, with machine reservations only when needed.
 - **Starts from:** received samples with selected ways and department tasks, authorized people and available required resources.

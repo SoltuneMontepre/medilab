@@ -12,7 +12,7 @@ const formatters = registry.category("formatters");
 // How a period reads on the axis and in full.
 const SHORT_LABELS = {
   day: (date) => date.toLocaleString({ day: "numeric", month: "short" }),
-  week: (date) => _t("W%(week)s", { week: date.weekNumber }),
+  week: (date) => _t("W%(week)s", { week: date.localWeekNumber }),
   month: (date) => date.toLocaleString({ month: "short", year: "2-digit" }),
   quarter: (date) => _t("Q%(quarter)s %(year)s", { quarter: date.quarter, year: date.year }),
   year: (date) => String(date.year),
@@ -20,7 +20,7 @@ const SHORT_LABELS = {
 const LONG_LABELS = {
   ...SHORT_LABELS,
   day: (date) => date.toLocaleString({ day: "numeric", month: "long", year: "numeric" }),
-  week: (date) => _t("Week %(week)s, %(year)s", { week: date.weekNumber, year: date.weekYear }),
+  week: (date) => _t("Week %(week)s, %(year)s", { week: date.localWeekNumber, year: date.localWeekYear }),
   month: (date) => date.toLocaleString({ month: "long", year: "numeric" }),
 };
 

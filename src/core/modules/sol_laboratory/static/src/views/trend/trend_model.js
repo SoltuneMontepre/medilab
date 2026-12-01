@@ -1,6 +1,7 @@
 import { Domain } from "@web/core/domain";
 import { _t } from "@web/core/l10n/translation";
 import { deserializeDate, deserializeDateTime, serializeDate, serializeDateTime } from "@web/core/l10n/dates";
+import { KeepLast } from "@web/core/utils/concurrency";
 import { Model } from "@web/model/model";
 import { COUNT } from "./trend_arch_parser";
 
@@ -9,18 +10,25 @@ const { DateTime } = luxon;
 export const INTERVALS = ["day", "week", "month", "quarter", "year"];
 // Aggregators whose empty period is zero; any other, such as an average, leaves the period without a value.
 const ADDITIVE = ["sum", "count", "count_distinct"];
+const DATE_TYPES = ["date", "datetime"];
+// The first and last day a report shows without a date filter, as ISO dates, such as a chosen period's.
+export const RANGE_FROM = "trend_date_from";
+export const RANGE_TO = "trend_date_to";
 
 // Reads one value per measure and period of the date field, in total and per group of the search's group-bys.
 export class TrendModel extends Model {
   setup(params) {
     this.meta = params;
     this.searchParams = null;
-    this.data = { periods: [], cards: [], range: null, interval: "month" };
+    this.keepLast = new KeepLast();
+    this.data = { periods: [], cards: [], range: null, interval: "month", seriesGroupBy: [] };
   }
 
+  // A later search replaces an earlier one still loading, so the cards never mix two searches.
   async load(searchParams) {
+    const data = await this.keepLast.add(this.fetch(searchParams));
     this.searchParams = searchParams;
-    this.data = await this.fetch();
+    this.data = data;
   }
 
   hasData() {
@@ -32,8 +40,8 @@ export class TrendModel extends Model {
   }
 
   // The interval of a search group-by on the date field, or a month.
-  get interval() {
-    for (const spec of this.searchParams.groupBy) {
+  intervalOf(searchParams) {
+    for (const spec of searchParams.groupBy) {
       const [fieldName, interval] = spec.split(":");
       if (fieldName === this.meta.dateField) {
         return INTERVALS.includes(interval) ? interval : "month";
@@ -42,26 +50,24 @@ export class TrendModel extends Model {
     return "month";
   }
 
-  get seriesGroupBy() {
-    return this.searchParams.groupBy.filter((spec) => spec.split(":")[0] !== this.meta.dateField);
+  seriesGroupByOf(searchParams) {
+    return searchParams.groupBy.filter((spec) => spec.split(":")[0] !== this.meta.dateField);
   }
 
-  // The last months of the arch when the search does not filter the date field, else none.
-  get defaultRange() {
-    const leaves = this.dateLeaves(this.searchParams.domain);
-    if (leaves.length) {
+  // Without a filter on any date of the records: the days the context names, else the last months of the arch.
+  defaultRangeOf(searchParams) {
+    const filtersDates = new Domain(searchParams.domain)
+      .toList()
+      .some((leaf) => Array.isArray(leaf) && DATE_TYPES.includes(this.meta.fields[leaf[0]]?.type));
+    if (filtersDates) {
       return null;
+    }
+    const { [RANGE_FROM]: from, [RANGE_TO]: to } = searchParams.context;
+    if (from && to) {
+      return { start: DateTime.fromISO(from), end: DateTime.fromISO(to).plus({ days: 1 }) };
     }
     const end = DateTime.local().startOf("month").plus({ months: 1 });
     return { start: end.minus({ months: this.meta.months }), end };
-  }
-
-  get domain() {
-    const range = this.defaultRange;
-    if (!range) {
-      return this.searchParams.domain;
-    }
-    return Domain.and([this.searchParams.domain, this.rangeDomain(range)]).toList();
   }
 
   rangeDomain({ start, end }) {
@@ -86,10 +92,10 @@ export class TrendModel extends Model {
   }
 
   // The first and last day the search's own date conditions allow, where they say.
-  searchBounds() {
+  searchBounds(searchParams) {
     let lower = null;
     let upper = null;
-    for (const [, operator, value] of this.dateLeaves(this.searchParams.domain)) {
+    for (const [, operator, value] of this.dateLeaves(searchParams.domain)) {
       const date = typeof value === "string" ? this.parseDate(value) : null;
       if (!date) {
         continue;
@@ -107,25 +113,24 @@ export class TrendModel extends Model {
   }
 
   // Weeks start on the day of the user's language, as Odoo groups them.
-  startOfPeriod(date) {
-    return date.startOf(this.interval, { useLocaleWeeks: true });
+  startOfPeriod(date, interval) {
+    return date.startOf(interval, { useLocaleWeeks: true });
   }
 
-  periodsBetween(first, last) {
-    const unit = this.interval;
+  periodsBetween(first, last, interval) {
     const periods = [];
-    for (let period = this.startOfPeriod(first); period <= last; period = period.plus({ [`${unit}s`]: 1 })) {
+    for (let period = this.startOfPeriod(first, interval); period <= last; period = period.plus({ [`${interval}s`]: 1 })) {
       periods.push(period);
     }
     return periods;
   }
 
-  periodKey(groupValue) {
+  periodKey(groupValue, interval) {
     if (!groupValue) {
       return null;
     }
     const start = this.parseDate(groupValue[0]);
-    return start ? this.startOfPeriod(start).toISODate() : null;
+    return start ? this.startOfPeriod(start, interval).toISODate() : null;
   }
 
   fieldOf(measure) {
@@ -155,26 +160,27 @@ export class TrendModel extends Model {
     return String(value);
   }
 
-  async fetch() {
+  async fetch(searchParams) {
     const { measures, resModel } = this.meta;
-    const dateSpec = `${this.meta.dateField}:${this.interval}`;
-    const seriesSpecs = this.seriesGroupBy;
+    const interval = this.intervalOf(searchParams);
+    const dateSpec = `${this.meta.dateField}:${interval}`;
+    const seriesSpecs = this.seriesGroupByOf(searchParams);
+    const range = this.defaultRangeOf(searchParams);
+    const { lower, upper } = this.searchBounds(searchParams);
     const aggregates = measures.map((measure) => (measure.name === COUNT ? COUNT : `${measure.name}:${this.aggregateOf(measure)}`));
-    const domain = this.domain;
-    const context = this.searchParams.context;
+    const domain = range ? Domain.and([searchParams.domain, this.rangeDomain(range)]).toList() : searchParams.domain;
+    const { context } = searchParams;
     const read = (groupBy) => this.orm.formattedReadGroup(resModel, domain, groupBy, [...new Set([COUNT, ...aggregates])], { context });
     const [totals, grouped] = await Promise.all([read([dateSpec]), seriesSpecs.length ? read([dateSpec, ...seriesSpecs]) : Promise.resolve([])]);
 
-    const range = this.defaultRange;
     let periods = [];
     const keys = totals
-      .map((group) => this.periodKey(group[dateSpec]))
+      .map((group) => this.periodKey(group[dateSpec], interval))
       .filter(Boolean)
       .sort();
     if (range) {
-      periods = this.periodsBetween(range.start, range.end.minus({ milliseconds: 1 }));
+      periods = this.periodsBetween(range.start, range.end.minus({ milliseconds: 1 }), interval);
     } else {
-      const { lower, upper } = this.searchBounds();
       const first = lower || (keys.length && DateTime.fromISO(keys[0]));
       // Periods after the current one show only when they have records.
       const lastRecord = keys.length ? DateTime.fromISO(keys[keys.length - 1]) : null;
@@ -184,7 +190,7 @@ export class TrendModel extends Model {
         last = lastRecord && lastRecord > now ? DateTime.max(lastRecord, now) : now;
       }
       if (first && last && first <= last) {
-        periods = this.periodsBetween(first, last);
+        periods = this.periodsBetween(first, last, interval);
       }
     }
     const index = new Map(periods.map((period, position) => [period.toISODate(), position]));
@@ -194,7 +200,7 @@ export class TrendModel extends Model {
       const valuesOf = (groups) => {
         const values = periods.map(() => empty);
         for (const group of groups) {
-          const at = index.get(this.periodKey(group[dateSpec]));
+          const at = index.get(this.periodKey(group[dateSpec], interval));
           const value = group[aggregates[position]];
           if (at !== undefined && typeof value === "number") {
             values[at] = value;
@@ -216,6 +222,6 @@ export class TrendModel extends Model {
         series: [...series].map(([label, groups]) => ({ label, values: valuesOf(groups) })),
       };
     });
-    return { periods, cards, range, interval: this.interval };
+    return { periods, cards, range, interval, seriesGroupBy: seriesSpecs };
   }
 }
