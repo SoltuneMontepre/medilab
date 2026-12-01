@@ -51,32 +51,34 @@ class MedilabPortalHome(CustomerPortal):
         settings = cards.filtered(
             lambda entry: entry.is_config_card and entry != support and not entry.placeholder_count
         )
-        documents = []
-        for entry in cards - settings:
-            if entry == support:
-                if customer:
-                    documents.append(self._portal_home_card(entry))
-                continue
-            if not entry.placeholder_count:
-                continue
-            count = self._portal_home_count(entry.placeholder_count)
-            if count or entry.placeholder_count in always:
-                awaiting = None
-                if entry.placeholder_count == DISPATCH_COUNTER:
-                    awaiting = dispatches._portal_awaiting_receipt_count(user)
-                documents.append(self._portal_home_card(entry, count, awaiting))
+        documents = [self._portal_home_card(support)] if support and customer and support in cards else []
+        for entry in (cards - settings - (support or cards.browse())).filtered("placeholder_count"):
+            card = self._portal_home_document(entry, always)
+            if card:
+                documents.append(card)
         documents.sort(key=lambda card: self._portal_home_rank(card["entry"]))
-        alerts = []
-        for entry in entries_by_category.get("alert", []):
-            count = entry.placeholder_count and self._portal_home_count(entry.placeholder_count)
-            if count:
-                alerts.append(self._portal_home_card(entry, count))
+        alerts = [
+            self._portal_home_card(entry, count)
+            for entry in entries_by_category.get("alert", [])
+            if entry.placeholder_count and (count := self._portal_home_count(entry.placeholder_count))
+        ]
         return {
             "home_customer": customer,
             "home_documents": documents,
             "home_settings": [self._portal_home_card(entry) for entry in settings._filter_visible_portal_cards()],
             "home_alerts": alerts,
         }
+
+    def _portal_home_document(self, entry, always):
+        """The card of a counted entry, or None when it has no document and need not show without one."""
+        count = self._portal_home_count(entry.placeholder_count)
+        if not count and entry.placeholder_count not in always:
+            return None
+        awaiting = None
+        if entry.placeholder_count == DISPATCH_COUNTER:
+            env = request_env()
+            awaiting = env[MODEL_SUBCONTRACT_DISPATCH]._portal_awaiting_receipt_count(env.user)
+        return self._portal_home_card(entry, count, awaiting)
 
     def _portal_home_card(self, entry, count=None, awaiting=None):
         return {
