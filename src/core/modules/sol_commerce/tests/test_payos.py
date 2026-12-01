@@ -1,3 +1,5 @@
+import hashlib
+import hmac
 import json
 import os
 import threading
@@ -206,7 +208,7 @@ class TestPayos(AuditLookup, InvoicingCase):
         with self.assertRaises(AccessError):
             self.env["payment.provider"].with_user(customer).search([])
 
-    def test_a_null_field_is_left_out_of_the_signature(self):
+    def test_a_null_field_is_signed_as_an_empty_value(self):
         client = PayosClient("id", "key", CHECKSUM)
         data = {
             "amount": 1000,
@@ -214,10 +216,13 @@ class TestPayos(AuditLookup, InvoicingCase):
             "orderCode": 1,
             "reference": "FT",
             "counterAccountNumber": None,
+            "virtualAccount": False,
         }
+        raw = "amount=1000&code=00&counterAccountNumber=&orderCode=1&reference=FT&virtualAccount=false"
+        signature = hmac.new(CHECKSUM.encode(), raw.encode(), hashlib.sha256).hexdigest()
 
-        self.assertTrue(client.matches(data, client.signature(data)))
-        self.assertNotEqual(client.signature(data), client.signature({**data, "counterAccountNumber": ""}))
+        self.assertEqual(client.signature(data), signature)
+        self.assertTrue(client.matches(data, signature))
 
     def test_a_link_that_payos_already_created_is_reused_after_a_timeout(self):
         transaction = self.transaction()
@@ -420,7 +425,16 @@ class TestPayos(AuditLookup, InvoicingCase):
             [("item_key", "=", transaction.reference), ("job_id.key", "=", "payos.calls")]
         )
 
-    def test_only_a_404_creates_a_link(self):
+    def test_only_a_missing_order_creates_a_link(self):
+        # PayOS answers a missing order with HTTP 200 and code 101; HTTP 404 means the same.
+        for status, body in (
+            (404, {"code": "404", "desc": "Not Found"}),
+            (200, {"code": "101", "desc": "Mã thanh toán không tồn tại", "data": None}),
+        ):
+            with self.subTest(code=body["code"]):
+                self.assert_a_missing_order_creates_a_link(status, body)
+
+    def assert_a_missing_order_creates_a_link(self, status, missing):
         transaction = self.transaction()
         item = self.calls_item(transaction)
         order_code = int(transaction.reference)
@@ -430,7 +444,7 @@ class TestPayos(AuditLookup, InvoicingCase):
         def request(method, url, json=None, headers=None, timeout=None):
             calls.append(method)
             if method == "GET":
-                return self.payos_response(404, {"code": "404", "desc": "Not Found"})
+                return self.payos_response(status, missing)
             return self.payos_response(
                 200,
                 {

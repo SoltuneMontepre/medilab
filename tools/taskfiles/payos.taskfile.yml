@@ -1,0 +1,11 @@
+version: "3"
+
+vars:
+  PAYOS_DOPPLER_CONFIG: infra
+  PAYOS_WEBHOOK_URL: https://lims.soltunemontepre.tech/payment/payos/webhook
+
+tasks:
+  payos:webhook:
+    desc: "Register Odoo's PayOS webhook URL on the payment channel of the infra keys"
+    cmds:
+      - doppler run --project {{.DOPPLER_PROJECT}} --config {{.PAYOS_DOPPLER_CONFIG}} -- python tools/scripts/payos_webhook.py {{.PAYOS_WEBHOOK_URL}}

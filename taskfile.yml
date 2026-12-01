@@ -40,6 +40,10 @@ includes:
     taskfile: tools/taskfiles/onlyoffice.taskfile.yml
     dir: .
     flatten: true
+  payos:
+    taskfile: tools/taskfiles/payos.taskfile.yml
+    dir: .
+    flatten: true
   sync:
     taskfile: tools/taskfiles/sync.taskfile.yml
     dir: .
