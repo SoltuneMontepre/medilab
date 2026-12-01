@@ -2049,8 +2049,8 @@ model TaskMovedOutBy {
 model CalendarEvent {
   /// Row identifier.
   id        Int             @id @default(autoincrement())
-  /// Title shown on the calendar.
-  name      String          @db.VarChar
+  /// Title shown on the calendar, in each language.
+  name      Json
   /// Start of the event.
   start     DateTime
   /// End of the event.
@@ -2908,6 +2908,10 @@ model Message {
   subject          String?           @db.VarChar
   /// Text of the notification.
   body             String?           @db.Text
+  /// Title of a notification the system writes, in each language; empty for a title of codes only.
+  reader_subject   Json?
+  /// Text of a notification the system writes, in each language.
+  reader_body      Json?
   /// Unique key that stops the same notification being created twice, such as booking:42:reminder.
   notification_key String?           @db.VarChar
   /// The phone the message or the note was posted from; empty for one posted on the web.
@@ -3131,8 +3135,8 @@ model ArchiveFile {
 model LaboratoryFolder {
   /// Row identifier.
   id               Int       @id @default(autoincrement())
-  /// Name people see.
-  name             String    @db.VarChar
+  /// Name people see, in each language.
+  name             Json
   /// Name of the folder, in Unicode NFC, unique for its owner.
   root             String    @db.VarChar
   /// The user who owns the folder.
