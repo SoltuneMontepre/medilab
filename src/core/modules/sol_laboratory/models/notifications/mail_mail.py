@@ -9,6 +9,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MAIL_NOTIFICATION,
     MODEL_RES_PARTNER,
 )
+from odoo.addons.sol_laboratory.services.translations import in_every_language
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_mail_mail as MailMailBase
@@ -80,6 +81,29 @@ class MailMail(models.Model, MailMailBase):
                 email["reply_to"] = self.notice_reply_to
         return emails
 
+    def _sent_note(self):
+        """The audit note of the sent email in a language, as a function of the language: the subject its recipient
+        read, or else its event."""
+        subject, event = self.subject, self.sudo().mail_message_id.subtype_id
+
+        def note(lang):
+            return self.with_context(lang=lang).env._(
+                "Email sent: %s", subject or event.with_context(lang=lang).name or ""
+            )
+
+        return note
+
+    def _not_sent_note(self, reason, failure_type):
+        """The audit note of an email the mail server refused, as a function of the language. Without a reason, Odoo's
+        failure type is shown by its label, not its code."""
+
+        def note(lang):
+            env = self.with_context(lang=lang).env
+            types = dict(env[MODEL_MAIL_NOTIFICATION]._fields["failure_type"]._description_selection(env))
+            return env._("Email not sent: %s", reason or types.get(failure_type, failure_type))
+
+        return note
+
     def _has_bounced_recipient(self):
         self.ensure_one()
         if any(self.recipient_ids.mapped("email_bounced")):
@@ -87,9 +111,9 @@ class MailMail(models.Model, MailMailBase):
         addresses = {email.strip().lower() for _name, email in getaddresses([self.email_to or ""]) if email}
         return bool(
             addresses
-            and self.env[MODEL_RES_PARTNER].sudo().search_count(
-                [("email_bounced", "=", True), ("email", "in", list(addresses))]
-            )
+            and self.env[MODEL_RES_PARTNER]
+            .sudo()
+            .search_count([("email_bounced", "=", True), ("email", "in", list(addresses))])
         )
 
     def _postprocess_sent_message(self, success_pids, success_emails, failure_reason=False, failure_type=None):
@@ -99,16 +123,11 @@ class MailMail(models.Model, MailMailBase):
         for mail in self:
             document = mail.mail_message_id._audit_document()
             if failure_type and not success_pids and not success_emails:
-                # Without a reason, Odoo's failure type is shown by its label, not its code.
-                types = dict(self.env[MODEL_MAIL_NOTIFICATION]._fields["failure_type"]._description_selection(self.env))
-                reason = failure_reason or types.get(failure_type, failure_type)
-                entries._log_event("error", self.env._("Email not sent: %s", reason), document)
-            else:
                 entries._log_event(
-                    "integration",
-                    self.env._("Email sent: %s", mail.subject or mail.mail_message_id.subtype_id.name or ""),
-                    document,
+                    "error", in_every_language(self.env, mail._not_sent_note(failure_reason, failure_type)), document
                 )
+            else:
+                entries._log_event("integration", in_every_language(self.env, mail._sent_note()), document)
         return super()._postprocess_sent_message(
             success_pids, success_emails, failure_reason=failure_reason, failure_type=failure_type
         )

@@ -15,6 +15,7 @@ from . import (
     test_asset_bundle_cookies,
     test_asset_revision,
     test_audit_access,
+    test_audit_change_text,
     test_audit_downloads,
     test_audit_files,
     test_audit_history,

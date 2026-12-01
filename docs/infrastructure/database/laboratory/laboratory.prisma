@@ -1252,7 +1252,7 @@ model TestResult {
   sample_test_id Int
   /// True for the result reported to the customer: the latest one entered for the sample test.
   is_reported    Boolean          @default(false)
-  /// Measured value, in unit_id, stored exactly; 0 for a text result, whose text is the result.
+  /// Measured value, in unit_id, stored exactly; empty until the tester enters it, which is not zero, and for a text result without a measured number.
   value          Decimal? @db.Decimal
   /// Decimals the value shows, between 0 and 15, such as 2 for 0.50, copied from the way of testing and correctable by the lab QA.
   value_decimals Int?
@@ -2739,8 +2739,8 @@ model AuditEntry {
   parent_id      Int?
   /// The job run that acted, when a MediLab job acted; empty for another Odoo cron.
   job_run_id     Int?
-  /// What happened, for actions without field changes, such as an integration error.
-  note           String?       @db.Text
+  /// What happened, for actions without field changes, such as an integration error, in each language.
+  note           Json?
   /// The Odoo user who acted.
   user           User?         @relation("AuditUser", fields: [user_id], references: [id], onDelete: Restrict)
   /// The job run that acted.

@@ -5910,6 +5910,8 @@ msgstr "Việc tiếp theo"
 
 #. module: sol_laboratory
 #. odoo-javascript
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/audit_change.py:0
 #: code:addons/sol_laboratory/static/src/views/trend/trend_model.js:0
 msgid "No"
 msgstr "Không"
@@ -16034,6 +16036,8 @@ msgstr "Hãy nhập ít nhất %s ký tự của tên hoặc tên đăng nhập.
 
 #. module: sol_laboratory
 #. odoo-javascript
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/audit_change.py:0
 #: code:addons/sol_laboratory/static/src/views/trend/trend_model.js:0
 msgid "Yes"
 msgstr "Có"
@@ -22260,3 +22264,13 @@ msgstr "Bản Nháp Phiếu Kết Quả"
 #: model:ir.model.fields,field_description:sol_laboratory.field_mail_message__reader_subject
 msgid "Notice Title"
 msgstr "Tiêu đề của thông báo"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_change__old_text
+msgid "Before"
+msgstr "Trước"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_change__new_text
+msgid "After"
+msgstr "Sau"
