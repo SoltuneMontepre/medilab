@@ -286,6 +286,28 @@ msgid "2 bottles of 500 mL"
 msgstr "2 chai 500 mL"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid "<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>Dispatches"
+msgstr ""
+"<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>Phiếu "
+"Gửi Thầu Phụ"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid "<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>Confirm Receipt"
+msgstr "<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>Xác nhận đã nhận"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
+msgid "<i class=\"oi me-1\" data-icon=\"filter_alt\" aria-hidden=\"true\"/>Filter"
+msgstr "<i class=\"oi me-1\" data-icon=\"filter_alt\" aria-hidden=\"true\"/>Lọc"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid "<i class=\"oi me-1\" data-icon=\"save\" aria-hidden=\"true\"/>Enter"
+msgstr "<i class=\"oi me-1\" data-icon=\"save\" aria-hidden=\"true\"/>Nhập"
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_calendar_event_form_quick_create_location
 msgid ""
 "<i class=\"oi oi-filled\" data-icon=\"meeting_room\" title=\"Booked "
@@ -869,6 +891,11 @@ msgstr "Tất cả nhiệm vụ"
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_permission__scope__all
 msgid "All records"
 msgstr "Mọi bản ghi"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
+msgid "All statuses"
+msgstr "Tất cả trạng thái"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -1667,6 +1694,11 @@ msgstr "Phút Hết Hạn Nhận"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_item__claimed_at
 msgid "Claimed At"
 msgstr "Nhận Lúc"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
+msgid "Clear the filter"
+msgstr "Bỏ bộ lọc"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -5830,6 +5862,11 @@ msgid "No deadline"
 msgstr "Không có hạn chót"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
+msgid "No dispatches match this status."
+msgstr "Không có phiếu gửi thầu phụ nào ở trạng thái này."
+
+#. module: sol_laboratory
 #: model_terms:ir.actions.act_window,help:sol_laboratory.action_medilab_task_queue
 msgid "No task is waiting in your queues"
 msgstr "Không có nhiệm vụ nào đang chờ trong hàng đợi của bạn"
@@ -7911,6 +7948,7 @@ msgstr "Nhắc nhở nhận hàng"
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__status__received
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_subcontract_dispatch__status__received
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_handover_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_search
 msgid "Received"
@@ -12872,11 +12910,6 @@ msgid "%s is not suggested for outsourcing."
 msgstr "%s không được đề xuất gửi thầu phụ."
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
-msgid ", results expected by"
-msgstr ", dự kiến có kết quả trước ngày"
-
-#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/sample_test.py:0
 msgid ""
@@ -12952,11 +12985,6 @@ msgid "An outsourced result has no machine: %s"
 msgstr "Kết quả gửi thầu phụ không có máy: %s"
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
-msgid "Back to the dispatches"
-msgstr "Quay lại danh sách phiếu gửi"
-
-#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_form
 msgid "Cancel Dispatch"
 msgstr "Hủy phiếu gửi"
@@ -12986,6 +13014,7 @@ msgid "Create subcontract dispatches"
 msgstr "Tạo phiếu gửi thầu phụ"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
 msgid "Date Sent"
 msgstr "Ngày gửi"
@@ -13000,7 +13029,7 @@ msgstr "Phiếu gửi"
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__dispatch_ids
 #: model:portal.entry,name:sol_laboratory.portal_entry_dispatches
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_breadcrumbs_dispatches
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 msgid "Dispatches"
 msgstr "Phiếu Gửi Thầu Phụ"
@@ -13015,11 +13044,6 @@ msgstr "Phiếu Gửi Cần Vận Chuyển"
 #: model:medilab.permission,name:sol_laboratory.permission_subcontract_dispatch_edit_all
 msgid "Edit subcontract dispatches"
 msgstr "Sửa phiếu gửi thầu phụ"
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
-msgid "Enter"
-msgstr "Nhập"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -13142,6 +13166,7 @@ msgid "Received Date"
 msgstr "Ngày nhận kết quả"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
 msgid "Results Expected"
 msgstr "Dự kiến có kết quả"
@@ -13174,11 +13199,6 @@ msgstr "Gửi"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__sent_date
 msgid "Sent Date"
 msgstr "Ngày gửi"
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
-msgid "Sent on"
-msgstr "Gửi ngày"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -20254,11 +20274,6 @@ msgid "Can Report Failure"
 msgstr "Có thể ghi nhận giao thất bại"
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
-msgid "Confirm Receipt"
-msgstr "Xác nhận đã nhận"
-
-#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
 msgid "Confirm receipt of %s before entering its results."
@@ -20391,11 +20406,6 @@ msgstr ""
 #: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:0
 msgid "Only the sample delivery staff taking %s can hand it over."
 msgstr "Chỉ nhân viên giao nhận mẫu nhận chuyển %s mới bàn giao được."
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
-msgid "Received on"
-msgstr "Đã nhận ngày"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_failure_form

@@ -4,6 +4,9 @@ from odoo.tests import tagged
 
 from .portal_case import PortalCase
 
+CARDS = "//a[contains(@class, 'o_medilab_home_card')]"
+SETTINGS = "//div[contains(@class, 'o_medilab_portal_home')]//a[contains(@class, 'list-group-item')]"
+
 
 @tagged("post_install", "-at_install")
 class TestPortalHome(PortalCase):
@@ -18,12 +21,29 @@ class TestPortalHome(PortalCase):
         self.assertNotIn('href="/my/orders"', text)
         self.assertNotIn('href="/my/quotes"', text)
 
-    def test_the_order_card_counts_the_customer_orders(self):
+    def test_the_order_card_counts_the_customer_orders_when_the_page_is_drawn(self):
         self.make_order([(self.lead_product, 1)], status="submitted")
 
-        counters = self.make_jsonrpc_request("/my/counters", {"counters": {"medilab_order_count": "client_category"}})
+        tree = self.tree("/my")
 
-        self.assertEqual(counters["medilab_order_count"], 1)
+        self.assertEqual(
+            self.texts(tree, f"{CARDS}[@href='/orders']//*[contains(@class, 'o_medilab_home_count')]/text()"), ["1"]
+        )
+        self.assertFalse(
+            self.find(tree, "//*[contains(@class, 'o_portal_doc_spinner') or contains(@class, 'o_portal_my_home')]")
+        )
+
+    def test_a_customer_sees_the_orders_and_support_before_any_document(self):
+        self.assertEqual(self.texts(self.tree("/my"), f"{CARDS}/@href"), ["/orders", "/support"])
+
+    def test_the_settings_are_links_of_the_profile_and_not_cards(self):
+        tree = self.tree("/my")
+
+        self.assertEqual(
+            self.texts(tree, f"{SETTINGS}/@href"),
+            ["/my/account", "/my/addresses", "/my/security", "/my/notifications"],
+        )
+        self.assertNotIn("/my/security", self.texts(tree, f"{CARDS}/@href"))
 
     def test_odoo_order_pages_lead_to_the_medilab_pages(self):
         order = self.make_order([(self.lead_product, 1)], status="submitted")

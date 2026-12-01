@@ -16,6 +16,7 @@ Follows [Testing work and scheduling](../overview.md#testing-work-and-scheduling
 | Rule         | Description                                                                                                                       |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------- |
 | Access       | A subcontractor's people sign in to the portal with Odoo users linked to their contacts. They see only the sent and received dispatches of their subcontractor and those dispatches' sample tests. |
+| Portal       | The header offers **Dispatches** and **Account**. The portal home shows the Dispatches card with the number of dispatches and of those awaiting receipt, beside the person's details and the links to edit them, the addresses, Connection & Security and the notification preferences; it shows a document card of Odoo, such as invoices, only when the subcontractor has one. The Dispatches page lists the sent and received dispatches with their status and filters them by status; a dispatch's page shows its dates and status above its sample tests. |
 | Anonymity    | They see samples by lab code, sample type and parameters only, never the customer or the customer's name for the sample.         |
 | Receipt      | The subcontractor confirms receipt of a sent dispatch, which marks it received and notifies the head of department. |
 | Entering     | Once its dispatch is received, the results of an outsourced sample test are entered either by the subcontractor or by a lab QA of the laboratory; each result records who entered it. A number the subcontractor types with more decimals than the way of testing shows keeps them. |
@@ -33,6 +34,7 @@ Acceptance criteria:
 - When a regulation comparison is requested, the head cannot approve a subcontractor's result before assessing it, and cannot assess a value outside the limit as a pass.
 - A subcontractor user sees their rejected result and the reason on the dispatch page.
 - Results cannot be entered before the dispatch is received.
+- A subcontractor user reaches the dispatches from the header and from the portal home, which counts those awaiting receipt.
 - A cancelled test of a sent dispatch takes no result.
 
 ## III. Related documents

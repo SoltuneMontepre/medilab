@@ -25,10 +25,44 @@
     }
 }
 
-// The portal home's cards describe their page in the muted text: the link colour Odoo fades there stays under 4.5:1.
-.o_portal_index_card .opacity-75 {
-    color: $ml-text-muted;
-    opacity: 1 !important;
+// The portal home's cards open a page as a whole, lifted on hover, with the page's icon in a tinted square.
+.o_medilab_home_card {
+    color: $ml-text;
+    border-color: $ml-border;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+
+    &:hover,
+    &:focus-visible {
+        border-color: $ml-border-strong;
+        box-shadow: $ml-shadow;
+    }
+
+    h2 {
+        color: $ml-text;
+    }
+}
+
+.o_medilab_home_icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: $ml-radius;
+    background-color: $ml-primary-light;
+    color: $ml-primary;
+    font-size: 1.5rem;
+}
+
+.o_medilab_home_count {
+    font-size: $ml-font-size-md;
+}
+
+.o_medilab_home_avatar {
+    width: 3.5rem;
+    height: 3.5rem;
+    object-fit: cover;
 }
 
 // The header's links light up on hover as the back office navbar's entries do.

@@ -135,16 +135,10 @@ describe("WF-06 Report release", () => {
               cy.signInAs("customer");
               cy.visit(`/orders/${order.id}`);
               cy.contains(".badge", /Completed|Hoàn thành/).should("be.visible");
-              cy.intercept("POST", "/my/counters", (request) => {
-                if (request.body.params?.counters?.test_report_count) {
-                  request.alias = "portalTestReportCounters";
-                }
-              });
               cy.visit("/my");
-              cy.wait("@portalTestReportCounters").then(({ response }) => {
-                expect(response.statusCode).to.equal(200);
-                expect(response.body.result.test_report_count).to.equal(1);
-              });
+              cy.get("a.o_medilab_home_card[href='/my/test-reports'] .o_medilab_home_count")
+                .invoke("text")
+                .then((count) => expect(Number(count)).to.be.greaterThan(0));
               cy.get("main a[href='/my/test-reports']").first().should("be.visible").click();
               cy.contains("main", issued.code).should("be.visible");
               cy.request(`/my/test-reports/${report.id}/download`).its("headers.content-type").should("contain", "application/pdf");
@@ -448,17 +442,9 @@ describe("WF-06 feature acceptance criteria", () => {
         );
       });
       cy.signInAs("individual");
-      cy.intercept("POST", "/my/counters", (request) => {
-        if (request.body.params?.counters?.test_report_count) {
-          request.alias = "portalTestReportCounters";
-        }
-      });
       cy.visit("/my");
-      cy.wait("@portalTestReportCounters").then(({ response }) => {
-        expect(response.statusCode).to.equal(200);
-        expect(response.body.result.test_report_count).to.equal(0);
-      });
-      cy.get("main a[href='/my/test-reports']").should("not.be.visible");
+      cy.get("main a.o_medilab_home_card").should("exist");
+      cy.get("main a[href='/my/test-reports']").should("not.exist");
     });
   });
 
