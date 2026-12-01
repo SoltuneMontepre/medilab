@@ -93,8 +93,7 @@ class TestPortalHomeSubcontractor(HttpCase, DispatchCase):
     def assert_each_figure_lists_what_it_counts(self):
         for url, text in self.figures():
             with self.subTest(figure=text):
-                rows = html.fromstring(self.url_open(url).text).xpath("//table/tbody/tr")
-                self.assertIsInstance(rows, list)
+                rows = assert_instance(html.fromstring(self.url_open(url).text).xpath("//table/tbody/tr"), list)
                 self.assertEqual(len(rows), int(text.split()[0]))
 
     def test_each_figure_lists_the_dispatches_it_counts(self):
