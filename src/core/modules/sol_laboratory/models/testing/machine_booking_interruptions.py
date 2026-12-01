@@ -5,6 +5,7 @@ from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools import format_datetime
 
+from odoo.addons.sol_laboratory.constants.approvals import STATE_NONE
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_LOCATION_UNAVAILABILITY,
     MODEL_MACHINE_BOOKING,
@@ -114,11 +115,18 @@ class MachineBookingInterruptions(models.Model, MachineBookingInterruptionsBase)
         """End each measurement with an interrupted result, which keeps the data recorded so far for the head of
         department to assess, and tell its tester and head."""
         for booking in self:
-            vals = {"sample_test_id": booking.sample_test_id.id, "is_interrupted": True}
-            if booking.person_id.user_id:
-                vals["entered_by_id"] = booking.person_id.user_id.id
-            # Entering the result ends the booking and frees the machine.
-            result = self.env[MODEL_TEST_RESULT].sudo().create(vals)
+            # A draft the tester already entered in this booking holds the data recorded so far.
+            result = booking.sudo().sample_test_id.result_ids.filtered(
+                lambda result, booking=booking: result.booking_id == booking and result.status == STATE_NONE
+            )[:1]
+            if result:
+                result.is_interrupted = True
+            else:
+                vals = {"sample_test_id": booking.sample_test_id.id, "is_interrupted": True}
+                if booking.person_id.user_id:
+                    vals["entered_by_id"] = booking.person_id.user_id.id
+                result = self.env[MODEL_TEST_RESULT].sudo().create(vals)
+            booking._set({"status": "done"})
             self.env[MODEL_MAIL_MESSAGE].raise_event(
                 EVENT_TEST_RESULT_INTERRUPTED,
                 result,
@@ -133,6 +141,8 @@ class MachineBookingInterruptions(models.Model, MachineBookingInterruptionsBase)
                 subject=result.display_name,
                 partners=booking.person_id.user_id.partner_id | booking.department_id.manager_id.user_id.partner_id,
             )
+        if self:
+            self._plan(self.sudo().department_id)
 
     def _return_to_plan(self, reason):
         """Return the scheduled bookings to their department's plan for a new slot, and tell the head of each one's

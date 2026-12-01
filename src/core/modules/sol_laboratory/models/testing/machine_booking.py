@@ -42,9 +42,23 @@ ACTIVE_STATUSES = ("scheduled", "in_progress")
 # A done booking keeps its interval, so the bookings that shared it still do.
 SHARING_STATUSES = (*ACTIVE_STATUSES, "done")
 OPEN_STATUSES = ("proposed", *ACTIVE_STATUSES)
+# Fields only the scheduler writes, so a reservation never changes its test, tester or pin without the head's approval.
+SCHEDULER_FIELDS = frozenset(
+    {"sample_test_id", "method_id", "task_id", "person_id", "held_person_id", "previous_start", "is_pinned"}
+)
 # ponytail: a test without a due date is fitted within this many days; give it a due date to plan further ahead.
 HORIZON_DAYS = 30
 SIMULATION_PRELOAD_CONTEXT = "_medilab_simulation_preload"
+
+
+def held_past_end(now):
+    """The measurements whose end passed that still hold their machine. One of a cancelled test only keeps its place
+    until its end."""
+    return (
+        Domain("status", "=", "in_progress")
+        & Domain("ends_at", "<=", now)
+        & Domain("sample_test_id.status", "!=", "cancelled")
+    )
 
 
 class RoomUse(NamedTuple):
@@ -113,6 +127,14 @@ def _room_clash(start, rooms, room_busy):
         and event.stop > start + offset
     ]
     return max(ends, default=None)
+
+
+def _in_working_time(working, start, length, unattended):
+    """Whether a run from start keeps to the working time: within one working interval, or starting in one when it is
+    unattended."""
+    if unattended:
+        return any(begin <= start < finish for begin, finish in working)
+    return any(begin <= start and start + length <= finish for begin, finish in working)
 
 
 def _holder(booking):
@@ -329,6 +351,10 @@ class MachineBooking(models.Model, MachineBookingBase):
 
     def write(self, vals):
         scheduling = self.env.context.get(SCHEDULING_CONTEXT) is SCHEDULING_TOKEN
+        if not scheduling and not self.env.su and SCHEDULER_FIELDS & set(vals):
+            raise UserError(
+                self.env._("The scheduler sets the sample test, testing method, task, tester and pin of a booking.")
+            )
         # A person chooses the machine only of a proposed booking, through _propose.
         choosing = "machine_id" in vals and not self.env.su and not scheduling
         if ({"starts_at", "ends_at"} & set(vals) or choosing) and not scheduling:
@@ -440,7 +466,7 @@ class MachineBooking(models.Model, MachineBookingBase):
         if starts_at == start:
             return SlotAvailability(starts_at, None)
 
-        if not any(work_start <= start and work_end >= start + length for work_start, work_end in working):
+        if not _in_working_time(working, start, length, self._unattended(person, length)):
             return SlotAvailability(starts_at, SlotConflict("tester", person.display_name))
 
         without_rooms = self._free_slot(
@@ -515,9 +541,14 @@ class MachineBooking(models.Model, MachineBookingBase):
         until = start + max(length, _rooms_end(rooms))
         sample = self.sample_test_id.sample_id
         self._check_free(start, self._slot_availability(start, length, until, rooms, way, sample))
-        # Whoever may edit the department's bookings, the head, pins the booking where they put it.
-        pinned = not self.env.su and self._has_permission("edit")
-        self._set({"starts_at": start, "ends_at": start + length, "is_pinned": pinned})
+        # Whoever may edit the department's bookings, the head, pins the booking where they put it; its own tester moving
+        # it leaves a pin as it was.
+        by_head = (
+            not self.env.su
+            and self.person_id != self.env[MODEL_PERSON]._current()
+            and bool(self.sudo().search_count(Domain("id", "=", self.id) & self._permission_domain("edit"), limit=1))
+        )
+        self._set({"starts_at": start, "ends_at": start + length, "is_pinned": self.is_pinned or by_head})
         self._plan(self.sudo().department_id)
 
     def action_cancel(self):
@@ -926,10 +957,11 @@ class MachineBooking(models.Model, MachineBookingBase):
         rooms_end = _rooms_end(rooms)
         room_busy = self._slot_room_busy(rooms, start_from, not_after, planned, ignore, preload)
         working = self._slot_working(person, start_from, limit, working, preload)
+        unattended = self._unattended(person, length)
         bookings_env = self.sudo()
         for work_start, work_end in working:
             start = _round_up(max(work_start, start_from))
-            while start + length <= min(work_end, limit):
+            while start + length <= limit and (start < work_end if unattended else start + length <= work_end):
                 if start + rooms_end > not_after:
                     return None
                 end = start + length
@@ -985,6 +1017,13 @@ class MachineBooking(models.Model, MachineBookingBase):
                 for step, offset, length in self._room_steps(booking._proposed_way())
             ]
         return uses
+
+    @api.model
+    def _unattended(self, person, length):
+        """Whether a run is longer than the person's working day, such as an incubation over days: its tester attends
+        only its start, and the machine runs on after the working time."""
+        calendar = person.sudo().employee_id.resource_calendar_id or self.env.company.resource_calendar_id
+        return bool(calendar.hours_per_day) and length > timedelta(hours=calendar.hours_per_day)
 
     @api.model
     def _working_time(self, person, start, end):

@@ -188,7 +188,8 @@ class TestUnitWf04(ResultCase):
         self.assertEqual((test.cancel_reason, test.cancelled_by_id), (REASON, self.head))
         self.assertEqual(test.cancelled_at, fields.Datetime.now())
         self.assertEqual(task.status, "cancelled")
-        self.assertFalse(test.booking_ids._open())
+        # A measurement already started keeps its place on the machine until its end.
+        self.assertFalse(test.booking_ids._open().filtered(lambda booking: booking.status != "in_progress"))
 
     def assert_draft_report_leaves_out(self, test, approved):
         report = self.env[MODEL_TEST_REPORT].search([("request_id", "=", self.request.id)])
@@ -241,7 +242,7 @@ class TestUnitWf04(ResultCase):
         self.cancel(arsenic)
 
         self.assert_cancelled(arsenic, task)
-        self.assertEqual(booking.status, "cancelled")
+        self.assertEqual(booking.status, "in_progress")
         self.assertEqual(self.sample.status, "completed")
         self.assert_draft_report_leaves_out(arsenic, lead)
 
