@@ -100,7 +100,23 @@ describe("Portal navigation", () => {
     cy.signInAs("subcontractor");
     cy.visit("/my");
     expectLinks(["/my/dispatches", "/my/account"]);
-    cy.get("a.o_medilab_home_card").should("have.length", 1).and("have.attr", "href", "/my/dispatches").click();
+    cy.get("a.o_medilab_home_card").should("not.exist");
+    cy.get("a.o_medilab_home_figure")
+      .then((figures) => [...figures].map((figure) => figure.getAttribute("href")))
+      .should("deep.equal", ["/my/dispatches", "/my/dispatches?status=sent", "/my/dispatches?status=received", "/my/dispatches"]);
+    cy.get(".o_medilab_home_awaiting, .o_medilab_home_due, .o_medilab_home_rejected").should("have.length", 3);
+    // Each dispatch awaiting receipt, if the demo data has one, posts Confirm Receipt with the CSRF token.
+    cy.get(".o_medilab_home_awaiting").then((section) => {
+      for (const form of section.find("form").toArray()) {
+        expect(form.getAttribute("action")).to.match(/^\/my\/dispatches\/\d+\/receive$/);
+        expect(Cypress.$(form).find("input[name=csrf_token]").val()).to.not.be.empty;
+        expect(Cypress.$(form).find("button.btn-success .oi[data-icon=check]")).to.have.length(1);
+      }
+    });
+    cy.get("a.o_medilab_home_figure[href='/my/dispatches?status=sent']").click();
+    cy.location("search").should("eq", "?status=sent");
+    cy.get("main select[name=status]").should("have.value", "sent");
+    cy.get(`${NAVIGATION} a[href='/my/dispatches']`).click();
     cy.location("pathname").should("eq", "/my/dispatches");
     cy.get(`${NAVIGATION} a.active`).should("have.attr", "href", "/my/dispatches");
     cy.get("main select[name=status]").find("option").should("have.length", 3);

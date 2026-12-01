@@ -256,10 +256,6 @@ class SubcontractDispatch(models.Model, SubcontractDispatchBase):
         domain = self._portal_domain(user, status)
         return self.with_user(user).sudo().search(domain & Domain("id", "=", dispatch_id) if dispatch_id else domain)
 
-    @api.model
-    def _portal_awaiting_receipt_count(self, user):
-        return self.sudo().search_count(self._portal_domain(user, "sent"))
-
     def _portal_enter_result(self, sample_test_id, value, value_text):
         """A subcontractor's person enters the result of a test of the dispatch, as a number or as a text; it goes
         straight to the head of department for approval."""

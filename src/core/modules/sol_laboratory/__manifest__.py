@@ -62,6 +62,7 @@
         "views/sample_collection/subcontract_dispatch_views.xml",
         "views/sample_collection/subcontract_dispatch_report.xml",
         "views/sample_collection/subcontract_dispatch_portal_templates.xml",
+        "views/sample_collection/subcontract_dispatch_home_templates.xml",
         "views/sample_collection/committed_date_change_views.xml",
         "views/sample_collection/test_request_views.xml",
         "views/signing/digital_signature_views.xml",

@@ -24,7 +24,8 @@
                 <div class="row g-4">
                     <div class="col-lg-8">
                         <t t-if="home_customer" t-call="sol_commerce.portal_home_customer" />
-                        <p t-elif="not home_documents" class="text-muted">There is nothing to show here yet.</p>
+                        <t t-if="home_dispatches" t-call="sol_laboratory.portal_home_dispatches" overview="home_dispatches" />
+                        <p t-if="not home_customer and not home_dispatches and not home_documents" class="text-muted">There is nothing to show here yet.</p>
                         <div class="row row-cols-1 row-cols-md-2 g-3">
                             <div t-foreach="home_documents" t-as="card" class="col">
                                 <a t-att-href="card['entry'].url" class="card h-100 text-decoration-none o_medilab_home_card">
@@ -42,9 +43,6 @@
                                                 />
                                             </div>
                                             <p class="mb-0 text-muted small" t-out="card['entry'].description" />
-                                            <span t-if="card['awaiting']" class="badge text-bg-warning mt-2">
-                                                <t t-out="card['awaiting']" /> awaiting receipt
-                                            </span>
                                         </div>
                                     </div>
                                 </a>

@@ -299,6 +299,7 @@ msgstr ""
 "Gửi Thầu Phụ"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_home_dispatches
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 msgid "<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>Confirm Receipt"
 msgstr "<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>Xác nhận đã nhận"
@@ -892,6 +893,11 @@ msgid "All Tasks"
 msgstr "Tất cả nhiệm vụ"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_home_dispatches
+msgid "All dispatches"
+msgstr "Tất cả phiếu gửi"
+
+#. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_permission__scope__all
 msgid "All records"
 msgstr "Mọi bản ghi"
@@ -1368,6 +1374,11 @@ msgstr "Chờ duyệt"
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_task_awaiting
 msgid "Awaiting Tasks"
 msgstr "Nhiệm vụ chờ nhận"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_home_dispatches
+msgid "Awaiting receipt"
+msgstr "Chờ nhận"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__barcode
@@ -4493,6 +4504,7 @@ msgstr "Đang dùng"
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine_booking__status__in_progress
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_task__status__in_progress
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_home_dispatches
 msgid "In progress"
 msgstr "Đang thực hiện"
 
@@ -13124,6 +13136,7 @@ msgid "Create subcontract dispatches"
 msgstr "Tạo phiếu gửi thầu phụ"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_home_dispatches
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
@@ -13140,6 +13153,7 @@ msgstr "Phiếu gửi"
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__dispatch_ids
 #: model:portal.entry,name:sol_laboratory.portal_entry_dispatches
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_home_dispatches
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 msgid "Dispatches"
@@ -13278,11 +13292,17 @@ msgid "Received Date"
 msgstr "Ngày nhận kết quả"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_home_dispatches
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
 msgid "Results Expected"
 msgstr "Dự kiến có kết quả"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_home_dispatches
+msgid "Results due"
+msgstr "Kết quả cần trả"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__courier_id
@@ -13293,6 +13313,7 @@ msgstr "Nhân Viên Giao Nhận Mẫu"
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_sample_test
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__sample_test_ids
 #: model:ir.ui.menu,name:sol_laboratory.menu_sample_test
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_home_dispatches
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_form
 msgid "Sample Tests"
@@ -13617,6 +13638,11 @@ msgstr "Đã có kết quả"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__result_ids
 msgid "Results to Check Again"
 msgstr "Kết quả cần kiểm tra lại"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_home_dispatches
+msgid "Results to Enter"
+msgstr "Kết quả cần nhập"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -16351,6 +16377,11 @@ msgid ""
 msgstr "Chỉ tiêu không có đề xuất gửi thầu phụ: nhập lý do gửi thầu phụ ngay."
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_home_dispatches
+msgid "No received dispatch is waiting for results."
+msgstr "Không có phiếu gửi đã nhận nào đang chờ kết quả."
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/sample_test.py:0
 msgid "Give a reason for outsourcing the test straight away."
@@ -17675,6 +17706,11 @@ msgid "No report template is available in the report's language yet."
 msgstr "Chưa có mẫu phiếu kết quả đang dùng cho ngôn ngữ của phiếu."
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_home_dispatches
+msgid "No result of yours was rejected."
+msgstr "Không có kết quả nào của bạn bị từ chối."
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_candidate.py:0
 msgid ""
@@ -18400,6 +18436,7 @@ msgstr "Đúng hạn (%)"
 #: code:addons/sol_laboratory/models/system/overview.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic__overdue
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_testing_statistic__kind__overdue
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_home_dispatches
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_search
 msgid "Overdue"
 msgstr "Quá hạn"
@@ -20545,6 +20582,11 @@ msgstr ""
 " mới."
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_home_dispatches
+msgid "No dispatch is waiting for you to confirm its receipt."
+msgstr "Không có phiếu gửi nào chờ bạn xác nhận đã nhận."
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/sample_test.py:0
 msgid ""
@@ -21560,6 +21602,11 @@ msgstr "Làm mới"
 #: code:addons/sol_laboratory/models/system/overview.py:0
 msgid "Rejected results"
 msgstr "Kết quả bị từ chối"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_home_dispatches
+msgid "Rejected results to enter again"
+msgstr "Kết quả bị từ chối cần nhập lại"
 
 #. module: sol_laboratory
 #. odoo-python

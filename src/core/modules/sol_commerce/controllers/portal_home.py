@@ -18,7 +18,6 @@ ICONS = {
     "/my/test-reports": "description",
     "/my/invoices": "receipt_long",
     "/support": "support",
-    "/my/dispatches": "local_shipping",
     "/my/addresses": "location_on",
     "/my/security": "lock",
     "/my/notifications": "notifications",
@@ -45,10 +44,8 @@ class MedilabPortalHome(CustomerPortal):
         customer = env[MODEL_CUSTOMER]._of_user(user)
         dispatches = env[MODEL_SUBCONTRACT_DISPATCH]
         subcontractor = bool(dispatches._portal_subcontractors(user))
-        # A customer always sees their orders, and a subcontractor its dispatches, even before the first one.
+        # A customer always sees their orders, even before the first one.
         always = {ORDER_COUNTER} if customer else set()
-        if subcontractor:
-            always.add(DISPATCH_COUNTER)
         support = env.ref(SUPPORT_ENTRY, raise_if_not_found=False)
         # A setting with a counter, such as Conversations, shows as a document card.
         settings = cards.filtered(
@@ -70,25 +67,25 @@ class MedilabPortalHome(CustomerPortal):
             "home_documents": documents,
             "home_settings": [self._portal_home_card(entry) for entry in settings._filter_visible_portal_cards()],
             "home_alerts": alerts,
+            # A subcontractor's dispatches show as its work, in place of a card.
+            "home_dispatches": dispatches._portal_overview(user) if subcontractor else None,
         }
 
     def _portal_home_document(self, entry, always):
-        """The card of a counted entry, or None when it has no document and need not show without one."""
+        """The card of a counted entry, or None when it has no document and need not show without one, or when the
+        home shows it otherwise, as the dispatches."""
+        if entry.placeholder_count == DISPATCH_COUNTER:
+            return None
         count = self._portal_home_count(entry.placeholder_count)
         if not count and entry.placeholder_count not in always:
             return None
-        awaiting = None
-        if entry.placeholder_count == DISPATCH_COUNTER:
-            env = request_env()
-            awaiting = env[MODEL_SUBCONTRACT_DISPATCH]._portal_awaiting_receipt_count(env.user)
-        return self._portal_home_card(entry, count, awaiting)
+        return self._portal_home_card(entry, count)
 
-    def _portal_home_card(self, entry, count=None, awaiting=None):
+    def _portal_home_card(self, entry, count=None):
         return {
             "entry": entry,
             "icon": ICONS.get(urlsplit(entry.url or "").path, DEFAULT_ICON),
             "count": count,
-            "awaiting": awaiting,
         }
 
     def _portal_home_rank(self, entry):

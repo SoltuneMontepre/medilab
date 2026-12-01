@@ -59,6 +59,17 @@
     font-size: $ml-font-size-md;
 }
 
+// A figure of the subcontractor's dispatches opens the matching list, shaded on hover.
+.o_medilab_home_figure {
+    color: $ml-text;
+    background-color: $ml-bg;
+
+    &:hover,
+    &:focus-visible {
+        background-color: $ml-primary-light;
+    }
+}
+
 .o_medilab_home_avatar {
     width: 3.5rem;
     height: 3.5rem;

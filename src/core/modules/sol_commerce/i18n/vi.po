@@ -8042,11 +8042,6 @@ msgid "Your salesperson"
 msgstr "Nhân viên kinh doanh phụ trách"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home
-msgid "awaiting receipt"
-msgstr "phiếu chờ nhận"
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_customer
 msgid "more"
 msgstr "mục"
