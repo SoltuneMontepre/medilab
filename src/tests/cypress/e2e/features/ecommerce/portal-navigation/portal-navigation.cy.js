@@ -79,7 +79,9 @@ describe("Portal navigation", () => {
       const pages = $figures.toArray().map((figure) => figure.getAttribute("href"));
       expect(pages).to.deep.equal(["/orders", "/my/test-reports", "/my/invoices", "/support"]);
     });
-    cy.get("a.o_medilab_home_figure[href='/orders'] .o_medilab_home_figure_value").invoke("text").should("match", /^\s*\d+\s*$/);
+    cy.get("a.o_medilab_home_figure[href='/orders'] .o_medilab_home_figure_value")
+      .invoke("text")
+      .should("match", /^\s*\d+\s*$/);
     cy.get("a.o_medilab_home_card[href='/my/security']").should("not.exist");
     cy.get("#medilab_home_orders tbody tr").should("have.length.within", 1, 5).first().find(".badge").should("be.visible");
     cy.get("#medilab_home_orders tbody tr")
