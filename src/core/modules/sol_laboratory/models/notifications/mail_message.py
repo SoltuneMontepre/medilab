@@ -22,6 +22,7 @@ from odoo.addons.sol_laboratory.constants.models import (
 from odoo.addons.sol_laboratory.constants.notifications import CHANNEL_EMAIL, CHANNEL_POPUP, CHANNEL_PUSH
 from odoo.addons.sol_laboratory.services.model_lookup import dynamic_model
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
+from odoo.addons.sol_laboratory.services.staff_language import staff_env
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_mail_message as MailMessageBase
@@ -68,8 +69,12 @@ class MailMessage(models.Model, MailMessageBase):
     )
 
     @api.model
-    def raise_event(self, code, document, key, body, subject=None, partners=None, attachments=None):
+    def raise_event(self, code, document, key, body, subject=None, partners=None, attachments=None, reference=None):
         """Post one message for this key and queue each channel once.
+
+        ``body`` is the text of the notice, or a function that writes it in the language and time zone of the
+        environment it is given, so each email is written for its recipient. ``reference`` names the document in the
+        subject of the emails; without it, the document names itself.
 
         The provider is not called here. A second call, including from another transaction
         that loses the unique-key race, returns the message already stored.
@@ -81,13 +86,14 @@ class MailMessage(models.Model, MailMessageBase):
         if existing:
             return existing
         recipients = self._event_partners(event, partners)
+        notice = {"body": body, "reference": reference}
         try:
             with self.env.cr.savepoint(), mute_logger("odoo.sql_db"):
                 message = self.sudo().create(
                     {
                         "model": document._name,
                         "res_id": document.id,
-                        "body": body,
+                        "body": self._stored_body(body, recipients, partners),
                         # Without a subject of its own, a notice is titled with its event in each reader's
                         # language.
                         "subject": subject or False,
@@ -99,12 +105,23 @@ class MailMessage(models.Model, MailMessageBase):
                         else [],
                     }
                 )
-                message._deliver(event, recipients)
+                message._deliver(event, recipients, notice)
         except IntegrityError:
             return self.sudo().search([("notification_key", "=", key)], limit=1)
         return message
 
-    def _deliver(self, event, partners):
+    @api.model
+    def _stored_body(self, body, recipients, partners=None):
+        """The text kept on the notice, which the application, the portal and the phones show: written for its
+        customer when it has one, else for the person it concerns directly."""
+        if not callable(body):
+            return body
+        reader = recipients.filtered(self._is_customer)[:1] or (partners or recipients)[:1]
+        if reader:
+            return body(self._recipient_env(reader))
+        return body(staff_env(self.env))
+
+    def _deliver(self, event, partners, notice=None):
         self.ensure_one()
         for partner in partners:
             channels = self._channels_for(partner, event)
@@ -116,7 +133,7 @@ class MailMessage(models.Model, MailMessageBase):
                 partner, CHANNEL_POPUP in channels, visible, CHANNEL_EMAIL in channels
             )
             if CHANNEL_EMAIL in channels:
-                self._queue_email(notification, partner, event)
+                self._queue_email(notification, partner, event, notice)
             elif CHANNEL_EMAIL not in channels and not partner.email:
                 _logger.warning("Notification %s has no email address for partner %s", event.code, partner.id)
             if CHANNEL_PUSH in channels:
@@ -225,7 +242,7 @@ class MailMessage(models.Model, MailMessageBase):
             return
         user._bus_send("mail.message/inbox", {"message_id": self.id})
 
-    def _queue_email(self, notification, partner, event):
+    def _queue_email(self, notification, partner, event, notice=None):
         if notification.mail_mail_id:
             return
         mail = (
@@ -233,8 +250,7 @@ class MailMessage(models.Model, MailMessageBase):
             .sudo()
             .create(
                 {
-                    "body_html": self.body or "",
-                    "email_from": self.env.company.email or self.env.user.email or "notifications@localhost",
+                    **self._notice_email_values(partner, event, notice),
                     "email_to": partner.email,
                     "recipient_ids": [Command.link(persisted_id(partner))],
                     "mail_message_id": self.id,

@@ -234,7 +234,7 @@ class ScheduledJob(models.Model, ScheduledJobBase):
                     EVENT_INVOICE_OVERDUE,
                     invoice,
                     f"invoice:{invoice.id}:overdue:{today.isoformat()}",
-                    self.env._("Invoice %(name)s is overdue.", name=invoice.name or ""),
+                    lambda env: env._("Invoice %(name)s is overdue.", name=invoice.name or ""),
                     partners=invoice.partner_id,
                 )
         except Exception:

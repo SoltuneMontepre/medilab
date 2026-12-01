@@ -200,6 +200,7 @@ from . import (
     test_notice_compat,
     test_notice_migration,
     test_notice_visibility,
+    test_notification_email,
     test_notifications,
     test_onlyoffice_down_real,
     test_onlyoffice_jwt,

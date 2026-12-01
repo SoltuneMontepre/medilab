@@ -35,6 +35,7 @@ from odoo.addons.sol_laboratory.constants.notifications import (
     EVENT_TASK_REMINDER,
     VIETNAM_ZONE,
 )
+from odoo.addons.sol_laboratory.services.notice_text import notice_datetime
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 ASSIGNED_EVENT = "sol_laboratory.event_task_assigned"
@@ -376,7 +377,7 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
         self.assertEqual((booking.task_id.planned_start, booking.task_id.planned_end), (start, start + RUN))
         messages, partners = self.notices(APPROVED_EVENT, booking)
         self.assertEqual(partners, self.tester.user_id.partner_id)
-        when = format_datetime(self.env, start, tz=self.env.company.tz or "UTC")
+        when = notice_datetime(self.env["mail.message"]._recipient_env(self.tester.user_id.partner_id), start)
         self.assertIn(f"{booking.display_name} is approved: it starts at {when}.", messages.body or "")
         self.assert_schedule_invariants(self.test)
 
@@ -529,7 +530,7 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
         self.assertEqual(len(message), 1)
         task = booking.task_id
         self.assertEqual((message.model, message.res_id, message.subject), (MODEL_TASK, task.id, task.name))
-        start = format_datetime(self.env, booking.starts_at, tz=VIETNAM_ZONE)
+        start = format_datetime(self.env, booking.starts_at, tz=VIETNAM_ZONE, dt_format="short")
         self.assertEqual(message.body, f"<p>Starts at {start}.</p>")
         notification = message.notification_ids.filtered(
             lambda item: item.res_partner_id == self.tester.user_id.partner_id

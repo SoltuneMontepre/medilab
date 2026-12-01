@@ -60,7 +60,11 @@ class TaskAssignmentNotice(models.Model, TaskAssignmentNoticeBase):
                 EVENT_TASK_ASSIGNED,
                 task,
                 f"task:{task.id}:assigned:{assignee.id}:{stamp}",
-                env._("%(person)s assigned you %(task)s.", person=task.assigned_by_id.name, task=name),
+                lambda env, task=task: env._(
+                    "%(person)s assigned you %(task)s.",
+                    person=task.assigned_by_id.name,
+                    task=task.with_env(env).name,
+                ),
                 subject=name,
                 partners=assignee.user_id.partner_id,
             )
@@ -74,6 +78,8 @@ class TaskAssignmentNotice(models.Model, TaskAssignmentNoticeBase):
                 EVENT_TASK_ROLE_UNSTAFFED,
                 task,
                 f"task:{task.id}:role_unstaffed",
-                self.env._("%(role)s has no active holders for %(task)s.", role=role.name, task=task.name),
+                lambda env, task=task, role=role: env._(
+                    "%(role)s has no active holders for %(task)s.", role=role.name, task=task.name
+                ),
                 subject=task.name,
             )

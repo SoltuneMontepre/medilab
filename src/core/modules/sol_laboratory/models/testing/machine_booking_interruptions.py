@@ -3,7 +3,6 @@ from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
-from odoo.tools import format_datetime
 
 from odoo.addons.sol_laboratory.constants.approvals import STATE_NONE
 from odoo.addons.sol_laboratory.constants.models import (
@@ -18,6 +17,7 @@ from odoo.addons.sol_laboratory.constants.notifications import (
     EVENT_TEST_RESULT_INTERRUPTED,
 )
 from odoo.addons.sol_laboratory.models.testing.machine_booking import SIMULATION_PRELOAD_CONTEXT, SimulationPreload
+from odoo.addons.sol_laboratory.services.notice_text import notice_datetime
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_machine_booking as MachineBookingInterruptionsBase
@@ -131,14 +131,14 @@ class MachineBookingInterruptions(models.Model, MachineBookingInterruptionsBase)
                 EVENT_TEST_RESULT_INTERRUPTED,
                 result,
                 f"test_result:{result.id}:interrupted",
-                self.env._(
+                lambda env, booking=booking: env._(
                     "%(machine)s stopped during %(booking)s, so its measurement ended. Record the data measured so "
                     "far on the interrupted result, which the head of department assesses as usable, needing a retest "
                     "or needing more sample.",
-                    machine=booking.machine_id.display_name,
-                    booking=booking.display_name,
+                    machine=booking.machine_id.with_context(lang=env.lang).display_name,
+                    booking=booking.with_context(lang=env.lang).display_name,
                 ),
-                subject=result.display_name,
+                subject=result._email_reference(),
                 partners=booking.person_id.user_id.partner_id | booking.department_id.manager_id.user_id.partner_id,
             )
         if self:
@@ -146,26 +146,33 @@ class MachineBookingInterruptions(models.Model, MachineBookingInterruptionsBase)
 
     def _return_to_plan(self, reason):
         """Return the scheduled bookings to their department's plan for a new slot, and tell the head of each one's
-        department why; nobody else is assigned."""
+        department why; nobody else is assigned. ``reason`` writes why in the language and time zone of the environment
+        it is given."""
         if not self:
             return
-        zone = self.env.company.tz or "UTC"
         starts = {booking: start for booking in self if isinstance(start := booking.starts_at, datetime)}
         self._set({"status": "proposed", "starts_at": False, "ends_at": False})
         self._plan(self.sudo().department_id)
         for booking in self:
-            body = self.env._(
-                "%(booking)s, planned from %(start)s, went back to the plan. %(reason)s",
-                booking=booking.display_name,
-                start=format_datetime(self.env, starts[booking], tz=zone),
-                reason=reason,
-            )
-            planned = booking.starts_at
-            body += " " + (
-                self.env._("It is now planned from %s.", format_datetime(self.env, planned, tz=zone))
-                if isinstance(planned, datetime)
-                else self.env._("No free slot finishes it by its due date.")
-            )
+
+            def body(env, booking=booking):
+                text = env._(
+                    "%(booking)s, planned from %(start)s, went back to the plan. %(reason)s",
+                    booking=booking.with_context(lang=env.lang).display_name,
+                    start=notice_datetime(env, starts[booking]),
+                    reason=reason(env),
+                )
+                planned = booking.starts_at
+                return (
+                    text
+                    + " "
+                    + (
+                        env._("It is now planned from %s.", notice_datetime(env, planned))
+                        if isinstance(planned, datetime)
+                        else env._("No free slot finishes it by its due date.")
+                    )
+                )
+
             self.env[MODEL_MAIL_MESSAGE].raise_event(
                 EVENT_MACHINE_BOOKING_RETURNED,
                 booking,

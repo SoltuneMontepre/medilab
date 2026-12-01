@@ -2,11 +2,11 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
-from odoo.tools import format_datetime
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING, MODEL_MAIL_MESSAGE
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_MACHINE_BOOKING_PROPOSAL_MOVED
 from odoo.addons.sol_laboratory.models.testing.machine_booking import OPEN_STATUSES, _rooms_end, _slot_length
+from odoo.addons.sol_laboratory.services.notice_text import notice_datetime
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_machine_booking as MachineBookingPlacementBase
@@ -187,7 +187,6 @@ class MachineBookingPlacement(models.Model, MachineBookingPlacementBase):
 
     def _notify_proposal_moved(self):
         """Tell the tester of each proposed booking the plan moved where its slot moved to, once for each new start."""
-        zone = self.env.company.tz or "UTC"
         for booking in self.sudo():
             tester = booking.person_id.user_id
             start, previous = booking.starts_at, booking.previous_start
@@ -197,11 +196,11 @@ class MachineBookingPlacement(models.Model, MachineBookingPlacementBase):
                 EVENT_MACHINE_BOOKING_PROPOSAL_MOVED,
                 booking,
                 f"machine_booking:{booking.id}:{fields.Datetime.to_string(start)}:proposal_moved",
-                self.env._(
+                lambda env, booking=booking, previous=previous, start=start: env._(
                     "The proposed slot of %(booking)s moved from %(old)s to %(new)s.",
                     booking=booking.display_name,
-                    old=format_datetime(self.env, previous, tz=zone),
-                    new=format_datetime(self.env, start, tz=zone),
+                    old=notice_datetime(env, previous),
+                    new=notice_datetime(env, start),
                 ),
                 subject=booking.display_name,
                 partners=tester.partner_id,

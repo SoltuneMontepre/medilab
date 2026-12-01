@@ -127,7 +127,7 @@ class LaboratoryFileVersionSigning(models.Model, LaboratoryFileVersionSigningBas
             EVENT_LABORATORY_FILE_VERSION_REJECTED,
             self,
             f"laboratory_file_version:{self.id}:{self.document_version}:rejected",
-            self.env._(
+            lambda env: env._(
                 "%(version)s in %(folder)s was rejected: %(reason)s",
                 version=self.display_name,
                 folder=self.sudo().folder_id.display_name,
