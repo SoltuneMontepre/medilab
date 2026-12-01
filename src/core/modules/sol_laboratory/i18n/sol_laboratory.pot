@@ -16019,12 +16019,6 @@ msgid "Report Mark"
 msgstr ""
 
 #. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_report.py:0
-msgid "Report No."
-msgstr ""
-
-#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__code
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__report_number
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_test_reports
@@ -18218,7 +18212,6 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
-#: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model,name:sol_laboratory.model_medilab_test_request
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__request_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__request_id

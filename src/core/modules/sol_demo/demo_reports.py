@@ -15,8 +15,9 @@ _logger = logging.getLogger(__name__)
 def seed_reports(env):
     """Test reports of Nước Uống Sạch, whose portal user downloads the issued ones: a draft whose prepared PDF waits
     for the lab head beside a cancelled test and a result the head of department entered and approved, a rejected one
-    with a result sent back, issued ones in Vietnamese, English and both, and one whose PDF the digital signing demo
-    signs, or fails to sign, at issue. Without the demo templates the reports wait for their PDF."""
+    with a result sent back, issued ones in Vietnamese, English and both, numbered in last month and this one, and one
+    whose PDF the digital signing demo signs, or fails to sign, at issue. Without the demo templates the reports wait
+    for their PDF."""
     if env.ref("sol_demo.demo_test_report_draft", raise_if_not_found=False):
         return
     lead = env.ref("sol_demo.demo_test_parameter_lead")
@@ -57,6 +58,8 @@ def seed_reports(env):
         REJECTION, _test(requests["rejected"].sample_ids, lead).result_ids
     )
     if report_templates_seeded(env):
+        # The e-mailed report's PDF was first prepared last month, so the issued reports carry numbers of two months.
+        reports["by_email"]._reserve_number(fields.Date.today().replace(day=1) - timedelta(days=1))
         for name in ("draft", "by_post", "by_email", "in_person", "pending"):
             prepare_report(env, reports[name])
         for name in ("by_email", "in_person"):

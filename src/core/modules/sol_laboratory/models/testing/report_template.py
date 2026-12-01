@@ -37,6 +37,8 @@ else:
 
 # Characters a file name cannot hold.
 NOT_IN_FILE_NAME = re.compile(r'[\\/:*?"<>|\x00-\x1f]+')
+# The bindings a new template prints under its title: the report number beside the test request's code.
+HEAD_BINDINGS = ("report_number", "request_code")
 # The label of each binding in a new template, by the key of the report's printed labels.
 BINDING_LABELS = {
     "report_number": "number",
@@ -151,14 +153,15 @@ class ReportTemplate(models.Model, ReportTemplateBase):
         self.ensure_one()
         reports = self.env[MODEL_TEST_REPORT]
         labels = reports._labels_in(PRINT_LANGS[self.language or ""])
-        number, *scalars = [(name, labels[BINDING_LABELS[name]]) for name in SCALAR_BINDINGS]
+        number, *head = [(name, labels[BINDING_LABELS[name]]) for name in HEAD_BINDINGS]
         return report_docx.starter(
             labels["title"],
             reports._letterhead(labels),
             number,
-            scalars,
+            [(name, labels[BINDING_LABELS[name]]) for name in SCALAR_BINDINGS if name not in HEAD_BINDINGS],
             [("block", name, labels[BINDING_LABELS[name]]) for name in BLOCK_BINDINGS],
             logo=reports._letterhead_logo(),
+            head=head,
         )
 
     def _draft_version(self):

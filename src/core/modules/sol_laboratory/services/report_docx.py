@@ -176,11 +176,12 @@ def with_block(docx, name, label):
     return _write(docx, parts)
 
 
-def starter(title, letterhead, number, labels, sections, logo=None):
+def starter(title, letterhead, number, labels, sections, logo=None, head=()):
     """A first template: the laboratory's letterhead, the logo beside its lines when logo holds a PNG or JPEG picture,
-    over a rule, then the title over the document's number, each other scalar binding beside its label, then the
-    sections in order, every binding locked against deletion. number and the items of labels are (binding name,
-    label) pairs. A section is ("block", name, label) for a block binding under its heading, ("plain", name, label)
+    over a rule, then the title over the document's number and the scalar bindings of head, each after its label on a
+    line of its own, each other scalar binding beside its label, then the
+    sections in order, every binding locked against deletion. number and the items of labels and head are (binding
+    name, label) pairs. A section is ("block", name, label) for a block binding under its heading, ("plain", name, label)
     for a block binding without a heading, or ("line", name, label) for a scalar binding after its label on a
     right-aligned line."""
     body = etree.Element(_w("body"))
@@ -188,7 +189,8 @@ def starter(title, letterhead, number, labels, sections, logo=None):
     body.append(_letterhead(letterhead, logo, media))
     body.append(_rule())
     body.append(_paragraph(title, bold=True, align=CENTER, size=TITLE_SIZE))
-    body.append(_bound_line(*number, align=CENTER))
+    for name, label in (number, *head):
+        body.append(_bound_line(name, label, align=CENTER))
     body.append(_paragraph(""))
     widths = [LABEL_WIDTH, CONTENT_WIDTH - LABEL_WIDTH]
     grid = _grid(widths)

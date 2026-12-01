@@ -64,6 +64,10 @@ SCALAR_BINDINGS = (
 BLOCK_BINDINGS = ("samples", "approvers", "report_signatures")
 # Every binding an available template version must hold.
 REQUIRED_BINDINGS = SCALAR_BINDINGS + BLOCK_BINDINGS
+# The labels the head of a test report prints its number and its test request's code under, in every language, as
+# the laboratory's printed forms show them.
+REPORT_NUMBER_LABEL = "Số/No"
+REQUEST_CODE_LABEL = "Mã số/Code"
 # Bindings filled when the PDF is prepared, from the reserved number and the day of preparation; a draft leaves them
 # empty.
 ISSUE_BINDINGS = ("report_number", "report_date")

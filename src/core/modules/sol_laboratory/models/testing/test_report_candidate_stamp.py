@@ -5,6 +5,7 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_IR_ATTACHMENT, MODEL_TEST_REPORT_CANDIDATE
+from odoo.addons.sol_laboratory.models.testing.test_report import file_stem
 from odoo.addons.sol_laboratory.services import report_stamp
 
 if TYPE_CHECKING:
@@ -87,7 +88,7 @@ class TestReportCandidateStamp(models.Model, TestReportCandidateStampBase):
             .sudo()
             .create(
                 {
-                    "name": f"{candidate.report_number}-signed.pdf",
+                    "name": f"{file_stem(candidate.report_number)}-signed.pdf",
                     "raw": pdf,
                     "mimetype": "application/pdf",
                     "res_model": self._name,

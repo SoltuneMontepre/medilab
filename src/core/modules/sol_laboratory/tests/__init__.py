@@ -242,6 +242,7 @@ from . import (
     test_report_built_in_pdf,
     test_report_candidate_migration,
     test_report_editor_page,
+    test_report_number,
     test_report_permission_migration,
     test_report_preparation,
     test_report_signature_stamp,

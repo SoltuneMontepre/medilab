@@ -44,7 +44,7 @@ class TestDigitalSigning(SigningCase):
 
         signature = self.digital_signature(report)
         self.assertEqual(report.attachment_id, signature.attachment_id)
-        self.assertEqual(report.attachment_id.name, f"{report.code}.pdf")
+        self.assertEqual(report.attachment_id.name, f"{assert_instance(report.code, str).replace('/', '-')}.pdf")
         self.assertEqual(signature.certificate_id.credential_id, CREDENTIAL)
         self.assertEqual(signature.document_version, report.document_version)
         check = check_pdf(bytes(report.attachment_id.raw))

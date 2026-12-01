@@ -2430,7 +2430,7 @@ model SampleReturn {
 model TestReport {
   /// Row identifier.
   id              Int         @id @default(autoincrement())
-  /// Unique report number; reserved from a sequence when its PDF is first prepared, and printed in it.
+  /// Unique number of the letter the report goes out under, such as 00001.2612/KQ-VTT; reserved from a sequence when its PDF is first prepared, and printed in it.
   code            String?     @unique @db.VarChar
   /// The test request reported.
   request_id      Int

@@ -24,6 +24,7 @@ from odoo.addons.sol_laboratory.constants.report_templates import (
     CANDIDATE_PREPARED,
     CANDIDATE_REVIEW,
 )
+from odoo.addons.sol_laboratory.models.testing.test_report import file_stem
 from odoo.addons.sol_laboratory.services import laboratory_bucket
 from odoo.addons.sol_laboratory.services.report_conversion import ConversionUnavailable, convert_to_pdf
 
@@ -145,7 +146,7 @@ class TestReportCandidate(models.Model, TestReportCandidateBase):
             self.env[MODEL_IR_ATTACHMENT]
             .sudo()
             .create(
-                {"name": f"{report_number}.pdf", "raw": pdf, "mimetype": "application/pdf", "res_model": self._name}
+                {"name": f"{file_stem(report_number)}.pdf", "raw": pdf, "mimetype": "application/pdf", "res_model": self._name}
             )
         )
         candidate = self.sudo().create(

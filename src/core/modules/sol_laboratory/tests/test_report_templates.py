@@ -37,7 +37,7 @@ class TestReportTemplates(ReportPreparationCase):
         self.assertEqual(docx.source, GENERATED)
         self.assertEqual(set(report_docx.bindings(self.docx_of(docx))), set(REQUIRED_BINDINGS))
 
-    def test_new_template_opens_with_the_letterhead_and_the_title_over_the_report_number(self):
+    def test_new_template_opens_with_the_letterhead_and_the_title_over_the_number_and_the_request_code(self):
         self.env.company.partner_id.write({"phone": "028 1234 5678", "vat": "0312345678"})
         template = self.new_template("vi", "Phiếu kết quả")
         text = report_docx._text(
@@ -47,7 +47,7 @@ class TestReportTemplates(ReportPreparationCase):
         letterhead, title = text.split("Phiếu Kết Quả", 1)
         self.assertIn(self.env.company.name, letterhead)
         self.assertIn("Điện thoại: 028 1234 5678 – Mã số thuế: 0312345678", letterhead)
-        self.assertTrue(title.strip().startswith("Số phiếu:"))
+        self.assertTrue(title.strip().startswith("Số/No: [Số/No] Mã số/Code: [Mã số/Code]"))
 
     def test_samples_print_their_details_over_a_numbered_ruled_table_and_approvers_side_by_side(self):
         reports = self.env[MODEL_TEST_REPORT]

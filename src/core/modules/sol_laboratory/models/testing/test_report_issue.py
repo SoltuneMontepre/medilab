@@ -17,7 +17,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_REPORT,
 )
 from odoo.addons.sol_laboratory.constants.report_templates import CANDIDATE_ISSUED, REVIEWED_CANDIDATE_CONTEXT
-from odoo.addons.sol_laboratory.models.testing.test_report import ISSUED_STATUSES, SIGNING_ACTION
+from odoo.addons.sol_laboratory.models.testing.test_report import ISSUED_STATUSES, SIGNING_ACTION, file_stem
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_test_report as TestReportBase
@@ -169,7 +169,7 @@ class TestReport(models.Model, TestReportBase):
         return self.status in (PENDING_SIGNING, *ISSUED_STATUSES)
 
     def _digital_signing_filename(self):
-        return f"{self.code}.pdf"
+        return f"{file_stem(self.code)}.pdf"
 
     def _digital_signing_source(self):
         # Viettel Sign signs the PDF the lab head reviewed with their signatures stamped, never a new rendering.
