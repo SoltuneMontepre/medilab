@@ -21610,6 +21610,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_mail_mail__reader_subject
 #: model:ir.model.fields,field_description:sol_laboratory.field_mail_message__reader_subject
 msgid "Notice Title"
+msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_change__old_text
