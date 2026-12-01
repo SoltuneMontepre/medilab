@@ -188,7 +188,7 @@ class TestUnitWf05Portal(HttpCase, DispatchCase):
         dispatch = self.receive_dispatch(self.outsource())
         received = dispatch.received_date
         self.sign_in()
-        self.assertIn(f"Received on {format_date(self.env, received)}.", self.plain(self.page(dispatch)))
+        self.assertIn(f"Received {format_date(self.env, received)}", self.plain(self.page(dispatch)))
 
         refused = self.url_open(f"/my/dispatches/{dispatch.id}/receive", data={"csrf_token": self.csrf_token()})
 

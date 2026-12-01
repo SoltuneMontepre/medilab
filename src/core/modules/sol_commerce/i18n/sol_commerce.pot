@@ -235,6 +235,13 @@ msgid ""
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"add_shopping_cart\" aria-"
+"hidden=\"true\"/>New order"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
 msgid "<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>Back to cart"
 msgstr ""
@@ -2719,6 +2726,11 @@ msgid "Discrepancies Acknowledged"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_navigation
+msgid "Dispatches"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_account_move__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_account_payment__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_account_payment_register__display_name
@@ -2850,6 +2862,11 @@ msgstr ""
 #. module: sol_commerce
 #: model:medilab.permission,name:sol_commerce.permission_customer_sales_terms_edit_all
 msgid "Edit customer sales terms"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home
+msgid "Edit information"
 msgstr ""
 
 #. module: sol_commerce
@@ -3865,6 +3882,11 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_invoice_adjustment__move_id
 msgid "Move"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home
+msgid "My account"
 msgstr ""
 
 #. module: sol_commerce
@@ -7107,6 +7129,11 @@ msgid "The technical code of this payment provider."
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home
+msgid "There is nothing to show here yet."
+msgstr ""
+
+#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order.py:0
 msgid "These items are no longer in the catalog and were left out: %s"
@@ -7815,6 +7842,11 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
 msgid "are too late for your results."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home
+msgid "awaiting receipt"
 msgstr ""
 
 #. module: sol_commerce

@@ -118,6 +118,31 @@ msgid "%(machine)s is not free for the measurement of %(result)s."
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid "<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>Dispatches"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid "<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>Confirm Receipt"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
+msgid "<i class=\"oi me-1\" data-icon=\"filter_alt\" aria-hidden=\"true\"/>Filter"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid "<i class=\"oi me-1\" data-icon=\"save\" aria-hidden=\"true\"/>Enter"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
+msgid "All statuses"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__available_machine_ids
 msgid "Available Machine"
 msgstr ""
@@ -908,11 +933,6 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.actions.report,print_report_name:sol_laboratory.action_report_test_report
 msgid "'Test report %s' % (object.code or object.request_id.code)"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
-msgid ", results expected by"
 msgstr ""
 
 #. module: sol_laboratory
@@ -3251,11 +3271,6 @@ msgid "BREVO_SMTP_PORT must be a port number."
 msgstr ""
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
-msgid "Back to the dispatches"
-msgstr ""
-
-#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__barcode
 msgid "Badge ID"
 msgstr ""
@@ -4147,6 +4162,11 @@ msgid "Cleanup"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
+msgid "Clear the filter"
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/master_data/location_map/location_map.js:0
 msgid "Click the map of %s where this location is."
@@ -4439,11 +4459,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_signing_confirmation_form
 msgid "Confirm"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
-msgid "Confirm Receipt"
 msgstr ""
 
 #. module: sol_laboratory
@@ -5341,6 +5356,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
 msgid "Date Sent"
@@ -5956,7 +5972,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__dispatch_ids
 #: model:portal.entry,name:sol_laboratory.portal_entry_dispatches
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_breadcrumbs_dispatches
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 msgid "Dispatches"
 msgstr ""
@@ -7167,11 +7183,6 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_report__language__en
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_request__report_language__en
 msgid "English"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
-msgid "Enter"
 msgstr ""
 
 #. module: sol_laboratory
@@ -10626,6 +10637,11 @@ msgstr ""
 msgid ""
 "No dispatch holds the outsourced test any more: choose the subcontractor it "
 "moves to."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
+msgid "No dispatches match this status."
 msgstr ""
 
 #. module: sol_laboratory
@@ -15133,6 +15149,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__status__received
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_subcontract_dispatch__status__received
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_handover_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_search
 msgid "Received"
@@ -15163,11 +15180,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/system/overview.py:0
 msgid "Received by a department"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
-msgid "Received on"
 msgstr ""
 
 #. module: sol_laboratory
@@ -15842,6 +15854,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_document.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
 msgid "Results Expected"
@@ -16753,11 +16766,6 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__check_warning
 msgid "Sent With Warning"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
-msgid "Sent on"
 msgstr ""
 
 #. module: sol_laboratory

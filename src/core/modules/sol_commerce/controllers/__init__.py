@@ -6,6 +6,7 @@ from . import (
     order,
     payos,
     portal,
+    portal_home,
     portal_language,
     sale_portal,
     signup,

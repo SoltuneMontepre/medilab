@@ -12,7 +12,7 @@ describe("Portal navigation", () => {
     cy.signInAs("customer");
     cy.visit("/my");
     expectLinks(["/catalog", "/orders", "/support", "/my/account"]);
-    cy.get(".o_portal_index_card:not(.d-none) a[href='/support']").should("be.visible");
+    cy.get("a.o_medilab_home_card[href='/support']").should("be.visible");
 
     for (const href of SECTIONS) {
       cy.get(`${NAVIGATION} a[href='${href}']`).click();
@@ -65,6 +65,26 @@ describe("Portal navigation", () => {
     cy.contains("main p", "No orders match these filters.").find("a").click();
     cy.location("search").should("eq", "");
     cy.get(rows).should("not.have.length", 0);
+  });
+
+  it("keeps a customer's settings beside their details on the portal home", () => {
+    cy.signInAs("customer");
+    cy.visit("/my");
+    cy.get(".o_portal_doc_spinner").should("not.exist");
+    cy.get("a.o_medilab_home_card[href='/orders'] .o_medilab_home_count").should("be.visible");
+    cy.get("a.o_medilab_home_card[href='/my/security']").should("not.exist");
+    cy.get(".o_medilab_portal_home a.list-group-item[href='/my/security']").click();
+    cy.location("pathname").should("eq", "/my/security");
+  });
+
+  it("takes a subcontractor to the dispatches from the header and the portal home", () => {
+    cy.signInAs("subcontractor");
+    cy.visit("/my");
+    expectLinks(["/my/dispatches", "/my/account"]);
+    cy.get("a.o_medilab_home_card").should("have.length", 1).and("have.attr", "href", "/my/dispatches").click();
+    cy.location("pathname").should("eq", "/my/dispatches");
+    cy.get(`${NAVIGATION} a.active`).should("have.attr", "href", "/my/dispatches");
+    cy.get("main select[name=status]").find("option").should("have.length", 3);
   });
 
   it("shows a visitor only the catalog link, and only in the catalog", () => {

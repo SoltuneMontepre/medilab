@@ -6,7 +6,7 @@ from odoo.addons.sol_laboratory.services.record_id import persisted_id
 
 SECTIONS = ["/catalog", "/orders", "/support", "/my/account"]
 NAVIGATION = "//ul[contains(@class, 'o_medilab_portal_navigation')]"
-VISIBLE_CARDS = "//div[contains(@class, 'o_portal_index_card') and not(contains(@class, 'd-none'))]/a/@href"
+VISIBLE_CARDS = "//a[contains(@class, 'o_medilab_home_card')]/@href"
 # Buttons that act without an icon: closing a dialog, and the cart's quantity steppers.
 SILENT_BUTTONS = ("−", "+")
 
