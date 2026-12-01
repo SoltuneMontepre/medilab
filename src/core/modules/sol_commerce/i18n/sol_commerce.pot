@@ -255,6 +255,20 @@ msgid "<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>Back 
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>Back to "
+"the invoice"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>Back to "
+"the order"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
 msgid "<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>Catalog"
 msgstr ""
@@ -374,8 +388,18 @@ msgid "<i class=\"oi me-1\" data-icon=\"filter_alt\" aria-hidden=\"true\"/>Filte
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
+msgid "<i class=\"oi me-1\" data-icon=\"person\" aria-hidden=\"true\"/>My account"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_list
 msgid "<i class=\"oi me-1\" data-icon=\"person_add\" aria-hidden=\"true\"/>Add a contact"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
+msgid "<i class=\"oi me-1\" data-icon=\"refresh\" aria-hidden=\"true\"/>Check again"
 msgstr ""
 
 #. module: sol_commerce
@@ -2103,6 +2127,11 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_res_config_settings__confirmation_feasibility
 msgid "Confirming an Order That Is No Longer Feasible"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
+msgid "Confirming your payment"
 msgstr ""
 
 #. module: sol_commerce
@@ -3989,6 +4018,11 @@ msgid "No particular date"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
+msgid "No payment matches this PayOS link."
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "No payments recorded yet."
 msgstr ""
@@ -4791,9 +4825,21 @@ msgid "PayOS calls"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
+msgid "PayOS confirmed your transfer."
+msgstr ""
+
+#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/scheduled_job.py:0
 msgid "PayOS created the payment link %s"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
+msgid ""
+"PayOS has not confirmed this payment yet. This page checks again every few "
+"seconds."
 msgstr ""
 
 #. module: sol_commerce
@@ -4935,6 +4981,11 @@ msgid "Payment Transaction"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
+msgid "Payment cancelled"
+msgstr ""
+
+#. module: sol_commerce
 #: model:medilab.task.type,name:sol_commerce.task_type_payment_review
 msgid "Payment confirmation"
 msgstr ""
@@ -4966,6 +5017,11 @@ msgid "Payment method"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
+msgid "Payment not found"
+msgstr ""
+
+#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/account_payment.py:0
 msgid "Payment of %(amount)s was recorded."
@@ -4974,6 +5030,11 @@ msgstr ""
 #. module: sol_commerce
 #: model:mail.message.subtype,name:sol_commerce.event_payment_receipt
 msgid "Payment receipt"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
+msgid "Payment received"
 msgstr ""
 
 #. module: sol_commerce
@@ -7208,6 +7269,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/support/support_request_mobile.py:0
 msgid "This Idempotency-Key was already sent with another request."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
+msgid ""
+"This PayOS payment was cancelled or has expired. Nothing was paid with it."
 msgstr ""
 
 #. module: sol_commerce

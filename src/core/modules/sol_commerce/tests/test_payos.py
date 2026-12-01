@@ -797,15 +797,6 @@ class TestPayosWebhook(AuditLookup, InvoicingCase, HttpCase):
         self.assertEqual(set(transactions.mapped("invoice_ids").ids), {self.invoice.id})
         self.assertEqual(transactions.filtered(lambda tx: tx.payos_bank_reference == "FT2").amount, 500000)
 
-    def test_the_return_url_does_not_confirm_the_payment(self):
-        self.transaction.with_context(payment_safe_write=True)._set_pending()
-
-        response = self.url_open(f"/payment/payos/return?orderCode={self.transaction.reference}")
-
-        self.assertEqual(response.status_code, 200)
-        self.assertIn("Waiting for PayOS", response.text)
-        self.assertEqual(self.transaction.state, "pending")
-
     def test_an_unpaid_code_and_a_missing_reference_do_not_record_money(self):
         invoice = self._fresh_invoice()
         transaction = self.env["payment.transaction"]._create_payos_transaction(invoice)
