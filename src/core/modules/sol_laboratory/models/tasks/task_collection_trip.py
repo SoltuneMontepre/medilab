@@ -67,7 +67,8 @@ class TaskCollectionTrip(models.Model, TaskCollectionTripBase):
         samples = self.env[MODEL_SAMPLE]
         if not self._is_collection_trip():
             return samples
-        return samples.search([(SAMPLE_OF_DOCUMENT[self.document_model], "=", self.document_id)], order="code, id")
+        field = SAMPLE_OF_DOCUMENT[self.document_model or ""]
+        return samples.search([(field, "=", self.document_id)], order="code, id")
 
     def _trip_record(self):
         """The draft handover record staff fill for the task's samples at the customer's site: the latest draft of the
