@@ -76,7 +76,7 @@ describe("Laboratory browser editor adapter", () => {
         cy.get("#editor-messages").should("not.be.visible");
         cy.window({ log: false }).then((win) => {
           expect(win.document.documentElement.scrollWidth).to.be.at.most(width);
-          expect(win.editorFixture.config.editorConfig.customization.forcesave).to.eq(false);
+          expect(win.editorFixture.config.editorConfig.customization.forcesave).to.eq(true);
           const editor = win.document.getElementById("laboratory-editor");
           editor.hidden = true;
           expect(win.getComputedStyle(editor).display).to.eq("none");
@@ -125,7 +125,11 @@ describe("Laboratory browser editor adapter", () => {
     cy.get("#editor-status").should("contain", "Connecting");
   });
 
-  it("warns before leaving dirty documents and clears the warning after handoff", () => {
+  it("warns before leaving until MediLab confirms the save", () => {
+    let savedAt = "";
+    cy.intercept("GET", `${path}/saved`, (request) => request.reply({ saved_at: savedAt })).as("saved");
+    // Only the page's save check runs on the test's clock; the adapter double still starts on real timers.
+    cy.clock(null, ["setInterval", "clearInterval"]);
     cy.visit(path);
     cy.get("#editor-status").should("contain", "Connecting");
     cy.window({ log: false }).then((win) => {
@@ -142,8 +146,22 @@ describe("Laboratory browser editor adapter", () => {
       expect(unloadState()).to.eq(true);
       expect(win.onbeforeunload({ preventDefault() {} }), "legacy handler warning value").to.eq("true");
       win.editorFixture.config.events.onDocumentStateChange({ data: false });
-      expect(win.document.getElementById("editor-status").textContent).to.contain("not confirmed");
-      expect(unloadState()).to.eq(false);
+      expect(win.document.getElementById("editor-status").textContent).to.contain("not saved to MediLab yet");
+      expect(unloadState(), "sent to the editing service only").to.eq(true);
+    });
+    cy.tick(5000);
+    cy.wait("@saved");
+    cy.get("#editor-status").should("contain", "not saved to MediLab yet");
+    cy.then(() => {
+      savedAt = "2026-11-30T09:00:00";
+    });
+    cy.tick(5000);
+    cy.wait("@saved");
+    cy.get("#editor-status").should("contain", "Saved to MediLab.");
+    cy.window({ log: false }).then((win) => {
+      const event = new win.Event("beforeunload", { cancelable: true });
+      win.dispatchEvent(event);
+      expect(event.defaultPrevented).to.eq(false);
       expect(win.onbeforeunload({ preventDefault() { throw new Error("Saved document must not warn"); } })).to.eq(undefined);
     });
   });

@@ -398,6 +398,11 @@ class TestReport(models.Model, TestReportBase):
         ]
         return list(filter(None, [partner.name, ", ".join(filter(None, address)), " – ".join(contact)]))
 
+    def _letterhead_logo(self):
+        """The bytes of the laboratory's logo, which a new template's letterhead prints; empty without a logo."""
+        logo = self.env.company.sudo().logo
+        return bytes(logo) if logo else b""
+
     def _print_header(self):
         """The customer, the dates and the numbers the report starts with."""
         report = self.sudo()

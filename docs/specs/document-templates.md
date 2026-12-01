@@ -25,6 +25,8 @@ A template (`medilab.report.template`) prints one document, its `document_type`,
 - A module adds the documents it prints to the selection and gives each its bindings, the DOCX a new template starts from and the example values a preview prints. The stored document of a template stays the laboratory's field, so uninstalling the module leaves the templates of its documents, which then print nothing.
 - One list, **Laboratory › Configuration › Document Templates**, holds the templates of every document, with their document and language.
 - The permissions of templates and template versions cover every document; there is no permission per document.
+- A new template of any document opens with the laboratory's letterhead as the test report's does: its logo beside its name, address, phone and tax number, over a rule, in Arial. A template made before keeps its letterhead.
+- A document other than the test report leaves out what has nothing to print: the row of a table whose bindings all print nothing, the heading right before a block binding that prints nothing, and the paragraph whose bindings all print nothing when its other text is only their label, such as `Contact:`. A quotation of a customer without a contact person thus prints no contact row, and one of a laboratory without a bank account no payment details.
 - Versions, previews, making a version available and archiving work the same for every document. A version becomes available only while its DOCX holds every required binding of its document, names no binding the document does not fill, and places each block binding as a paragraph of its own.
 
 ### Without ONLYOFFICE

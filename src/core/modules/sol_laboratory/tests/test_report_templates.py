@@ -1,5 +1,13 @@
+import io
+import zipfile
+
+from lxml import etree
+from PIL import Image
+
+from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
+from odoo.tools.binary import BinaryBytes
 
 from .report_preparation_case import ReportPreparationCase
 from odoo.addons.sol_laboratory.constants.laboratory_editing import OPEN
@@ -13,6 +21,7 @@ from odoo.addons.sol_laboratory.constants.models import (
 from odoo.addons.sol_laboratory.constants.report_templates import ARCHIVED, AVAILABLE, DRAFT, REQUIRED_BINDINGS
 from odoo.addons.sol_laboratory.services import report_docx
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 
 @tagged("post_install", "-at_install")
@@ -56,9 +65,69 @@ class TestReportTemplates(ReportPreparationCase):
         borders = [
             len(grid.findall("w:tblPr/w:tblBorders", report_docx.NS)) for grid in body.iter(report_docx._w("tbl"))
         ]
-        # The header details, the sample's details and the approvers have no rules; the results and the box of the
-        # report's own signatures have.
-        self.assertEqual(borders, [0, 0, 1, 0, 1])
+        # The letterhead, the header details, the sample's details and the approvers have no rules; the results and the
+        # box of the report's own signatures have.
+        self.assertEqual(borders, [0, 0, 0, 1, 0, 1])
+
+    def test_new_template_letterhead_prints_the_laboratorys_logo(self):
+        logo = io.BytesIO()
+        Image.new("RGB", (40, 20), "blue").save(logo, "PNG")
+        self.env.company.logo = BinaryBytes(logo.getvalue())
+        docx = self.docx_of(self.new_template("vi", "Phiếu kết quả").file_id.current_version_id)
+
+        body = report_docx._parts(docx)["word/document.xml"]
+        letterhead = next(body.iter(report_docx._w("tbl")))
+        names = [picture.get("name") for picture in letterhead.iter(f"{{{report_docx.WP}}}docPr")]
+        self.assertEqual(names, ["Logo"])
+        with zipfile.ZipFile(io.BytesIO(docx)) as archive:
+            self.assertIn(logo.getvalue(), [archive.read(name) for name in archive.namelist() if "/media/" in name])
+
+    def test_lines_that_print_nothing_are_left_out_when_asked(self):
+        docx = report_docx.starter(
+            "Title",
+            ["Laboratory"],
+            ("number", "No."),
+            [("customer", "Customer"), ("contact", "Contact")],
+            [("block", "payment", "Payment details"), ("line", "owed", "Owed"), ("line", "total", "Total")],
+        )
+        values = {"number": "1", "customer": "Example Co.", "contact": "", "payment": [], "owed": "", "total": "9"}
+
+        kept = report_docx._text(report_docx._parts(report_docx.fill(docx, values))["word/document.xml"])
+        filled = report_docx.fill(docx, values, leave_out_empty=True)
+        text = report_docx._text(report_docx._parts(filled)["word/document.xml"])
+
+        for label in ("Contact", "Payment details", "Owed"):
+            self.assertIn(label, kept)
+            self.assertNotIn(label, text)
+        for printed in ("Customer", "Example Co.", "Total: 9"):
+            self.assertIn(printed, text)
+
+    def test_text_that_is_no_heading_or_label_is_kept_when_its_binding_prints_nothing(self):
+        docx = report_docx.starter(
+            "Title",
+            ["Laboratory"],
+            ("number", "No."),
+            [],
+            [("block", "payment", "Payment details"), ("line", "owed", "Owed")],
+        )
+        parts = report_docx._parts(docx)
+        body = parts["word/document.xml"]
+        w = report_docx._w
+        # The paragraph before the payment details turns bold off, so it is no heading.
+        heading = next(line for line in body.iter(w("p")) if report_docx._text(line) == "Payment details")
+        assert_instance(heading.find("w:r/w:rPr/w:b", report_docx.NS), etree._Element).set(w("val"), "false")
+        # The owed line holds the text of a content control that is no binding.
+        owed = next(line for line in body.iter(w("p")) if report_docx._text(line).startswith("Owed"))
+        terms = report_docx._control("terms", report_docx._run("Terms apply."))
+        assert_instance(terms.find("w:sdtPr/w:tag", report_docx.NS), etree._Element).set(w("val"), "terms")
+        owed.append(terms)
+        docx = report_docx._write(docx, parts)
+
+        filled = report_docx.fill(docx, {"number": "1", "payment": [], "owed": ""}, leave_out_empty=True)
+        text = report_docx._text(report_docx._parts(filled)["word/document.xml"])
+
+        self.assertIn("Payment details", text)
+        self.assertIn("Terms apply.", text)
 
     def test_missing_binding_prevents_availability(self):
         template = self.new_template()
@@ -157,3 +226,16 @@ class TestReportTemplates(ReportPreparationCase):
         self.assertEqual(session.status, OPEN)
         with self.assertRaisesRegex(UserError, "still editing"):
             version.action_make_available()
+
+    def test_open_editing_session_blocks_preview_until_it_saves(self):
+        template = self.new_template()
+        version = self.draft(template)
+        sessions = self.env[MODEL_LABORATORY_EDITING_SESSION].with_user(self.template_admin.user_id)
+        session = sessions._open_for(template.file_id.with_user(self.template_admin.user_id))
+        with self.assertRaisesRegex(UserError, "not been saved"):
+            version.action_preview()
+        self.assertFalse(version.preview_attachment_id)
+
+        session.sudo().last_saved_at = fields.Datetime.now()
+        version.action_preview()
+        self.assertTrue(version.preview_attachment_id)

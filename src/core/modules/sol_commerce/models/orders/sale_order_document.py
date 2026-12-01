@@ -53,7 +53,9 @@ class SaleOrderDocument(models.Model, SaleOrderBase):
         self.ensure_one()
         version = version.sudo()
         langs = PRINT_LANGS[version.language]
-        docx = report_docx.fill(version._docx().content_id._read_bytes(), self._quotation_binding_values(langs))
+        docx = report_docx.fill(
+            version._docx().content_id._read_bytes(), self._quotation_binding_values(langs), leave_out_empty=True
+        )
         content = self.env[MODEL_LABORATORY_CONTENT]._store_bytes(docx)
         return self.env[MODEL_TEST_REPORT_CANDIDATE]._convert(content, f"{self.name}.docx")
 

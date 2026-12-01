@@ -50,6 +50,15 @@ def editor_path(file_id):
     return f"/medilab/laboratory-files/{file_id}/edit"
 
 
+def saved_path(file_id):
+    return editor_path(file_id) + "/saved"
+
+
+def _saved_at(env, file):
+    saved_at = env[MODEL_LABORATORY_EDITING_SESSION]._last_saved_at(file)
+    return saved_at.isoformat() if saved_at else ""
+
+
 def _local_service_host(host):
     try:
         return ipaddress.ip_address(host).is_loopback
@@ -106,7 +115,9 @@ def page_headers(response, public_origin="", bucket_origin=""):
     return response
 
 
-def render_page(status, *, message="", retry_path="", config=None, public_origin="", bucket_origin=""):
+def render_page(
+    status, *, message="", retry_path="", config=None, public_origin="", bucket_origin="", saved_url="", saved_at=""
+):
     env = request_env()
     response = request.render(
         "sol_laboratory.laboratory_editor_page",
@@ -115,6 +126,8 @@ def render_page(status, *, message="", retry_path="", config=None, public_origin
             "title": config["document"]["title"] if config else "",
             "message": message,
             "retry_path": retry_path,
+            "saved_url": saved_url,
+            "saved_at": saved_at,
             "script_url": public_origin + "/web-apps/apps/api/documents/api.js" if config else "",
             "public_origin": public_origin if config else "",
             "assets": ASSETS,
@@ -165,7 +178,15 @@ def open_editor(file_id):
             # The editor follows the theme of the back office.
             ui_theme = "theme-dark" if env[MODEL_IR_HTTP].color_scheme() == "dark" else "theme-light"
             config = session._editor_config(env.user, callback + CALLBACK_PREFIX + session._callback_token(), ui_theme)
-            return render_page(200, retry_path=path, config=config, public_origin=public, bucket_origin=bucket_origin)
+            return render_page(
+                200,
+                retry_path=path,
+                config=config,
+                public_origin=public,
+                bucket_origin=bucket_origin,
+                saved_url=saved_path(file_id),
+                saved_at=_saved_at(env, file),
+            )
     except LaboratoryFileError as error:
         if error.code == NOT_FOUND:
             return render_page(404, message=missing)
@@ -173,3 +194,28 @@ def open_editor(file_id):
         return render_page(status, message=str(error), retry_path=path if status in (409, 503) else "")
     except AccessError:
         return render_page(403, message=env._("You do not have permission to edit this file."))
+
+
+def _may_edit(env, file_id, file):
+    exists = 0 < file_id < 2**31 and bool(file.sudo().exists())
+    if not (exists and file._is_report_document()):
+        env[MODEL_LABORATORY_FOLDER]._check_laboratory_files_permission()
+    if exists:
+        file._check_file_access(FILE_WRITE)
+    return exists
+
+
+def last_save(file_id):
+    """When MediLab last stored a save of the file's editing session, for the person who may edit it: the editor page
+    asks while it has changes MediLab has not confirmed. Anyone else gets the same empty 404."""
+    env = request_env()
+    file = env[MODEL_LABORATORY_FILE].browse(file_id)
+    try:
+        allowed = _may_edit(env, file_id, file)
+    except (LaboratoryFileError, AccessError):
+        allowed = False
+    return request.make_json_response(
+        {"saved_at": _saved_at(env, file)} if allowed else {},
+        headers={"Cache-Control": "private, no-store, max-age=0", "Referrer-Policy": "no-referrer"},
+        status=200 if allowed else 404,
+    )
