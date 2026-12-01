@@ -2,7 +2,6 @@ from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import format_datetime
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE_BOOKING,
@@ -11,6 +10,7 @@ from odoo.addons.sol_laboratory.constants.models import (
 )
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_MACHINE_BOOKING_APPROVED
 from odoo.addons.sol_laboratory.models.testing.machine_booking import ACTIVE_STATUSES, _rooms_end
+from odoo.addons.sol_laboratory.services.notice_text import notice_datetime
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_machine_booking as MachineBookingApprovalBase
@@ -115,7 +115,6 @@ class MachineBookingApproval(models.Model, MachineBookingApprovalBase):
 
     def _notify_approved(self):
         """Tell each booking's tester that the head approved it, unless the tester approved it themselves."""
-        zone = self.env.company.tz or "UTC"
         stamp = fields.Datetime.to_string(fields.Datetime.now())
         for booking in self.sudo():
             tester, start = booking.person_id.user_id, booking.starts_at
@@ -125,10 +124,10 @@ class MachineBookingApproval(models.Model, MachineBookingApprovalBase):
                 EVENT_MACHINE_BOOKING_APPROVED,
                 booking,
                 f"machine_booking:{booking.id}:{tester.id}:{stamp}:approved",
-                self.env._(
+                lambda env, booking=booking, start=start: env._(
                     "%(booking)s is approved: it starts at %(start)s.",
                     booking=booking.display_name,
-                    start=format_datetime(self.env, start, tz=zone),
+                    start=notice_datetime(env, start),
                 ),
                 subject=booking.display_name,
                 partners=tester.partner_id,

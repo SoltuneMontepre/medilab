@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 03:09+0000\n"
-"PO-Revision-Date: 2026-12-01 03:09+0000\n"
+"POT-Creation-Date: 2026-12-01 04:11+0000\n"
+"PO-Revision-Date: 2026-12-01 04:11+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -1198,6 +1198,7 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/invoicing/account_payment.py:0
 #: code:addons/sol_commerce/models/invoicing/invoice_document.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cash_flow_report__amount
@@ -1224,6 +1225,12 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation__amount_total
 msgid "Amount Total"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/account_move.py:0
+msgid "Amount due"
 msgstr ""
 
 #. module: sol_commerce
@@ -2797,6 +2804,12 @@ msgid "Due by"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/account_move.py:0
+msgid "Due date"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_sample_collection_start__duration_minutes
 msgid "Duration (minutes)"
 msgstr ""
@@ -3509,6 +3522,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_receivable_report_search
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_revenue_report_search
 msgid "Invoice date"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/account_move.py:0
+msgid "Invoice number"
 msgstr ""
 
 #. module: sol_commerce
@@ -4473,6 +4492,12 @@ msgid "Order date"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_customer.py:0
+msgid "Order number"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_list
 msgid "Order number, parameter or package"
 msgstr ""
@@ -4694,6 +4719,8 @@ msgid "Partner"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/notifications/mail_message.py:0
 #: model:ir.model,name:sol_commerce.model_account_payment_register
 msgid "Pay"
 msgstr ""
@@ -4891,11 +4918,15 @@ msgid "Payment confirmation"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/account_payment.py:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cash_flow_report_search
 msgid "Payment date"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_customer.py:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Payment deadline"
 msgstr ""
@@ -5356,14 +5387,12 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
-#: code:addons/sol_commerce/models/orders/quotation_send.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_advance.py:0
 msgid "Quotation %(code)s is ready. Accept it before %(deadline)s."
 msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
-#: code:addons/sol_commerce/models/orders/quotation_send.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_advance.py:0
 msgid ""
 "Quotation %(code)s is ready. Pay the advance of %(amount)s before "
@@ -5778,6 +5807,8 @@ msgid "Recorded payments"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/account_payment.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_collection__reference
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_agreement__reference
 msgid "Reference"
@@ -6287,7 +6318,6 @@ msgid "Semi-solid"
 msgstr ""
 
 #. module: sol_commerce
-#: code:addons/sol_commerce/models/orders/quotation_send.py:0
 #: model:ir.actions.act_window,name:sol_commerce.action_medilab_quotation_send
 #: model:ir.model,name:sol_commerce.model_medilab_quotation_send
 msgid "Send Quotation"
@@ -7371,8 +7401,8 @@ msgstr ""
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/invoice_document.py:0
+#: code:addons/sol_commerce/models/orders/sale_order_customer.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
-#: code:addons/sol_commerce/models/system/overview.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_receivable_report__amount_total
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cash_flow_report_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_outstanding_report_list
@@ -7933,29 +7963,4 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "working days of receiving the samples"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
-msgid "<span>Amount owed: </span>"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
-msgid "<span>Difference</span>"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.report_invoice_document_laboratory
-msgid "<span>Paid</span>"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
-msgid "<span>Payment total</span>"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_method__drop_off
-msgid "Drop-off at the laboratory"
 msgstr ""

@@ -104,6 +104,7 @@
         "views/tasks/task_reassign_views.xml",
         "views/tasks/task_views.xml",
         "views/tasks/task_laboratory_files_views.xml",
+        "views/notifications/notification_email_templates.xml",
         "views/notifications/notification_views.xml",
         "views/testing/change_request_raise_views.xml",
         "views/testing/change_request_reject_views.xml",

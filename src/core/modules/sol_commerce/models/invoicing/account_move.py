@@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.fields import Command, Domain
+from odoo.tools import format_date
 
 from odoo.addons.sol_commerce.constants.models import (
     MODEL_ACCOUNT_MOVE,
@@ -145,11 +146,22 @@ class AccountMove(models.Model, AccountMoveBase):
             EVENT_INVOICE_SENT,
             self,
             key,
-            self.env._("Invoice %(name)s is attached.", name=self.name or ""),
+            lambda env: env._("Invoice %(name)s is attached.", name=self.name or ""),
             subject=self.name,
             partners=self.partner_id,
             attachments=attachment,
         )
+
+    def _email_facts(self):
+        """The invoice number, the amount still due and its due date, as a customer's email sums them up."""
+        self.ensure_one()
+        facts = [
+            (self.env._("Invoice number"), self.name or ""),
+            (self.env._("Amount due"), self.currency_id.format(self.amount_residual)),
+        ]
+        if self.invoice_date_due:
+            facts.append((self.env._("Due date"), format_date(self.env, self.invoice_date_due)))
+        return facts
 
     def _invoice_paid_hook(self):
         result = super()._invoice_paid_hook()

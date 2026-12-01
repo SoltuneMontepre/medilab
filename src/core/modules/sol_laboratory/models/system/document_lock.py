@@ -231,7 +231,7 @@ class DocumentLock(models.Model, DocumentLockBase):
             EVENT_DOCUMENT_LOCK_RELEASED,
             document,
             f"document_lock:{self.id}:released",
-            self.env._("%s is free to edit.", document.display_name),
+            lambda env: env._("%s is free to edit.", document.display_name),
             subject=document.display_name,
             partners=self.watcher_ids.partner_id,
         )

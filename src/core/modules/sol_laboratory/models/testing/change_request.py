@@ -202,7 +202,7 @@ class ChangeRequest(models.Model, ChangeRequestBase):
             code,
             self,
             f"change_request:{self.id}:{self.status}",
-            body(self.with_context(lang=partner.lang).env),
+            body,
             subject=self.code,
             partners=partner,
         )

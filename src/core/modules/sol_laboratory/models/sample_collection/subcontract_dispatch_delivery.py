@@ -96,7 +96,7 @@ class SubcontractDispatchDelivery(models.Model, SubcontractDispatchBase):
         dispatch._notify_heads(
             EVENT_DISPATCH_DELIVERY_FAILED,
             "delivery_failed",
-            self.env._(
+            lambda env: env._(
                 "The delivery of %(dispatch)s to %(subcontractor)s failed: %(reason)s Its sample tests stay outsourced; "
                 "ask for the samples again and put them in a new dispatch.",
                 dispatch=dispatch.code,
@@ -115,7 +115,7 @@ class SubcontractDispatchDelivery(models.Model, SubcontractDispatchBase):
         dispatch._notify_heads(
             EVENT_DISPATCH_RECEIVED,
             "received",
-            self.env._(
+            lambda env: env._(
                 "%(subcontractor)s confirmed receipt of %(dispatch)s; it can enter the results.",
                 subcontractor=dispatch.subcontractor_id.name,
                 dispatch=dispatch.code,

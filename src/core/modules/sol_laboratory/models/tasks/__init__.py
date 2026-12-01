@@ -1,5 +1,7 @@
 from . import (
+    calendar_attendee,
     calendar_event,
+    calendar_event_invitation,
     calendar_event_mobile,
     calendar_event_unavailability,
     task,

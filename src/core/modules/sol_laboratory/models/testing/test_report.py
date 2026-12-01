@@ -215,7 +215,7 @@ class TestReport(models.Model, TestReportBase):
                 EVENT_TEST_REPORT_DELIVERED,
                 report,
                 f"test_report:{report.id}:delivered",
-                report.with_context(lang=recipient.lang).env._("Test report %s is attached.", report.code),
+                lambda env, report=report: env._("Test report %s is attached.", report.code),
                 subject=report.code,
                 partners=recipient,
                 attachments=report.attachment_id,
@@ -293,7 +293,16 @@ class TestReport(models.Model, TestReportBase):
             body,
             subject=self.code,
             partners=partner,
+            reference=self.code,
         )
+
+    def _email_facts(self):
+        """The report number, its test request and when it was issued, as a customer's email sums them up."""
+        self.ensure_one()
+        facts = [(self.env._("Report number"), self.code), (self.env._("Test request"), self.request_id.code)]
+        if self.issued_at:
+            facts.append((self.env._("Issued on"), format_date(self.env, self.issued_at)))
+        return facts
 
     def _issued_notice(self):
         """The event raised, the document the results are released on, the contact told and the text in their
