@@ -2,6 +2,7 @@ from odoo.fields import Command
 from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_AUDIT_ENTRY, MODEL_CALENDAR_EVENT
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 ENGLISH = "en_US"
 VIETNAMESE = "vi_VN"
@@ -51,8 +52,9 @@ class TestAuditChangeText(TransactionCase):
         self.assertEqual(vietnamese["allday"], ("Không", "Có"))
         self.assertEqual(english["allday"], ("No", "Yes"))
         self.assertFalse(english["start"][0])
-        self.assertIn("8:00", english["start"][1])
-        self.assertNotIn("2026-12-03", english["start"][1])
+        start = assert_instance(english["start"][1], str)
+        self.assertIn("8:00", start)
+        self.assertNotIn("2026-12-03", start)
         self.assertNotEqual(vietnamese["start"][1], english["start"][1])
 
     def test_a_record_reads_by_its_name_and_a_masked_value_stays_masked(self):
@@ -64,4 +66,4 @@ class TestAuditChangeText(TransactionCase):
     def test_the_change_names_its_values_as_the_reader_reads_them(self):
         change = self.entry.change_ids.filtered(lambda change: change.field_name == "allday")
 
-        self.assertTrue(change.with_context(lang=ENGLISH).display_name.endswith(": No → Yes"))
+        self.assertTrue(assert_instance(change.with_context(lang=ENGLISH).display_name, str).endswith(": No → Yes"))
