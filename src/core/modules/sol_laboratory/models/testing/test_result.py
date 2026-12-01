@@ -138,8 +138,9 @@ class TestResult(models.Model, TestResultBase):
         comparison_requested = fields.Boolean(compute="_compute_limit", store=True)
         # True for the result reported to the customer: the latest one entered for the sample test.
         is_reported = fields.Boolean(string="Reported Result", readonly=True, copy=False)
-        # Measured value in the unit, stored exactly; 0 for a text result.
-        value = fields.Float(min_display_digits=1)
+        # Measured value in the unit, stored exactly; empty until the tester enters it, which is not zero, and for a
+        # text result without a measured number.
+        value = NullableFloat(min_display_digits=1)
         # Decimals the value shows, such as 3 for 0.010; copied from the way of testing and correctable by the tester.
         value_decimals = fields.Integer(
             string="Decimals", compute="_compute_value_decimals", store=True, readonly=False
@@ -354,8 +355,9 @@ class TestResult(models.Model, TestResultBase):
     @api.depends_context("lang")
     def _compute_value_display(self):
         for result in self:
-            result.value_display = result.value_text or formatLang(
-                self.env, result.value, digits=result.value_decimals, rounding_method="HALF-UP"
+            result.value_display = result.value_text or (
+                result.value is not False
+                and formatLang(self.env, result.value, digits=result.value_decimals, rounding_method="HALF-UP")
             )
 
     @api.depends("value", "value_text", "lod", "loq", "unit_id")
@@ -477,6 +479,8 @@ class TestResult(models.Model, TestResultBase):
                 )
             if not self.is_reported:
                 raise UserError(self.env._("Only the reported result of a sample test is sent for approval."))
+            if self.value is False and not self.value_text:
+                raise UserError(self.env._("Enter the result as a number or as a text."))
             if self.comparison_requested and not self.conclusion:
                 raise UserError(
                     self.env._(
@@ -551,8 +555,10 @@ class TestResult(models.Model, TestResultBase):
 
     def _below_threshold_text(self, env):
         """The text for a value below the LOD, or else below the LOQ, with the copied threshold and unit in the
-        language of env, such as "<0.05 mg/L (below LOQ)"; False when the value is not below either."""
+        language of env, such as "<0.05 mg/L (below LOQ)"; False without a value or when it is not below either."""
         self.ensure_one()
+        if self.value is False:
+            return False
         for threshold, which in ((self.lod, env._("below LOD")), (self.loq, env._("below LOQ"))):
             if threshold is not False and self.value < threshold:
                 shown = plain_number(env, threshold)

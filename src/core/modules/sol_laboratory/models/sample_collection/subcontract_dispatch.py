@@ -265,7 +265,7 @@ class SubcontractDispatch(models.Model, SubcontractDispatchBase):
         number = (value or "").strip().replace(",", ".")
         if not text and not number:
             raise UserError(self.env._("Enter the result as a number or as a text."))
-        vals: dict[str, object] = {"sample_test_id": test.id, "value": 0.0, "value_text": text or False}
+        vals: dict[str, object] = {"sample_test_id": test.id, "value_text": text or False}
         if not text:
             vals.update(self._portal_number_values(test, number, value))
         result = self.env[MODEL_TEST_RESULT].sudo().create(vals)

@@ -73,7 +73,7 @@ class TestResultMobile(models.Model, TestResultMobileBase):
     def _mobile_value(self):
         """The result as shown, with its unit when it is a number."""
         unit = self.sudo().unit_id.name
-        if self.value_text or not unit:
+        if self.value_text or not unit or not self.value_display:
             return self.value_display or ""
         return f"{self.value_display} {unit}"
 
@@ -88,7 +88,7 @@ class TestResultMobile(models.Model, TestResultMobileBase):
             **result._mobile_values()[0],
             "sample_test_id": result.sample_test_id.id,
             "way": result.sudo().parameter_method_id.display_name or "",
-            "value": None if result.value_text else result.value,
+            "value": None if result.value_text or result.value is False else result.value,
             "value_text": result.value_text or "",
             "decimals": result.value_decimals,
             "value_suggestion": result.value_suggestion or "",

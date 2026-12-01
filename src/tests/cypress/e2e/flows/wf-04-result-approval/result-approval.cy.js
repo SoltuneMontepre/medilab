@@ -163,9 +163,18 @@ describe("WF-04 Result entry and approval", () => {
 
   it("TC-WF04-A1 lets the tester assess and send a value below the LOD, keeping the measured value", () => {
     assignedTest("lead", { days: 7, sample: COMPARED_WATER }).then((test) => {
-      step("The tester enters a value below the LOD, and the regulation's limit shows");
+      step("A new result has no value and suggests no text until the tester enters one");
       cy.signInAs("tester");
-      enterResult(test, "0.0005");
+      cy.openRecord(test);
+      cy.signRecord("action_enter_result");
+      cy.get(".o_field_widget[name=value] input").should("have.value", "");
+      cy.get(".o_field_widget[name=value_suggestion]").should("not.exist");
+      cy.get(".o_field_widget[name=value] input").type("0").blur();
+      cy.get(".o_field_widget[name=value] input").invoke("val").should("match", /^0[.,]000$/);
+      cy.get(".o_field_widget[name=value_suggestion]").should("contain", "LOD");
+      step("The tester enters a value below the LOD, and the regulation's limit shows");
+      cy.get(".o_field_widget[name=value] input").clear().type("0.0005");
+      save();
       cy.get(".o_field_widget[name=limit_max]").should("contain", "0.01");
       cy.get(".o_field_widget[name=limit_unit_id]").should("contain", "mg/L");
       results(test).then(([result]) => {
