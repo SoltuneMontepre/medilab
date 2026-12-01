@@ -3067,12 +3067,12 @@ msgstr "Tên hiển thị"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__disposal_note
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_type__disposal_method
 msgid "Disposal Method"
-msgstr "Cách tiêu hủy mẫu"
+msgstr "Cách hủy mẫu"
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__status__disposed
 msgid "Disposed"
-msgstr "Đã tiêu hủy"
+msgstr "Đã hủy mẫu"
 
 #. module: sol_laboratory
 #: code:addons/sol_laboratory/models/system/audit_report.py:0
@@ -11830,7 +11830,7 @@ msgstr "Hư hỏng"
 msgid ""
 "Days before a sample's retention ends when testers are reminded to dispose "
 "of it."
-msgstr "Số ngày trước khi hết hạn lưu mẫu để nhắc thử nghiệm viên tiêu hủy mẫu."
+msgstr "Số ngày trước khi hết hạn lưu mẫu để nhắc thử nghiệm viên hủy mẫu."
 
 #. module: sol_laboratory
 #: model:medilab.permission,name:sol_laboratory.permission_handover_record_sample_delete_all
@@ -11840,22 +11840,22 @@ msgstr "Xóa dòng mẫu của biên bản giao nhận mẫu"
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 msgid "Dispose"
-msgstr "Tiêu hủy mẫu"
+msgstr "Hủy mẫu"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 msgid "Dispose of this sample? This cannot be undone."
-msgstr "Tiêu hủy mẫu này? Thao tác không thể hoàn tác."
+msgstr "Hủy mẫu này? Thao tác không thể hoàn tác."
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__disposed_at
 msgid "Disposed At"
-msgstr "Thời điểm tiêu hủy"
+msgstr "Thời điểm hủy mẫu"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__disposed_by_id
 msgid "Disposed By"
-msgstr "Người tiêu hủy"
+msgstr "Người hủy mẫu"
 
 #. module: sol_laboratory
 #: model:medilab.permission,name:sol_laboratory.permission_handover_record_sample_edit_all
@@ -12199,7 +12199,7 @@ msgstr "Mẫu %s không có ai để lấy lại."
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/sample.py:0
 msgid "Sample %s needs a disposal method, on the sample or on its sample type."
-msgstr "Mẫu %s cần có cách tiêu hủy mẫu, trên mẫu hoặc trên loại mẫu."
+msgstr "Mẫu %s cần có cách hủy mẫu, trên mẫu hoặc trên loại mẫu."
 
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_sample_handover
