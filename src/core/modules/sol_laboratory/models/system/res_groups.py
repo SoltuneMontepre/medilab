@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 from odoo import api, models
 from odoo.fields import Command
 
-from odoo.addons.sol_laboratory.constants.models import MODEL_RES_GROUPS, MODEL_RES_USERS
+from odoo.addons.sol_laboratory.constants.models import MODEL_RES_GROUPS, MODEL_RES_USERS, MODEL_ROLE
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_res_groups as ResGroupsBase
@@ -31,6 +31,18 @@ class ResGroups(models.Model, ResGroupsBase):
         result = super().write(vals)
         shared._check_internal_through_person()
         return result
+
+    @api.depends_context("lang", "short_display_name")
+    def _compute_full_name(self):
+        # A role's group reads as the role's name in the reader's language, which the role's translations hold.
+        super()._compute_full_name()
+        roles = (
+            self.env[MODEL_ROLE].sudo().with_context(active_test=False).search([("group_id", "in", self._origin.ids)])
+        )
+        names = {role.group_id.id: role.name for role in roles}
+        for group in self:
+            if group._origin.id in names:
+                group["full_name"] = names[group._origin.id]
 
     def _added_users(self, commands):
         ids = set()

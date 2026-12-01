@@ -112,6 +112,11 @@ msgstr "Giới hạn"
 msgid "Run the post-processing step for this transaction."
 msgstr "Chạy bước xử lý sau cho giao dịch này."
 
+#. module: account
+#: model_terms:ir.ui.view,arch_db:account.view_invoice_tree
+msgid "Tax Excl."
+msgstr "Chưa gồm thuế"
+
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.payment_token_form
 #: model_terms:ir.ui.view,arch_db:payment.payment_token_list

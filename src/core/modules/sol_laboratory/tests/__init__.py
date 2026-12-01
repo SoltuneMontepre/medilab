@@ -237,6 +237,7 @@ from . import (
     test_plan_revision_races,
     test_plan_revision_renew_races,
     test_public_holidays,
+    test_push_titles,
     test_quality_registration_expiry,
     test_regulation_constraints,
     test_regulation_limit_migration,

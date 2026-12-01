@@ -63,6 +63,24 @@
         </field>
     </record>
 
+    <record id="view_medilab_mobile_device_form" model="ir.ui.view">
+        <field name="name">medilab.mobile.device.form</field>
+        <field name="model">medilab.mobile.device</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <sheet>
+                    <group>
+                        <field name="laboratory_device_id" />
+                        <field name="user_id" />
+                        <field name="platform" />
+                        <field name="last_seen_at" />
+                        <field name="active" />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
     <record id="action_medilab_mobile_device" model="ir.actions.act_window">
         <field name="name">Mobile devices</field>
         <field name="res_model">medilab.mobile.device</field>
@@ -82,6 +100,25 @@
                 <field name="sent_at" />
                 <field name="error" />
             </list>
+        </field>
+    </record>
+
+    <record id="view_medilab_push_delivery_form" model="ir.ui.view">
+        <field name="name">medilab.push.delivery.form</field>
+        <field name="model">medilab.push.delivery</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <sheet>
+                    <group>
+                        <field name="mobile_device_id" />
+                        <field name="notification_id" invisible="not notification_id" />
+                        <field name="message_id" invisible="not message_id" />
+                        <field name="status" />
+                        <field name="sent_at" />
+                        <field name="error" invisible="not error" />
+                    </group>
+                </sheet>
+            </form>
         </field>
     </record>
 

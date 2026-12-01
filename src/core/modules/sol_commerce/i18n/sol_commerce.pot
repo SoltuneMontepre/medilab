@@ -1708,6 +1708,11 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Cancel order"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "Cancel this order?"
 msgstr ""
 
@@ -1785,7 +1790,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__catalog_total
-msgid "Catalog Total"
+msgid "Catalog total"
 msgstr ""
 
 #. module: sol_commerce
@@ -2030,12 +2035,6 @@ msgid "Collection Locked"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_account_payment__method
-#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
-msgid "Collection Method"
-msgstr ""
-
-#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_note
 msgid "Collection Note"
 msgstr ""
@@ -2053,6 +2052,12 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_time
 msgid "Collection Time"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_account_payment__method
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+msgid "Collection method"
 msgstr ""
 
 #. module: sol_commerce
@@ -2516,6 +2521,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_receivable_report__date
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_revenue_report__date
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_table
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_order_feedback_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_form
 msgid "Date"
 msgstr ""
@@ -4025,6 +4031,7 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__can_perform__no
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__in_time__no
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "No"
 msgstr ""
 
@@ -4519,6 +4526,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_customer
 #: model_terms:ir.ui.view,arch_db:sol_commerce.support_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.support_new
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_order_feedback_list
 msgid "Order"
 msgstr ""
 
@@ -4881,9 +4889,20 @@ msgid "PayOS QR"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payos_bank_reference
+msgid "PayOS bank reference"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.actions.server,name:sol_commerce.ir_cron_payos_calls_ir_actions_server
 #: model:medilab.scheduled.job,name:sol_commerce.scheduled_job_payos_calls
 msgid "PayOS calls"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_collection__payos_checkout_url
+#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payos_checkout_url
+msgid "PayOS checkout URL"
 msgstr ""
 
 #. module: sol_commerce
@@ -4909,6 +4928,11 @@ msgstr ""
 msgid ""
 "PayOS is preparing the payment link. Opening this page does not confirm the "
 "payment."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payos_link_closed
+msgid "PayOS link closed"
 msgstr ""
 
 #. module: sol_commerce
@@ -4940,6 +4964,21 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/controllers/payos.py:0
 msgid "PayOS reported a transfer for the payment link %s"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payos_requested_amount
+msgid "PayOS requested amount"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payos_settlement
+msgid "PayOS settlement"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payos_transferred_at
+msgid "PayOS transferred at"
 msgstr ""
 
 #. module: sol_commerce
@@ -5142,37 +5181,6 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_collection__payos_available
 msgid "Payos Available"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payos_bank_reference
-msgid "Payos Bank Reference"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_collection__payos_checkout_url
-#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payos_checkout_url
-msgid "Payos Checkout Url"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payos_link_closed
-msgid "Payos Link Closed"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payos_requested_amount
-msgid "Payos Requested Amount"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payos_settlement
-msgid "Payos Settlement"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payos_transferred_at
-msgid "Payos Transferred At"
 msgstr ""
 
 #. module: sol_commerce
@@ -6260,6 +6268,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_saleorder_document_customer_logo
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_order_feedback_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_search
 msgid "Salesperson"
 msgstr ""
@@ -6420,6 +6429,8 @@ msgid "Save an Order Template"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_template.py:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_template_save_form
 msgid "Save as template"
@@ -6670,6 +6681,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
 #: model_terms:ir.ui.view,arch_db:sol_commerce.support_list
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_search
 msgid "Status"
 msgstr ""

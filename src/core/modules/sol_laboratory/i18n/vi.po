@@ -673,6 +673,11 @@ msgid "Account Receivable Active"
 msgstr "Tài khoản phải thu đang hoạt động"
 
 #. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_accountant
+msgid "Accountant"
+msgstr "Kế Toán"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__accreditation_expired
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontractor_search
 msgid "Accreditation Expired"
@@ -878,6 +883,7 @@ msgstr "Quản trị thư mục phòng thí nghiệm"
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task.py:0
 #: model:medilab.role,name:sol_laboratory.role_administrator
+#: model:res.groups,name:sol_laboratory.group_role_administrator
 msgid "Administrator"
 msgstr "Quản Trị Viên"
 
@@ -1286,6 +1292,11 @@ msgstr "Số tệp đính kèm"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_item__attempts
 msgid "Attempts"
 msgstr "Số Lần Thử"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_auditor
+msgid "Auditor"
+msgstr "Kiểm Toán Viên"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__autopost_bills
@@ -4110,6 +4121,16 @@ msgid "Has failed items"
 msgstr "Có mục thất bại"
 
 #. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_head_of_department
+msgid "Head of department"
+msgstr "Trưởng Phòng"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_head_of_sales
+msgid "Head of sales"
+msgstr "Trưởng Phòng Kinh Doanh"
+
+#. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_task_type__route__role
 msgid "Holders of a role"
 msgstr "Người giữ một vai trò"
@@ -4788,6 +4809,11 @@ msgstr "Loại"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_email
 msgid "Kind regards,"
 msgstr "Trân trọng,"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_lab_head
+msgid "Lab head"
+msgstr "Trưởng Phòng Thí Nghiệm"
 
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_laboratory_file_lock
@@ -8316,6 +8342,16 @@ msgid "Approve Content Removal"
 msgstr "Duyệt xóa nội dung"
 
 #. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_sales
+msgid "Sales"
+msgstr "Nhân Viên Kinh Doanh"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_sample_delivery_staff
+msgid "Sample delivery staff"
+msgstr "Nhân Viên Giao Nhận Mẫu"
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_letterhead
 msgid "Tax ID:"
 msgstr "Mã số thuế:"
@@ -8449,11 +8485,6 @@ msgstr "Thu hồi lúc"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_signature_list
 msgid "Role"
 msgstr "Vai Trò"
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_administrator
-msgid "Role: administrator"
-msgstr "Vai Trò: administrator"
 
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_role
@@ -13501,7 +13532,7 @@ msgstr "Giao phiếu"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_archive_file_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_form
 msgid "Download"
-msgstr "Tải Xuống"
+msgstr "Tải xuống"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_digital_signature_form
@@ -18880,6 +18911,7 @@ msgstr "Người ghi"
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__person_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__person_id
+#: model:res.groups,name:sol_laboratory.group_role_tester
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_overtime_search
 msgid "Tester"
 msgstr "Thử Nghiệm Viên"

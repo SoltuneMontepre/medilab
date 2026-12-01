@@ -94,6 +94,7 @@ from . import (
     test_report_payment_hold,
     test_sales_analysis,
     test_sales_scheduling_and_priority,
+    test_screen_labels,
     test_service_package,
     test_support_mobile,
     test_support_portal,
