@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 import qrcode
 
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_MY_SIGNATURE, MODEL_PERSON
@@ -48,6 +48,7 @@ class MySignature(models.TransientModel, MySignatureBase):
         # What the last action did.
         message = fields.Char(readonly=True)
 
+    @api.model_create_multi
     def create(self, vals_list):
         # An earlier page left open by the person is cleared so an unfinished secret never lingers.
         self.sudo().search([("create_uid", "=", self.env.uid)]).unlink()

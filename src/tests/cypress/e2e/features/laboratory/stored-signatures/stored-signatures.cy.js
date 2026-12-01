@@ -30,10 +30,10 @@ function drawSignatureStroke() {
       const rect = $canvas[0].getBoundingClientRect();
       const y = rect.top + rect.height / 2;
       cy.wrap($canvas)
-        .trigger("pointerdown", { button: 0, buttons: 1, clientX: rect.left + 30, clientY: y })
-        .trigger("pointermove", { button: 0, buttons: 1, clientX: rect.left + 120, clientY: y - 15 })
-        .trigger("pointermove", { button: 0, buttons: 1, clientX: rect.left + 210, clientY: y + 10 })
-        .trigger("pointerup", { button: 0, buttons: 0, clientX: rect.left + 210, clientY: y + 10 });
+        .trigger("pointerdown", { button: 0, buttons: 1, pointerId: 1, clientX: rect.left + 30, clientY: y })
+        .trigger("pointermove", { button: 0, buttons: 1, pointerId: 1, clientX: rect.left + 120, clientY: y - 15 })
+        .trigger("pointermove", { button: 0, buttons: 1, pointerId: 1, clientX: rect.left + 210, clientY: y + 10 })
+        .trigger("pointerup", { button: 0, buttons: 0, pointerId: 1, clientX: rect.left + 210, clientY: y + 10 });
     });
 }
 
