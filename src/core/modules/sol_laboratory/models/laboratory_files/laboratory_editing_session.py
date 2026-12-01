@@ -57,8 +57,8 @@ class LaboratoryEditingSession(models.Model, LaboratoryEditingSessionBase):
     _order = "id desc"
     # Opening a file online and the editing service's saves make and change sessions; they are never deleted.
     _permission_actions = ("read",)
-    # Every call of the editing service moves it.
-    _audit_exclude = ("last_activity_at",)
+    # Every call of the editing service moves the first, and every save the second.
+    _audit_exclude = ("last_activity_at", "last_saved_at")
 
     if not TYPE_CHECKING:
         # The file edited.
@@ -92,7 +92,7 @@ class LaboratoryEditingSession(models.Model, LaboratoryEditingSessionBase):
         opened_by_id = fields.Many2one(
             MODEL_RES_USERS, string="Opened By", required=True, ondelete="restrict", readonly=True
         )
-        # The version the session saved: edited online, or a conflict; empty while open and when it saved nothing.
+        # The last version the session saved: edited online, or a conflict; empty until it saves one.
         committed_version_id = fields.Many2one(
             MODEL_LABORATORY_FILE_VERSION, string="Saved Version", ondelete="restrict", readonly=True, copy=False
         )
@@ -100,6 +100,8 @@ class LaboratoryEditingSession(models.Model, LaboratoryEditingSessionBase):
         last_activity_at = fields.Datetime(
             string="Last Activity", required=True, default=fields.Datetime.now, readonly=True
         )
+        # When MediLab last stored a save of the session; empty until its first.
+        last_saved_at = fields.Datetime(string="Last Saved", readonly=True, copy=False)
 
     _document_key_unique = models.Constraint("UNIQUE(document_key)", "Each editing session has its own document key.")
     _callback_token_unique = models.Constraint(
@@ -132,8 +134,8 @@ class LaboratoryEditingSession(models.Model, LaboratoryEditingSessionBase):
             for session in self
         ):
             raise UserError(self.env._("An editing session that has ended cannot be opened again."))
-        if vals.get("committed_version_id") and any(session.committed_version_id for session in self):
-            raise UserError(self.env._("An editing session saves one version."))
+        if vals.get("committed_version_id") and any(session.status in SAVED_STATUSES for session in self):
+            raise UserError(self.env._("An editing session that has ended saves no further version."))
         return super().write(vals)
 
     @api.ondelete(at_uninstall=False)
@@ -234,20 +236,26 @@ class LaboratoryEditingSession(models.Model, LaboratoryEditingSessionBase):
         """Record activity in the sessions, which keeps them from expiring."""
         self.sudo().write({"last_activity_at": fields.Datetime.now()})
 
-    def _store_save(self, *, content, editor, editors):
-        """Store the editing service's save of the session, from the verified content the caller fetched and stored
-        first, and return the version: edited online, a conflict when the file changed after the session opened, or the current
-        version when the file already has the content. The version goes to the editor, the last person to change the
-        document; editors are everyone who changed it.
+    def _store_save(self, *, content, editor, editors, final=True):
+        """Store a save of the session, from the verified content the caller fetched and stored first, and return the
+        version: edited online, a conflict when the file changed after the session's last save, or the current version
+        when the file already has the content. The version goes to the editor, the last person to change the document;
+        editors are everyone who changed it.
+
+        A save made while people edit leaves the session open, and each save follows the one before. The final save,
+        once everyone has left, ends the session: committed or conflict as its last version is, or closed when it saved
+        none.
 
         A session a save has already ended stores nothing and returns what it saved, as the editing service repeats a
-        call it got no answer to. An expired session still saves. When the editor can no longer write the file, the
-        session ends in error, recording the key of the stored content so it can be recovered, and nothing is stored."""
+        call it got no answer to. An expired session still saves. When the editor can no longer write the file, nothing
+        is stored and the trail records the key of the stored content so it can be recovered; the final save then ends
+        the session in error."""
         self.ensure_one()
         session = self.sudo()
         session._lock()
+        saved = session.committed_version_id
         if session.status in SAVED_STATUSES:
-            return session.committed_version_id.with_env(self.env)
+            return saved.with_env(self.env)
         file = session.file_id
         current = file.current_version_id
         try:
@@ -257,39 +265,60 @@ class LaboratoryEditingSession(models.Model, LaboratoryEditingSessionBase):
                     content=content,
                     source=EDITED_ONLINE,
                     user=editor,
-                    base_version=session.base_version_id,
+                    # A save follows the session's last one, unless that one was kept as a conflict.
+                    base_version=saved if saved and saved.source != CONFLICT else session.base_version_id,
                 )
         except LaboratoryFileError as error:
-            session._end_in_error(
-                self.env._(
-                    "%(person)s cannot save the file (%(reason)s); the saved content is kept under %(key)s.",
-                    person=editor.name,
-                    reason=error.args[0],
-                    key=content.sudo().object_key,
-                )
+            reason = self.env._(
+                "%(person)s cannot save the file (%(reason)s); the saved content is kept under %(key)s.",
+                person=editor.name,
+                reason=error.args[0],
+                key=content.sudo().object_key,
             )
+            if final:
+                session._end_in_error(reason)
+            else:
+                session._audit("edit", reason)
             return self.env[MODEL_LABORATORY_FILE_VERSION]
-        if version == current:
-            status, saved = CLOSED, version.browse()
-        else:
-            status, saved = (SESSION_CONFLICT if version.source == CONFLICT else COMMITTED), version
+        now = fields.Datetime.now()
+        vals = {"last_saved_at": now, "last_activity_at": now}
+        if version != current:
+            saved = version
+            vals["committed_version_id"] = version.id
+        if final:
+            vals["status"] = session._ended_status(saved)
         note = self.env._(
             "Saved by %(editor)s; edited by %(editors)s.",
             editor=editor.name,
             editors=", ".join((editor | editors).mapped("name")),
         )
-        session.with_context(**{AUDIT_NOTE_CONTEXT: note}).write(
-            {"status": status, "committed_version_id": saved.id, "last_activity_at": fields.Datetime.now()}
-        )
+        session.with_context(**{AUDIT_NOTE_CONTEXT: note}).write(vals)
         return version.with_env(self.env)
 
+    @api.model
+    def _ended_status(self, saved):
+        """The status a session ends in once everyone has left, from the last version it saved."""
+        if not saved:
+            return CLOSED
+        return SESSION_CONFLICT if saved.source == CONFLICT else COMMITTED
+
     def _close_unchanged(self):
-        """End the session without a version: everyone left without changing the document."""
+        """End the session once everyone has left without changing the document since its last save."""
         self.ensure_one()
         session = self.sudo()
         session._lock()
         if session.status not in SAVED_STATUSES:
-            session.write({"status": CLOSED, "last_activity_at": fields.Datetime.now()})
+            session.write(
+                {
+                    "status": session._ended_status(session.committed_version_id),
+                    "last_activity_at": fields.Datetime.now(),
+                }
+            )
+
+    @api.model
+    def _last_saved_at(self, file):
+        """When MediLab last stored a save of the file's newest session, for the editor page to confirm a save."""
+        return self.sudo().search([("file_id", "=", file.id)], limit=1).last_saved_at
 
     def _keep_saving(self):
         """Record a save that failed for a while, such as the bucket being unreachable: the session waits for the

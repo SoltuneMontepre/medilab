@@ -77,9 +77,38 @@ class TestLaboratoryEditorPage(HttpCase, LaboratoryEditingCase, LaboratorySample
             )
         )
         self.assertEqual(second["editorConfig"]["user"]["id"], str(self.member.id))
-        self.assertFalse(second["editorConfig"]["customization"]["forcesave"])
+        self.assertTrue(second["editorConfig"]["customization"]["forcesave"])
         claims = jwt.decode(second["token"], SECRET, algorithms=["HS256"])
         self.assertEqual(claims["document"]["key"], session.document_key)
+
+    def saved(self, file=None, *, status=200):
+        response = self.url_open(f"/medilab/laboratory-files/{(file or self.file).id}/edit/saved")
+        self.assertEqual(response.status_code, status, response.text[:200])
+        self.assertEqual(response.headers["Cache-Control"], "private, no-store, max-age=0")
+        return response.json()
+
+    def test_the_page_asks_for_the_last_save_of_its_session(self):
+        editor = html.fromstring(self.page().content).get_element_by_id("laboratory-editor")
+        self.assertEqual(editor.get("data-saved-url"), f"/medilab/laboratory-files/{self.file.id}/edit/saved")
+        self.assertFalse(editor.get("data-saved-at"))
+        self.assertEqual(self.saved(), {"saved_at": ""})
+
+        session = self.file.editing_session_ids
+        content = self.stored("Kết quả, lưu lần 1")
+        session._store_save(content=content, editor=self.tester, editors=self.tester, final=False)
+
+        saved_at = assert_instance(session.last_saved_at, datetime).isoformat()
+        self.assertEqual(self.saved(), {"saved_at": saved_at})
+        editor = html.fromstring(self.page().content).get_element_by_id("laboratory-editor")
+        self.assertEqual(editor.get("data-saved-at"), saved_at)
+
+    def test_the_last_save_is_told_only_to_who_may_edit_the_file(self):
+        self.page()
+        self.authenticate(self.outsider.login, PASSWORD)
+
+        self.assertEqual(self.saved(status=404), {})
+        missing = self.url_open("/medilab/laboratory-files/2147483000/edit/saved")
+        self.assertEqual((missing.status_code, missing.json()), (404, {}))
 
     def test_the_page_scripts_and_styles_are_addressed_by_their_checksum(self):
         page = html.fromstring(self.page().content)
