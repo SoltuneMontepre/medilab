@@ -150,6 +150,14 @@
                             <span>Sent with a warning:</span>
                             <field name="check_warning" class="d-block" />
                         </div>
+                        <div class="alert alert-danger mb-0" role="alert" invisible="status != 'rejected'">
+                            <div class="d-flex flex-wrap align-items-baseline gap-1">
+                                <span>Rejected by</span>
+                                <field name="rejected_by" class="fw-bold" />
+                            </div>
+                            <field name="rejected_at" class="text-muted" />
+                            <field name="rejection_reason" class="d-block" />
+                        </div>
                         <div class="o_test_result_conclusion" invisible="not regulation_id or not comparison_requested">
                             <label for="conclusion" />
                             <field

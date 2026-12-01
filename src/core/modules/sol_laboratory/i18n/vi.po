@@ -14310,6 +14310,7 @@ msgstr "Từ chối yêu cầu thay đổi"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request__rejection_reason
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__rejection_reason
 msgid "Rejection Reason"
 msgstr "Lý do từ chối"
 
@@ -22158,3 +22159,18 @@ msgid ""
 "This code was already used. Wait for the next code your authenticator shows."
 msgstr ""
 "Mã này đã được sử dụng. Hãy đợi mã tiếp theo trên ứng dụng xác thực của bạn."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "<span>Rejected by</span>"
+msgstr "<span>Bị từ chối bởi</span>"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__rejected_by
+msgid "Rejected By"
+msgstr "Người từ chối"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__rejected_at
+msgid "Rejected At"
+msgstr "Thời điểm từ chối"

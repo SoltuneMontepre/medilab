@@ -15804,6 +15804,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request__rejection_reason
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__rejection_reason
 msgid "Rejection Reason"
 msgstr ""
 
@@ -21541,4 +21542,19 @@ msgstr ""
 #. module: sol_laboratory
 #: model:mail.template,subject:sol_laboratory.mail_template_task_reminder
 msgid "{{ object.name }}"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "<span>Rejected by</span>"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__rejected_by
+msgid "Rejected By"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__rejected_at
+msgid "Rejected At"
 msgstr ""
