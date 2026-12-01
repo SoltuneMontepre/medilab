@@ -44,7 +44,7 @@ class TestUserTimezone(TransactionCase):
             {"login": "binh.signup", "name": "Nguyen Van Binh", "password": secrets.token_urlsafe()}
         )
 
-        self.assertEqual(user.tz, COMPANY_ZONE)
+        self.assertEqual(self.users.browse(user.id).tz, COMPANY_ZONE)
 
     def test_an_invited_contact_gets_the_company_time_zone(self):
         partner = (

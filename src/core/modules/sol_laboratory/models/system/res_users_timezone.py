@@ -1,7 +1,6 @@
 from typing import TYPE_CHECKING
 
 from odoo import api, models
-from odoo.tools import frozendict
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_RES_COMPANY, MODEL_RES_PARTNER, MODEL_RES_USERS
 
@@ -34,4 +33,4 @@ class ResUsersTimezone(models.Model, ResUsersBase):
         if context.get("tz"):
             return context
         zone = self.env.user.company_id.tz
-        return frozendict(context, tz=zone) if zone else context
+        return dict(context, tz=zone) if zone else context
