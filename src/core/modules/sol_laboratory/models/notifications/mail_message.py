@@ -123,11 +123,11 @@ class MailMessage(models.Model, MailMessageBase):
     @api.model
     def _reader_env(self, recipients, partners=None):
         """The environment the text kept on a notice is written in, which the application and the phones show: that of
-        its customer when it has one, else of the person it concerns directly."""
+        its customer when it has one, else of the person it concerns directly. The system writes it with full rights,
+        as it writes the emails, so it reads the document in every language whoever raised the notice."""
         reader = recipients.filtered(self._is_customer)[:1] or (partners or recipients)[:1]
-        if reader:
-            return self._recipient_env(reader)
-        return staff_env(self.env)
+        env = self._recipient_env(reader) if reader else staff_env(self.env)
+        return env(su=True)
 
     @api.model
     def _in_every_language(self, text, reader, shape=str):
