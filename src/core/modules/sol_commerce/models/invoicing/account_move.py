@@ -226,6 +226,19 @@ class AccountMove(models.Model, AccountMoveBase):
         self._check_billing()
         return self.env.ref("account.account_invoices").report_action(self)
 
+    def _is_issued_laboratory_invoice(self):
+        self.ensure_one()
+        return bool(self.invoice_kind) and self.state == "posted"
+
+    def _get_invoice_pdf_proforma(self):
+        # Odoo downloads a posted invoice without a stored PDF as a pro forma one. A posted laboratory invoice is
+        # downloaded as the invoice it is, printed as the accountant prints it.
+        self.ensure_one()
+        if not self._is_issued_laboratory_invoice():
+            return super()._get_invoice_pdf_proforma()
+        content, _report_type = self.env["ir.actions.report"]._render_qweb_pdf("account.account_invoices", self.ids)
+        return {"filename": self._get_invoice_report_filename(), "filetype": "pdf", "content": content}
+
     def _get_invoice_legal_documents(self, filetype, allow_fallback=False):
         documents = super()._get_invoice_legal_documents(filetype, allow_fallback=allow_fallback)
         self._audit_legal_documents(documents)
