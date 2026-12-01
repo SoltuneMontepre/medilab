@@ -321,6 +321,7 @@ from . import (
     test_test_report_rejection,
     test_test_report_signing,
     test_test_request_deletion,
+    test_test_request_fixed_fields,
     test_test_request_from_order,
     test_test_request_lifecycle,
     test_test_request_paid_step_migration,

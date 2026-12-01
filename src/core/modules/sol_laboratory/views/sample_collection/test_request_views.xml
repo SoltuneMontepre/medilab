@@ -94,7 +94,7 @@
                     <div class="oe_title">
                         <label for="code" />
                         <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <h1><field name="code" required="0" placeholder="Filled from the sequence when left empty" /></h1>
+                            <h1><field name="code" required="0" readonly="id" placeholder="Filled from the sequence when left empty" /></h1>
                             <field
                                 name="priority_badge"
                                 widget="badge"
@@ -106,8 +106,8 @@
                     </div>
                     <group>
                         <group>
-                            <field name="customer_id" />
-                            <field name="request_date" />
+                            <field name="customer_id" readonly="from_order or status != 'draft'" />
+                            <field name="request_date" readonly="from_order or status != 'draft'" />
                             <field name="requested_date" readonly="id" />
                             <field name="committed_date" readonly="id" />
                             <field name="turnaround_days" readonly="id" />

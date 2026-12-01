@@ -9505,6 +9505,12 @@ msgstr "Mã phương pháp thử phải là duy nhất."
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_fixed.py:0
+msgid "The code of test request %(code)s cannot be changed."
+msgstr "Không thể thay đổi mã của yêu cầu thử nghiệm %(code)s."
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/sample.py:0
 msgid ""
 "The customer agreed this sample's type, regulation and tests on the order; "
@@ -9512,6 +9518,16 @@ msgid ""
 msgstr ""
 "Loại mẫu, quy chuẩn và phép thử của mẫu này đã được khách hàng thống nhất "
 "trên đơn hàng; hãy thay đổi bằng báo giá điều chỉnh."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_fixed.py:0
+msgid ""
+"The customer and request date of test request %(code)s cannot be changed "
+"once it is confirmed or comes from an order."
+msgstr ""
+"Không thể thay đổi khách hàng và ngày yêu cầu của yêu cầu thử nghiệm "
+"%(code)s khi đã được xác nhận hoặc được tạo từ đơn hàng."
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
