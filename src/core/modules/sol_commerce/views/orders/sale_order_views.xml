@@ -392,6 +392,7 @@
                     <label for="order_tax_id" class="o_tax_total_label mb-0" />
                     <div class="o_medilab_order_tax_value">
                         <field name="order_tax_id" readonly="state != 'draft'" options="{'no_create': True, 'no_open': True}" />
+                        <field name="chosen_tax_id" invisible="1" />
                     </div>
                 </div>
             </xpath>
