@@ -21651,6 +21651,7 @@ msgstr "Nhập mã 6 số mà ứng dụng xác thực ký đang hiện cho Medi
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/system/my_signature.py:0
+#: code:addons/sol_laboratory/models/system/signing_confirmation.py:0
 msgid "Enter the code your signing authenticator shows now."
 msgstr "Nhập mã mà bộ xác thực ký đang hiện."
 
