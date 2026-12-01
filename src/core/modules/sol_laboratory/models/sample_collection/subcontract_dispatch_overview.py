@@ -25,13 +25,15 @@ class SubcontractDispatchOverview(models.Model, SubcontractDispatchBase):
         awaiting = dispatches.filtered(lambda dispatch: dispatch.status == "sent").sorted(
             lambda dispatch: (dispatch.sent_date or date.min, dispatch.id)
         )
-        due = dispatches.filtered(
-            lambda dispatch: dispatch.status == "received" and dispatch._portal_open_tests()
-        ).sorted(lambda dispatch: (dispatch.expected_date or date.max, dispatch.id))
+        received = dispatches.filtered(lambda dispatch: dispatch.status == "received")
+        open_tests = {dispatch: dispatch._portal_open_tests() for dispatch in received}
+        due = received.filtered(lambda dispatch: open_tests[dispatch]).sorted(
+            lambda dispatch: (dispatch.expected_date or date.max, dispatch.id)
+        )
         overdue = (awaiting | due).filtered(lambda dispatch: dispatch.expected_date and dispatch.expected_date < today)
         rejected = []
         for dispatch in due:
-            for test in dispatch._portal_open_tests():
+            for test in open_tests[dispatch]:
                 result = test.result_ids.filtered(
                     lambda result: result.is_reported and not result.is_replaced and result.status == STATE_REJECTED
                 )[-1:]
@@ -47,7 +49,7 @@ class SubcontractDispatchOverview(models.Model, SubcontractDispatchBase):
         return {
             "awaiting": awaiting,
             "due": [
-                {"dispatch": dispatch, "open": len(dispatch._portal_open_tests()), "overdue": dispatch in overdue}
+                {"dispatch": dispatch, "open": len(open_tests[dispatch]), "overdue": dispatch in overdue}
                 for dispatch in due
             ],
             "rejected": rejected,
