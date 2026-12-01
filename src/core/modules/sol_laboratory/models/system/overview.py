@@ -298,7 +298,7 @@ class Overview(models.AbstractModel, OverviewBase):
             end = fields.Datetime.to_string(day_end)
             soon_end = fields.Datetime.to_string(day_end + timedelta(days=SOON_DAYS))
         else:
-            today = fields.Date.context_today(self.with_context(tz=self.env.user.tz or "UTC"))
+            today = fields.Date.context_today(self.with_context(tz=self.env.user.tz or self.env.company.tz or "UTC"))
             start = fields.Date.to_string(today)
             end = fields.Date.to_string(today + timedelta(days=1))
             soon_end = fields.Date.to_string(today + timedelta(days=SOON_DAYS + 1))
