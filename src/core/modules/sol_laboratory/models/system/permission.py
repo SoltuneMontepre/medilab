@@ -138,16 +138,20 @@ class Permission(models.Model, PermissionBase):
     @api.model_create_multi
     def create(self, vals_list):
         groups = self.env["res.groups"].sudo()
+        administrator = self.env.ref(ADMINISTRATOR_ROLE).sudo()
+        # The administrator's group implies each new group from its creation. Odoo works out every group again
+        # whenever one changes, so implying it afterwards would do that work twice for each permission.
+        implied_by = [Command.link(persisted_id(administrator.group_id))]
         for vals in vals_list:
             self._check_holders(vals)
             scope = vals.get("scope", "all")
             self._check_action(vals["document_model"], vals["action"], scope)
             code = self._make_code(vals["document_model"], vals["action"], scope)
-            vals["group_id"] = groups.create({"name": f"Permission: {code}"}).id
+            vals["group_id"] = groups.create({"name": f"Permission: {code}", "implied_by_ids": implied_by}).id
         permissions = super().create(vals_list)
         permissions._generate_access()
         self.env.transaction.invalidate_ormcache()
-        self.env.ref(ADMINISTRATOR_ROLE).sudo().permission_ids = [Command.link(persisted_id(p)) for p in permissions]
+        administrator.permission_ids = [Command.link(persisted_id(p)) for p in permissions]
         return permissions
 
     def write(self, vals):
