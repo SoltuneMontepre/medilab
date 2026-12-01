@@ -26,29 +26,29 @@ def seed_reports(env):
         "draft": _completed_request(
             env,
             (
-                ("Nước khoáng Suối Mát 500 mL lô 1001", (lead, cadmium)),
-                ("Nước tinh khiết Suối Mát 19 L lô 1002", (lead, cadmium)),
+                ("Nước khoáng Thạch Bích 500 mL, lô 1001", (lead, cadmium)),
+                ("Nước tinh khiết Ion Life 19 L, lô 1002", (lead, cadmium)),
             ),
             cancelled=((1, cadmium),),
             by_head=((1, lead),),
         ),
-        "rejected": _completed_request(env, (("Nước uống đóng chai Suối Mát 1 L lô 1003", (lead, cadmium)),)),
+        "rejected": _completed_request(env, (("Nước tinh khiết Dasani 1 L, lô 1003", (lead, cadmium)),)),
         "by_post": _completed_request(
             env,
-            (("Nước khoáng Suối Mát 330 mL lô 1004", (lead, cadmium)),),
+            (("Nước khoáng Thạch Bích 330 mL, lô 1004", (lead, cadmium)),),
             report_language="vi",
             delivery_method="post",
             delivery_note="Gửi bưu điện đến 12 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh",
         ),
         "by_email": _completed_request(
             env,
-            (("Suoi Mat mineral water 500 mL lot 1005", (lead, cadmium)),),
+            (("La Vie mineral water 500 mL, lot 1005", (lead, cadmium)),),
             report_language="en",
             delivery_method="email",
             report_recipient_id=env.ref("sol_demo.demo_res_partner_hoa").id,
         ),
-        "in_person": _completed_request(env, (("Nước uống đóng chai Suối Mát 5 L lô 1006", (lead, cadmium)),)),
-        "pending": _completed_request(env, (("Nước khoáng Suối Mát 1,5 L lô 1007", (lead, cadmium)),)),
+        "in_person": _completed_request(env, (("Nước tinh khiết Vĩnh Hảo 5 L, lô 1006", (lead, cadmium)),)),
+        "pending": _completed_request(env, (("Nước khoáng Thạch Bích 1,5 L, lô 1007", (lead, cadmium)),)),
     }
     reports = {
         name: env[MODEL_TEST_REPORT].search([("request_id", "=", request.id)]) for name, request in requests.items()

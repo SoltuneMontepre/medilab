@@ -20,13 +20,13 @@ from odoo.addons.sol_laboratory.constants.settings import SAMPLE_DELIVERY_ROLE_P
 from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 
 WATER_SAMPLES = ("Nước suối đầu nguồn Phú Hòa", "Nước hồ Phú Hòa")
-CABBAGE_SAMPLES = ("Cải bắp chợ Bình Điền lô 1003", "Cải bắp chợ Bình Điền lô 1004")
+CABBAGE_SAMPLES = ("Bắp cải VinEco 1 kg, lô 1003", "Bắp cải VinEco 1 kg, lô 1004")
 RIVER_SAMPLES = ("Nước sông Sài Gòn trạm bơm Hòa Phú", "Nước kênh Thầy Cai cống Tân Hiệp")
 EMERGENCY_REASON = "Máy AAS đang sửa, khách hàng cần kết quả chì trước hạn kiểm tra của cơ quan y tế."
 POSTED = {"delivery_service": "Viettel Post", "tracking_number": "VTP 8402 1157 2210"}
 AGREED_SAMPLE = ("Nước kênh Đông xã Tân Thạnh Đông",)
 IN_HOUSE_SAMPLE = ("Nước rạch Láng The xã Phước Vĩnh An",)
-SAME_METHOD_SAMPLE = ("Nước uống đóng chai Suối Mát lô 2611",)
+SAME_METHOD_SAMPLE = ("Nước tinh khiết Aquafina 500 mL, lô 2611",)
 SAME_METHOD_REASON = "Máy ICP-OES đang hiệu chuẩn lại; Phương Bắc thử chì cùng phương pháp ICP-OES khách hàng đã chấp nhận."
 REPORT_NAME = "PKQ-NTL-2026-0412.pdf"
 SURFACE_WATER = ("surface_water", "liquid")
