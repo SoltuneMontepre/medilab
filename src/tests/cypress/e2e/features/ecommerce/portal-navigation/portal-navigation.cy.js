@@ -103,7 +103,7 @@ describe("Portal navigation", () => {
     cy.get("a.o_medilab_home_card:not(.o_medilab_home_figure)").should("not.exist");
     cy.get("a.o_medilab_home_figure")
       .then((figures) => [...figures].map((figure) => figure.getAttribute("href")))
-      .should("deep.equal", ["/my/dispatches", "/my/dispatches?status=sent", "/my/dispatches?status=received", "/my/dispatches"]);
+      .should("deep.equal", ["/my/dispatches", "/my/dispatches?status=sent", "/my/dispatches?status=due", "/my/dispatches?status=overdue"]);
     cy.get(".o_medilab_home_awaiting, .o_medilab_home_due, .o_medilab_home_rejected").should("have.length", 3);
     // Each dispatch awaiting receipt, if the demo data has one, posts Confirm Receipt with the CSRF token.
     cy.get(".o_medilab_home_awaiting").then((section) => {
@@ -119,7 +119,16 @@ describe("Portal navigation", () => {
     cy.get(`${NAVIGATION} a[href='/my/dispatches']`).click();
     cy.location("pathname").should("eq", "/my/dispatches");
     cy.get(`${NAVIGATION} a.active`).should("have.attr", "href", "/my/dispatches");
-    cy.get("main select[name=status]").find("option").should("have.length", 3);
+    cy.get("main select[name=status]").find("option").should("have.length", 5);
+    // Each figure opens a list of exactly the dispatches it counts.
+    cy.visit("/my");
+    cy.get("a.o_medilab_home_figure").then((figures) => {
+      for (const figure of figures.toArray()) {
+        const count = Number(Cypress.$(figure).find(".o_medilab_home_figure_value").text().trim());
+        cy.visit(figure.getAttribute("href"));
+        cy.get("main tbody tr").should("have.length", count);
+      }
+    });
   });
 
   it("shows a visitor only the catalog link, and only in the catalog", () => {
