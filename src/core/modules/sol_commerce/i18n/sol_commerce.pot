@@ -213,6 +213,13 @@ msgid "61-90 days"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid ""
+"<i class=\"oi fs-4\" data-icon=\"credit_card\" title=\"No payments yet\" "
+"aria-hidden=\"true\"/>"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
 msgid ""
@@ -483,6 +490,18 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
 msgid "<i class=\"oi me-1\" data-icon=\"upload\" aria-hidden=\"true\"/>Upload"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "<i class=\"oi\" data-icon=\"flash_on\" title=\"Priority Order\" aria-hidden=\"true\"/>"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid ""
+"<i class=\"oi\" data-icon=\"schedule\" title=\"Priority requested\" aria-"
+"hidden=\"true\"/>"
 msgstr ""
 
 #. module: sol_commerce
