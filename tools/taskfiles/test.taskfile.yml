@@ -72,7 +72,7 @@ tasks:
       - python tools/scripts/test_cypress_skills.py
 
   test:core:
-    desc: "Run the tests of every module in src/core/modules.txt with coverage, split over parallel shards in throwaway databases; task test:core MODULES=a,b or EXCLUDE=a limits the modules, TEST_MODULES=a runs the tests of only some of them, TEST_TAGS=/module:Class runs only those Odoo test tags in one shard, REUSE=true starts from the installed copy of the last run while the modules' files outside tests are unchanged, RUNNER=2 RUNNERS=3 runs this machine's share of the shards, INSTALL_COVERAGE=false installs without coverage"
+    desc: "Run the tests of every module in src/core/modules.txt with coverage, split over parallel shards in throwaway databases; task test:core MODULES=a,b or EXCLUDE=a limits the modules, TEST_MODULES=a runs the tests of only some of them, TEST_TAGS=/module:Class runs only those Odoo test tags in one shard without coverage, REUSE=true starts from the installed copy of the last run while the modules' files outside tests are unchanged, RUNNER=2 RUNNERS=3 runs this machine's share of the shards, INSTALL_COVERAGE=false installs without coverage"
     silent: true
     env:
       TEST_DB: '{{.TEST_DB}}'
@@ -89,10 +89,13 @@ tasks:
       - python tools/scripts/core_test_guard.py prepare
       - defer: { task: test:core:clean }
       # Odoo reads this cache as its container user; prepare keeps the host .local parent private.
-      - 'uv pip install --target {{.TEST_COVERAGE_DIR}} --python-version 3.12 --python-platform linux --no-deps --only-binary :all: coverage==7.10.7'
+      - cmd: 'uv pip install --target {{.TEST_COVERAGE_DIR}} --python-version 3.12 --python-platform linux --no-deps --only-binary :all: coverage==7.10.7'
+        if: '[ -z "{{.TEST_TAGS}}" ]'
       - python tools/scripts/local_compose.py run --rm -T garage-setup
-      - . {{.LOG}} && log_step "Splitting the test classes into {{.TOTAL_SHARDS}} shards"
-      - python tools/scripts/local_compose.py run --rm -T --entrypoint python3 odoo {{.ODOO_SCRIPTS}}/test_shards.py "$TEST_MODULES" "$TOTAL_SHARDS" "$TEST_RUN_DIR/shards" "$TEST_TAGS"
+      - cmd: . {{.LOG}} && log_step "Splitting the test classes into {{.TOTAL_SHARDS}} shards"
+        if: '[ -z "{{.TEST_TAGS}}" ]'
+      - cmd: python tools/scripts/local_compose.py run --rm -T --entrypoint python3 odoo {{.ODOO_SCRIPTS}}/test_shards.py "$TEST_MODULES" "$TOTAL_SHARDS" "$TEST_RUN_DIR/shards"
+        if: '[ -z "{{.TEST_TAGS}}" ]'
       - |
         set -e
         . {{.LOG}}
@@ -133,8 +136,9 @@ tasks:
       MODULES: '{{.CORE_MODULES}}'
       SHARD_NUMBERS: '{{.SHARD_NUMBERS}}'
       SHARD: '{{.SHARD}}'
+      TEST_TAGS: '{{.TEST_TAGS}}'
     cmds:
-      - python tools/scripts/local_compose.py run --rm -T --user root {{.TEST_ENV}} -e "SHARD=$SHARD" --entrypoint bash odoo {{.ODOO_SCRIPTS}}/test_core_shard.sh
+      - python tools/scripts/local_compose.py run --rm -T --user root {{.TEST_ENV}} -e "SHARD=$SHARD" -e "TEST_TAGS=$TEST_TAGS" --entrypoint bash odoo {{.ODOO_SCRIPTS}}/test_core_shard.sh
 
   test:core:report:
     internal: true
@@ -146,13 +150,13 @@ tasks:
       SHARD_NUMBERS: '{{.SHARD_NUMBERS}}'
     cmds:
       - cmd: mkdir -p {{.COVERAGE_DIR}}
-        if: '[ -n "{{.COVERAGE_DIR}}" ]'
+        if: '[ -n "{{.COVERAGE_DIR}}" ] && [ -z "{{.TEST_TAGS}}" ]'
       - cmd: python tools/scripts/local_compose.py run --rm -T --user root -v "{{.ROOT_DIR}}/{{.COVERAGE_DIR}}:/export" --entrypoint cp odoo -a "$TEST_RUN_DIR/coverage/." /export/
-        if: '[ -n "{{.COVERAGE_DIR}}" ]'
+        if: '[ -n "{{.COVERAGE_DIR}}" ] && [ -z "{{.TEST_TAGS}}" ]'
       - cmd: python tools/scripts/local_compose.py run --rm -T --user root {{.TEST_ENV}} --entrypoint bash odoo {{.ODOO_SCRIPTS}}/test_core_coverage.sh "$TEST_RUN_DIR/coverage"
-        if: '[ -z "{{.COVERAGE_DIR}}" ]'
+        if: '[ -z "{{.COVERAGE_DIR}}" ] && [ -z "{{.TEST_TAGS}}" ]'
       - cmd: sed -i 's|filename=.|&src/core/modules/|' {{.COVERAGE_REPORT}}
-        if: '[ -z "{{.COVERAGE_DIR}}" ]'
+        if: '[ -z "{{.COVERAGE_DIR}}" ] && [ -z "{{.TEST_TAGS}}" ]'
       - |
         set -e
         . {{.LOG}}
@@ -161,7 +165,7 @@ tasks:
           log_error "Odoo module tests failed in shard $failed. Search the output for [shard N]."
           exit 1
         fi
-        log_ok "Odoo module tests passed in shards {{trim .SHARD_NUMBERS}}. {{if .COVERAGE_DIR}}Coverage data in {{.COVERAGE_DIR}}{{else}}Coverage report in {{.COVERAGE_REPORT}}{{end}}."
+        log_ok "Odoo module tests passed in shards {{trim .SHARD_NUMBERS}}. {{if .TEST_TAGS}}No coverage is measured with TEST_TAGS{{else if .COVERAGE_DIR}}Coverage data in {{.COVERAGE_DIR}}{{else}}Coverage report in {{.COVERAGE_REPORT}}{{end}}."
 
   test:core:coverage:
     desc: "Combine the coverage data that test:core runners saved in COVERAGE_DIR into the coverage report"
