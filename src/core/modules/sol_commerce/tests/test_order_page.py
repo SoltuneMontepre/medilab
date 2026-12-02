@@ -1,7 +1,10 @@
+from datetime import date, datetime
+
 from odoo.tests import tagged
 from odoo.tools.misc import format_date
 
 from .portal_case import PortalCase
+from odoo.addons.sol_laboratory.constants.notifications import VIETNAM_ZONE
 
 
 @tagged("post_install", "-at_install")
@@ -33,15 +36,17 @@ class TestOrderPage(PortalCase):
         self.assertTrue(self.find(actions[0], f".//form[@action='/orders/{order.id}/reorder']"))
 
     def test_the_page_shows_when_the_order_was_submitted_and_its_deadline(self):
+        # The customer reads the days in their time zone: 17:30 UTC is already the next day in Vietnam.
+        self.portal.tz = VIETNAM_ZONE
         order = self.sent_order()
-        order.submitted_at = order.create_date
+        order.write({"submitted_at": datetime(2026, 12, 1, 17, 30), "payment_deadline": datetime(2026, 12, 4, 17, 30)})
 
         text = self.find(self.tree(f"/orders/{order.id}"), "//dl[@id='order_dates']")[0].text_content()
 
         self.assertIn("Submitted", text)
-        self.assertIn(format_date(self.env, order.submitted_at), text)
+        self.assertIn(format_date(self.env, date(2026, 12, 2)), text)
         self.assertIn("Quotation deadline", text)
-        self.assertIn(format_date(self.env, order.payment_deadline), text)
+        self.assertIn(format_date(self.env, date(2026, 12, 5)), text)
 
     def dates(self, order):
         return self.find(self.tree(f"/orders/{order.id}"), "//dl[@id='order_dates']")[0].text_content()

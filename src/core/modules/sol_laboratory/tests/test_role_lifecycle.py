@@ -35,11 +35,24 @@ class TestRoleLifecycle(UnshippedPermissionCase):
         group = reference_as(self.env[MODEL_RES_GROUPS], "sol_laboratory.group_role_qa_tester")
 
         self.assertEqual(self.role.group_id, group)
-        self.assertEqual(group.name, "Role: qa_tester")
+        self.assertEqual(group.name, "Tester")
         data = self.env["ir.model.data"].search(
             [("module", "=", "sol_laboratory"), ("name", "=", "group_role_qa_tester")]
         )
         self.assertTrue(data.noupdate)
+
+    def test_role_group_reads_as_the_role_in_each_language(self):
+        self.env["res.lang"]._activate_lang("vi_VN")
+        self.role.update_field_translations("name", {"vi_VN": "Kiểm Thử"})
+
+        self.assertEqual(self.role.group_id.with_context(lang="vi_VN").display_name, "Kiểm Thử")
+        self.env.invalidate_all()
+        self.assertEqual(self.role.group_id.with_context(lang="en_US").display_name, "Tester")
+
+    def test_renaming_a_role_renames_its_group(self):
+        self.role.name = "Quality tester"
+
+        self.assertEqual(self.role.group_id.name, "Quality tester")
 
     def test_role_group_implies_exactly_its_permission_groups(self):
         export = self.env.ref("base.group_allow_export")

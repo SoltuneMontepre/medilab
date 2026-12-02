@@ -102,6 +102,7 @@
 - **Revisions across departments.** A plan revision moves only the bookings of the department whose plan holds the urgent work, although two departments can share a machine or a room. Should a recalculation also move the bookings of another department that hold a resource the urgent work needs, with the head of that department approving them? (US-HD12)
 - **Number of a renewed accreditation certificate.** A certificate number is unique, so the demo's expired certificate is VILAS 9000 and its valid one VILAS 9001, although a laboratory keeps its VILAS number when its accreditation is renewed. Should two certificates share a number when their validity periods differ?
 - **When a subcontractor's result goes to approval.** The [overview](../docs/functional/laboratory_module/overview.md#results) says a subcontractor's result goes to approval when entered, but a result entered on the portal waits as a draft until a lab QA sets its conclusion against the regulation and sends it. Should the portal send it for approval at once, and who then sets its conclusion? For now a lab QA sends it. (US-SUB02, US-T09)
+- **Vietnamese name of report templates.** The glossary calls a ReportTemplate "Mẫu Biểu Mẫu", which repeats "mẫu" and reads as "template of a template". Should it become an unambiguous term, such as "Biểu Mẫu Phiếu Kết Quả" or "Mẫu Phiếu"? Until the glossary changes, the menu keeps "Mẫu Biểu Mẫu". (#848)
 
 ## Related documents
 

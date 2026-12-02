@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import format_date
 
 from odoo.addons.sol_commerce.constants.models import MODEL_PAYMENT_TRANSACTION, MODEL_RECONCILIATION_DAY
 from odoo.addons.sol_commerce.models.invoicing.account_payment import CONFIRMED_STATES
@@ -60,6 +61,11 @@ class ReconciliationDay(models.Model, ReconciliationDayBase):
         )
 
     _day_unique = models.Constraint("UNIQUE(day)", "A day is reconciled once.")
+
+    @api.depends("day")
+    def _compute_display_name(self):
+        for record in self:
+            record.display_name = format_date(self.env, record.day) if record.day else ""
 
     @api.depends("day")
     def _compute_transaction_ids(self):

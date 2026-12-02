@@ -673,6 +673,11 @@ msgid "Account Receivable Active"
 msgstr "Tài khoản phải thu đang hoạt động"
 
 #. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_accountant
+msgid "Accountant"
+msgstr "Kế Toán"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__accreditation_expired
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontractor_search
 msgid "Accreditation Expired"
@@ -878,6 +883,7 @@ msgstr "Quản trị thư mục phòng thí nghiệm"
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task.py:0
 #: model:medilab.role,name:sol_laboratory.role_administrator
+#: model:res.groups,name:sol_laboratory.group_role_administrator
 msgid "Administrator"
 msgstr "Quản Trị Viên"
 
@@ -1286,6 +1292,11 @@ msgstr "Số tệp đính kèm"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_job_item__attempts
 msgid "Attempts"
 msgstr "Số Lần Thử"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_auditor
+msgid "Auditor"
+msgstr "Kiểm Toán Viên"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__autopost_bills
@@ -4110,6 +4121,16 @@ msgid "Has failed items"
 msgstr "Có mục thất bại"
 
 #. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_head_of_department
+msgid "Head of department"
+msgstr "Trưởng Phòng"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_head_of_sales
+msgid "Head of sales"
+msgstr "Trưởng Phòng Kinh Doanh"
+
+#. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_task_type__route__role
 msgid "Holders of a role"
 msgstr "Người giữ một vai trò"
@@ -4788,6 +4809,11 @@ msgstr "Loại"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_email
 msgid "Kind regards,"
 msgstr "Trân trọng,"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_lab_head
+msgid "Lab head"
+msgstr "Trưởng Phòng Thí Nghiệm"
 
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_laboratory_file_lock
@@ -5884,6 +5910,8 @@ msgstr "Việc tiếp theo"
 
 #. module: sol_laboratory
 #. odoo-javascript
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/audit_change.py:0
 #: code:addons/sol_laboratory/static/src/views/trend/trend_model.js:0
 msgid "No"
 msgstr "Không"
@@ -8314,6 +8342,16 @@ msgid "Approve Content Removal"
 msgstr "Duyệt xóa nội dung"
 
 #. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_sales
+msgid "Sales"
+msgstr "Nhân Viên Kinh Doanh"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_sample_delivery_staff
+msgid "Sample delivery staff"
+msgstr "Nhân Viên Giao Nhận Mẫu"
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_letterhead
 msgid "Tax ID:"
 msgstr "Mã số thuế:"
@@ -8447,11 +8485,6 @@ msgstr "Thu hồi lúc"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_signature_list
 msgid "Role"
 msgstr "Vai Trò"
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_administrator
-msgid "Role: administrator"
-msgstr "Vai Trò: administrator"
 
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_role
@@ -12952,7 +12985,7 @@ msgstr "Kết quả"
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_result.py:0
+#: code:addons/sol_laboratory/models/testing/test_result_notification.py:0
 msgid "Result %(result)s was rejected: %(reason)s"
 msgstr "Kết quả %(result)s bị từ chối: %(reason)s"
 
@@ -13499,7 +13532,7 @@ msgstr "Giao phiếu"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_archive_file_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_form
 msgid "Download"
-msgstr "Tải Xuống"
+msgstr "Tải xuống"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_digital_signature_form
@@ -16003,6 +16036,8 @@ msgstr "Hãy nhập ít nhất %s ký tự của tên hoặc tên đăng nhập.
 
 #. module: sol_laboratory
 #. odoo-javascript
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/audit_change.py:0
 #: code:addons/sol_laboratory/static/src/views/trend/trend_model.js:0
 msgid "Yes"
 msgstr "Có"
@@ -18876,6 +18911,7 @@ msgstr "Người ghi"
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__person_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__person_id
+#: model:res.groups,name:sol_laboratory.group_role_tester
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_overtime_search
 msgid "Tester"
 msgstr "Thử Nghiệm Viên"
@@ -22201,3 +22237,40 @@ msgid ""
 "This code was already used. Wait for the next code your authenticator shows."
 msgstr ""
 "Mã này đã được sử dụng. Hãy đợi mã tiếp theo trên ứng dụng xác thực của bạn."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_calendar_event__name
+msgid "Meeting Subject"
+msgstr "Chủ đề Cuộc gặp"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_mail_mail__reader_body
+#: model:ir.model.fields,field_description:sol_laboratory.field_mail_message__reader_body
+msgid "Notice Text"
+msgstr "Nội dung thông báo"
+
+#. module: sol_laboratory
+#: model:medilab.laboratory.folder,name:sol_laboratory.laboratory_folder_report_templates
+msgid "Report Templates"
+msgstr "Mẫu Phiếu Kết Quả"
+
+#. module: sol_laboratory
+#: model:medilab.laboratory.folder,name:sol_laboratory.laboratory_folder_report_drafts
+msgid "Test Report Drafts"
+msgstr "Bản Nháp Phiếu Kết Quả"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_mail_mail__reader_subject
+#: model:ir.model.fields,field_description:sol_laboratory.field_mail_message__reader_subject
+msgid "Notice Title"
+msgstr "Tiêu đề của thông báo"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_change__old_text
+msgid "Before"
+msgstr "Trước"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_change__new_text
+msgid "After"
+msgstr "Sau"

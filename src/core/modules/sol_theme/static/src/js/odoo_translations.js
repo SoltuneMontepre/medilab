@@ -10,3 +10,8 @@ _t("No messages yet.");
 _t("selected");
 _t("Select all");
 _t("You will not receive any notifications");
+_t("To:");
+_t("Subject:");
+_t("Send a message to all followers and selected contacts…");
+_t("+ Add guests");
+_t("My Activities");

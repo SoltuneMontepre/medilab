@@ -9,6 +9,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_CHANGE_REQUEST,
     MODEL_PARAMETER_METHOD,
     MODEL_SAMPLE_TYPE,
+    MODEL_TEST_RESULT,
     MODEL_TESTING_METHOD,
 )
 
@@ -128,6 +129,23 @@ class TestResultAssessment(ResultCase):
         for value, suggestion in cases:
             with self.subTest(value=value):
                 self.assertEqual(self.enter(value=value).value_suggestion, suggestion)
+
+    def test_a_result_without_a_value_suggests_no_text_and_cannot_be_sent(self):
+        result = (
+            self.env[MODEL_TEST_RESULT]
+            .with_user(self.tester.user_id)
+            .create({"sample_test_id": self.test.id, "conclusion": "insufficient"})
+        )
+
+        self.assertIs(result.value, False)
+        self.assertFalse(result.value_suggestion)
+        self.assertFalse(result.value_display)
+        self.assertFalse(result.check_preview)
+        with self.assertRaises(UserError):
+            self.send(result)
+        result.value = 0.0
+        self.assertEqual(result.value_suggestion, "<0.002 mg/g (below LOD)")
+        self.assertEqual(result.value_display, "0.000")
 
     def test_the_tester_confirms_the_suggested_text_and_the_measured_value_stays(self):
         result = self.enter(value=0.004, conclusion="insufficient")

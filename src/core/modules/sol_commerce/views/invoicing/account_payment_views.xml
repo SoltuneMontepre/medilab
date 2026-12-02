@@ -36,6 +36,18 @@
         </field>
     </record>
 
+    <!-- Odoo labels a payment's state "State", which its Vietnamese reads as a province. -->
+    <record id="view_medilab_payment_list" model="ir.ui.view">
+        <field name="name">account.payment.list.medilab</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_tree" />
+        <field name="arch" type="xml">
+            <field name="state" position="attributes">
+                <attribute name="string">Status</attribute>
+            </field>
+        </field>
+    </record>
+
     <record id="action_medilab_payment" model="ir.actions.act_window">
         <field name="name">Payments</field>
         <field name="res_model">account.payment</field>

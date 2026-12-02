@@ -133,7 +133,7 @@ class AuditReport(models.TransientModel, AuditReportBase):
                 "note": entry.note or "",
             }
             changes = [
-                {"field": change.field_label, "old_value": change.old_value or "", "new_value": change.new_value or ""}
+                {"field": change.field_label, "old_value": change.old_text or "", "new_value": change.new_text or ""}
                 for change in entry.change_ids
             ]
             rows += [{**entry_row, **change} for change in changes or [NO_CHANGE]]
@@ -153,8 +153,9 @@ class AuditReport(models.TransientModel, AuditReportBase):
         return domain
 
     def _utc_start(self, day):
-        # The start of the day in the user's time zone, as Odoo stores datetimes: in UTC without a zone.
-        zone = ZoneInfo(self.env.user.tz or "UTC")
+        # The start of the day in the user's time zone, else the company's, as Odoo stores datetimes: in UTC without a
+        # zone.
+        zone = ZoneInfo(self.env.user.tz or self.env.company.tz or "UTC")
         return datetime.combine(day, time.min, tzinfo=zone).astimezone(UTC).replace(tzinfo=None)
 
     def _utc_end(self, day):

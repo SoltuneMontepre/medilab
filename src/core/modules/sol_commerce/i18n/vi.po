@@ -1556,7 +1556,7 @@ msgstr "Nhờ phòng thí nghiệm hỗ trợ và theo dõi trao đổi"
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
 msgid "Ask your salesperson for the laboratory's bank account."
-msgstr "Vui lòng hỏi chuyên viên sales số tài khoản ngân hàng của phòng thí nghiệm."
+msgstr "Vui lòng hỏi nhân viên kinh doanh số tài khoản ngân hàng của phòng thí nghiệm."
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__balance_due__at_collection
@@ -1781,6 +1781,11 @@ msgstr "Hủy liên kết PayOS"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Cancel order"
+msgstr "Hủy đơn hàng"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "Cancel this order?"
 msgstr "Hủy đơn hàng này?"
 
@@ -1858,8 +1863,8 @@ msgstr "Danh mục"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__catalog_total
-msgid "Catalog Total"
-msgstr "Tổng Danh Mục"
+msgid "Catalog total"
+msgstr "Tổng theo bảng giá"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
@@ -2109,12 +2114,6 @@ msgid "Collection Locked"
 msgstr "Đã Khóa Lấy Mẫu"
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_account_payment__method
-#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
-msgid "Collection Method"
-msgstr "Hình Thức Thu"
-
-#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_note
 msgid "Collection Note"
 msgstr "Ghi Chú Lấy Mẫu"
@@ -2133,6 +2132,12 @@ msgstr "Trạng Thái Lấy Mẫu"
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_time
 msgid "Collection Time"
 msgstr "Thời Gian Lấy Mẫu"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_account_payment__method
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+msgid "Collection method"
+msgstr "Hình Thức Thu"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
@@ -2601,6 +2606,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_receivable_report__date
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_revenue_report__date
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_table
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_order_feedback_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_form
 msgid "Date"
 msgstr "Ngày"
@@ -4100,6 +4106,7 @@ msgstr "Tháng sau"
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__can_perform__no
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__in_time__no
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "No"
 msgstr "Không"
 
@@ -4605,6 +4612,7 @@ msgstr "Hoặc chọn ngày cụ thể"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_customer
 #: model_terms:ir.ui.view,arch_db:sol_commerce.support_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.support_new
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_order_feedback_list
 msgid "Order"
 msgstr "Đơn Hàng"
 
@@ -4805,6 +4813,17 @@ msgid "Owed"
 msgstr "Còn nợ"
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payos_bank_reference
+msgid "PayOS bank reference"
+msgstr "Mã Giao Dịch Ngân Hàng PayOS"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_collection__payos_checkout_url
+#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payos_checkout_url
+msgid "PayOS checkout URL"
+msgstr "Liên Kết Thanh Toán PayOS"
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
 msgid "PayOS confirmed your transfer."
 msgstr "PayOS đã xác nhận giao dịch chuyển khoản của bạn."
@@ -4816,6 +4835,26 @@ msgid ""
 "seconds."
 msgstr ""
 "PayOS chưa xác nhận thanh toán này. Trang này tự kiểm tra lại sau vài giây."
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payos_link_closed
+msgid "PayOS link closed"
+msgstr "Đã đóng liên kết PayOS"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payos_requested_amount
+msgid "PayOS requested amount"
+msgstr "Số tiền yêu cầu qua PayOS"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payos_settlement
+msgid "PayOS settlement"
+msgstr "Kết Quả Khớp PayOS"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payos_transferred_at
+msgid "PayOS transferred at"
+msgstr "Thời Điểm Chuyển Khoản PayOS"
 
 #. module: sol_commerce
 #. odoo-python
@@ -5229,37 +5268,6 @@ msgid "Payos Available"
 msgstr "Hỗ trợ PayOS"
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payos_bank_reference
-msgid "Payos Bank Reference"
-msgstr "Mã Giao Dịch Ngân Hàng PayOS"
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_collection__payos_checkout_url
-#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payos_checkout_url
-msgid "Payos Checkout Url"
-msgstr "Liên Kết Thanh Toán PayOS"
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payos_link_closed
-msgid "Payos Link Closed"
-msgstr "Đã đóng liên kết PayOS"
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payos_requested_amount
-msgid "Payos Requested Amount"
-msgstr "Số tiền yêu cầu qua PayOS"
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payos_settlement
-msgid "Payos Settlement"
-msgstr "Kết Quả Khớp PayOS"
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payos_transferred_at
-msgid "Payos Transferred At"
-msgstr "Thời Điểm Chuyển Khoản PayOS"
-
-#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_cash_flow_report__status__pending
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
@@ -5399,7 +5407,7 @@ msgstr "Phát hành điều chỉnh"
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
 msgid "Post missing payments"
-msgstr "Phát hành các khoản còn thiếu"
+msgstr "Ghi sổ các khoản thanh toán còn thiếu"
 
 #. module: sol_commerce
 #. odoo-python
@@ -6356,6 +6364,7 @@ msgstr "Thuế bán hàng cùng thuế suất"
 #. module: sol_commerce
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_saleorder_document_customer_logo
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_order_feedback_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_search
 msgid "Salesperson"
 msgstr "Nhân viên kinh doanh"
@@ -6521,6 +6530,8 @@ msgid "Save an Order Template"
 msgstr "Lưu đơn hàng mẫu"
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_template.py:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_template_save_form
 msgid "Save as template"
@@ -6771,6 +6782,7 @@ msgstr "Trạng thái"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
 #: model_terms:ir.ui.view,arch_db:sol_commerce.support_list
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_search
 msgid "Status"
 msgstr "Trạng Thái"
@@ -7710,7 +7722,7 @@ msgstr "Gửi đến"
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
 msgid "To pay in another way, talk to your salesperson first."
-msgstr "Muốn thanh toán theo cách khác, vui lòng trao đổi với chuyên viên sales trước."
+msgstr "Muốn thanh toán theo cách khác, vui lòng trao đổi với nhân viên kinh doanh trước."
 
 #. module: sol_commerce
 #. odoo-python
@@ -7746,7 +7758,7 @@ msgstr "Tổng chưa gồm thuế GTGT"
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "Total including VAT"
-msgstr "Tổng đã gồm VAT"
+msgstr "Tổng đã gồm thuế GTGT"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_request__transaction_ids
@@ -8121,7 +8133,7 @@ msgstr "Bạn không được trả lời yêu cầu hỗ trợ này."
 msgid ""
 "You pay the amount still needed. To pay in another way, talk to your "
 "salesperson first."
-msgstr "Bạn thanh toán toàn bộ số tiền còn cần. Muốn thanh toán theo cách khác, vui lòng trao đổi với chuyên viên sales trước."
+msgstr "Bạn thanh toán toàn bộ số tiền còn cần. Muốn thanh toán theo cách khác, vui lòng trao đổi với nhân viên kinh doanh trước."
 
 #. module: sol_commerce
 #: model:portal.entry,name:sol_commerce.portal_entry_orders

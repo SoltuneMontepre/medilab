@@ -64,7 +64,7 @@ class Role(models.Model, RoleBase):
             self._check_holders(vals)
             self._check_code(vals["code"])
             if not vals.get("group_id"):
-                group = groups.create({"name": f"Role: {vals['code']}"})
+                group = groups.create({"name": vals["name"]})
                 vals["group_id"] = group.id
                 xml_ids.append({"xml_id": f"{MODULE}.group_role_{vals['code']}", "record": group, "noupdate": True})
         self.env["ir.model.data"].sudo()._update_xmlids(xml_ids)
@@ -83,6 +83,9 @@ class Role(models.Model, RoleBase):
             raise UserError(self.env._("The administrator role cannot be renamed."))
         permissions_before = administrator.permission_ids
         result = super().write(vals)
+        if "name" in vals:
+            for role in self.sudo():
+                role.group_id.name = role.name
         if "permission_ids" in vals:
             # Uninstall removes the permissions that came with the module.
             if not self.env.context.get(MODULE_UNINSTALL_FLAG) and permissions_before - administrator.permission_ids:
