@@ -1,7 +1,8 @@
 """Write the feature list workbook that accompanies BM04 from the tables of readme.md next to this script.
 
 The workbook holds every feature in the columns of the mandatory features table in section 3 of BM04. The script also
-checks that business-flows.md lists the features each flow owns, and writes the comparison with the previous version.
+checks the Demo scenarios table against the Features table, checks that business-flows.md lists the features each flow
+owns, and writes the comparison with the previous version.
 Run: uv run --with openpyxl python docs/reports/feature-list/feature_list.py
 """
 
@@ -23,13 +24,26 @@ PREVIOUS_VERSION = "v1.0"
 OUTPUT = BM04 / f"SWP490_GFA26SE153_Feature_List_{VERSION}.xlsx"
 PREVIOUS = BM04 / f"SWP490_GFA26SE153_Feature_List_{PREVIOUS_VERSION}.xlsx"
 COMPARISON = f"SWP490_GFA26SE153_Feature_List_{PREVIOUS_VERSION}-vs-{VERSION}"
-INDEX_COLUMNS = ["ID", "Feature", "Actor", "Workflow", "Mandatory", "Owner"]
+INDEX_COLUMNS = ["ID", "Feature", "Actor", "Workflow", "Mandatory", "Owner", "Demo scenarios"]
+DEMO_SCENARIO_COLUMNS = [
+    "ID",
+    "Workflow",
+    "Type",
+    "Preconditions and data",
+    "Main steps",
+    "Expected result",
+    "Presenter",
+    "Features",
+]
 WORKBOOK_COLUMNS = {"ID": 7, "Feature": 34, "Actor": 26, "Acceptance criteria": 90, "Workflow": 11, "Owner": 22}
 KINDS = ("Main", "Rule", "Exception")
 ID_LINK = re.compile(r"\[(F-\d{2})\]\(#([\w-]+)\)")
+DEMO_LINK = re.compile(r"\[(DS-\d{2}[a-z])\]\(#demo-scenarios\)")
 HEADING = re.compile(r"### (F-\d{2}) (.+)")
 CRITERION = re.compile(r"- TC-F(\d{2})-(\d{2}) (\w+): (.+)")
 WORKFLOW = re.compile(r"WF-0[1-6]|SF-\d{2}|Every flow")
+DEMO_WORKFLOW = re.compile(r"WF-0[1-6]")
+DEMO_ID = re.compile(r"DS-(\d{2})[a-z]")
 HEADER_FILL = "14233A"
 
 
@@ -41,7 +55,17 @@ class Feature:
     workflow: str
     mandatory: str
     owner: str
+    demo_scenarios: list[str]
     anchor: str
+
+
+@dataclass
+class DemoScenario:
+    id: str
+    workflow: str
+    kind: str
+    presenter: str
+    features: list[tuple[str, str]]
 
 
 def slug(heading):
@@ -56,12 +80,37 @@ def section(lines, title):
     return lines[start:end]
 
 
+def parse_demo_links(cell, errors, where):
+    """Parse '[DS-xx](#demo-scenarios)' links from a Demo scenarios cell."""
+    if not cell:
+        return []
+    links = DEMO_LINK.findall(cell)
+    rebuilt = ", ".join(f"[{scenario_id}](#demo-scenarios)" for scenario_id in links)
+    if rebuilt != cell:
+        errors.append(f"{where} has invalid Demo scenarios cell: {cell}")
+    return links
+
+
+def check_table_header(rows, expected_columns, section_name, errors):
+    """Verify a Markdown table's header and separator rows match the expected columns."""
+    if len(rows) < 2:
+        errors.append(f"{section_name} table is missing a header or separator row")
+        return False
+    header = [cell.strip() for cell in rows[0].strip("|").split("|")]
+    if header != expected_columns:
+        errors.append(f"{section_name} table columns are {header}, expected {expected_columns}")
+        return False
+    separator = [cell.strip() for cell in rows[1].strip("|").split("|")]
+    if len(separator) != len(expected_columns) or any(not re.fullmatch(r":?-{3,}:?", cell) for cell in separator):
+        errors.append(f"{section_name} table separator row does not match {len(expected_columns)} columns")
+        return False
+    return True
+
+
 def read_index(lines, errors):
     """The features of the Features table, in table order."""
     rows = [line for line in section(lines, "Features") if line.startswith("|")]
-    header = [cell.strip() for cell in rows[0].strip("|").split("|")]
-    if header != INDEX_COLUMNS:
-        errors.append(f"Features table columns are {header}, expected {INDEX_COLUMNS}")
+    if not check_table_header(rows, INDEX_COLUMNS, "Features", errors):
         return []
     features = []
     for row in rows[2:]:
@@ -70,8 +119,35 @@ def read_index(lines, errors):
         if len(cells) != len(INDEX_COLUMNS) or not link:
             errors.append(f"Features row without {len(INDEX_COLUMNS)} cells and an ID link: {row}")
             continue
-        features.append(Feature(link.group(1), *cells[1:], anchor=link.group(2)))
+        demos = parse_demo_links(cells[6], errors, link.group(1))
+        features.append(Feature(link.group(1), *cells[1:6], demos, anchor=link.group(2)))
     return features
+
+
+def read_demo_scenarios(lines, errors):
+    """The scenarios of the Demo scenarios table, in table order."""
+    rows = [line for line in section(lines, "Demo scenarios") if line.startswith("|")]
+    if not check_table_header(rows, DEMO_SCENARIO_COLUMNS, "Demo scenarios", errors):
+        return []
+    scenarios = []
+    for row in rows[2:]:
+        cells = [cell.strip() for cell in row.strip("|").split("|")]
+        if len(cells) != len(DEMO_SCENARIO_COLUMNS):
+            errors.append(f"Demo scenarios row without {len(DEMO_SCENARIO_COLUMNS)} cells: {row}")
+            continue
+        scenario_id, workflow, kind, preconditions, steps, expected, presenter, feat_cell = cells
+        if not DEMO_ID.fullmatch(scenario_id):
+            errors.append(f"Demo scenario ID '{scenario_id}' is not in the form DS-nna")
+        if not DEMO_WORKFLOW.fullmatch(workflow):
+            errors.append(f"{scenario_id} has workflow '{workflow}', expected WF-01..WF-06")
+        if not all((kind, preconditions, steps, expected, presenter)):
+            errors.append(f"{scenario_id} has an empty required column")
+        links = ID_LINK.findall(feat_cell)
+        rebuilt = ", ".join(f"[{fid}](#{anchor})" for fid, anchor in links)
+        if not links or rebuilt != feat_cell:
+            errors.append(f"{scenario_id} has invalid Features cell: {feat_cell}")
+        scenarios.append(DemoScenario(scenario_id, workflow, kind, presenter, links))
+    return scenarios
 
 
 def read_criteria(lines, errors):
@@ -126,6 +202,41 @@ def check(features, criteria, errors):
         errors.append(f"{extra} has a section but no row in the Features table")
 
 
+def check_demo_scenarios(features, scenarios, errors):
+    """Check Demo scenarios IDs, workflows, anchors and two-way links with Features."""
+    anchors = {feature.id: feature.anchor for feature in features}
+    scenario_ids = [scenario.id for scenario in scenarios]
+    if len(set(scenario_ids)) != len(scenario_ids):
+        errors.append("Scenario IDs in the Demo scenarios table are not unique")
+    scenario_features = {}
+    for scenario in scenarios:
+        match = DEMO_ID.fullmatch(scenario.id)
+        if match and scenario.workflow != f"WF-{match.group(1)}":
+            errors.append(f"{scenario.id} has workflow {scenario.workflow}, expected WF-{match.group(1)}")
+        fids = [fid for fid, _ in scenario.features]
+        if fids != sorted(set(fids)):
+            errors.append(f"{scenario.id} features are not unique and sorted: {fids}")
+        for fid, anchor in scenario.features:
+            if fid not in anchors:
+                errors.append(f"{scenario.id} references unknown feature {fid}")
+            elif anchors[fid] != anchor:
+                errors.append(f"{scenario.id} links {fid} to #{anchor}, expected #{anchors[fid]}")
+        scenario_features[scenario.id] = set(fids)
+
+    known_scenarios = set(scenario_ids)
+    for feature in features:
+        if feature.demo_scenarios != sorted(set(feature.demo_scenarios)):
+            errors.append(f"{feature.id} Demo scenarios are not unique and sorted: {feature.demo_scenarios}")
+        for sid in feature.demo_scenarios:
+            if sid not in known_scenarios:
+                errors.append(f"{feature.id} references unknown demo scenario {sid}")
+            elif feature.id not in scenario_features[sid]:
+                errors.append(f"{feature.id} lists {sid}, but {sid} does not list {feature.id}")
+        for sid, fids in scenario_features.items():
+            if feature.id in fids and sid not in feature.demo_scenarios:
+                errors.append(f"{sid} lists {feature.id}, but {feature.id} does not list {sid}")
+
+
 def workbook_rows(features, criteria):
     """Each feature in the columns of the workbook."""
     rows = []
@@ -160,8 +271,10 @@ def main():
     lines = README.read_text(encoding="utf-8").splitlines()
     errors = []
     features = read_index(lines, errors)
+    scenarios = read_demo_scenarios(lines, errors)
     criteria = read_criteria(lines, errors)
     check(features, criteria, errors)
+    check_demo_scenarios(features, scenarios, errors)
     business_flows.check(features, errors)
     if errors:
         print("\n".join(errors), file=sys.stderr)
