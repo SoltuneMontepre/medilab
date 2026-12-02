@@ -127,7 +127,7 @@ if (process.argv.includes("--drawio")) {
   const readme = readFileSync(join(here, "readme.md"), "utf8");
   const elk = loadElk();
   mkdirSync(drawings, { recursive: true });
-  for (const [, name, block] of readme.matchAll(/^## (Figure .+)\n+```mermaid\n([\s\S]*?)```/gm)) {
+  for (const [, name, block] of readme.matchAll(/^## (Figure .+)\n[^`]*?```mermaid\n([\s\S]*?)```/gm)) {
     writeFileSync(join(drawings, `${name}.drawio`), drawio(await elk.layout(parse(block)), name));
   }
 }
