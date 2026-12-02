@@ -207,6 +207,7 @@ from . import (
     test_negative_results,
     test_notice_compat,
     test_notice_migration,
+    test_notice_popup,
     test_notice_visibility,
     test_notification_email,
     test_notifications,
