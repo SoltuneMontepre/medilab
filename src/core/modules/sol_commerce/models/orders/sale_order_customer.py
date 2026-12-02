@@ -183,6 +183,12 @@ class SaleOrderCustomer(models.Model, SaleOrderBase):
             return self.env._("%(items)s and %(count)s more", items=shown, count=len(names) - PORTAL_SUMMARY_ITEMS)
         return shown
 
+    def portal_return_date(self):
+        """The expected return date the customer sees. Before the quotation is sent, the order's return date is only an
+        estimate, which the customer does not see."""
+        self.ensure_one()
+        return self.sudo().test_request_id.committed_date or (self._frozen_by_quotation() and self.committed_date)
+
     def can_reorder(self):
         """A draft is still the cart; any other order of the customer can be reordered."""
         self.ensure_one()

@@ -273,7 +273,7 @@ describe("WF-06 manual test cases", () => {
           cy.readRecord(report, ["status", "code", "attachment_id", "digital_signature_id"]).then((read) => {
             expect(read.status).to.equal("issued");
             expect(read.code, "reserved number").to.equal(candidate.report_number);
-            expect(read.attachment_id[1]).to.equal(`${candidate.report_number}.pdf`);
+            expect(read.attachment_id[1]).to.equal(`${candidate.report_number.replace("/", "-")}.pdf`);
             expect(read.digital_signature_id).to.equal(false);
             callAs(ADMIN, "ir.attachment", "read", [[read.attachment_id[0], updated.stamped_attachment_id[0]], ["checksum"]]).should(
               ([issued, stamped]) => expect(issued.checksum, "the stamped PDF").to.equal(stamped.checksum),

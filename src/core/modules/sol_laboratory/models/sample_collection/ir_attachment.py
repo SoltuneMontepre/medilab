@@ -46,6 +46,16 @@ class IrAttachment(models.Model, IrAttachmentBase):
             return domain
         return domain & Domain("res_model", "!=", MODEL_SAMPLE)
 
+    @api.model
+    def _upload_file(self, file, create_vals):
+        # Staff who may not edit a sample still upload its photos from its form while they collect or receive it.
+        if not self.env.su and create_vals.get("res_model") == MODEL_SAMPLE:
+            sample = self.env[MODEL_SAMPLE].browse(create_vals.get("res_id")).exists()
+            if sample and sample._can_attach_collection_photo():
+                sample.check_access("read")
+                return super(IrAttachment, self.sudo())._upload_file(file, create_vals).with_env(self.env)
+        return super()._upload_file(file, create_vals)
+
     def _inaccessible_comodel_records(self, model_and_ids, operation):
         if self.env.su or MODEL_SIGNATURE not in model_and_ids:
             yield from super()._inaccessible_comodel_records(model_and_ids, operation)

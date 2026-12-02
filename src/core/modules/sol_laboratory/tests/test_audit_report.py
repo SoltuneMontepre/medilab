@@ -1,12 +1,13 @@
 import io
 import zipfile
-from datetime import timedelta
+from datetime import date, timedelta
 
 from odoo import fields
 from odoo.tests import tagged
 
 from .audit_case import AuditCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_AUDIT_REPORT, MODEL_CHEMICAL
+from odoo.addons.sol_laboratory.constants.notifications import VIETNAM_ZONE
 from odoo.addons.sol_laboratory.constants.xml_ids import AUDIT_REPORT_ACTION
 
 
@@ -61,10 +62,24 @@ class TestAuditReport(AuditCase):
         # An administrator of a company without a document layout prints without setting one up first.
         action = self.env[MODEL_AUDIT_REPORT].create({"date_from": self.today, "date_to": self.today}).action_print()
 
-        html, _type = self.env["ir.actions.report"]._render_qweb_html(AUDIT_REPORT_ACTION, report.ids)
+        html, _type = (
+            self.env["ir.actions.report"].with_user(self.auditor)._render_qweb_html(AUDIT_REPORT_ACTION, report.ids)
+        )
         report.action_export()
 
         self.assertEqual(action["type"], "ir.actions.report")
         self.assertIn(self.chemical_name, html.decode())
         with zipfile.ZipFile(io.BytesIO(report.file.content)) as workbook:
             self.assertIn(self.chemical_name, workbook.read("xl/sharedStrings.xml").decode())
+
+    def test_a_user_without_a_time_zone_reports_the_days_of_the_company(self):
+        # 17:30 UTC on 1 December is already 2 December in Vietnam.
+        self.env.company.tz = VIETNAM_ZONE
+        self.auditor.tz = False
+        with self.mock_datetime_and_now("2026-12-01 17:30:00"):
+            self.limit._audit("approve")
+
+        day = date(2026, 12, 2)
+        rows = self.report(date_from=day, date_to=day, document_model=self.limit._name, action="approve")._rows()
+
+        self.assertEqual([row["document"] for row in rows], [self.limit.display_name])

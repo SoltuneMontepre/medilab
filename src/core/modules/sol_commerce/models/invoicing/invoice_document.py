@@ -55,7 +55,7 @@ class InvoiceDocument(models.Model, AccountMoveBase):
         version = version.sudo()
         try:
             values = self._invoice_binding_values(PRINT_LANGS[version.language])
-            docx = report_docx.fill(version._docx().content_id._read_bytes(), values)
+            docx = report_docx.fill(version._docx().content_id._read_bytes(), values, leave_out_empty=True)
             content = self.env[MODEL_LABORATORY_CONTENT]._store_bytes(docx)
             return self.env[MODEL_TEST_REPORT_CANDIDATE]._convert(content, "invoice.docx")
         except (UserError, laboratory_bucket.BucketUnavailable):
@@ -102,6 +102,8 @@ class InvoiceDocument(models.Model, AccountMoveBase):
         env = move.env
         partner = move.partner_id
         company = partner.commercial_partner_id
+        # The party Sales confirmed for the invoice, which replaces the customer's details.
+        party = move.invoice_party_id
         address = (line.strip() for line in partner._display_address(without_name=True).splitlines())
         kinds = [
             dict(move._fields["invoice_kind"]._description_selection(move.with_context(lang=lang).env))
@@ -133,9 +135,9 @@ class InvoiceDocument(models.Model, AccountMoveBase):
             "invoice_date": format_date(env, move.invoice_date) if move.invoice_date else "",
             "due_date": format_date(env, move.invoice_date_due) if move.invoice_date_due else "",
             "order_number": move.order_id.name or "",
-            "customer_name": company.name or "",
-            "customer_address": ", ".join(filter(None, address)),
-            "customer_tax_id": company.vat or "",
+            "customer_name": (party.name if party else company.name) or "",
+            "customer_address": party._one_line_address() if party else ", ".join(filter(None, address)),
+            "customer_tax_id": (party.vat if party else company.vat) or "",
             "amount_untaxed": money(move.amount_untaxed),
             "amount_total": money(move.amount_total),
             "amount_paid": money(move._report_paid_amount()),

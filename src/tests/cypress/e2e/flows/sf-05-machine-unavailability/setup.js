@@ -1,4 +1,5 @@
 import { callAs, refAs } from "../../../support/odoo";
+import { handOver } from "../../../support/reception";
 
 export const ADMIN = "demo.administrator";
 export const HEAD = "demo.head_of_department";
@@ -112,6 +113,7 @@ export function machineFixture({ tests = 1, book = tests, machines = 1, capacity
       .then(([sample]) => {
         fixture.tests.push(sample.test_ids[0]);
         callAs(RECEPTION, "medilab.sample", "action_receive", [[sample.id], "1 chai", "good"]);
+        handOver(sample);
         callAs(TESTER, "medilab.sample.handover", "receive_by_label", [sample.code]);
         return callAs(
           ADMIN,

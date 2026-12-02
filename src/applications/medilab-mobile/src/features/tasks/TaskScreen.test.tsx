@@ -15,7 +15,7 @@ jest.mock("expo-router", () => ({
   useLocalSearchParams: jest.fn(),
 }));
 
-const NO_ACTIONS = { claim: false, start: false, done: false, assign: false };
+const NO_ACTIONS = { claim: false, start: false, done: false, assign: false, arrive: false };
 
 function detail(values: Partial<TaskDetail> = {}): TaskDetail {
   return {
@@ -25,6 +25,7 @@ function detail(values: Partial<TaskDetail> = {}): TaskDetail {
     assigned_by: "",
     steps: [],
     samples: [],
+    handover_record_id: null,
     actions: NO_ACTIONS,
     ...values,
   };
@@ -148,7 +149,16 @@ describe("TaskScreen", () => {
       planned_end: "2026-11-17T03:00:00Z",
       location: "Ao số 2, trang trại Phạm Văn Long",
       document: { model: "medilab.sample", id: 42, code: "PTN.2026.0042", screen: "sample" },
-      samples: [{ id: 42, code: "PTN.2026.0042", sampling_location: "Ao số 2, trang trại Phạm Văn Long" }],
+      samples: [
+        {
+          id: 42,
+          code: "PTN.2026.0042",
+          sampling_location: "Ao số 2, trang trại Phạm Văn Long",
+          status: "received",
+          status_label: "Đã về đến đơn vị",
+          recorded: false,
+        },
+      ],
       actions: { ...NO_ACTIONS, done: true },
     });
     const mediLab = fakeMediLab(
@@ -167,5 +177,79 @@ describe("TaskScreen", () => {
     await fireEvent.press(screen.getByTestId("task-done"));
     expect(mediLab.sent[1]).toMatchObject({ method: "POST", url: "https://lab.example/medilab/api/v1/tasks/11/done" });
     expect(screen.queryByTestId("task-done")).toBeNull();
+  });
+
+  it("starts a collection, records its samples at the site, opens its record and confirms their arrival", async () => {
+    const sample = { id: 42, code: "PTN.2026.0042", sampling_location: "", recorded: false };
+    const assigned = detail({
+      name: "Lấy mẫu nước khoáng",
+      status: "assigned",
+      document: { model: "medilab.test.request", id: 7, code: "YC.2026.0007", screen: "test_request" },
+      samples: [{ ...sample, status: "expected", status_label: "Đang chờ mẫu" }],
+      actions: { ...NO_ACTIONS, start: true },
+    });
+    const started = {
+      ...assigned,
+      status: "in_progress" as const,
+      handover_record_id: 12,
+      samples: [{ ...sample, status: "collecting", status_label: "Đang đi lấy mẫu tại khách hàng", recorded: true }],
+      actions: { ...NO_ACTIONS, arrive: true },
+    };
+    const arrived = {
+      ...started,
+      samples: [{ ...sample, status: "received", status_label: "Đã về đến đơn vị", recorded: true }],
+      actions: NO_ACTIONS,
+    };
+    const mediLab = fakeMediLab(
+      { status: 200, body: assigned },
+      { status: 200, body: started },
+      { status: 200, body: arrived },
+    );
+    await renderSignedIn(<TaskScreen />);
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Bắt đầu đi lấy mẫu" }));
+    expect(await screen.findByText("Đang đi lấy mẫu tại khách hàng · Đã ghi nhận tại nơi lấy mẫu")).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Ghi nhận PTN.2026.0042 tại nơi lấy mẫu" }));
+    expect(router.push).toHaveBeenLastCalledWith({
+      pathname: "/handover-records/[id]/samples/[sampleId]",
+      params: { id: "12", sampleId: "42", code: "PTN.2026.0042" },
+    });
+    await fireEvent.press(screen.getByTestId("task-handover-record"));
+    expect(router.push).toHaveBeenLastCalledWith({ pathname: "/handover-records/[id]", params: { id: "12" } });
+
+    await fireEvent.press(screen.getByTestId("task-arrive"));
+    await fireEvent.changeText(screen.getByTestId("arrival-storage"), "Tủ lạnh 2");
+    await fireEvent.press(screen.getByTestId("arrival-confirm"));
+
+    expect(mediLab.sent[1]).toMatchObject({ method: "POST", url: "https://lab.example/medilab/api/v1/tasks/11/start" });
+    expect(mediLab.sent[2]).toMatchObject({
+      method: "POST",
+      url: "https://lab.example/medilab/api/v1/tasks/11/samples-arrived",
+    });
+    expect(mediLab.sent[2].body).toEqual({ storage_location: "Tủ lạnh 2" });
+    expect(await screen.findByText("Đã về đến đơn vị · Đã ghi nhận tại nơi lấy mẫu")).toBeOnTheScreen();
+    expect(screen.queryByTestId("task-arrive")).toBeNull();
+  });
+
+  it("says why the arrival is refused while the handover record is unsigned", async () => {
+    const started = detail({
+      status: "in_progress",
+      handover_record_id: 12,
+      samples: [
+        { id: 42, code: "PTN.2026.0042", sampling_location: "", status: "collecting", status_label: "", recorded: true },
+      ],
+      actions: { ...NO_ACTIONS, arrive: true },
+    });
+    fakeMediLab(
+      { status: 200, body: started },
+      refusal(409, "action_refused", "Hãy cho khách hàng ký biên bản giao nhận mẫu trước khi xác nhận mẫu đã về."),
+    );
+    await renderSignedIn(<TaskScreen />);
+
+    await fireEvent.press(await screen.findByTestId("task-arrive"));
+    await fireEvent.press(screen.getByTestId("arrival-confirm"));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Hãy cho khách hàng ký biên bản/);
   });
 });

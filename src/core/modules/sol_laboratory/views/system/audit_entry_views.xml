@@ -44,8 +44,8 @@
                     <field name="change_ids">
                         <list>
                             <field name="field_label" />
-                            <field name="old_value" />
-                            <field name="new_value" />
+                            <field name="old_text" />
+                            <field name="new_text" />
                         </list>
                     </field>
                 </sheet>

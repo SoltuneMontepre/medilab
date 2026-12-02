@@ -37,6 +37,7 @@ from . import (
     res_groups,
     res_partner,
     res_users,
+    res_users_timezone,
     resource_calendar_leaves,
     role,
     role_grant,

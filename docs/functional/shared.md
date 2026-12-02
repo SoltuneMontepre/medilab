@@ -177,6 +177,7 @@ All user-facing text can be translated, and users choose their language.
 - A new language is added by installing it and translating the texts; no code change is needed.
 - Fall back to the default language when a text is not translated yet.
 - Dates, numbers and currency follow the language's format, the same on every page, e-mail and document: an amount a page updates as the user edits reads as the amounts the server shows, a day shown without its year keeps the language's order of day and month, and times show hours and minutes, without seconds.
+- Times are shown in the user's time zone, on the pages the server renders as in the browser. A new user, such as a customer who signs up or is invited, starts in the company's time zone and takes the browser's at their first sign-in in a browser; a user without one reads times in the company's.
 - An amount in words, such as an invoice's total, is written in the document's language. In Vietnamese it is written as Vietnamese invoices write it, with the hundreds and tens of every group after the first: 1,005,000 VND is "Một triệu không trăm lẻ năm nghìn đồng". Another currency keeps the name Odoo gives it in Vietnamese.
 - Languages and translations are Odoo's own: a language is installed from the settings, and every text is translated through Odoo's translation files. English and Vietnamese are installed with the Laboratory module.
 - E-mails, document templates and reports render in the recipient's language: the customer's contact language for customers, the user's language for staff.
@@ -186,6 +187,7 @@ Acceptance criteria:
 
 - A user who switches to another language sees no untranslated labels in the screens that have been translated.
 - Adding a language does not affect users of other languages.
+- A customer without a time zone of their own sees a support request's time in the company's time zone, the same in the Support list as in its conversation.
 - An invoice of 1,005,000 VND shows "Một triệu không trăm lẻ năm nghìn đồng" to a Vietnamese customer and "One Million Five Thousand Dong" to an English one, on the portal, printed and in its email.
 
 #### SH-09 Scheduled tasks
@@ -225,7 +227,7 @@ Work waiting for someone is a task with a deadline, and every person sees their 
 - **Access.** Every person sees the tasks assigned to them and the queues they can claim from without any permission. Creating tasks by hand, assigning, reassigning and cancelling them, and seeing other tasks need the task permissions, such as those of the person's department for a head of department.
 - **Reassigning.** Moving a task to another department, or an assigned task to another person, needs a reason, which is kept on the task and in the audit trail. A testing task stays in the department of its test's way of testing and cannot move to another department.
 - **Assignment notice.** Assigning a task to a person, when creating it or when moving it, sends the `task.assigned` notification to them, unless they assigned it to themselves. Claiming a task notifies nobody.
-- **To-do list.** A person's to-do list shows their open tasks, soonest deadline first. Clicking a task opens its document at the action to take, such as entering a result or signing.
+- **To-do list.** A person's to-do list shows their open tasks, soonest deadline first, each with how soon it is due: a deadline before today is red and one today is yellow. Clicking a task opens its document at the action to take, such as entering a result or signing.
 - **Dashboard.** The Tasks app opens on the person's day: today's planned tasks against the hours of the day, the next tasks to do with the action each needs, the tasks waiting in their queues to claim, what they finished, and what waits for their approval or signature: results to approve, laboratory file versions to sign and bookings to approve, each opening the list of those records. From it, their tasks, their finished tasks and all the tasks they can see open as a list, a calendar or a timeline.
 - **Lifecycle.** Every task goes through the same statuses: open, assigned, in progress, then done or cancelled. The state of the work itself, such as a sample or a result, belongs to that document.
 - **Done.** A task created by the system is done when its work is done, such as when the result it asked for is submitted. A task created by hand is marked done by its assignee. Done tasks move to the person's completed list.
@@ -233,6 +235,7 @@ Work waiting for someone is a task with a deadline, and every person sees their 
 Acceptance criteria:
 
 - A task assigned to a person appears in their to-do list with its deadline.
+- A task due before today shows its deadline in red in the to-do list.
 - A task another person assigns to someone notifies the assignee; a task claimed or assigned to oneself notifies nobody.
 - Each step a module document lists as waiting on a person appears as a task in someone's to-do list or queue.
 - A person can claim an unassigned task of their own department, not of another; a task already claimed cannot be claimed again.

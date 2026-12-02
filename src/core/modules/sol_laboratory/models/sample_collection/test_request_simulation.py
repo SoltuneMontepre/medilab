@@ -174,7 +174,7 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
             self.env[MODEL_SAMPLE_TEST]
             .sudo()
             .search(
-                Domain("sample_id.status", "=", "expected")
+                Domain("sample_id.status", "in", ("expected", "collecting"))
                 & Domain("sample_id.request_id.status", "in", HELD_REQUEST_STATUSES)
                 & Domain("sample_id.request_id", "not in", exclude.ids if exclude else [])
                 & Domain("status", "in", ("waiting", "assigned"))

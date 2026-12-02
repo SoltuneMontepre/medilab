@@ -49,6 +49,7 @@ class TestMedilabMobilePhotos(PhoneCalls, RequestCase):
         # The laboratory received the sample and handed it over to the tester's department.
         staff = cls.env.ref("sol_laboratory.person_administrator")
         cls.sample.with_user(staff.user_id).action_receive("2 bottles of 1 L", "good")
+        cls.hand_over(cls.sample)
         collection = cls.env.ref("sol_laboratory.task_type_sample_collection")
         cls.collection = cls.env[MODEL_TASK].create(
             {
@@ -80,8 +81,18 @@ class TestMedilabMobilePhotos(PhoneCalls, RequestCase):
         self.assertEqual(task["location"], self.sample.sampling_location_id.display_name)
         self.assertEqual(
             task["samples"],
-            [{"id": self.sample.id, "code": self.sample.code, "sampling_location": task["location"]}],
+            [
+                {
+                    "id": self.sample.id,
+                    "code": self.sample.code,
+                    "sampling_location": task["location"],
+                    "status": "received",
+                    "status_label": "Received at Laboratory",
+                    "recorded": False,
+                }
+            ],
         )
+        self.assertIsNone(task["handover_record_id"])
         self.assertEqual([each["location"] for each in listed if each["id"] == self.collection.id], [task["location"]])
         self.assertTrue(task["actions"]["done"])
         self.assertEqual((done["status"], self.collection.status), ("done", "done"))

@@ -41,20 +41,23 @@ class PaymentTransaction(models.Model, PaymentTransactionBase):
         # Request for which this link or transfer was created.
         payment_request_id = fields.Many2one(MODEL_PAYMENT_REQUEST, ondelete="restrict", index=True, copy=False)
         # Original amount asked by the link before its first transfer changes the transaction amount.
-        payos_requested_amount = fields.Monetary(copy=False, currency_field="currency_id")
+        payos_requested_amount = fields.Monetary(
+            string="PayOS requested amount", copy=False, currency_field="currency_id"
+        )
         # True after the link stops accepting transfers for MediLab.
-        payos_link_closed = fields.Boolean(copy=False)
+        payos_link_closed = fields.Boolean(string="PayOS link closed", copy=False)
         # The bank reference of this transfer. Empty until PayOS reports one.
-        payos_bank_reference = fields.Char(copy=False, index=True)
+        payos_bank_reference = fields.Char(string="PayOS bank reference", copy=False, index=True)
         # The PayOS checkout page for the link. Empty until the call succeeds.
-        payos_checkout_url = fields.Char(copy=False)
+        payos_checkout_url = fields.Char(string="PayOS checkout URL", copy=False)
         # When PayOS says the bank transfer happened, stored in UTC.
-        payos_transferred_at = fields.Datetime(copy=False)
+        payos_transferred_at = fields.Datetime(string="PayOS transferred at", copy=False)
         # PayOS reported this transfer after its Vietnam day was locked.
         recorded_after_lock = fields.Boolean(copy=False)
         # exact, partial or over, from the payment against the invoice.
         payos_settlement = fields.Selection(
             [("exact", "Exact"), ("partial", "Partial"), ("over", "Over")],
+            string="PayOS settlement",
             compute="_compute_payos_settlement",
         )
 
@@ -133,13 +136,13 @@ class PaymentTransaction(models.Model, PaymentTransactionBase):
     def _payos_record_transfers(self, order_code, transfers):
         """Record each bank transfer once. The same reference updates nothing a second time."""
         order_code = str(order_code)
-        link = self.search([("reference", "=", order_code), ("provider_code", "=", "payos")], limit=1)
+        link = self._payos_link(order_code)
         if not link:
             return self.browse()
         link.payment_request_id.order_id._lock_payment_orders()
         self.env[MODEL_ACCOUNT_PAYMENT]._lock_invoices(link.invoice_ids)
         self._payos_lock_order(order_code)
-        link = self.search([("reference", "=", order_code), ("provider_code", "=", "payos")], limit=1)
+        link = self._payos_link(order_code)
         recorded = self.browse()
         for transfer in transfers:
             recorded |= self._payos_record_one(link, transfer)
@@ -150,6 +153,22 @@ class PaymentTransaction(models.Model, PaymentTransactionBase):
         ):
             link.with_context(payment_safe_write=True).payos_link_closed = True
         return recorded
+
+    @api.model
+    def _payos_link(self, order_code):
+        """The transaction PayOS knows by this order code. A later transfer on its link has its own reference."""
+        return self.search([("reference", "=", str(order_code)), ("provider_code", "=", "payos")], limit=1)
+
+    def _payos_return_status(self, cancelled=False):
+        """What the customer coming back from PayOS is told. Only a recorded transfer means the money arrived."""
+        if not self:
+            return "unknown"
+        self.ensure_one()
+        if self.state == "done" or self._payos_received_amount():
+            return "paid"
+        if cancelled or self.state in ("cancel", "error") or self.payos_link_closed:
+            return "cancelled"
+        return "pending"
 
     def _payos_record_one(self, link, transfer):
         reference = str(transfer.get("reference") or "").strip()

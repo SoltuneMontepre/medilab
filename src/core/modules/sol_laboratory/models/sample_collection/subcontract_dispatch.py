@@ -256,10 +256,6 @@ class SubcontractDispatch(models.Model, SubcontractDispatchBase):
         domain = self._portal_domain(user, status)
         return self.with_user(user).sudo().search(domain & Domain("id", "=", dispatch_id) if dispatch_id else domain)
 
-    @api.model
-    def _portal_awaiting_receipt_count(self, user):
-        return self.sudo().search_count(self._portal_domain(user, "sent"))
-
     def _portal_enter_result(self, sample_test_id, value, value_text):
         """A subcontractor's person enters the result of a test of the dispatch, as a number or as a text; it goes
         straight to the head of department for approval."""
@@ -269,7 +265,7 @@ class SubcontractDispatch(models.Model, SubcontractDispatchBase):
         number = (value or "").strip().replace(",", ".")
         if not text and not number:
             raise UserError(self.env._("Enter the result as a number or as a text."))
-        vals: dict[str, object] = {"sample_test_id": test.id, "value": 0.0, "value_text": text or False}
+        vals: dict[str, object] = {"sample_test_id": test.id, "value_text": text or False}
         if not text:
             vals.update(self._portal_number_values(test, number, value))
         result = self.env[MODEL_TEST_RESULT].sudo().create(vals)

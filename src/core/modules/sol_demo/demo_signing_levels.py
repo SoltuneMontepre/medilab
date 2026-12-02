@@ -6,8 +6,8 @@ from .demo_results import _enter, _received_request, _test
 from odoo.addons.sol_laboratory.constants.models import MODEL_ROLE_GRANT
 
 SAMPLE_NAMES = (
-    "Nước khoáng An Phú 500 mL lô 1001",
-    "Nước khoáng An Phú 500 mL lô 1002",
+    "Nước khoáng La Vie 500 mL, lô 1001",
+    "Nước khoáng La Vie 500 mL, lô 1002",
 )
 
 

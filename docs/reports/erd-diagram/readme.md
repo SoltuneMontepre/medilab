@@ -229,7 +229,7 @@ connected entities.
 | SampleCollection | Giao Nhận Mẫu | Testing | Strong | — | 7 | [Conceptual model](../../functional/conceptual-model.md#catalog-and-laboratory-work) |
 | Sample | Mẫu | Testing | Strong | — | 7 | [Conceptual model](../../functional/conceptual-model.md#catalog-and-laboratory-work) |
 | SampleTest | Chỉ Tiêu Của Mẫu | Testing | Composite | Sample + ParameterMethod | 7 | [Conceptual model](../../functional/conceptual-model.md#catalog-and-laboratory-work) |
-| SampleHandover | Bàn Giao Mẫu | Testing | Composite | Sample + Department | 4 | [Glossary](../../glossaries.md) |
+| SampleHandover | Bàn Giao Tới Phòng Ban | Testing | Composite | Sample + Department | 4 | [Glossary](../../glossaries.md) |
 | TestResult | Kết Quả Thử Nghiệm | Testing | Weak | SampleTest | 7 | [Conceptual model](../../functional/conceptual-model.md#catalog-and-laboratory-work) |
 | SampleReturn | Trả Mẫu | Testing | Strong | — | 7 | [Conceptual model](../../functional/conceptual-model.md#catalog-and-laboratory-work) |
 | TestReport | Phiếu Kết Quả | Testing | Strong | — | 7 | [Conceptual model](../../functional/conceptual-model.md#catalog-and-laboratory-work) |

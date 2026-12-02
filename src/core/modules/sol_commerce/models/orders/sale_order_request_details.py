@@ -1,0 +1,118 @@
+from typing import TYPE_CHECKING
+
+from odoo import api, fields, models
+from odoo.tools import format_list
+
+from odoo.addons.sol_commerce.constants.models import MODEL_ACCOUNT_MOVE, MODEL_SALE_ORDER
+from odoo.addons.sol_commerce.models.orders.sale_order import QUOTATION_DIALOG
+from odoo.addons.sol_laboratory.constants.models import MODEL_REQUEST_PARTY
+
+if TYPE_CHECKING:
+    from medilab_model_types import Model_sale_order as SaleOrderRequestDetailsBase
+else:
+    SaleOrderRequestDetailsBase = object
+
+
+# Đơn Hàng: the request details Sales confirms with the customer before sending the quotation.
+class SaleOrderRequestDetails(models.Model, SaleOrderRequestDetailsBase):
+    _inherit = MODEL_SALE_ORDER
+
+    if not TYPE_CHECKING:
+        # The party the test report names, with its address, tax ID, contact, phone and e-mail.
+        report_party_id = fields.Many2one(MODEL_REQUEST_PARTY, string="On the Report", copy=False, ondelete="restrict")
+        # The party invoiced, with the same details; changed apart from the party on the report.
+        invoice_party_id = fields.Many2one(
+            MODEL_REQUEST_PARTY, string="On the Invoice", copy=False, ondelete="restrict"
+        )
+        # What the customer says about the testing speed, such as why the results are needed early.
+        testing_speed_note = fields.Text(string="Testing Speed Note")
+        # What the customer has the samples tested for, such as an export declaration.
+        purpose = fields.Text(string="Purpose of Testing")
+        # True when the customer wants the sample material that is not tested back.
+        return_untested = fields.Boolean(string="Return Untested Material")
+        # What the customer asks about the return, such as who collects it.
+        return_note = fields.Text()
+        # Language the customer wants the report in.
+        report_language = fields.Selection(
+            [("vi", "Vietnamese"), ("en", "English"), ("bilingual", "Bilingual")], default="bilingual"
+        )
+        # How the report reaches the customer.
+        delivery_method = fields.Selection(
+            [("in_person", "In Person"), ("post", "By Post"), ("email", "By Email"), ("other", "Other")],
+            string="Report Delivery",
+            default="in_person",
+        )
+        # The address the report is delivered to, by post or by e-mail.
+        delivery_address = fields.Text(string="Report Delivery Address")
+        # How many printed copies of the report the customer wants.
+        printed_copies = fields.Integer(default=1)
+        # What else the customer asks the laboratory to mind.
+        customer_note = fields.Text()
+        # The testing fields of the ordered parameters' ways of testing, such as Hóa and Sinh.
+        testing_fields = fields.Char(compute="_compute_testing_fields")
+
+    @api.depends("order_line.parameter_method_id.method_id.field_id")
+    def _compute_testing_fields(self):
+        for order in self:
+            fields_ = order.order_line._way_lines().parameter_method_id.method_id.field_id
+            order.testing_fields = format_list(self.env, fields_.sorted("name").mapped("name")) or False
+
+    def action_send_quotation(self):
+        # The dialog shows the parties and the samples the quotation is sent with, so they exist before it opens.
+        self.check_access("write")
+        self._ensure_request_parties()
+        if self.env.context.get(QUOTATION_DIALOG):
+            for order in self:
+                if order._catalog_lines().filtered(lambda line: bool(not line.sample_id and line.sample_type_id)):
+                    order._assign_samples()
+        return super().action_send_quotation()
+
+    def _quotation_missing_field_errors(self, lines):
+        return super()._quotation_missing_field_errors(lines) + self._request_details_errors()
+
+    def _ensure_request_parties(self):
+        """Give the order a party on the report and one on the invoice, both from its customer, when it has none.
+        Whoever may edit the order creates them."""
+        parties = self.env[MODEL_REQUEST_PARTY].sudo()
+        for order in self:
+            values = parties._values_of(order.customer_id or order.partner_id, order.partner_id)
+            missing = {
+                name: parties.create(values).id for name in ("report_party_id", "invoice_party_id") if not order[name]
+            }
+            if missing:
+                order.sudo().write(missing)
+
+    def _request_details_errors(self):
+        """Why the quotation cannot be sent yet: the name or the address of the party on the report is missing."""
+        self.ensure_one()
+        party = self.report_party_id.sudo()
+        missing = party._missing_for_report() if party else []
+        if not missing:
+            return []
+        return [
+            self.env._(
+                "Complete the party on the report before sending the quotation: %s.", format_list(self.env, missing)
+            )
+        ]
+
+    def _copy_invoice_party(self):
+        """Make the order's invoices out to the party on the invoice Sales confirmed."""
+        self.ensure_one()
+        if not self.invoice_party_id:
+            return
+        invoices = self.env[MODEL_ACCOUNT_MOVE].sudo().search([("order_id", "=", self.id)]) | self.sudo().invoice_ids
+        invoices.write({"invoice_party_id": self.invoice_party_id.id})
+
+    def _test_request_details(self):
+        """The request details as the test request keeps them, with its own copy of the party on the report."""
+        self.ensure_one()
+        party = self.report_party_id.sudo()
+        return {
+            "report_party_id": party.copy({"name": party.name}).id if party else False,
+            "purpose": self.purpose,
+            "return_untested": self.return_untested,
+            "return_note": self.return_note,
+            "delivery_address": self.delivery_address,
+            "printed_copies": self.printed_copies,
+            "customer_note": self.customer_note,
+        }

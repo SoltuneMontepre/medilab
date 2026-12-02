@@ -1,4 +1,5 @@
 import { callAs, refAs } from "../../../support/odoo";
+import { signShown } from "../../../support/reception";
 import { orderAt } from "../wf-01-order-to-test-request/setup";
 import { helper } from "../../../support/steps";
 
@@ -125,7 +126,7 @@ export const draftRecord = helper("draftRecord", function draftRecord(request, s
 // A handover record of a sample, signed by the customer.
 export const signedRecord = helper("signedRecord", function signedRecord(request, sample, quantity = "500 ml") {
   return draftRecord(request, sample, quantity).then((id) =>
-    callAs(STAFF, "medilab.handover.record", "action_sign", [[id], PNG]).then(() => ({ model: "medilab.handover.record", id })),
+    signShown(id, PNG).then(() => ({ model: "medilab.handover.record", id })),
   );
 });
 

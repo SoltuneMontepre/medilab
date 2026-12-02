@@ -9,6 +9,7 @@ from odoo.tests import tagged
 from .editing_service import use_editing_service
 from .report_case import CONVERSION, PDF, MemoryBucket
 from .request_case import RequestCase
+from .signing_ready import sign_shown
 from odoo.addons.sol_laboratory.constants.models import MODEL_REPORT_TEMPLATE
 from odoo.addons.sol_laboratory.constants.report_templates import (
     AVAILABLE,
@@ -61,6 +62,14 @@ class TestHandoverRecordTemplate(RequestCase):
     def last_docx(self):
         return list(self.bucket.objects.values())[-1]
 
+    def pictures(self, docx):
+        with zipfile.ZipFile(io.BytesIO(docx)) as package:
+            return {name for name in package.namelist() if name.startswith("word/media/")}
+
+    def template_pictures(self, template):
+        """The pictures of the template's own DOCX: the laboratory's logo in its letterhead."""
+        return self.pictures(self.bucket.objects[template.file_id.current_version_id.sudo().content_id.object_key])
+
     def test_new_template_holds_every_handover_binding(self):
         template = self.new_template()
         docx = self.bucket.objects[template.file_id.current_version_id.sudo().content_id.object_key]
@@ -70,11 +79,11 @@ class TestHandoverRecordTemplate(RequestCase):
         self.assertEqual(template._bindings()["required"], HANDOVER_REQUIRED_BINDINGS)
 
     def test_signed_record_prints_from_the_template_with_the_customers_signature(self):
-        self.available_template("en")
+        template = self.available_template("en")
         record = self.handover_for(self.sample)
         self.conversion.reset_mock()
 
-        record.action_sign(signature_png())
+        sign_shown(record, signature_png())
 
         self.conversion.assert_called_once()
         self.assertEqual(bytes(record.attachment_id.raw), PDF)
@@ -84,21 +93,23 @@ class TestHandoverRecordTemplate(RequestCase):
         self.assertIn(self.sample.code, filled["samples"][0])
         self.assertIn("Tran Van Khach", filled["signatures"][0])
         with zipfile.ZipFile(io.BytesIO(docx)) as package:
-            pictures = [name for name in package.namelist() if name.startswith("word/media/medilab-")]
             relationships = package.read("word/_rels/document.xml.rels").decode()
             types = package.read("[Content_Types].xml").decode()
-        self.assertEqual(len(pictures), 1)
-        self.assertIn(pictures[0].removeprefix("word/"), relationships)
+        signatures = self.pictures(docx) - self.template_pictures(template)
+        self.assertEqual(len(signatures), 1)
+        self.assertIn(signatures.pop().removeprefix("word/"), relationships)
         self.assertIn('Extension="png"', types)
+        drawings = report_docx._parts(docx)["word/document.xml"].iter(f"{{{report_docx.WP}}}docPr")
+        identifiers = [drawing.get("id") for drawing in drawings]
+        self.assertEqual(len(identifiers), len(set(identifiers)))
 
     def test_signature_that_is_no_picture_leaves_the_room_to_sign_empty(self):
-        self.available_template("en")
+        template = self.available_template("en")
         record = self.handover_for(self.sample)
 
-        record.action_sign(b"signature-bytes")
+        sign_shown(record, b"signature-bytes")
 
-        with zipfile.ZipFile(io.BytesIO(self.last_docx())) as package:
-            self.assertFalse([name for name in package.namelist() if name.startswith("word/media/")])
+        self.assertEqual(self.pictures(self.last_docx()), self.template_pictures(template))
         self.assertEqual(record.status, "signed")
 
     def test_record_is_signed_with_the_built_in_layout_while_onlyoffice_does_not_convert(self):
@@ -106,7 +117,7 @@ class TestHandoverRecordTemplate(RequestCase):
         record = self.handover_for(self.sample)
         self.conversion.side_effect = ConversionUnavailable("down")
 
-        record.action_sign(signature_png())
+        sign_shown(record, signature_png())
 
         self.assertEqual(record.status, "signed")
         self.assertNotEqual(bytes(record.attachment_id.raw), PDF)

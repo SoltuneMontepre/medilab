@@ -67,12 +67,31 @@ describe("Portal navigation", () => {
     cy.get(rows).should("not.have.length", 0);
   });
 
-  it("keeps a customer's settings beside their details on the portal home", () => {
+  it("gives a customer an overview of their documents beside their details on the portal home", () => {
     cy.signInAs("customer");
     cy.visit("/my");
     cy.get(".o_portal_doc_spinner").should("not.exist");
-    cy.get("a.o_medilab_home_card[href='/orders'] .o_medilab_home_count").should("be.visible");
+    cy.get("#medilab_home_actions .o_medilab_home_action, #medilab_home_no_action").should("exist");
+    cy.get("#medilab_home_actions .o_medilab_home_action:visible a.btn").each(($button) => {
+      expect($button.find("i.oi[data-icon]"), "action icon").to.have.length(1);
+    });
+    cy.get("a.o_medilab_home_figure").then(($figures) => {
+      const pages = $figures.toArray().map((figure) => figure.getAttribute("href"));
+      expect(pages).to.deep.equal(["/orders", "/my/test-reports", "/my/invoices", "/support"]);
+    });
+    cy.get("a.o_medilab_home_figure[href='/orders'] .o_medilab_home_figure_value").invoke("text").should("match", /^\s*\d+\s*$/);
     cy.get("a.o_medilab_home_card[href='/my/security']").should("not.exist");
+    cy.get("#medilab_home_orders tbody tr").should("have.length.within", 1, 5).first().find(".badge").should("be.visible");
+    cy.get("#medilab_home_orders tbody tr")
+      .first()
+      .find("td:first-child > a")
+      .invoke("attr", "href")
+      .then((href) => {
+        cy.contains("section a", "View all").click();
+        cy.location("pathname").should("eq", "/orders");
+        cy.get(`main table tbody tr td:first-child > a[href^='${href}']`).should("exist");
+      });
+    cy.visit("/my");
     cy.get(".o_medilab_portal_home a.list-group-item[href='/my/security']").click();
     cy.location("pathname").should("eq", "/my/security");
   });
@@ -81,10 +100,35 @@ describe("Portal navigation", () => {
     cy.signInAs("subcontractor");
     cy.visit("/my");
     expectLinks(["/my/dispatches", "/my/account"]);
-    cy.get("a.o_medilab_home_card").should("have.length", 1).and("have.attr", "href", "/my/dispatches").click();
+    cy.get("a.o_medilab_home_card:not(.o_medilab_home_figure)").should("not.exist");
+    cy.get("a.o_medilab_home_figure")
+      .then((figures) => [...figures].map((figure) => figure.getAttribute("href")))
+      .should("deep.equal", ["/my/dispatches", "/my/dispatches?status=sent", "/my/dispatches?status=due", "/my/dispatches?status=overdue"]);
+    cy.get(".o_medilab_home_awaiting, .o_medilab_home_due, .o_medilab_home_rejected").should("have.length", 3);
+    // Each dispatch awaiting receipt, if the demo data has one, posts Confirm Receipt with the CSRF token.
+    cy.get(".o_medilab_home_awaiting").then((section) => {
+      for (const form of section.find("form").toArray()) {
+        expect(form.getAttribute("action")).to.match(/^\/my\/dispatches\/\d+\/receive$/);
+        expect(Cypress.$(form).find("input[name=csrf_token]").val()).to.not.be.empty;
+        expect(Cypress.$(form).find("button.btn-success .oi[data-icon=check]")).to.have.length(1);
+      }
+    });
+    cy.get("a.o_medilab_home_figure[href='/my/dispatches?status=sent']").click();
+    cy.location("search").should("eq", "?status=sent");
+    cy.get("main select[name=status]").should("have.value", "sent");
+    cy.get(`${NAVIGATION} a[href='/my/dispatches']`).click();
     cy.location("pathname").should("eq", "/my/dispatches");
     cy.get(`${NAVIGATION} a.active`).should("have.attr", "href", "/my/dispatches");
-    cy.get("main select[name=status]").find("option").should("have.length", 3);
+    cy.get("main select[name=status]").find("option").should("have.length", 5);
+    // Each figure opens a list of exactly the dispatches it counts.
+    cy.visit("/my");
+    cy.get("a.o_medilab_home_figure").then((figures) => {
+      for (const figure of figures.toArray()) {
+        const count = Number(Cypress.$(figure).find(".o_medilab_home_figure_value").text().trim());
+        cy.visit(figure.getAttribute("href"));
+        cy.get("main tbody tr").should("have.length", count);
+      }
+    });
   });
 
   it("shows a visitor only the catalog link, and only in the catalog", () => {

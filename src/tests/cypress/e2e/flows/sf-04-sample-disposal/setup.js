@@ -1,4 +1,5 @@
 import { callAs, refAs } from "../../../support/odoo";
+import { signShown } from "../../../support/reception";
 import { PNG } from "../wf-02-sample-reception/setup";
 
 export const STAFF = "demo.sample_delivery_staff";
@@ -106,7 +107,7 @@ export function excessHandedOver(sample, excess) {
         ]),
       ),
     )
-    .then((record) => callAs(STAFF, "medilab.handover.record", "action_sign", [[record], PNG]));
+    .then((record) => signShown(record, PNG));
 }
 
 // The daily job that puts the samples whose retention ends soon or has ended on their department's to-do.

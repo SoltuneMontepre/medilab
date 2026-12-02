@@ -153,8 +153,19 @@ class CrossDepartmentRaceCase(ScheduleRaceCase):
         administrator = env.ref(ADMINISTRATOR_PERSON).user_id
         request.with_user(administrator).action_confirm()
         request.sample_ids.with_user(administrator).action_receive("1 vial", "good")
-        env[MODEL_SAMPLE_HANDOVER].search([("sample_id", "in", request.sample_ids.ids)]).write(
-            {"received_at": fields.Datetime.now(), "received_by_id": head.id}
+        # Staff hand the sample over to the department that tests it, which has received it.
+        request.sample_ids._mark_labels_printed()
+        env[MODEL_SAMPLE_HANDOVER].create(
+            [
+                {
+                    "sample_id": sample.id,
+                    "department_id": department.id,
+                    "received_at": fields.Datetime.now(),
+                    "received_by_id": head.id,
+                }
+                for sample in request.sample_ids
+                for department in sample._test_departments()
+            ]
         )
         task = env[MODEL_TASK].search([("document_model", "=", MODEL_SAMPLE_TEST), ("document_id", "=", test.id)])
         self.assertEqual((len(task), task.department_id), (1, department))

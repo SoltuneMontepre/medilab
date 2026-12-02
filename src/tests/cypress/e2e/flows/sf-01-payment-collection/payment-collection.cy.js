@@ -92,7 +92,17 @@ describe("SF-01 Invoicing and payment collection", () => {
       cy.contains("h2", "Balance payment request");
       cy.get("button[name=method][value=payos]").click();
       cy.get("#payos-pending").should("be.visible");
-      openRequestPayosLink(order.request).then((link) => notifyPayos(transfer(link)));
+      openRequestPayosLink(order.request).then((link) => {
+        // PayOS sends the browser back with its own query; only the signed notification records the money.
+        cy.visit(`/payment/payos/return?code=00&cancel=false&status=PAID&orderCode=${link.reference}`);
+        cy.get("#payos-confirming").should("be.visible");
+        requestInvoices(order.request).should("be.empty");
+        notifyPayos(transfer(link));
+        cy.get("#payos-check-again").click();
+        cy.get("#payos-paid").should("be.visible");
+        cy.get("#payos-document").click();
+        cy.location("pathname").should("eq", `/orders/${order.id}`);
+      });
       requestInvoices(order.request).then(([invoice]) => {
         expect(invoice.invoice_kind).to.equal("final");
         expect(invoice.state).to.equal("posted");
@@ -279,6 +289,26 @@ describe("SF-01 Invoicing and payment collection", () => {
             .its("0.status")
             .should("eq", "locked");
         });
+      });
+    });
+  });
+
+  it("TC-SF01-A7 offers Sales a PayOS QR for a bank transfer without saying PayOS is not configured", () => {
+    refAs(ADMINISTRATOR, "sol_commerce.payment_provider_payos").then(({ model, id }) =>
+      callAs(ADMINISTRATOR, model, "read", [[id], ["is_published"]])
+        .its("0.is_published")
+        .should("eq", true),
+    );
+    balanceOrder().then((order) => {
+      cy.signInAs("sales");
+      cy.openRecord(order);
+      refAs(ADMINISTRATOR, "sol_commerce.action_payment_collection").then(({ id }) => {
+        openDialog(`button[name="${id}"]`);
+        call("medilab.payment.collection", "fields_get", [["method"]], { attributes: ["selection"] }).then(({ method }) =>
+          choose("method", new Map(method.selection).get("bank_transfer")),
+        );
+        cy.get(".modal:visible button[name=action_generate_payos_qr]").should("be.visible");
+        cy.get(".modal:visible .alert").should("not.exist");
       });
     });
   });

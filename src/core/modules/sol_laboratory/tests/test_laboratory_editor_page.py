@@ -88,7 +88,9 @@ class TestLaboratoryEditorPage(HttpCase, LaboratoryEditingCase, LaboratorySample
         return response.json()
 
     def test_the_page_asks_for_the_last_save_of_its_session(self):
-        editor = html.fromstring(self.page().content).get_element_by_id("laboratory-editor")
+        editor = assert_instance(html.fromstring(self.page().content), html.HtmlElement).get_element_by_id(
+            "laboratory-editor"
+        )
         self.assertEqual(editor.get("data-saved-url"), f"/medilab/laboratory-files/{self.file.id}/edit/saved")
         self.assertFalse(editor.get("data-saved-at"))
         self.assertEqual(self.saved(), {"saved_at": ""})
@@ -99,7 +101,9 @@ class TestLaboratoryEditorPage(HttpCase, LaboratoryEditingCase, LaboratorySample
 
         saved_at = assert_instance(session.last_saved_at, datetime).isoformat()
         self.assertEqual(self.saved(), {"saved_at": saved_at})
-        editor = html.fromstring(self.page().content).get_element_by_id("laboratory-editor")
+        editor = assert_instance(html.fromstring(self.page().content), html.HtmlElement).get_element_by_id(
+            "laboratory-editor"
+        )
         self.assertEqual(editor.get("data-saved-at"), saved_at)
 
     def test_the_last_save_is_told_only_to_who_may_edit_the_file(self):

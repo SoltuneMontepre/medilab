@@ -1,11 +1,12 @@
+import re
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import SQL
+from odoo.tools import SQL, format_date, format_datetime
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_AUDIT_CHANGE, MODEL_AUDIT_ENTRY, MODEL_AUDIT_MIXIN
-from odoo.addons.sol_laboratory.models.mixins.audit_mixin import mask_text
+from odoo.addons.sol_laboratory.models.mixins.audit_mixin import MASK, mask_text
 from odoo.addons.sol_laboratory.services.model_lookup import dynamic_model
 
 if TYPE_CHECKING:
@@ -14,6 +15,8 @@ else:
     AuditChangeBase = object
 
 NO_VALUE = "—"
+# The id a relation's value keeps after each record's name, such as " (#2)" in "Chemistry (#2)".
+RECORD_ID = re.compile(r" \(#\d+\)(?=, |$)")
 
 
 # Thay Đổi Dữ Liệu
@@ -33,20 +36,57 @@ class AuditChange(models.Model, AuditChangeBase):
         new_value = fields.Text(readonly=True)
         # Label of the field changed, in the reader's language.
         field_label = fields.Char(string="Field", compute="_compute_field_label")
+        # Value before the change as the reader reads it: in their language, format and time zone.
+        old_text = fields.Char(string="Before", compute="_compute_value_texts")
+        # Value after the change as the reader reads it.
+        new_text = fields.Char(string="After", compute="_compute_value_texts")
+
+    def _changed_field(self):
+        """The field the change is of, or None when its model or field is gone."""
+        self.ensure_one()
+        model = self.entry_id.document_model
+        return dynamic_model(self.env, model)._fields.get(self.field_name or "") if model in self.env else None
 
     @api.depends("entry_id.document_model", "field_name")
     def _compute_field_label(self):
         for change in self:
-            model = change.entry_id.document_model
-            field = dynamic_model(self.env, model)._fields.get(change.field_name or "") if model in self.env else None
+            field = change._changed_field()
             change.field_label = field._description_string(self.env) if field else change.field_name
 
-    @api.depends("field_label", "old_value", "new_value")
+    @api.depends("entry_id.document_model", "field_name", "old_value", "new_value")
+    @api.depends_context("lang", "tz")
+    def _compute_value_texts(self):
+        for change in self:
+            field = change._changed_field()
+            change.old_text = change._shown(field, change.old_value)
+            change.new_text = change._shown(field, change.new_value)
+
+    def _shown(self, field, text):
+        """A value kept as text, as the reader reads it: a selection by its label, a yes or no, a date and time in their
+        format and time zone, a record by its name. A masked value, or one of a field that is gone, stays as kept."""
+        if not text or field is None or text.startswith(MASK):
+            return text or False
+        if field.type == "boolean":
+            return self.env._("Yes") if text == "True" else self.env._("No")
+        if field.type == "selection":
+            return dict(field._description_selection(self.env)).get(text, text)
+        if field.type == "datetime":
+            return format_datetime(self.env, text, tz=self._reader_zone(), dt_format="short")
+        if field.type == "date":
+            return format_date(self.env, text)
+        if field.type in ("many2one", "many2many"):
+            return RECORD_ID.sub("", text)
+        return text
+
+    def _reader_zone(self):
+        """The reader's time zone, or the company's for a reader without one."""
+        return self.env.context.get("tz") or self.env.user.tz or self.env.company.partner_id.tz or "UTC"
+
+    @api.depends("field_label", "old_text", "new_text")
+    @api.depends_context("lang", "tz")
     def _compute_display_name(self):
         for change in self:
-            change.display_name = (
-                f"{change.field_label}: {change.old_value or NO_VALUE} → {change.new_value or NO_VALUE}"
-            )
+            change.display_name = f"{change.field_label}: {change.old_text or NO_VALUE} → {change.new_text or NO_VALUE}"
 
     def write(self, vals):
         self._refuse_change()

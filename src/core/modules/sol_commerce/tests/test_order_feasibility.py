@@ -132,6 +132,28 @@ class TestOrderFeasibility(OrderCase):
         for name in (self.parameter.name, self.pair.display_name, self.method.name, self.machine.name):
             self.assertNotIn(name, message)
 
+    def test_a_priority_order_picked_up_after_its_date_is_not_in_time(self):
+        # The laboratory could finish on Monday, but the sample is only picked up on Thursday.
+        order = self.order(requested=date(2026, 10, 16))
+        order.expected_collection_date = date(2026, 10, 15)
+        order.write({"priority_request": "accepted", "committed_date": date(2026, 10, 16)})
+
+        answers = self.answers(order)
+
+        self.assertEqual((answers["can_perform"], answers["in_time"]), (ANSWER_YES, ANSWER_NO))
+        self.assertIn("cannot finish before the promised date", answers["in_time_reason"])
+
+    def test_a_priority_request_is_checked_from_its_pickup(self):
+        order = self.order(requested=date(2026, 10, 16))
+        order.expected_collection_date = date(2026, 10, 15)
+        order.priority_request = "requested"
+
+        with self.assertRaises(UserError) as refusal:
+            order.with_user(self.sales).action_accept_priority()
+
+        self.assertIn("cannot return results by", str(refusal.exception))
+        self.assertEqual(order.priority_request, "requested")
+
     def test_the_timeline_finishes_testing_the_day_the_plan_does(self):
         order = self.order()
         testing = order._return_estimate()["testing"]
@@ -145,8 +167,19 @@ class TestOrderFeasibility(OrderCase):
             request.sample_ids.with_user(self.env.ref("sol_laboratory.person_administrator").user_id).action_receive(
                 "1 bottle", "good"
             )
-            handovers = self.env["medilab.sample.handover"].search([("sample_id", "in", request.sample_ids.ids)])
-            handovers.write({"received_at": datetime(2026, 10, 13, 7, 55)})
+            # Staff hand the sample over to the departments that test it, which receive it at once.
+            request.sample_ids._mark_labels_printed()
+            self.env["medilab.sample.handover"].create(
+                [
+                    {
+                        "sample_id": sample.id,
+                        "department_id": department.id,
+                        "received_at": datetime(2026, 10, 13, 7, 55),
+                    }
+                    for sample in request.sample_ids
+                    for department in sample._test_departments()
+                ]
+            )
             proposals = request.sample_ids.test_ids.booking_ids.filtered(lambda booking: booking.status == "proposed")
 
         ends = max(proposals.mapped("ends_at"), default=None)

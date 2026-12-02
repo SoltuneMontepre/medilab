@@ -112,8 +112,8 @@ describe("WF-06 Report release", () => {
           readAs(report, ["status", "code", "attachment_id", "request_id", "delivered_by_id", "withheld_for_payment"]).then((issued) => {
             step("The issued report has its number and PDF, and its test request is reported");
             expect(issued.status).to.equal("issued");
-            expect(issued.code).to.match(/^PKQ\.\d{4}\.\d+$/);
-            expect(issued.attachment_id[1]).to.equal(`${issued.code}.pdf`);
+            expect(issued.code).to.match(/^\d{5}\.\d{4}\/KQ-VTT$/);
+            expect(issued.attachment_id[1]).to.equal(`${issued.code.replace("/", "-")}.pdf`);
             expect(issued.withheld_for_payment).to.equal(false);
             readAs({ model: "medilab.test.request", id: issued.request_id[0] }, ["status"]).its("status").should("eq", "reported");
             callAs(ADMIN, "sale.order", "search_read", [[["test_request_id", "=", issued.request_id[0]]]], {
@@ -136,7 +136,8 @@ describe("WF-06 Report release", () => {
               cy.visit(`/orders/${order.id}`);
               cy.contains(".badge", /Completed|Hoàn thành/).should("be.visible");
               cy.visit("/my");
-              cy.get("a.o_medilab_home_card[href='/my/test-reports'] .o_medilab_home_count")
+              cy.get(`#medilab_home_actions a[href='/my/test-reports/${report.id}/download']`).should("exist");
+              cy.get("a.o_medilab_home_figure[href='/my/test-reports'] .o_medilab_home_figure_value")
                 .invoke("text")
                 .then((count) => expect(Number(count)).to.be.greaterThan(0));
               cy.get("main a[href='/my/test-reports']").first().should("be.visible").click();
@@ -454,8 +455,8 @@ describe("WF-06 feature acceptance criteria", () => {
       });
       cy.signInAs("individual");
       cy.visit("/my");
-      cy.get("main a.o_medilab_home_card").should("exist");
-      cy.get("main a[href='/my/test-reports']").should("not.exist");
+      cy.get("main a.o_medilab_home_figure[href='/my/test-reports'] .o_medilab_home_figure_value").invoke("text").invoke("trim").should("eq", "0");
+      cy.get("main a[href^='/my/test-reports/']").should("not.exist");
     });
   });
 

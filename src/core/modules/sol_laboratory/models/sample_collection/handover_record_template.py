@@ -55,4 +55,5 @@ class HandoverRecordTemplate(models.Model, ReportTemplateBase):
             number,
             scalars,
             [("block", name, labels[key]) for name, key in HANDOVER_BLOCK_BINDINGS.items()],
+            logo=reports._letterhead_logo(),
         )

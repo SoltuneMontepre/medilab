@@ -74,6 +74,7 @@ describe("Stored signatures", () => {
     cy.get(`${ACTIONS} button[name=action_request_sign]:visible`).click();
     cy.wait("@signing").its("response.body.result.res_model").should("eq", SIGNING_CONFIRMATION);
     cy.get(".modal:visible").should("contain", "Confirm Your Signature");
+    cy.get(".modal:visible .o_field_invalid").should("not.exist");
 
     wrongCode().then((code) => {
       cy.get('.modal:visible [name="code"] input').type(code);

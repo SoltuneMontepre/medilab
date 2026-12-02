@@ -72,4 +72,5 @@ class InvoiceTemplate(models.Model, ReportTemplateBase):
                 ("line", *bound("amount_in_words")),
                 ("block", *bound("payment_details")),
             ],
+            logo=reports._letterhead_logo(),
         )

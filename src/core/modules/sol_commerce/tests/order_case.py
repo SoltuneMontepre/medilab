@@ -37,6 +37,8 @@ ORDER_PERMISSIONS = (
     "customer.sales.terms.read.all",
     "customer.sales.terms.create.all",
     "customer.sales.terms.edit.all",
+    "request.party.read.all",
+    "request.party.edit.all",
 )
 
 
@@ -56,7 +58,9 @@ class OrderCase(PricingCase):
         cls.offer(cls.parameter, cls.sample_type)
         cls.offer(cls.other, cls.sample_type)
         cls.accredit(cls.method, cls.parameter | cls.other, cls.sample_type)
-        cls.customer = cls.env["res.partner"].create({"name": "Cong ty Nuoc Sach", "is_company": True})
+        cls.customer = cls.env["res.partner"].create(
+            {"name": "Cong ty Nuoc Sach", "is_company": True, "street": "12 Nguyen Hue", "city": "Ho Chi Minh"}
+        )
         cls.contact = cls.env["res.partner"].create(
             {"name": "Pham Thi Hoa", "parent_id": cls.customer.id, "email": "hoa@nuocsach.example"}
         )

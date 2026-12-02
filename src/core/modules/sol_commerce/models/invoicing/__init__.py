@@ -1,5 +1,6 @@
 from . import (
     account_move,
+    account_move_party,
     account_move_task,
     account_payment,
     account_payment_register,
