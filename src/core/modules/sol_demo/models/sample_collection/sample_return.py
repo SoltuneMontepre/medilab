@@ -16,6 +16,7 @@ else:
 SIGNED_AGO = {
     "fewer": timedelta(hours=3),
     "excess": timedelta(days=40),
+    "collected": timedelta(hours=21),
 }
 
 

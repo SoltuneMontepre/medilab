@@ -39,9 +39,9 @@ class TestTestReportSigning(ReportCase):
         self.sign(report)
 
         self.assertEqual(report.status, "issued")
-        self.assertTrue(assert_instance(report.code, str).startswith("PKQ."))
+        self.assertRegex(assert_instance(report.code, str), r"^\d{5}\.\d{4}/KQ-VTT$")
         self.assertTrue(report.issued_at)
-        self.assertEqual(report.attachment_id.name, f"{report.code}.pdf")
+        self.assertEqual(report.attachment_id.name, f"{assert_instance(report.code, str).replace('/', '-')}.pdf")
         self.assertEqual((self.request.status, self.sample.status), ("reported", "reported"))
         task = self.env[MODEL_TASK].search([("document_model", "=", report._name), ("document_id", "=", report.id)])
         self.assertEqual(task.status, "done")

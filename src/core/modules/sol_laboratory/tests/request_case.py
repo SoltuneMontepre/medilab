@@ -6,6 +6,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_HANDOVER_RECORD,
     MODEL_PERMISSION,
     MODEL_PERSON,
+    MODEL_SAMPLE_HANDOVER,
     MODEL_SAMPLE_TYPE,
     MODEL_TEST_REQUEST,
 )
@@ -68,6 +69,15 @@ class RequestCase(MasterDataCase):
             )
             .with_user(staff.user_id)
         )
+
+    @classmethod
+    def hand_over(cls, samples):
+        """Print the received samples' labels and hand each over to the departments that test it, as sample delivery
+        staff do."""
+        samples._mark_labels_printed()
+        for sample in samples:
+            for department in sample._test_departments() - sample.handover_ids.department_id:
+                cls.env[MODEL_SAMPLE_HANDOVER].create({"sample_id": sample.id, "department_id": department.id})
 
     def head_of(self, department):
         """A person who manages the department and may edit samples."""

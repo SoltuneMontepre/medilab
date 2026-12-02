@@ -37,7 +37,7 @@ class TestReportTemplates(ReportPreparationCase):
         self.assertEqual(docx.source, GENERATED)
         self.assertEqual(set(report_docx.bindings(self.docx_of(docx))), set(REQUIRED_BINDINGS))
 
-    def test_new_template_opens_with_the_letterhead_and_the_title_over_the_report_number(self):
+    def test_new_template_opens_with_the_letterhead_and_the_title_over_the_number_and_the_request_code(self):
         self.env.company.partner_id.write({"phone": "028 1234 5678", "vat": "0312345678"})
         template = self.new_template("vi", "Phiếu kết quả")
         text = report_docx._text(
@@ -47,7 +47,7 @@ class TestReportTemplates(ReportPreparationCase):
         letterhead, title = text.split("Phiếu Kết Quả", 1)
         self.assertIn(self.env.company.name, letterhead)
         self.assertIn("Điện thoại: 028 1234 5678 – Mã số thuế: 0312345678", letterhead)
-        self.assertTrue(title.strip().startswith("Số phiếu:"))
+        self.assertTrue(title.strip().startswith("Số/No: [Số/No] Mã số/Code: [Mã số/Code]"))
 
     def test_samples_print_their_details_over_a_numbered_ruled_table_and_approvers_side_by_side(self):
         reports = self.env[MODEL_TEST_REPORT]
@@ -65,9 +65,9 @@ class TestReportTemplates(ReportPreparationCase):
         borders = [
             len(grid.findall("w:tblPr/w:tblBorders", report_docx.NS)) for grid in body.iter(report_docx._w("tbl"))
         ]
-        # The letterhead, the header details, the sample's details and the approvers have no rules; the results and the
-        # box of the report's own signatures have.
-        self.assertEqual(borders, [0, 0, 0, 1, 0, 1])
+        # The letterhead, the head beside its QR code, the header details, the sample's details and the approvers have no
+        # rules; the results and the box of the report's own signatures have.
+        self.assertEqual(borders, [0, 0, 0, 0, 1, 0, 1])
 
     def test_new_template_letterhead_prints_the_laboratorys_logo(self):
         logo = io.BytesIO()
@@ -141,6 +141,24 @@ class TestReportTemplates(ReportPreparationCase):
         with self.assertRaisesRegex(UserError, "samples"):
             version.action_make_available()
         self.assertEqual(version.state, DRAFT)
+
+    def test_a_version_without_the_verification_qr_cannot_become_available(self):
+        template = self.new_template()
+        version = self.draft(template)
+        data = self.docx_of(template.file_id.current_version_id)
+        without_qr = self.rewrite(data, b"medilab:verification_qr", b"medilab:verification_code")
+        self.save_docx(template.file_id, without_qr, self.template_admin.user_id)
+        with self.assertRaisesRegex(UserError, "verification_qr"):
+            version.action_make_available()
+        self.assertEqual(version.state, DRAFT)
+
+    def test_a_draft_from_a_version_without_the_verification_qr_gets_it_after_the_number(self):
+        docx = report_docx.starter("Report", [], ("report_number", "No"), [], [("block", "samples", "Samples")])
+        with_qr = report_docx.with_block_after(docx, "verification_qr", "QR", "report_number")
+        body = report_docx._parts(with_qr)[report_docx.BODY].find("w:body", report_docx.NS)
+        names = [name for name, _control in report_docx._controls(body)]
+        self.assertEqual(names[:2], ["report_number", "verification_qr"])
+        self.assertIn("verification_qr", report_docx.block_bindings(with_qr))
 
     def test_availability_needs_a_preview_of_the_last_save(self):
         template = self.new_template()

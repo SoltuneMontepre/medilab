@@ -35,7 +35,7 @@ else:
 # The statuses of a test still open for work: it can be measured, scheduled or cancelled.
 OPEN_STATUSES = ("waiting", "assigned", "testing")
 # The statuses of a sample while results can be entered for its tests.
-OPEN_SAMPLE_STATUSES = ("received", "testing")
+OPEN_SAMPLE_STATUSES = ("received", "in_department", "testing")
 # The statuses of a sample test while a result can be entered for it: open, or sent to a subcontractor.
 MEASURABLE_STATUSES = (*OPEN_STATUSES, "outsourced")
 FINISHED_STATUSES = ("approved", "cancelled")
@@ -164,6 +164,14 @@ class SampleTest(models.Model, SampleTestBase):
         recommended_previous_start = fields.Datetime(compute="_compute_recommendation")
 
     _quantity_positive = models.Constraint("CHECK(quantity >= 1)", "A parameter is tested at least once on a sample.")
+
+    @api.depends("parameter_id")
+    @api.depends_context("lang")
+    def _compute_display_name(self):
+        # Named after its parameter in each reader's language, so a notice written for several readers names it in
+        # each one's own.
+        for test in self:
+            test.display_name = test.parameter_id.display_name
 
     @api.model_create_multi
     def create(self, vals_list):

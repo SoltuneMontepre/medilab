@@ -19,6 +19,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TASK,
 )
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REQUEST_READER_GROUP
+from odoo.addons.sol_laboratory.models.sample_collection.sample_handover import HANDOVER_STATUSES
 from odoo.addons.sol_laboratory.services.laboratory_api import api_datetime
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
 from odoo.addons.sol_laboratory.services.mobile_documents import not_found
@@ -68,6 +69,8 @@ class SampleMobile(models.Model, SampleMobileBase):
             "customer": (sample.sudo().request_id.customer_id.display_name or "") if customer_visible else None,
             "customer_sample_name": (sample.sudo().customer_sample_name or "") if customer_visible else None,
             "handover": sample._mobile_handover(),
+            "label_printed": bool(sample.label_printed_at),
+            "handover_departments": sample._mobile_handover_departments(),
             "tasks": sample._claimable_testing_tasks()._mobile_values(),
             "can_add_photos": sample._may_add_photos(),
             "tests_samples": self._person_tests_samples(),
@@ -140,6 +143,21 @@ class SampleMobile(models.Model, SampleMobileBase):
             # Recording the receipt needs the permission to edit the handover, which receive_by_label() checks.
             "can_receive": not handover.received_at and bool(handover._filtered_access("write")),
         }
+
+    def _mobile_handover_departments(self):
+        """The departments the person may hand the sample over to: those that test it and do not have it yet, while
+        it is labelled and received; none for a person who may not hand samples over."""
+        self.ensure_one()
+        handovers = self.env[MODEL_SAMPLE_HANDOVER]
+        sample = self.sudo()
+        if (
+            not handovers._has_permission("create")
+            or not sample.label_printed_at
+            or sample.status not in HANDOVER_STATUSES
+        ):
+            return []
+        departments = sample._test_departments() - sample.handover_ids.department_id
+        return [{"id": department.id, "name": department.name} for department in departments.sorted("name")]
 
     def _testing_tasks_domain(self):
         """The testing tasks the system opened on the sample's tests in the person's own department."""

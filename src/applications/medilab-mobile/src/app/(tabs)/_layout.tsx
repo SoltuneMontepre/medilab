@@ -24,7 +24,7 @@ function tabIcon(outline: IconName, filled: IconName) {
 }
 
 /** The app's tabs: the person's tasks, scanning sample labels for those who receive or hand samples over, their
- * conversations with the unread messages, and the menu of the other apps and their account. */
+ * conversations with the unread messages, and their account. */
 export default function TabsLayout() {
   const t = useT();
   const person = usePersonRead();
@@ -69,7 +69,11 @@ export default function TabsLayout() {
       />
       <Tabs.Screen
         name="menu"
-        options={{ title: t("tabs.menu"), tabBarButtonTestID: "tab-menu", tabBarIcon: tabIcon("apps", "apps") }}
+        options={{
+          title: t("tabs.account"),
+          tabBarButtonTestID: "tab-account",
+          tabBarIcon: tabIcon("account-circle-outline", "account-circle"),
+        }}
       />
     </Tabs>
   );

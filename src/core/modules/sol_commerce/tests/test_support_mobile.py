@@ -67,6 +67,17 @@ class TestSupportMobile(LaboratoryApiCase, SupportCase):
             NOT_FOUND, self.on_phone(self.tester_person, "POST", f"/support-requests/{self.request.id}/take")
         )
 
+    def test_an_open_request_waits_for_those_who_may_answer_it(self):
+        def waiting(person):
+            return self.answered(self.on_phone(person, "GET", "/waiting"))["support_requests"]
+
+        before = waiting(self.sales_person)
+        self.answered(self.on_phone(self.other_person, "POST", f"/support-requests/{self.request.id}/take"))
+
+        self.assertEqual(waiting(self.sales_person), before - 1)
+        self.assertEqual(waiting(self.other_person), before)
+        self.assertEqual(waiting(self.tester_person), 0)
+
     def test_a_salesperson_takes_a_waiting_request_into_their_own_list(self):
         self.assertIn(self.request.id, self.listed(self.sales_person, "waiting"))
         self.assertNotIn(self.request.id, self.listed(self.sales_person, "mine"))

@@ -96,6 +96,14 @@ export function handoverRecordPath(id: number): Href {
   return { pathname: "/handover-records/[id]", params: { id: String(id) } };
 }
 
+/** The screen where staff record a sample of the record at the customer's site. */
+export function sampleAtSitePath(recordId: number, sample: { id: number; code: string }): Href {
+  return {
+    pathname: "/handover-records/[id]/samples/[sampleId]",
+    params: { id: String(recordId), sampleId: String(sample.id), code: sample.code },
+  };
+}
+
 export function supportRequestPath(id: number): Href {
   return { pathname: "/support/[id]", params: { id: String(id) } };
 }

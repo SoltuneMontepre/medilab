@@ -18,6 +18,7 @@
 - **Opening files of a conversation.** The app shows the photos of a conversation. A file such as a PDF needs a viewer on the phone, which Android opens only through a shared file. Should the app download a file and open it in the phone's viewer, or is reading it on the web enough? Default: the app names the file and shows only photos; the file is read in Discuss on the web, so the app needs no file viewer or sharing permission. (blocks SH-12)
 - **Firebase credentials in production.** Decided: the Doppler `infra` config holds `FIREBASE_CREDENTIALS` and `FIREBASE_PROJECT_ID`, a service-account key of the Firebase project Medilab Mobile receives pushes through, and the Odoo pod gets them from the `firebase` Secret.
 - **Who signs a handover record.** Sample delivery staff fill in the name of the customer's person who hands the samples over, and the customer signs on the phone under that name. A different person may turn up at the customer's site. Should the customer type or correct their name on the phone before signing? Default: the confirmation step names the person on the record, and staff correct the name on the web before handing over the phone, so a signed record never carries a name the app changed. (blocks US-SD05)
+- **A scanned sample with no department left.** In the hand-over to departments, a sample every testing department already has is not added and the screen says so in the place of the notice of an added sample. Is it shown as a refusal, apart from that notice? (US-SD19)
 
 ## Related documents
 

@@ -91,6 +91,13 @@
                             <form t-att-action="url_for('/catalog/add')" method="post" class="mt-auto pt-2">
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                                 <input type="hidden" name="product_tmpl_id" t-att-value="product.id" />
+                                <t t-set="choices" t-value="product._orderable_sample_types(request.env.user.partner_id)" />
+                                <select t-if="len(choices) &gt; 1" name="sample_type_id" class="form-select mb-2 o_medilab_catalog_sample_type" required="required" aria-label="Sample type">
+                                    <option value="">Choose the sample type</option>
+                                    <t t-foreach="choices" t-as="choice">
+                                        <option t-att-value="choice.id" t-att-selected="str(choice.id) == str(sample_type)" t-out="choice.name" />
+                                    </t>
+                                </select>
                                 <div class="input-group">
                                     <label class="input-group-text" t-att-for="'quantity_%s' % product.id">Quantity</label>
                                     <input type="number" name="quantity" value="1" min="1" class="form-control" t-att-id="'quantity_%s' % product.id" />
@@ -234,7 +241,7 @@
                                             <div>
                                                 <div class="fw-semibold" t-out="line.product_id.display_name" />
                                                 <div t-if="line.linked_line_ids" class="small text-muted" t-out="', '.join(line.linked_line_ids.product_id.mapped('name'))" />
-                                                <a t-if="line.linked_line_ids" class="small" t-att-href="url_for('/catalog/packages/%s?line=%s' % (line.product_id.product_tmpl_id.id, line.id))"><i class="oi me-1" data-icon="tune" aria-hidden="true" />Choose parameters</a><div t-if="line.expected_sample_summary" class="small mt-1"><div class="text-muted">Samples:</div><div class="o_medilab_sample_lines" t-out="line.expected_sample_summary" /></div>
+                                                <a t-if="line.linked_line_ids" class="small" t-att-href="url_for('/catalog/packages/%s?line=%s' % (line.product_id.product_tmpl_id.id, line.id))"><i class="oi me-1" data-icon="tune" aria-hidden="true" />Choose parameters</a><div t-if="line.sample_type_id" class="small text-muted mt-1" t-out="line.sample_type_id.name" />
                                                 <div class="small text-muted mt-1"><t t-out="line.price_unit" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" /> each</div>
                                             </div>
                                             <div class="fw-semibold text-nowrap" t-out="line.price_unit * line.product_uom_qty" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
@@ -264,6 +271,11 @@
                             </div>
                         </div>
                         <p class="small text-muted mt-2 mb-0">Prices above do not include VAT. Sales will send you a detailed quotation.</p>
+                        <section t-if="lines.filtered('sample_type_id')" class="mt-4 o_medilab_samples_to_hand_over">
+                            <h2 class="h5">Samples to hand over</h2>
+                            <t t-set="entries" t-value="order.sudo()._expected_sampling()" />
+                            <t t-call="sol_commerce.expected_sampling" />
+                        </section>
                     </div>
                     <div class="col-lg-5">
                         <div class="card o_medilab_cart_summary">
@@ -456,7 +468,7 @@
                                         <t t-foreach="lines" t-as="line">
                                             <li class="d-flex justify-content-between gap-3 py-2 border-bottom">
                                                 <div>
-                                                    <div class="fw-semibold"><t t-out="line.product_id.display_name" /><span t-if="line.product_uom_qty &gt; 1" class="text-muted"> × <t t-out="int(line.product_uom_qty)" /></span></div><div t-if="line.expected_sample_summary" class="small"><div class="text-muted">Samples:</div><div class="o_medilab_sample_lines" t-out="line.expected_sample_summary" /></div>
+                                                    <div class="fw-semibold"><t t-out="line.product_id.display_name" /><span t-if="line.product_uom_qty &gt; 1" class="text-muted"> × <t t-out="int(line.product_uom_qty)" /></span></div><div t-if="line.sample_type_id" class="small text-muted" t-out="line.sample_type_id.name" />
                                                 </div>
                                                 <span class="text-nowrap" t-out="line.price_unit * line.product_uom_qty" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
                                             </li>

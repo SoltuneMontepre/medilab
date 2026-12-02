@@ -2,6 +2,7 @@ import { choose, newRecord, openMenu, openRow, openTab, pick, save, search } fro
 import { MENU } from "../../../support/menus";
 import { confirmSigningOnPhone, onPhone, signedInPhone } from "../../../support/mobile";
 import { callAs, callRefused, refAs } from "../../../support/odoo";
+import { handOver, signShown } from "../../../support/reception";
 import { step } from "../../../support/steps";
 import { sentDispatch } from "../wf-05-outsourced-testing/setup";
 import { PARAMETERS, PNG, STAFF, collectionTask, draftRecord, inMinutes, orderCollectionTask, orderRequest, receive, signedRecord, staffRequest, testingTasks } from "./setup";
@@ -109,25 +110,45 @@ describe("WF-02 Sample reception and handover", () => {
       fillHandoverRecord(request, sample, "500 ml", { list: () => openMenu(MENU.laboratory, MENU.samples, MENU.handoverRecords) }).then((record) => {
         callRefused("medilab.test.request", "action_print_labels", [[request.id]]).should("contain", "sign the handover record");
         // The customer signs on the phone of sample delivery staff.
-        callAs(STAFF, "medilab.handover.record", "action_sign", [[record.id], PNG]);
+        signShown(record.id, PNG);
         cy.reload();
         cy.get(".o_field_widget[name=status] .o_arrow_button_current").should("contain", "Signed");
       });
 
       step("Staff print the labels of the samples the customer signed for");
+      // The received sample waits in the central store, handed over to nobody.
+      cy.readRecord(sample, ["handover_ids"]).its("handover_ids").should("have.length", 0);
       openMenu(MENU.laboratory, MENU.requests, MENU.testRequests);
       openRow(request.code);
       cy.intercept("POST", "/report/download").as("labels");
       cy.get(".o_statusbar_buttons button[name=action_print_labels]").click();
       cy.wait("@labels").its("response.headers.content-type").should("include", "application/pdf");
+      cy.readRecord(sample, ["label_printed_at"]).its("label_printed_at").should("be.a", "string");
       testingTasks(sample).should("have.length", 0);
+
+      step("Staff hand the labelled sample over to the department that tests it");
+      openMenu(MENU.laboratory, MENU.samples, MENU.sampleList);
+      search(sample.code);
+      cy.contains(".o_data_row", sample.code).find(".o_list_record_selector input").check();
+      cy.contains(".o_control_panel button, .o_list_buttons button", "Hand Over").click();
+      pick("department_id", "Chemistry");
+      cy.get(".modal button[name=action_confirm]").click();
+      cy.get(".modal").should("not.exist");
+      cy.readRecord(sample, ["handover_ids", "status"]).then(({ handover_ids, status }) => {
+        expect(status).to.equal("received");
+        cy.readRecord({ model: "medilab.sample.handover", id: handover_ids[0] }, ["status"]).its("status").should("eq", "delivering");
+      });
 
       step("The head of department scans the label, which queues the sample's testing task");
       cy.signInAs("head_of_department");
       scanned(sample.code);
-      cy.readRecord(sample, ["handover_ids"]).then(({ handover_ids }) =>
-        cy.readRecord({ model: "medilab.sample.handover", id: handover_ids[0] }, ["received_at"]).its("received_at").should("be.a", "string"),
-      );
+      cy.readRecord(sample, ["handover_ids", "status"]).then(({ handover_ids, status }) => {
+        expect(status).to.equal("in_department");
+        cy.readRecord({ model: "medilab.sample.handover", id: handover_ids[0] }, ["received_at", "status"]).should((handover) => {
+          expect(handover.received_at).to.be.a("string");
+          expect(handover.status).to.equal("received");
+        });
+      });
       testingTasks(sample).should((tasks) => {
         expect(tasks, "testing tasks").to.have.length(1);
         expect(tasks[0].department_id[1]).to.equal("Chemistry");
@@ -136,7 +157,7 @@ describe("WF-02 Sample reception and handover", () => {
     });
   });
 
-  it("TC-WF02-A1 collects the samples at the customer's site from the collection task, with photos and the customer's signature", () => {
+  it("TC-WF02-A1 collects the samples at the customer's site: starts the trip, records them, has the record signed and confirms their arrival", () => {
     // Sales starts the collection on the confirmed order; the task waits in the queue of sample delivery staff.
     orderCollectionTask().then(({ request, task }) => {
       const [sample] = request.samples;
@@ -149,19 +170,75 @@ describe("WF-02 Sample reception and handover", () => {
         expect(read.status).to.equal("assigned");
         expect(read.planned_start).to.equal(false);
       });
-      step("Staff start the collection at the customer's site");
+      step("Staff start the collection when they leave for the customer's site");
       cy.openRecord(task);
-      cy.get(".o_statusbar_buttons button[name=action_start]").click();
-      cy.get(".o_statusbar_buttons button[name=action_start]").should("not.exist");
-      // The photo and the signature come from the phone of sample delivery staff.
-      step("Staff photograph the sample, and the customer signs the handover record");
-      callAs(STAFF, "medilab.sample", "action_attach_photo", [[sample.id], PNG, "collection.png"]);
-      signedRecord(request, sample);
-      step("Staff finish the collection task");
-      cy.get(".o_statusbar_buttons button[name=action_done]").click();
-      cy.get(".o_statusbar_buttons button[name=action_done]").should("not.exist");
-      cy.readRecord(task, ["status"]).its("status").should("eq", "done");
-      cy.readRecord(sample, ["photo_ids"]).its("photo_ids").should("have.length", 1);
+      cy.contains(".o_statusbar_buttons button", "Start Collection").click();
+      cy.contains(".o_statusbar_buttons button", "Samples Arrived").should("be.visible");
+      for (const each of request.samples) {
+        cy.readRecord(each, ["status"]).its("status").should("eq", "collecting");
+      }
+      // What is recorded at the site, the photo and the signature come from the phone of sample delivery staff.
+      signedInPhone(STAFF).then((key) => {
+        onPhone(key, "GET", `/tasks/${task.id}`).then(({ body: started }) => {
+          const recordId = started.handover_record_id;
+          expect(recordId, "draft handover record").to.be.a("number");
+          step("Staff record each sample's state, amount and condition at the site, and photograph it");
+          for (const each of request.samples) {
+            onPhone(key, "PUT", `/handover-records/${recordId}/samples/${each.id}`, {
+              physical_state: "liquid",
+              quantity: "2 chai 500 mL",
+              condition: "good",
+            })
+              .its("status")
+              .should("eq", 200);
+          }
+          callAs(STAFF, "medilab.sample", "action_attach_photo", [[sample.id], PNG, "collection.png"]);
+
+          step("Confirming the arrival before the customer signs is refused");
+          cy.expectRefusal({
+            read: () => cy.readRecord(sample, ["status", "write_date"]),
+            action: () => {
+              cy.contains(".o_statusbar_buttons button", "Samples Arrived").click();
+              cy.get(".modal button[name=action_confirm]").click();
+            },
+            message: "Have the customer sign the handover record",
+          });
+          cy.get(".o_error_dialog .modal-footer .btn-primary").click();
+          cy.contains(".modal .modal-footer button", "Discard").click();
+
+          step("The customer reads the handover record and signs it on the phone");
+          confirmSigningOnPhone(key);
+          onPhone(key, "GET", `/handover-records/${recordId}/preview`).then(({ body: preview }) =>
+            onPhone(key, "POST", `/handover-records/${recordId}/sign`, {
+              signature: PNG,
+              confirmed: true,
+              preview_token: preview.token,
+            })
+              .its("body.status")
+              .should("eq", "signed"),
+          );
+
+          step("Back at the laboratory, staff confirm the samples arrived and name where they are stored");
+          cy.reload();
+          cy.contains(".o_statusbar_buttons button", "Samples Arrived").click();
+          cy.get(".modal .o_field_widget[name=storage_location] input").type("Tủ lạnh 2");
+          cy.get(".modal button[name=action_confirm]").click();
+          cy.get(".modal").should("not.exist");
+          cy.readRecord(sample, ["status", "physical_state", "received_quantity", "storage_location", "photo_ids"]).should(
+            (read) => {
+              expect(read).to.include({
+                status: "received",
+                physical_state: "liquid",
+                received_quantity: "2 chai 500 mL",
+                storage_location: "Tủ lạnh 2",
+              });
+              expect(read.photo_ids).to.have.length(1);
+            },
+          );
+          // The last sample received finishes the collection task.
+          cy.readRecord(task, ["status"]).its("status").should("eq", "done");
+        });
+      });
     });
   });
 
@@ -193,8 +270,9 @@ describe("WF-02 Sample reception and handover", () => {
 
   it("TC-WF02-A3 hands a sample tested by two departments to both, and each records its own receipt", () => {
     staffRequest({ samples: [[PARAMETERS.lead, PARAMETERS.coliforms]] }).then(({ samples: [sample] }) => {
-      step("Staff receive a sample that two departments test");
+      step("Staff receive a sample that two departments test and hand it over to both");
       receive(sample);
+      handOver(sample);
       step("Chemistry scans the label");
       cy.signInAs("head_of_department");
       scanned(sample.code);
@@ -247,6 +325,7 @@ describe("WF-02 Sample reception and handover", () => {
       cy.readRecord(sample, ["status"]).its("status").should("eq", "received");
       cy.readRecord(request, ["status"]).its("status").should("eq", "sample_received");
       testingTasks(sample).should("have.length", 0);
+      handOver(sample);
 
       step("The head of department scans the label, which queues the sample's testing task");
       cy.signInAs("head_of_department");
@@ -264,7 +343,7 @@ describe("WF-02 Sample reception and handover", () => {
         cy.signInAs("sample_delivery_staff");
         step("Staff record the correction on a new handover record, which the customer signs");
         fillHandoverRecord(request, sample, "500 ml").then((correction) => {
-          callAs(STAFF, "medilab.handover.record", "action_sign", [[correction.id], PNG]);
+          signShown(correction.id, PNG);
           cy.readRecord(correction, ["status"]).its("status").should("eq", "signed");
         });
         step("The wrong record stays signed and unchanged");
@@ -311,6 +390,7 @@ describe("WF-02 Sample reception and handover", () => {
     staffRequest().then(({ samples: [sample] }) => {
       step("Staff receive the sample for Chemistry");
       receive(sample);
+      handOver(sample);
       step("Sample delivery staff, outside Chemistry, scan its label and are refused");
       cy.signInAs("sample_delivery_staff");
       cy.expectRefusal({
@@ -396,7 +476,7 @@ describe("WF-02 Sample reception and handover", () => {
           fillHandoverRecord(request, sample, "2 chai 500 ml", { actual: 2, excess: "Dư khoảng 300 ml so với lượng cần" }).then((record) => {
             cy.get(".o_field_widget[name=sample_ids] .o_data_row").should("contain", "Dư khoảng 300 ml so với lượng cần");
             step("The customer signs, confirming the extra sample and the excess");
-            callAs(STAFF, "medilab.handover.record", "action_sign", [[record.id], PNG]);
+            signShown(record.id, PNG);
             cy.readRecord(record, ["sample_ids"]).then(({ sample_ids: [line] }) =>
               cy
                 .readRecord({ model: "medilab.handover.record.sample", id: line }, ["expected_count", "actual_count", "extra_count", "excess_material"])
@@ -422,7 +502,7 @@ describe("WF-02 Sample reception and handover", () => {
 
       step("A later collection records it on a handover record of its own");
       fillHandoverRecord(request, second, "500 ml").then((later) => {
-        callAs(STAFF, "medilab.handover.record", "action_sign", [[later.id], PNG]);
+        signShown(later.id, PNG);
         cy.readRecord(second, ["handover_line_ids"]).its("handover_line_ids").should("have.length", 1);
         cy.readRecord(first, ["handover_line_ids"]).its("handover_line_ids").should("have.length", 1);
       });
@@ -457,7 +537,9 @@ describe("WF-02 feature acceptance criteria", () => {
       draftRecord(request, sample).then((id) =>
         signedInPhone(STAFF).then((key) => {
           confirmSigningOnPhone(key);
-          return onPhone(key, "POST", `/handover-records/${id}/sign`, { signature: PNG, confirmed: true }).then(({ body: signed }) => {
+          return onPhone(key, "GET", `/handover-records/${id}/preview`).then(({ body: preview }) =>
+            onPhone(key, "POST", `/handover-records/${id}/sign`, { signature: PNG, confirmed: true, preview_token: preview.token }),
+          ).then(({ body: signed }) => {
             cy.signInAs("sample_delivery_staff");
             cy.readRecord({ model: "medilab.handover.record", id }, ["signature_attachment_id", "signed_at", "signed_device_id", "attachment_id", "sent_at"]).should((read) => {
               expect(read.signature_attachment_id, "signature").to.be.an("array");
@@ -472,17 +554,35 @@ describe("WF-02 feature acceptance criteria", () => {
     });
   });
 
+  it("TC-F17-03 refuses the label of a sample not yet received and the handover of a sample whose label was not printed", () => {
+    staffRequest().then((request) => {
+      const [sample] = request.samples;
+      signedRecord(request, sample);
+      cy.signInAs("sample_delivery_staff");
+      step("Printing the label of an expected sample is refused");
+      callRefused("medilab.test.request", "action_print_labels", [[request.id]]).should("contain", "only for a received sample");
+      step("Handing over a received sample whose label was not printed is refused");
+      receive(sample);
+      refAs(STAFF, "sol_demo.demo_hr_department_chemistry").then(({ id }) =>
+        callRefused("medilab.sample.handover", "hand_over", [[sample.id], id]).should("contain", "Print the label"),
+      );
+      cy.readRecord(sample, ["handover_ids"]).its("handover_ids").should("have.length", 0);
+    });
+  });
+
   it("TC-F17-02 prints a label with the lab code, request code, due date and QR code, never the customer", () => {
     staffRequest({ expectedDate: "2099-12-31" }).then((request) => {
       const [sample] = request.samples;
       signedRecord(request, sample);
+      // A label prints only for a received sample.
+      receive(sample);
       cy.signInAs("sample_delivery_staff");
       cy.request(`/report/html/sol_laboratory.report_sample_label/${sample.id}`)
         .its("body")
         .should((html) => {
           expect(html).to.contain(sample.code);
           expect(html).to.contain(request.code);
-          expect(html).to.match(/Due<\/span>\s*<span>[^<]*\d{4}/);
+          expect(html).to.match(/Due<\/div>\s*<div[^>]*>[^<]*\d{4}/);
           expect(html).to.match(/<img[^>]+(barcode|qr)/i);
           expect(html).not.to.contain("Nước Uống Sạch");
           expect(html).not.to.contain("Nước đóng chai");

@@ -8,10 +8,10 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_MIXIN,
     MODEL_CODE_MIXIN,
     MODEL_LOCK_MIXIN,
-    MODEL_MEASUREMENT_UNIT,
     MODEL_PARAMETER_METHOD_SAMPLE_TYPE,
     MODEL_PERMISSION_MIXIN,
     MODEL_SAMPLE_TYPE,
+    MODEL_SAMPLING_REQUIREMENT,
 )
 
 if TYPE_CHECKING:
@@ -39,10 +39,10 @@ class SampleType(models.Model, SampleTypeBase):
         parent_id = fields.Many2one(MODEL_SAMPLE_TYPE, ondelete="restrict", index=True)
         # Ids of the sample type and all its ancestors, such as 2/7/, so filtering by a type finds its children in one query.
         parent_path = fields.Char(index=True)
-        # Smallest amount of sample to collect, in the minimum quantity unit.
-        minimum_quantity = fields.Float(digits=0)
-        # Unit of the minimum amount, such as g or mL.
-        minimum_quantity_unit_id = fields.Many2one(MODEL_MEASUREMENT_UNIT, ondelete="restrict", index=True)
+        # The amount, container and preservation each testing method needs of the sample type.
+        sampling_requirement_ids = fields.One2many(
+            MODEL_SAMPLING_REQUIREMENT, "sample_type_id", string="Sampling Requirements of Methods"
+        )
         # How to collect the sample, in each language.
         sampling_requirements = fields.Text(translate=True)
         # How to store the sample before and after testing, such as "2-8 °C, away from light", in each language.

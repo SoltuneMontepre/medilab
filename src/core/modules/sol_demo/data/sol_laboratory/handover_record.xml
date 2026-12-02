@@ -49,4 +49,26 @@
             ]"
         />
     </record>
+    <!-- Staff recorded the 500 mL bottles at the customer's site; the 1.5 L bottle is not recorded yet. -->
+    <record id="demo_handover_record_collecting" model="medilab.handover.record">
+        <field name="request_id" ref="demo_test_request_collecting" />
+        <field name="handed_over_at" eval="DateTime.now().strftime('%Y-%m-%d %H:%M:%S')" />
+        <field name="handed_over_by_name">Đặng Thị Hoa</field>
+        <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
+        <field
+            name="sample_ids"
+            eval="[Command.create({'sample_id': ref('demo_sample_collecting'), 'physical_state': 'liquid', 'quantity': '2 chai 500 mL', 'condition': 'good'})]"
+        />
+    </record>
+    <!-- The customer signed it at the farm; staff then confirmed the samples' arrival. -->
+    <record id="demo_handover_record_collected" model="medilab.handover.record">
+        <field name="request_id" ref="demo_test_request_collected" />
+        <field name="handed_over_at" eval="(DateTime.now() - relativedelta(hours=22)).strftime('%Y-%m-%d %H:%M:%S')" />
+        <field name="handed_over_by_name">Võ Văn Nam</field>
+        <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
+        <field
+            name="sample_ids"
+            eval="[Command.create({'sample_id': ref('demo_sample_collected'), 'physical_state': 'liquid', 'quantity': '2 chai 1 L', 'condition': 'good'})]"
+        />
+    </record>
 </odoo>

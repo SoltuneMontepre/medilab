@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_sample_arrival_form" model="ir.ui.view">
+        <field name="name">medilab.sample.arrival.form</field>
+        <field name="model">medilab.sample.arrival</field>
+        <field name="arch" type="xml">
+            <form>
+                <p>
+                    The samples the signed handover record lists in good condition are received with the state, amount
+                    and condition recorded at the customer's site.
+                </p>
+                <group>
+                    <field name="task_id" invisible="1" />
+                    <field name="storage_location" placeholder="Fridge 2, shelf B" />
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-success" />
+                    <button special="cancel" string="Discard" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

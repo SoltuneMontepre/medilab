@@ -82,6 +82,12 @@ msgstr "Tủ đựng axit, tránh xa chất hữu cơ"
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_lead_icpms_bottled_water
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_metals_icpoes_surface_water
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_metals_icpoes_bottled_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3112b_domestic_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3113b_domestic_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3120_domestic_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3112b_ground_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3113b_ground_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_smeww_3112b_wastewater
 msgid "Acidified with HNO₃ to pH below 2"
 msgstr "Axit hóa bằng HNO₃ đến pH dưới 2"
 
@@ -211,6 +217,29 @@ msgstr "Phòng Hóa"
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_membrane_bottled_water
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_ph_water_bottled_water
 #: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_ph_water_surface_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_10780_1_animal_feed
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_4326_animal_feed
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_4328_1_animal_feed
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6848_animal_feed
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_7924_2_animal_feed
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_h114_cabbage
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_10780_1_cabbage
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_12974_cabbage
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_4882_cabbage
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6848_cabbage
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6178_domestic_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6187_1_domestic_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6492_domestic_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_11039_3_food_additives
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_8900_8_food_additives
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_8122_fruit_jam
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6178_ground_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6492_ground_water
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_h170_health_supplements
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_10780_1_health_supplements
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6848_health_supplements
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_usp_2022_health_supplements
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_6492_wastewater
 msgid "Chilled at 2–8 °C"
 msgstr "Bảo quản lạnh 2–8 °C"
 
@@ -781,6 +810,12 @@ msgstr "Hóa lý"
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_cabbage
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_lead_aas_lettuce
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_metals_icpoes_cabbage
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_4326_animal_feed
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_4328_1_animal_feed
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_h114_cabbage
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_8900_8_food_additives
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_8122_fruit_jam
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_h170_health_supplements
 msgid "Polyethylene bag"
 msgstr "Túi nhựa PE"
 
@@ -794,6 +829,17 @@ msgstr "Túi nhựa PE"
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_metals_icpoes_bottled_water
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_ph_water_bottled_water
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_ph_water_surface_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3112b_domestic_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3113b_domestic_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3120_domestic_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6178_domestic_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6492_domestic_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3112b_ground_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3113b_ground_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6178_ground_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6492_ground_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_smeww_3112b_wastewater
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6492_wastewater
 msgid "Polyethylene bottle"
 msgstr "Chai nhựa PE"
 
@@ -900,6 +946,17 @@ msgstr "Axit sorbic"
 
 #. module: sol_demo
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_e_coli_colony_cabbage
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_10780_1_animal_feed
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6848_animal_feed
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_7924_2_animal_feed
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_10780_1_cabbage
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_12974_cabbage
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_4882_cabbage
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6848_cabbage
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_11039_3_food_additives
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_10780_1_health_supplements
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6848_health_supplements
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_usp_2022_health_supplements
 msgid "Sterile bag"
 msgstr "Túi vô trùng"
 
@@ -909,6 +966,7 @@ msgstr "Túi vô trùng"
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_e_coli_membrane_bottled_water
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_e_coli_membrane_surface_water
 #: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_membrane_bottled_water
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_6187_1_domestic_water
 msgid "Sterile glass bottle"
 msgstr "Chai thủy tinh vô trùng"
 
@@ -1062,3 +1120,23 @@ msgstr "pH"
 #: model:medilab.chemical,name:sol_demo.demo_chemical_ph_buffer
 msgid "pH buffer solution 7.00"
 msgstr "Dung dịch đệm pH 7,00"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_acm_tha_005_cosmetics
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_12974_cosmetics
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_tcvn_13638_cosmetics
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_qcvn_12_4_glass_ceramic_packaging
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_qcvn_12_1_plastic_packaging
+#: model:medilab.sampling.requirement,container_type:sol_demo.demo_sampling_requirement_ddvn_v_6_2_veterinary_drugs
+msgid "Original packaging"
+msgstr "Bao bì gốc của sản phẩm"
+
+#. module: sol_demo
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_acm_tha_005_cosmetics
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_12974_cosmetics
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_tcvn_13638_cosmetics
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_qcvn_12_4_glass_ceramic_packaging
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_qcvn_12_1_plastic_packaging
+#: model:medilab.sampling.requirement,preservation:sol_demo.demo_sampling_requirement_ddvn_v_6_2_veterinary_drugs
+msgid "Room temperature, away from light"
+msgstr "Nhiệt độ phòng, tránh ánh sáng"

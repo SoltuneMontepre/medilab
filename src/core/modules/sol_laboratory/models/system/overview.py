@@ -66,7 +66,9 @@ REQUEST_TONES = {
 REQUEST_OPEN_STATUSES = ("confirmed", "sample_received", "testing", "awaiting_approval")
 SAMPLE_TONES = {
     "expected": TONE_WARNING,
+    "collecting": TONE_INFO,
     "received": TONE_INFO,
+    "in_department": TONE_INFO,
     "on_hold": TONE_WARNING,
     "rejected": TONE_DANGER,
     "testing": TONE_INFO,
@@ -251,18 +253,25 @@ class Overview(models.AbstractModel, OverviewBase):
                 "expected", self.env._("Samples expected"), TONE_WARNING, SAMPLE_ACTION, [("status", "=", "expected")]
             ),
             self._tile(
+                "central_store",
+                self.env._("In the central store"),
+                TONE_INFO,
+                SAMPLE_ACTION,
+                [("status", "=", "received")],
+            ),
+            self._tile(
                 "on_the_way",
                 self.env._("On the way to a department"),
                 TONE_INFO,
                 SAMPLE_HANDOVER_ACTION,
-                [("received_at", "=", False)],
+                [("status", "=", "delivering")],
             ),
             self._tile(
                 "received",
                 self.env._("Received by a department"),
                 TONE_SUCCESS,
                 SAMPLE_HANDOVER_ACTION,
-                [("received_at", "!=", False)],
+                [("status", "=", "received")],
             ),
         ]
         return self._section("handovers", SAMPLE_HANDOVER_ACTION, tiles, HANDOVER_ICON)

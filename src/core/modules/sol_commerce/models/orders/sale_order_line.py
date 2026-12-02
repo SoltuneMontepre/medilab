@@ -18,7 +18,6 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLE_TYPE,
     MODEL_SAMPLING_REQUIREMENT,
 )
-from odoo.addons.sol_laboratory.services.record_id import persisted_ids
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_sale_order_line as SaleOrderLineBase
@@ -401,9 +400,18 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
         self.ensure_one()
         return {
             "parameter_id": self._own_parameter().id,
-            "quantity": self.product_uom_qty,
+            "quantity": self._tests_on_one_sample(),
             "parameter_method_id": self.parameter_method_id.id,
         }
+
+    def _tests_on_one_sample(self):
+        """How many times the line's parameter is tested on one sample: once, or as often as its package includes it.
+        The ordered quantity gives the samples it is tested on."""
+        self.ensure_one()
+        package_line = self.linked_line_id
+        if not package_line:
+            return 1
+        return max(int(self.product_uom_qty / (package_line.product_uom_qty or 1)), 1)
 
     def _way_lines(self):
         """The lines that are tested by a way of testing: parameter lines and the parameters inside a package."""
@@ -619,29 +627,3 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
             for part in line.linked_line_ids:
                 parameter = part.product_id.product_tmpl_id.sudo().parameter_id
                 part.product_uom_qty = per_package.get(parameter, 1) * line.product_uom_qty
-
-    def _copy_to_sample(self, sample):
-        """Copy catalog lines onto the sample, keeping their price, discount, taxes and ways of testing."""
-        copies = self.create(
-            [
-                {
-                    "order_id": line.order_id.id,
-                    "product_id": line.product_id.id,
-                    "product_uom_qty": line.product_uom_qty,
-                    "sample_id": sample.id,
-                    "parameter_method_id": line.parameter_method_id.id,
-                    "price_unit": line.price_unit,
-                    "technical_price_unit": line.technical_price_unit,
-                    "manual_price": line.manual_price,
-                    "discount": line.discount,
-                    "tax_ids": [Command.set(persisted_ids(line.tax_ids))],
-                    "sequence": line.sequence,
-                }
-                for line in self
-            ]
-        )
-        for line, copy in zip(self, copies, strict=True):
-            chosen = {part.product_id: part.parameter_method_id for part in line.linked_line_ids}
-            for part in copy.linked_line_ids:
-                part.parameter_method_id = chosen.get(part.product_id) or part.parameter_method_id
-        return copies

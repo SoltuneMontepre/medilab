@@ -214,6 +214,13 @@ msgid "61-90 days"
 msgstr "61-90 ngày"
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid ""
+"<i class=\"oi fs-4\" data-icon=\"credit_card\" title=\"No payments yet\" "
+"aria-hidden=\"true\"/>"
+msgstr "<i class=\"oi fs-4\" data-icon=\"credit_card\" title=\"Chưa có thanh toán\" aria-hidden=\"true\"/>"
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
 msgid ""
@@ -552,6 +559,18 @@ msgstr "<i class=\"oi me-1\" data-icon=\"undo\" aria-hidden=\"true\"/>Rút lại
 #: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
 msgid "<i class=\"oi me-1\" data-icon=\"upload\" aria-hidden=\"true\"/>Upload"
 msgstr "<i class=\"oi me-1\" data-icon=\"upload\" aria-hidden=\"true\"/>Tải lên"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "<i class=\"oi\" data-icon=\"flash_on\" title=\"Priority Order\" aria-hidden=\"true\"/>"
+msgstr "<i class=\"oi\" data-icon=\"flash_on\" title=\"Đơn Ưu Tiên\" aria-hidden=\"true\"/>"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid ""
+"<i class=\"oi\" data-icon=\"schedule\" title=\"Priority requested\" aria-"
+"hidden=\"true\"/>"
+msgstr "<i class=\"oi\" data-icon=\"schedule\" title=\"Yêu cầu ưu tiên\" aria-hidden=\"true\"/>"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_customer
@@ -1375,11 +1394,6 @@ msgstr "Tổng Tiền"
 #: code:addons/sol_commerce/models/invoicing/account_move.py:0
 msgid "Amount due"
 msgstr "Số tiền còn phải trả"
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.expected_sampling
-msgid "Amount per object"
-msgstr "Lượng mẫu mỗi đối tượng"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_action
@@ -4310,16 +4324,6 @@ msgid "Number of messages with delivery error"
 msgstr "Số tin nhắn bị gửi lỗi"
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_sampling__objects
-msgid "Objects"
-msgstr "Số đối tượng"
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.expected_sampling
-msgid "Objects:"
-msgstr "Số đối tượng:"
-
-#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__res_config_settings__priority_orders__on
 msgid "Offered"
 msgstr "Áp dụng"
@@ -6507,12 +6511,6 @@ msgid "Samples received from"
 msgstr "Nhận mẫu từ"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
-#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
-msgid "Samples:"
-msgstr "Mẫu:"
-
-#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
 msgid "Samples: %s"
@@ -8358,3 +8356,270 @@ msgstr "chờ"
 #: code:addons/sol_commerce/models/orders/sale_order_feasibility.py:0
 msgid "The order is incomplete: choose %s."
 msgstr "Đơn hàng còn thiếu thông tin: hãy chọn %s."
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__amount_en
+msgid "Amount (English)"
+msgstr "Lượng mẫu (tiếng Anh)"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__amount_vi
+msgid "Amount (Vietnamese)"
+msgstr "Lượng mẫu (tiếng Việt)"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__report_language__bilingual
+msgid "Bilingual"
+msgstr "Song ngữ"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__delivery_method__email
+msgid "By Email"
+msgstr "Qua email"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__delivery_method__post
+msgid "By Post"
+msgstr "Qua bưu điện"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_request_details.py:0
+msgid "Complete the party on the report before sending the quotation: %s."
+msgstr ""
+"Hãy bổ sung bên đứng tên trên phiếu kết quả trước khi gửi báo giá: %s."
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__customer_note
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__customer_note
+msgid "Customer Note"
+msgstr "Ghi chú của khách hàng"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
+msgid "Customer Request"
+msgstr "Yêu cầu của khách hàng"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__customer_amount
+msgid "Customer's Amount"
+msgstr "Lượng mẫu khách hàng ghi"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__report_language__en
+msgid "English"
+msgstr "Tiếng Anh"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__delivery_method__in_person
+msgid "In Person"
+msgstr "Trực tiếp"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__invoice_party_address
+msgid "Invoice Party Address"
+msgstr "Địa chỉ bên đứng tên trên hóa đơn"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__invoice_party_contact
+msgid "Invoice Party Contact"
+msgstr "Người liên hệ của bên đứng tên trên hóa đơn"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__invoice_party_email
+msgid "Invoice Party E-mail"
+msgstr "Email của bên đứng tên trên hóa đơn"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__invoice_party_name
+msgid "Invoice Party Name"
+msgstr "Tên bên đứng tên trên hóa đơn"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__invoice_party_phone
+msgid "Invoice Party Phone"
+msgstr "Điện thoại của bên đứng tên trên hóa đơn"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__invoice_party_vat
+msgid "Invoice Party Tax ID"
+msgstr "Mã số thuế của bên đứng tên trên hóa đơn"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__name_en
+msgid "Name (English)"
+msgstr "Tên mẫu (tiếng Anh)"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__name_vi
+msgid "Name (Vietnamese)"
+msgstr "Tên mẫu (tiếng Việt)"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/order_sample_statement.py:0
+msgid "Not retained"
+msgstr "Không lưu mẫu"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_account_bank_statement_line__invoice_party_id
+#: model:ir.model.fields,field_description:sol_commerce.field_account_move__invoice_party_id
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__invoice_party_id
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
+msgid "On the Invoice"
+msgstr "Trên hóa đơn"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_party_id
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
+msgid "On the Report"
+msgstr "Trên phiếu kết quả"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__delivery_method__other
+msgid "Other"
+msgstr "Khác"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__printed_copies
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__printed_copies
+msgid "Printed Copies"
+msgstr "Số bản in"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__purpose
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__purpose
+msgid "Purpose of Testing"
+msgstr "Mục đích thử nghiệm"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__delivery_method
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__delivery_method
+msgid "Report Delivery"
+msgstr "Cách gửi phiếu kết quả"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__delivery_address
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__delivery_address
+msgid "Report Delivery Address"
+msgstr "Địa chỉ gửi phiếu kết quả"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__report_language
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_language
+msgid "Report Language"
+msgstr "Ngôn ngữ phiếu kết quả"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__report_party_address
+msgid "Report Party Address"
+msgstr "Địa chỉ bên đứng tên trên phiếu kết quả"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__report_party_contact
+msgid "Report Party Contact"
+msgstr "Người liên hệ của bên đứng tên trên phiếu kết quả"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__report_party_email
+msgid "Report Party E-mail"
+msgstr "Email của bên đứng tên trên phiếu kết quả"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__report_party_name
+msgid "Report Party Name"
+msgstr "Tên bên đứng tên trên phiếu kết quả"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__report_party_phone
+msgid "Report Party Phone"
+msgstr "Điện thoại của bên đứng tên trên phiếu kết quả"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__report_party_vat
+msgid "Report Party Tax ID"
+msgstr "Mã số thuế của bên đứng tên trên phiếu kết quả"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
+msgid "Request Details"
+msgstr "Thông Tin Yêu Cầu"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/order_sample_statement.py:0
+msgid "Retained %(days)s days"
+msgstr "Lưu mẫu %(days)s ngày"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__retention
+msgid "Retention"
+msgstr "Lưu mẫu"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__return_note
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__return_note
+msgid "Return Note"
+msgstr "Ghi chú trả mẫu"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__return_untested
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__return_untested
+msgid "Return Untested Material"
+msgstr "Trả lại phần mẫu không thử"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.report_invoice_document_laboratory
+msgid "Tax ID:"
+msgstr "Mã số thuế:"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__testing_fields
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__testing_fields
+msgid "Testing Fields"
+msgstr "Lĩnh vực thử nghiệm"
+
+#. module: sol_commerce
+msgid "Testing Speed"
+msgstr "Tốc độ thử nghiệm"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__testing_speed_note
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__testing_speed_note
+msgid "Testing Speed Note"
+msgstr "Ghi chú về tốc độ thử nghiệm"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__report_language__vi
+msgid "Vietnamese"
+msgstr "Tiếng Việt"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_quotation_send__testing_speed__standard
+msgid "Standard"
+msgstr "Tiêu chuẩn"
+
+#. module: sol_commerce
+msgid "%s cannot be ordered on this sample type."
+msgstr "%s không đặt được trên loại mẫu này."
+
+#. module: sol_commerce
+msgid "Choose the sample type"
+msgstr "Chọn loại mẫu"
+
+#. module: sol_commerce
+msgid "Choose the sample type of %s."
+msgstr "Hãy chọn loại mẫu cho %s."
+
+#. module: sol_commerce
+msgid "Samples to hand over"
+msgstr "Mẫu phải giao"
+
+#. module: sol_commerce
+msgid "Tested on It"
+msgstr "Chỉ tiêu thử trên mẫu"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.expected_sampling
+msgid "Sample amount"
+msgstr "Lượng mẫu"

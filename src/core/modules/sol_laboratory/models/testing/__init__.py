@@ -47,6 +47,7 @@ from . import (
     test_report_reject,
     test_report_scheduled_job,
     test_report_template_change,
+    test_report_verification,
     test_result,
     test_result_book_machine,
     test_result_check,
@@ -55,6 +56,7 @@ from . import (
     test_result_mobile,
     test_result_notification,
     test_result_reject,
+    test_result_review,
     testing_statistic,
     testing_statistic_period,
 )

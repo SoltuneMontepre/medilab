@@ -29,10 +29,15 @@ class ChangeRequestMobile(models.Model, ChangeRequestMobileBase):
     _inherit = MODEL_CHANGE_REQUEST
 
     @api.model
+    def _mobile_waiting(self):
+        """The change requests waiting for the person's approval, oldest first.
+        Whether they may sign is computed, so the requests are filtered after searching."""
+        return self.search([("status", "=", STATE_REQUESTED)], order="create_date, id").filtered("approval_can_sign")
+
+    @api.model
     def _mobile_awaiting(self, offset, limit):
-        """A page of the change requests waiting for the person's approval, oldest first, and whether another page
-        follows. Whether they may sign is computed, so the requests are filtered before paging."""
-        waiting = self.search([("status", "=", STATE_REQUESTED)], order="create_date, id").filtered("approval_can_sign")
+        """A page of the requests waiting for the person, and whether another page follows."""
+        waiting = self._mobile_waiting()
         return waiting[offset : offset + limit], len(waiting) > offset + limit
 
     @api.model

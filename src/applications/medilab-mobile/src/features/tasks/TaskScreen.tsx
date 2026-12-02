@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 
 import type { SampleTest, TaskDetail } from "../../api";
 import { failed, type Load } from "../../load";
@@ -12,10 +12,19 @@ import { colors, fontSize, radius, space } from "../../theme";
 import { TestFacts } from "../bench/TestFacts";
 import { ActionProblem } from "../connection/ActionProblem";
 import { LoadNotice } from "../connection/LoadNotice";
-import { documentPath, resultPath, SAMPLE_TEST_MODEL, samplePath, sampleTestPath } from "../documents/documentPath";
+import {
+  documentPath,
+  handoverRecordPath,
+  resultPath,
+  SAMPLE_TEST_MODEL,
+  sampleAtSitePath,
+  samplePath,
+  sampleTestPath,
+} from "../documents/documentPath";
 import { ChatterLink } from "../messages/ChatterLink";
 import type { MessageKey } from "../../i18n";
 import { ActionBar, type BarAction } from "../shared/ActionBar";
+import { BottomSheet } from "../shared/BottomSheet";
 import { Button, type Tone } from "../shared/Button";
 import type { IconName } from "../shared/Icon";
 import { Facts, type Fact as FactRow } from "../shared/Facts";
@@ -26,32 +35,40 @@ import { Sheet } from "../shared/Sheet";
 import { Fact } from "./TaskRow";
 import { formatMoment, isOverdue, statusKey, statusTone, whenText } from "./taskText";
 
-type Action = "claim" | "start" | "done";
+type TaskAction = "claim" | "start" | "done";
+type Action = TaskAction | "samples-arrived";
+// The statuses of a sample still to be recorded at the customer's site.
+const AT_SITE = ["expected", "collecting"];
 
 // Claiming and starting move the task forward; marking it done finishes it.
-const ACTIONS: { action: Action; label: MessageKey; tone: Tone; icon: IconName }[] = [
+const ACTIONS: { action: TaskAction; label: MessageKey; tone: Tone; icon: IconName }[] = [
   { action: "claim", label: "task.claim", tone: "primary", icon: "hand-back-right-outline" },
   { action: "start", label: "task.start", tone: "primary", icon: "play" },
   { action: "done", label: "task.done", tone: "success", icon: "check" },
 ];
 
 /** A task as the person may read it, with the actions the web's form shows them: claiming it from their queue,
- * starting it, marking a task created by hand done, assigning it, and opening its document at the action to take or
- * the samples a collection task is for. */
+ * starting it, marking a task created by hand done, assigning it, and opening its document at the action to take. A
+ * collection task starts the collection, records its samples at the customer's site on its draft handover record and
+ * confirms their arrival at the laboratory. */
 export function TaskScreen() {
   const t = useT();
   const { call } = useSession();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [problem, setProblem] = useState<{ action: Action; load: Load<never> } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [arriving, setArriving] = useState(false);
+  const [storage, setStorage] = useState("");
 
   const { load, setLoad, reload } = useRecord<TaskDetail>(`/tasks/${encodeURIComponent(id)}`);
 
   async function act(action: Action) {
     setProblem(null);
+    setArriving(false);
     setBusy(true);
     try {
-      const task = await call<TaskDetail>(`/tasks/${encodeURIComponent(id)}/${action}`, { method: "POST" });
+      const body = action === "samples-arrived" ? { storage_location: storage.trim() || null } : undefined;
+      const task = await call<TaskDetail>(`/tasks/${encodeURIComponent(id)}/${action}`, { method: "POST", body });
       if (task) {
         setLoad({ state: "ready", value: task });
       }
@@ -63,10 +80,11 @@ export function TaskScreen() {
   }
 
   const task = load.state === "ready" ? load.value : null;
+  const collection = !!task?.samples.length;
   const actions: BarAction[] = ACTIONS.filter(({ action }) => task?.actions[action]).map(
     ({ action, label, tone, icon }) => ({
       key: action,
-      label: t(label),
+      label: t(action === "start" && collection ? "task.startCollection" : label),
       tone,
       icon,
       testID: `task-${action}`,
@@ -74,6 +92,17 @@ export function TaskScreen() {
       onPress: () => act(action),
     }),
   );
+  if (task?.actions.arrive) {
+    actions.unshift({
+      key: "arrive",
+      label: t("task.arrive"),
+      tone: "success",
+      icon: "home-import-outline",
+      testID: "task-arrive",
+      disabled: busy,
+      onPress: () => setArriving(true),
+    });
+  }
   if (task?.actions.assign) {
     actions.push({
       key: "assign",
@@ -101,6 +130,26 @@ export function TaskScreen() {
     >
       <LoadNotice load={load} gone={t("task.gone")} onRetry={reload} />
       {task && <Details task={task} />}
+      <BottomSheet visible={arriving} title={t("task.arrive")} onClose={() => setArriving(false)} testID="arrival-sheet">
+        <Text style={shared.text}>{t("task.arriveHint")}</Text>
+        <Text style={shared.label}>{t("task.storage")}</Text>
+        <TextInput
+          accessibilityLabel={t("task.storage")}
+          style={shared.input}
+          value={storage}
+          onChangeText={setStorage}
+          testID="arrival-storage"
+        />
+        <Button
+          label={t("task.confirmArrival")}
+          icon="check"
+          tone="success"
+          disabled={busy}
+          onPress={() => act("samples-arrived")}
+          testID="arrival-confirm"
+        />
+        <Button label={t("handover.cancel")} onPress={() => setArriving(false)} />
+      </BottomSheet>
     </Screen>
   );
 }
@@ -148,16 +197,30 @@ function Details({ task }: Readonly<{ task: TaskDetail }>) {
       )}
       {task.samples.length > 0 && (
         <Sheet title={t("task.samples")}>
-          {task.samples.map((sample) => (
+          {task.samples.map((sample) => {
+            // A started collection records each sample still to collect on its draft handover record.
+            const record = task.status === "in_progress" && AT_SITE.includes(sample.status) ? task.handover_record_id : null;
+            return (
+              <LinkRow
+                key={sample.id}
+                icon="test-tube"
+                label={t(record ? "task.recordAtSite" : "task.openDocument", { code: sample.code })}
+                detail={[sample.status_label, sample.recorded ? t("task.recorded") : "", sample.sampling_location]
+                  .filter(Boolean)
+                  .join(" · ")}
+                testID={`collection-sample-${sample.id}`}
+                onPress={() => router.push(record ? sampleAtSitePath(record, sample) : samplePath(sample.id))}
+              />
+            );
+          })}
+          {!!task.handover_record_id && (
             <LinkRow
-              key={sample.id}
-              icon="test-tube"
-              label={t("task.openDocument", { code: sample.code })}
-              detail={sample.sampling_location}
-              testID={`collection-sample-${sample.id}`}
-              onPress={() => router.push(samplePath(sample.id))}
+              icon="file-sign"
+              label={t("task.handoverRecord")}
+              testID="task-handover-record"
+              onPress={() => task.handover_record_id && router.push(handoverRecordPath(task.handover_record_id))}
             />
-          ))}
+          )}
         </Sheet>
       )}
       {!!task.note && (

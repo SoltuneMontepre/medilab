@@ -89,8 +89,9 @@ class Catalog(http.Controller):
         )
 
     @http.route("/catalog/add", type="http", auth="public", methods=["POST"], **FRONTEND_PAGE)
-    def add(self, product_tmpl_id, quantity="1", buy_now=None, **kwargs):
+    def add(self, product_tmpl_id, quantity="1", buy_now=None, sample_type_id=None, **kwargs):
         product = request_env()[MODEL_PRODUCT_TEMPLATE].sudo().browse(int(product_tmpl_id)).exists()
+        sample_type = self._record(product._orderable_sample_types(request_env().user.partner_id), sample_type_id)
         chosen = request.httprequest.form.getlist("parameter_ids")
         parameters = (
             request_env()[MODEL_TEST_PARAMETER].sudo().browse([int(value) for value in chosen if value.isdigit()])
@@ -102,7 +103,9 @@ class Catalog(http.Controller):
             if cart_line:
                 self._cart().change_catalog_package(cart_line, self._quantity(quantity), parameters)
                 return request.redirect(CART_PATH)
-            self._get_or_create_cart().add_catalog_product(product, self._quantity(quantity), parameters)
+            self._get_or_create_cart().add_catalog_product(
+                product, self._quantity(quantity), parameters, sample_type, sample_type_required=parameters is None
+            )
         except UserError as error:
             back = f"{CATALOG_PATH}/packages/{product.id}" if parameters is not None else CATALOG_PATH
             return redirect_with_error(f"{back}?line={cart_line.id}" if cart_line else back, error)

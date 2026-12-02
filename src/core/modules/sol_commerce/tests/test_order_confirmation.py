@@ -7,7 +7,11 @@ from odoo.modules.module import load_script
 from odoo.tests import Form, tagged
 
 from .order_case import OrderCase
-from odoo.addons.sol_commerce.constants.models import MODEL_CUSTOMER_SALES_TERMS, MODEL_SAMPLE_COLLECTION_START
+from odoo.addons.sol_commerce.constants.models import (
+    MODEL_CUSTOMER_SALES_TERMS,
+    MODEL_PRODUCT_TEMPLATE,
+    MODEL_SAMPLE_COLLECTION_START,
+)
 from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_REQUEST
 
 CREDIT_MIGRATION = Path(__file__).resolve().parents[1] / "migrations" / "20.0.1.16.0" / "post-migrate.py"
@@ -36,8 +40,8 @@ class TestOrderConfirmation(OrderCase):
 
     def test_confirming_creates_the_test_request_from_the_samples(self):
         order = self.make_quotable_order([(self.lead_product, 2), (self.package_product, 1)])
-        samples = order.sample_ids
         order.with_user(self.sales).action_send_quotation()
+        samples = order.sample_ids
         self.pay_advance(order)
 
         order.with_user(self.sales).action_confirm_order()
@@ -49,10 +53,43 @@ class TestOrderConfirmation(OrderCase):
         self.assertEqual(len(request.sample_ids), len(samples))
         tests = request.sample_ids.test_ids
         self.assertEqual(
-            sorted(test.parameter_id.id for test in tests), sorted([self.parameter.id] * 2 + [self.other.id])
+            sorted(test.parameter_id.id for test in tests), sorted([self.parameter.id] * 3 + [self.other.id])
         )
         self.assertEqual(sum(tests.filtered(lambda test: test.parameter_id == self.parameter).mapped("quantity")), 3)
-        self.assertEqual(request.sample_ids.customer_sample_name, samples.customer_sample_name)
+        self.assertEqual(request.sample_ids.mapped("customer_sample_name"), samples.mapped("customer_sample_name"))
+
+    def sample_tests(self, request):
+        """The parameters tested on each sample of the request, with the quantity of each."""
+        return [
+            sorted((test.parameter_id, test.quantity) for test in sample.test_ids)
+            for sample in request.sample_ids.sorted("id")
+        ]
+
+    def test_confirming_creates_one_sample_for_each_ordered_object_each_tested_once(self):
+        cadmium = self.env[MODEL_PRODUCT_TEMPLATE].search([("parameter_id", "=", self.other.id)], limit=1)
+        order = self.make_quotable_order([(self.lead_product, 2), (cadmium, 1)])
+        order.with_user(self.sales).action_send_quotation()
+        self.pay_advance(order)
+
+        order.with_user(self.sales).action_confirm_order()
+
+        request = order.test_request_id
+        self.assertEqual(len(request.sample_ids), 2)
+        self.assertEqual(
+            self.sample_tests(request),
+            [sorted([(self.parameter, 1), (self.other, 1)], key=lambda item: item[0].id), [(self.parameter, 1)]],
+        )
+
+    def test_a_package_parameter_is_tested_as_often_on_a_sample_as_the_package_includes_it(self):
+        twice = self.create_package((self.parameter, 2), code="PKG-TWICE")
+        product = self.env[MODEL_PRODUCT_TEMPLATE].search([("service_package_id", "=", twice.id)], limit=1)
+        order = self.make_quotable_order([(product, 1)])
+        order.with_user(self.sales).action_send_quotation()
+        self.pay_advance(order)
+
+        order.with_user(self.sales).action_confirm_order()
+
+        self.assertEqual(self.sample_tests(order.test_request_id), [[(self.parameter, 2)]])
 
     def test_a_quotation_must_be_accepted_before_confirming(self):
         order = self.make_quotable_order()

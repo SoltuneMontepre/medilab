@@ -7,7 +7,7 @@ from odoo.tests.form import O2MProxy
 from odoo.tools import mute_logger
 
 from .request_case import RequestCase
-from .signing_ready import SIGNATURE_PNG, make_ready
+from .signing_ready import SIGNATURE_PNG, make_ready, sign_shown
 from odoo.addons.sol_laboratory.constants.models import MODEL_EXPECTED_SAMPLING, MODEL_HANDOVER_RECORD, MODEL_PERSON
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
 from odoo.addons.sol_laboratory.services.signing_confirmation import SigningConfirmationRequired
@@ -39,7 +39,7 @@ class TestHandoverRecord(RequestCase):
         )
 
     def test_signing_stores_the_signature_and_emails_the_pdf(self):
-        self.record.action_sign(b"signature-bytes")
+        sign_shown(self.record, b"signature-bytes")
 
         self.assertEqual(self.record.status, "signed")
         self.assertEqual(bytes(self.record.signature_attachment_id.raw), b"signature-bytes")
@@ -53,14 +53,14 @@ class TestHandoverRecord(RequestCase):
         self.assertEqual(self.record.sent_at, self.record.signed_at)
 
     def test_a_signed_record_cannot_be_edited(self):
-        self.record.action_sign(b"signature-bytes")
+        sign_shown(self.record, b"signature-bytes")
 
         with self.assertRaises(UserError):
             self.record.write({"handed_over_by_name": "Someone else"})
         with self.assertRaises(UserError):
             self.record.sample_ids.write({"quantity": "1 bottle"})
         with self.assertRaises(UserError):
-            self.record.action_sign(b"another-signature")
+            sign_shown(self.record, b"another-signature")
 
     def test_only_signing_marks_a_record_signed(self):
         record = self.record.with_user(self.editor)
@@ -68,13 +68,18 @@ class TestHandoverRecord(RequestCase):
         with self.assertRaises(UserError):
             record.write({"status": "signed"})
         self.assertEqual(record.status, "draft")
-        self.record.action_sign(b"signature-bytes")
+        sign_shown(self.record, b"signature-bytes")
         self.assertEqual(record.status, "signed")
 
+    def expect(self, count):
+        """The sample's expected sampling: one row for each sampling group, and one expected sample for each."""
+        for number in range(1, count + 1):
+            self.env[MODEL_EXPECTED_SAMPLING].create(
+                {"sample_id": self.sample.id, "group_number": number, "container_type": f"PET bottle {number}"}
+            )
+
     def test_the_record_lists_the_actual_samples_against_the_expected_ones(self):
-        self.env[MODEL_EXPECTED_SAMPLING].create(
-            {"sample_id": self.sample.id, "objects": 2, "group_number": 1, "container_type": "PET bottle"}
-        )
+        self.expect(2)
         line = self.record.sample_ids
 
         self.assertEqual((line.expected_count, line.actual_count), (2, 2))
@@ -87,11 +92,11 @@ class TestHandoverRecord(RequestCase):
             line.flush_recordset()
 
     def test_extra_samples_and_excess_material_add_no_test_and_stay_with_the_sample(self):
-        self.env[MODEL_EXPECTED_SAMPLING].create({"sample_id": self.sample.id, "objects": 1, "group_number": 1})
+        self.expect(1)
         tests = self.sample.test_ids
         self.record.sample_ids.write({"actual_count": 2, "excess_material": "300 mL more than required"})
 
-        self.record.action_sign(b"signature-bytes")
+        sign_shown(self.record, b"signature-bytes")
 
         self.assertEqual(self.record.sample_ids.extra_count, 1)
         self.assertEqual(self.sample.test_ids, tests)
@@ -99,9 +104,9 @@ class TestHandoverRecord(RequestCase):
         self.assertEqual(self.sample.returnable, "extras")
 
     def test_a_sample_handed_over_short_waits_for_another_collection(self):
-        self.env[MODEL_EXPECTED_SAMPLING].create({"sample_id": self.sample.id, "objects": 2, "group_number": 1})
+        self.expect(2)
         self.record.sample_ids.actual_count = 1
-        self.record.action_sign(b"signature-bytes")
+        sign_shown(self.record, b"signature-bytes")
 
         self.assertEqual(self.record.sample_ids.missing_count, 1)
         self.assertEqual(self.sample.status, "expected")
@@ -118,7 +123,7 @@ class TestHandoverRecord(RequestCase):
                 ],
             }
         )
-        later.with_env(self.record.env).action_sign(b"signature-bytes")
+        sign_shown(later.with_env(self.record.env), b"signature-bytes")
         self.assertEqual(self.sample.handover_line_ids.mapped("actual_count"), [1, 1])
 
     def test_choosing_the_request_lists_its_samples_still_to_be_handed_over(self):
@@ -126,7 +131,7 @@ class TestHandoverRecord(RequestCase):
         form.request_id = self.request
         self.assertEqual(len(form.sample_ids), 0)
 
-        self.env[MODEL_EXPECTED_SAMPLING].create({"sample_id": self.sample.id, "objects": 2, "group_number": 1})
+        self.expect(2)
         self.record.sample_ids.actual_count = 1
         form = Form(self.env[MODEL_HANDOVER_RECORD])
         form.request_id = self.request
@@ -137,14 +142,14 @@ class TestHandoverRecord(RequestCase):
             line.condition = "good"
 
     def test_the_files_of_a_signed_record_cannot_be_replaced(self):
-        self.record.action_sign(b"signature-bytes")
+        sign_shown(self.record, b"signature-bytes")
 
         for attachment in self.record.attachment_id | self.record.signature_attachment_id:
             with self.subTest(attachment=attachment.name), self.assertRaises(UserError):
                 attachment.with_user(self.editor).write({"raw": b"forged"})
 
     def test_signing_keeps_the_staff_members_signature_and_prints_both(self):
-        self.record.action_sign(SIGNATURE_PNG)
+        sign_shown(self.record, SIGNATURE_PNG)
 
         staff_image = self.record.sudo().staff_signature_attachment_id
         customer_image = self.record.sudo().signature_attachment_id
@@ -182,18 +187,18 @@ class TestHandoverRecord(RequestCase):
         )
 
         with self.assertRaisesRegex(UserError, "who took the samples"):
-            self.record.with_user(other.user_id).action_sign(b"signature-bytes")
+            sign_shown(self.record.with_user(other.user_id), b"signature-bytes")
         self.assertEqual(self.record.status, "draft")
 
     def test_the_customer_signs_only_within_the_staff_members_signing_window(self):
         self.record.received_by_id.sudo().signing_confirmed_until = False
 
         with self.assertRaises(SigningConfirmationRequired):
-            self.record.action_sign(b"signature-bytes")
+            sign_shown(self.record, b"signature-bytes")
         self.assertEqual(self.record.status, "draft")
 
     def test_a_staff_member_without_a_signature_image_cannot_have_the_customer_sign(self):
         self.record.received_by_id._signing_remove_image()
 
         with self.assertRaisesRegex(UserError, "My Signature"):
-            self.record.action_sign(b"signature-bytes")
+            sign_shown(self.record, b"signature-bytes")
