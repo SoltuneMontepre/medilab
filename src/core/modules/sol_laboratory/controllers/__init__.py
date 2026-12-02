@@ -32,6 +32,7 @@ from . import (
     laboratory_api_test_reports,
     laboratory_api_test_requests,
     laboratory_api_uploads,
+    laboratory_api_waiting,
     laboratory_editing_callback,
     laboratory_editor,
     laboratory_mobile_updates,

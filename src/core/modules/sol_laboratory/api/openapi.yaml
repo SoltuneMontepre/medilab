@@ -905,6 +905,30 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
+  /waiting:
+    get:
+      operationId: getWaiting
+      tags: [Me]
+      summary: Counts the documents waiting for the person in each app, as many as each app lists.
+      responses:
+        "200":
+          description: The counts.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Waiting"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
   /me/signature:
     get:
       operationId: getMySignature
@@ -4255,6 +4279,32 @@ components:
             take_support_requests:
               description: Whether the person takes and answers support requests; given only with E-commerce installed.
               type: boolean
+    Waiting:
+      description: How many documents wait for the person in each app; an app the person may not use counts none.
+      type: object
+      additionalProperties: false
+      required: [results, test_reports, change_requests, handover_records]
+      properties:
+        results:
+          description: The results waiting for the person's signature.
+          type: integer
+          minimum: 0
+        test_reports:
+          description: The test reports waiting for the person's signature.
+          type: integer
+          minimum: 0
+        change_requests:
+          description: The change requests waiting for the person's approval.
+          type: integer
+          minimum: 0
+        handover_records:
+          description: The draft handover records the person, who took their samples, has the customer sign.
+          type: integer
+          minimum: 0
+        support_requests:
+          description: The open support requests the person took or nobody took; given only with E-commerce installed.
+          type: integer
+          minimum: 0
     TaskDay:
       type: object
       additionalProperties: false

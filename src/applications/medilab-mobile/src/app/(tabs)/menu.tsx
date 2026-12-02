@@ -1,1 +1,1 @@
-export { MenuScreen as default } from "../../features/menu/MenuScreen";
+export { AccountScreen as default } from "../../features/account/AccountScreen";

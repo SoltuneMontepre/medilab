@@ -51,7 +51,7 @@ describe("HomeScreen", () => {
 
     expect(await screen.findByText(GREETING)).toBeOnTheScreen();
     expect(screen.getByText("2 việc đang mở, 1 việc quá hạn, 1 việc đến hạn hôm nay")).toBeOnTheScreen();
-    expect(screen.getByRole("header", { name: "Kế hoạch hôm nay" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Kế hoạch hôm nay" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: /^Internal audit briefing/ })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: /^Lead \(Pb\), MS-2026-0042, Chờ nhận/ })).toBeOnTheScreen();
     expect(screen.getByText("Tổng cộng 12 việc đã xong.")).toBeOnTheScreen();
@@ -59,6 +59,8 @@ describe("HomeScreen", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: /^Update the chemical waste log/ }));
     expect(router.push).toHaveBeenCalledWith({ pathname: "/tasks/[id]", params: { id: "9" } });
+    await fireEvent.press(screen.getByRole("button", { name: "Kế hoạch hôm nay" }));
+    expect(router.push).toHaveBeenLastCalledWith("/calendar");
     await fireEvent.press(screen.getByTestId("home-todo"));
     expect(router.push).toHaveBeenLastCalledWith({ pathname: "/tasks", params: { list: "open" } });
     await fireEvent.press(screen.getByRole("button", { name: "Hàng đợi" }));
@@ -73,6 +75,16 @@ describe("HomeScreen", () => {
 
     expect(await screen.findByRole("button", { name: "Bắt đầu" })).toBeOnTheScreen();
     expect(screen.getAllByRole("button", { name: "Đánh dấu xong" })).toHaveLength(1);
+  });
+
+  it("shows a task planned today once, on the timeline with its action", async () => {
+    const planned = task({ ...PLANNED, status: "in_progress" });
+    fakeMediLab(...home({ next_up: [planned], planned_today: [planned] }));
+    await renderApp();
+
+    expect(await screen.findAllByRole("button", { name: /^Internal audit briefing/ })).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Đánh dấu xong" })).toBeOnTheScreen();
+    expect(screen.getByText("Không còn việc nào khác.")).toBeOnTheScreen();
   });
 
   it("starts a task from the day and reads the day again", async () => {

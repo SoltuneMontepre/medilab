@@ -109,6 +109,16 @@ class TestMedilabMobileHandover(PhoneCalls, RequestCase):
         with self.assertRaises(UserError):
             self.record.handed_over_by_name = "Someone else"
 
+    def test_the_record_waits_for_the_customers_signature_only_on_the_phone_of_the_staff_who_took_it(self):
+        reader = self.answered(self.on_phone(self.reader, "GET", "/waiting"))
+        waiting = self.answered(self.on_phone(self.staff, "GET", "/waiting"))
+        self.answered(self.sign(self.staff))
+        signed = self.answered(self.on_phone(self.staff, "GET", "/waiting"))
+
+        self.assertEqual(waiting["handover_records"], 1)
+        self.assertEqual(reader["handover_records"], 0)
+        self.assertEqual(signed["handover_records"], 0)
+
     def test_a_signature_sent_again_from_the_same_phone_answers_the_signed_record(self):
         self.answered(self.sign(self.staff))
         signature = self.record.signature_attachment_id

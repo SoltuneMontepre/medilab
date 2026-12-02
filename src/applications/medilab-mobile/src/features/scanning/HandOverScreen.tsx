@@ -72,6 +72,7 @@ export function HandOverScreen() {
         return;
       }
       setSamples((current) => (current.some((each) => each.id === sample.id) ? current : [...current, sample]));
+      setNotice(t("handOver.added", { code: sample.code }));
       setTyped("");
     });
   }
@@ -138,22 +139,6 @@ export function HandOverScreen() {
         </View>
       )}
       <CameraPermission permission={permission} needed={t("scan.cameraNeeded")} onAllow={requestPermission} />
-      <Sheet title={t("scan.code")}>
-        <TextInput
-          accessibilityLabel={t("scan.code")}
-          testID="hand-over-code"
-          placeholder={t("scan.code")}
-          placeholderTextColor={colors.textMuted}
-          autoCapitalize="characters"
-          autoCorrect={false}
-          returnKeyType="go"
-          style={shared.input}
-          value={typed}
-          onChangeText={setTyped}
-          onSubmitEditing={() => add(typed)}
-        />
-        <Button label={t("handOver.add")} icon="plus" testID="hand-over-add" disabled={busy} onPress={() => add(typed)} />
-      </Sheet>
       {!!notice && (
         <Text accessibilityRole="alert" style={shared.detail} testID="hand-over-notice">
           {notice}
@@ -195,6 +180,22 @@ export function HandOverScreen() {
           )}
         </Sheet>
       )}
+      <Sheet title={t("scan.code")}>
+        <TextInput
+          accessibilityLabel={t("scan.code")}
+          testID="hand-over-code"
+          placeholder={t("scan.code")}
+          placeholderTextColor={colors.textMuted}
+          autoCapitalize="characters"
+          autoCorrect={false}
+          returnKeyType="go"
+          style={shared.input}
+          value={typed}
+          onChangeText={setTyped}
+          onSubmitEditing={() => add(typed)}
+        />
+        <Button label={t("handOver.add")} icon="plus" testID="hand-over-add" disabled={busy} onPress={() => add(typed)} />
+      </Sheet>
       <BottomSheet visible={confirming && !!chosen} title={t("handOver.confirm")} onClose={() => setConfirming(false)}>
         <Text style={shared.text}>
           {t("handOver.confirmText", { count: samples.length, department: chosen?.name ?? "" })}

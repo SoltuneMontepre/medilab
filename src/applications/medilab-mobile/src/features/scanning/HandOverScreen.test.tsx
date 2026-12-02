@@ -48,6 +48,20 @@ describe("HandOverScreen", () => {
     expect(screen.getByText("Chưa quét mẫu nào.")).toBeOnTheScreen();
   });
 
+  it("says which sample was added and lists the samples above the code entry", async () => {
+    fakeMediLab({ status: 200, body: FIRST });
+    await renderSignedIn(<HandOverScreen />);
+
+    await fireEvent.changeText(await screen.findByTestId("hand-over-code"), "PTN.2026.0042");
+    await fireEvent.press(screen.getByTestId("hand-over-add"));
+
+    expect(await screen.findByTestId("hand-over-notice")).toHaveTextContent("Đã thêm PTN.2026.0042.");
+    const tree = JSON.stringify(screen.toJSON());
+    expect(tree.indexOf("hand-over-remove-42")).toBeGreaterThan(-1);
+    expect(tree.indexOf("hand-over-remove-42")).toBeLessThan(tree.indexOf("hand-over-code"));
+    expect(tree.indexOf("hand-over-department")).toBeLessThan(tree.indexOf("hand-over-code"));
+  });
+
   it("refuses a sample whose label was not printed", async () => {
     const mediLab = fakeMediLab({ status: 200, body: sample({ label_printed: false }) });
     await renderSignedIn(<HandOverScreen />);

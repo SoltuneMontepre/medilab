@@ -149,6 +149,16 @@ export interface Me {
   };
 }
 
+/** How many documents wait for the person in each app; an app they may not use counts none. */
+export interface Waiting {
+  results: number;
+  test_reports: number;
+  change_requests: number;
+  handover_records: number;
+  /** Given only with E-commerce installed. */
+  support_requests?: number;
+}
+
 /** The installed MediLab modules, so the app shows only the screens of the modules installed. */
 export interface ModuleList {
   modules: string[];

@@ -28,12 +28,10 @@ env:
     id: "sign-in-submit"
 - extendedWaitUntil:
     visible:
-      id: "tab-menu"
+      id: "app-handover-records"
     timeout: 60000
 - tapOn:
-    id: "tab-menu"
-- tapOn:
-    id: "home-handover-records"
+    id: "app-handover-records"
 - scrollUntilVisible:
     element:
       id: "handover-record"

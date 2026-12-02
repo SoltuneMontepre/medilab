@@ -37,6 +37,14 @@ class HandoverRecordMobile(models.Model, HandoverRecordMobileBase):
         records = self.search([("status", "=", status)], offset=offset, limit=limit + 1)
         return records[:limit], len(records) > limit
 
+    @api.model
+    def _mobile_waiting(self):
+        """The draft records waiting for the customer's signature that the person, who took their samples, has them
+        sign: those whose detail offers signing."""
+        person = self.env[MODEL_PERSON]._current()
+        drafts = self.search([("status", "=", "draft"), ("sample_ids", "!=", False), ("received_by_id", "=", person.id)])
+        return drafts._filtered_access("write")
+
     def _mobile_values(self):
         """The records as Medilab Mobile lists them. The test request and the people are named as the web's list names
         them."""

@@ -47,6 +47,11 @@ class SupportRequestMobile(models.Model, SupportRequestMobileBase):
         return self.search(Domain("handled_by_id", "=", False) & Domain("status", "=", SUPPORT_OPEN))
 
     @api.model
+    def _mobile_waiting(self):
+        """The open requests waiting for an answer that the person may give: those they took and those nobody took."""
+        return self.search(Domain("status", "=", SUPPORT_OPEN) & Domain("handled_by_id", "in", (self.env.uid, False)))
+
+    @api.model
     def _mobile_readable(self, request_id):
         """The request of the id once the person may read it; one they may not read is not found."""
         request = self.browse(request_id).exists()
