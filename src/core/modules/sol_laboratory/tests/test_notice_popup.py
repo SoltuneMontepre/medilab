@@ -16,6 +16,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TASK_TYPE,
 )
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_TASK_REMINDER, INBOX_BUS_NOTIFICATION
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 
 @tagged("post_install", "-at_install")
@@ -87,7 +88,7 @@ class TestNoticePopup(TransactionCase):
 
         push = self.browser_pushes(self.inbox)
         self.assertEqual(len(push), 1)
-        payload = json.loads(push.payload)
+        payload = json.loads(assert_instance(push.payload, str))
         self.assertIn(self.task.display_name, payload["title"])
         self.assertEqual(payload["options"]["body"], "Starts soon.")
         self.assertEqual(payload["options"]["data"], {"model": MODEL_TASK, "res_id": self.task.id})
