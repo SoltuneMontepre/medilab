@@ -29,6 +29,7 @@ class MobileDevice(models.Model, MobileDeviceBase):
     _name = MODEL_MOBILE_DEVICE
     _inherit = [MODEL_PERMISSION_MIXIN, MODEL_LOCK_MIXIN, MODEL_AUDIT_MIXIN]
     _description = "Mobile Device"
+    _rec_name = "laboratory_device_id"
     _permission_actions = ("read", "create", "edit", "archive", "delete")
     # The app refreshes it each time it starts.
     _audit_exclude = ("last_seen_at",)

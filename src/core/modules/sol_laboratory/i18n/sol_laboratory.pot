@@ -175,8 +175,18 @@ msgid "Add the samples to handover record %s before showing it."
 msgstr ""
 
 #. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_accountant
+msgid "Accountant"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
 msgid "All statuses"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_auditor
+msgid "Auditor"
 msgstr ""
 
 #. module: sol_laboratory
@@ -2381,6 +2391,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task.py:0
 #: model:medilab.role,name:sol_laboratory.role_administrator
+#: model:res.groups,name:sol_laboratory.group_role_administrator
 msgid "Administrator"
 msgstr ""
 
@@ -8491,6 +8502,16 @@ msgid "Head of Department"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_head_of_department
+msgid "Head of department"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_head_of_sales
+msgid "Head of sales"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_plan_revision_move__status__held_back
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_plan_revision_search
 msgid "Held Back"
@@ -9426,6 +9447,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__label_printed_at
 msgid "Label Printed At"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_lab_head
+msgid "Lab head"
 msgstr ""
 
 #. module: sol_laboratory
@@ -11075,6 +11101,8 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/audit_change.py:0
 #: code:addons/sol_laboratory/static/src/views/trend/trend_model.js:0
 msgid "No"
 msgstr ""
@@ -12283,6 +12311,16 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
 msgid "Samples in Departments"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_sales
+msgid "Sales"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_role_sample_delivery_staff
+msgid "Sample delivery staff"
 msgstr ""
 
 #. module: sol_laboratory
@@ -16487,7 +16525,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_result.py:0
+#: code:addons/sol_laboratory/models/testing/test_result_notification.py:0
 msgid "Result %(result)s was rejected: %(reason)s"
 msgstr ""
 
@@ -16779,51 +16817,6 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_role_grant
 msgid "Role Until a Date"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_accountant
-msgid "Role: accountant"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_administrator
-msgid "Role: administrator"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_auditor
-msgid "Role: auditor"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_head_of_department
-msgid "Role: head_of_department"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_head_of_sales
-msgid "Role: head_of_sales"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_lab_head
-msgid "Role: lab_head"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_sales
-msgid "Role: sales"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_sample_delivery_staff
-msgid "Role: sample_delivery_staff"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:res.groups,name:sol_laboratory.group_role_tester
-msgid "Role: tester"
 msgstr ""
 
 #. module: sol_laboratory
@@ -18614,6 +18607,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__person_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__person_id
+#: model:res.groups,name:sol_laboratory.group_role_tester
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_overtime_search
 msgid "Tester"
 msgstr ""
@@ -21601,6 +21595,8 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/audit_change.py:0
 #: code:addons/sol_laboratory/static/src/views/trend/trend_model.js:0
 msgid "Yes"
 msgstr ""
@@ -22035,4 +22031,41 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form_details
 msgid "The customer"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_calendar_event__name
+msgid "Meeting Subject"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_mail_mail__reader_body
+#: model:ir.model.fields,field_description:sol_laboratory.field_mail_message__reader_body
+msgid "Notice Text"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.laboratory.folder,name:sol_laboratory.laboratory_folder_report_templates
+msgid "Report Templates"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.laboratory.folder,name:sol_laboratory.laboratory_folder_report_drafts
+msgid "Test Report Drafts"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_mail_mail__reader_subject
+#: model:ir.model.fields,field_description:sol_laboratory.field_mail_message__reader_subject
+msgid "Notice Title"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_change__old_text
+msgid "Before"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_change__new_text
+msgid "After"
 msgstr ""

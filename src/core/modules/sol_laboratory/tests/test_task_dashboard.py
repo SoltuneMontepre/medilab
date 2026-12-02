@@ -1,9 +1,10 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from odoo import fields
 from odoo.tests import tagged
 
 from .task_case import TaskCase
+from odoo.addons.sol_laboratory.constants.notifications import VIETNAM_ZONE
 
 
 @tagged("post_install", "-at_install")
@@ -37,3 +38,16 @@ class TestTaskDashboard(TaskCase):
         data = self.dashboard(self.chemist)
         self.assertEqual(data["claimable_count"], 1)
         self.assertEqual([task["id"] for task in data["claimable"]], [own.id])
+
+    def test_a_person_without_a_time_zone_plans_by_the_day_of_the_company(self):
+        # 17:30 UTC on 1 December is already 2 December in Vietnam, where the task starts at 8:00.
+        self.env.company.tz = VIETNAM_ZONE
+        self.chemist.user_id.tz = False
+        with self.mock_datetime_and_now("2026-12-01 17:30:00"):
+            morning = self.create_by_hand(
+                self.chemist, planned_start=datetime(2026, 12, 2, 1, 0), planned_end=datetime(2026, 12, 2, 2, 0)
+            )
+
+            data = self.dashboard(self.chemist)
+
+        self.assertEqual([task["id"] for task in data["planned_today"]], [morning.id])

@@ -18,6 +18,12 @@ msgstr ""
 
 #. module: sol_theme
 #. odoo-javascript
+#: code:addons/sol_theme/static/src/js/odoo_translations.js:0
+msgid "+ Add guests"
+msgstr "+ Thêm khách mời"
+
+#. module: sol_theme
+#. odoo-javascript
 #: code:addons/sol_theme/static/src/xml/app_drawer.xml:0
 #: code:addons/sol_theme/static/src/xml/mobile_menus.xml:0
 msgid "Applications"
@@ -109,6 +115,12 @@ msgstr "Giao diện Medilab"
 
 #. module: sol_theme
 #. odoo-javascript
+#: code:addons/sol_theme/static/src/js/odoo_translations.js:0
+msgid "My Activities"
+msgstr "Hoạt động của tôi"
+
+#. module: sol_theme
+#. odoo-javascript
 #: code:addons/sol_theme/static/src/js/boolean_button_group_field.js:0
 msgid "No"
 msgstr "Không"
@@ -138,6 +150,18 @@ msgid "Save manually"
 msgstr "Lưu thủ công"
 
 #. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/js/odoo_translations.js:0
+msgid "Send a message to all followers and selected contacts…"
+msgstr "Gửi tin nhắn cho tất cả người theo dõi và liên hệ đã chọn…"
+
+#. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/js/odoo_translations.js:0
+msgid "Subject:"
+msgstr "Tiêu đề:"
+
+#. module: sol_theme
 #: model_terms:ir.ui.view,arch_db:sol_theme.login_layout
 msgid "System administration"
 msgstr "Quản trị hệ thống"
@@ -155,6 +179,12 @@ msgid ""
 msgstr ""
 "Giao diện MediLab cho Odoo: màu sắc, điều hướng, biểu tượng, trang đăng nhập"
 " và biểu tượng ứng dụng."
+
+#. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/js/odoo_translations.js:0
+msgid "To:"
+msgstr "Đến:"
 
 #. module: sol_theme
 #. odoo-javascript

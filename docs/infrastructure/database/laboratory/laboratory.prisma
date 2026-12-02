@@ -1293,7 +1293,7 @@ model TestResult {
   sample_test_id Int
   /// True for the result reported to the customer: the latest one entered for the sample test.
   is_reported    Boolean          @default(false)
-  /// Measured value, in unit_id, stored exactly; 0 for a text result, whose text is the result.
+  /// Measured value, in unit_id, stored exactly; empty until the tester enters it, which is not zero, and for a text result without a measured number.
   value          Decimal? @db.Decimal
   /// Decimals the value shows, between 0 and 15, such as 2 for 0.50, copied from the way of testing and correctable by the lab QA.
   value_decimals Int?
@@ -2090,8 +2090,8 @@ model TaskMovedOutBy {
 model CalendarEvent {
   /// Row identifier.
   id        Int             @id @default(autoincrement())
-  /// Title shown on the calendar.
-  name      String          @db.VarChar
+  /// Title shown on the calendar, in each language.
+  name      Json
   /// Start of the event.
   start     DateTime
   /// End of the event.
@@ -2787,8 +2787,8 @@ model AuditEntry {
   parent_id      Int?
   /// The job run that acted, when a MediLab job acted; empty for another Odoo cron.
   job_run_id     Int?
-  /// What happened, for actions without field changes, such as an integration error.
-  note           String?       @db.Text
+  /// What happened, for actions without field changes, such as an integration error, in each language.
+  note           Json?
   /// The Odoo user who acted.
   user           User?         @relation("AuditUser", fields: [user_id], references: [id], onDelete: Restrict)
   /// The job run that acted.
@@ -2956,6 +2956,10 @@ model Message {
   subject          String?           @db.VarChar
   /// Text of the notification.
   body             String?           @db.Text
+  /// Title of a notification the system writes, in each language; empty for a title of codes only.
+  reader_subject   Json?
+  /// Text of a notification the system writes, in each language.
+  reader_body      Json?
   /// Unique key that stops the same notification being created twice, such as booking:42:reminder.
   notification_key String?           @db.VarChar
   /// The phone the message or the note was posted from; empty for one posted on the web.
@@ -3179,8 +3183,8 @@ model ArchiveFile {
 model LaboratoryFolder {
   /// Row identifier.
   id               Int       @id @default(autoincrement())
-  /// Name people see.
-  name             String    @db.VarChar
+  /// Name people see, in each language.
+  name             Json
   /// Name of the folder, in Unicode NFC, unique for its owner.
   root             String    @db.VarChar
   /// The user who owns the folder.

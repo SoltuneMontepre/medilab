@@ -33,6 +33,7 @@ class PushDelivery(models.Model, PushDeliveryBase):
     _name = MODEL_PUSH_DELIVERY
     _inherit = [MODEL_PERMISSION_MIXIN, MODEL_LOCK_MIXIN]
     _description = "Push Delivery"
+    _rec_name = "mobile_device_id"
     _order = "id"
     _permission_actions = ("read", "create", "edit")
 

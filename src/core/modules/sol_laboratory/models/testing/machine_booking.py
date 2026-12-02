@@ -31,6 +31,7 @@ from odoo.addons.sol_laboratory.constants.scheduling import (
 )
 from odoo.addons.sol_laboratory.models.testing.sample_test import OPEN_STATUSES as OPEN_TEST_STATUSES
 from odoo.addons.sol_laboratory.services.record_id import persisted_ids
+from odoo.addons.sol_laboratory.services.translations import in_every_language
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_machine_booking as MachineBookingBase
@@ -260,6 +261,7 @@ class MachineBooking(models.Model, MachineBookingBase):
         return super()._auto_init()
 
     @api.depends("sample_test_id")
+    @api.depends_context("lang")
     def _compute_display_name(self):
         for booking in self:
             test = booking.sudo().sample_test_id
@@ -590,9 +592,7 @@ class MachineBooking(models.Model, MachineBookingBase):
                     event.unlink()
                 continue
             values = {
-                "name": f"{booking.machine_id.name}: {booking.display_name}"
-                if booking.machine_id
-                else booking.display_name,
+                "name": in_every_language(self.env, booking._event_name),
                 "start": booking.starts_at,
                 "stop": booking.ends_at,
                 "allday": False,
@@ -617,6 +617,13 @@ class MachineBooking(models.Model, MachineBookingBase):
             # Writing the planned time also drops the task's own event: the bookings' events show it.
             if (task.planned_start, task.planned_end) != (planned["planned_start"], planned["planned_end"]):
                 task.write(planned)
+
+    def _event_name(self, lang: str, place=None) -> str:
+        """The title of the booking's event in the language: the machine, or the room it books, then the test."""
+        self.ensure_one()
+        booking = self.sudo().with_context(lang=lang)
+        place = (place or booking.machine_id).with_context(lang=lang)
+        return f"{place.name}: {booking.display_name}" if place else booking.display_name or ""
 
     def _sync_room_events(self):
         """Book the locations of the method's steps for the step times of an active booking, on its person's calendar.
@@ -650,7 +657,9 @@ class MachineBooking(models.Model, MachineBookingBase):
             events.create(
                 {
                     **values,
-                    "name": f"{step.location_id.name}: {self.display_name}",
+                    "name": in_every_language(
+                        self.env, lambda lang, step=step: self._event_name(lang, step.location_id)
+                    ),
                     "location_id": step.location_id.id,
                     "machine_booking_id": self.id,
                     "step_id": step.id,

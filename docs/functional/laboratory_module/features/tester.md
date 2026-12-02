@@ -150,6 +150,7 @@ Acceptance criteria:
 - A result saved with its start keeps its booking and machine; a retest takes a new booking, never the one an earlier result was measured in.
 - Rejecting a result proposes a new booking for its retest in the department's plan.
 - Using the suggested text of a value below the LOD or LOQ keeps the measured value.
+- A new result shows no value and suggests no text until the tester enters a value; an entered 0 is a measured value and shows with the decimals of the way of testing.
 - With fewer approved results than the minimum to compare, only the limit check runs; a text result is not checked.
 - The warning never names a customer or shows another customer's sample.
 - A tester opening a testing task, or the sample test it opens, sees the steps of its method with their number, duration, what to do and note, in step number order; a method without steps shows none.

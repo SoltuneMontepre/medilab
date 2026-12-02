@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="base.res_config_settings_view_form" />
         <field name="arch" type="xml">
             <xpath expr="//form" position="inside">
-                <app data-string="E-commerce" string="E-commerce" name="sol_commerce">
+                <app data-string="E-commerce" string="E-commerce" name="sol_commerce" logo="/sol_commerce/static/description/icon.svg">
                     <block title="Invoices" name="invoices_setting_container">
                         <setting
                             id="medilab_invoices"

@@ -64,7 +64,8 @@
                                     <td t-out="line.product_id.display_name" />
                                     <td class="text-end" t-out="line.price_unit" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
                                     <td class="text-end" t-out="int(line.product_uom_qty)" />
-                                    <td t-if="show_discount" class="text-end"><t t-out="line.discount" />%</td>
+                                    <t t-set="discount_digits" t-value="0 if line.discount % 1 == 0 else 1 if line.discount * 10 % 1 == 0 else 2" />
+                                    <td t-if="show_discount" class="text-end"><t t-out="line.discount" t-options="{'widget': 'float', 'precision': discount_digits}" />%</td>
                                     <td class="text-end" t-out="line.price_subtotal" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
                                 </tr>
                                 <tr t-foreach="line.linked_line_ids" t-as="part">

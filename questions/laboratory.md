@@ -105,6 +105,7 @@
 - **Labels of the report number and request code in one language.** The head of a report prints its number as Số/No and its test request's code as Mã số/Code. For now every report prints both labels so, also an English or a Vietnamese one, as the laboratory's printed forms do. Should a report in one language print only that language's half, such as No and Code? (US-LH02)
 - **Demo samples of surface water.** The [demo data conventions](../docs/conventions/demo_data.md) name a demo sample after a branded product with its pack and lot, but the demo's surface water samples, such as Nước ao nuôi cá or Nước sông Sài Gòn trạm bơm Hòa Phú, are taken from ponds, lakes, rivers and canals and have no brand, pack or lot. Do they keep naming where they were taken, or should they become samples of a product type? For now they keep their names.
 - **Withdrawing a report rejection.** After the lab head rejects an unsigned draft report, the report shows **Withdraw Signature**. Can the lab head withdraw their own rejection of a report, and what happens then to the results it sent back? (blocks US-LH02)
+- **Vietnamese name of report templates.** The glossary calls a ReportTemplate "Mẫu Biểu Mẫu", which repeats "mẫu" and reads as "template of a template". Should it become an unambiguous term, such as "Biểu Mẫu Phiếu Kết Quả" or "Mẫu Phiếu"? Until the glossary changes, the menu keeps "Mẫu Biểu Mẫu". (#848)
 
 ## Related documents
 

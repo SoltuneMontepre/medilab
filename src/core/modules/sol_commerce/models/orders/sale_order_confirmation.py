@@ -407,23 +407,34 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
             )
         )
         self.sudo().payment_request_id = request
-        order = self.with_context(lang=self._get_lang())
-        values = {"amount": order.currency_id.format(amount), "order": order.name}
-        if self.balance_due == BALANCE_AT_COLLECTION:
-            body = order.env._(
-                "Pay the remaining %(amount)s for order %(order)s when its samples are collected, online or to our "
-                "staff. Its report is released once the order is paid in full.",
-                **values,
-            )
-        else:
-            body = order.env._(
+        self.env[MODEL_MAIL_MESSAGE].sudo().raise_event(
+            EVENT_BALANCE_REQUESTED,
+            self.sudo(),
+            f"payment-request:{request.id}:sent",
+            self._balance_request_text(amount),
+            partners=self.partner_id,
+        )
+
+    def _balance_request_text(self, amount):
+        """The text of the request to pay the balance, as a function of the environment that writes it in the reader's
+        language."""
+        currency, name, at_collection = self.currency_id, self.name, self.balance_due == BALANCE_AT_COLLECTION
+
+        def text(env):
+            values = {"amount": currency.with_env(env).format(amount), "order": name}
+            if at_collection:
+                return env._(
+                    "Pay the remaining %(amount)s for order %(order)s when its samples are collected, online or to "
+                    "our staff. Its report is released once the order is paid in full.",
+                    **values,
+                )
+            return env._(
                 "Pay the remaining %(amount)s for order %(order)s. Its report is released once the order is paid in "
                 "full.",
                 **values,
             )
-        order.env[MODEL_MAIL_MESSAGE].sudo().raise_event(
-            EVENT_BALANCE_REQUESTED, order.sudo(), f"payment-request:{request.id}:sent", body, partners=order.partner_id
-        )
+
+        return text
 
     def _keep_order_numbers(self):
         """Write each order's number on its test request, which keeps it once uninstalling E-commerce drops the link."""

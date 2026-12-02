@@ -109,7 +109,12 @@
                         <div class="o_test_result_inputs">
                             <div class="o_test_result_value" invisible="value_text">
                                 <label for="value" />
-                                <field name="value" readonly="status != 'none'" />
+                                <field
+                                    name="value"
+                                    widget="nullable_float"
+                                    options="{'decimals_field': 'value_decimals'}"
+                                    readonly="status != 'none'"
+                                />
                             </div>
                             <div class="o_test_result_unit">
                                 <label for="unit_id" />
