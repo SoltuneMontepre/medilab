@@ -15,7 +15,11 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TASK,
     MODEL_TASK_TYPE,
 )
-from odoo.addons.sol_laboratory.constants.notifications import EVENT_TASK_REMINDER, INBOX_BUS_NOTIFICATION
+from odoo.addons.sol_laboratory.constants.notifications import (
+    EVENT_TASK_REMINDER,
+    EVENT_TEST_RESULT_REJECTED,
+    INBOX_BUS_NOTIFICATION,
+)
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 
@@ -58,12 +62,13 @@ class TestNoticePopup(TransactionCase):
         )
         return user
 
-    def raise_notice(self, *users, key="popup"):
-        """Raise a task reminder to the users; yields the message and the bus messages sent, as (user, type, payload)."""
+    def raise_notice(self, *users, key="popup", event=EVENT_TASK_REMINDER):
+        """Raise the event, a task reminder by default, to the users; yields the message and the bus messages sent, as
+        (user, type, payload)."""
         partners = self.env[MODEL_RES_PARTNER].browse([user.partner_id.id for user in users])
         with patch.object(type(self.env[MODEL_RES_USERS]), "_bus_send", autospec=True) as sent:
             message = self.env[MODEL_MAIL_MESSAGE].raise_event(
-                EVENT_TASK_REMINDER, self.task, key, "<p>Starts soon.</p>", partners=partners
+                event, self.task, key, "<p>Starts soon.</p>", partners=partners
             )
         return message, [(call.args[0], call.args[1], call.args[2]) for call in sent.call_args_list]
 
@@ -97,6 +102,10 @@ class TestNoticePopup(TransactionCase):
 
     def test_a_user_notified_by_email_gets_no_inbox_message_nor_browser_push(self):
         _message, sent = self.raise_notice(self.emailed)
+        _mandatory, sent_mandatory = self.raise_notice(
+            self.emailed, key="popup-mandatory", event=EVENT_TEST_RESULT_REJECTED
+        )
+        sent += sent_mandatory
 
         self.assertFalse([kind for _user, kind, _payload in sent if kind == INBOX_BUS_NOTIFICATION])
         self.assertFalse(self.browser_pushes(self.emailed))
