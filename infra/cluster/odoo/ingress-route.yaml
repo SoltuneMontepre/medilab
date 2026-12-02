@@ -40,6 +40,8 @@ spec:
     sourceCriterion:
       requestHeaderName: Cf-Connecting-IP
 ---
+# Traefik otherwise ranks routes by the length of their rule, so a longer catch-all, such as the one of
+# onlyoffice-integration, would take /websocket and the rate-limited paths; each route sets its priority instead.
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
@@ -50,6 +52,7 @@ spec:
   routes:
     - kind: Rule
       match: Host(`lims.soltunemontepre.tech`) && PathPrefix(`/websocket`)
+      priority: 100
       middlewares:
         - name: odoo-https
         - name: odoo-host
@@ -60,6 +63,7 @@ spec:
       match: >-
         Host(`lims.soltunemontepre.tech`) && (Path(`/medilab/api/v1/sign-in`) || Path(`/medilab/brevo/webhook`) ||
         Path(`/payment/payos/webhook`))
+      priority: 100
       middlewares:
         - name: odoo-https
         - name: odoo-host
@@ -69,6 +73,7 @@ spec:
           port: http
     - kind: Rule
       match: Host(`lims.soltunemontepre.tech`)
+      priority: 10
       middlewares:
         - name: odoo-https
         - name: odoo-host

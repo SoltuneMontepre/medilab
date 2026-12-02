@@ -6,22 +6,22 @@ What Argo CD deploys from `infra/cluster/` onto the cluster in [Architecture](ar
 
 `infra/cluster/` is the path of the `medilab` root application. Its `kustomization.yaml` lists one Argo CD `Application` per component, in `infra/cluster/applications/`:
 
-| Application           | Deploys                                                                    | Source                             | Namespace          | Wave |
-| --------------------- | -------------------------------------------------------------------------- | ---------------------------------- | ------------------ | ---- |
-| `cert-manager`        | cert-manager, which issues the TLS certificates of the Barman Cloud plugin | `cert-manager` chart               | `cert-manager`     | -3   |
-| `external-secrets`    | External Secrets Operator                                                  | `external-secrets` chart           | `external-secrets` | -3   |
-| `secret-store`        | The `doppler` `ClusterSecretStore`                                         | `infra/cluster/secret-store`       | `external-secrets` | -2   |
-| `cloudnative-pg`      | The CloudNativePG operator                                                 | `cloudnative-pg` chart             | `cnpg-system`      | -2   |
-| `plugin-barman-cloud` | The Barman Cloud plugin of CloudNativePG                                   | `plugin-barman-cloud` chart        | `cnpg-system`      | -1   |
-| `database`            | The Postgres `Cluster`, its object store and its scheduled backup          | `infra/cluster/database`           | `medilab`          | 0    |
-| `cloudflared`         | The Cloudflare Tunnel connector                                            | `infra/cluster/cloudflared`        | `medilab`          | 1    |
-| `mailpit`             | Mailpit, which catches the e-mail Odoo sends                               | `infra/cluster/mailpit`            | `medilab`          | 1    |
-| `cloudbeaver`         | CloudBeaver, connected to the `medilab` database                           | `infra/cluster/cloudbeaver`        | `medilab`          | 1    |
-| `odoo`                | Odoo, the pre-sync backup and the upgrade Job                              | `infra/cluster/odoo`               | `medilab`          | 1    |
-| `loki`                | Loki, which stores the logs of every pod                                   | `loki` chart                       | `monitoring`       | 1    |
-| `alloy`               | Alloy, which sends the logs of every pod to Loki                           | `alloy` chart                      | `monitoring`       | 2    |
-| `grafana`             | Grafana, which shows the logs in Loki                                      | `grafana` chart                    | `monitoring`       | 2    |
-| `grafana-dashboards`  | The Grafana dashboards                                                     | `infra/cluster/grafana-dashboards` | `monitoring`       | 1    |
+| Application           | Deploys                                                                    | Source                               | Namespace          | Wave |
+| --------------------- | -------------------------------------------------------------------------- | ------------------------------------ | ------------------ | ---- |
+| `cert-manager`        | cert-manager, which issues the TLS certificates of the Barman Cloud plugin | `cert-manager` chart                 | `cert-manager`     | -3   |
+| `external-secrets`    | External Secrets Operator                                                  | `external-secrets` chart             | `external-secrets` | -3   |
+| `secret-store`        | The `doppler` `ClusterSecretStore`                                         | `infra/cluster/secret-store`         | `external-secrets` | -2   |
+| `cloudnative-pg`      | The CloudNativePG operator                                                 | `cloudnative-pg` chart               | `cnpg-system`      | -2   |
+| `plugin-barman-cloud` | The Barman Cloud plugin of CloudNativePG                                   | `plugin-barman-cloud` chart          | `cnpg-system`      | -1   |
+| `database`            | The Postgres `Cluster`, its object store and its scheduled backup          | `infra/cluster/database`             | `medilab`          | 0    |
+| `cloudflared`         | The Cloudflare Tunnel connector                                            | `infra/cluster/cloudflared`          | `medilab`          | 1    |
+| `mailpit`             | Mailpit, which catches the e-mail Odoo sends                               | `infra/cluster/mailpit`              | `medilab`          | 1    |
+| `cloudbeaver`         | CloudBeaver, connected to the `medilab` database                           | `infra/cluster/cloudbeaver`          | `medilab`          | 1    |
+| `odoo`                | Odoo, the pre-sync backup and the upgrade Job                              | `infra/cluster/onlyoffice-demo-odoo` | `medilab`          | 1    |
+| `loki`                | Loki, which stores the logs of every pod                                   | `loki` chart                         | `monitoring`       | 1    |
+| `alloy`               | Alloy, which sends the logs of every pod to Loki                           | `alloy` chart                        | `monitoring`       | 2    |
+| `grafana`             | Grafana, which shows the logs in Loki                                      | `grafana` chart                      | `monitoring`       | 2    |
+| `grafana-dashboards`  | The Grafana dashboards                                                     | `infra/cluster/grafana-dashboards`   | `monitoring`       | 1    |
 
 - The root application syncs applications wave by wave and waits for automatically synced applications to become healthy before the next wave. Argo CD has no health check for an `Application` by default; the `argocd` role adds one. The manually synced `onlyoffice` and `onlyoffice-monitor` applications skip the root's wave health wait and aggregate health check, so they can remain unsynced until the operator activates them.
 - Applications other than `onlyoffice` and `onlyoffice-monitor` sync automatically, prune what was removed from Git and revert changes made by hand. Every automatically synced application except `odoo` retries a failed sync five times, so the first install settles while operators and their CRDs come up. `odoo` sets a retry limit of 0, as Argo CD otherwise retries an automated sync five times on its own: a failed release is rolled back by `cd-core`, not synced again.
@@ -85,6 +85,7 @@ External Secrets reads the Doppler `infra` config through the `doppler` `Cluster
 - Odoo gets the Firebase service-account JSON and project id from the `firebase` Secret as `FIREBASE_CREDENTIALS` and `FIREBASE_PROJECT_ID`, with which the push job sends pushes to Medilab Mobile; see [Firebase](../functional/shared.md#4-firebase-cloud-messaging-mobile-push). Doppler must hold both: without them the `firebase` ExternalSecret is degraded and Argo CD fails the sync. The pod's reference to the Secret is optional, so Odoo still starts while the Secret is missing, and the push job only defers pushes. The upgrade Job does not get them.
 - The pod's `release-catalog` container, on the MediLab image, downloads `mobile/catalog.json` from the address in the `release-catalog` Secret every minute, over HTTPS and up to 1 MiB, and moves it over `/mnt/releases/mobile-catalog.json` only when the download is complete. Odoo reads that file, mounted read-only from an `emptyDir`, through `MEDILAB_MOBILE_RELEASES_FILE`; a failed download keeps the last copy, and until the first release Odoo answers `update_unavailable`. See [Medilab Mobile](../specs/medilab-mobile.md#updates).
 - Traefik routes `lims.soltunemontepre.tech` to Odoo, and `/websocket` to its websocket port, and tells Odoo the request came over HTTPS.
+- Each route of a host sets its Traefik `priority`, since Traefik otherwise prefers the route with the longest rule. The `/websocket` route and the rate-limited paths have priority 100, above the catch-all route of the host at 10, so an overlay that lengthens the catch-all, as `onlyoffice-integration` does, cannot take them. The `cluster` job of `ci-infra` renders every Application and checks this order; see [Pipelines](pipelines.md#ci-infra-and-cd-infra).
 - Every sync of the `odoo` application runs, in order:
   1. A `PreSync` hook: the `medilab-db-pre-sync` on-demand `Backup`, which must complete.
   2. A `Sync` hook: the `odoo-upgrade` Job, which installs `sol_laboratory`, `sol_commerce`, `sol_inventory`, `sol_theme` and `sol_demo` when missing and upgrades every installed module. `MEDILAB_DEMO_PASSWORD` is not set, so the `demo.<role>` users keep the password `demo`. It runs without workers: with them, Odoo opens its HTTP port but starts no worker before it stops, so a report the demo data renders would wait forever for its styles; without them, the report is rendered unstyled. It does not retry; a failure fails the sync.
