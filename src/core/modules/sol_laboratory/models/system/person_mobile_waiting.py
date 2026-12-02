@@ -28,9 +28,9 @@ class PersonMobileWaiting(models.Model, PersonBase):
         apps."""
         can = self._mobile_can()
         counted = (
-            ("results", "sign_results", MODEL_TEST_RESULT),
-            ("test_reports", "sign_reports", MODEL_TEST_REPORT),
-            ("change_requests", "sign_change_requests", MODEL_CHANGE_REQUEST),
-            ("handover_records", "read_handover_records", MODEL_HANDOVER_RECORD),
+            ("results", "sign_results", self.env[MODEL_TEST_RESULT]),
+            ("test_reports", "sign_reports", self.env[MODEL_TEST_REPORT]),
+            ("change_requests", "sign_change_requests", self.env[MODEL_CHANGE_REQUEST]),
+            ("handover_records", "read_handover_records", self.env[MODEL_HANDOVER_RECORD]),
         )
-        return {name: len(self.env[model]._mobile_waiting()) if can[flag] else 0 for name, flag, model in counted}
+        return {name: len(model._mobile_waiting()) if can[flag] else 0 for name, flag, model in counted}

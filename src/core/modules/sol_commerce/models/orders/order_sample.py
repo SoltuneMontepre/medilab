@@ -78,8 +78,8 @@ class OrderSample(models.Model, OrderSampleBase):
         # A form edits a copy of the sample; its place is the one of the stored sample.
         sample = self._origin or self
         same = sample.order_id.sample_ids.filtered(lambda item: item.sample_type_id == sample.sample_type_id)
-        ordered = same.sorted(lambda item: (item.sequence, item.id)).ids
-        return ordered.index(sample.id) + 1 if sample.id in ordered else len(ordered) + 1
+        ordered = list(same.sorted(lambda item: (item.sequence, item.id)))
+        return ordered.index(sample) + 1 if sample in ordered else len(ordered) + 1
 
     def _tested_lines(self):
         """The catalog lines tested on the sample: a line ordered in a quantity of k is tested on the first k samples of

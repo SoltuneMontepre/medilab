@@ -2,6 +2,7 @@ from odoo.tests import tagged
 
 from .common import MasterDataCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE_TYPE
+from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 
 MASTER_DATA_MENUS = (
     "menu_master_data_parameters",
@@ -42,7 +43,8 @@ class TestSampleTypeSampling(MasterDataCase):
     def test_master_data_is_grouped_into_catalogs_and_the_single_catalog_menu_is_gone(self):
         root = self.env.ref("sol_laboratory.menu_master_data_root")
 
+        menus = self.env["ir.ui.menu"]
         self.assertFalse(self.env.ref("sol_laboratory.menu_master_data_catalog", raise_if_not_found=False))
         for name in MASTER_DATA_MENUS:
             with self.subTest(menu=name):
-                self.assertEqual(self.env.ref(f"sol_laboratory.{name}").parent_id, root)
+                self.assertEqual(reference_as(menus, f"sol_laboratory.{name}").parent_id, root)
