@@ -165,6 +165,14 @@ class SampleTest(models.Model, SampleTestBase):
 
     _quantity_positive = models.Constraint("CHECK(quantity >= 1)", "A parameter is tested at least once on a sample.")
 
+    @api.depends("parameter_id")
+    @api.depends_context("lang")
+    def _compute_display_name(self):
+        # Named after its parameter in each reader's language, so a notice written for several readers names it in
+        # each one's own.
+        for test in self:
+            test.display_name = test.parameter_id.display_name
+
     @api.model_create_multi
     def create(self, vals_list):
         tests = super().create(vals_list)
