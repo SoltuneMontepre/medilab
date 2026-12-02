@@ -106,6 +106,8 @@ class TestCustomerPortal(HttpCase, OrderCase):
         self.assertIn('href="/orders"', page)
         self.assertIn('href="/my/contacts"', page)
         self.assertNotIn("o_portal_profile_card", page)
+        self.assertNotIn("div_additional_identifiers", page)
+        self.assertNotIn("invoice_edi_format", page)
 
     def test_a_registered_tax_code_is_not_asked_again(self):
         person = self.env["res.partner"].create(

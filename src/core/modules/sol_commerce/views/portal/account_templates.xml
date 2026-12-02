@@ -40,78 +40,133 @@
         </xpath>
     </template>
 
+    <!-- A customer's account page: Odoo's form beside the customer's card, as on the portal home. -->
     <template id="portal_my_details_customer" inherit_id="portal.portal_my_details">
-        <xpath expr="//t[@t-call='portal.profile_picture_card']" position="attributes">
+        <xpath expr="//div[hasclass('o_customer_address_fill')]" position="before">
+            <p t-if="medilab_error" class="alert alert-danger" t-out="medilab_error" />
+        </xpath>
+        <xpath expr="//div[@name='address_div']" position="attributes">
+            <attribute name="t-attf-class">oe_clear_stucture col-12 #{'col-lg-8' if medilab_customer else ''}</attribute>
+        </xpath>
+        <xpath expr="//div[@name='address_div']" position="after">
+            <div t-if="medilab_customer" class="col-lg-4">
+                <t t-call="sol_commerce.customer_account" />
+            </div>
+        </xpath>
+        <xpath expr="//div[@name='form_details']/div[hasclass('col-md-9')]" position="attributes">
+            <attribute name="t-attf-class">#{'col-12' if medilab_customer else 'col-md-9'}</attribute>
+        </xpath>
+        <xpath expr="//div[@name='form_details']/div[hasclass('col-md-3')]" position="attributes">
             <attribute name="t-if">not medilab_customer</attribute>
         </xpath>
-        <xpath expr="//div[hasclass('o_customer_address_fill')]" position="after">
-            <t t-if="medilab_customer" t-call="sol_commerce.customer_account" />
+        <xpath expr="//form[@name='address_form']/div[hasclass('col-md-9')]" position="attributes">
+            <attribute name="t-attf-class">#{'col-12' if medilab_customer else 'col-md-9'}</attribute>
         </xpath>
     </template>
 
+    <!-- The account page is not a child of Addresses; the address form is. -->
+    <template id="portal_breadcrumbs_account" inherit_id="portal.portal_breadcrumbs" name="Account details breadcrumb">
+        <xpath expr="//li[a[@href='/my/addresses']]" position="attributes">
+            <attribute name="t-elif">page_name == 'address_form'</attribute>
+        </xpath>
+    </template>
+
+    <template id="portal_address_footer" inherit_id="portal.address_footer" name="Address form actions">
+        <xpath expr="//i[@data-icon='keyboard_arrow_left']" position="attributes">
+            <attribute name="class">oi me-1</attribute>
+            <attribute name="data-icon">close</attribute>
+            <attribute name="aria-hidden">true</attribute>
+        </xpath>
+        <xpath expr="//i[@data-icon='keyboard_arrow_right']" position="replace" />
+        <xpath expr="//t[@name='save_address_label']" position="replace">
+            <i class="oi me-1" data-icon="save" aria-hidden="true" /><t name="save_address_label">Save</t>
+        </xpath>
+    </template>
+
+    <!-- The laboratory uses neither; a value staff set stays, since a field the form does not post is not written. -->
+    <template id="portal_address_no_identifiers" inherit_id="account.address_form_additional_identifiers" name="No additional identifiers">
+        <xpath expr="//div[@id='div_additional_identifiers']" position="replace" />
+    </template>
+
+    <template id="portal_my_details_no_edi_format" inherit_id="account.portal_my_details" name="No electronic format">
+        <xpath expr="//select[@name='invoice_edi_format']/.." position="replace" />
+    </template>
+
     <template id="customer_account" name="Customer account">
-        <p t-if="medilab_error" class="alert alert-danger" t-out="medilab_error" />
-        <div class="row mt-4">
-            <div class="col-md-9">
-                <dl class="row">
-                    <dt class="col-sm-4">Customer code</dt>
-                    <dd class="col-sm-8" t-out="medilab_customer.code" />
-                    <dt class="col-sm-4">Tax code</dt>
-                    <dd class="col-sm-8" t-out="medilab_customer.vat" />
-                    <t t-if="not medilab_customer.is_company">
-                        <dt class="col-sm-4">Citizen ID</dt>
-                        <dd class="col-sm-8">
-                            <t t-if="medilab_customer.citizen_id" t-out="medilab_customer.citizen_id" />
-                            <form t-else="" action="/my/identity" method="post" class="d-flex gap-2">
-                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
-                                <input type="text" name="citizen_id" class="form-control" required="required" />
-                                <button type="submit" class="btn btn-secondary"><i class="oi me-1" data-icon="save" aria-hidden="true" />Save</button>
-                            </form>
-                        </dd>
-                    </t>
-                    <dt class="col-sm-4">Language</dt>
-                    <dd class="col-sm-8">
-                        <form action="/my/language" method="post" class="d-flex gap-2">
-                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
-                            <input type="hidden" name="redirect" value="/my/account" />
-                            <select name="lang" class="form-select" aria-label="Language">
-                                <option
-                                    t-foreach="frontend_languages.values()"
-                                    t-as="language"
-                                    t-att-value="language.code"
-                                    t-att-selected="language.code == request.env.user.lang"
-                                    t-out="language.name.split('/')[-1].strip()"
-                                />
-                            </select>
-                            <button type="submit" class="btn btn-secondary"><i class="oi me-1" data-icon="save" aria-hidden="true" />Save</button>
-                        </form>
-                    </dd>
-                </dl>
-                <p>
-                    <a href="/my/addresses">Addresses</a>
-                    <t t-if="medilab_customer.is_company"> · <a href="/my/contacts">Contacts</a></t>
-                    · <a href="/my/notifications">Notification preferences</a>
-                    · <a href="/orders">My orders</a>
-                </p>
-            </div>
-            <div class="col-md-3">
-                <h3>Logo</h3>
-                <img
-                    t-if="medilab_customer.image_128"
-                    t-att-src="image_data_uri(medilab_customer.image_128)"
-                    class="img-fluid mb-2"
-                    alt="Logo"
-                />
+        <div class="card">
+            <div class="card-body">
                 <form action="/my/logo" method="post" enctype="multipart/form-data">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
-                    <input type="file" name="logo" accept="image/png,image/jpeg" class="form-control mb-1" required="required" />
-                    <small class="form-text text-muted d-block mb-2">PNG or JPEG, up to 2 MB.</small>
-                    <button type="submit" class="btn btn-secondary"><i class="oi me-1" data-icon="upload" aria-hidden="true" />Upload</button>
+                    <label for="medilab_logo" class="form-label small text-muted">Logo</label>
+                    <div class="o_medilab_account_logo d-flex align-items-center justify-content-center border rounded overflow-hidden text-muted mb-2">
+                        <img
+                            t-if="medilab_customer.image_256"
+                            t-att-src="image_data_uri(medilab_customer.image_256)"
+                            t-att-alt="medilab_customer.name"
+                        />
+                        <i t-else="" class="oi" data-icon="image" aria-hidden="true" />
+                    </div>
+                    <input
+                        type="file"
+                        id="medilab_logo"
+                        name="logo"
+                        accept="image/png,image/jpeg"
+                        class="form-control"
+                        required="required"
+                        aria-describedby="medilab_logo_hint"
+                    />
+                    <div id="medilab_logo_hint" class="form-text mb-2">PNG or JPEG, up to 2 MB.</div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-secondary"><i class="oi me-1" data-icon="upload" aria-hidden="true" />Upload</button>
+                        <button
+                            t-if="medilab_customer.image_256"
+                            type="submit"
+                            formaction="/my/logo/remove"
+                            formnovalidate="formnovalidate"
+                            class="btn btn-danger"
+                        ><i class="oi me-1" data-icon="delete" aria-hidden="true" />Remove</button>
+                    </div>
                 </form>
-                <form t-if="medilab_customer.image_128" action="/my/logo/remove" method="post" class="mt-2">
+                <dl class="small mt-3 pt-3 border-top mb-0">
+                    <div class="d-flex justify-content-between gap-2">
+                        <dt class="fw-normal text-muted">Customer code</dt>
+                        <dd class="mb-0" t-out="medilab_customer.code" />
+                    </div>
+                    <div t-if="not medilab_customer.is_company" class="d-flex flex-wrap justify-content-between gap-2 mt-2">
+                        <dt class="fw-normal text-muted">Citizen ID</dt>
+                        <dd t-if="medilab_customer.citizen_id" class="mb-0" t-out="medilab_customer.citizen_id" />
+                        <dd t-else="" class="mb-0 w-100">
+                            <form action="/my/identity" method="post" class="d-flex gap-2">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                                <input type="text" name="citizen_id" class="form-control" required="required" aria-label="Citizen ID" />
+                                <button type="submit" class="btn btn-secondary text-nowrap"><i class="oi me-1" data-icon="save" aria-hidden="true" />Save</button>
+                            </form>
+                        </dd>
+                    </div>
+                </dl>
+                <form action="/my/language" method="post" class="mt-3 pt-3 border-top">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
-                    <button type="submit" class="btn btn-link text-danger p-0"><i class="oi me-1" data-icon="delete" aria-hidden="true" />Remove the logo</button>
+                    <input type="hidden" name="redirect" value="/my/account" />
+                    <label for="medilab_language" class="form-label small text-muted">Language</label>
+                    <div class="d-flex gap-2">
+                        <select id="medilab_language" name="lang" class="form-select">
+                            <option
+                                t-foreach="frontend_languages.values()"
+                                t-as="language"
+                                t-att-value="language.code"
+                                t-att-selected="language.code == request.env.lang"
+                                t-out="language.name.split('/')[-1].strip()"
+                            />
+                        </select>
+                        <button type="submit" class="btn btn-secondary text-nowrap"><i class="oi me-1" data-icon="save" aria-hidden="true" />Save</button>
+                    </div>
                 </form>
+            </div>
+            <div class="list-group list-group-flush">
+                <t t-call="sol_commerce.portal_home_setting" url="'/my/addresses'" icon="'location_on'">Addresses</t>
+                <t t-if="medilab_customer.is_company" t-call="sol_commerce.portal_home_setting" url="'/my/contacts'" icon="'group'">Contacts</t>
+                <t t-call="sol_commerce.portal_home_setting" url="'/my/notifications'" icon="'notifications'">Notification preferences</t>
+                <t t-call="sol_commerce.portal_home_setting" url="'/orders'" icon="'format_list_bulleted'">My orders</t>
             </div>
         </div>
     </template>
