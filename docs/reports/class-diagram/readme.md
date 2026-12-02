@@ -37,6 +37,10 @@ It needs npm as well, which fetches the ELK layout library on the first run.
 
 ## Figure 4.3.1.1 Quotation and order management
 
+![Figure 4.3.1.1 Quotation and order management](<final/Figure 4.3.1.1 Quotation and order management.png>)
+
+Its classes and relations, as the build reads them:
+
 ```mermaid
 classDiagram
     class SaleOrder {
@@ -107,6 +111,10 @@ classDiagram
 
 ## Figure 4.3.2.1 Invoicing and payment collection
 
+![Figure 4.3.2.1 Invoicing and payment collection](<final/Figure 4.3.2.1 Invoicing and payment collection.png>)
+
+Its classes and relations, as the build reads them:
+
 ```mermaid
 classDiagram
     class SaleOrder {
@@ -166,6 +174,10 @@ classDiagram
 
 ## Figure 4.3.3.1 Sample reception, custody and retention
 
+![Figure 4.3.3.1 Sample reception, custody and retention](<final/Figure 4.3.3.1 Sample reception, custody and retention.png>)
+
+Its classes and relations, as the build reads them:
+
 ```mermaid
 classDiagram
     class TestRequest {
@@ -219,6 +231,10 @@ classDiagram
 ```
 
 ## Figure 4.3.4.1 Testing assignment and scheduling
+
+![Figure 4.3.4.1 Testing assignment and scheduling](<final/Figure 4.3.4.1 Testing assignment and scheduling.png>)
+
+Its classes and relations, as the build reads them:
 
 ```mermaid
 classDiagram
@@ -283,6 +299,10 @@ classDiagram
 
 ## Figure 4.3.5.1 Result entry and change request
 
+![Figure 4.3.5.1 Result entry and change request](<final/Figure 4.3.5.1 Result entry and change request.png>)
+
+Its classes and relations, as the build reads them:
+
 ```mermaid
 classDiagram
     class SubcontractDispatch {
@@ -341,6 +361,10 @@ classDiagram
 ```
 
 ## Figure 4.3.6.1 Report preparation and digital signing
+
+![Figure 4.3.6.1 Report preparation and digital signing](<final/Figure 4.3.6.1 Report preparation and digital signing.png>)
+
+Its classes and relations, as the build reads them:
 
 ```mermaid
 classDiagram
@@ -402,6 +426,10 @@ classDiagram
 
 ## Figure 4.3.7.1 Permissions, document locking and audit trail
 
+![Figure 4.3.7.1 Permissions, document locking and audit trail](<final/Figure 4.3.7.1 Permissions, document locking and audit trail.png>)
+
+Its classes and relations, as the build reads them:
+
 ```mermaid
 classDiagram
     class User {
@@ -457,6 +485,10 @@ classDiagram
 ```
 
 ## Figure 4.3.8.1 Laboratory file synchronization
+
+![Figure 4.3.8.1 Laboratory file synchronization](<final/Figure 4.3.8.1 Laboratory file synchronization.png>)
+
+Its classes and relations, as the build reads them:
 
 ```mermaid
 classDiagram
