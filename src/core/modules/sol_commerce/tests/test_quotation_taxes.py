@@ -2,12 +2,14 @@ from datetime import date, datetime
 
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
+from odoo.tests.form import O2MProxy
 
 from .order_case import OrderCase
 from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER_DISCOUNT, MODEL_TAX
 from odoo.addons.sol_commerce.constants.xml_ids import DISCOUNT_PRODUCT
 from odoo.addons.sol_laboratory.services.record_id import persisted_ids
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 
 @tagged("post_install", "-at_install")
@@ -195,6 +197,23 @@ class TestQuotationTaxes(OrderCase):
         added = Command.create({"product_id": self.lead_product.product_variant_ids.id})
         order.with_user(self.sales).write({"order_line": [added]})
 
+        self.assertEqual(order._catalog_lines().tax_ids, self.exemption)
+        self.assertEqual(order.amount_tax, 0)
+
+    def test_sales_changes_the_tax_on_the_order_form(self):
+        order = self.sales_order([(self.lead_product, 2), (self.package_product, 1)])
+        not_subject = self.not_subject_tax()
+
+        # The form helper loads every one-to-many's view, support requests included, which Sales cannot read.
+        with Form(order.with_env(self.env)) as form:
+            form.order_tax_id = not_subject
+            self.assertEqual(form.order_tax_id, not_subject)
+            with assert_instance(form.product_line_ids, O2MProxy).edit(0) as line:
+                line.product_uom_qty = 3
+            self.assertEqual(form.order_tax_id, not_subject)
+
+        self.assertEqual(order.order_tax_id, not_subject)
+        self.assertEqual(order.chosen_tax_id, not_subject)
         self.assertEqual(order._catalog_lines().tax_ids, self.exemption)
         self.assertEqual(order.amount_tax, 0)
 
