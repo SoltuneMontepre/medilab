@@ -77,10 +77,10 @@ class TestResultCheck(models.Model, TestResultCheckBase):
 
     def _check_warnings(self) -> list[str]:
         """Why the numeric result is unusual: far from the approved results of its way of testing on its sample type,
-        or close to its regulation limit. A text result is not checked. The warnings never name a customer or a
-        sample."""
+        or close to its regulation limit. A text result, or one without a value yet, is not checked. The warnings never
+        name a customer or a sample."""
         self.ensure_one()
-        if self.value_text:
+        if self.value_text or self.value is False:
             return []
         return [warning for warning in (self._spread_warning(), *self._limit_warnings()) if warning]
 
@@ -160,8 +160,8 @@ class TestResultCheck(models.Model, TestResultCheckBase):
 
     def _outside_limits(self) -> set[str]:
         """The sides, min or max, of the copied limit that the numeric value is beyond; empty outside the requested
-        comparison or for a text result."""
-        if not self.comparison_requested or self.value_text:
+        comparison, for a text result or without a value."""
+        if not self.comparison_requested or self.value_text or self.value is False:
             return set()
         return {
             side

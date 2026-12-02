@@ -53,6 +53,11 @@ msgstr "Thêm địa chỉ"
 msgid "Billing addresses"
 msgstr "Địa chỉ xuất hóa đơn"
 
+#. module: calendar
+#: model:ir.ui.menu,name:calendar.menu_calendar_calendars
+msgid "Calendars"
+msgstr "Lịch"
+
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "City..."
@@ -129,10 +134,20 @@ msgstr "Nguyễn Văn A"
 msgid "Main Address"
 msgstr "Địa chỉ chính"
 
+#. module: calendar
+#: model_terms:ir.ui.view,arch_db:calendar.view_calendar_event_calendar
+msgid "Meet with"
+msgstr "Gặp với"
+
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "Name"
 msgstr "Tên"
+
+#. module: hr_calendar
+#: model:ir.ui.menu,name:hr_calendar.menu_hr_homeworking_location_menu
+msgid "Work Locations"
+msgstr "Vị trí làm việc"
 
 #. module: auth_signup
 #: model_terms:ir.ui.view,arch_db:auth_signup.signup

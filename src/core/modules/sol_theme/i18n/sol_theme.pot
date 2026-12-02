@@ -17,6 +17,12 @@ msgstr ""
 
 #. module: sol_theme
 #. odoo-javascript
+#: code:addons/sol_theme/static/src/js/odoo_translations.js:0
+msgid "+ Add guests"
+msgstr ""
+
+#. module: sol_theme
+#. odoo-javascript
 #: code:addons/sol_theme/static/src/xml/app_drawer.xml:0
 #: code:addons/sol_theme/static/src/xml/mobile_menus.xml:0
 msgid "Applications"
@@ -107,6 +113,12 @@ msgstr ""
 
 #. module: sol_theme
 #. odoo-javascript
+#: code:addons/sol_theme/static/src/js/odoo_translations.js:0
+msgid "My Activities"
+msgstr ""
+
+#. module: sol_theme
+#. odoo-javascript
 #: code:addons/sol_theme/static/src/js/boolean_button_group_field.js:0
 msgid "No"
 msgstr ""
@@ -136,6 +148,18 @@ msgid "Save manually"
 msgstr ""
 
 #. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/js/odoo_translations.js:0
+msgid "Send a message to all followers and selected contacts…"
+msgstr ""
+
+#. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/js/odoo_translations.js:0
+msgid "Subject:"
+msgstr ""
+
+#. module: sol_theme
 #: model_terms:ir.ui.view,arch_db:sol_theme.login_layout
 msgid "System administration"
 msgstr ""
@@ -150,6 +174,12 @@ msgstr ""
 msgid ""
 "The MediLab look for Odoo: colours, navigation, icons, login page and app "
 "icons."
+msgstr ""
+
+#. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/js/odoo_translations.js:0
+msgid "To:"
 msgstr ""
 
 #. module: sol_theme

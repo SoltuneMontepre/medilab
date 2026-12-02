@@ -38,7 +38,7 @@ class AccountPayment(models.Model, AccountPaymentBase):
 
     if not TYPE_CHECKING:
         # online, bank_transfer or cash.
-        method = fields.Selection(METHOD_SELECTION, string="Collection Method")
+        method = fields.Selection(METHOD_SELECTION, string="Collection method")
         # Request the payment was reported against or applied to after review.
         payment_request_id = fields.Many2one(MODEL_PAYMENT_REQUEST, ondelete="restrict", index=True, copy=False)
         # When the customer transferred the funds or Sales received cash.
@@ -316,23 +316,27 @@ class AccountPayment(models.Model, AccountPaymentBase):
         partner = self.partner_id
         if not partner:
             return
-        # The notice goes to the customer, in their language and with the amount written as money.
-        env = self.with_context(lang=partner.lang or self.env.lang).env
-        amount = formatLang(env, self.amount, currency_obj=self.currency_id)
-        body = env._("Payment of %(amount)s was recorded.", amount=amount)
-        if kind == "rejected":
-            body = env._("Payment was rejected: %(reason)s", reason=self.rejection_reason or "")
         try:
             with self.env.cr.savepoint():
                 self.env["mail.message"].raise_event(
                     code,
                     self,
                     f"payment:{self.id}:{kind}",
-                    body,
+                    self._notice_text(kind),
                     partners=partner,
                 )
         except Exception:
             _logger.exception("Payment notice was not queued")
+
+    def _notice_text(self, kind):
+        """The text of the customer notice, as a function of the environment that writes it: in the reader's language,
+        with the amount written as money in that language."""
+        amount, currency, reason = self.amount, self.currency_id, self.rejection_reason or ""
+        if kind == "rejected":
+            return lambda env: env._("Payment was rejected: %(reason)s", reason=reason)
+        return lambda env: env._(
+            "Payment of %(amount)s was recorded.", amount=formatLang(env, amount, currency_obj=currency)
+        )
 
     def _online_day_locked(self):
         self.ensure_one()

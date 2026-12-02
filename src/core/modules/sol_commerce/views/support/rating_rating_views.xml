@@ -1,5 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="view_medilab_order_feedback_list" model="ir.ui.view">
+        <field name="name">rating.rating.list.medilab.order</field>
+        <field name="model">rating.rating</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false">
+                <field name="res_name" string="Order" />
+                <field name="rated_partner_id" string="Salesperson" />
+                <field name="partner_id" />
+                <field
+                    name="rating_text"
+                    decoration-danger="rating_text == 'ko'"
+                    decoration-warning="rating_text == 'ok'"
+                    decoration-success="rating_text == 'top'"
+                    widget="badge"
+                />
+                <field name="feedback" />
+                <field name="create_date" string="Date" />
+            </list>
+        </field>
+    </record>
+
     <record id="action_medilab_order_feedback" model="ir.actions.act_window">
         <field name="name">Feedback</field>
         <field name="res_model">rating.rating</field>
@@ -11,5 +33,9 @@
         <field name="view_mode">list,kanban,graph,pivot,form</field>
         <field name="domain">[('res_model', '=', 'sale.order'), ('consumed', '=', True)]</field>
         <field name="search_view_id" ref="rating.rating_rating_view_search" />
+        <field
+            name="view_ids"
+            eval="[Command.clear(), Command.create({'view_mode': 'list', 'view_id': ref('view_medilab_order_feedback_list')})]"
+        />
     </record>
 </odoo>

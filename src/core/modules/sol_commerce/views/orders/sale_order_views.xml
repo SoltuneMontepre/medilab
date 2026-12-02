@@ -213,6 +213,8 @@
                     class="btn-danger"
                     invisible="order_status in ('completed', 'cancelled')"
                     confirm="Cancel this order?"
+                    confirm-label="Cancel order"
+                    cancel-label="No"
                 />
             </xpath>
             <!-- Odoo's own sending, confirming, cancelling and state go around MediLab's flow, which the buttons above follow. -->
