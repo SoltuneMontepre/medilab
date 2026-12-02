@@ -60,6 +60,11 @@ class SaleOrderTax(models.Model, SaleOrderTaxBase):
         for order in self:
             order.chosen_tax_id = order.order_tax_id
 
+    @api.onchange("order_tax_id")
+    def _onchange_order_tax_id(self):
+        # The form runs no inverse, so the choice is kept here, or the recompute would put back the usual tax.
+        self._inverse_order_tax_id()
+
     def write(self, vals):
         if ORDER_TAX_FIELDS & set(vals) and self._frozen_by_quotation():
             raise UserError(self.env._("The tax cannot change after the quotation is sent. Revise the quotation."))
