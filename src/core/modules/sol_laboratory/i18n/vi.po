@@ -22721,3 +22721,14 @@ msgstr "Danh mục hồ sơ pháp lý"
 #. module: sol_laboratory
 msgid "Sampling Requirements of Methods"
 msgstr "Yêu cầu lấy mẫu theo phương pháp thử"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking.py:0
+msgid "The earliest free time is %s."
+msgstr "Thời điểm rảnh sớm nhất là %s."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+msgid "Cancel this booking? Its sample test goes back to the plan to be booked again."
+msgstr "Hủy lịch đặt máy này? Chỉ tiêu của mẫu trở lại kế hoạch để được đặt lịch lại."

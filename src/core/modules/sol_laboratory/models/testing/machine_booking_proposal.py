@@ -99,7 +99,11 @@ class MachineBookingProposal(models.Model, MachineBookingProposalBase):
         until = start + max(length, _rooms_end(rooms))
         sample = self.sudo().sample_test_id.sample_id
         self._check_free(
-            start, self._slot_availability(start, length, until, rooms, way, sample, machine=machine, planned=pinned)
+            start,
+            self._slot_availability(start, length, until, rooms, way, sample, machine=machine, planned=pinned),
+            lambda horizon: self._slot_availability(
+                start, length, horizon, rooms, way, sample, machine=machine, planned=pinned
+            ),
         )
         self._set({"machine_id": machine.id, "starts_at": start, "ends_at": start + length, "is_pinned": True})
         self._plan(department)

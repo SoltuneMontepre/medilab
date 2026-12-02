@@ -71,6 +71,7 @@
                         type="object"
                         string="Cancel Booking"
                         class="btn-danger"
+                        confirm="Cancel this booking? Its sample test goes back to the plan to be booked again."
                         invisible="status != 'scheduled'"
                     />
                     <field name="status" widget="statusbar" statusbar_visible="proposed,scheduled,in_progress,done" />

@@ -426,7 +426,7 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
 
         with self.assertRaisesRegex(
             UserError,
-            f"^{escaped(self.fast.display_name)} is not free for {escaped(booking.display_name)} at that time.$",
+            f"^{escaped(self.fast.display_name)} is not free for {escaped(booking.display_name)} at that time. The earliest free time is .+$",
         ):
             booking.with_user(self.tester.user_id).write({"starts_at": other.starts_at + SLOT})
 
@@ -440,7 +440,7 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
 
         with self.assertRaisesRegex(
             UserError,
-            f"^{escaped(self.room.display_name)} is not free for {escaped(booking.display_name)} at that time.$",
+            f"^{escaped(self.room.display_name)} is not free for {escaped(booking.display_name)} at that time. The earliest free time is .+$",
         ):
             booking.with_user(self.head.user_id).write({"starts_at": later})
 
@@ -452,7 +452,7 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
 
         with self.assertRaisesRegex(
             UserError,
-            f"^{escaped(self.tester.display_name)} is not free for {escaped(booking.display_name)} at that time.$",
+            f"^{escaped(self.tester.display_name)} is not free for {escaped(booking.display_name)} at that time. The earliest free time is .+$",
         ):
             booking.with_user(self.tester.user_id).write({"starts_at": EVENING})
 
