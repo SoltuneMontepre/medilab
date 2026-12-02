@@ -86,9 +86,9 @@ def seed_selected_ways(env):
 
 
 def seed_sampling(env):
-    """Two orders of Lead twice and the bottled water microbiology package three times on one bottled water sample:
-    3 objects in two sampling groups, so 6 expected samples. One is sent; the other was accepted and confirmed, so its
-    test request expects the samples."""
+    """Two orders of Lead twice and the bottled water microbiology package three times on bottled water: 3
+    samples, Lead tested on the first two and the package on all three. One is sent; the other was accepted and
+    confirmed, so its test request expects the samples."""
     if env.ref("sol_demo.demo_sale_order_quotation_sampling", raise_if_not_found=False):
         return
     sales = env.ref(SALES)
@@ -165,7 +165,9 @@ def seed_request_details(env):
     orders = []
     for _name in ("sent", "confirmed"):
         order = _credit_order(env, lead, _sales_tax(env, 10))
-        order.sample_ids.write({"name_vi": "Nước khoáng La Vie 500 mL, lô 2411", "name_en": "La Vie mineral water 500 mL, lot 2411"})
+        order.sample_ids.write(
+            {"name_vi": "Nước khoáng La Vie 500 mL, lô 2411", "name_en": "La Vie mineral water 500 mL, lot 2411"}
+        )
         order.sample_ids.write({"amount_vi": "2 chai 500 mL", "amount_en": "2 bottles of 500 mL"})
         _as(order, head).with_context(medilab_quotation_dialog=True).action_send_quotation()
         order.report_party_id.write(

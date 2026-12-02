@@ -18,6 +18,7 @@ from . import (
     test_demo_request_orders,
     test_demo_role_permissions,
     test_demo_sample_names_migration,
+    test_demo_sampling_requirements,
     test_demo_turnaround_migration,
     test_invoice_demo,
     test_laboratory_file_demo,

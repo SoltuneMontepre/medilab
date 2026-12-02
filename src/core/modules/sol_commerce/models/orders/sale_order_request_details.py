@@ -62,9 +62,8 @@ class SaleOrderRequestDetails(models.Model, SaleOrderRequestDetailsBase):
         self.check_access("write")
         self._ensure_request_parties()
         if self.env.context.get(QUOTATION_DIALOG):
-            for order in self:
-                if order._catalog_lines().filtered(lambda line: bool(not line.sample_id and line.sample_type_id)):
-                    order._assign_samples()
+            for order in self.filtered(lambda order: order.state == "draft"):
+                order._assign_samples()
         return super().action_send_quotation()
 
     def _quotation_missing_field_errors(self, lines):

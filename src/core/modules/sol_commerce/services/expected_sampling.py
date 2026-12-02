@@ -1,9 +1,10 @@
 """How the expected samples of one sample are shown."""
 
 
-def sampling_entry(sample, sample_type, objects, rows, missing):
-    """One sample's expected samples as the expected sampling template shows them: its objects, its sampling groups
-    with their amounts in each unit, and the methods that state no sampling requirement.
+def sampling_entry(sample, sample_type, rows, missing):
+    """One sample's expected samples as the expected sampling template shows them: its sampling groups with their
+    amounts in each unit, and the methods that state no sampling requirement. A sample the quotation has not created
+    yet is named after its sample type.
 
     Each row has its group number, container type, preservation, amount, unit and methods.
     """
@@ -23,8 +24,7 @@ def sampling_entry(sample, sample_type, objects, rows, missing):
     return {
         "name": sample.customer_sample_name or sample_type.name,
         "sample_type": sample_type,
-        "objects": objects,
-        "expected": objects * len(groups),
+        "expected": len(groups),
         "groups": [groups[number] for number in sorted(groups)],
         "missing": missing,
     }

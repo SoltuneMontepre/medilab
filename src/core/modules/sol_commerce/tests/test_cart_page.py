@@ -56,3 +56,34 @@ class TestCartPage(PortalCase):
 
         self.assertNotIn("Sample type", text)
         self.assertNotIn(self.pair.display_name, text)
+
+    def test_the_cart_lists_the_samples_to_hand_over(self):
+        self.cart.order_line.sample_type_id = self.sample_type
+
+        section = self.find(self.tree("/cart"), "//section[contains(@class, 'o_medilab_samples_to_hand_over')]")
+
+        self.assertEqual(len(section), 1)
+        text = section[0].text_content()
+        self.assertIn("Samples to hand over", text)
+        self.assertIn(f"Sample 1: {self.sample_type.name}", text)
+        self.assertIn(f"Sample 2: {self.sample_type.name}", text)
+        self.assertNotIn("Sample 3", text)
+
+    def test_the_cart_without_a_sample_type_lists_no_samples_to_hand_over(self):
+        self.assertFalse(self.find(self.tree("/cart"), "//section[contains(@class, 'o_medilab_samples_to_hand_over')]"))
+
+    def test_adding_an_item_on_several_sample_types_needs_the_choice(self):
+        other = self.env["medilab.sample.type"].create({"name": "Surface water", "code": "LM-CART-PAGE"})
+        self.offer(self.parameter, other)
+        self.accredit(self.method, self.parameter, other)
+        self.cart.order_line.unlink()
+
+        refused = self.post("/catalog/add", "/catalog", product_tmpl_id=self.lead_product.id, quantity="1")
+        self.assertFalse(self.cart.order_line)
+        self.assertEqual(urlsplit(refused.headers["Location"]).path, "/catalog")
+
+        accepted = self.post(
+            "/catalog/add", "/catalog", product_tmpl_id=self.lead_product.id, quantity="1", sample_type_id=other.id
+        )
+        self.assertEqual(urlsplit(accepted.headers["Location"]).path, "/cart")
+        self.assertEqual(self.cart._catalog_lines().sample_type_id, other)

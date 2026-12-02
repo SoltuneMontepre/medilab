@@ -70,7 +70,7 @@ class HandoverRecordSample(models.Model, HandoverRecordSampleBase):
         "CHECK(actual_count > 0)", "Each sample on a handover record needs at least one actual sample."
     )
 
-    @api.depends("sample_id.expected_sampling_ids.objects", "sample_id.expected_sampling_ids.group_number")
+    @api.depends("sample_id.expected_sampling_ids.group_number")
     def _compute_expected_count(self):
         for line in self:
             line.expected_count = line.sample_id.sudo().expected_sampling_ids._expected_count()

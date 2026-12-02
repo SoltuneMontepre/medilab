@@ -157,7 +157,7 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
         for row in rows:
             amount = f"{row.amount:g} {row.unit_id.name}" if row.unit_id else f"{row.amount:g}"
             detail = f"{amount} ({row.container_type})" if row.container_type else amount
-            parts.append(f"{row.objects} x {detail}" if row.objects > 1 else detail)
+            parts.append(detail)
         if parts:
             return ", ".join(parts)
         return ", ".join(test.parameter_id.name for test in sample.test_ids if test.status != "cancelled")

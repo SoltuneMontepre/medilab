@@ -255,7 +255,6 @@
                             <field name="expected_sampling_ids" readonly="1">
                                 <list decoration-warning="not group_number">
                                     <field name="group_number" />
-                                    <field name="objects" />
                                     <field name="container_type" />
                                     <field name="preservation" />
                                     <field name="amount" invisible="not unit_id" />

@@ -1396,11 +1396,6 @@ msgid "Amount due"
 msgstr "Số tiền còn phải trả"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.expected_sampling
-msgid "Amount per object"
-msgstr "Lượng mẫu mỗi đối tượng"
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_action
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
 msgid "Amount to pay"
@@ -4329,16 +4324,6 @@ msgid "Number of messages with delivery error"
 msgstr "Số tin nhắn bị gửi lỗi"
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_sampling__objects
-msgid "Objects"
-msgstr "Số đối tượng"
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.expected_sampling
-msgid "Objects:"
-msgstr "Số đối tượng:"
-
-#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__res_config_settings__priority_orders__on
 msgid "Offered"
 msgstr "Áp dụng"
@@ -6526,12 +6511,6 @@ msgid "Samples received from"
 msgstr "Nhận mẫu từ"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
-#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
-msgid "Samples:"
-msgstr "Mẫu:"
-
-#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
 msgid "Samples: %s"
@@ -8619,3 +8598,28 @@ msgstr "Tiếng Việt"
 #: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_quotation_send__testing_speed__standard
 msgid "Standard"
 msgstr "Tiêu chuẩn"
+
+#. module: sol_commerce
+msgid "%s cannot be ordered on this sample type."
+msgstr "%s không đặt được trên loại mẫu này."
+
+#. module: sol_commerce
+msgid "Choose the sample type"
+msgstr "Chọn loại mẫu"
+
+#. module: sol_commerce
+msgid "Choose the sample type of %s."
+msgstr "Hãy chọn loại mẫu cho %s."
+
+#. module: sol_commerce
+msgid "Samples to hand over"
+msgstr "Mẫu phải giao"
+
+#. module: sol_commerce
+msgid "Tested on It"
+msgstr "Chỉ tiêu thử trên mẫu"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.expected_sampling
+msgid "Sample amount"
+msgstr "Lượng mẫu"

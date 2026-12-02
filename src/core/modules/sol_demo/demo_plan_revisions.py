@@ -95,6 +95,8 @@ def _seed_scenario(env, number, parameter_name, method_code, method_name, tester
         {"parameter_id": parameter.id, "method_id": method.id, "department_id": chemistry.id}
     )
     cabbage = env.ref("sol_demo.demo_sample_type_cabbage")
+    # The method needs what the other pesticide method needs of cabbage.
+    env.ref("sol_demo.demo_sampling_requirement_chlorpyrifos_cabbage").copy({"method_id": method.id})
     env[MODEL_PARAMETER_METHOD_SAMPLE_TYPE].create(
         {
             "parameter_id": parameter.id,

@@ -1625,11 +1625,6 @@ msgid "Cancelled"
 msgstr "Đã hủy"
 
 #. module: sol_laboratory
-#: model:ir.ui.menu,name:sol_laboratory.menu_master_data_catalog
-msgid "Catalog"
-msgstr "Danh mục thử nghiệm"
-
-#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__category_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_measurement_unit_search
 msgid "Category"
@@ -5863,16 +5858,6 @@ msgstr "Thời Gian Phương Pháp (giờ)"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__limit_min
 msgid "Minimum"
 msgstr "Tối thiểu"
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_type__minimum_quantity
-msgid "Minimum Quantity"
-msgstr "Lượng mẫu tối thiểu"
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_type__minimum_quantity_unit_id
-msgid "Minimum Quantity Unit"
-msgstr "Đơn vị lượng mẫu tối thiểu"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method_step__duration_minutes
@@ -17703,12 +17688,6 @@ msgid "Expected Sampling"
 msgstr "Nhu Cầu Lấy Mẫu Dự Kiến"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__objects
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_snapshot_mixin__objects
-msgid "Objects"
-msgstr "Số đối tượng"
-
-#. module: sol_laboratory
 #: model:res.groups,name:sol_laboratory.group_permission_expected_sampling_read_all
 msgid "Permission: expected.sampling.read.all"
 msgstr "Quyền: expected.sampling.read.all"
@@ -22718,3 +22697,27 @@ msgstr "Trước"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_change__new_text
 msgid "After"
 msgstr "Sau"
+
+#. module: sol_laboratory
+msgid "Parameter Catalog"
+msgstr "Danh mục chỉ tiêu"
+
+#. module: sol_laboratory
+msgid "Sample Type Catalog"
+msgstr "Danh mục loại mẫu"
+
+#. module: sol_laboratory
+msgid "Testing Method Catalog"
+msgstr "Danh mục phương pháp thử"
+
+#. module: sol_laboratory
+msgid "Unit Catalog"
+msgstr "Danh mục đơn vị"
+
+#. module: sol_laboratory
+msgid "Legal Records Catalog"
+msgstr "Danh mục hồ sơ pháp lý"
+
+#. module: sol_laboratory
+msgid "Sampling Requirements of Methods"
+msgstr "Yêu cầu lấy mẫu theo phương pháp thử"

@@ -48,6 +48,7 @@
                 <field name="sample_ids">
                     <list editable="bottom" create="false" delete="false">
                         <field name="sample_type_id" readonly="1" />
+                        <field name="tested_summary" />
                         <field name="name_vi" />
                         <field name="name_en" />
                         <field name="amount_vi" />

@@ -71,10 +71,15 @@ class TestHandoverRecord(RequestCase):
         sign_shown(self.record, b"signature-bytes")
         self.assertEqual(record.status, "signed")
 
+    def expect(self, count):
+        """The sample's expected sampling: one row for each sampling group, and one expected sample for each."""
+        for number in range(1, count + 1):
+            self.env[MODEL_EXPECTED_SAMPLING].create(
+                {"sample_id": self.sample.id, "group_number": number, "container_type": f"PET bottle {number}"}
+            )
+
     def test_the_record_lists_the_actual_samples_against_the_expected_ones(self):
-        self.env[MODEL_EXPECTED_SAMPLING].create(
-            {"sample_id": self.sample.id, "objects": 2, "group_number": 1, "container_type": "PET bottle"}
-        )
+        self.expect(2)
         line = self.record.sample_ids
 
         self.assertEqual((line.expected_count, line.actual_count), (2, 2))
@@ -87,7 +92,7 @@ class TestHandoverRecord(RequestCase):
             line.flush_recordset()
 
     def test_extra_samples_and_excess_material_add_no_test_and_stay_with_the_sample(self):
-        self.env[MODEL_EXPECTED_SAMPLING].create({"sample_id": self.sample.id, "objects": 1, "group_number": 1})
+        self.expect(1)
         tests = self.sample.test_ids
         self.record.sample_ids.write({"actual_count": 2, "excess_material": "300 mL more than required"})
 
@@ -99,7 +104,7 @@ class TestHandoverRecord(RequestCase):
         self.assertEqual(self.sample.returnable, "extras")
 
     def test_a_sample_handed_over_short_waits_for_another_collection(self):
-        self.env[MODEL_EXPECTED_SAMPLING].create({"sample_id": self.sample.id, "objects": 2, "group_number": 1})
+        self.expect(2)
         self.record.sample_ids.actual_count = 1
         sign_shown(self.record, b"signature-bytes")
 
@@ -126,7 +131,7 @@ class TestHandoverRecord(RequestCase):
         form.request_id = self.request
         self.assertEqual(len(form.sample_ids), 0)
 
-        self.env[MODEL_EXPECTED_SAMPLING].create({"sample_id": self.sample.id, "objects": 2, "group_number": 1})
+        self.expect(2)
         self.record.sample_ids.actual_count = 1
         form = Form(self.env[MODEL_HANDOVER_RECORD])
         form.request_id = self.request

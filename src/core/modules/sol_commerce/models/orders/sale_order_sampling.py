@@ -6,7 +6,7 @@ from odoo.addons.sol_commerce.constants.models import MODEL_QUOTATION_SAMPLING, 
 from odoo.addons.sol_commerce.constants.orders import QUOTATION_REPLACED
 from odoo.addons.sol_commerce.constants.xml_ids import EXPECTED_SAMPLING_TEMPLATE
 from odoo.addons.sol_commerce.services.expected_sampling import sampling_entry
-from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLING_REQUIREMENT, MODEL_TESTING_METHOD
+from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLING_REQUIREMENT
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_sale_order as SaleOrderSamplingBase
@@ -47,28 +47,32 @@ class SaleOrderSampling(models.Model, SaleOrderSamplingBase):
         return latest.browse()
 
     def _sampling_inputs(self):
-        """What the sampling of each sample is calculated from: its order sample, or its sample type for lines not on a
-        sample yet, the objects and the testing methods of the ways chosen, a package's parameters included.
+        """What the sampling of each sample is calculated from: the order sample, or a sample still to be created for
+        lines the quotation has not given their samples yet, and the testing methods of the ways chosen for the lines
+        tested on it, a package's parameters included.
 
-        The objects are the largest quantity of the lines the customer ordered for the sample.
+        A sample type has as many samples as the largest quantity ordered on it, and a line ordered in a quantity of k
+        is tested on the first k of them.
         """
         self.ensure_one()
-        inputs = {}
-        for line in self.order_line._way_lines().filtered("sample_type_id"):
-            key = line.sample_id or line.sample_type_id
-            ordered = line.linked_line_id or line
-            entry = inputs.setdefault(
-                key,
-                {
-                    "sample": line.sample_id,
-                    "sample_type": line.sample_type_id,
-                    "objects": 0,
-                    "methods": self.env[MODEL_TESTING_METHOD],
-                },
-            )
-            entry["objects"] = max(entry["objects"], int(ordered.product_uom_qty))
-            entry["methods"] |= line.parameter_method_id.sudo().method_id
-        return list(inputs.values())
+        inputs = []
+        lines = self.order_line._way_lines().filtered("sample_type_id")
+        for sample_type in lines.sample_type_id:
+            typed = lines.filtered(lambda line, sample_type=sample_type: line.sample_type_id == sample_type)
+            quantities = {line: int((line.linked_line_id or line).product_uom_qty) for line in typed}
+            samples = self.sample_ids.filtered(
+                lambda item, sample_type=sample_type: item.sample_type_id == sample_type
+            ).sorted(lambda item: (item.sequence, item.id))
+            for position in range(1, max(quantities.values()) + 1):
+                tested = typed.filtered(lambda line, position=position: quantities[line] >= position)
+                inputs.append(
+                    {
+                        "sample": samples[position - 1 : position],
+                        "sample_type": sample_type,
+                        "methods": tested.parameter_method_id.sudo().method_id,
+                    }
+                )
+        return inputs
 
     def _expected_sampling(self):
         """The expected samples of each sample of the order, as kept with its quotation or calculated now."""
@@ -91,7 +95,7 @@ class SaleOrderSampling(models.Model, SaleOrderSamplingBase):
                 }
                 for row in rows
             ]
-            entries.append(sampling_entry(item["sample"], item["sample_type"], item["objects"], groups, missing))
+            entries.append(sampling_entry(item["sample"], item["sample_type"], groups, missing))
         return entries
 
     def _keep_sampling(self, quotation):
@@ -109,5 +113,4 @@ class SaleOrderSampling(models.Model, SaleOrderSamplingBase):
                 },
                 rows,
                 missing,
-                item["objects"],
             )

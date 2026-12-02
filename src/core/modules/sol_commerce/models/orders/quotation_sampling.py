@@ -46,7 +46,6 @@ class QuotationSampling(models.Model, QuotationSamplingBase):
                 sampling_entry(
                     sample,
                     sample_type,
-                    max(rows.mapped("objects")),
                     [
                         {
                             "group": row.group_number,

@@ -210,7 +210,7 @@ class Sample(models.Model, SampleBase):
         )
         # Containers, preservation and amounts expected for the sample, kept from the accepted quotation.
         expected_sampling_ids = fields.One2many(MODEL_EXPECTED_SAMPLING, "sample_id", string="Expected Sampling")
-        # Number of physical samples expected: the objects times the sampling groups.
+        # Number of physical samples expected: one for each sampling group.
         expected_sample_count = fields.Integer(string="Expected Samples", compute="_compute_expected_sample_count")
         # Photos of the sample taken when it was collected or received; hidden from testers.
         photo_ids = fields.Many2many(
@@ -234,7 +234,7 @@ class Sample(models.Model, SampleBase):
         for sample in self:
             sample.test_department_ids = sample._test_departments()
 
-    @api.depends("expected_sampling_ids.objects", "expected_sampling_ids.group_number")
+    @api.depends("expected_sampling_ids.group_number")
     def _compute_expected_sample_count(self):
         for sample in self:
             sample.expected_sample_count = sample.expected_sampling_ids._expected_count()
