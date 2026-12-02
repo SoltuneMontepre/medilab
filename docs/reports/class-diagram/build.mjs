@@ -66,6 +66,46 @@ function parse(block) {
   return graph;
 }
 
+/** Straighten each line that only sidesteps between two classes one above the other: a class with no other
+ * line moves under the line, otherwise the line runs straight where both classes can take it. */
+function straighten(graph) {
+  const GAP = 30;
+  const byId = new Map(graph.children.map((node) => [node.id, node]));
+  const degree = (node) => graph.edges.filter((edge) => edge.sources[0] === node.id || edge.targets[0] === node.id).length;
+  const clear = (node, x) => !graph.children.some((other) => other !== node && other.y < node.y + node.height && other.y + other.height > node.y
+    && other.x < x + node.width + GAP && other.x + other.width > x - GAP);
+  for (const edge of graph.edges) {
+    const section = edge.sections[0];
+    const points = [section.startPoint, ...(section.bendPoints ?? []), section.endPoint];
+    // Two steps of a staircase become one corner where no class stands in the way.
+    for (let index = 0; index + 3 < points.length; index++) {
+      const [a, b, c, d] = points.slice(index, index + 4);
+      if (a.y !== b.y || b.x !== c.x || c.y !== d.y || index + 4 >= points.length || d.x !== points[index + 4].x) continue;
+      const corner = { x: d.x, y: a.y };
+      const blocked = graph.children.some((node) => node.x - 10 < Math.max(a.x, corner.x) && node.x + node.width + 10 > Math.min(a.x, corner.x)
+        && node.y - 10 < Math.max(corner.y, d.y) && node.y + node.height + 10 > Math.min(a.y, corner.y) && !(node.y >= d.y || node.y + node.height <= a.y - 1));
+      if (blocked) continue;
+      for (const label of edge.labels ?? []) if (Math.abs(label.x + label.width / 2 - b.x) < 2) label.x += d.x - b.x;
+      points.splice(index + 1, 3, corner);
+      section.bendPoints = points.slice(1, -1);
+    }
+    if (points.length !== 4 || points[0].x !== points[1].x || points[1].y !== points[2].y || points[2].x !== points[3].x) continue;
+    const [from, to] = [points[0].x, points[3].x];
+    const [source, target] = [byId.get(edge.sources[0]), byId.get(edge.targets[0])];
+    const within = (node, x) => x > node.x + 15 && x < node.x + node.width - 15;
+    let x;
+    if (degree(target) === 1 && clear(target, target.x + from - to)) { target.x += from - to; x = from; }
+    else if (degree(source) === 1 && clear(source, source.x + to - from)) { source.x += to - from; x = to; }
+    else if (within(target, from)) x = from;
+    else if (within(source, to)) x = to;
+    else continue;
+    for (const label of edge.labels ?? []) label.x += x - from;
+    section.startPoint.x = section.endPoint.x = x;
+    section.bendPoints = [];
+  }
+  return graph;
+}
+
 /** The layout as a draw.io file: every class and line as a cell that can be moved by hand. */
 function drawio(graph, name) {
   const escape = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -128,7 +168,7 @@ if (process.argv.includes("--drawio")) {
   const elk = loadElk();
   mkdirSync(drawings, { recursive: true });
   for (const [, name, block] of readme.matchAll(/^## (Figure .+)\n[^`]*?```mermaid\n([\s\S]*?)```/gm)) {
-    writeFileSync(join(drawings, `${name}.drawio`), drawio(await elk.layout(parse(block)), name));
+    writeFileSync(join(drawings, `${name}.drawio`), drawio(straighten(await elk.layout(parse(block))), name));
   }
 }
 
