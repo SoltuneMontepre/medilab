@@ -9,7 +9,14 @@ export class NullableFloatField extends FloatField {
   props = useProps({ ...floatFieldProps, decimalsField: t.string().optional() });
 
   parse(value) {
-    return value.trim() === "" ? false : super.parse(value);
+    const parsed = value.trim() === "" ? false : super.parse(value);
+    // The input hook reads an empty value and zero as the same value and drops a change from one to the other, so that
+    // change is made here.
+    const current = this.props.record.data[this.props.name];
+    if ((parsed === 0 && current === false) || (parsed === false && current === 0)) {
+      this.props.record.update({ [this.props.name]: parsed });
+    }
+    return parsed;
   }
 
   get formattedValue() {
