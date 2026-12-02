@@ -64,8 +64,11 @@ The Firebase token is a `medilab.mobile.device` linked to its phone's device: on
 | ----- | ---- |
 | `GET /me` | The person's name, login, department and roles, and what they may do: create, assign and reassign tasks, read handover records, scan sample labels, sign results, sign reports, sign change requests, take support requests |
 | `GET /modules` | The installed MediLab modules, such as `sol_laboratory`, `sol_commerce` and `sol_inventory` |
+| `GET /waiting` | How many documents wait for the person in each app: results, test reports, change requests, handover records and, with E-commerce installed, support requests |
 
 What the person may do comes from the same permission checks the web's buttons use, so the app hides what the web hides. `GET /modules` reads the modules' installed state with full rights and answers only their technical names.
+
+- `GET /waiting` counts as many documents as each app lists: the results, test reports and change requests of `awaiting=me`, the draft handover records listing samples that the person took and may edit, which offer `can_sign`, and the open support requests the person took or nobody took. An app the person may not use, by `GET /me`, counts 0. `sol_laboratory` gives the first four counts and `sol_commerce` adds `support_requests`. The app reads the counts with the unread marks, when it opens, comes back to the foreground or gets a push, and again with the person's day.
 
 ### Signature and signing confirmation
 
@@ -77,7 +80,7 @@ What the person may do comes from the same permission checks the web's buttons u
 
 - The rules are those of [Signatures](signatures.md): setting the image needs an open window, and a person signs only with an image, a signing authenticator and an open window. The authenticator is set up on the web, which shows its QR code; the phone never receives its secret.
 - Signing a result, a report or a change request, setting the image and the staff side of a handover record are refused with `confirmation_required` while this phone's window is closed. The app then asks for a code, sends it to `POST /signing-confirmation` and repeats the call. A wrong code answers `invalid_code`, and codes refused after 5 wrong ones answer `too_many_codes` until they are accepted again.
-- A person without an image or without a signing authenticator is refused with `action_refused` and the model's message. The Menu tab offers to draw or pick their signature.
+- A person without an image or without a signing authenticator is refused with `action_refused` and the model's message. The Account tab offers to draw or pick their signature.
 
 ### Pushes
 
@@ -141,7 +144,7 @@ A push is created when a notification is delivered on the push channel ([SH-11](
 - The sample is read with the person's rights and answers only the fields they may read: a tester never gets the customer, the customer's name for the sample or its photos. The customer and the customer's name come only to a person who reads every test request, and are null for anyone else.
 - A sample not handed over to the person's department, or a person in no department, is refused by `receive_by_label()` with `action_refused` and records nothing. Scanning a received sample again keeps the first receipt. The app offers to record the receipt only while the sample's handover to the person's department is not received and they may edit it (`can_receive`), and says that a sample without one was not handed over to their department.
 - The tasks offered and claimed are the sample's open testing tasks in the person's own department's queue; any other task is refused with `action_refused`, and one someone else claimed first with `already_claimed`. A claim takes every listed task or none.
-- Handing samples over takes the scanned samples' ids and a department and creates one handover of each, delivering until a person of the department scans the label; the first department's receipt puts the sample in department. The whole call is refused with `action_refused` when a sample's label was not printed, a sample is not received, the department tests none of a sample's parameters or already has it, and with `permission_denied` for a person who may not create sample handovers. A sample's answer gives `label_printed` and `handover_departments`, the departments the person may hand it over to: those that test it and do not have it yet, empty while it is not labelled and received or for a person who may not hand samples over. The app offers the departments that every scanned sample lists, and `GET /me` says with `hand_over_samples` whether to offer handing over at all.
+- Handing samples over takes the scanned samples' ids and a department and creates one handover of each, delivering until a person of the department scans the label; the first department's receipt puts the sample in department. The whole call is refused with `action_refused` when a sample's label was not printed, a sample is not received, the department tests none of a sample's parameters or already has it, and with `permission_denied` for a person who may not create sample handovers. A sample's answer gives `label_printed` and `handover_departments`, the departments the person may hand it over to: those that test it and do not have it yet, empty while it is not labelled and received or for a person who may not hand samples over. The app offers the departments that every scanned sample lists, and shows the scanned samples, each confirmed with "Added <lab code>.", and those departments right under the camera; after a handover it keeps the samples that still list a department and says of each other one that no department is left.  `GET /me` says with `hand_over_samples` whether to offer handing over at all.
 - `GET /me` says with `scan_samples` whether the person may edit sample handovers, which recording a receipt and handing samples over need, so the app offers scanning only then. A sample's answer says with `tests_samples` whether the person is in a department and authorized to test a parameter; the app shows their department's handover and testing tasks only to them, and the handover to anyone the sample was handed over to.
 
 ### Testing at the bench
@@ -208,7 +211,7 @@ A push is created when a notification is delivered on the push channel ([SH-11](
 | `GET /calendar?start=&end=` | The active calendar events the person attends between `start` and `end` |
 
 - Lists active `calendar.event` records whose attendees (`partner_ids`) include the person's partner and that overlap `[start, end)`, ordered by start time. The range must have `end` after `start` and span at most 31 days; a wider or inverted range is refused with `invalid_request`.
-- Each event gives its name, start, stop, whether it is all day, its location, its kind (`task`, `machine_booking`, `location_booking` or `event`) and its related document when the person may read it, such as the task of a planned task or the sample test of a machine booking, the person's own booking on a combined machine run, so tapping it opens the document through `documentPath`. Every internal staff member sees the calendar in the Menu.
+- Each event gives its name, start, stop, whether it is all day, its location, its kind (`task`, `machine_booking`, `location_booking` or `event`) and its related document when the person may read it, such as the task of a planned task or the sample test of a machine booking, the person's own booking on a combined machine run, so tapping it opens the document through `documentPath`. Every internal staff member sees the calendar among the apps of the Tasks tab.
 
 ### Collecting samples and photos
 
