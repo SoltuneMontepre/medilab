@@ -10,6 +10,8 @@ from .order_case import OrderCase
 from odoo.addons.sol_commerce.constants.models import MODEL_QUOTATION_SEND, MODEL_SAMPLE_COLLECTION_START
 from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE_TEST, MODEL_TEST_REQUEST
 
+SATURDAY = 5
+
 
 @tagged("post_install", "-at_install")
 class TestQuotationSendDialog(OrderCase):
@@ -80,6 +82,9 @@ class TestQuotationSendDialog(OrderCase):
     def test_the_collection_appointment_starts_on_the_pickup_day(self):
         order = self.make_quotable_order()
         pickup = date.today() + timedelta(days=3)
+        # A pickup at the weekend moves to the next working day.
+        while pickup.weekday() >= SATURDAY:
+            pickup += timedelta(days=1)
         order.expected_collection_date = pickup
         self.dialog(order).save().action_send()
 
