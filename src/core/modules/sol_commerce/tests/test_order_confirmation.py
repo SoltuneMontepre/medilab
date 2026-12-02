@@ -40,8 +40,8 @@ class TestOrderConfirmation(OrderCase):
 
     def test_confirming_creates_the_test_request_from_the_samples(self):
         order = self.make_quotable_order([(self.lead_product, 2), (self.package_product, 1)])
-        samples = order.sample_ids
         order.with_user(self.sales).action_send_quotation()
+        samples = order.sample_ids
         self.pay_advance(order)
 
         order.with_user(self.sales).action_confirm_order()
@@ -56,7 +56,7 @@ class TestOrderConfirmation(OrderCase):
             sorted(test.parameter_id.id for test in tests), sorted([self.parameter.id] * 3 + [self.other.id])
         )
         self.assertEqual(sum(tests.filtered(lambda test: test.parameter_id == self.parameter).mapped("quantity")), 3)
-        self.assertEqual(request.sample_ids.customer_sample_name, samples.customer_sample_name)
+        self.assertEqual(request.sample_ids.mapped("customer_sample_name"), samples.mapped("customer_sample_name"))
 
     def sample_tests(self, request):
         """The parameters tested on each sample of the request, with the quantity of each."""

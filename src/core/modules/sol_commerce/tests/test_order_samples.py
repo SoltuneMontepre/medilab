@@ -102,8 +102,9 @@ class TestOrderSamples(OrderCase):
 
         first, second = order.sample_ids.sorted("sequence")
 
-        self.assertIn(self.lead_product.display_name, first.tested_summary)
-        self.assertIn(self.cadmium_product.display_name, first.tested_summary)
+        summary = assert_instance(first.tested_summary, str)
+        self.assertIn(self.lead_product.display_name, summary)
+        self.assertIn(self.cadmium_product.display_name, summary)
         self.assertEqual(second.tested_summary, self.lead_product.display_name)
 
     def test_lowering_a_quantity_removes_the_surplus_sample_and_raising_it_adds_one(self):
@@ -177,7 +178,7 @@ class TestOrderSamples(OrderCase):
         self.assertEqual(order.sample_ids.sample_type_id, self.sample_type)
         self.assertEqual(order.sample_ids.mapped("customer_sample_name"), [self.sample_type.name] * 2)
         self.assertEqual(lines.sample_id, order.sample_ids.sorted("sequence")[0])
-        self.assertFalse(order.sample_ids.physical_state)
+        self.assertFalse(any(order.sample_ids.mapped("physical_state")))
 
     def test_a_line_without_a_sample_type_keeps_the_quotation_from_being_sent(self):
         order = self.make_order(
