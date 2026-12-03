@@ -34,8 +34,10 @@ export function writePicture(svg, width, height, target, script = "") {
   try {
     const page = join(work, "page.html");
     writeFileSync(page, `<!doctype html><body style="margin:0;background:#fff">${svg}<script>${script}</script></body>`);
-    execFileSync(findBrowser(), ["--headless=new", "--disable-gpu", "--hide-scrollbars", `--force-device-scale-factor=${SCALE}`,
+    const browser = findBrowser();
+    execFileSync(browser, ["--headless=new", "--disable-gpu", "--hide-scrollbars", `--force-device-scale-factor=${SCALE}`,
       `--window-size=${width},${height}`, `--screenshot=${target}`, pathToFileURL(page).href], { stdio: "ignore" });
+    if (!existsSync(target)) throw new Error(`${browser} wrote no picture; set BROWSER to another Chromium browser.`);
     console.log(`${target}\t${width * SCALE}\t${height * SCALE}`);
   } finally {
     rmSync(work, { recursive: true, force: true });

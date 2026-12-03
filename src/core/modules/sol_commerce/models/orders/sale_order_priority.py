@@ -252,11 +252,15 @@ class SaleOrderPriority(models.Model, SaleOrderPriorityBase):
 
     def action_accept_priority(self):
         """Accept the customer's priority request when the feasibility check says the requested date can be met; the
-        requested date becomes the expected return date and the surcharge is added."""
+        requested date becomes the expected return date and the surcharge is added. An order that cannot be assessed
+        yet is refused with what it is missing."""
         self.check_access("write")
         for order in self:
             if order.priority_request != "requested" or not order.requested_date:
                 raise UserError(self.env._("Only a priority request with a requested date can be accepted."))
+            incomplete = order._incomplete()
+            if incomplete:
+                raise UserError(incomplete)
             check = self.env[MODEL_TEST_REQUEST]._check_priority(
                 order._test_ways(), order.requested_date, order._collection_start(order.expected_collection_date)
             )

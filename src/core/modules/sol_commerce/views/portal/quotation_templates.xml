@@ -1,5 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- How and when the order's samples reach the laboratory, as the customer chose and Sales agreed. -->
+    <template id="order_collection_summary" name="Order sample collection">
+        <div t-if="order.collection_method" class="d-flex gap-2">
+            <dt class="fw-normal text-muted">Sample collection</dt>
+            <dd class="mb-0"><span t-field="order.collection_method" /></dd>
+        </div>
+        <div t-if="order.collection_method == 'pickup' and order.collection_address" class="d-flex gap-2">
+            <dt class="fw-normal text-muted">Pickup address</dt>
+            <dd class="mb-0" t-out="order.collection_address" />
+        </div>
+        <div t-if="order.expected_collection_date" class="d-flex gap-2">
+            <dt class="fw-normal text-muted">Sample pickup</dt>
+            <dd class="mb-0" t-out="order.expected_collection_date" t-options="{'widget': 'date'}" />
+        </div>
+        <div t-if="order.collection_method and order.collection_time" class="d-flex gap-2">
+            <dt class="fw-normal text-muted">Collection time</dt>
+            <dd class="mb-0"><span t-field="order.collection_time" /></dd>
+        </div>
+        <div t-if="order.collection_note" class="d-flex gap-2">
+            <dt class="fw-normal text-muted">Collection note</dt>
+            <dd class="mb-0" t-out="order.collection_note" />
+        </div>
+    </template>
     <template id="quotation_page" name="Quotation">
         <t t-call="portal.frontend_layout">
             <t t-set="statuses" t-value="dict(quotation._fields['status']._description_selection(quotation.env))" />
@@ -24,10 +47,7 @@
                         <dt class="fw-normal text-muted">Requested date</dt>
                         <dd class="mb-0" t-out="order.requested_date" t-options="{'widget': 'date'}" />
                     </div>
-                    <div t-if="order.expected_collection_date" class="d-flex gap-2">
-                        <dt class="fw-normal text-muted">Sample pickup</dt>
-                        <dd class="mb-0" t-out="order.expected_collection_date" t-options="{'widget': 'date'}" />
-                    </div>
+                    <t t-call="sol_commerce.order_collection_summary" />
                     <div t-if="order.priority_request" class="d-flex gap-2">
                         <dt class="fw-normal text-muted">Priority</dt>
                         <dd class="mb-0" t-out="dict(order._fields['priority_request']._description_selection(order.env))[order.priority_request]" />

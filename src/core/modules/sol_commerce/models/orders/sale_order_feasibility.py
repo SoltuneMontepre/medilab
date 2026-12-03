@@ -112,8 +112,9 @@ class SaleOrderFeasibility(models.Model, SaleOrderFeasibilityBase):
 
     def _incomplete(self):
         """What keeps the order from being assessed yet, as a sentence for Sales; False when nothing does. The ordered
-        parameters and packages count, not the discount or surcharge lines. Before the quotation is sent, a pickup day
-        that has passed counts as none."""
+        parameters and packages count, not the discount or surcharge lines. An expanded package line has its ways on
+        its parameter lines, which are counted themselves. Before the quotation is sent, a pickup day that has passed
+        counts as none."""
         self.ensure_one()
         lines = self._estimation_lines().filtered(lambda line: not line.display_type and bool(line._parameters()))
         if not lines:
@@ -122,7 +123,13 @@ class SaleOrderFeasibility(models.Model, SaleOrderFeasibilityBase):
         without_type = len(lines.filtered(lambda line: not line.sample_type_id))
         if without_type:
             missing.append(self.env._("a sample type for %s line(s)", without_type))
-        without_way = len(lines.filtered(lambda line: bool(line.sample_type_id) and not line._resolved_ways()))
+        without_way = len(
+            lines.filtered(
+                lambda line: bool(line.sample_type_id)
+                and not (line._package_of() and line._package_parts())
+                and not line._resolved_ways()
+            )
+        )
         if without_way:
             missing.append(self.env._("a way of testing for %s line(s)", without_way))
         day = self.expected_collection_date

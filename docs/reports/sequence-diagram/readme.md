@@ -5,6 +5,7 @@ The sequence diagrams of the detailed design in the capstone report, organized b
 ## Reading a diagram
 
 - A stick figure is a person and a box is a system. MediLab is one box: its models and controllers are not shown.
+- Each lifeline is one instance of that person or system, named `:Type` as UML writes an instance with no name of its own.
 - A solid arrow is an action, named by what is done. A dashed arrow is what comes back or is sent on.
 - The database arrows say what is saved or looked for, never how.
 - A bar on a lifeline shows when that system is working.
@@ -30,11 +31,11 @@ The build draws each diagram with Mermaid, lengthens the arrows so they touch th
 
 ```mermaid
 sequenceDiagram
-    actor C as Customer
-    actor S as Sales
-    participant M as MediLab
-    participant P as PayOS
-    participant D as Database
+    actor C as :Customer
+    actor S as :Sales
+    participant M as :MediLab
+    participant P as :PayOS
+    participant D as :Database
 
     C->>+M: Submit cart, reorder or template
     M->>+D: Save submitted order
@@ -71,10 +72,10 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor C as Customer
-    actor S as Sales
-    participant M as MediLab
-    participant D as Database
+    actor C as :Customer
+    actor S as :Sales
+    participant M as :MediLab
+    participant D as :Database
 
     C->>+M: Request early priority return date
     M->>+D: Check catalog turnaround and surcharge
@@ -113,11 +114,11 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor C as Customer
-    actor S as Sales
-    actor H as Head of Sales
-    participant M as MediLab
-    participant D as Database
+    actor C as :Customer
+    actor S as :Sales
+    actor H as :Head of Sales
+    participant M as :MediLab
+    participant D as :Database
 
     alt Non-Head salesperson chooses no-advance
         S->>+M: Request quotation without advance
@@ -162,11 +163,11 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor C as Customer
-    actor S as Sales
-    actor H as Head of Sales
-    participant M as MediLab
-    participant D as Database
+    actor C as :Customer
+    actor S as :Sales
+    actor H as :Head of Sales
+    participant M as :MediLab
+    participant D as :Database
 
     alt Order not yet confirmed
         C->>+M: Cancel draft, submitted or claimed order
@@ -212,11 +213,11 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor C as Customer
-    actor A as Accountant
-    participant M as MediLab
-    participant P as PayOS
-    participant D as Database
+    actor C as :Customer
+    actor A as :Accountant
+    participant M as :MediLab
+    participant P as :PayOS
+    participant D as :Database
 
     C->>+M: Choose to pay invoice online
     M->>+P: Create or reuse PayOS payment link
@@ -259,12 +260,12 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor S as Sales
-    actor A as Accountant
-    actor C as Customer
-    participant M as MediLab
-    participant P as PayOS
-    participant D as Database
+    actor S as :Sales
+    actor A as :Accountant
+    actor C as :Customer
+    participant M as :MediLab
+    participant P as :PayOS
+    participant D as :Database
 
     S->>+M: Record cash or manual transfer payment
     M->>+D: Save payment as Pending
@@ -307,11 +308,11 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor C as Customer
-    actor S as Sample delivery staff
-    actor H as Head of department
-    participant M as MediLab
-    participant D as Database
+    actor C as :Customer
+    actor S as :Sample delivery staff
+    actor H as :Head of department
+    participant M as :MediLab
+    participant D as :Database
 
     S->>+M: Schedule field sample collection
     M->>+D: Check 60-minute travel buffer
@@ -345,11 +346,11 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor C as Customer
-    actor S as Sample delivery staff
-    actor H as Head of department
-    participant M as MediLab
-    participant D as Database
+    actor C as :Customer
+    actor S as :Sample delivery staff
+    actor H as :Head of department
+    participant M as :MediLab
+    participant D as :Database
 
     alt Sample is unusable
         S->>+M: Reject sample with condition note
@@ -385,11 +386,11 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor C as Customer
-    actor S as Sample delivery staff
-    actor T as Tester
-    participant M as MediLab
-    participant D as Database
+    actor C as :Customer
+    actor S as :Sample delivery staff
+    actor T as :Tester
+    participant M as :MediLab
+    participant D as :Database
 
     M->>+D: Compute retained_until on report issue
     D-->>-M: Save sample as Retained
@@ -418,10 +419,10 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor H as Head of department
-    actor T as Tester
-    participant M as MediLab
-    participant D as Database
+    actor H as :Head of department
+    actor T as :Tester
+    participant M as :MediLab
+    participant D as :Database
 
     alt Head assigns testing task
         H->>+M: Assign task to authorized tester
@@ -458,11 +459,11 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor S as Sales
-    actor H as Head of department
-    actor T as Tester
-    participant M as MediLab
-    participant D as Database
+    actor S as :Sales
+    actor H as :Head of department
+    actor T as :Tester
+    participant M as :MediLab
+    participant D as :Database
 
     M->>+D: Place urgent or priority work ahead of normal bookings
     D-->>-M: Identify displaced not-started bookings
@@ -497,11 +498,11 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor A as Administrator
-    actor H as Head of department
-    actor T as Tester
-    participant M as MediLab
-    participant D as Database
+    actor A as :Administrator
+    actor H as :Head of department
+    actor T as :Tester
+    participant M as :MediLab
+    participant D as :Database
 
     alt New booking hits expired calibration or service block
         M->>+D: Check calibration expiry and MachineService windows
@@ -536,10 +537,10 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor T as Tester
-    actor H as Head of department
-    participant M as MediLab
-    participant D as Database
+    actor T as :Tester
+    actor H as :Head of department
+    participant M as :MediLab
+    participant D as :Database
 
     T->>+M: Enter numeric value or below-LOD text
     alt Negative float entered
@@ -570,11 +571,11 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor T as Tester
-    actor H as Head of department
-    actor L as Lab head
-    participant M as MediLab
-    participant D as Database
+    actor T as :Tester
+    actor H as :Head of department
+    actor L as :Lab head
+    participant M as :MediLab
+    participant D as :Database
 
     alt Tester withdraws before Head review
         T->>+M: Withdraw Level-1 signature
@@ -622,13 +623,13 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor L as Lab head
-    actor S as Sample delivery staff
-    actor C as Customer
-    participant M as MediLab
-    participant O as ONLYOFFICE
-    participant V as Viettel Sign
-    participant D as Database
+    actor L as :Lab head
+    actor S as :Sample delivery staff
+    actor C as :Customer
+    participant M as :MediLab
+    participant O as :ONLYOFFICE
+    participant V as :Viettel Sign
+    participant D as :Database
 
     M->>+D: Load approved results, template version and language
     D-->>-M: Return data snapshot and DOCX template
@@ -659,13 +660,13 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor L as Lab head
-    actor H as Head of department
-    actor S as Sample delivery staff
-    actor C as Customer
-    participant M as MediLab
-    participant V as Viettel Sign
-    participant D as Database
+    actor L as :Lab head
+    actor H as :Head of department
+    actor S as :Sample delivery staff
+    actor C as :Customer
+    participant M as :MediLab
+    participant V as :Viettel Sign
+    participant D as :Database
 
     alt Source results changed after PDF preparation
         L->>+M: Attempt to sign stale candidate PDF
@@ -702,11 +703,11 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor U as User
-    actor C as Customer
-    actor T as Tester
-    participant M as MediLab
-    participant D as Database
+    actor U as :User
+    actor C as :Customer
+    actor T as :Tester
+    participant M as :MediLab
+    participant D as :Database
 
     U->>+M: Submit login credentials and optional TOTP code
     M->>+D: Verify active account, password hash and TOTP
@@ -742,11 +743,11 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor A as User A
-    actor B as User B
-    actor Ad as Administrator
-    participant M as MediLab
-    participant D as Database
+    actor A as :User A
+    actor B as :User B
+    actor Ad as :Administrator
+    participant M as :MediLab
+    participant D as :Database
 
     A->>+M: Open document to edit
     M->>+D: Check role, direct permissions and record scope
@@ -789,12 +790,12 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor T as Tester
-    participant S as Medilab Sync
-    participant M as MediLab
-    participant F as File storage
-    participant D as Database
-    participant O as Colleague Medilab Sync
+    actor T as :Tester
+    participant S as :Medilab Sync
+    participant M as :MediLab
+    participant F as :File storage
+    participant D as :Database
+    participant O as :Colleague Medilab Sync
 
     T->>+S: Save file in bound local folder
     S->>S: Wait for file stability and check ignore rules
@@ -833,13 +834,13 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor T as Tester
-    actor H as Head of department
-    actor A as Administrator
-    participant O as ONLYOFFICE
-    participant S as Medilab Sync
-    participant M as MediLab
-    participant D as Database
+    actor T as :Tester
+    actor H as :Head of department
+    actor A as :Administrator
+    participant O as :ONLYOFFICE
+    participant S as :Medilab Sync
+    participant M as :MediLab
+    participant D as :Database
 
     alt Office file co-editing in browser
         T->>+M: Open file in ONLYOFFICE editor
@@ -887,11 +888,11 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor H as Head of department
-    actor S as Sample delivery staff
-    actor Sub as Subcontractor
-    participant M as MediLab
-    participant D as Database
+    actor H as :Head of department
+    actor S as :Sample delivery staff
+    actor Sub as :Subcontractor
+    participant M as :MediLab
+    participant D as :Database
 
     H->>+M: Accept outsourcing suggestion or request urgent outsource
     M->>+D: Check accredited scope and prevent customer-to-self MSG-26
@@ -921,10 +922,10 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor H as Head of department
-    actor S as Sample delivery staff
-    participant M as MediLab
-    participant D as Database
+    actor H as :Head of department
+    actor S as :Sample delivery staff
+    participant M as :MediLab
+    participant D as :Database
 
     alt Courier delivery to subcontractor fails
         S->>+M: Report failed delivery with reason
@@ -956,11 +957,11 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor A as Administrator
-    actor L as Lab head
-    participant M as MediLab
-    participant E as External source
-    participant D as Database
+    actor A as :Administrator
+    actor L as :Lab head
+    participant M as :MediLab
+    participant E as :External source
+    participant D as :Database
 
     A->>+M: Start THU OnboardingRun or upload scope file
     M->>+D: Save run as Running and queue crawl items
@@ -985,10 +986,10 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor A as Administrator
-    participant M as MediLab
-    participant O as ONLYOFFICE
-    participant D as Database
+    actor A as :Administrator
+    participant M as :MediLab
+    participant O as :ONLYOFFICE
+    participant D as :Database
 
     alt Invalid crawl URL, concurrent run or unconfirmed match
         A->>+M: Start non-HTTPS source or accept unconfirmed match
@@ -1020,10 +1021,10 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor C as Customer
-    actor S as Sales
-    participant M as MediLab
-    participant D as Database
+    actor C as :Customer
+    actor S as :Sales
+    participant M as :MediLab
+    participant D as :Database
 
     C->>+M: Open HT support request on /support
     alt Missing subject or empty message body
@@ -1066,12 +1067,12 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor C as Customer
-    actor S as Sales
-    participant M as MediLab
-    participant SMTP as SMTP
-    participant FCM as FCM
-    participant D as Database
+    actor C as :Customer
+    actor S as :Sales
+    participant M as :MediLab
+    participant SMTP as :SMTP
+    participant FCM as :FCM
+    participant D as :Database
 
     M->>+D: Resolve event recipients, NotificationContact and preferences
     D-->>-M: Return channels honoring mandatory flags
@@ -1107,11 +1108,11 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor U as Staff
-    actor C as Customer
-    participant App as Medilab Mobile
-    participant M as MediLab
-    participant D as Database
+    actor U as :Staff
+    actor C as :Customer
+    participant App as :Medilab Mobile
+    participant M as :MediLab
+    participant D as :Database
 
     U->>+App: Sign in with Odoo credentials
     App->>+M: Authenticate via /medilab/api/v1 and check app version
@@ -1146,11 +1147,11 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor T as Tester or Head
-    participant App as Medilab Mobile
-    participant M as MediLab
-    participant FCM as FCM
-    participant D as Database
+    actor T as :Tester or Head
+    participant App as :Medilab Mobile
+    participant M as :MediLab
+    participant FCM as :FCM
+    participant D as :Database
 
     T->>+App: Claim task, enter result and confirm signing TOTP
     App->>+M: Submit signed result via /medilab/api/v1

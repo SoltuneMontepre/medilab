@@ -578,6 +578,7 @@
                         <dt class="fw-normal text-muted">Priority</dt>
                         <dd class="mb-0" t-out="dict(order._fields['priority_request']._description_selection(order.env))[order.priority_request]" />
                     </div>
+                    <t t-call="sol_commerce.order_collection_summary" />
                     <t t-set="committed" t-value="order.portal_return_date()" />
                     <div t-if="committed" class="d-flex gap-2">
                         <dt class="fw-normal text-muted">Expected return date</dt>
@@ -586,6 +587,10 @@
                     <div t-elif="order.turnaround_days" class="d-flex gap-2">
                         <dt class="fw-normal text-muted">Results</dt>
                         <dd class="mb-0">Within <t t-out="order.turnaround_days" /> working days of receiving the samples</dd>
+                    </div>
+                    <div t-if="quotation and order.advance_mode != 'full' and not order.on_credit" class="d-flex gap-2">
+                        <dt class="fw-normal text-muted">Balance due</dt>
+                        <dd class="mb-0"><span t-field="order.balance_due" /></dd>
                     </div>
                 </dl>
                 <p t-if="quotation"><a t-att-href="'/orders/%s/quotation' % order.id">View quotation</a></p>

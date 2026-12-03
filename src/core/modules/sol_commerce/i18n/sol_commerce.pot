@@ -1607,6 +1607,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 msgid "Balance due"
 msgstr ""
 
@@ -5415,6 +5416,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
 msgid "Pickup address"
 msgstr ""
 
@@ -6563,6 +6565,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
 msgid "Sample collection"
 msgstr ""
 
@@ -6585,6 +6588,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_return_timeline.py:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
 msgid "Sample pickup"
 msgstr ""
 
@@ -8460,4 +8464,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/test_request.py:0
 msgid "A test request comes from a confirmed order. Confirm the order to create it."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
+msgid "Collection time"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
+msgid "Collection note"
 msgstr ""
