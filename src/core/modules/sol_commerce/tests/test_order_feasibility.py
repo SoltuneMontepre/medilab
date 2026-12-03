@@ -86,6 +86,18 @@ class TestOrderFeasibility(OrderCase):
         self.assertEqual((answers["can_perform"], answers["in_time"]), (ANSWER_UNKNOWN, ANSWER_UNKNOWN))
         self.assertIn("pickup day", answers["can_perform_reason"])
 
+    def test_a_package_whose_parameters_all_have_ways_is_assessable(self):
+        order = self.make_quotable_order([(self.package_product, 1)])
+        order.write({"expected_collection_date": date(2026, 10, 12), "requested_date": date(2026, 10, 30)})
+        package_line = order.product_line_ids.filtered(lambda line: not line.linked_line_id)
+        self.assertTrue(package_line._package_parts())
+        self.assertTrue(all(part._resolved_ways() for part in package_line._package_parts()))
+
+        answers = self.answers(order)
+
+        self.assertFalse(order._incomplete())
+        self.assertEqual((answers["can_perform"], answers["in_time"]), (ANSWER_YES, ANSWER_YES))
+
     def test_a_sent_quotation_answers_for_its_expected_return_date_which_the_answer_does_not_move(self):
         order = self.order()
         order.with_user(self.sales).action_send_quotation()
