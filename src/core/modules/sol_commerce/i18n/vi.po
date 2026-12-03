@@ -1672,6 +1672,7 @@ msgstr "Thông Báo Số Tiền Còn Lại"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 msgid "Balance due"
 msgstr "Hạn thanh toán phần còn lại"
 
@@ -5360,6 +5361,7 @@ msgstr "Địa Chỉ Lấy Mẫu"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
 msgid "Pickup address"
 msgstr "Địa chỉ lấy mẫu"
 
@@ -6431,6 +6433,7 @@ msgstr "Lượng mẫu"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
 msgid "Sample collection"
 msgstr "Lấy mẫu"
 
@@ -6455,6 +6458,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_return_timeline.py:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
 msgid "Sample pickup"
 msgstr "Ngày lấy mẫu"
 
@@ -8629,3 +8633,13 @@ msgstr "Lượng mẫu"
 #: code:addons/sol_commerce/models/orders/test_request.py:0
 msgid "A test request comes from a confirmed order. Confirm the order to create it."
 msgstr "Yêu cầu thử nghiệm được tạo từ đơn hàng đã xác nhận. Hãy xác nhận đơn hàng để tạo yêu cầu."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
+msgid "Collection time"
+msgstr "Thời gian lấy mẫu"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
+msgid "Collection note"
+msgstr "Ghi chú lấy mẫu"
