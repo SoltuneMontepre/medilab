@@ -87,7 +87,7 @@ class TestBrevoRelay(TransactionCase):
         server = type(self.env["ir.mail_server"])
         for patcher in (
             patch("smtplib.SMTP", _Smtp),
-            patch.object(server, "_disable_send", lambda _self: False),
+            patch.object(server, "_disable_send", return_value=False),
             patch.dict(config.options, ODOO_CONF),
         ):
             patcher.start()
