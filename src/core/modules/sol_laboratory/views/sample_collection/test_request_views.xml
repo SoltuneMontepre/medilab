@@ -12,7 +12,6 @@
                     widget="badge"
                     class="o_medilab_priority_badge"
                     decoration-danger="priority_badge == 'priority'"
-                    decoration-muted="priority_badge == 'standard'"
                     optional="show"
                 />
                 <field name="customer_id" />
@@ -100,7 +99,6 @@
                                 widget="badge"
                                 class="o_medilab_priority_badge"
                                 decoration-danger="priority_badge == 'priority'"
-                                decoration-muted="priority_badge == 'standard'"
                             />
                         </div>
                     </div>

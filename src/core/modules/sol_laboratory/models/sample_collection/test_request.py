@@ -70,9 +70,9 @@ class TestRequest(models.Model, TestRequestBase):
         # True for an accepted priority request: the laboratory's check said it can meet the requested date, so the
         # request's tests are urgent.
         priority = fields.Boolean(string="Priority Order", compute="_compute_priority", store=True, readonly=True)
-        # Badge label showing whether the request is priority or standard.
+        # The priority mark shown in lists and the form header; a standard request has none.
         priority_badge = fields.Selection(
-            [("priority", "Priority"), ("standard", "Standard")],
+            [("priority", "Priority")],
             string="Priority",
             compute="_compute_priority_badge",
         )
@@ -184,7 +184,7 @@ class TestRequest(models.Model, TestRequestBase):
     @api.depends("priority")
     def _compute_priority_badge(self):
         for request in self:
-            request.priority_badge = "priority" if request.priority else "standard"
+            request.priority_badge = "priority" if request.priority else False
 
     def action_confirm(self):
         self._set_status("confirmed")
