@@ -1,0 +1,15 @@
+version: "3"
+
+vars:
+  BREVO_DOPPLER_CONFIG: infra
+  BREVO_WEBHOOK_URL: https://lims.soltunemontepre.tech/medilab/brevo/webhook
+
+tasks:
+  brevo:webhook:
+    desc: "Create or update Brevo's transactional webhook that reports delivery events to Odoo"
+    silent: true
+    preconditions:
+      - sh: doppler --version
+        msg: "doppler not found. Install: https://docs.doppler.com/docs/install-cli"
+    cmds:
+      - doppler run --project {{.DOPPLER_PROJECT}} --config {{.BREVO_DOPPLER_CONFIG}} -- python tools/scripts/brevo_webhook.py {{.BREVO_WEBHOOK_URL}}

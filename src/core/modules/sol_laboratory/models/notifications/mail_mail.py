@@ -9,6 +9,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MAIL_NOTIFICATION,
     MODEL_RES_PARTNER,
 )
+from odoo.addons.sol_laboratory.constants.notifications import BREVO_CUSTOM_HEADER, BREVO_NOTIFICATION_TAG
 from odoo.addons.sol_laboratory.services.translations import in_every_language
 
 if TYPE_CHECKING:
@@ -69,7 +70,15 @@ class MailMail(models.Model, MailMailBase):
             or not set(email["email_to_normalized"]) <= covered
         ]
         event = self.sudo().mail_message_id.subtype_id
+        notifications = self._notification_per_partner()
         for email in emails:
+            # Brevo returns the header in its webhook events, so an event finds the recipient's notification without
+            # relying on Brevo keeping Odoo's Message-ID. The headers are shared by the email's copies.
+            if notification := notifications.get(email["partner_id"]):
+                email["headers"] = {
+                    **email["headers"],
+                    BREVO_CUSTOM_HEADER: f"{BREVO_NOTIFICATION_TAG}{notification.id}",
+                }
             if self.notice_subject:
                 email["subject"] = self.notice_subject
             elif not self.subject and event:
@@ -80,6 +89,11 @@ class MailMail(models.Model, MailMailBase):
             if self.notice_reply_to:
                 email["reply_to"] = self.notice_reply_to
         return emails
+
+    def _notification_per_partner(self):
+        """The notification of each recipient this email was queued for."""
+        notifications = self.env[MODEL_MAIL_NOTIFICATION].sudo().search([("mail_mail_id", "=", self.id)])
+        return {notification.res_partner_id: notification for notification in notifications}
 
     def _sent_note(self):
         """The audit note of the sent email in a language, as a function of the language: the subject its recipient

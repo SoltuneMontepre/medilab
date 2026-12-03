@@ -321,7 +321,6 @@ class MailMessage(models.Model, MailMessageBase):
                     "mail_message_id": self.id,
                     "auto_delete": False,
                     "state": "outgoing",
-                    "headers": json.dumps({"X-Mailin-custom": f"notification:{notification.id}"}),
                     "attachment_ids": [Command.link(persisted_id(attachment)) for attachment in self.attachment_ids],
                 }
             )

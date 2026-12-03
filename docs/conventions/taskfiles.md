@@ -16,6 +16,7 @@ tools/
 │   ├── setup.taskfile.yml      Guarded fresh-demo selection, switching and recovery
 │   ├── onlyoffice.taskfile.yml Owned local ONLYOFFICE lifecycle and verification
 │   ├── payos.taskfile.yml      PayOS webhook registration
+│   ├── brevo.taskfile.yml      Brevo webhook registration
 │   ├── sync.taskfile.yml       Native Sync development and verification
 │   ├── app.taskfile.yml        run the app: up, stop, restart, logs, upgrade, reset
 │   ├── dev.taskfile.yml        developer setup and checks: doppler, venv, Odoo source, lint, typecheck
@@ -30,6 +31,7 @@ tools/
     ├── odoo_source.sh          dev:odoo-source download and sparse checkout
     ├── compose_env.py          dev:compose-env: this checkout's compose project in tools/infrastructure/.env
     ├── payos_webhook.py        payos:webhook
+    ├── brevo_webhook.py        brevo:webhook
     ├── test_apps.sh            test:apps
     ├── test_shards.py          splits the Odoo test classes into shards for test:core
     ├── test_openapi.py         test:openapi comparison with the document on main

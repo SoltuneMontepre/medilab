@@ -3416,6 +3416,14 @@ msgid "BREVO_SMTP_PORT must be a port number."
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/system/ir_mail_server.py:0
+msgid ""
+"Email not relayed through Brevo: a recipient is not in the allowed "
+"recipients. It went to the default mail server."
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__barcode
 msgid "Badge ID"
 msgstr ""
