@@ -556,6 +556,266 @@ classDiagram
     LaboratoryUpload "0..*" --> "1" LaboratoryDevice : sent from
 ```
 
+## Figure 4.3.9.1 Outsourced testing and subcontract dispatches
+
+![Figure 4.3.9.1 Outsourced testing and subcontract dispatches](<final/Figure 4.3.9.1 Outsourced testing and subcontract dispatches.png>)
+
+Its classes and relations, as the build reads them:
+
+```mermaid
+classDiagram
+    class Subcontractor {
+        +code: Char
+        +active: Boolean
+    }
+    class SubcontractDispatch {
+        +code: Char
+        +status: Selection
+        +sent_date: Date
+        +expected_date: Date
+        +received_date: Date
+        +delivery_service: Char
+        +tracking_number: Char
+        +failure_reason: Text
+        +action_send()
+        +action_receive()
+        +action_cancel()
+    }
+    class SubcontractCost {
+        +price: Monetary
+        +currency_id: Integer
+    }
+    class AccreditationCertificate {
+        +code: Char
+        +issuing_body: Char
+        +valid_from: Date
+        +valid_until: Date
+        +action_import_scope()
+    }
+    class AccreditationScopeLine {
+        +code: Char
+    }
+    class SampleTest {
+        +status: Selection
+        +outsourcing_suggested: Boolean
+        +action_enter_result()
+    }
+    class TestResult {
+        +value: Float
+        +value_text: Char
+        +status: Selection
+        +action_sign()
+    }
+    Subcontractor "1" --> "0..*" SubcontractDispatch : receives
+    Subcontractor "1" *-- "0..*" SubcontractCost : charges by
+    Subcontractor "1" --> "0..*" AccreditationCertificate : accredited by
+    AccreditationCertificate "1" *-- "1..*" AccreditationScopeLine : contains
+    SubcontractDispatch "0..*" --> "1..*" SampleTest : carries
+    SampleTest "1" *-- "0..*" TestResult : measured as
+```
+
+## Figure 4.3.10.1 Regulatory catalog onboarding and compliance
+
+![Figure 4.3.10.1 Regulatory catalog onboarding and compliance](<final/Figure 4.3.10.1 Regulatory catalog onboarding and compliance.png>)
+
+Its classes and relations, as the build reads them:
+
+```mermaid
+classDiagram
+    class OnboardingSource {
+        +adapter: Char
+        +host: Char
+        +start_url: Char
+        +enabled: Boolean
+    }
+    class OnboardingOrganisation {
+        +external_key: Char
+        +name: Char
+        +tax_id: Char
+        +accreditation_code: Char
+    }
+    class OnboardingRun {
+        +name: Char
+        +state: Selection
+        +page_count: Integer
+        +skipped_count: Integer
+        +staged_count: Integer
+        +action_start()
+        +action_cancel()
+        +action_refresh_organisations()
+    }
+    class OnboardingSnapshot {
+        +url: Char
+        +content_type: Char
+        +checksum: Char
+        +fetched_at: Datetime
+    }
+    class OnboardingStagedRecord {
+        +kind: Selection
+        +action: Selection
+        +match_suggested: Boolean
+        +state: Selection
+        +reject_reason: Text
+        +action_confirm_match()
+        +action_accept()
+        +action_reject()
+        +action_reopen()
+    }
+    class AccreditationCertificate {
+        +code: Char
+        +valid_from: Date
+        +valid_until: Date
+        +action_import_scope()
+    }
+    class QualityRegistration {
+        +code: Char
+        +valid_from: Date
+        +valid_until: Date
+        +report_mark: Char
+    }
+    class ParameterMethod {
+        +default_unit: Char
+        +active: Boolean
+    }
+    class ReportTemplateVersion {
+        +language: Selection
+        +number: Integer
+        +state: Selection
+        +action_make_available()
+    }
+    OnboardingSource "1" *-- "0..*" OnboardingOrganisation : lists
+    OnboardingOrganisation "0..1" --> "0..*" OnboardingRun : collected by
+    OnboardingRun "1" *-- "0..*" OnboardingSnapshot : fetches
+    OnboardingSnapshot "1" --> "0..*" OnboardingStagedRecord : stages
+    OnboardingRun "1" *-- "0..*" OnboardingStagedRecord : produces
+    OnboardingStagedRecord "0..*" --> "0..1" AccreditationCertificate : promotes
+    OnboardingStagedRecord "0..*" --> "0..1" ParameterMethod : promotes
+    QualityRegistration "0..*" --> "0..*" ParameterMethod : covers
+    QualityRegistration "0..*" --> "0..*" ReportTemplateVersion : prints mark on
+```
+
+## Figure 4.3.11.1 Customer support, feedback and multi-channel notifications
+
+![Figure 4.3.11.1 Customer support, feedback and multi-channel notifications](<final/Figure 4.3.11.1 Customer support, feedback and multi-channel notifications.png>)
+
+Its classes and relations, as the build reads them:
+
+```mermaid
+classDiagram
+    class Customer {
+        +code: Char
+        +active: Boolean
+    }
+    class SaleOrder {
+        +order_status: Selection
+        +action_submit()
+    }
+    class SupportRequest {
+        +code: Char
+        +subject: Char
+        +status: Selection
+        +closed_at: Datetime
+        +portal_open()
+        +action_take()
+        +action_close()
+    }
+    class Rating {
+        +rating: Integer
+        +feedback: Text
+    }
+    class NotificationContact {
+        +partner_id: Integer
+        +contact_id: Integer
+    }
+    class MailMessageSubtype {
+        +code: Char
+        +name: Char
+        +mandatory: Boolean
+    }
+    class NotificationEventRecipient {
+        +role_id: Integer
+        +department_id: Integer
+    }
+    class NotificationPreference {
+        +channel: Selection
+        +enabled: Boolean
+    }
+    class MailNotification {
+        +notification_type: Selection
+        +notification_status: Selection
+    }
+    Customer "1" --> "0..*" SaleOrder : places
+    Customer "1" --> "0..*" SupportRequest : opens
+    SaleOrder "0..1" --> "0..*" SupportRequest : subject of
+    SaleOrder "1" --> "0..1" Rating : rated by
+    Customer "1" *-- "0..*" NotificationContact : routes to
+    MailMessageSubtype "1" *-- "0..*" NotificationEventRecipient : targets
+    MailMessageSubtype "1" --> "0..*" NotificationPreference : configured by
+    MailMessageSubtype "1" --> "0..*" MailNotification : triggers
+    NotificationContact "0..*" --> "0..*" MailNotification : receives
+```
+
+## Figure 4.3.12.1 Medilab Mobile devices, offline handover and push delivery
+
+![Figure 4.3.12.1 Medilab Mobile devices, offline handover and push delivery](<final/Figure 4.3.12.1 Medilab Mobile devices, offline handover and push delivery.png>)
+
+Its classes and relations, as the build reads them:
+
+```mermaid
+classDiagram
+    class LaboratoryDevice {
+        +name: Char
+        +platform: Selection
+        +last_seen_at: Datetime
+        +revoked_at: Datetime
+        +action_revoke()
+    }
+    class MobileDevice {
+        +token: Char
+        +platform: Selection
+        +last_seen_at: Datetime
+        +active: Boolean
+        +turn_off()
+    }
+    class PushDelivery {
+        +status: Selection
+        +sent_at: Datetime
+        +error: Text
+    }
+    class HandoverRecord {
+        +code: Char
+        +status: Selection
+        +handed_over_at: Datetime
+        +signed_at: Datetime
+        +action_sign()
+    }
+    class Sample {
+        +code: Char
+        +status: Selection
+        +condition: Selection
+        +action_receive()
+    }
+    class Task {
+        +action: Char
+        +status: Selection
+        +deadline: Datetime
+        +action_claim()
+        +action_done()
+    }
+    class TestResult {
+        +value: Float
+        +value_text: Char
+        +status: Selection
+        +action_sign()
+    }
+    LaboratoryDevice "1" --> "0..1" MobileDevice : binds push
+    MobileDevice "1" --> "0..*" PushDelivery : receives
+    MobileDevice "0..1" --> "0..*" HandoverRecord : signs
+    HandoverRecord "0..*" --> "1..*" Sample : hands over
+    Sample "1" --> "0..*" Task : tracked by
+    Sample "1" --> "0..*" TestResult : measured as
+```
+
 ## Related documents
 
 - [State diagrams](../state-diagram/readme.md)

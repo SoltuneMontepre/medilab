@@ -164,11 +164,13 @@ function drawio(graph, name) {
 
 const drawings = join(here, "drawio");
 if (process.argv.includes("--drawio")) {
-  const readme = readFileSync(join(here, "readme.md"), "utf8");
+  const readme = readFileSync(join(here, "readme.md"), "utf8").replace(/\r\n/g, "\n");
   const elk = loadElk();
   mkdirSync(drawings, { recursive: true });
   for (const [, name, block] of readme.matchAll(/^## (Figure .+)\n[^`]*?```mermaid\n([\s\S]*?)```/gm)) {
-    writeFileSync(join(drawings, `${name}.drawio`), drawio(straighten(await elk.layout(parse(block))), name));
+    const target = join(drawings, `${name}.drawio`);
+    if (existsSync(target) && !process.argv.includes("--all")) continue;
+    writeFileSync(target, drawio(straighten(await elk.layout(parse(block))), name));
   }
 }
 
