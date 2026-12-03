@@ -338,7 +338,7 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
             empty_preload = SimulationPreload(
                 window=(window_start, window_end),
                 usable_until={},
-                held_machines=set(),
+                held_machines={},
                 closures=self.env[MODEL_LOCATION_UNAVAILABILITY].sudo().browse(),
                 working={},
                 busy=bookings.browse(),
@@ -354,7 +354,10 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
         all_machines.service_ids.fetch(["machine_id", "kind", "service_date", "downtime_start", "downtime_end"])
         usable_until = cast("dict[int, datetime]", {machine.id: machine._usable_until() for machine in all_machines})
         held_bookings = (
-            bookings.search_fetch(Domain("machine_id", "in", all_machines.ids) & held_past_end(now), ["machine_id"])
+            bookings.search_fetch(
+                Domain("machine_id", "in", all_machines.ids) & held_past_end(now),
+                ["machine_id", "overrun_state", "estimated_end"],
+            )
             if all_machines
             else bookings.browse()
         )
@@ -375,7 +378,12 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
         preload = SimulationPreload(
             window=(window_start, window_end),
             usable_until=usable_until,
-            held_machines=set(held_bookings.machine_id.ids),
+            held_machines={
+                machine.id: held_bookings.filtered(
+                    lambda booking, machine=machine: booking.machine_id == machine
+                )._held_until(now)
+                for machine in held_bookings.machine_id
+            },
             closures=closures,
             working=working,
             busy=busy,

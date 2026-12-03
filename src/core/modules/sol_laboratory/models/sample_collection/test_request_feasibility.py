@@ -2,6 +2,7 @@ from datetime import date
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
+from odoo.fields import Domain
 from odoo.tools import SQL
 from odoo.tools.misc import format_date
 
@@ -16,16 +17,20 @@ from odoo.addons.sol_laboratory.constants.feasibility import (
     REASON_NO_EQUIPMENT,
     REASON_NOT_BEFORE_DATE,
     REASON_ORDER_INCOMPLETE,
+    REASON_OVERRUN_UNESTIMATED,
     REASON_SUBCONTRACTOR_UNAVAILABLE,
 )
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_DEPARTMENT,
+    MODEL_MACHINE_BOOKING,
+    MODEL_MACHINE_METHOD,
     MODEL_PARAMETER_METHOD,
     MODEL_QUALITY_REGISTRATION,
     MODEL_RES_CONFIG_SETTINGS,
     MODEL_SAMPLE_TEST,
     MODEL_TEST_REQUEST,
 )
+from odoo.addons.sol_laboratory.models.testing.machine_booking import HELD_INDEFINITELY, held_past_end
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_test_request as TestRequestFeasibilityBase
@@ -101,9 +106,29 @@ class TestRequestFeasibility(models.Model, TestRequestFeasibilityBase):
         result["earliest_date"] = self._earliest_simulated_return(simulated)
         if answer_date and answer_date < today:
             result.update(in_time=ANSWER_NO, in_time_reason=REASON_DATE_PASSED)
+        elif simulated["missing"] and self._held_without_estimate([way for _key, way, _sample_type in items]):
+            result.update(in_time=ANSWER_UNKNOWN, in_time_reason=REASON_OVERRUN_UNESTIMATED, earliest_date=False)
         elif simulated["missing"] or not self._finishes_by(simulated, answer_date):
             result.update(in_time=ANSWER_NO, in_time_reason=REASON_NOT_BEFORE_DATE)
         return result
+
+    @api.model
+    def _held_without_estimate(self, ways):
+        """True when a measurement past its end holds a machine of the ways' methods and no estimate of its end is
+        approved, so no date can be offered for them yet."""
+        methods = self.env[MODEL_PARAMETER_METHOD].concat(*ways).sudo().method_id
+        machines = self.env[MODEL_MACHINE_METHOD].sudo().search([("method_id", "in", methods.ids)]).machine_id
+        if not machines:
+            return False
+        now = fields.Datetime.now()
+        held = (
+            self.env[MODEL_MACHINE_BOOKING].sudo().search(Domain("machine_id", "in", machines.ids) & held_past_end(now))
+        )
+        return any(
+            held.filtered(lambda booking, machine=machine: booking.machine_id == machine)._held_until(now)
+            == HELD_INDEFINITELY
+            for machine in held.machine_id
+        )
 
     @api.model
     def _feasibility_reason_text(self, code, earliest_date=None):
@@ -133,6 +158,10 @@ class TestRequestFeasibility(models.Model, TestRequestFeasibilityBase):
                 "The order is incomplete: give every line a sample type and a way of testing, and the pickup day."
             ),
             REASON_LAB_DATA_INCOMPLETE: _("The laboratory's data is incomplete. Ask the administrator."),
+            REASON_OVERRUN_UNESTIMATED: _(
+                "A machine the order needs is held by a measurement past its time, and the laboratory has not "
+                "estimated when it ends. Ask the head of department."
+            ),
         }
         return texts.get(code, False)
 

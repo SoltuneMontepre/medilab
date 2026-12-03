@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_machine_booking_overrun_estimate_form" model="ir.ui.view">
+        <field name="name">medilab.machine.booking.overrun.estimate.form</field>
+        <field name="model">medilab.machine.booking.overrun.estimate</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="can_review" invisible="1" />
+                <div class="alert alert-info" role="status" invisible="can_review">
+                    The head of department reviews your estimate. Until it is approved, orders that need this machine are not yet assessable.
+                </div>
+                <div class="alert alert-info" role="status" invisible="not can_review">
+                    The plan and the order answers hold the machine until the end you approve.
+                </div>
+                <group>
+                    <field name="booking_id" readonly="1" string="Measurement" />
+                    <field name="estimated_end" invisible="cannot_estimate" required="not cannot_estimate" />
+                    <div class="d-flex flex-wrap gap-2" colspan="2" invisible="cannot_estimate">
+                        <button name="action_pick" type="object" string="In 1 hour" class="btn-secondary btn-sm" context="{'pick_minutes': 60}" />
+                        <button name="action_pick" type="object" string="In 2 hours" class="btn-secondary btn-sm" context="{'pick_minutes': 120}" />
+                        <button name="action_pick" type="object" string="In 4 hours" class="btn-secondary btn-sm" context="{'pick_minutes': 240}" />
+                        <button name="action_pick" type="object" string="In 1 day" class="btn-secondary btn-sm" context="{'pick_minutes': 1440}" />
+                    </div>
+                    <field name="cannot_estimate" string="Cannot Estimate Yet" />
+                    <field name="note" placeholder="Why the measurement runs on" />
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Approve Estimate" class="btn-primary" invisible="not can_review or cannot_estimate" />
+                    <button name="action_confirm" type="object" string="Mark End Unknown" class="btn-primary" invisible="not can_review or not cannot_estimate" />
+                    <button name="action_confirm" type="object" string="Submit Estimate" class="btn-primary" invisible="can_review" />
+                    <button special="cancel" string="Discard" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
