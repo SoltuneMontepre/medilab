@@ -20,7 +20,7 @@ class TestRevisionApplyChecks(PlanRevisionCase):
         self.revision = self.open_revision()
         self.assertEqual((self.z.starts_at, self.y.starts_at), (WEDNESDAY, AFTERNOON))
 
-    def test_a_tester_no_longer_authorized_refuses_the_revision(self):
+    def test_a_tester_no_longer_authorized_applies_nothing_and_replaces_the_revision(self):
         # The Lab Head removes the authorization in a transaction the recalculation has not followed yet, as when it
         # commits while the head approves.
         self.env.flush_all()
@@ -33,11 +33,11 @@ class TestRevisionApplyChecks(PlanRevisionCase):
         )
         self.env.invalidate_all()
 
-        with self.assertRaises(UserError):
-            self.revision.with_user(self.head.user_id).action_approve()
+        action = self.revision.with_user(self.head.user_id).action_approve()
 
+        self.assertEqual(action["params"]["type"], "warning")
         self.assertEqual((self.z.starts_at, self.y.starts_at), (WEDNESDAY, AFTERNOON))
-        self.assertEqual(self.revision.status, "proposed")
+        self.assertEqual(self.revision.status, "cancelled")
 
     def test_removing_an_authorization_recalculates_the_plan_and_drops_the_revision(self):
         self.env[MODEL_PARAMETER_AUTHORIZATION].search(
@@ -49,12 +49,12 @@ class TestRevisionApplyChecks(PlanRevisionCase):
             self.revision.with_user(self.head.user_id).action_approve()
         self.assertEqual((self.z.starts_at, self.y.starts_at), (WEDNESDAY, AFTERNOON))
 
-    def test_a_booking_moved_after_the_revision_refuses_it(self):
+    def test_a_booking_moved_after_the_revision_applies_nothing_and_replaces_the_revision(self):
         moved = WEDNESDAY.replace(hour=13)
         self.y._set({"starts_at": moved, "ends_at": moved + (self.y.ends_at - self.y.starts_at)})
 
-        with self.assertRaises(UserError):
-            self.revision.with_user(self.head.user_id).action_approve()
+        action = self.revision.with_user(self.head.user_id).action_approve()
 
+        self.assertEqual(action["params"]["type"], "warning")
         self.assertEqual(self.y.starts_at, moved)
-        self.assertEqual(self.revision.status, "proposed")
+        self.assertEqual(self.revision.status, "cancelled")
