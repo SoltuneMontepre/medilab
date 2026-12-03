@@ -20,6 +20,7 @@ from odoo.addons.sol_laboratory.constants.models import (
 )
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_TASK_REMINDER, EVENT_TEST_REPORT_ISSUED
 from odoo.addons.sol_laboratory.constants.settings import DEFAULT_RETENTION_DAYS, NOTIFICATION_RETENTION_PARAMETER
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 
 @tagged("post_install", "-at_install")
@@ -89,7 +90,7 @@ class TestStaffInboxDefault(TransactionCase):
 
     def test_a_notice_in_the_application_raises_the_counter(self):
         staff = self.user("inbox.default.inbox", self.internal)
-        before = staff.partner_id._get_needaction_count()
+        before = assert_instance(staff.partner_id._get_needaction_count(), int)
         notification = self.notification(self.raise_notice(staff, EVENT_TASK_REMINDER), staff)
         self.assertEqual((notification.notification_type, notification.is_read), ("inbox", False))
         self.assertEqual(staff.partner_id._get_needaction_count(), before + 1)
