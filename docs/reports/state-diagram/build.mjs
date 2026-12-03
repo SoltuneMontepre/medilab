@@ -271,6 +271,20 @@ function routed(container) {
   return (container.lines ??= route(container));
 }
 
+function sidesOf(container, sides = new Map()) {
+  const states = (container.children ?? []).filter((child) => child.kind === "state");
+  const sideOf = (id, point) => {
+    const state = states.find((candidate) => candidate.id === id);
+    if (!state) return undefined;
+    return point.x === state.x ? "left" : point.x === state.x + state.width ? "right" : point.y === state.y ? "top" : "bottom";
+  };
+  for (const [edge, points] of routed(container)) {
+    sides.set(edge.id, { source: sideOf(edge.sources[0], points[0]), target: sideOf(edge.targets[0], points[points.length - 1]) });
+  }
+  for (const child of container.children ?? []) if (child.children) sidesOf(child, sides);
+  return sides;
+}
+
 /** The layout as a draw.io file: every frame, state, dot and line as a cell that can be moved by hand. */
 function drawio(graph, name) {
   const escape = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -332,16 +346,18 @@ function drawio(graph, name) {
 
 const drawings = join(here, "drawio");
 if (process.argv.includes("--drawio")) {
-  const readme = readFileSync(join(here, "readme.md"), "utf8");
+  const readme = readFileSync(join(here, "readme.md"), "utf8").replace(/\r\n/g, "\n");
   const elk = loadElk();
   mkdirSync(drawings, { recursive: true });
   for (const [, name, block] of readme.matchAll(/^## (Figure .+)\n+```mermaid\n([\s\S]*?)```/gm)) {
+    const target = join(drawings, `${name}.drawio`);
+    if (existsSync(target) && !process.argv.includes("--all")) continue;
     // Lay out twice: the first layout shows on which side each line meets a state, and the second keeps those
     // sides while it centres the lines on them. Keep the second unless it makes more lines cross or run
     // through labels.
     const first = await elk.layout(parse(block));
     const second = await elk.layout(parse(block, sidesOf(first)));
-    writeFileSync(join(drawings, `${name}.drawio`), drawio(conflicts(second) <= conflicts(first) ? second : first, name));
+    writeFileSync(target, drawio(conflicts(second) <= conflicts(first) ? second : first, name));
   }
 }
 

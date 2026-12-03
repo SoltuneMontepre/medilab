@@ -249,6 +249,114 @@ flowchart TD
     end
 ```
 
+## Figure 4.3.9.3 Subcontract dispatch and outsourced test
+
+```mermaid
+flowchart TD
+    classDef start fill:#000,stroke:#000
+    classDef stop stroke:#000
+    subgraph dispatch ["Subcontract dispatch"]
+        ds(( )):::start -->|Head creates the dispatch| Draft(Draft)
+        Draft -->|Sample delivery staff sends| Sent(Sent)
+        Sent -->|Subcontractor confirms receipt| Received(Received)
+        Draft -->|Head cancels before sending| DCancelled(Cancelled)
+        Sent -->|Cancelled or delivery fails| DCancelled
+        Received --> de((( ))):::stop
+        DCancelled --> de
+    end
+    subgraph outsourced ["Outsourced sample test"]
+        os(( )):::start -->|Department receives the sample| Waiting(Waiting)
+        Waiting -->|Head outsources the test| Outsourced(Outsourced)
+        Outsourced -->|Subcontractor enters the result| Entered(Result entered)
+        Entered -->|Head rejects with a reason| Outsourced
+        Entered -->|Head approves the result| Approved(Approved)
+        Outsourced -->|Request is cancelled| TCancelled(Cancelled)
+        Approved --> oe((( ))):::stop
+        TCancelled --> oe
+    end
+```
+
+## Figure 4.3.10.3 Collection run, staged record and report template
+
+```mermaid
+flowchart TD
+    classDef start fill:#000,stroke:#000
+    classDef stop stroke:#000
+    subgraph run ["Collection run"]
+        rs(( )):::start -->|Administrator creates the run| RDraft(Draft)
+        RDraft -->|Administrator starts the run| Running(Running)
+        Running -->|Every page finishes| Done(Done)
+        Running -->|Crawl fails| Failed(Failed)
+        Running -->|Administrator cancels| RCancelled(Cancelled)
+        Done --> re((( ))):::stop
+        Failed --> re
+        RCancelled --> re
+    end
+    subgraph staged ["Staged record"]
+        ss(( )):::start -->|Run stages a candidate| Review(To review)
+        Review -->|Reviewer accepts| Accepted(Accepted)
+        Review -->|Reviewer rejects with a reason| Rejected(Rejected)
+        Rejected -->|Administrator reopens| Review
+        Review -->|Newer run replaces it| Superseded(Superseded)
+        Accepted --> se((( ))):::stop
+        Rejected --> se
+        Superseded --> se
+    end
+    subgraph template ["Report template version"]
+        ts(( )):::start -->|Administrator creates a version| TDraft(Draft)
+        TDraft -->|Validated in ONLYOFFICE| Available(Available)
+        Available -->|Administrator archives| Archived(Archived)
+        Archived --> te((( ))):::stop
+    end
+```
+
+## Figure 4.3.11.3 Support request and customer email delivery
+
+```mermaid
+flowchart TD
+    classDef start fill:#000,stroke:#000
+    classDef stop stroke:#000
+    subgraph support ["Support request"]
+        ss(( )):::start -->|Customer opens the request| Open(Open)
+        Open -->|Sales replies| Answered(Answered)
+        Answered -->|Customer writes again| Open
+        Open -->|Sales closes| Closed(Closed)
+        Answered -->|Sales closes| Closed
+        Closed --> se((( ))):::stop
+    end
+    subgraph email ["Customer email address"]
+        es(( )):::start -->|Customer registers or confirms| Active(Active)
+        Active -->|Mandatory email bounces| Bounced(Bounced)
+        Bounced -->|Sales updates address| Corrected(Corrected)
+        Corrected -->|Customer opens confirmation link| Active
+        Active --> ee((( ))):::stop
+    end
+```
+
+## Figure 4.3.12.3 Push delivery and mobile device token
+
+```mermaid
+flowchart TD
+    classDef start fill:#000,stroke:#000
+    classDef stop stroke:#000
+    subgraph push ["Push delivery"]
+        ps(( )):::start -->|Event queues a notification| Pending(Pending)
+        Pending -->|FCM accepts the message| Sent(Sent)
+        Pending -->|Device signed out or revoked| Skipped(Skipped)
+        Pending -->|FCM returns an error| PFailed(Failed)
+        PFailed -->|Retry succeeds| Sent
+        Sent --> pe((( ))):::stop
+        Skipped --> pe
+        PFailed --> pe
+    end
+    subgraph token ["Mobile device token"]
+        ts(( )):::start -->|App registers FCM token| Active(Active)
+        Active -->|Sign-out, revoke or invalid token| TurnedOff(Turned off)
+        TurnedOff -->|App registers new token| Active
+        TurnedOff --> te((( ))):::stop
+    end
+```
+
 ## Related documents
 
 - [Sequence diagrams](../sequence-diagram/readme.md)
