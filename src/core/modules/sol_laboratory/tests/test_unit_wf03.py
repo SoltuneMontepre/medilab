@@ -427,7 +427,7 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
 
         with self.assertRaisesRegex(
             UserError,
-            f"^{escaped(self.fast.display_name)} is not free for {escaped(booking.display_name)} at that time.$",
+            f"^{escaped(self.fast.display_name)} is not free for {escaped(booking.display_name)} at that time. The earliest free time is .+$",
         ):
             booking.with_user(self.tester.user_id).write({"starts_at": other.starts_at + SLOT})
 
@@ -441,7 +441,21 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
 
         with self.assertRaisesRegex(
             UserError,
-            f"^{escaped(self.room.display_name)} is not free for {escaped(booking.display_name)} at that time.$",
+            f"^{escaped(self.room.display_name)} is not free for {escaped(booking.display_name)} at that time. The earliest free time is .+$",
+        ):
+            booking.with_user(self.head.user_id).write({"starts_at": later})
+
+        self.assertEqual(self.graph(self.test), before)
+
+    def test_a_refused_move_says_so_when_its_room_is_taken_for_all_the_days_ahead(self):
+        booking = self.booked()
+        later = MONDAY + timedelta(hours=2)
+        self.book(self.room, later, hours=15 * 24)
+        before = self.graph(self.test)
+
+        with self.assertRaisesRegex(
+            UserError,
+            f"^{escaped(self.room.display_name)} is not free for {escaped(booking.display_name)} at that time. No free time was found in the next 14 days.$",
         ):
             booking.with_user(self.head.user_id).write({"starts_at": later})
 
@@ -453,7 +467,7 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
 
         with self.assertRaisesRegex(
             UserError,
-            f"^{escaped(self.tester.display_name)} is not free for {escaped(booking.display_name)} at that time.$",
+            f"^{escaped(self.tester.display_name)} is not free for {escaped(booking.display_name)} at that time. The earliest free time is .+$",
         ):
             booking.with_user(self.tester.user_id).write({"starts_at": EVENING})
 

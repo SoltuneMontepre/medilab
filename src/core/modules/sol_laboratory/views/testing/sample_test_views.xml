@@ -47,9 +47,10 @@
                         string="Cancel Test"
                         class="btn-danger"
                         context="{'default_sample_test_id': id}"
-                        invisible="status not in ('waiting', 'assigned', 'testing')"
+                        invisible="not can_cancel"
                         groups="sol_laboratory.group_permission_sample_test_edit_all"
                     />
+                    <field name="can_cancel" invisible="1" />
                     <button
                         name="%(action_medilab_sample_test_urgent_mark)d"
                         type="action"
@@ -242,6 +243,7 @@
                                         name="action_cancel"
                                         type="object"
                                         string="Cancel"
+                                        confirm="Cancel this booking? Its sample test goes back to the plan to be booked again."
                                         invisible="status != 'scheduled'"
                                     />
                                 </list>

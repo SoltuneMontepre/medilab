@@ -73,7 +73,8 @@ class TestUnitWf04(ResultCase):
         view = self.as_person(self.env[MODEL_SAMPLE_TEST], self.head).get_view(view_type="form")
         arch = etree.fromstring(view["arch"])
         (button,) = assert_instance(arch.xpath("//header/button[@string='Cancel Test']"), list)
-        return not safe_eval(button.get("invisible", "False"), {"status": test.status})
+        can_cancel = self.as_person(test, self.head).can_cancel
+        return not safe_eval(button.get("invisible", "False"), {"can_cancel": can_cancel})
 
     def sent_messages(self, result):
         return self.env["mail.message"].search(
@@ -169,6 +170,15 @@ class TestUnitWf04(ResultCase):
 
     def test_wf04_02_a_value_on_the_limit_is_sent_and_keeps_its_warning(self):
         self.assert_sent_by_the_tester(0.010, "0.010 mg/L is within 10% of the regulation limit 0.010 mg/L.")
+
+    def test_wf04_02_a_result_without_a_value_is_refused_before_a_signing_code_is_asked(self):
+        result = self.enter()
+        result.sudo().write({"value": False, "value_text": False})
+
+        message = self.refusal(self.as_person(result, self.tester).action_request_sign)
+
+        self.assertEqual(message, "Enter the result as a number or as a text.")
+        self.assertEqual(result.status, "none")
 
     def test_wf04_03_the_tester_cannot_withdraw_their_signature_of_an_approved_result(self):
         result = self.enter()

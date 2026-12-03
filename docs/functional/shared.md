@@ -99,6 +99,7 @@ Acceptance criteria:
 - The signature record shows the signer, role, time and document version for every level.
 - A person signs without drawing their signature again, and the printed document shows it; replacing it later leaves documents signed before unchanged.
 - Signing without a signature image, without a signing authenticator or without a current authenticator code is refused; within the confirmation window on the same browser or phone, no code is asked again.
+- What refuses a signature anyway, such as a result without a value, is refused before the code is asked.
 - A person who signed one level of a document version cannot sign another level of it, except a Head of Department approving a result they entered.
 - Changing a chain leaves the levels of a document whose signing has started unchanged.
 - A holder of a higher level's role can sign a lower level in their own name, and then cannot sign their own level of that version.

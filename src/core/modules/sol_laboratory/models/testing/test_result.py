@@ -469,8 +469,23 @@ class TestResult(models.Model, TestResultBase):
         self._approval_start()
         self._approval_set_state(STATE_REQUESTED)
 
+    def action_request_sign(self):
+        self.ensure_one()
+        self._check_signable()
+        return super().action_request_sign()
+
     def action_sign(self):
         self.ensure_one()
+        self._check_signable()
+        sending = self.status == STATE_NONE
+        signed = super().action_sign()
+        if sending:
+            # Sending the result ends its measurement, unless the tester marked it finished before.
+            self._release_machine()
+        return signed
+
+    def _check_signable(self):
+        """Refuse a result that cannot be sent or approved as it is, before a signing code is asked."""
         if self.status == STATE_NONE:
             test = self.sudo().sample_test_id
             if test.status != test._work_status():
@@ -493,12 +508,6 @@ class TestResult(models.Model, TestResultBase):
                     "Assess the result against the regulation as pass, fail or insufficient basis before approving it."
                 )
             )
-        sending = self.status == STATE_NONE
-        signed = super().action_sign()
-        if sending:
-            # Sending the result ends its measurement, unless the tester marked it finished before.
-            self._release_machine()
-        return signed
 
     def action_use_suggestion(self):
         """The tester confirms the text suggested for a value below the LOD or LOQ, in each language the report may be

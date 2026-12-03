@@ -17019,6 +17019,11 @@ msgstr ""
 "thí nghiệm."
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__can_cancel
+msgid "Can Cancel"
+msgstr "Có thể hủy"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__can_enter_result
 msgid "Can Enter Result"
 msgstr "Có thể nhập kết quả"
@@ -22721,3 +22726,37 @@ msgstr "Danh mục hồ sơ pháp lý"
 #. module: sol_laboratory
 msgid "Sampling Requirements of Methods"
 msgstr "Yêu cầu lấy mẫu theo phương pháp thử"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking.py:0
+msgid "The earliest free time is %s."
+msgstr "Thời điểm rảnh sớm nhất là %s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking.py:0
+msgid "No free time was found in the next %s days."
+msgstr "Không có thời điểm rảnh nào trong %s ngày tới."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "Cancel this booking? Its sample test goes back to the plan to be booked again."
+msgstr "Hủy lịch đặt máy này? Chỉ tiêu của mẫu trở lại kế hoạch để được đặt lịch lại."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
+msgid ""
+"The way of testing of %s has no duration, so it cannot be booked. Ask an "
+"administrator to give it one."
+msgstr ""
+"Cách thử của %s chưa có thời lượng nên chưa đặt lịch được. Hãy nhờ quản trị viên "
+"nhập thời lượng."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
+msgid "%s has no way of testing yet, so it cannot be booked."
+msgstr "%s chưa có cách thử nên chưa đặt lịch được."

@@ -523,7 +523,11 @@ class SaleOrder(models.Model, SaleOrderBase):
         return True
 
     def _cancel_laboratory_documents(self):
-        """Cancel the test request and everything under it, once that model exists."""
+        """Cancel each order's test request with its samples, sample tests and tasks. A request that is finished stays
+        as it is."""
+        for request in self.sudo().test_request_id:
+            if "cancelled" in request._next_statuses():
+                request.action_cancel()
 
     def _laboratory_blocks_cancellation(self):
         """True once a test of the order's request is approved."""

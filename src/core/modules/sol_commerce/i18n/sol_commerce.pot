@@ -8461,3 +8461,9 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.expected_sampling
 msgid "Sample amount"
 msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/test_request.py:0
+msgid "A test request comes from a confirmed order. Confirm the order to create it."
+msgstr ""
