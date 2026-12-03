@@ -108,6 +108,34 @@ jobs:
           bash -n tools/scripts/check_origin_isolation.sh
           python3 -m unittest discover -s tools/scripts -p test_origin_isolation.py
 
+  cluster:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Detect relevant changes
+        id: filter
+        uses: dorny/paths-filter@v4
+        with:
+          filters: |
+            relevant:
+              - "infra/cluster/**"
+              - "tools/infrastructure/cluster/**"
+              - ".github/workflows/ci.infra.yml"
+
+      - name: Install test dependencies
+        if: steps.filter.outputs.relevant == 'true' || github.event_name == 'workflow_dispatch'
+        run: 'python3 -m pip install --only-binary :all: PyYAML==6.0.3'
+
+      - name: Check the route order
+        if: steps.filter.outputs.relevant == 'true' || github.event_name == 'workflow_dispatch'
+        run: python3 -m unittest discover -s tools/infrastructure/cluster -p 'test_*.py' -v
+
   onlyoffice:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -220,7 +248,7 @@ jobs:
         run: python3 -m unittest discover -s tools/cloudbeaver -p test_kubernetes.py -v
 
   infrastructure:
-    needs: [terraform, ansible, onlyoffice, cloudbeaver]
+    needs: [terraform, ansible, cluster, onlyoffice, cloudbeaver]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 2
@@ -229,10 +257,11 @@ jobs:
         env:
           TERRAFORM: ${{ needs.terraform.result }}
           ANSIBLE: ${{ needs.ansible.result }}
+          CLUSTER: ${{ needs.cluster.result }}
           ONLYOFFICE: ${{ needs.onlyoffice.result }}
           CLOUDBEAVER: ${{ needs.cloudbeaver.result }}
         run: |
-          if [ "$TERRAFORM" != success ] || [ "$ANSIBLE" != success ] || [ "$ONLYOFFICE" != success ] || [ "$CLOUDBEAVER" != success ]; then
-            echo "::error::terraform=$TERRAFORM ansible=$ANSIBLE onlyoffice=$ONLYOFFICE cloudbeaver=$CLOUDBEAVER."
+          if [ "$TERRAFORM" != success ] || [ "$ANSIBLE" != success ] || [ "$CLUSTER" != success ] || [ "$ONLYOFFICE" != success ] || [ "$CLOUDBEAVER" != success ]; then
+            echo "::error::terraform=$TERRAFORM ansible=$ANSIBLE cluster=$CLUSTER onlyoffice=$ONLYOFFICE cloudbeaver=$CLOUDBEAVER."
             exit 1
           fi

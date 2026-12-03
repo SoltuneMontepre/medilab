@@ -8,5 +8,6 @@ from . import (
     notification_preference,
     push_delivery,
     res_partner,
+    res_users,
     scheduled_job,
 )

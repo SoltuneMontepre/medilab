@@ -54,7 +54,10 @@ class TestPersonUser(PeopleCase):
         self.assertTrue({role.group_id, self.permissions("person.read.all").group_id, export} <= set(user.group_ids))
 
         self.chemist.write({"role_ids": [Command.clear()], "permission_ids": [Command.clear()]})
-        self.assertEqual(user.group_ids, self.env.ref("base.group_user") | export)
+        self.assertEqual(
+            user.group_ids,
+            self.env.ref("base.group_user") | self.env.ref("mail.group_mail_notification_type_inbox") | export,
+        )
 
     def test_direct_permission_adds_to_the_permissions_of_roles(self):
         role = self.reader
@@ -88,7 +91,9 @@ class TestPersonUser(PeopleCase):
 
         self.chemist.unlink()
 
-        self.assertEqual(user.group_ids, self.env.ref("base.group_user"))
+        self.assertEqual(
+            user.group_ids, self.env.ref("base.group_user") | self.env.ref("mail.group_mail_notification_type_inbox")
+        )
 
     def test_people_of_a_department_are_listed_on_it(self):
         self.assertEqual(

@@ -52,7 +52,9 @@ class TestPersonEmployee(PeopleCase):
         self.chemist.employee_id.unlink()
 
         self.assertFalse(self.chemist.exists())
-        self.assertEqual(user.group_ids, self.env.ref("base.group_user"))
+        self.assertEqual(
+            user.group_ids, self.env.ref("base.group_user") | self.env.ref("mail.group_mail_notification_type_inbox")
+        )
 
     def test_deleting_a_person_keeps_their_employee(self):
         employee = self.chemist.employee_id

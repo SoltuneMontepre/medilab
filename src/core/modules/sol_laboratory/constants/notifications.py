@@ -4,6 +4,10 @@ CHANNEL_POPUP = "popup"
 CHANNEL_EMAIL = "email"
 CHANNEL_PUSH = "push"
 CHANNELS = (CHANNEL_POPUP, CHANNEL_EMAIL, CHANNEL_PUSH)
+# The bus message by which Odoo's web client adds a message to the inbox, counts it and pops it up.
+INBOX_BUS_NOTIFICATION = "mail.message/notification"
+# Odoo's job that sends the queued pushes to browsers.
+WEB_PUSH_CRON = "mail.ir_cron_web_push_notification"
 EVENT_TASK_REMINDER = "task.reminder"
 EVENT_LOCATION_BOOKING_REMINDER = "location_booking.reminder"
 EVENT_SAMPLE_INSUFFICIENT = "sample.insufficient"

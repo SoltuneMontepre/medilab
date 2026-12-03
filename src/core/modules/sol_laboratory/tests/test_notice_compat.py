@@ -43,7 +43,14 @@ class TestNoticeCompatibility(TransactionCase):
     @classmethod
     def account(cls, name, parent, group, partner=None):
         login = f"compat.{name.lower()}"
-        values = {"name": name, "login": login, "email": f"{login}@example.com", "group_ids": [(6, 0, group.ids)]}
+        # Old code wrote e-mailed rows; an internal user notified in the application gets inbox rows instead.
+        values = {
+            "name": name,
+            "login": login,
+            "email": f"{login}@example.com",
+            "notification_type": "email",
+            "group_ids": [(6, 0, group.ids)],
+        }
         if partner:
             values["partner_id"] = partner.id
         user = cls.env["res.users"].create(values)

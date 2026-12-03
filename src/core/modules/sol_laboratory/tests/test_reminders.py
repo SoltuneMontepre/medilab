@@ -22,6 +22,7 @@ from odoo.addons.sol_laboratory.constants.notifications import (
     CHANNEL_POPUP,
     CHANNEL_PUSH,
     EVENT_TASK_REMINDER,
+    INBOX_BUS_NOTIFICATION,
     VIETNAM_ZONE,
 )
 
@@ -84,7 +85,7 @@ class TestReminders(SchedulingCase):
         self.assertEqual(pushes.mobile_device_id, self.device)
         self.assertEqual(len(pushes), 1)
         self.assertNotEqual(notification.notification_type, "inbox")
-        self.assertFalse([call for call in sent.call_args_list if call.args[:1] == ("mail.message/inbox",)])
+        self.assertFalse([call for call in sent.call_args_list if call.args[:1] == (INBOX_BUS_NOTIFICATION,)])
 
     def test_a_turned_off_event_notifies_nobody_and_turning_it_on_notifies_the_next_booking(self):
         first = self.booked(self.test)

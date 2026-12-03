@@ -33,6 +33,7 @@ from odoo.addons.sol_laboratory.constants.notifications import (
     CHANNEL_POPUP,
     CHANNEL_PUSH,
     EVENT_TASK_REMINDER,
+    INBOX_BUS_NOTIFICATION,
     VIETNAM_ZONE,
 )
 from odoo.addons.sol_laboratory.services.notice_text import notice_datetime
@@ -517,7 +518,9 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
         with freeze_time(at), patch.object(type(self.tester.user_id), "_bus_send") as sent:
             for _ in range(runs):
                 self.env[MODEL_SCHEDULED_JOB]._run_key(REMIND)
-        return [call.args[1]["message_id"] for call in sent.call_args_list if call.args[:1] == ("mail.message/inbox",)]
+        return [
+            call.args[1]["message_id"] for call in sent.call_args_list if call.args[:1] == (INBOX_BUS_NOTIFICATION,)
+        ]
 
     def reminders(self, booking):
         return self.env[MODEL_MAIL_MESSAGE].search(
