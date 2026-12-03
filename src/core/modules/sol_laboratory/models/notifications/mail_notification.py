@@ -16,6 +16,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MAIL_NOTIFICATION,
     MODEL_RES_CONFIG_SETTINGS,
 )
+from odoo.addons.sol_laboratory.constants.notifications import BREVO_CUSTOM_HEADER, BREVO_NOTIFICATION_TAG
 from odoo.addons.sol_laboratory.constants.settings import NOTICE_PORTAL_SINCE_PARAMETER
 from odoo.addons.sol_laboratory.services.document_code import document_code
 from odoo.addons.sol_laboratory.services.laboratory_api import api_datetime
@@ -285,10 +286,10 @@ class MailNotification(models.Model, MailNotificationBase):
         ).write({"status": "cancelled", "claimed_at": False})
 
     def _notification_for_brevo(self, event, email):
-        custom = event.get("X-Mailin-custom") or ""
-        if isinstance(custom, str) and custom.startswith("notification:"):
+        custom = event.get(BREVO_CUSTOM_HEADER) or ""
+        if isinstance(custom, str) and custom.startswith(BREVO_NOTIFICATION_TAG):
             try:
-                notification_id = int(custom.split(":", 1)[1])
+                notification_id = int(custom.removeprefix(BREVO_NOTIFICATION_TAG))
             except ValueError:
                 return self.browse()
             notification = self.browse(notification_id).exists()

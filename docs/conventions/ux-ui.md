@@ -49,7 +49,7 @@ The phone app follows the rules above and the web's patterns, adapted to a phone
 
 - **Navbar.** Every screen has the web's navbar on top in `$ml-primary`: the screen's title, its own actions as icons, and the notifications, marked while one is unread. A screen opened from another has a back arrow, and its title is the record's code; it never shows a full breadcrumb.
 - **Tabs.** The places a person goes to most are tabs at the bottom. A record opened from a tab hides the tab bar and returns to that tab.
-- **Menu.** The other apps are tiles of the Menu tab, as the web's app drawer shows them, above the person's account.
+- **Apps.** The other apps are one row of tiles at the top of the Tasks tab, as the web's app drawer lists them, each with a red count of what waits there for the person. The person's account is a tab of its own.
 - **Lists.** A list shows each record as a card of the web's kanban: its name with its status badge, then the facts that tell whether to act, each beside its icon; an overdue deadline is red. Filters are pills above the list. Pulling the list down reads it again, the next page is read when the person scrolls to the end, and an empty list says so under the icon of what it lists.
 - **Records.** A record's screen opens with its name, status badge and key facts, then white sheets of label and value rows, as the web's form sheet. Its actions stay in a bar at the bottom: at most two buttons, the main one first, and the others behind a "more" button. A row that opens another record or page is a link row with a chevron, never a button.
 - **Confirmations.** A step that confirms an action, such as signing or rejecting, rises as a bottom sheet that names what will change, with the confirming button and a grey cancel.

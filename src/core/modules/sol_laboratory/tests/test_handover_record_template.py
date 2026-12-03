@@ -9,6 +9,7 @@ from odoo.tests import tagged
 from .editing_service import use_editing_service
 from .report_case import CONVERSION, PDF, MemoryBucket
 from .request_case import RequestCase
+from .signing_ready import sign_shown
 from odoo.addons.sol_laboratory.constants.models import MODEL_REPORT_TEMPLATE
 from odoo.addons.sol_laboratory.constants.report_templates import (
     AVAILABLE,
@@ -82,7 +83,7 @@ class TestHandoverRecordTemplate(RequestCase):
         record = self.handover_for(self.sample)
         self.conversion.reset_mock()
 
-        record.action_sign(signature_png())
+        sign_shown(record, signature_png())
 
         self.conversion.assert_called_once()
         self.assertEqual(bytes(record.attachment_id.raw), PDF)
@@ -106,7 +107,7 @@ class TestHandoverRecordTemplate(RequestCase):
         template = self.available_template("en")
         record = self.handover_for(self.sample)
 
-        record.action_sign(b"signature-bytes")
+        sign_shown(record, b"signature-bytes")
 
         self.assertEqual(self.pictures(self.last_docx()), self.template_pictures(template))
         self.assertEqual(record.status, "signed")
@@ -116,7 +117,7 @@ class TestHandoverRecordTemplate(RequestCase):
         record = self.handover_for(self.sample)
         self.conversion.side_effect = ConversionUnavailable("down")
 
-        record.action_sign(signature_png())
+        sign_shown(record, signature_png())
 
         self.assertEqual(record.status, "signed")
         self.assertNotEqual(bytes(record.attachment_id.raw), PDF)

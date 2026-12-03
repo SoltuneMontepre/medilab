@@ -54,6 +54,20 @@ class TestRequestEstimate(models.Model, TestRequestEstimateBase):
         return planned.astimezone(zone).date() if isinstance(planned, datetime) else start.date() + timedelta(days=days)
 
     @api.model
+    def _return_date_after(self, day, margin):
+        """The first return date whose internal due date, the safety margin in working days before it, is not before
+        the day the testing finishes. Testing that finishes on a day off still needs the margin's working days after
+        it, so the date agrees with the check that counts the margin back."""
+        if not margin:
+            return day
+        candidate = self._date_after_working_days(day, margin)
+        for _tries in range(366):
+            if self._working_days_before(candidate, margin) >= day:
+                break
+            candidate += timedelta(days=1)
+        return candidate
+
+    @api.model
     def _working_days_before(self, day, days):
         """The day the given working days before the day, counting only the days of the company's working calendar."""
         tests = self.env[MODEL_SAMPLE_TEST]
@@ -95,7 +109,7 @@ class TestRequestEstimate(models.Model, TestRequestEstimateBase):
         if simulated["finish"]:
             days.append(tests._local_day(simulated["finish"]))
         margin = self.env[MODEL_RES_CONFIG_SETTINGS]._get_parameter("safety_margin_days")
-        candidates = [self._date_after_working_days(max(days), margin) if margin else max(days)] if days else []
+        candidates = [self._return_date_after(max(days), margin)] if days else []
         turnaround = turnaround_days and self._date_after_working_days(tests._local_day(start), turnaround_days)
         if turnaround:
             candidates.append(turnaround)
@@ -154,10 +168,13 @@ class TestRequestEstimate(models.Model, TestRequestEstimateBase):
             ] or self._date_after_working_days(self.env[MODEL_SAMPLE_TEST]._local_day(now), request.turnaround_days)
 
     def _finish_collections(self):
-        """Mark done the open sample collection tasks of requests none of whose samples are still expected."""
+        """Mark done the open sample collection tasks of requests none of whose samples are still expected or being
+        collected."""
         tasks = self.env[MODEL_TASK].sudo()
         task_type = self.env[MODEL_TASK_TYPE].sudo().search([("code", "=", SAMPLE_COLLECTION_CODE)], limit=1)
-        for request in self.sudo().filtered(lambda request: "expected" not in request.sample_ids.mapped("status")):
+        for request in self.sudo().filtered(
+            lambda request: not {"expected", "collecting"} & set(request.sample_ids.mapped("status"))
+        ):
             tasks.search(
                 [
                     ("document_model", "=", request._name),

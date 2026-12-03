@@ -50,7 +50,7 @@ The owner settled these points with the defaults the plan proposed.
 | 4 | Messages that name ways, parameters and subcontractors at the order line | Kept, since Sales needs them to choose another way; messages from the simulation give a reason group |
 | 5 | Who Sales contacts when an order cannot be performed | The head of department, outside the system |
 | 6 | "Can be met only by outsourcing named parameters" | Shown only to the laboratory; Sales sees that the laboratory cannot finish before the date |
-| 7 | Which date the expected return date is | As [Sales](../functional/ecommerce_module/features/sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22) states it |
+| 7 | Which date the expected return date is | As [Sales](../functional/ecommerce_module/features/sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22-us-s27) states it |
 | 8 | How a tester learns a proposed slot changed | A mark on the task and form, and an in-app notification; no push or e-mail |
 | 9 | Proposed slots in Medilab Mobile | Not shown; the phone shows approved bookings only |
 | 10 | A database constraint against a tester's overlapping bookings | Not now: approvals lock the tester and check at commit |

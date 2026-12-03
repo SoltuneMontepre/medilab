@@ -80,6 +80,7 @@ Acceptance criteria:
 - Assigning a task to a tester notifies them; claiming a task notifies nobody.
 - Approving a booking checks that the tester, every required location and a machine when required are available; an unavailable room blocks a booking without a machine too.
 - A tester moves their proposed booking to a free slot or another linked machine; the plan keeps it there, the head is notified, and the head approves it.
+- A slot that is not free is refused with a message naming the tester, machine or location that is taken and the earliest free time, or that none was found in the next 14 days.
 - A tester cannot propose a slot for another tester, nor for a booking that is not theirs.
 - A slot where the tester, the machine or a required location is taken is refused, and so is a machine not linked to the booking's testing method.
 - A sample test whose sample its department has not received, that is held for the customer's agreement or that is cancelled cannot be booked.

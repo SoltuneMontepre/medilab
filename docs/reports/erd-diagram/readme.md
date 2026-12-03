@@ -40,7 +40,7 @@ the line crossings of the Graphviz rendering of the overview.
 ## Reading the diagrams
 
 The symbols are those of the Chen column of the course slides *Chapter 4. High-Level Database Model*, which write
-many as `M`.
+many as `M`. The diagrams are black and white and carry no legend; this section is their key.
 
 - A rectangle is an entity: its English glossary name on top, its Vietnamese name below. A diamond is a relationship,
   labelled with the verb of the conceptual model.
@@ -53,9 +53,10 @@ many as `M`.
 - `1` or `M` next to an entity is the largest number of that entity in the relationship, seen from one entity on the
   other side. `M` on both sides is many-to-many. The smallest number, whether an entity must take part, is not drawn;
   [Relationships](#relationships) gives it.
-- In the overview, the fill colour gives the area. Signature and ChangeRequest are repeated as grey dashed copies next
-  to the areas that use them, so their lines stay short; a copy is the same entity.
-- In an area diagram, a grey entity belongs to another area and is drawn only for its relationships with this one.
+- A dashed rectangle is drawn elsewhere. In the overview, Signature and ChangeRequest are repeated as dashed copies
+  next to the areas that use them, so their lines stay short; a copy is the same entity. In an area diagram, a dashed
+  entity belongs to another area and is drawn only for its relationships with this one.
+- The overview does not mark the areas; the area diagrams show them.
 
 ## Scope
 
@@ -229,7 +230,7 @@ connected entities.
 | SampleCollection | Giao Nhận Mẫu | Testing | Strong | — | 7 | [Conceptual model](../../functional/conceptual-model.md#catalog-and-laboratory-work) |
 | Sample | Mẫu | Testing | Strong | — | 7 | [Conceptual model](../../functional/conceptual-model.md#catalog-and-laboratory-work) |
 | SampleTest | Chỉ Tiêu Của Mẫu | Testing | Composite | Sample + ParameterMethod | 7 | [Conceptual model](../../functional/conceptual-model.md#catalog-and-laboratory-work) |
-| SampleHandover | Bàn Giao Mẫu | Testing | Composite | Sample + Department | 4 | [Glossary](../../glossaries.md) |
+| SampleHandover | Bàn Giao Tới Phòng Ban | Testing | Composite | Sample + Department | 4 | [Glossary](../../glossaries.md) |
 | TestResult | Kết Quả Thử Nghiệm | Testing | Weak | SampleTest | 7 | [Conceptual model](../../functional/conceptual-model.md#catalog-and-laboratory-work) |
 | SampleReturn | Trả Mẫu | Testing | Strong | — | 7 | [Conceptual model](../../functional/conceptual-model.md#catalog-and-laboratory-work) |
 | TestReport | Phiếu Kết Quả | Testing | Strong | — | 7 | [Conceptual model](../../functional/conceptual-model.md#catalog-and-laboratory-work) |

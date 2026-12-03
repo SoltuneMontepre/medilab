@@ -28,12 +28,16 @@ class TestMedilabMobileChangeRequests(ChangeRequestCase, PhoneCalls):
         lab_head_me = self.answered(self.on_phone(self.lab_head, "GET", "/me"))
         tester_me = self.answered(self.on_phone(self.tester, "GET", "/me"))
         waiting = self.answered(self.on_phone(self.lab_head, "GET", "/change-requests?awaiting=me"))
+        lab_head_counts = self.answered(self.on_phone(self.lab_head, "GET", "/waiting"))
+        tester_counts = self.answered(self.on_phone(self.tester, "GET", "/waiting"))
         detail = self.answered(self.on_phone(self.lab_head, "GET", f"/change-requests/{change.id}"))
         doc = self.answered(self.on_phone(self.lab_head, "GET", f"/documents/medilab.change.request/{change.id}"))
 
         self.assertTrue(lab_head_me["can"]["sign_change_requests"])
         self.assertFalse(tester_me["can"]["sign_change_requests"])
         self.assertEqual([item["id"] for item in waiting["change_requests"]], [change.id])
+        self.assertEqual(lab_head_counts["change_requests"], len(waiting["change_requests"]))
+        self.assertEqual(tester_counts["change_requests"], 0)
         self.assertEqual(detail["code"], change.code)
         self.assertEqual(
             detail["document"],

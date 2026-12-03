@@ -85,7 +85,7 @@ When a source order changes customer, Head of Sales and administrators with acce
 
 ### 4. Priority orders (US-AD39)
 
-The settings sit in the E-commerce block of [Settings](../../../specs/settings.md). An order is a priority request when its requested date is earlier than its standard return date; [Sales](sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22) decides it.
+The settings sit in the E-commerce block of [Settings](../../../specs/settings.md). An order is a priority request when its requested date is earlier than its standard return date; [Sales](sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22-us-s27) decides it.
 
 | Setting | Description |
 | ------- | ----------- |

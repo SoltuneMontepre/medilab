@@ -110,7 +110,7 @@ class SaleOrderApproval(models.Model, SaleOrderApprovalBase):
         """True when the quotation is above a threshold of the Head of Sales, its salesperson is not the Head of Sales
         and no approval covers the figures above a threshold."""
         self.ensure_one()
-        if self.state != "draft" or self.user_id.has_group(ALL_ORDERS_GROUP):
+        if self.state != "draft" or (self.user_id and self.user_id.has_group(ALL_ORDERS_GROUP)):
             return False
         params = self.env[MODEL_IR_CONFIG_PARAMETER].sudo()
         discount_limit = params.get_float(APPROVAL_DISCOUNT_PARAMETER)

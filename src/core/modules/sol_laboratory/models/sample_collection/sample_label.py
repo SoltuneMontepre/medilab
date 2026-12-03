@@ -18,4 +18,5 @@ class SampleLabel(models.AbstractModel, SampleLabelBase):
     @api.model
     def _get_report_values(self, docids, data=None):
         samples = self.env[MODEL_SAMPLE].browse(docids)._samples_for_labels()
+        samples._mark_labels_printed()
         return {"doc_ids": samples.ids, "doc_model": MODEL_SAMPLE, "docs": samples}

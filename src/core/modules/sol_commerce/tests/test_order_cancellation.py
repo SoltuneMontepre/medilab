@@ -107,9 +107,18 @@ class TestOrderCancellation(OrderCase):
         self.assertEqual(order.order_status, "confirmed")
 
     def test_sales_can_cancel_a_confirmed_order_that_testing_has_not_finished(self):
-        order = self.make_order([(self.lead_product, 1)], status="confirmed", user_id=self.sales.id)
+        order = self.make_confirmed_order()
+        request = order.sudo().test_request_id
 
         order.with_user(self.sales).action_sales_cancel()
 
         self.assertEqual(order.order_status, "cancelled")
         self.assertEqual(order.state, "cancel")
+        self.assertEqual(request.status, "cancelled")
+        self.assertEqual(set(request.sample_ids.mapped("status")), {"cancelled"})
+        self.assertEqual(set(request.sample_ids.test_ids.mapped("status")), {"cancelled"})
+
+    def test_nobody_creates_a_test_request_without_an_order(self):
+        for user in (self.sales, self.portal):
+            with self.assertRaisesRegex(UserError, "A test request comes from a confirmed order"):
+                self.env["medilab.test.request"].with_user(user).create({})

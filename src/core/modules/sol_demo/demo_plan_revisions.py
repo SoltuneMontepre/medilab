@@ -4,6 +4,7 @@ from odoo import fields
 from odoo.fields import Command
 
 from .demo_orders import _xml_id
+from .demo_results import hand_over
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE,
     MODEL_MACHINE_METHOD,
@@ -33,7 +34,7 @@ SCENARIOS = (
         "LAB-GC-02",
         "Foods of plant origin — Determination of diazinon residues by gas chromatography",
         "Võ Thị Mai",
-        ("Cải bắp chợ Bình Điền lô 2101", "Cải bắp chợ Bình Điền lô 2102", "Cải bắp chợ Bình Điền lô 2103"),
+        ("Bắp cải VinEco 1 kg, lô 2101", "Bắp cải VinEco 1 kg, lô 2102", "Bắp cải VinEco 1 kg, lô 2103"),
         False,
     ),
     (
@@ -42,7 +43,7 @@ SCENARIOS = (
         "LAB-GC-03",
         "Foods of plant origin — Determination of malathion residues by gas chromatography",
         "Bùi Văn Nam",
-        ("Cải bắp chợ Bình Điền lô 2201", "Cải bắp chợ Bình Điền lô 2202", "Cải bắp chợ Bình Điền lô 2203"),
+        ("Bắp cải VinEco 1 kg, lô 2201", "Bắp cải VinEco 1 kg, lô 2202", "Bắp cải VinEco 1 kg, lô 2203"),
         True,
     ),
 )
@@ -94,6 +95,8 @@ def _seed_scenario(env, number, parameter_name, method_code, method_name, tester
         {"parameter_id": parameter.id, "method_id": method.id, "department_id": chemistry.id}
     )
     cabbage = env.ref("sol_demo.demo_sample_type_cabbage")
+    # The method needs what the other pesticide method needs of cabbage.
+    env.ref("sol_demo.demo_sampling_requirement_chlorpyrifos_cabbage").copy({"method_id": method.id})
     env[MODEL_PARAMETER_METHOD_SAMPLE_TYPE].create(
         {
             "parameter_id": parameter.id,
@@ -167,6 +170,7 @@ def _received_test(env, parameter, sample_name, tester, expected_date):
     request.sample_ids.with_user(env.ref("sol_demo.demo_res_users_sample_delivery_staff")).action_receive(
         "1 kg", "good"
     )
+    hand_over(env, request.sample_ids)
     env[MODEL_SAMPLE_HANDOVER].with_user(head).receive_by_label(request.sample_ids.code)
     test = request.sample_ids.test_ids
     env[MODEL_TASK].search([("document_model", "=", test._name), ("document_id", "=", test.id)]).write(

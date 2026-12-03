@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
-from odoo.tools import SQL
+from odoo.tools import SQL, format_datetime
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_MIXIN,
@@ -91,6 +91,10 @@ class SlotConflict(NamedTuple):
 
     resource_type: str
     display_name: str | Literal[False]
+
+
+# How far ahead a refused slot looks for the earliest free time it names.
+EARLIEST_FREE_HORIZON = timedelta(days=14)
 
 
 class SlotAvailability(NamedTuple):
@@ -515,21 +519,29 @@ class MachineBooking(models.Model, MachineBookingBase):
 
         return SlotAvailability(starts_at, None)
 
-    def _check_free(self, start, availability):
-        """Refuse a slot that does not start at start, naming the resource that is not free."""
+    def _check_free(self, start, availability, later=None):
+        """Refuse a slot that does not start at start, naming the resource that is not free and the earliest free time
+        later finds within the days ahead, or that it finds none."""
         if availability.starts_at == start:
             return
+        earliest_start = later(start + EARLIEST_FREE_HORIZON).starts_at if later else availability.starts_at
         if not availability.conflict or not availability.conflict.display_name:
-            raise UserError(
-                self.env._("The resources for %(booking)s are not free at that time.", booking=self.display_name)
-            )
-        raise UserError(
-            self.env._(
+            refusal = self.env._("The resources for %(booking)s are not free at that time.", booking=self.display_name)
+        else:
+            refusal = self.env._(
                 "%(resource)s is not free for %(booking)s at that time.",
                 resource=availability.conflict.display_name,
                 booking=self.display_name,
             )
-        )
+        if earliest_start and earliest_start > start:
+            earliest = self.env._(
+                "The earliest free time is %s.", format_datetime(self.env, earliest_start, dt_format="short")
+            )
+            refusal = f"{refusal} {earliest}"
+        elif later and not earliest_start:
+            none_found = self.env._("No free time was found in the next %s days.", EARLIEST_FREE_HORIZON.days)
+            refusal = f"{refusal} {none_found}"
+        raise UserError(refusal)
 
     def _move(self, start):
         self.ensure_one()
@@ -542,7 +554,11 @@ class MachineBooking(models.Model, MachineBookingBase):
         rooms = self._room_steps(way)
         until = start + max(length, _rooms_end(rooms))
         sample = self.sample_test_id.sample_id
-        self._check_free(start, self._slot_availability(start, length, until, rooms, way, sample))
+        self._check_free(
+            start,
+            self._slot_availability(start, length, until, rooms, way, sample),
+            lambda horizon: self._slot_availability(start, length, horizon, rooms, way, sample),
+        )
         # Whoever may edit the department's bookings, the head, pins the booking where they put it; its own tester moving
         # it leaves a pin as it was.
         by_head = (

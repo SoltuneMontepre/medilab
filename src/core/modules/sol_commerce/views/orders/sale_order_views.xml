@@ -314,11 +314,11 @@
             </xpath>
             <xpath expr="//div[hasclass('oe_title')]/h1" position="inside">
                 <div class="o_medilab_order_priority d-flex align-items-center gap-1 fs-5 fw-semibold text-danger" invisible="priority_badge != 'priority'">
-                    <i class="oi" data-icon="flash_on" aria-hidden="true" />
+                    <i class="oi" data-icon="flash_on" title="Priority Order" aria-hidden="true" />
                     <field name="priority_badge" readonly="1" />
                 </div>
                 <div class="o_medilab_order_priority d-flex align-items-center gap-1 fs-5 fw-semibold text-warning" invisible="priority_badge != 'requested'">
-                    <i class="oi" data-icon="schedule" aria-hidden="true" />
+                    <i class="oi" data-icon="schedule" title="Priority requested" aria-hidden="true" />
                     <field name="priority_badge" readonly="1" />
                 </div>
             </xpath>
@@ -371,20 +371,20 @@
                 <!-- The laboratory's answers, with what to do when one is not yes; they name no machine, test, tester or
                      time. -->
                 <field name="can_perform" widget="badge" invisible="not can_perform" decoration-success="can_perform == 'yes'" decoration-danger="can_perform == 'no'" decoration-warning="can_perform == 'unknown'" />
-                <div class="text-muted small" colspan="2" invisible="not can_perform_reason">
+                <div class="text-muted small" colspan="2" groups="base.group_user" invisible="not can_perform_reason">
                     <field name="can_perform_reason" class="d-inline" />
                 </div>
                 <field name="in_time" widget="badge" invisible="not in_time" decoration-success="in_time == 'yes'" decoration-danger="in_time == 'no'" decoration-warning="in_time == 'unknown'" />
-                <div class="text-muted small" colspan="2" invisible="not in_time_reason">
+                <div class="text-muted small" colspan="2" groups="base.group_user" invisible="not in_time_reason">
                     <field name="in_time_reason" class="d-inline" />
                 </div>
-                <div class="text-muted small" colspan="2" invisible="not unmarked_tests">
+                <div class="text-muted small" colspan="2" groups="base.group_user" invisible="not unmarked_tests">
                     <field name="unmarked_tests" class="d-inline" /> tests print without the accreditation or quality registration mark.
                 </div>
-                <div class="text-warning" colspan="2" invisible="not waiting_agreement_count">
+                <div class="text-warning" colspan="2" groups="base.group_user" invisible="not waiting_agreement_count">
                     <field name="waiting_agreement_count" class="d-inline" /> tests wait for the customer's agreement to a later date; they would finish on <field name="waiting_agreement_day" class="d-inline" />.
                 </div>
-                <div class="text-warning" colspan="2" invisible="not confirmation_warning">
+                <div class="text-warning" colspan="2" groups="base.group_user" invisible="not confirmation_warning">
                     Confirmed although the laboratory answered: <field name="confirmation_warning" class="d-inline" readonly="1" />
                 </div>
             </xpath>
@@ -664,7 +664,7 @@
                         invisible="(state != 'draft' and (state != 'cancel' or quotation_ids)) or pending_amount or payment_request_ids or recorded_payments_html or downpayment_line_ids"
                     >
                         <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-light text-muted mb-2" style="width: 3rem; height: 3rem;">
-                            <i class="oi fs-4" data-icon="credit_card" aria-hidden="true" />
+                            <i class="oi fs-4" data-icon="credit_card" title="No payments yet" aria-hidden="true" />
                         </div>
                         <p class="fw-semibold mb-1">No payments yet</p>
                         <p class="text-muted small mb-0">Advance terms and payment requests appear here once the quotation is sent.</p>

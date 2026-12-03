@@ -4,6 +4,10 @@ CHANNEL_POPUP = "popup"
 CHANNEL_EMAIL = "email"
 CHANNEL_PUSH = "push"
 CHANNELS = (CHANNEL_POPUP, CHANNEL_EMAIL, CHANNEL_PUSH)
+# The bus message by which Odoo's web client adds a message to the inbox, counts it and pops it up.
+INBOX_BUS_NOTIFICATION = "mail.message/notification"
+# Odoo's job that sends the queued pushes to browsers.
+WEB_PUSH_CRON = "mail.ir_cron_web_push_notification"
 EVENT_TASK_REMINDER = "task.reminder"
 EVENT_LOCATION_BOOKING_REMINDER = "location_booking.reminder"
 EVENT_SAMPLE_INSUFFICIENT = "sample.insufficient"
@@ -38,6 +42,11 @@ BREVO_SMTP_HOST = "BREVO_SMTP_HOST"
 BREVO_SMTP_PORT = "BREVO_SMTP_PORT"
 BREVO_SMTP_USER = "BREVO_SMTP_USER"
 BREVO_SMTP_PASSWORD = "BREVO_SMTP_PASSWORD"
+# Comma-separated addresses and @domain entries. When set, an email with any other recipient is not relayed through Brevo.
+BREVO_ALLOWED_RECIPIENTS = "BREVO_ALLOWED_RECIPIENTS"
+# The header Brevo returns in its webhook events, naming the notification an email was sent for.
+BREVO_CUSTOM_HEADER = "X-Mailin-custom"
+BREVO_NOTIFICATION_TAG = "notification:"
 FIREBASE_PROJECT_ID = "FIREBASE_PROJECT_ID"
 FIREBASE_CREDENTIALS = "FIREBASE_CREDENTIALS"
 # The job that pushes notifications to Medilab Mobile.

@@ -42,10 +42,11 @@ if TYPE_CHECKING:
 else:
     SampleBase = object
 
-CANCELLABLE_STATUSES = ("expected", "received", "on_hold", "testing")
+CANCELLABLE_STATUSES = ("expected", "collecting", "received", "in_department", "on_hold", "testing")
 FINISHED_STATUSES = ("rejected", "reported", "retained", "disposed", "returned", "cancelled")
 RECEIPT_STATUS = {"good": "received", "unusable": "rejected", "insufficient": "on_hold"}
 CONDITIONS = [("good", "Good"), ("unusable", "Unusable"), ("insufficient", "Insufficient")]
+PHYSICAL_STATES = [("solid", "Solid"), ("liquid", "Liquid"), ("gas", "Gas"), ("semi_solid", "Semi-solid")]
 HELD_INTAKE_FIELDS = frozenset({"received_quantity", "storage_location"})
 EXPECTED_INTAKE_FIELDS = HELD_INTAKE_FIELDS | {
     "physical_state",
@@ -56,6 +57,8 @@ EXPECTED_INTAKE_FIELDS = HELD_INTAKE_FIELDS | {
     "container_type",
 }
 INTAKE_FIELDS = {"expected": EXPECTED_INTAKE_FIELDS, "on_hold": HELD_INTAKE_FIELDS}
+# Statuses of a sample being collected or received, when staff who may not edit it still attach its photos.
+COLLECTION_PHOTO_STATUSES = ("expected", "collecting", "on_hold", "received")
 
 
 def _intake_readonly(node):
@@ -118,9 +121,7 @@ class Sample(models.Model, SampleBase):
         # The sample type (nền mẫu), such as bottled drinking water.
         sample_type_id = fields.Many2one(MODEL_SAMPLE_TYPE, required=True, ondelete="restrict", index=True)
         # Whether the sample is solid, liquid, gas or semi-solid; an expected sample from an order gets it at receipt.
-        physical_state = fields.Selection(
-            [("solid", "Solid"), ("liquid", "Liquid"), ("gas", "Gas"), ("semi_solid", "Semi-solid")]
-        )
+        physical_state = fields.Selection(PHYSICAL_STATES)
         # Form the sample comes in, such as "whole bottle".
         sample_form = fields.Char(string="Form")
         # Container the sample comes in, such as "1 L bottle".
@@ -137,7 +138,9 @@ class Sample(models.Model, SampleBase):
         status = fields.Selection(
             [
                 ("expected", "Expected"),
-                ("received", "Received"),
+                ("collecting", "Collecting"),
+                ("received", "Received at Laboratory"),
+                ("in_department", "In Department"),
                 ("on_hold", "On Hold"),
                 ("rejected", "Rejected"),
                 ("testing", "Testing"),
@@ -155,6 +158,8 @@ class Sample(models.Model, SampleBase):
             copy=False,
             index=True,
         )
+        # When sample delivery staff first printed the sample's label, which handing it over to a department needs.
+        label_printed_at = fields.Datetime(string="Label Printed At", readonly=True, copy=False)
         # When the laboratory received the sample in good condition; empty for an unusable or insufficient arrival.
         received_at = fields.Datetime(readonly=True, copy=False)
         # Person who received the sample in good condition.
@@ -199,9 +204,13 @@ class Sample(models.Model, SampleBase):
         test_ids = fields.One2many(MODEL_SAMPLE_TEST, "sample_id", string="Tests")
         # Handovers of the sample to the departments that test it.
         handover_ids = fields.One2many(MODEL_SAMPLE_HANDOVER, "sample_id", string="Handovers")
+        # The departments that test the sample, each of which it is handed over to.
+        test_department_ids = fields.Many2many(
+            MODEL_DEPARTMENT, string="Testing Departments", compute="_compute_test_department_ids", compute_sudo=True
+        )
         # Containers, preservation and amounts expected for the sample, kept from the accepted quotation.
         expected_sampling_ids = fields.One2many(MODEL_EXPECTED_SAMPLING, "sample_id", string="Expected Sampling")
-        # Number of physical samples expected: the objects times the sampling groups.
+        # Number of physical samples expected: one for each sampling group.
         expected_sample_count = fields.Integer(string="Expected Samples", compute="_compute_expected_sample_count")
         # Photos of the sample taken when it was collected or received; hidden from testers.
         photo_ids = fields.Many2many(
@@ -220,7 +229,12 @@ class Sample(models.Model, SampleBase):
         for sample in self:
             sample.regulation_notice = sample.regulation_id._expiry_notice() if sample.regulation_id else False
 
-    @api.depends("expected_sampling_ids.objects", "expected_sampling_ids.group_number")
+    @api.depends("test_ids.accepted_method_id", "test_ids.parameter_id", "sample_type_id")
+    def _compute_test_department_ids(self):
+        for sample in self:
+            sample.test_department_ids = sample._test_departments()
+
+    @api.depends("expected_sampling_ids.group_number")
     def _compute_expected_sample_count(self):
         for sample in self:
             sample.expected_sample_count = sample.expected_sampling_ids._expected_count()
@@ -240,12 +254,8 @@ class Sample(models.Model, SampleBase):
         return samples
 
     def write(self, vals):
-        if (
-            vals
-            and self._has_intake_only_access()
-            and all(vals.keys() <= INTAKE_FIELDS.get(sample.status or "", frozenset()) for sample in self)
-        ):
-            return self._write_receipt(vals)
+        if vals and self and self._writable_without_edit(vals):
+            return self._write_as_intake(vals)
         if vals.get("status") and vals["status"] != "disposed" and any(sample.status == "disposed" for sample in self):
             raise UserError(
                 self.env._(
@@ -282,20 +292,50 @@ class Sample(models.Model, SampleBase):
         handovers = self.env[MODEL_SAMPLE_HANDOVER]
         return not self._has_permission("edit") and "all" in handovers._user_scopes("create")
 
+    def _writable_without_edit(self, vals):
+        """Whether a user who may not edit the samples may still write the values: the intake of an arriving sample,
+        and the photos they uploaded to a sample being collected or received."""
+        if self._has_permission("edit"):
+            return False
+        intake = self._has_intake_only_access()
+        for sample in self:
+            allowed = INTAKE_FIELDS.get(sample.status or "", frozenset()) if intake else frozenset()
+            if sample._can_attach_collection_photo():
+                allowed |= {"photo_ids"}
+            if not vals.keys() <= allowed:
+                return False
+        return "photo_ids" not in vals or self._links_own_photos(vals["photo_ids"])
+
+    def _links_own_photos(self, commands):
+        """Whether the commands only link photos the user uploaded to this sample."""
+        if len(self) != 1 or any(command[0] != Command.LINK for command in commands):
+            return False
+        ids = {command[1] for command in commands}
+        photos = self.env[MODEL_IR_ATTACHMENT].sudo().browse(ids).exists()
+        own = (self._name, self.id, False, self.env.uid)
+        return len(photos) == len(ids) and all(
+            (photo.res_model, photo.res_id, photo.res_field, photo.create_uid.id) == own for photo in photos
+        )
+
     @api.model
     def get_view(self, view_id=None, view_type="form", **options):
         view = super().get_view(view_id, view_type, **options)
         if view_type == "form" and self._has_intake_only_access():
             arch = etree.fromstring(view["arch"])
             arch.set("edit", "True")
+            photos = self._attaches_collection_photos()
             for node in arch.iter("field"):
-                if next(node.iterancestors("field"), None) is None:
+                if node.get("name") == "photo_ids" and photos:
+                    # Photos are added, never removed, while the sample is collected or received.
+                    node.set("readonly", f"status not in {COLLECTION_PHOTO_STATUSES}")
+                    node.set("class", "o_sample_photos_add_only")
+                elif next(node.iterancestors("field"), None) is None:
                     node.set("readonly", _intake_readonly(node))
             view["arch"] = etree.tostring(arch, encoding="unicode")
         return view
 
     def lock_take(self):
-        if self._has_intake_only_access() and self.status in INTAKE_FIELDS:
+        if (self._has_intake_only_access() and self.status in INTAKE_FIELDS) or self._can_attach_collection_photo():
             self.check_access("read")
             return super(Sample, self.sudo()).lock_take()
         return super().lock_take()
@@ -303,6 +343,9 @@ class Sample(models.Model, SampleBase):
     def _write_receipt(self, vals):
         if not self._has_intake_only_access():
             return self.write(vals)
+        return self._write_as_intake(vals)
+
+    def _write_as_intake(self, vals):
         self.check_access("read")
         locks = self._check_lock()
         result = self.sudo().write(vals)
@@ -335,7 +378,7 @@ class Sample(models.Model, SampleBase):
         rejected samples, do not count."""
         # A completed sample goes back to testing when the lab head sends one of its results back.
         for sample in self.filtered(
-            lambda sample: sample.status in ("received", "testing", "awaiting_approval", "completed")
+            lambda sample: sample.status in ("received", "in_department", "testing", "awaiting_approval", "completed")
         ):
             tests = sample.test_ids.filtered(lambda test: test.status != "cancelled")
             status = _progress(tests.mapped("status"), "result_entered", "approved")
@@ -351,7 +394,7 @@ class Sample(models.Model, SampleBase):
         return Domain("status", "not in", FINISHED_STATUSES)
 
     def _samples_for_labels(self, *, allow_partial=False):
-        """Only samples the customer acknowledged on a signed record of their request may be labelled."""
+        """Only received samples the customer acknowledged on a signed record of their request may be labelled."""
         self.check_access("read")
         # Read signature status even for staff who may print labels but cannot open the customer's signed record.
         signed_lines = self.sudo().handover_line_ids.filtered(
@@ -362,7 +405,21 @@ class Sample(models.Model, SampleBase):
             raise UserError(
                 self.env._("The customer must sign the handover record for each sample before printing its label.")
             )
-        return signed_samples
+        received = signed_samples.filtered("received_at")
+        if not received or (not allow_partial and received != self):
+            raise UserError(
+                self.env._(
+                    "A label is printed only for a received sample: %s",
+                    format_list(self.env, (signed_samples - received).mapped("code")),
+                )
+            )
+        return received
+
+    def _mark_labels_printed(self):
+        """Record when the samples' labels were first printed; printing them again keeps that time."""
+        self.sudo().filtered(lambda sample: not sample.label_printed_at).write(
+            {"label_printed_at": fields.Datetime.now()}
+        )
 
     def action_receive(self, quantity, condition, condition_note=None, storage_location=None):
         """Record the condition staff decide on arrival. Only a sample in good condition is received; the system
@@ -411,7 +468,6 @@ class Sample(models.Model, SampleBase):
                 request._set_status("sample_received")
         self.request_id._commit_on_receipt()
         self.request_id._finish_collections()
-        self._open_testing_work()
 
     def action_receive_entered(self):
         for sample in self:
@@ -498,7 +554,7 @@ class Sample(models.Model, SampleBase):
         self.ensure_one()
         if self.status == "on_hold":
             return not self.recollection_requested_at
-        return self.status in ("received", "testing") and bool(self._failed_deliveries())
+        return self.status in ("received", "in_department", "testing") and bool(self._failed_deliveries())
 
     def _failed_deliveries(self):
         """The dispatches of the sample's outsourced tests that were sent and then cancelled, as a failed delivery is,
@@ -562,13 +618,17 @@ class Sample(models.Model, SampleBase):
         """The mobile app attaches a photo taken when the sample is collected or received."""
         return self._attach_photo(self._photo_values(photo, name))
 
-    def _can_attach_collection_photo(self):
+    @api.model
+    def _attaches_collection_photos(self):
+        """Whether the user, who may not edit samples, attaches the photos of the samples they collect or receive."""
         return (
             not self._has_permission("edit")
             and "all" in self._user_scopes("create")
             and self.env.user.has_group(TEST_REQUEST_READER_GROUP)
-            and self.status in ("expected", "on_hold", "received")
         )
+
+    def _can_attach_collection_photo(self):
+        return self._attaches_collection_photos() and self.status in COLLECTION_PHOTO_STATUSES
 
     def _attach_photo(self, values, device=None, key=None):
         sample = self
@@ -608,23 +668,6 @@ class Sample(models.Model, SampleBase):
         """True when the sample is retained and its last day of retention has come."""
         self.ensure_one()
         return self.status == "retained" and bool(self.retained_until) and self.retained_until <= self._company_today()
-
-    def _open_testing_work(self):
-        """Hand each sample over to the departments that test it. A department's testing tasks for the sample enter its
-        queue when it scans the sample's label, or now when it already did."""
-        handovers = self.env[MODEL_SAMPLE_HANDOVER].sudo()
-        for sample in self:
-            departments = self.env[MODEL_DEPARTMENT]
-            for department in sample._department_by_test().values():
-                departments |= department
-            existing = handovers.search([("sample_id", "=", sample.id), ("department_id", "in", departments.ids)])
-            handovers.create(
-                [
-                    {"sample_id": sample.id, "department_id": department.id}
-                    for department in departments - existing.department_id
-                ]
-            )
-            existing.filtered("received_at")._queue_testing()
 
     def _tell_department_heads(self):
         for sample in self:

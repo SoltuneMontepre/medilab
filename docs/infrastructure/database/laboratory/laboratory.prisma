@@ -994,6 +994,20 @@ model TestRequest {
   delivery_note String? @db.Text
   /// The contact who receives the report; the customer's own contact when empty.
   report_recipient_id Int?
+  /// The party the report names, with its address, tax ID, contact, phone and e-mail; the customer when empty. A copy of the order's, made when the order is confirmed.
+  report_party_id Int?
+  /// What the customer has the samples tested for.
+  purpose      String?  @db.Text
+  /// True when the customer wants the sample material that is not tested back.
+  return_untested Boolean @default(false)
+  /// What the customer asks about the return.
+  return_note  String?  @db.Text
+  /// The address the report is delivered to.
+  delivery_address String? @db.Text
+  /// How many printed copies of the report the customer wants.
+  printed_copies Int    @default(1)
+  /// What else the customer asks the laboratory to mind.
+  customer_note String? @db.Text
   /// draft, confirmed, sample_received, testing, awaiting_approval, completed, reported or cancelled.
   status       String   @db.VarChar
   /// Free notes about the request.
@@ -1006,6 +1020,8 @@ model TestRequest {
   customer     Customer @relation(fields: [customer_id], references: [id], onDelete: Restrict)
   /// The contact who receives the report.
   report_recipient Contact? @relation("ReportRecipient", fields: [report_recipient_id], references: [id], onDelete: Restrict)
+  /// The party the report names.
+  report_party RequestParty? @relation(fields: [report_party_id], references: [id], onDelete: Restrict)
   /// Samples of the request.
   samples      Sample[]
   /// Reports of the request, one per version.
@@ -1019,7 +1035,30 @@ model TestRequest {
   @@index([request_date])
   @@index([status])
   @@index([report_recipient_id])
+  @@index([report_party_id])
   @@map("medilab_test_request")
+}
+
+/// The party a document is made out to (Bên Đứng Tên): the party a test report names or an invoice is made out to, with the details Sales confirmed with the customer when sending the quotation. Each order has its own for the report and for the invoice; a test request keeps a copy of the report's.
+model RequestParty {
+  /// Row identifier.
+  id           Int     @id @default(autoincrement())
+  /// The name of the company or person the document is made out to. A trigram index serves search.
+  name         String? @db.VarChar
+  /// The address printed under the name, on one or more lines.
+  address      String? @db.Text
+  /// The party's tax ID.
+  vat          String? @db.VarChar
+  /// The person to contact about the document.
+  contact_name String? @db.VarChar
+  /// The phone number to reach the party on.
+  phone        String? @db.VarChar
+  /// The e-mail address to reach the party at.
+  email        String? @db.VarChar
+  /// Test requests whose report names the party.
+  test_requests TestRequest[]
+
+  @@map("medilab_request_party")
 }
 
 /// A change of a test request's expected return date (Thay Đổi Ngày Trả Kết Quả Dự Kiến) that Sales recorded with the customer's agreement. Records are never edited or deleted; who recorded it and when are Odoo's creation fields.
@@ -1063,8 +1102,10 @@ model Sample {
   regulation_id        Int?
   /// Free notes about the sample.
   note                 String?      @db.Text
-  /// expected, received, on_hold, rejected, testing, awaiting_approval, completed, reported, retained, disposed, returned or cancelled.
+  /// expected, collecting (being collected at the customer's site), received (in the laboratory's central store), in_department (held by a department that tests it), on_hold, rejected, testing, awaiting_approval, completed, reported, retained, disposed, returned or cancelled.
   status               String       @db.VarChar
+  /// When sample delivery staff first printed the sample's label, which handing it over to a department needs.
+  label_printed_at     DateTime?
   /// When the laboratory received the sample in good condition; empty for an unusable or insufficient arrival.
   received_at          DateTime?
   /// Person who received the sample in good condition.
@@ -2268,7 +2309,7 @@ model SubcontractDispatchTest {
   @@map("medilab_subcontract_dispatch_test_rel")
 }
 
-/// The handover of a received sample to one department that tests it. Unique on (sample_id, department_id).
+/// Handover to a department (bàn giao tới phòng ban): a labelled, received sample handed by sample delivery staff to one department that tests it. Unique on (sample_id, department_id).
 model SampleHandover {
   /// Row identifier.
   id             Int        @id @default(autoincrement())
@@ -2280,6 +2321,8 @@ model SampleHandover {
   received_at    DateTime?
   /// Person in the department who received it.
   received_by_id Int?
+  /// delivering until the department scans the label, then received.
+  status         String     @db.VarChar
   /// The sample handed over.
   sample         Sample     @relation(fields: [sample_id], references: [id], onDelete: Cascade)
   /// The department that receives it.
@@ -2289,6 +2332,7 @@ model SampleHandover {
 
   @@unique([sample_id, department_id])
   @@index([department_id, received_at])
+  @@index([status])
   @@map("medilab_sample_handover")
 }
 
@@ -2382,6 +2426,8 @@ model HandoverRecordSample {
   extra_count    Int?
   /// Expected physical samples not handed over; they wait for another collection or Sales cancels them.
   missing_count  Int?
+  /// solid, liquid, gas or semi_solid, as staff see the sample at the customer's site; empty when not recorded.
+  physical_state String?   @db.VarChar
   /// Amount handed over, such as "2 bottles of 1 L".
   quantity  String         @db.VarChar
   /// Material handed over beyond what testing needs, such as "300 mL more than required"; it adds no test and stays with the sample.
@@ -2430,7 +2476,7 @@ model SampleReturn {
 model TestReport {
   /// Row identifier.
   id              Int         @id @default(autoincrement())
-  /// Unique report number; reserved from a sequence when its PDF is first prepared, and printed in it.
+  /// Unique number of the letter the report goes out under, such as 00001.2612/KQ-VTT; reserved from a sequence when its PDF is first prepared, and printed in it.
   code            String?     @unique @db.VarChar
   /// The test request reported.
   request_id      Int
@@ -2446,6 +2492,8 @@ model TestReport {
   language        String      @db.VarChar
   /// When the report was issued.
   issued_at       DateTime?
+  /// Random value of 128 bits in the address of the report's verification page, /verify/<token>, which the QR code on its PDF opens; never derived from its number.
+  verification_token String   @unique @db.VarChar
   /// The PDF of the issued report: its prepared PDF, signed by Viettel Sign while digital signing is on; empty until the report is issued.
   attachment_id   Int?
   /// When the report was delivered to the customer by the request's delivery method.
@@ -2965,7 +3013,7 @@ model Notification {
   notification_status String         @db.VarChar
   /// Delivery status Brevo reported for an e-mail: delivered, opened, bounced or failed.
   brevo_status        String?        @db.VarChar
-  /// True once the user read it in the application.
+  /// True once the user read it in the application, and from the start for an e-mail to an internal user.
   is_read             Boolean        @default(false)
   /// When the user read it.
   read_date           DateTime?

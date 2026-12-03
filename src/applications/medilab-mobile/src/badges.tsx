@@ -1,15 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AppState } from "react-native";
 
-import type { Conversation, NotificationPage } from "./api";
+import type { Conversation, NotificationPage, Waiting } from "./api";
 import { watchPushes } from "./push";
 import { useSession } from "./session";
 
-/** The unread marks of the navigation: how many conversation messages the person has not read, and whether a
- * notification is unread. */
+/** The marks of the navigation: how many conversation messages the person has not read, whether a notification is
+ * unread, and how many documents wait for them in each app. */
 export interface Badges {
   conversations: number;
   notifications: boolean;
+  waiting: Waiting | null;
   /** Reads the marks again, such as after the person read a notification or a conversation. */
   refresh(): void;
   /** Takes the unread messages of the conversations a screen has just read. */
@@ -19,6 +20,7 @@ export interface Badges {
 const BadgeContext = createContext<Badges>({
   conversations: 0,
   notifications: false,
+  waiting: null,
   refresh: () => undefined,
   showConversations: () => undefined,
 });
@@ -27,12 +29,13 @@ function unreadMessages(conversations: Conversation[]): number {
   return conversations.reduce((total, conversation) => total + conversation.unread, 0);
 }
 
-/** Keeps the unread marks, read when the app opens, comes back to the foreground or gets a push. The notifications come
+/** Keeps the marks, read when the app opens, comes back to the foreground or gets a push. The notifications come
  * unread first, so the first one says whether any is unread. */
 export function BadgeProvider({ children }: Readonly<{ children: ReactNode }>) {
   const { call } = useSession();
   const [conversations, setConversations] = useState(0);
   const [notifications, setNotifications] = useState(false);
+  const [waiting, setWaiting] = useState<Waiting | null>(null);
 
   const refresh = useCallback(() => {
     call<{ conversations: Conversation[] }>("/conversations")
@@ -40,6 +43,9 @@ export function BadgeProvider({ children }: Readonly<{ children: ReactNode }>) {
       .catch(() => undefined);
     call<NotificationPage>("/notifications?limit=1")
       .then((answer) => setNotifications(!!answer?.notifications.some((notification) => !notification.read)))
+      .catch(() => undefined);
+    call<Waiting>("/waiting")
+      .then((answer) => answer && setWaiting(answer))
       .catch(() => undefined);
   }, [call]);
 
@@ -57,10 +63,11 @@ export function BadgeProvider({ children }: Readonly<{ children: ReactNode }>) {
     () => ({
       conversations,
       notifications,
+      waiting,
       refresh,
       showConversations: (list) => setConversations(unreadMessages(list)),
     }),
-    [conversations, notifications, refresh],
+    [conversations, notifications, waiting, refresh],
   );
   return <BadgeContext.Provider value={badges}>{children}</BadgeContext.Provider>;
 }

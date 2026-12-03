@@ -4,9 +4,16 @@
         <field name="name">medilab.sample.handover.list</field>
         <field name="model">medilab.sample.handover</field>
         <field name="arch" type="xml">
-            <list editable="bottom">
+            <list create="0" decoration-muted="status == 'received'">
                 <field name="sample_id" />
                 <field name="department_id" />
+                <field
+                    name="status"
+                    widget="badge"
+                    decoration-warning="status == 'delivering'"
+                    decoration-success="status == 'received'"
+                />
+                <field name="create_date" string="Handed Over At" />
                 <field name="received_at" />
                 <field name="received_by_id" />
             </list>
@@ -20,20 +27,20 @@
             <search>
                 <field name="sample_id" />
                 <field name="department_id" />
-                <filter name="to_receive" string="To Receive" domain="[('received_at', '=', False)]" />
-                <filter name="received" string="Received" domain="[('received_at', '!=', False)]" />
+                <filter name="delivering" string="Delivering" domain="[('status', '=', 'delivering')]" />
+                <filter name="received" string="Received" domain="[('status', '=', 'received')]" />
                 <group>
                     <filter name="group_by_department" string="Department" context="{'group_by': 'department_id'}" />
+                    <filter name="group_by_status" string="Status" context="{'group_by': 'status'}" />
                 </group>
             </search>
         </field>
     </record>
 
     <record id="action_medilab_sample_handover" model="ir.actions.act_window">
-        <field name="name">Sample Handovers</field>
+        <field name="name">Department Handovers</field>
         <field name="res_model">medilab.sample.handover</field>
         <field name="path">sample-handovers</field>
         <field name="view_mode">list</field>
-        <field name="context">{'search_default_to_receive': 1}</field>
     </record>
 </odoo>

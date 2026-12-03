@@ -301,6 +301,7 @@ class Person(models.Model, PersonBase):
             "read_handover_records": self.env[MODEL_HANDOVER_RECORD]._has_permission("read"),
             # Scanning a label records a receipt or hands a sample over, which both need to edit handovers.
             "scan_samples": self.env[MODEL_SAMPLE_HANDOVER]._has_permission("edit"),
+            "hand_over_samples": self.env[MODEL_SAMPLE_HANDOVER]._has_permission("create"),
             "sign_results": self.env[MODEL_TEST_RESULT]._may_sign_awaiting(),
             "sign_reports": self.env[MODEL_TEST_REPORT]._may_sign_awaiting(),
             "sign_change_requests": self.env[MODEL_CHANGE_REQUEST]._may_sign_awaiting(),

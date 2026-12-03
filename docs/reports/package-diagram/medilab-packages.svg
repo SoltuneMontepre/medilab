@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1340" viewBox="0 0 2000 1340" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000">
+  <defs>
+    <marker id="open" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 1 1 L 12 7 L 1 13" fill="none" stroke="#000" stroke-width="2"/>
+    </marker>
+    <style>
+      .box { fill: #fff; stroke: #000; stroke-width: 2; }
+      .dashed { fill: #fff; stroke: #000; stroke-width: 1.5; stroke-dasharray: 6 5; }
+      .dep { fill: none; stroke: #000; stroke-width: 2; stroke-dasharray: 7 6; marker-end: url(#open); }
+      .name { font-weight: bold; font-size: 17px; }
+      .sub { font-weight: bold; }
+      .mid { text-anchor: middle; }
+      .tag { font-size: 13px; text-anchor: middle; }
+    </style>
+  </defs>
+  <rect width="2000" height="1340" fill="#fff"/>
+  <text x="1000" y="80" class="mid" font-size="27" font-weight="bold">MediLab UML Package Diagram</text>
+
+  <rect class="box" x="70" y="112" width="240" height="28"/>
+  <rect class="box" x="70" y="140" width="1860" height="1160"/>
+  <text x="86" y="132" class="name">medilab (Repository)</text>
+
+  <!-- sol_laboratory -->
+  <rect class="box" x="105" y="172" width="290" height="28"/>
+  <rect class="box" x="105" y="200" width="765" height="555"/>
+  <text x="118" y="192" class="name">sol_laboratory (Core)</text>
+
+  <rect class="box" x="130" y="225" width="135" height="22"/>
+  <rect class="box" x="130" y="247" width="348" height="292"/>
+  <text x="141" y="242" class="sub">models</text>
+  <text x="146" y="276">+ master_data (Parameter, Method, Machine)</text>
+  <text x="146" y="302">+ sample_collection (Request, Sample, Custody)</text>
+  <text x="146" y="328">+ testing (SampleTest, Booking, Result, Report)</text>
+  <text x="146" y="354">+ tasks (Task, SubcontractDispatch)</text>
+  <text x="146" y="380">+ signing (SigningProcess, ChangeRequest)</text>
+  <text x="146" y="406">+ laboratory_files (Folder, File, Version, Lock)</text>
+  <text x="146" y="432">+ management (Role, Permission, Department)</text>
+  <text x="146" y="458">+ notifications (Preferences, PushDelivery)</text>
+  <text x="146" y="484">+ system (AuditEntry, DocumentLock, Jobs)</text>
+  <text x="146" y="510">+ mixins (Code, Archive, Lockable, Signable)</text>
+
+  <rect class="box" x="505" y="225" width="145" height="22"/>
+  <rect class="box" x="505" y="247" width="340" height="200"/>
+  <text x="516" y="242" class="sub">controllers</text>
+  <text x="521" y="276">+ portal / dispatch_portal / report</text>
+  <text x="521" y="302">+ test_report / verify (QR PDF Verify)</text>
+  <text x="521" y="328">+ laboratory_api_* (/medilab/api/v1)</text>
+  <text x="521" y="354">+ laboratory_editor &amp; callback</text>
+  <text x="521" y="380">+ laboratory_sync_updates</text>
+  <text x="521" y="406">+ brevo / mobile_device / binary</text>
+
+  <rect class="box" x="505" y="470" width="130" height="22"/>
+  <rect class="box" x="505" y="492" width="340" height="241"/>
+  <text x="516" y="487" class="sub">services</text>
+  <text x="521" y="521">+ pdf_signing &amp; viettel_sign_client</text>
+  <text x="521" y="547">+ laboratory_bucket (S3 Filestore)</text>
+  <text x="521" y="573">+ laboratory_api &amp; laboratory_paths</text>
+  <text x="521" y="599">+ onlyoffice_jwt &amp; editing_callback</text>
+  <text x="521" y="625">+ saved_documents &amp; sync_releases</text>
+  <text x="521" y="651">+ firebase_client (FCM Push)</text>
+  <text x="521" y="677">+ openapi_document</text>
+
+  <rect class="box" x="130" y="563" width="232" height="22"/>
+  <rect class="box" x="130" y="585" width="348" height="148"/>
+  <text x="141" y="580" class="sub">security, views, data</text>
+  <text x="146" y="614">+ ir.model.access.csv &amp; record rules</text>
+  <text x="146" y="640">+ OWL / QWeb views &amp; static JS</text>
+  <text x="146" y="666">+ sequences, permissions &amp; crons</text>
+  <text x="146" y="692">+ constants &amp; migrations</text>
+
+  <!-- sol_commerce -->
+  <rect class="box" x="940" y="172" width="270" height="28"/>
+  <rect class="box" x="940" y="200" width="450" height="335"/>
+  <text x="953" y="192" class="name">sol_commerce</text>
+  <rect class="box" x="962" y="225" width="406" height="100"/>
+  <text x="976" y="250" class="sub">models</text>
+  <text x="976" y="276">orders | pricing | invoicing | support</text>
+  <text x="976" y="300">notifications | system (Quotation, PayOS)</text>
+  <rect class="box" x="962" y="342" width="406" height="86"/>
+  <text x="976" y="367" class="sub">controllers</text>
+  <text x="976" y="393">catalog | order | sale_portal | payos</text>
+  <text x="976" y="415">download_docs | account | signup | support</text>
+  <rect class="box" x="962" y="444" width="406" height="68"/>
+  <text x="976" y="469" class="sub">services &amp; security/views</text>
+  <text x="976" y="495">payos_client | QWeb portal | access rules</text>
+
+  <!-- sol_theme -->
+  <rect class="box" x="940" y="572" width="220" height="28"/>
+  <rect class="box" x="940" y="600" width="450" height="155"/>
+  <text x="953" y="592" class="name">sol_theme</text>
+  <text x="966" y="636">+ controllers (webmanifest.py)</text>
+  <text x="966" y="664">+ static (MediLab SCSS, icons, login branding)</text>
+  <text x="966" y="692">+ views (Webclient &amp; layout overrides)</text>
+  <text x="966" y="724">Optional UI branding module</text>
+
+  <!-- medilab-sync -->
+  <rect class="box" x="1460" y="172" width="335" height="28"/>
+  <rect class="box" x="1460" y="200" width="435" height="435"/>
+  <text x="1473" y="192" class="name">applications::medilab-sync</text>
+  <rect class="box" x="1482" y="230" width="391" height="170"/>
+  <text x="1496" y="258" class="sub">src (React + TypeScript UI)</text>
+  <text x="1496" y="288">+ features/login, sync, history, access</text>
+  <text x="1496" y="314">+ features/office, settings, update</text>
+  <text x="1496" y="340">+ lib/tauri.ts, syncEvents, editorHandoff</text>
+  <text x="1496" y="366">+ i18n / locale</text>
+  <rect class="box" x="1482" y="425" width="391" height="180"/>
+  <text x="1496" y="453" class="sub">src-tauri (Rust Core &amp; Sync Engine)</text>
+  <text x="1496" y="483">+ sync::{engine, dispatcher, decision}</text>
+  <text x="1496" y="509">+ sync::{download, resume, retry, hash, rules}</text>
+  <text x="1496" y="535">+ api, auth, commands, storage, wire</text>
+  <text x="1496" y="561">+ updater, client_migration, browser</text>
+
+  <!-- Odoo framework -->
+  <rect class="box" x="105" y="907" width="345" height="28"/>
+  <rect class="box" x="105" y="935" width="1790" height="335"/>
+  <text x="118" y="927" class="name">Odoo 20 Community Framework</text>
+  <rect class="box" x="135" y="972" width="540" height="118"/>
+  <text x="405" y="1004" class="sub mid">Core &amp; Collaboration</text>
+  <text x="405" y="1036" class="mid">base | web | mail | portal</text>
+  <text x="405" y="1064" class="mid">hr | calendar | ir.attachment</text>
+  <rect class="box" x="715" y="972" width="570" height="118"/>
+  <text x="1000" y="1004" class="sub mid">Sales &amp; Accounting</text>
+  <text x="1000" y="1036" class="mid">sale | account | account_payment</text>
+  <text x="1000" y="1064" class="mid">payment | l10n_vn | rating</text>
+  <rect class="box" x="1325" y="972" width="540" height="118"/>
+  <text x="1595" y="1004" class="sub mid">ORM &amp; Persistence Layer</text>
+  <text x="1595" y="1036" class="mid">Odoo ORM (models.Model)</text>
+  <text x="1595" y="1064" class="mid">PostgreSQL + S3 Bucket Filestore</text>
+  <rect class="dashed" x="135" y="1130" width="1730" height="100"/>
+  <text x="1000" y="1166" class="sub mid">Infrastructure &amp; Testing Support Packages</text>
+  <text x="1000" y="1200" class="mid">sol_demo (demo datasets) | infra/ (Terraform, Ansible, k3s Argo CD manifests) | src/tests/ (Cypress E2E &amp; Odoo unit tests)</text>
+
+  <!-- dependencies -->
+  <path class="dep" d="M 940 347 L 872 347"/>
+  <text x="905" y="337" class="tag">&lt;&lt;depends&gt;&gt;</text>
+  <path class="dep" d="M 333 755 L 333 970"/>
+  <text x="395" y="870" class="tag">&lt;&lt;depends&gt;&gt;</text>
+  <path class="dep" d="M 1000 535 L 1000 556 L 905 556 L 905 860 L 1000 860 L 1000 970"/>
+  <text x="965" y="850" class="tag">&lt;&lt;depends&gt;&gt;</text>
+  <path class="dep" d="M 1165 755 L 1165 830 L 1595 830 L 1595 970"/>
+  <text x="1380" y="820" class="tag">&lt;&lt;depends&gt;&gt;</text>
+  <path class="dep" d="M 1840 200 L 1840 165 L 690 165 L 690 198"/>
+  <text x="1265" y="158" class="tag">&lt;&lt;HTTPS /medilab/api/v1&gt;&gt;</text>
+</svg>

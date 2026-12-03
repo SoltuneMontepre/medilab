@@ -328,9 +328,12 @@ class SaleOrder(models.Model, SaleOrderBase):
         if others:
             raise AccessError(self.env._("This order is not yours."))
 
-    def add_catalog_product(self, product, quantity: float = 1, parameters=None):
-        """Add a parameter or package to the cart, or raise the quantity of the same line. Parameters, for a package,
-        are the ones the customer chose to test instead of the package's own."""
+    def add_catalog_product(
+        self, product, quantity: float = 1, parameters=None, sample_type=None, sample_type_required=False
+    ):
+        """Add a parameter or package to the cart, or raise the quantity of the same line on the same sample type.
+        Parameters, for a package, are the ones the customer chose to test instead of the package's own. The sample
+        type is the one the customer chose; one is required when the item can be ordered on several."""
         self.ensure_one()
         if self.order_status != STATUS_DRAFT:
             raise UserError(self.env._("Only a draft order can be changed."))
@@ -342,13 +345,20 @@ class SaleOrder(models.Model, SaleOrderBase):
         if quantity < 1:
             raise UserError(self.env._("A catalog line needs a quantity of at least 1."))
         variant = product.product_variant_ids[:1]
+        choices = product._orderable_sample_types(self.partner_id)
+        if sample_type and sample_type not in choices:
+            raise UserError(self.env._("%s cannot be ordered on this sample type.", product.display_name))
+        if sample_type_required and not sample_type and len(choices) > 1:
+            raise UserError(self.env._("Choose the sample type of %s.", product.display_name))
         if parameters is None and product.service_package_id:
             parameters = product._sold_parameters()
         elif parameters is not None:
             product.service_package_id._check_chosen_parameters(parameters)
         line = self._catalog_lines().filtered(
             lambda item: (
-                item.product_id == variant and (parameters is None or item._package_parameter_ids() == parameters)
+                item.product_id == variant
+                and (parameters is None or item._package_parameter_ids() == parameters)
+                and (not sample_type or item.sample_type_id == sample_type)
             )
         )[:1]
         if line:
@@ -359,7 +369,10 @@ class SaleOrder(models.Model, SaleOrderBase):
                 .sudo()
                 .create({"order_id": self.id, "product_id": variant.id, "product_uom_qty": quantity})
             )
-            line._preselect_sample_type()
+            if sample_type:
+                line.sample_type_id = sample_type
+            else:
+                line._preselect_sample_type()
             if parameters is not None:
                 line._set_package_parameters(parameters.sudo())
         self._catalog_lines()._lock_catalog_price()
@@ -510,7 +523,11 @@ class SaleOrder(models.Model, SaleOrderBase):
         return True
 
     def _cancel_laboratory_documents(self):
-        """Cancel the test request and everything under it, once that model exists."""
+        """Cancel each order's test request with its samples, sample tests and tasks. A request that is finished stays
+        as it is."""
+        for request in self.sudo().test_request_id:
+            if "cancelled" in request._next_statuses():
+                request.action_cancel()
 
     def _laboratory_blocks_cancellation(self):
         """True once a test of the order's request is approved."""
@@ -681,27 +698,35 @@ class SaleOrder(models.Model, SaleOrderBase):
         return False
 
     def _assign_samples(self):
-        """Give each line without a sample the order's sample of its sample type, creating one named after the type
-        when there is none; its physical state is recorded at handover."""
+        """Give the order as many samples of each sample type as the largest quantity ordered on it, each named after
+        the type until Sales names it, and put each line on the first one; a sample's physical state is recorded at
+        handover. Samples beyond that number, or of a sample type no line has any more, are removed."""
         self.ensure_one()
-        lines = self._catalog_lines().filtered(lambda line: bool(not line.sample_id and line.sample_type_id))
+        lines = self._catalog_lines().filtered("sample_type_id")
         samples = self.env[MODEL_ORDER_SAMPLE].sudo()
+        kept = samples
         for sample_type in lines.sample_type_id:
-            sample = self.sample_ids.filtered(lambda item, sample_type=sample_type: item.sample_type_id == sample_type)[
-                :1
-            ] or samples.create(
-                {
-                    "order_id": self.id,
-                    "customer_sample_name": in_every_language(
-                        self.env, lambda lang, sample_type=sample_type: sample_type.with_context(lang=lang).name or ""
-                    ),
-                    "sample_type_id": sample_type.id,
-                }
-            )
-            lines.filtered(lambda line, sample_type=sample_type: line.sample_type_id == sample_type).sudo().write(
-                {"sample_id": sample.id}
-            )
-        self.sample_ids.filtered(lambda item: not item.line_ids).sudo().unlink()
+            typed = lines.filtered(lambda line, sample_type=sample_type: line.sample_type_id == sample_type)
+            wanted = max(int(quantity) for quantity in typed.mapped("product_uom_qty"))
+            existing = self.sample_ids.filtered(
+                lambda item, sample_type=sample_type: item.sample_type_id == sample_type
+            ).sorted(lambda item: (item.sequence, item.id))[:wanted]
+            for number in range(len(existing) + 1, wanted + 1):
+                existing |= samples.create(
+                    {
+                        "order_id": self.id,
+                        "customer_sample_name": in_every_language(
+                            self.env,
+                            lambda lang, sample_type=sample_type: sample_type.with_context(lang=lang).name or "",
+                        ),
+                        "sample_type_id": sample_type.id,
+                        "sequence": 10 * number,
+                    }
+                )
+            first = existing[:1]
+            typed.filtered(lambda line, first=first: line.sample_id != first).sudo().write({"sample_id": first.id})
+            kept |= existing
+        (self.sample_ids - kept).sudo().unlink()
 
     def _send_quotation(self):
         self.ensure_one()

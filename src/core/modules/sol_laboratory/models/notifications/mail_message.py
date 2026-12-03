@@ -9,10 +9,13 @@ from odoo import api, fields, models
 from odoo.fields import Command
 from odoo.tools import mute_logger
 
+from odoo.addons.mail.tools.discuss import Store
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_ENTRY,
     MODEL_MAIL_MESSAGE,
     MODEL_MAIL_NOTIFICATION,
+    MODEL_MAIL_PUSH,
+    MODEL_MAIL_THREAD,
     MODEL_MOBILE_DEVICE,
     MODEL_NOTIFICATION_EVENT_RECIPIENT,
     MODEL_NOTIFICATION_PREFERENCE,
@@ -20,7 +23,13 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PUSH_DELIVERY,
     MODEL_SCHEDULED_JOB,
 )
-from odoo.addons.sol_laboratory.constants.notifications import CHANNEL_EMAIL, CHANNEL_POPUP, CHANNEL_PUSH
+from odoo.addons.sol_laboratory.constants.notifications import (
+    CHANNEL_EMAIL,
+    CHANNEL_POPUP,
+    CHANNEL_PUSH,
+    INBOX_BUS_NOTIFICATION,
+    WEB_PUSH_CRON,
+)
 from odoo.addons.sol_laboratory.services.model_lookup import dynamic_model
 from odoo.addons.sol_laboratory.services.notice_text import notice_html
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
@@ -249,6 +258,7 @@ class MailMessage(models.Model, MailMessageBase):
         elif visible and not emailing:
             # A notice shown in the portal whose email is not sent has no email to wait for.
             status = "canceled"
+        user = partner.user_ids[:1]
         return (
             self.env[MODEL_MAIL_NOTIFICATION]
             .sudo()
@@ -259,15 +269,43 @@ class MailMessage(models.Model, MailMessageBase):
                     "notification_type": "inbox" if popup else "email",
                     "notification_status": status,
                     "portal_visible": visible,
+                    # A notice e-mailed to one of the laboratory's people is read in their inbox, as Odoo marks its own
+                    # e-mails, so it does not count among their unread notices. A customer's stays unread, which keeps
+                    # it in the portal through the cleanup job.
+                    "is_read": not popup and bool(user) and not user.share,
                 }
             )
         )
 
     def _popup(self, partner):
+        """Show the notice in the person's open web client as Odoo shows an inbox message
+        (``MailThread._notify_thread_by_inbox``): the bus message adds it to the inbox, raises the counter and pops it
+        up, and a push reaches the browsers the person allowed notifications in."""
         user = partner.user_ids[:1]
         if not user or user.share:
             return
-        user._bus_send("mail.message/inbox", {"message_id": self.id})
+        Store(user, notification_type=INBOX_BUS_NOTIFICATION, notification_payload={"message_id": self.id}).add(
+            self.with_user(user).with_context(allowed_company_ids=[]),
+            "_store_message_fields",
+            fields_params={"inbox_fields": True},
+        )
+        self._queue_browser_pushes(partner)
+
+    def _queue_browser_pushes(self, partner):
+        """Queue Odoo's browser push of the notice for Odoo's push job, as ``MailThread._notify_thread_by_web_push``
+        builds it. The web client leaves its own pop-up to this push once the browser subscribed, and like Odoo it
+        never pushes a notice to its author."""
+        if partner == self.author_id:
+            return
+        thread = self.env[MODEL_MAIL_THREAD]
+        devices, _private_key, _public_key = thread._web_push_get_partners_parameters(partner.ids)
+        if not devices:
+            return
+        payload = json.dumps(thread._web_push_truncate_payload(thread._notify_by_web_push_prepare_payload(self)))
+        self.env[MODEL_MAIL_PUSH].sudo().create(
+            [{"mail_push_device_id": device.id, "payload": payload} for device in devices]
+        )
+        self.env.ref(WEB_PUSH_CRON)._trigger()
 
     def _queue_email(self, notification, partner, event, notice=None):
         if notification.mail_mail_id:
@@ -283,7 +321,6 @@ class MailMessage(models.Model, MailMessageBase):
                     "mail_message_id": self.id,
                     "auto_delete": False,
                     "state": "outgoing",
-                    "headers": json.dumps({"X-Mailin-custom": f"notification:{notification.id}"}),
                     "attachment_ids": [Command.link(persisted_id(attachment)) for attachment in self.attachment_ids],
                 }
             )

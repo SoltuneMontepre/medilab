@@ -32,10 +32,15 @@ class TestReportMobile(models.Model, TestReportMobileBase):
     _inherit = MODEL_TEST_REPORT
 
     @api.model
+    def _mobile_waiting(self):
+        """The test reports waiting for the person's signature, oldest first.
+        Whether they may sign is computed, so the reports are filtered after searching."""
+        return self.search([("status", "in", OPEN_STATUSES)], order="id").filtered("approval_can_sign")
+
+    @api.model
     def _mobile_awaiting(self, offset, limit):
-        """A page of the test reports waiting for the person's signature, oldest first, and whether another page
-        follows. Whether they may sign is computed, so the reports are filtered before paging."""
-        waiting = self.search([("status", "in", OPEN_STATUSES)], order="id").filtered("approval_can_sign")
+        """A page of the reports waiting for the person, and whether another page follows."""
+        waiting = self._mobile_waiting()
         return waiting[offset : offset + limit], len(waiting) > offset + limit
 
     @api.model

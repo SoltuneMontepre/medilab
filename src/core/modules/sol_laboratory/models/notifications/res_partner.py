@@ -1,5 +1,4 @@
 import hashlib
-import json
 import secrets
 from typing import TYPE_CHECKING, cast
 from urllib.parse import urljoin
@@ -91,7 +90,7 @@ class ResPartner(models.Model, ResPartnerBase):
                 "state": "outgoing",
             }
         )
-        notification = self.env[MODEL_MAIL_NOTIFICATION].sudo().create(
+        self.env[MODEL_MAIL_NOTIFICATION].sudo().create(
             {
                 "mail_message_id": message.id,
                 "res_partner_id": self.id,
@@ -100,7 +99,6 @@ class ResPartner(models.Model, ResPartnerBase):
                 "mail_mail_id": mail.id,
             }
         )
-        mail.headers = json.dumps({"X-Mailin-custom": f"notification:{notification.id}"})
         self.env[MODEL_SCHEDULED_JOB].queue("notifications.email", f"email-confirmation:{mail.id}", document=mail)
 
     def _confirm_email_address(self, token):

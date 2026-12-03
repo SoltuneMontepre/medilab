@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_request_party_form" model="ir.ui.view">
+        <field name="name">medilab.request.party.form</field>
+        <field name="model">medilab.request.party</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" />
+                            <field name="address" />
+                            <field name="vat" />
+                        </group>
+                        <group>
+                            <field name="contact_name" />
+                            <field name="phone" widget="phone" />
+                            <field name="email" widget="email" />
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

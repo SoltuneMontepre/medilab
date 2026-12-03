@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 from odoo import models
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_CALENDAR_EVENT, MODEL_MAIL_MESSAGE
+from odoo.addons.sol_laboratory.constants.scheduling import CALENDAR_SYNC_CONTEXT, CALENDAR_SYNC_TOKEN
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_calendar_event as CalendarEventBase
@@ -20,7 +21,11 @@ class CalendarEventInvitation(models.Model, CalendarEventBase):
     def _is_laboratory_booking(self):
         """True when the event is the slot of a planned task, a machine booking or a location booking."""
         self.ensure_one()
-        return bool(self.medilab_task_id or self.medilab_booking_ids or self.location_id or self.machine_booking_id)
+        # A booking's event is linked to it only after it is created, so the event made by a schedule sync counts too.
+        synced = self.env.context.get(CALENDAR_SYNC_CONTEXT) is CALENDAR_SYNC_TOKEN
+        return synced or bool(
+            self.medilab_task_id or self.medilab_booking_ids or self.location_id or self.machine_booking_id
+        )
 
     def _notify_by_email_render_layout(self, message, recipients_group, render_values=None):
         # A meeting's invitation keeps Odoo's text and buttons, in the layout of the laboratory's other emails.

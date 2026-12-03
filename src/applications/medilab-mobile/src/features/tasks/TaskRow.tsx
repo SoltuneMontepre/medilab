@@ -40,11 +40,16 @@ export function TaskRow({ task, onPress }: Readonly<{ task: Task; onPress: () =>
 }
 
 /** A fact of a task beside its icon; an overdue deadline is red and bold. */
-export function Fact({ icon, text, alert = false }: Readonly<{ icon: IconName; text: string; alert?: boolean }>) {
+export function Fact({
+  icon,
+  text,
+  alert = false,
+  lines = 1,
+}: Readonly<{ icon: IconName; text: string; alert?: boolean; lines?: number }>) {
   return (
-    <View style={styles.fact}>
+    <View style={[styles.fact, lines > 1 && styles.factWrapped]}>
       <Icon name={icon} size={15} color={alert ? colors.danger : colors.textMuted} />
-      <Text style={[shared.detail, alert && styles.overdue]} numberOfLines={1}>
+      <Text style={[shared.detail, alert && styles.overdue, lines > 1 && styles.factText]} numberOfLines={lines}>
         {text}
       </Text>
     </View>
@@ -58,5 +63,7 @@ const styles = StyleSheet.create({
   name: { flex: 1 },
   facts: { flexDirection: "row", flexWrap: "wrap", columnGap: space.md, rowGap: space.xs },
   fact: { flexDirection: "row", alignItems: "center", gap: space.xs, maxWidth: "100%" },
+  factWrapped: { alignItems: "flex-start" },
+  factText: { flexShrink: 1 },
   overdue: { color: colors.danger, fontWeight: "600" },
 });

@@ -26,6 +26,16 @@ class InvoiceReport(models.Model, IrActionsReportBase):
                 return pdf, "pdf"
         return super()._render_qweb_pdf(report_ref, res_ids=res_ids, data=data)
 
+    def _get_rendering_context(self, report, docids, data):
+        data = super()._get_rendering_context(report, docids, data)
+        # Odoo prints a posted invoice that was never sent through its own sending as pro forma. A posted laboratory
+        # invoice is the invoice itself, whether it was emailed or not.
+        if data.get("proforma") and report.model == MODEL_ACCOUNT_MOVE:
+            invoices = self.env[MODEL_ACCOUNT_MOVE].browse(docids).sudo()
+            if invoices and all(invoice._is_issued_laboratory_invoice() for invoice in invoices):
+                data["proforma"] = False
+        return data
+
     def _templated_invoice(self, report_ref, res_ids):
         """The one laboratory invoice printed that has a template to print from; nothing when the report is another
         one, several invoices print together, the entry is no laboratory invoice, ONLYOFFICE is not installed or the

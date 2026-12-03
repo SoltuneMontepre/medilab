@@ -32,6 +32,8 @@ IMAGE_FORMATS = {"PNG": ("png", "image/png"), "JPEG": ("jpeg", "image/jpeg")}
 SIGNATURE_BOX = (1800000, 720000)
 # The room the laboratory's logo takes in the letterhead: 22 by 22 mm.
 LOGO_BOX = (792000, 792000)
+# The room a QR code takes: 25 by 25 mm.
+QR_BOX = (900000, 900000)
 XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
 # The parts of a document that print text: its body, headers and footers.
 TEXT_PARTS = re.compile(r"word/(document|header\d*|footer\d*)\.xml\Z")
@@ -47,6 +49,8 @@ CONTENT_WIDTH = 9638
 LABEL_WIDTH = 3000
 # The column of the letterhead holding the logo.
 LOGO_WIDTH = 1400
+# The column of a document's head holding its QR code.
+QR_WIDTH = 1800
 HEADER_FILL = "D9D9D9"
 TITLE_SIZE = "32"
 CENTER = "center"
@@ -125,6 +129,11 @@ def signature_box(marker):
     return ("signature_box", marker)
 
 
+def picture(data, box=QR_BOX):
+    """A block of a block binding: a PNG or JPEG picture within the room box gives, in English Metric Units."""
+    return ("picture", data, box)
+
+
 def bindings(docx):
     """The text each binding of the document prints, by binding name, once per content control: a name used twice has
     two texts. Whitespace is collapsed, as the editor may wrap and split the text it keeps."""
@@ -176,11 +185,13 @@ def with_block(docx, name, label):
     return _write(docx, parts)
 
 
-def starter(title, letterhead, number, labels, sections, logo=None):
+def starter(title, letterhead, number, labels, sections, logo=None, head=(), picture_binding=None):
     """A first template: the laboratory's letterhead, the logo beside its lines when logo holds a PNG or JPEG picture,
-    over a rule, then the title over the document's number, each other scalar binding beside its label, then the
-    sections in order, every binding locked against deletion. number and the items of labels are (binding name,
-    label) pairs. A section is ("block", name, label) for a block binding under its heading, ("plain", name, label)
+    over a rule, then the title over the document's number and the scalar bindings of head, each after its label on a
+    line of its own and, when picture_binding names a (block binding, label) pair, that binding at their right, then
+    each other scalar binding beside its label, then the
+    sections in order, every binding locked against deletion. number and the items of labels and head are (binding
+    name, label) pairs. A section is ("block", name, label) for a block binding under its heading, ("plain", name, label)
     for a block binding without a heading, or ("line", name, label) for a scalar binding after its label on a
     right-aligned line."""
     body = etree.Element(_w("body"))
@@ -188,7 +199,11 @@ def starter(title, letterhead, number, labels, sections, logo=None):
     body.append(_letterhead(letterhead, logo, media))
     body.append(_rule())
     body.append(_paragraph(title, bold=True, align=CENTER, size=TITLE_SIZE))
-    body.append(_bound_line(*number, align=CENTER))
+    if picture_binding:
+        body.append(_head_with_picture([_bound_line(name, label) for name, label in (number, *head)], *picture_binding))
+    else:
+        for name, label in (number, *head):
+            body.append(_bound_line(name, label, align=CENTER))
     body.append(_paragraph(""))
     widths = [LABEL_WIDTH, CONTENT_WIDTH - LABEL_WIDTH]
     grid = _grid(widths)
@@ -220,6 +235,39 @@ def starter(title, letterhead, number, labels, sections, logo=None):
         archive.writestr("word/styles.xml", STYLES)
         archive.writestr("word/document.xml", _xml(document))
     return _write(buffer.getvalue(), {BODY: document}, media) if media.pictures else buffer.getvalue()
+
+
+def with_block_after(docx, name, label, after):
+    """The document with a block binding in a paragraph of its own right after the paragraph holding the binding named
+    after, or at the end of its body when it has none, when it has no binding of that name."""
+    parts = _parts(docx)
+    if any(found == name for root in parts.values() for found, _control in _controls(root)):
+        return docx
+    control = _control(name, _paragraph(f"[{label}]", align=RIGHT))
+    anchor = next((found_control for found, found_control in _controls(parts[BODY]) if found == after), None)
+    if anchor is not None:
+        # A scalar binding sits in a paragraph, a block binding holds its own.
+        next(anchor.iterancestors(_w("p")), anchor).addnext(control)
+    else:
+        body = parts[BODY].find("w:body", NS)
+        section = body.find("w:sectPr", NS)
+        if section is not None:
+            section.addprevious(control)
+        else:
+            body.append(control)
+    return _write(docx, parts)
+
+
+def _head_with_picture(lines, name, label):
+    """The lines of a document's head beside a block binding at their right, such as its QR code."""
+    widths = [CONTENT_WIDTH - QR_WIDTH, QR_WIDTH]
+    grid = _grid(widths)
+    row = etree.SubElement(grid, _w("tr"))
+    cell = _middle(_cell(row, widths[0]))
+    for line in lines:
+        cell.append(line)
+    _middle(_cell(row, widths[1])).append(_control(name, _paragraph(f"[{label}]", align=RIGHT)))
+    return grid
 
 
 def _number_drawings(roots):
@@ -472,6 +520,10 @@ def _block(item, media=None):
         return _signatures(values[0], media)
     if kind == "signature_box":
         return _signature_box(*values)
+    if kind == "picture":
+        data, box = values
+        printed = _picture(data, media, box, "QR", align=RIGHT) if media and data else None
+        return printed if printed is not None else _paragraph("")
     return _table(*values)
 
 

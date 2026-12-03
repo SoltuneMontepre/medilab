@@ -19,6 +19,7 @@ export function me(can?: Can) {
         assign_tasks: false,
         read_handover_records: false,
         scan_samples: false,
+        hand_over_samples: false,
         sign_results: false,
         sign_reports: false,
         sign_change_requests: false,

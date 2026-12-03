@@ -12,10 +12,12 @@ import { useAction } from "../../record";
 import { useSession } from "../../session";
 import { styles as shared } from "../../styles";
 import { colors, fontSize, radius, space } from "../../theme";
+import { AppShortcuts } from "../apps/AppShortcuts";
 import { ActionProblem } from "../connection/ActionProblem";
 import { LoadNotice } from "../connection/LoadNotice";
 import { taskPath } from "../documents/documentPath";
 import { TONES } from "../shared/Badge";
+import { Icon } from "../shared/Icon";
 import { Button, type Tone } from "../shared/Button";
 import { Screen } from "../shared/Screen";
 import { Sheet } from "../shared/Sheet";
@@ -64,14 +66,16 @@ export function HomeScreen() {
   }, [call]);
   const { load, setLoad, reload } = useLoad(read);
 
-  // The day is read again without hiding it, when the person returns to it, pulls it down or acts on a task.
+  // The day and the apps' counts are read again without hiding them, when the person returns to the day, pulls it down
+  // or acts on a task.
   const refresh = useCallback(async () => {
+    refreshBadges();
     try {
       setLoad({ state: "ready", value: await read() });
     } catch (error) {
       setLoad(failed(error));
     }
-  }, [read, setLoad]);
+  }, [read, setLoad, refreshBadges]);
   useReloadOnReturn(refresh);
 
   async function pull() {
@@ -115,6 +119,16 @@ function Day({
   const t = useT();
   const { language } = useSession();
   const today = new Date().toLocaleDateString(language, { weekday: "long", day: "numeric", month: "long" });
+  // A task planned today shows on the timeline with its action, not again among the next tasks.
+  const planned = new Set(day.planned_today.map((task) => task.id));
+  const nextUp = day.next_up.filter((task) => !planned.has(task.id));
+  const action = (task: Task) => {
+    const next = nextAction(task);
+    return {
+      action: next && { label: t(ACTION_LABELS[next.action]), tone: next.tone },
+      onAct: () => next && onAct(task, next.action),
+    };
+  };
   return (
     <>
       <View style={styles.head}>
@@ -125,37 +139,37 @@ function Day({
         </Text>
       </View>
 
+      <AppShortcuts />
+
       <Sheet
         title={t("day.myTasks")}
         openTestID="home-todo"
         onOpen={() => router.push({ pathname: "/tasks", params: { list: "open" } })}
       >
-        <Text accessibilityRole="header" style={styles.subheading}>
-          {t("day.plannedToday")}
-        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t("day.plannedToday")}
+          testID="home-calendar"
+          hitSlop={8}
+          style={({ pressed }) => [styles.subheadingLink, pressed && styles.pressed]}
+          onPress={() => router.push("/calendar")}
+        >
+          <Text style={styles.subheading}>{t("day.plannedToday")}</Text>
+          <Icon name="chevron-right" size={18} color={colors.textMuted} />
+        </Pressable>
         {day.planned_today.length ? (
-          day.planned_today.map((task) => <Planned key={task.id} task={task} />)
+          day.planned_today.map((task) => <Planned key={task.id} task={task} busy={busy} {...action(task)} />)
         ) : (
           <Text style={shared.detail}>{t("day.nothingPlanned")}</Text>
         )}
         <Text accessibilityRole="header" style={styles.subheading}>
           {t("day.nextUp")}
         </Text>
-        {day.next_up.length ? (
-          day.next_up.map((task) => {
-            const next = nextAction(task);
-            return (
-              <DayRow
-                key={task.id}
-                task={task}
-                action={next && { label: t(ACTION_LABELS[next.action]), tone: next.tone }}
-                busy={busy}
-                onAct={() => next && onAct(task, next.action)}
-              />
-            );
-          })
-        ) : (
-          <Text style={shared.detail}>{t("day.nothingToDo")}</Text>
+        {nextUp.map((task) => (
+          <DayRow key={task.id} task={task} busy={busy} {...action(task)} />
+        ))}
+        {!nextUp.length && (
+          <Text style={shared.detail}>{t(day.next_up.length ? "day.nothingElse" : "day.nothingToDo")}</Text>
         )}
       </Sheet>
 
@@ -189,18 +203,19 @@ function Figure({ count, text }: Readonly<{ count: number; text: string }>) {
   );
 }
 
-/** A planned task of today on the day's timeline: its hours beside a block in the colour of its status. */
-function Planned({ task }: Readonly<{ task: Task }>) {
+/** A planned task of today on the day's timeline: its hours beside a block in the colour of its status, and the action
+ * it needs under it. */
+function Planned({
+  task,
+  action,
+  busy,
+  onAct,
+}: Readonly<{ task: Task; action: { label: string; tone: Tone } | null; busy: boolean; onAct: () => void }>) {
   const t = useT();
   const { language } = useSession();
   const tone = TONES[statusTone(task.status)];
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={taskLabel(task, t, language)}
-      style={({ pressed }) => [styles.planned, pressed && styles.pressed]}
-      onPress={() => router.push(taskPath(task.id))}
-    >
+    <View style={styles.planned}>
       <View style={styles.hours}>
         {!!task.planned_start && (
           <Text style={styles.start} numberOfLines={1}>
@@ -214,12 +229,24 @@ function Planned({ task }: Readonly<{ task: Task }>) {
         )}
       </View>
       <View style={[styles.block, { backgroundColor: tone.background, borderLeftColor: tone.dot }]}>
-        <Text style={shared.label} numberOfLines={2}>
-          {task.name}
-        </Text>
-        {!!task.location && <Fact icon="map-marker-outline" text={task.location} />}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={taskLabel(task, t, language)}
+          style={({ pressed }) => [styles.blockMain, pressed && styles.pressed]}
+          onPress={() => router.push(taskPath(task.id))}
+        >
+          <Text style={shared.label} numberOfLines={2}>
+            {task.name}
+          </Text>
+          {!!task.location && <Fact icon="map-marker-outline" text={task.location} lines={2} />}
+        </Pressable>
+        {action && (
+          <View style={styles.blockAction}>
+            <Button label={action.label} tone={action.tone} compact disabled={busy} onPress={onAct} />
+          </View>
+        )}
       </View>
-    </Pressable>
+    </View>
   );
 }
 
@@ -249,7 +276,7 @@ function DayRow({
             {task.name}
           </Text>
           {!!when && <Fact icon={overdue ? "clock-alert-outline" : "clock-outline"} text={when} alert={overdue} />}
-          {!!task.location && <Fact icon="map-marker-outline" text={task.location} />}
+          {!!task.location && <Fact icon="map-marker-outline" text={task.location} lines={2} />}
         </View>
       </Pressable>
       {action && <Button label={action.label} tone={action.tone} compact disabled={busy} onPress={onAct} />}
@@ -261,6 +288,7 @@ const styles = StyleSheet.create({
   head: { gap: space.xs, paddingVertical: space.xs },
   date: { fontSize: fontSize.sm, color: colors.textMuted, textTransform: "capitalize" },
   subheading: { fontSize: fontSize.sm, fontWeight: "600", color: colors.textMuted, textTransform: "uppercase" },
+  subheadingLink: { flexDirection: "row", alignItems: "center", gap: 2, alignSelf: "flex-start" },
   figure: { flexDirection: "row", alignItems: "baseline", gap: space.sm },
   count: { fontSize: 28, fontWeight: "700", color: colors.primary },
   figureText: { flex: 1 },
@@ -273,8 +301,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
-    gap: 2,
+    gap: space.sm,
   },
+  blockMain: { gap: 2 },
+  blockAction: { alignSelf: "flex-start" },
   pressed: { opacity: 0.6 },
   row: {
     flexDirection: "row",

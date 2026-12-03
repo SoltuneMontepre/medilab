@@ -23,12 +23,17 @@ module "dns" {
 
   zone_name = var.cloudflare_zone_name
 
-  records = {
-    for key, hostname in local.web_hostnames : key => {
-      name    = hostname
-      type    = "CNAME"
-      content = module.tunnel.cname_target
-      proxied = true
-    }
-  }
+  records = merge(
+    {
+      for key, hostname in local.web_hostnames : key => {
+        name    = hostname
+        type    = "CNAME"
+        content = module.tunnel.cname_target
+        proxied = true
+      }
+    },
+    {
+      for key, record in var.mail_dns_records : "brevo_${key}" => merge(record, { proxied = false })
+    },
+  )
 }

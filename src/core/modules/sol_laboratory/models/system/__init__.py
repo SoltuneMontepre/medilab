@@ -31,6 +31,7 @@ from . import (
     overview,
     permission,
     person,
+    person_mobile_waiting,
     person_signature,
     res_config_settings,
     res_currency,

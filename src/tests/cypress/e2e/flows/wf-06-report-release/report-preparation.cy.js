@@ -37,7 +37,7 @@ describe("WF-06 Report preparation", () => {
   it("TC-WF06-M2 shows the lab head the PDF MediLab prepared and lets nobody edit the draft", () => {
     refAs(ADMIN, REPORT).then((report) => {
       waitingCandidate(report).then((candidate) => {
-        expect(candidate.report_number).to.match(/^PKQ\.\d{4}\.\d+$/);
+        expect(candidate.report_number).to.match(/^\d{5}\.\d{4}\/KQ-VTT$/);
         cy.signInAs("lab_head");
         cy.openRecord(report);
         cy.get(".o_form_view .alert-info").should("be.visible");

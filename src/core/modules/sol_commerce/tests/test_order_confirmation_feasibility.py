@@ -239,3 +239,12 @@ class TestOrderConfirmationFeasibility(OrderCase):
         self.assertIn(f"{self.pair.display_name} [{self.department.display_name}]", review)
         self.assertIn(f"{sent.name}: can be performed no cannot_perform_yet", review)
         self.assertIn(f"{warned.name}: {REASON_NOT_BEFORE_DATE}", review)
+
+    def test_a_draft_is_in_time_for_its_own_expected_return_date_after_a_day_off(self):
+        with freeze_time("2026-10-17 08:00:00"):
+            order = self.make_quotable_order()
+            order.expected_collection_date = date(2026, 10, 17)
+            order.requested_date = order._earliest_return_date()
+            order.invalidate_recordset(["in_time"])
+
+            self.assertEqual(order.with_user(self.sales).in_time, "yes")

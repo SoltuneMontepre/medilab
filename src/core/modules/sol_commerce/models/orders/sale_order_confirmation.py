@@ -52,7 +52,9 @@ COLLECTION_DIALOG = "medilab_collection_dialog"
 AWAITING_SAMPLE_STATUSES = ("draft", "confirmed")
 # Badge color of each sample status in the collected samples table; any other status is grey.
 SAMPLE_STATUS_BADGES = {
+    "collecting": "text-bg-info",
     "received": "text-bg-info",
+    "in_department": "text-bg-info",
     "testing": "text-bg-info",
     "awaiting_approval": "text-bg-warning",
     "on_hold": "text-bg-warning",
@@ -155,7 +157,7 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
         for row in rows:
             amount = f"{row.amount:g} {row.unit_id.name}" if row.unit_id else f"{row.amount:g}"
             detail = f"{amount} ({row.container_type})" if row.container_type else amount
-            parts.append(f"{row.objects} x {detail}" if row.objects > 1 else detail)
+            parts.append(detail)
         if parts:
             return ", ".join(parts)
         return ", ".join(test.parameter_id.name for test in sample.test_ids if test.status != "cancelled")
@@ -239,7 +241,7 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
             request = order.test_request_id
             order.expects_samples = bool(request) and (
                 request.status in AWAITING_SAMPLE_STATUSES
-                or any(sample.status == "expected" for sample in request.sample_ids)
+                or any(sample.status in ("expected", "collecting") for sample in request.sample_ids)
             )
 
     def _can_collect_samples(self):
@@ -364,8 +366,12 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
                 priority=self.priority,
                 turnaround_days=self.turnaround_days,
                 report_recipient=self.partner_id if self.partner_id != self.customer_id else False,
+                report_language=self.report_language or "bilingual",
+                delivery_method=self.delivery_method or "in_person",
+                details=self._test_request_details(),
             )
         )
+        self._copy_invoice_party()
         on_credit = self._qualifies_for_credit(customer)
         self.sudo().on_credit = on_credit
         self._set_status(STATUS_CONFIRMED, {"test_request_id": request.id, "confirmed_at": fields.Datetime.now()})
