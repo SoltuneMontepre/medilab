@@ -75,6 +75,8 @@ class MachineBookingProposal(models.Model, MachineBookingProposalBase):
             raise UserError(self.env._("Assign %s to a tester before choosing its slot.", self.display_name))
         start = _round_up(start)
         way = self._proposed_way()
+        if not way:
+            raise UserError(self.env._("%s has no way of testing yet, so it cannot be booked.", self.display_name))
         length = self._method_length(machine, way)
         if length is None:
             if not machine:
@@ -86,8 +88,6 @@ class MachineBookingProposal(models.Model, MachineBookingProposalBase):
                     booking=self.display_name,
                 )
             )
-        if not way:
-            raise UserError(self.env._("%s has no way of testing yet, so it cannot be booked.", self.display_name))
         if not length:
             raise UserError(
                 self.env._(

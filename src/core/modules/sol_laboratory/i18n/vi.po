@@ -22735,6 +22735,7 @@ msgstr "Thời điểm rảnh sớm nhất là %s."
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 msgid "Cancel this booking? Its sample test goes back to the plan to be booked again."
 msgstr "Hủy lịch đặt máy này? Chỉ tiêu của mẫu trở lại kế hoạch để được đặt lịch lại."
 

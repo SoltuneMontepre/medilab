@@ -243,6 +243,7 @@
                                         name="action_cancel"
                                         type="object"
                                         string="Cancel"
+                                        confirm="Cancel this booking? Its sample test goes back to the plan to be booked again."
                                         invisible="status != 'scheduled'"
                                     />
                                 </list>
