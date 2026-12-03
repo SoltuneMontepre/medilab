@@ -3013,7 +3013,7 @@ model Notification {
   notification_status String         @db.VarChar
   /// Delivery status Brevo reported for an e-mail: delivered, opened, bounced or failed.
   brevo_status        String?        @db.VarChar
-  /// True once the user read it in the application.
+  /// True once the user read it in the application, and from the start for an e-mail to an internal user.
   is_read             Boolean        @default(false)
   /// When the user read it.
   read_date           DateTime?

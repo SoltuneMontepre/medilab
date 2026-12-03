@@ -258,6 +258,7 @@ class MailMessage(models.Model, MailMessageBase):
         elif visible and not emailing:
             # A notice shown in the portal whose email is not sent has no email to wait for.
             status = "canceled"
+        user = partner.user_ids[:1]
         return (
             self.env[MODEL_MAIL_NOTIFICATION]
             .sudo()
@@ -268,6 +269,10 @@ class MailMessage(models.Model, MailMessageBase):
                     "notification_type": "inbox" if popup else "email",
                     "notification_status": status,
                     "portal_visible": visible,
+                    # A notice e-mailed to one of the laboratory's people is read in their inbox, as Odoo marks its own
+                    # e-mails, so it does not count among their unread notices. A customer's stays unread, which keeps
+                    # it in the portal through the cleanup job.
+                    "is_read": not popup and bool(user) and not user.share,
                 }
             )
         )

@@ -312,6 +312,8 @@ from . import (
     test_signing_process_migration,
     test_simulation_plan_agreement,
     test_simulation_sharing,
+    test_staff_inbox_default,
+    test_staff_inbox_migration,
     test_step_room_bookings,
     test_stored_signatures,
     test_subcontract_dispatch,
