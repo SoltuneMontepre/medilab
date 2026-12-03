@@ -144,15 +144,11 @@ class TestBrevoRelay(TransactionCase):
         with patch.dict(os.environ, {**BREVO, BREVO_ALLOWED_RECIPIENTS: ""}):
             queued = self.send("buyer@customer.example", reply_to="lan@staff.example.org")
             server = self.env["ir.mail_server"]
-            server.send_email(
-                server._build_email__(
-                    '"Le Thi Lan" <lan@staff.example.org>',
-                    ["buyer@customer.example"],
-                    "Invoice",
-                    "Invoice",
-                    reply_to="lan@staff.example.org",
-                )
+            message = server._build_email__(
+                '"Le Thi Lan" <lan@staff.example.org>', ["buyer@customer.example"], "Invoice", "Invoice"
             )
+            message.replace_header("Reply-To", "lan@staff.example.org")
+            server.send_email(message)
             direct = _Smtp.sent[-1]
 
         for sent in (queued, direct):
