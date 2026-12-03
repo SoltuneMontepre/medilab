@@ -8623,3 +8623,9 @@ msgstr "Chỉ tiêu thử trên mẫu"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.expected_sampling
 msgid "Sample amount"
 msgstr "Lượng mẫu"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/test_request.py:0
+msgid "A test request comes from a confirmed order. Confirm the order to create it."
+msgstr "Yêu cầu thử nghiệm được tạo từ đơn hàng đã xác nhận. Hãy xác nhận đơn hàng để tạo yêu cầu."

@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING
 
-from odoo import models
+from odoo import api, models
+from odoo.exceptions import UserError
 
 from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER
 from odoo.addons.sol_commerce.constants.orders import STATUS_COMPLETED, STATUS_CONFIRMED
@@ -15,6 +16,13 @@ else:
 # Yêu Cầu Thử Nghiệm: issuing a test request's report completes its sale order.
 class TestRequest(models.Model, TestRequestBase):
     _inherit = MODEL_TEST_REQUEST
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        # Confirming an order creates its test request with the system's rights; nobody creates one by hand.
+        if not self.env.su:
+            raise UserError(self.env._("A test request comes from a confirmed order. Confirm the order to create it."))
+        return super().create(vals_list)
 
     def _sale_order(self):
         """The order the request was made for; empty for a request the laboratory took without an order."""
