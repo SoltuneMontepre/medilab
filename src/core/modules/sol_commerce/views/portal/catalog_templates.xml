@@ -646,7 +646,7 @@
                         <p t-if="cancellation.reply">Reply: <t t-out="cancellation.reply" /></p>
                     </div>
                 </t>
-                <p t-if="verifying" class="alert alert-info">The laboratory is verifying your payment. You can cancel the order once it is verified.</p>
+                <p t-if="verifying" class="alert alert-info">We are verifying your payment.</p>
                 <div id="order_actions" class="d-flex flex-wrap gap-2 mb-4">
                     <form t-if="order.sudo()._is_portal_draft()" t-att-action="url_for('/orders/%s/continue' % order.id)" method="post">
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />

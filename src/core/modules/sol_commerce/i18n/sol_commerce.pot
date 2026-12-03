@@ -8485,15 +8485,7 @@ msgstr ""
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/sale_order.py:0
-msgid "The laboratory is verifying your payment. You can change the order once it is verified."
-msgstr ""
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
-msgid "The laboratory is verifying your payment. You can decline the quotation or cancel the order once it is verified."
-msgstr ""
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
-msgid "The laboratory is verifying your payment. You can cancel the order once it is verified."
+msgid "We are verifying your payment."
 msgstr ""
