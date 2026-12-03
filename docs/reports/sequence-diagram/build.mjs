@@ -38,7 +38,7 @@ function correct(svg) {
   return { svg, width: Math.ceil(width), height: Math.ceil(height) };
 }
 
-const names = [...readFileSync(join(here, "readme.md"), "utf8").matchAll(/^## (Figure .+)$/gm)].map((match) => match[1]);
+const names = [...readFileSync(join(here, "readme.md"), "utf8").replace(/\r\n/g, "\n").matchAll(/^## (Figure .+)$/gm)].map((match) => match[1]);
 const work = mkdtempSync(join(tmpdir(), "sequence-"));
 try {
   execFileSync("npx", ["-y", "@mermaid-js/mermaid-cli", "-i", "readme.md", "-o", join(work, "d.svg"), "-c", "mermaid.json", "-b", "white"],
