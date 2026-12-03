@@ -1,6 +1,6 @@
 # Features of: Lab head
 
-The lab head configures parameter authorizations, reviews laboratory-wide testing statistics, reviews approved results, including a Head of Department's self-approved entries, signs reports, and assigns and books the tasks of every department.
+The lab head configures parameter authorizations, reviews laboratory-wide testing statistics, reviews approved results, including a Head of Department's self-approved entries, and signs reports. A lab head also has every feature of a [head of department](head-of-department.md), in every department.
 
 ## I. User stories
 
@@ -95,13 +95,14 @@ Acceptance criteria:
 
 - The Lab Head can view all departments together or filter a department for the same period.
 
-### 5. Task assignment, claiming and bookings (US-LH07 to US-LH09)
+### 5. Work of every department (US-LH07 to US-LH09)
 
 | Rule | Description |
 | --- | --- |
 | Assignment | The Lab Head assigns and reassigns the tasks of every department under the same rules as a [head of department](head-of-department.md#1-work-and-schedule-us-hd01-to-us-hd05-us-hd12-us-hd14-us-hd19-us-hd21): the assignee belongs to the task's department and is authorized for its parameter, and a move needs a reason. |
 | Claiming | The Lab Head claims the waiting testing task of any department's sample test whose parameter they are authorized to test, and enters its result as its tester. The result goes to the department's head for approval as any other. |
 | Bookings | The Lab Head books, approves, moves and cancels the bookings of every department, and approves or rejects the moves of its plan revisions, those that combine runs included, under the same rules as a head of department. A booking the Lab Head places or moves by hand is pinned. |
+| Other work | The Lab Head takes every other action of a head of department in any department, under the same rules: approving or rejecting its results, changing a due date or priority, asking for a sample again, creating a sample's folders and assessing an interrupted result. A result the Lab Head entered still goes to the department's head for approval. |
 
 Acceptance criteria:
 
@@ -113,6 +114,8 @@ Acceptance criteria:
 - The Lab Head books a queued testing task of any department for an authorized tester of that department with Book Machine.
 - A testing task of any department whose tester proposed a slot waits in the Lab Head's department queue for approval.
 - The Lab Head approves every move of a plan revision, whichever departments it affects.
+- The Lab Head approves or rejects a result of any department, but not a result they entered.
+- The Lab Head changes the due date or priority of a sample test of any department, asks for its sample again, creates its sample's folders and assesses its interrupted result.
 
 ## III. Related documents
 

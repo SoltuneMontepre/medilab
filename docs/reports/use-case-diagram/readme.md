@@ -10,6 +10,7 @@ The use cases of the Laboratory and E-commerce modules in one diagram, traced to
 - [medilab-use-case.svg](medilab-use-case.svg), [medilab-use-case.png](medilab-use-case.png) and
   [medilab-use-case.pdf](medilab-use-case.pdf): its exports
 - [use_case_diagram.py](use_case_diagram.py): reads the tables of this document and writes the diagram
+- [earlier-diagram.md](earlier-diagram.md): what became of each use case of the earlier diagram, replaced or removed
 
 After changing a table, regenerate the diagram and export it with draw.io desktop:
 
@@ -39,15 +40,15 @@ The script stops without writing when the tables are inconsistent. It prints the
 
 | Actor | Inherits from | Role | Source |
 | --- | --- | --- | --- |
-| Internal User |  | Every employee with a login to the back office | [Authorized Internal Users](../proposal/FA26SE294_DESIGN_AND_DEVELOPMENT_OF_A_LABORATORY_I_hoangnt2.docx), SH-08, SH-10 to SH-12 |
+| Internal User |  | Every employee with a login to the back office | [Authorized Internal Users](../proposal/FA26SE294_DESIGN_AND_DEVELOPMENT_OF_A_LABORATORY_I_hoangnt2.docx), SH-07, SH-08, SH-10 to SH-12 |
 | Sales | Internal User | Turns orders into quotations, collects the advance and confirms orders | [Sales](../../functional/ecommerce_module/features/sales.md) |
 | Head of Sales | Sales | Approves quotations above the thresholds, allows ordering on credit and approves cancellations after collection | [E-commerce overview](../../functional/ecommerce_module/overview.md) |
 | System |  | Runs the scheduled jobs | [SH-09](../../functional/shared.md#sh-09-scheduled-tasks) |
-| Administrator | Internal User | Maintains master data, people, roles and settings; holds every permission | [Laboratory](../../functional/laboratory_module/features/admin.md), [E-commerce](../../functional/ecommerce_module/features/admin.md) |
+| Administrator | Internal User | Manages master data, people, roles and settings; holds every permission | [Laboratory](../../functional/laboratory_module/features/admin.md), [E-commerce](../../functional/ecommerce_module/features/admin.md) |
 | Customer |  | Orders tests on the portal, pays and downloads results; includes a visitor who has not logged in and the contacts the laboratory notifies | [Customer](../../functional/ecommerce_module/features/customer.md) |
 | Sample Delivery Staff | Internal User | Collect, receive, carry and return samples and deliver reports | [Sample Delivery Staff](../../functional/laboratory_module/features/sample-delivery-staff.md) |
 | Accountant | Internal User | Manages invoices, payments and financial reports | [Accountant](../../functional/ecommerce_module/features/accountant.md) |
-| Lab Head | Internal User | Signs test reports, authorizes testers, and assigns, claims and books the work of every department | [Lab Head](../../functional/laboratory_module/features/lab-head.md) |
+| Lab Head | Head of Department | Signs test reports and authorizes testers; does the work of a head of department in every department | [Lab Head](../../functional/laboratory_module/features/lab-head.md) |
 | Head of Department | Tester | Assigns a department's testing work and approves its results | [Head of Department](../../functional/laboratory_module/features/head-of-department.md) |
 | Tester | Internal User | Plans and performs tests and enters results | [Tester](../../functional/laboratory_module/features/tester.md) |
 | Subcontractor |  | Tests outsourced samples and enters their results | [Subcontractor](../../functional/laboratory_module/features/subcontractor.md) |
@@ -64,6 +65,7 @@ The script stops without writing when the tables are inconsistent. It prints the
 | Set Notification Preferences |  |  | [SH-11](../../functional/shared.md#sh-11-schedules-and-reminders) |
 | Chat in Conversations |  |  | [SH-12](../../functional/shared.md#sh-12-conversations) |
 | Switch Language |  |  | [SH-08](../../functional/shared.md#sh-08-multiple-languages) |
+| Withdraw Own Signature |  |  | [SH-07](../../functional/shared.md#sh-07-signed-documents-are-locked) |
 
 ### Sales
 
@@ -134,25 +136,25 @@ The Laboratory and E-commerce features of the administrator share one actor. Ope
 | Use case | Part of | Stories | Source |
 | --- | --- | --- | --- |
 | Manage Catalog |  |  | [Laboratory Administrator §1](../../functional/laboratory_module/features/admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28) |
-| Maintain Testing Master Data | Manage Catalog | US-AD01 |  |
+| Manage Testing Master Data | Manage Catalog | US-AD01 |  |
 | Organise Parameter Groups | Manage Catalog | US-AD02 |  |
 | Organise Sample Types | Manage Catalog | US-AD03 |  |
 | Define Ways of Testing | Manage Catalog | US-AD04 |  |
 | Configure Code Formats | Manage Catalog | US-AD05 |  |
 | Delete or Archive Master Data | Manage Catalog | US-AD06 |  |
-| Maintain Regulations | Manage Catalog | US-AD07 |  |
-| Maintain Quality Registrations | Manage Catalog | US-AD08 |  |
+| Manage Regulations | Manage Catalog | US-AD07 |  |
+| Manage Quality Registrations | Manage Catalog | US-AD08 |  |
 | Define Method Steps | Manage Catalog | US-AD26 |  |
-| Maintain Locations | Manage Catalog | US-AD27 |  |
+| Manage Locations | Manage Catalog | US-AD27 |  |
 | Record Accreditation Certificates | Manage Catalog | US-AD28 |  |
 | Manage Machines and Chemicals |  |  | [Laboratory Administrator §2](../../functional/laboratory_module/features/admin.md#2-machines-and-chemicals-us-ad09-to-us-ad11) |
-| Maintain Machines | Manage Machines and Chemicals | US-AD09 |  |
+| Manage Machines | Manage Machines and Chemicals | US-AD09 |  |
 | Link Methods to Machines | Manage Machines and Chemicals | US-AD10 |  |
-| Maintain Chemicals | Manage Machines and Chemicals | US-AD11 |  |
-| Maintain Subcontractors |  | US-AD12 | [Laboratory Administrator §3](../../functional/laboratory_module/features/admin.md#3-subcontractors-us-ad12) |
+| Manage Chemicals | Manage Machines and Chemicals | US-AD11 |  |
+| Manage Subcontractors |  | US-AD12 | [Laboratory Administrator §3](../../functional/laboratory_module/features/admin.md#3-subcontractors-us-ad12) |
 | Manage People and Signing |  |  | [Laboratory Administrator §4](../../functional/laboratory_module/features/admin.md#4-people-and-signing-us-ad13-to-us-ad16) |
-| Maintain Departments and People | Manage People and Signing | US-AD13 |  |
-| Maintain Approval Chains | Manage People and Signing | US-AD14 |  |
+| Manage Departments and People | Manage People and Signing | US-AD13 |  |
+| Manage Approval Chains | Manage People and Signing | US-AD14 |  |
 | Manage Roles and Permissions | Manage People and Signing | US-AD15 |  |
 | Route Task Types | Manage People and Signing | US-AD16 |  |
 | Administer Laboratory Files |  |  | [Laboratory Administrator §5](../../functional/laboratory_module/features/admin.md#5-laboratory-files-us-ad29-to-us-ad31) |
@@ -162,9 +164,9 @@ The Laboratory and E-commerce features of the administrator share one actor. Ope
 | Manage Report Templates |  | US-AD36 | [Laboratory Administrator §6](../../functional/laboratory_module/features/admin.md#6-report-templates-us-ad36) |
 | Manage Prices and Taxes |  |  | [E-commerce Administrator §1](../../functional/ecommerce_module/features/admin.md#1-prices-and-taxes-us-ad17-to-us-ad19) |
 | Set Parameter Prices | Manage Prices and Taxes | US-AD17 |  |
-| Maintain Tax Rates | Manage Prices and Taxes | US-AD18 |  |
+| Manage Tax Rates | Manage Prices and Taxes | US-AD18 |  |
 | Record Subcontractor Charges | Manage Prices and Taxes | US-AD19 |  |
-| Maintain Service Packages |  | US-AD20 | [E-commerce Administrator §2](../../functional/ecommerce_module/features/admin.md#2-service-packages-us-ad20) |
+| Manage Service Packages |  | US-AD20 | [E-commerce Administrator §2](../../functional/ecommerce_module/features/admin.md#2-service-packages-us-ad20) |
 | Operate the System |  |  |  |
 | Configure Settings | Operate the System |  | [SH-03](../../functional/shared.md#sh-03-configuration-through-settings-and-system-parameters) |
 | View Audit Trail | Operate the System |  | [SH-05](../../functional/shared.md#sh-05-audit-trail) |
@@ -250,6 +252,8 @@ Notifications (US-C07, US-C18) repeats stories of Account and profile and of Tra
 
 ### Lab Head
 
+The Lab Head inherits the use cases of the Head of Department, so its stories of the work of every department ([Lab Head §5](../../functional/laboratory_module/features/lab-head.md#5-work-of-every-department-us-lh07-to-us-lh09)) are drawn with the use cases of the Head of Department and the Tester.
+
 | Use case | Part of | Stories | Source |
 | --- | --- | --- | --- |
 | Manage Test Reports |  |  | [Lab Head §1](../../functional/laboratory_module/features/lab-head.md#1-test-reports-us-lh01-to-us-lh03) |
@@ -259,10 +263,6 @@ Notifications (US-C07, US-C18) repeats stories of Account and profile and of Tra
 | Authorize Testers |  | US-LH04 | [Lab Head §2](../../functional/laboratory_module/features/lab-head.md#2-parameter-authorization-us-lh04) |
 | Review Self-Approved Results |  | US-LH05 | [Lab Head §3](../../functional/laboratory_module/features/lab-head.md#3-final-review-of-self-approved-results-us-lh05) |
 | View Laboratory Statistics |  | US-LH06 | [Lab Head §4](../../functional/laboratory_module/features/lab-head.md#4-testing-statistics-us-lh06) |
-| Step In for Departments |  |  | [Lab Head §5](../../functional/laboratory_module/features/lab-head.md#5-task-assignment-claiming-and-bookings-us-lh07-to-us-lh09) |
-| Assign Any Department's Tasks | Step In for Departments | US-LH07 |  |
-| Claim Any Department's Tests | Step In for Departments | US-LH08 |  |
-| Manage Any Department's Bookings | Step In for Departments | US-LH09 |  |
 
 ### Head of Department
 
@@ -270,7 +270,7 @@ Notifications (US-C07, US-C18) repeats stories of Account and profile and of Tra
 | --- | --- | --- | --- |
 | Manage Work and Schedule |  |  | [Head of Department §1](../../functional/laboratory_module/features/head-of-department.md#1-work-and-schedule-us-hd01-to-us-hd05-us-hd12-us-hd14-us-hd19-us-hd21) |
 | View Department Queue | Manage Work and Schedule | US-HD01 |  |
-| Assign Testing Tasks | Manage Work and Schedule | US-HD02 |  |
+| Assign Testing Tasks | Manage Work and Schedule | US-HD02, US-LH07 |  |
 | View Department Schedules | Manage Work and Schedule | US-HD03 |  |
 | Move Department Bookings | Manage Work and Schedule | US-HD04 |  |
 | View Outsourcing Suggestions | Manage Work and Schedule | US-HD05 |  |
@@ -296,7 +296,7 @@ Notifications (US-C07, US-C18) repeats stories of Account and profile and of Tra
 | Use case | Part of | Stories | Source |
 | --- | --- | --- | --- |
 | Plan Testing Work |  |  | [Tester §1](../../functional/laboratory_module/features/tester.md#1-planning-us-t01-to-us-t04-us-t19-to-us-t21-us-t31) |
-| View and Claim Testing Tasks | Plan Testing Work | US-T01 |  |
+| View and Claim Testing Tasks | Plan Testing Work | US-T01, US-LH08 |  |
 | Receive Booking Approval | Plan Testing Work | US-T02 |  |
 | Move or Cancel Booking | Plan Testing Work | US-T03, US-T31 |  |
 | Mark Test Urgent | Plan Testing Work | US-T19 |  |
