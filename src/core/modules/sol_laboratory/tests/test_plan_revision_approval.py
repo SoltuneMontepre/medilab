@@ -117,6 +117,7 @@ class TestPlanRevisionApproval(PlanRevisionCase):
 
         action = revision.with_user(self.microbiology_head.user_id).action_approve()
 
+        assert isinstance(action, dict)
         self.assertEqual(action["params"]["type"], "warning")
         self.assertEqual((revision.status, self.z.starts_at, self.m.starts_at), ("cancelled", WEDNESDAY, AFTERNOON))
 
@@ -129,6 +130,7 @@ class TestPlanRevisionApproval(PlanRevisionCase):
         with freeze_time(WEDNESDAY + timedelta(minutes=5)):
             action = stale.with_user(self.head.user_id).action_approve()
 
+        assert isinstance(action, dict)
         self.assertEqual((action["params"]["type"], stale.status), ("warning", "cancelled"))
         self.assertEqual((self.z.starts_at, self.y.starts_at), (WEDNESDAY, AFTERNOON))
 

@@ -35,6 +35,7 @@ class TestRevisionApplyChecks(PlanRevisionCase):
 
         action = self.revision.with_user(self.head.user_id).action_approve()
 
+        assert isinstance(action, dict)
         self.assertEqual(action["params"]["type"], "warning")
         self.assertEqual((self.z.starts_at, self.y.starts_at), (WEDNESDAY, AFTERNOON))
         self.assertEqual(self.revision.status, "cancelled")
@@ -55,6 +56,7 @@ class TestRevisionApplyChecks(PlanRevisionCase):
 
         action = self.revision.with_user(self.head.user_id).action_approve()
 
+        assert isinstance(action, dict)
         self.assertEqual(action["params"]["type"], "warning")
         self.assertEqual(self.y.starts_at, moved)
         self.assertEqual(self.revision.status, "cancelled")
