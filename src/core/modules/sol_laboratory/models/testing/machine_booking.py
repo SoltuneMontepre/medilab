@@ -521,7 +521,7 @@ class MachineBooking(models.Model, MachineBookingBase):
 
     def _check_free(self, start, availability, later=None):
         """Refuse a slot that does not start at start, naming the resource that is not free and the earliest free time
-        later finds within the days ahead."""
+        later finds within the days ahead, or that it finds none."""
         if availability.starts_at == start:
             return
         earliest_start = later(start + EARLIEST_FREE_HORIZON).starts_at if later else availability.starts_at
@@ -538,6 +538,9 @@ class MachineBooking(models.Model, MachineBookingBase):
                 "The earliest free time is %s.", format_datetime(self.env, earliest_start, dt_format="short")
             )
             refusal = f"{refusal} {earliest}"
+        elif later and not earliest_start:
+            none_found = self.env._("No free time was found in the next %s days.", EARLIEST_FREE_HORIZON.days)
+            refusal = f"{refusal} {none_found}"
         raise UserError(refusal)
 
     def _move(self, start):
