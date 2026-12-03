@@ -160,3 +160,79 @@ header#top .navbar-dark .nav-link {
     width: 1%;
     white-space: nowrap;
 }
+
+// The order page: sticky summary column on wide screens, card-aligned tables and interactive rating pills.
+@include media-breakpoint-up(lg) {
+    .o_medilab_order_sidebar {
+        position: sticky;
+        top: 1rem;
+    }
+}
+
+.o_medilab_order_facts {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.o_medilab_card_table {
+    th:first-child,
+    td:first-child {
+        padding-left: 1rem;
+    }
+
+    th:last-child,
+    td:last-child {
+        padding-right: 1rem;
+    }
+
+    tfoot tr:last-child > * {
+        border-bottom: 0;
+    }
+}
+
+.o_medilab_order_page .o_medilab_expected_sampling > div:last-child {
+    margin-bottom: 0 !important;
+}
+
+.o_medilab_rating_stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    font-size: 1.125rem;
+}
+
+.o_medilab_rating_star_filled {
+    color: $ml-favorite;
+}
+
+.o_medilab_rating_star_empty {
+    color: $ml-border-strong;
+}
+
+.o_medilab_rating_choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid $ml-border-control;
+    border-radius: $ml-radius;
+    background-color: $ml-surface;
+    cursor: pointer;
+    transition: $ml-transition;
+
+    &:hover {
+        border-color: $ml-primary;
+        background-color: $ml-bg;
+    }
+
+    &:has(input:checked) {
+        border-color: $ml-primary;
+        background-color: $ml-primary-light;
+        color: $ml-primary;
+    }
+
+    &:has(input:focus-visible) {
+        box-shadow: $ml-focus-ring;
+    }
+}

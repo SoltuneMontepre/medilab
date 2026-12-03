@@ -4,15 +4,22 @@ from zoneinfo import ZoneInfo
 
 from odoo import http
 from odoo.exceptions import UserError
+from odoo.fields import Domain
 from odoo.http import request
 
 from odoo.addons.portal.controllers.portal import pager as portal_pager
-from odoo.addons.sol_commerce.constants.models import MODEL_ACCOUNT_PAYMENT, MODEL_PAYMENT_TRANSACTION, MODEL_SALE_ORDER
+from odoo.addons.sol_commerce.constants.models import (
+    MODEL_ACCOUNT_MOVE,
+    MODEL_ACCOUNT_PAYMENT,
+    MODEL_PAYMENT_TRANSACTION,
+    MODEL_SALE_ORDER,
+)
 from odoo.addons.sol_commerce.constants.orders import PORTAL_ORDERS_PER_PAGE
 from odoo.addons.sol_commerce.controllers.catalog import CART_FRESH_SESSION, CART_PATH, CART_SESSION, ORDERS_PATH
 from odoo.addons.sol_commerce.controllers.portal import InvoicePortal
 from odoo.addons.sol_commerce.controllers.portal_error import pop_error, redirect_with_error
 from odoo.addons.sol_commerce.models.orders.sale_order_customer import CUSTOMER_STATUSES
+from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_REPORT
 from odoo.addons.sol_laboratory.constants.notifications import VIETNAM_ZONE
 from odoo.addons.sol_laboratory.constants.routes import FRONTEND_PAGE
 from odoo.addons.sol_laboratory.services.request_env import request_env
@@ -54,6 +61,8 @@ class CustomerOrder(InvoicePortal):
                 "lines": order._catalog_lines(),
                 "requests": order.cancellation_request_ids,
                 "support_requests": order.support_request_ids,
+                "invoices": self._order_invoices(order),
+                "reports": self._order_reports(order),
                 "filters": filters,
                 "orders_url": ORDERS_PATH + self._filter_query(filters),
                 "error": pop_error(),
@@ -104,7 +113,9 @@ class CustomerOrder(InvoicePortal):
             return redirect_with_error(f"/orders/{order.id}", error)
         return request.redirect(f"/orders/{order.id}")
 
-    @http.route("/orders/<int:order_id>/cancellation/withdraw", type="http", auth="user", methods=["POST"], **FRONTEND_PAGE)
+    @http.route(
+        "/orders/<int:order_id>/cancellation/withdraw", type="http", auth="user", methods=["POST"], **FRONTEND_PAGE
+    )
     def withdraw(self, order_id, **kwargs):
         order = self._order(order_id)
         request_ = order.open_cancellation_request() if order else None
@@ -247,3 +258,21 @@ class CustomerOrder(InvoicePortal):
         if not order or not order._owned_by(request_env().user):
             return request_env()[MODEL_SALE_ORDER]
         return order
+
+    def _order_invoices(self, order):
+        """The order's posted customer invoices, newest first."""
+        linked = request_env()[MODEL_ACCOUNT_MOVE].sudo().search([("order_id", "=", order.id)])
+        invoices = (order.invoice_ids | linked).filtered(
+            lambda invoice: invoice.state == "posted" and invoice.move_type in ("out_invoice", "out_refund")
+        )
+        return invoices.sorted(
+            lambda invoice: (invoice.invoice_date or invoice.create_date.date(), invoice.id), reverse=True
+        )
+
+    def _order_reports(self, order):
+        """The order's issued test reports the customer may download, newest first."""
+        if not order.test_request_id:
+            return request_env()[MODEL_TEST_REPORT]
+        reports = request_env()[MODEL_TEST_REPORT]
+        domain = reports._portal_domain(request_env().user) & Domain("request_id", "=", order.test_request_id.id)
+        return reports.sudo().search(domain, order="issued_at desc, id desc")

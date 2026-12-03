@@ -66,7 +66,7 @@ The customer is an external user of the laboratory. A customer has an account li
 - A customer with no orders sees "No orders yet" and no filters. When no order matches the filters, the page says "No orders match these filters" with a link that clears them.
 - The portal home's **Orders in progress** figure and **View all** open the order history. Odoo's own sales order and quotation cards are not offered, and their addresses lead to the order history and the order page.
 - Prices, amounts and totals are shown as money in the customer's currency and language, and quantities as whole numbers.
-- The order page shows the status next to the order number, when the order was submitted or created, the quotation deadline and the expected results date. Its actions sit in one row.
+- The order page shows the order number and status on the left of its header with its action buttons grouped on the right, then the balance payment request, ordered items, expected samples, cancellation requests and feedback in cards beside a panel of the order's dates, sample collection, contact, salesperson, links to its quotation, posted invoices and issued test reports, and its support card.
 - Tax and identity information already submitted is shown, not asked again; a missing citizen ID is asked once.
 
 #### Password reset (US-C04)
@@ -248,7 +248,7 @@ Acceptance criteria:
 
 ### 3. Quotation, acceptance and payment (US-C13 to US-C17)
 
-- The quotation page shows the parameters, prices, the payment deadline, the advance payment request with the money verified and still needed, the customer's requested date and the expected return date. Internal due dates are never shown to the customer.
+- The quotation page follows the order page's layout: the quotation number and status on the left of its header with its actions (**Accept quotation**, **Pay the advance**, **PDF**) grouped on the right, then the advance payment request, quoted items, expected samples, decline form and revisions in cards beside a panel of the quotation's dates, sample collection, salesperson and links to the order and PDF. Internal due dates are never shown to the customer.
 - **Acceptance is payment.** Verified payments reaching the advance mean the customer accepted; a partial advance does not, and declining is refused while a payment awaits the accountant. A quotation sent without an advance is accepted on the portal with **Accept quotation**.
 - The customer can decline a sent quotation with a reason; the salesperson is notified and the order is not cancelled.
 - When sales creates a new revision of a quotation, the customer sees a banner and the list of revisions.

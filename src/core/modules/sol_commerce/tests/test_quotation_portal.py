@@ -234,3 +234,15 @@ class TestQuotationPortal(AuditLookup, HttpCase, OrderCase):
 
         self.assertEqual(self.page().status_code, 404)
         self.assertEqual(self.url_open(f"/orders/{self.order.id}/quotation/{self.quotation.id}/pdf").status_code, 404)
+
+    def test_quotation_actions_are_grouped_in_the_header(self):
+        self.send_without_an_advance()
+
+        tree = html.fromstring(self.page().text)
+        actions = tree.xpath("//div[@id='quotation_actions']")
+        if not isinstance(actions, list):
+            self.fail("The quotation page has no grouped actions.")
+        self.assertEqual(len(actions), 1)
+        group = assert_instance(actions[0], html.HtmlElement)
+        self.assertTrue(group.xpath(f".//form[@action='/orders/{self.order.id}/quotation/accept']"))
+        self.assertTrue(group.xpath(f".//a[@href='/orders/{self.order.id}/quotation/{self.quotation.id}/pdf']"))

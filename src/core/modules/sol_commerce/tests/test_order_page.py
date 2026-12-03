@@ -61,3 +61,36 @@ class TestOrderPage(PortalCase):
         # The draft's return date is only an estimate, which the cart does not show either.
         self.assertTrue(draft.committed_date)
         self.assertNotIn("Expected return date", self.dates(draft))
+
+    def test_quotation_action_sits_with_the_grouped_actions(self):
+        order = self.sent_order()
+
+        tree = self.tree(f"/orders/{order.id}")
+
+        actions = self.find(tree, "//div[@id='order_actions']")[0]
+        quotation_links = self.find(actions, f".//a[@href='/orders/{order.id}/quotation']")
+        self.assertEqual(len(quotation_links), 1)
+        self.assertIn("btn-primary", (quotation_links[0].get("class") or ""))
+
+    def test_cancellation_request_shows_its_selection_label(self):
+        order = self.make_order([(self.lead_product, 1)], status="confirmed", user_id=self.sales.id)
+        order.with_user(self.portal).action_request_cancellation("Wrong sample")
+
+        page = self.page(f"/orders/{order.id}")
+
+        self.assertIn("Requested", page)
+        self.assertNotIn("Cancellation: requested", page)
+
+    def test_order_summary_shows_collection_details_and_salesperson(self):
+        order = self.make_order(
+            [(self.lead_product, 1)],
+            status="claimed",
+            user_id=self.sales.id,
+            collection_method="pickup",
+            collection_address="12 Le Loi",
+        )
+
+        page = self.page(f"/orders/{order.id}")
+
+        self.assertIn("12 Le Loi", page)
+        self.assertIn(self.sales.name, page)
