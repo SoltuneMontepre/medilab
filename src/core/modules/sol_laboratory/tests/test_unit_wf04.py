@@ -73,7 +73,8 @@ class TestUnitWf04(ResultCase):
         view = self.as_person(self.env[MODEL_SAMPLE_TEST], self.head).get_view(view_type="form")
         arch = etree.fromstring(view["arch"])
         (button,) = assert_instance(arch.xpath("//header/button[@string='Cancel Test']"), list)
-        return not safe_eval(button.get("invisible", "False"), {"status": test.status})
+        can_cancel = self.as_person(test, self.head).can_cancel
+        return not safe_eval(button.get("invisible", "False"), {"can_cancel": can_cancel})
 
     def sent_messages(self, result):
         return self.env["mail.message"].search(
