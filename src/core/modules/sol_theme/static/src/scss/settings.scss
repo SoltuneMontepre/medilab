@@ -241,6 +241,13 @@
                             margin-top: 0 !important;
                         }
 
+                        // A field beside its label takes the rest of the row instead of the full width.
+                        .d-flex > .o_field_widget {
+                            flex: 1 1 0;
+                            width: auto;
+                            min-width: 0;
+                        }
+
                         // Read-only values flow as text, so the line breaks after them add no empty lines.
                         .o_field_widget.o_readonly_modifier {
                             display: inline-block;

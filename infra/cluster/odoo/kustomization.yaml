@@ -7,6 +7,7 @@ resources:
   - filestore.yaml
   - payos.yaml
   - firebase.yaml
+  - brevo.yaml
   - release-catalog.yaml
   - pre-sync-backup.yaml
   - upgrade-job.yaml
@@ -16,4 +17,4 @@ resources:
   - network-policy.yaml
 images:
   - name: ghcr.io/soltunemontepre/medilab
-    newTag: sha-a36d74d7e55851800c66709d68d33deadf11632f
+    newTag: sha-cc6d9be4733f104b39c0ce3cc2f0af382c952465

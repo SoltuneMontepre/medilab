@@ -1,4 +1,5 @@
 import { callAs, refAs } from "../../../../support/odoo";
+import { handOver } from "../../../../support/reception";
 import { calendarSlots } from "./calendar";
 
 export const ADMIN = "demo.administrator";
@@ -108,6 +109,7 @@ export function schedulingFixture(count = 2, register = () => {}, capacity = 1) 
     }).then(([sample]) => {
       fixture.tests.push(sample.test_ids[0]);
       callAs(RECEPTION, "medilab.sample", "action_receive", [[sample.id], "1 chai", "good"]);
+      handOver(sample);
       callAs(TESTER, "medilab.sample.handover", "receive_by_label", [sample.code]);
       return callAs(ADMIN, "medilab.task", "search_read", [
         [["document_model", "=", "medilab.sample.test"], ["document_id", "=", sample.test_ids[0]]],

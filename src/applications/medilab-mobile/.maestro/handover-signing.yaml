@@ -1,5 +1,6 @@
-# demo.sample_delivery_staff opens the draft handover record of Trần Văn Bình and has the customer sign it: the signature
-# box and its buttons are on the screen without scrolling, on a release build made for the MediLab at localhost:8069.
+# demo.sample_delivery_staff opens the draft handover record of Trần Văn Bình, the customer reads its PDF to the end and
+# signs it: the signature box and its buttons are on the screen without scrolling, on a release build made for the
+# MediLab at localhost:8069.
 appId: com.medilab.mobile
 name: Handover signing
 env:
@@ -27,12 +28,10 @@ env:
     id: "sign-in-submit"
 - extendedWaitUntil:
     visible:
-      id: "tab-menu"
+      id: "app-handover-records"
     timeout: 60000
 - tapOn:
-    id: "tab-menu"
-- tapOn:
-    id: "home-handover-records"
+    id: "app-handover-records"
 - scrollUntilVisible:
     element:
       id: "handover-record"
@@ -44,7 +43,24 @@ env:
     text: ".*Trần Văn Bình.*"
 - extendedWaitUntil:
     visible:
+      id: "handover-pdf"
+    timeout: 30000
+# The customer reads the record's PDF to its end, which enables Have the customer sign.
+- repeat:
+    while:
+      notVisible:
+        id: "handover-read-hint"
+        text: ".*has read the record to its end.*"
+    times: 15
+    commands:
+      - swipe:
+          from:
+            id: "handover-pdf"
+          direction: UP
+- extendedWaitUntil:
+    visible:
       id: "handover-sign"
+      enabled: true
     timeout: 30000
 - tapOn:
     id: "handover-sign"

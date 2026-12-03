@@ -1,5 +1,6 @@
 import json
 import logging
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from psycopg2 import IntegrityError
@@ -8,10 +9,13 @@ from odoo import api, fields, models
 from odoo.fields import Command
 from odoo.tools import mute_logger
 
+from odoo.addons.mail.tools.discuss import Store
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_ENTRY,
     MODEL_MAIL_MESSAGE,
     MODEL_MAIL_NOTIFICATION,
+    MODEL_MAIL_PUSH,
+    MODEL_MAIL_THREAD,
     MODEL_MOBILE_DEVICE,
     MODEL_NOTIFICATION_EVENT_RECIPIENT,
     MODEL_NOTIFICATION_PREFERENCE,
@@ -19,10 +23,18 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PUSH_DELIVERY,
     MODEL_SCHEDULED_JOB,
 )
-from odoo.addons.sol_laboratory.constants.notifications import CHANNEL_EMAIL, CHANNEL_POPUP, CHANNEL_PUSH
+from odoo.addons.sol_laboratory.constants.notifications import (
+    CHANNEL_EMAIL,
+    CHANNEL_POPUP,
+    CHANNEL_PUSH,
+    INBOX_BUS_NOTIFICATION,
+    WEB_PUSH_CRON,
+)
 from odoo.addons.sol_laboratory.services.model_lookup import dynamic_model
+from odoo.addons.sol_laboratory.services.notice_text import notice_html
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
 from odoo.addons.sol_laboratory.services.staff_language import staff_env
+from odoo.addons.sol_laboratory.services.translations import in_every_language
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_mail_message as MailMessageBase
@@ -62,6 +74,10 @@ class MailMessage(models.Model, MailMessageBase):
     if not TYPE_CHECKING:
         # Unique key that stops the same notification being created twice.
         notification_key = fields.Char(index=True, copy=False)
+        # The subject of a notice the system writes, in every installed language; empty for a subject of codes only.
+        reader_subject = fields.Char(string="Notice Title", translate=True, readonly=True, copy=False)
+        # The text of a notice the system writes, in every installed language.
+        reader_body = fields.Html(string="Notice Text", translate=True, readonly=True, copy=False)
 
     _notification_key_unique = models.UniqueIndex(
         "(notification_key) WHERE notification_key IS NOT NULL",
@@ -73,8 +89,9 @@ class MailMessage(models.Model, MailMessageBase):
         """Post one message for this key and queue each channel once.
 
         ``body`` is the text of the notice, or a function that writes it in the language and time zone of the
-        environment it is given, so each email is written for its recipient. ``reference`` names the document in the
-        subject of the emails; without it, the document names itself.
+        environment it is given, so each email is written for its recipient and the portal shows each reader their own
+        language. ``subject`` is a text or such a function too. ``reference`` names the document in the subject of the
+        emails; without it, the document names itself.
 
         The provider is not called here. A second call, including from another transaction
         that loses the unique-key race, returns the message already stored.
@@ -87,16 +104,19 @@ class MailMessage(models.Model, MailMessageBase):
             return existing
         recipients = self._event_partners(event, partners)
         notice = {"body": body, "reference": reference}
+        reader = self._reader_env(recipients, partners)
         try:
             with self.env.cr.savepoint(), mute_logger("odoo.sql_db"):
                 message = self.sudo().create(
                     {
                         "model": document._name,
                         "res_id": document.id,
-                        "body": self._stored_body(body, recipients, partners),
+                        "body": body(reader) if callable(body) else body,
+                        "reader_body": self._in_every_language(body, reader, notice_html),
                         # Without a subject of its own, a notice is titled with its event in each reader's
                         # language.
-                        "subject": subject or False,
+                        "subject": (subject(reader) if callable(subject) else subject) or False,
+                        "reader_subject": self._in_every_language(subject, reader),
                         "message_type": "notification",
                         "subtype_id": event.id,
                         "notification_key": key,
@@ -111,15 +131,31 @@ class MailMessage(models.Model, MailMessageBase):
         return message
 
     @api.model
-    def _stored_body(self, body, recipients, partners=None):
-        """The text kept on the notice, which the application, the portal and the phones show: written for its
-        customer when it has one, else for the person it concerns directly."""
-        if not callable(body):
-            return body
+    def _reader_env(self, recipients, partners=None):
+        """The environment the text kept on a notice is written in, which the application and the phones show: that of
+        its customer when it has one, else of the person it concerns directly. The system writes it with full rights,
+        as it writes the emails, so it reads the document in every language whoever raised the notice."""
         reader = recipients.filtered(self._is_customer)[:1] or (partners or recipients)[:1]
-        if reader:
-            return body(self._recipient_env(reader))
-        return body(staff_env(self.env))
+        env = self._recipient_env(reader) if reader else staff_env(self.env)
+        return env(su=True)
+
+    @api.model
+    def _in_every_language(self, text, reader, shape: Callable[[object], str] = str):
+        """A text the system writes, as a function of an environment, in every installed language and the reader's time
+        zone; False for a text given as it is, such as a code or what a person typed."""
+        if not callable(text):
+            return False
+        return in_every_language(self.env, lambda lang: shape(text(reader(context=dict(reader.context, lang=lang)))))
+
+    def _keep_in_every_language(self, body, subject=None):
+        """Keep again, in every language, the text and subject of notices written before the system kept them so, as
+        functions of the environment that writes them."""
+        for message in self.sudo():
+            reader = message._reader_env(message.notification_ids.res_partner_id)
+            values = {"reader_body": message._in_every_language(body, reader, notice_html)}
+            if subject:
+                values["reader_subject"] = message._in_every_language(subject, reader)
+            message.write(values)
 
     def _deliver(self, event, partners, notice=None):
         self.ensure_one()
@@ -222,6 +258,7 @@ class MailMessage(models.Model, MailMessageBase):
         elif visible and not emailing:
             # A notice shown in the portal whose email is not sent has no email to wait for.
             status = "canceled"
+        user = partner.user_ids[:1]
         return (
             self.env[MODEL_MAIL_NOTIFICATION]
             .sudo()
@@ -232,15 +269,43 @@ class MailMessage(models.Model, MailMessageBase):
                     "notification_type": "inbox" if popup else "email",
                     "notification_status": status,
                     "portal_visible": visible,
+                    # A notice e-mailed to one of the laboratory's people is read in their inbox, as Odoo marks its own
+                    # e-mails, so it does not count among their unread notices. A customer's stays unread, which keeps
+                    # it in the portal through the cleanup job.
+                    "is_read": not popup and bool(user) and not user.share,
                 }
             )
         )
 
     def _popup(self, partner):
+        """Show the notice in the person's open web client as Odoo shows an inbox message
+        (``MailThread._notify_thread_by_inbox``): the bus message adds it to the inbox, raises the counter and pops it
+        up, and a push reaches the browsers the person allowed notifications in."""
         user = partner.user_ids[:1]
         if not user or user.share:
             return
-        user._bus_send("mail.message/inbox", {"message_id": self.id})
+        Store(user, notification_type=INBOX_BUS_NOTIFICATION, notification_payload={"message_id": self.id}).add(
+            self.with_user(user).with_context(allowed_company_ids=[]),
+            "_store_message_fields",
+            fields_params={"inbox_fields": True},
+        )
+        self._queue_browser_pushes(partner)
+
+    def _queue_browser_pushes(self, partner):
+        """Queue Odoo's browser push of the notice for Odoo's push job, as ``MailThread._notify_thread_by_web_push``
+        builds it. The web client leaves its own pop-up to this push once the browser subscribed, and like Odoo it
+        never pushes a notice to its author."""
+        if partner == self.author_id:
+            return
+        thread = self.env[MODEL_MAIL_THREAD]
+        devices, _private_key, _public_key = thread._web_push_get_partners_parameters(partner.ids)
+        if not devices:
+            return
+        payload = json.dumps(thread._web_push_truncate_payload(thread._notify_by_web_push_prepare_payload(self)))
+        self.env[MODEL_MAIL_PUSH].sudo().create(
+            [{"mail_push_device_id": device.id, "payload": payload} for device in devices]
+        )
+        self.env.ref(WEB_PUSH_CRON)._trigger()
 
     def _queue_email(self, notification, partner, event, notice=None):
         if notification.mail_mail_id:
@@ -256,7 +321,6 @@ class MailMessage(models.Model, MailMessageBase):
                     "mail_message_id": self.id,
                     "auto_delete": False,
                     "state": "outgoing",
-                    "headers": json.dumps({"X-Mailin-custom": f"notification:{notification.id}"}),
                     "attachment_ids": [Command.link(persisted_id(attachment)) for attachment in self.attachment_ids],
                 }
             )

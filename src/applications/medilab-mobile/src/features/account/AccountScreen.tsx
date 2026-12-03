@@ -1,112 +1,32 @@
-import { router, type Href } from "expo-router";
+import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { ApiError, UnreachableError } from "../../api";
-import { LOCALES, type Translate } from "../../i18n";
+import { LOCALES } from "../../i18n";
 import { useT } from "../../locale";
-import { COMMERCE_MODULE, usePerson, type Person } from "../../person";
+import { usePerson, type Person } from "../../person";
 import { useSession } from "../../session";
 import { styles as shared } from "../../styles";
-import { colors, fontSize, radius, space, tints } from "../../theme";
+import { colors, fontSize, radius, space } from "../../theme";
 import { LoadNotice } from "../connection/LoadNotice";
 import { Unreachable } from "../connection/Unreachable";
 import { Avatar } from "../shared/Avatar";
 import { Button } from "../shared/Button";
-import { Icon, type IconName } from "../shared/Icon";
 import { LinkRow } from "../shared/LinkRow";
 import { Screen } from "../shared/Screen";
 import { Sheet } from "../shared/Sheet";
 
-interface App {
-  label: string;
-  icon: IconName;
-  path: Href;
-  testID: string;
-}
-
-/** The apps the person may use besides the tabs, as the web's app drawer lists them: the personal calendar, the
- * results and test reports waiting for their signature, the change requests waiting for their approval, the handover
- * records and, with E-commerce installed, the support requests. */
-function apps(person: Person, t: Translate): App[] {
-  const { can } = person.me;
-  const listed: App[] = [
-    { label: t("menu.calendar"), icon: "calendar-month-outline", path: "/calendar", testID: "menu-calendar" },
-  ];
-  if (can.sign_results) {
-    listed.push({ label: t("menu.results"), icon: "file-sign", path: "/results", testID: "menu-results" });
-  }
-  if (can.sign_reports) {
-    listed.push({
-      label: t("menu.testReports"),
-      icon: "file-certificate-outline",
-      path: "/test-reports",
-      testID: "menu-test-reports",
-    });
-  }
-  if (can.sign_change_requests) {
-    listed.push({
-      label: t("menu.changeRequests"),
-      icon: "file-edit-outline",
-      path: "/change-requests",
-      testID: "menu-change-requests",
-    });
-  }
-  if (can.read_handover_records) {
-    listed.push({
-      label: t("menu.handoverRecords"),
-      icon: "clipboard-text-outline",
-      path: "/handover-records",
-      testID: "home-handover-records",
-    });
-  }
-  if (person.modules.includes(COMMERCE_MODULE) && can.take_support_requests) {
-    listed.push({ label: t("support.title"), icon: "lifebuoy", path: "/support", testID: "menu-support" });
-  }
-  return listed;
-}
-
-/** The menu: the person's other apps and their account, with the server, the notification settings, the language and
+/** The person's account: who they are, the server, the notification settings, their signature, the language and
  * signing out. */
-export function MenuScreen() {
+export function AccountScreen() {
   const t = useT();
   const { load, reload } = usePerson();
   return (
-    <Screen title={t("tabs.menu")} tab>
+    <Screen title={t("tabs.account")} tab>
       <LoadNotice load={load} gone="" onRetry={reload} />
-      {load.state === "ready" && <Apps apps={apps(load.value, t)} />}
       <Account person={load.state === "ready" ? load.value : null} />
     </Screen>
-  );
-}
-
-function Apps({ apps: listed }: Readonly<{ apps: App[] }>) {
-  const t = useT();
-  if (!listed.length) {
-    return null;
-  }
-  return (
-    <Sheet title={t("menu.apps")}>
-      <View style={styles.grid}>
-        {listed.map((app, index) => (
-          <Pressable
-            key={app.testID}
-            accessibilityRole="button"
-            accessibilityLabel={app.label}
-            testID={app.testID}
-            style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
-            onPress={() => router.push(app.path)}
-          >
-            <View style={[styles.tileIcon, { backgroundColor: tints[index % tints.length] }]}>
-              <Icon name={app.icon} size={28} color={colors.primary} />
-            </View>
-            <Text style={styles.tileName} numberOfLines={2}>
-              {app.label}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
-    </Sheet>
   );
 }
 
@@ -133,7 +53,7 @@ function Account({ person }: Readonly<{ person: Person | null }>) {
   }
 
   return (
-    <Sheet title={t("menu.account")}>
+    <Sheet>
       {person && (
         <View style={styles.person}>
           <Avatar name={person.me.name} size={48} />
@@ -194,11 +114,6 @@ function Account({ person }: Readonly<{ person: Person | null }>) {
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: "row", flexWrap: "wrap", rowGap: space.lg },
-  tile: { width: "33.33%", alignItems: "center", gap: space.sm, paddingHorizontal: space.xs },
-  pressed: { opacity: 0.6 },
-  tileIcon: { width: 56, height: 56, borderRadius: radius.lg, alignItems: "center", justifyContent: "center" },
-  tileName: { fontSize: fontSize.sm, fontWeight: "500", color: colors.text, textAlign: "center" },
   person: { flexDirection: "row", alignItems: "center", gap: space.md },
   personText: { flex: 1, gap: 2 },
   divided: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: space.md, gap: 2 },

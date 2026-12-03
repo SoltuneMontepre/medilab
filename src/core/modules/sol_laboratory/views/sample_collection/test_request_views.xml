@@ -94,7 +94,7 @@
                     <div class="oe_title">
                         <label for="code" />
                         <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <h1><field name="code" required="0" placeholder="Filled from the sequence when left empty" /></h1>
+                            <h1><field name="code" required="0" readonly="id" placeholder="Filled from the sequence when left empty" /></h1>
                             <field
                                 name="priority_badge"
                                 widget="badge"
@@ -106,8 +106,8 @@
                     </div>
                     <group>
                         <group>
-                            <field name="customer_id" />
-                            <field name="request_date" />
+                            <field name="customer_id" readonly="from_order or status != 'draft'" />
+                            <field name="request_date" readonly="from_order or status != 'draft'" />
                             <field name="requested_date" readonly="id" />
                             <field name="committed_date" readonly="id" />
                             <field name="turnaround_days" readonly="id" />
@@ -209,6 +209,9 @@
                 <field name="customer_id" />
                 <filter name="open" string="Open" domain="[('status', 'not in', ('reported', 'cancelled'))]" />
                 <filter name="priority" string="Priority" domain="[('priority', '=', True)]" />
+                <filter name="samples_collecting" string="Samples Collecting" domain="[('sample_ids.status', '=', 'collecting')]" />
+                <filter name="samples_received" string="Samples Received" domain="[('sample_ids.status', '=', 'received')]" />
+                <filter name="samples_in_department" string="Samples in Departments" domain="[('sample_ids.status', '=', 'in_department')]" />
                 <filter name="cancelled" string="Cancelled" domain="[('status', '=', 'cancelled')]" />
                 <group>
                     <filter name="group_by_status" string="Status" context="{'group_by': 'status'}" />

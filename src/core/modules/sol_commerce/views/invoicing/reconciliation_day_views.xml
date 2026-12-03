@@ -36,6 +36,7 @@
                     <list>
                         <field name="reference" />
                         <field name="provider_reference" />
+                        <field name="currency_id" column_invisible="1" />
                         <field name="amount" />
                         <field name="payos_settlement" />
                         <field name="payos_transferred_at" />

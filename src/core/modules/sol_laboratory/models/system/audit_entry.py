@@ -82,8 +82,9 @@ class AuditEntry(models.Model, AuditEntryBase):
         parent_id = fields.Integer(string="Parent Document ID", readonly=True)
         # The job run that acted, when the source is a job.
         job_run_id = fields.Many2one(MODEL_JOB_RUN, readonly=True, ondelete="restrict", index="btree_not_null")
-        # What happened, for actions without field changes, such as the name of a deleted document.
-        note = fields.Text(readonly=True)
+        # What happened, for actions without field changes, such as the name of a deleted document; a note the system
+        # writes is kept in every installed language.
+        note = fields.Text(readonly=True, translate=True)
         # Field changes of the entry.
         change_ids = fields.One2many(MODEL_AUDIT_CHANGE, "entry_id", string="Changes", readonly=True)
         # Name of the document acted on, or the name its delete entry keeps once it is deleted.
@@ -214,10 +215,16 @@ class AuditEntry(models.Model, AuditEntryBase):
     @api.model
     def _log_event(self, action, note, document=None):
         """Record an action that changes no field, such as a call to another system, on its document when it is
-        audited. Otherwise the note names the document."""
+        audited. Otherwise the note names the document. The note is a text, or a text in each language from
+        in_every_language."""
         if document and self.env[MODEL_AUDIT_MIXIN]._audit_is_audited(document._name):
             document._audit(action, note)
             return
         if document:
-            note = f"{', '.join(document.sudo().mapped('display_name'))}: {note}"
+            names = ", ".join(document.sudo().mapped("display_name"))
+            note = (
+                {lang: f"{names}: {text}" for lang, text in note.items()}
+                if isinstance(note, dict)
+                else f"{names}: {note}"
+            )
         self.sudo().create({**self._origin_values(), "action": action, "note": note})

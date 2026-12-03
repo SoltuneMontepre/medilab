@@ -109,7 +109,12 @@
                         <div class="o_test_result_inputs">
                             <div class="o_test_result_value" invisible="value_text">
                                 <label for="value" />
-                                <field name="value" readonly="status != 'none'" />
+                                <field
+                                    name="value"
+                                    widget="nullable_float"
+                                    options="{'decimals_field': 'value_decimals'}"
+                                    readonly="status != 'none'"
+                                />
                             </div>
                             <div class="o_test_result_unit">
                                 <label for="unit_id" />
@@ -149,6 +154,14 @@
                         <div class="alert alert-warning mb-0" role="alert" invisible="not check_warning">
                             <span>Sent with a warning:</span>
                             <field name="check_warning" class="d-block" />
+                        </div>
+                        <div class="alert alert-danger mb-0" role="alert" invisible="status != 'rejected'">
+                            <div class="d-flex flex-wrap align-items-baseline gap-1">
+                                <span>Rejected by</span>
+                                <field name="rejected_by" class="fw-bold" />
+                            </div>
+                            <field name="rejected_at" class="text-muted" />
+                            <field name="rejection_reason" class="d-block" />
                         </div>
                         <div class="o_test_result_conclusion" invisible="not regulation_id or not comparison_requested">
                             <label for="conclusion" />

@@ -2,6 +2,7 @@ import { addLine, choose, discard, newRecord, openMenu, openTab, pick, save, sea
 import { MENU } from "../../../support/menus";
 import { onPhone, signedInPhone } from "../../../support/mobile";
 import { callAs, callRefused, refAs } from "../../../support/odoo";
+import { handOver } from "../../../support/reception";
 import { step } from "../../../support/steps";
 import { STAFF, orderCollectionTask, orderRequest, receive, staffRequest, testingTasks } from "./setup";
 
@@ -227,6 +228,7 @@ describe("WF-02 manual test cases", () => {
     const unknown = "PTN.99.12.9999";
     staffRequest().then(({ samples: [sample] }) => {
       receive(sample);
+      handOver(sample);
       cy.signInAs("head_of_department");
       scanLabel(sample.code);
       scanConfirmed();

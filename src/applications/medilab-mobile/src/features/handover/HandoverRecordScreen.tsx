@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { memo, useCallback, useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import type { HandoverRecord, MySignature } from "../../api";
+import type { HandoverPreview, HandoverRecord, MySignature } from "../../api";
 import { useReloadOnReturn } from "../../focus";
 import { useLoad } from "../../load";
 import { useT } from "../../locale";
@@ -24,6 +24,7 @@ import { UnsentCard } from "../shared/UnsentCard";
 import { needsSigningCode, useSigningCode } from "../signature/SigningCode";
 import { formatMoment } from "../tasks/taskText";
 import { handoverStatus } from "./handoverText";
+import { PdfPreview } from "./PdfPreview";
 import { discardSignature, keepSignature, sendSignature, unsentSignature, type UnsentSignature } from "./signatureQueue";
 import { SignaturePad } from "./SignaturePad";
 import { signaturePng, type Stroke } from "./signaturePng";
@@ -39,9 +40,9 @@ function missingSignature(mine: MySignature): SignatureNeeded | null {
   return mine.has_signature ? null : "signature";
 }
 
-/** A handover record the customer reads and signs by hand on the phone. The signature is kept on the phone, then sent
- * from the confirmation step; one MediLab did not get stays on the phone to send again or discard. A signed record is
- * only shown. */
+/** A handover record the customer reads as the PDF that will be issued and signs by hand on the phone, once they reached
+ * the PDF's end. The signature is kept on the phone with the token of the PDF shown, then sent from the confirmation
+ * step; one MediLab did not get stays on the phone to send again or discard. A signed record is only shown. */
 export function HandoverRecordScreen() {
   const t = useT();
   const { call } = useSession();
@@ -56,6 +57,14 @@ export function HandoverRecordScreen() {
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [pad, setPad] = useState({ width: 0, height: 0 });
   const signed = load.state === "ready" && load.value.status === "signed";
+  const canSign = load.state === "ready" && load.value.can_sign;
+  const readPreview = useCallback(
+    async () => (canSign ? call<HandoverPreview>(`/handover-records/${encodeURIComponent(id)}/preview`) : null),
+    [call, id, canSign],
+  );
+  const { load: preview, reload: reloadPreview } = useLoad(readPreview);
+  const [readToEnd, setReadToEnd] = useState(false);
+  const shown = preview.state === "ready" ? preview.value : null;
   useReloadOnReturn(
     useCallback(() => {
       setSignatureNeeded(null);
@@ -121,7 +130,10 @@ export function HandoverRecordScreen() {
   }
 
   async function confirm() {
-    const signature = await keepSignature(recordId, signaturePng(strokes, pad.width, pad.height));
+    if (!shown) {
+      return;
+    }
+    const signature = await keepSignature(recordId, signaturePng(strokes, pad.width, pad.height), shown.token);
     setStrokes([]);
     setStep("reading");
     await send(signature);
@@ -146,6 +158,7 @@ export function HandoverRecordScreen() {
                       tone: "primary",
                       icon: "draw-pen",
                       testID: "handover-sign",
+                      disabled: !readToEnd || !shown,
                       onPress: startSigning,
                     },
                   ]
@@ -161,6 +174,15 @@ export function HandoverRecordScreen() {
       {record && (
         <>
           {/* The signature box replaces the record, so that it and its buttons fit the screen that stops scrolling. */}
+          {offersSigning && (
+            <Sheet title={t("handover.preview")}>
+              <LoadNotice load={preview} gone={t("handover.gone")} onRetry={reloadPreview} />
+              {shown && <PdfPreview pdf={shown.pdf} label={t("handover.preview")} onEnd={() => setReadToEnd(true)} />}
+              <Text style={shared.detail} testID="handover-read-hint">
+                {t(readToEnd ? "handover.readDone" : "handover.readToEnd")}
+              </Text>
+            </Sheet>
+          )}
           {step !== "signing" && <Details record={record} />}
           {step === "reading" && signed && <ReadOnlyNote />}
           {signatureNeeded && step === "reading" && <SignatureNeededSheet needed={signatureNeeded} />}
@@ -283,7 +305,7 @@ const Details = memo(function Details({ record }: Readonly<{ record: HandoverRec
         {record.samples.map((sample, index) => (
           <View key={sample.code} style={[styles.sample, index > 0 && styles.divided]}>
             <Text style={shared.label}>{[sample.code, sample.customer_sample_name].filter(Boolean).join(" – ")}</Text>
-            <Text style={shared.text}>{[sample.sample_type, sample.quantity, sample.condition].filter(Boolean).join(" · ")}</Text>
+            <Text style={shared.text}>{[sample.sample_type, sample.physical_state, sample.quantity, sample.condition].filter(Boolean).join(" · ")}</Text>
             <Text style={shared.detail}>
               {t("handover.counts", { actual: sample.actual_count, expected: sample.expected_count || sample.actual_count })}
             </Text>

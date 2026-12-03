@@ -45,43 +45,49 @@ class TestExpectedSampling(OrderCase):
         )
 
     def entry(self, order):
-        entries = order._expected_sampling()
+        entries = self.entries(order)
         self.assertEqual(len(entries), 1)
         return entries[0]
 
-    def test_quantities_2_and_3_in_two_groups_expect_3_objects_and_6_samples(self):
+    def entries(self, order):
+        return order._expected_sampling()
+
+    def test_each_ordered_object_is_its_own_sample_with_the_sampling_of_its_own_tests(self):
         order = self.make_quotable_order([(self.lead_product, 2), (self.cadmium_product, 3)])
 
-        entry = self.entry(order)
+        entries = self.entries(order)
 
-        self.assertEqual(entry["objects"], 3)
-        self.assertEqual(entry["expected"], 6)
+        self.assertEqual([entry["expected"] for entry in entries], [2, 2, 1])
         self.assertEqual(
-            [(group["container_type"], group["amounts"][0][0]) for group in entry["groups"]],
+            [(group["container_type"], group["amounts"][0][0]) for group in entries[0]["groups"]],
             [("Polyethylene bottle", 500), ("Sterile glass bottle", 250)],
         )
+        self.assertEqual(
+            [(group["container_type"], group["amounts"][0][0]) for group in entries[2]["groups"]],
+            [("Sterile glass bottle", 250)],
+        )
+        self.assertNotIn("objects", entries[0])
         self.assertIn("o_medilab_expected", order.expected_sampling_html or "")
 
     def test_cart_lines_not_on_a_sample_are_counted_by_sample_type(self):
         order = self.make_order([(self.lead_product, 2), (self.cadmium_product, 3)])
         order.order_line.sample_type_id = self.sample_type
 
-        entry = self.entry(order)
+        entries = self.entries(order)
 
-        self.assertEqual(entry["name"], self.sample_type.name)
-        self.assertEqual((entry["objects"], entry["expected"]), (3, 6))
+        self.assertEqual([entry["name"] for entry in entries], [self.sample_type.name] * 3)
+        self.assertEqual([entry["expected"] for entry in entries], [2, 2, 1])
 
     def test_package_parameters_use_their_retained_ways(self):
         order = self.make_quotable_order([(self.package_product, 3)])
-        self.assertEqual(self.entry(order)["expected"], 6)
+        self.assertEqual([entry["expected"] for entry in self.entries(order)], [2, 2, 2])
 
         cadmium = order._catalog_lines().linked_line_ids.filtered(lambda line: line._own_parameter() == self.other)
         cadmium.parameter_method_id = self.other.method_ids - self.cadmium_way
 
-        entry = self.entry(order)
-        self.assertEqual(entry["objects"], 3)
-        self.assertEqual(entry["expected"], 3)
-        self.assertEqual(entry["groups"][0]["amounts"], [(500, self.ml)])
+        entries = self.entries(order)
+        self.assertEqual([entry["expected"] for entry in entries], [1, 1, 1])
+        self.assertEqual(entries[0]["groups"][0]["amounts"], [(500, self.ml)])
 
     def test_same_container_and_preservation_add_their_amounts(self):
         self.cadmium_requirement.write(
@@ -89,10 +95,11 @@ class TestExpectedSampling(OrderCase):
         )
         order = self.make_quotable_order([(self.lead_product, 2), (self.cadmium_product, 3)])
 
-        entry = self.entry(order)
+        entries = self.entries(order)
 
-        self.assertEqual(entry["expected"], 3)
-        self.assertEqual(entry["groups"][0]["amounts"], [(750, self.ml)])
+        self.assertEqual([entry["expected"] for entry in entries], [1, 1, 1])
+        self.assertEqual(entries[0]["groups"][0]["amounts"], [(750, self.ml)])
+        self.assertEqual(entries[2]["groups"][0]["amounts"], [(250, self.ml)])
 
     def test_different_container_or_preservation_form_separate_groups(self):
         order = self.make_quotable_order([(self.lead_product, 1), (self.cadmium_product, 1)])
@@ -110,19 +117,20 @@ class TestExpectedSampling(OrderCase):
         )
         order = self.make_quotable_order([(self.lead_product, 2), (self.cadmium_product, 1)])
 
-        entry = self.entry(order)
+        entries = self.entries(order)
 
-        self.assertEqual(entry["expected"], 2)
-        self.assertEqual(entry["groups"][0]["amounts"], [(500, self.ml), (250, grams)])
+        self.assertEqual([entry["expected"] for entry in entries], [1, 1])
+        self.assertEqual(entries[0]["groups"][0]["amounts"], [(500, self.ml), (250, grams)])
+        self.assertEqual(entries[1]["groups"][0]["amounts"], [(500, self.ml)])
 
     def test_a_method_whose_requirement_was_removed_is_listed_and_stops_the_quotation(self):
         order = self.make_quotable_order([(self.lead_product, 2), (self.cadmium_product, 3)])
         self.cadmium_requirement.unlink()
 
-        entry = self.entry(order)
+        entries = self.entries(order)
 
-        self.assertEqual(entry["missing"], self.cadmium_method)
-        self.assertEqual(entry["expected"], 3)
+        self.assertEqual([entry["missing"] for entry in entries], [self.cadmium_method] * 3)
+        self.assertEqual([entry["expected"] for entry in entries], [1, 1, 0])
         with self.assertRaisesRegex(UserError, "can no longer be offered"):
             order.with_user(self.sales).action_send_quotation()
 
@@ -137,20 +145,19 @@ class TestExpectedSampling(OrderCase):
 
         self.lead_requirement.write({"amount": 1000, "container_type": "Glass jar"})
 
+        rows = [("Polyethylene bottle", 500)] * 2 + [("Sterile glass bottle", 250)] * 3
         self.assertEqual(
-            sorted(quotation.sampling_ids.mapped(lambda row: (row.container_type, row.amount))),
-            [("Polyethylene bottle", 500), ("Sterile glass bottle", 250)],
+            sorted(quotation.sampling_ids.mapped(lambda row: (row.container_type, row.amount))), sorted(rows)
         )
-        self.assertEqual(self.entry(order)["groups"][0]["container_type"], "Polyethylene bottle")
+        self.assertEqual(self.entries(order)[0]["groups"][0]["container_type"], "Polyethylene bottle")
         order.with_user(self.sales).action_confirm_order()
-        sample = self.env[MODEL_TEST_REQUEST].browse(persisted_id(order.test_request_id)).sample_ids
-        self.assertEqual(sample.expected_sample_count, 6)
+        samples = self.env[MODEL_TEST_REQUEST].browse(persisted_id(order.test_request_id)).sample_ids
+        self.assertEqual(sorted(samples.mapped("expected_sample_count")), [1, 2, 2])
         self.assertEqual(
-            sorted(sample.expected_sampling_ids.mapped(lambda row: (row.container_type, row.amount, row.objects))),
-            [("Polyethylene bottle", 500, 3), ("Sterile glass bottle", 250, 3)],
+            sorted(samples.expected_sampling_ids.mapped(lambda row: (row.container_type, row.amount))), sorted(rows)
         )
-        kept = sample.expected_sampling_ids.filtered(lambda row: row.amount == 500)
-        self.assertEqual(kept.with_context(lang="vi_VN").container_type, "Chai PE")
+        kept = samples.expected_sampling_ids.filtered(lambda row: row.amount == 500)
+        self.assertEqual(set(kept.with_context(lang="vi_VN").mapped("container_type")), {"Chai PE"})
 
     def test_a_revision_recalculates_from_the_catalog(self):
         order = self.make_quotable_order([(self.lead_product, 1)])

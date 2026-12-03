@@ -8,7 +8,7 @@ Medilab Mobile is the phone app of the laboratory's staff. It brings the work do
 | ----------- | ----------- |
 | Platforms   | Android and iOS phones and tablets, built with React Native and Expo from one TypeScript code base. The first release is for Android. |
 | Installing  | Staff install the Android app from an APK the laboratory publishes in its release bucket, not from Google Play. |
-| Languages   | Vietnamese by default, or English, chosen at sign-in or in the menu, and kept for the next start. |
+| Languages   | Vietnamese by default, or English, chosen at sign-in or in the Account tab, and kept for the next start. |
 | Connection  | The app works online. An action that cannot reach MediLab is not done: the app says so and offers to retry. A photo or a signature not sent yet stays on the phone until it is sent or the person discards it. |
 | Modules     | A screen whose module is not installed is not shown, such as container scanning without Inventory or support requests without E-commerce ([SH-01](../../shared.md#sh-01-modular-installation-and-integration)). |
 
@@ -18,9 +18,10 @@ The app looks and moves like the web, following [UX and UI](../../../conventions
 
 | Rule          | Description |
 | ------------- | ----------- |
-| Tabs          | The bottom of the app has the tabs Tasks, Scan, Conversations and Menu. Scan shows only to a person who scans sample labels, and Conversations counts the unread messages. |
+| Tabs          | The bottom of the app has the tabs Tasks, Scan, Conversations and Account. Scan shows only to a person who scans sample labels, and Conversations counts the unread messages. |
 | Navbar        | Every screen has the web's navbar: the screen's title, its actions and the notifications, marked while one is unread. A screen opened from another has a way back. |
-| Menu          | The Menu tab shows the other apps the person may use, as the web's app drawer does: the personal calendar, the results waiting for their signature, the test reports waiting for their signature, the change requests waiting for their approval, the handover records and the support requests. Under them are the person's name and department, their signature, which they draw or pick from the phone, the server, the notification settings, the language and signing out. |
+| Apps          | The Tasks tab starts with a row of the other apps the person may use, as the web's app drawer lists them: the personal calendar, the results waiting for their signature, the test reports waiting for their signature, the change requests waiting for their approval, the handover records and the support requests. Each app but the calendar counts the documents waiting there for the person: the results, reports and change requests they are to sign, the draft handover records whose samples they took and that wait for the customer's signature, and the open support requests they took or nobody took. More than four apps scroll sideways. |
+| Account       | The Account tab shows the person's name and department, their signature, which they draw or pick from the phone, the server, the notification settings, the language and signing out. |
 | Records       | A record opened from a tab, a notification or a push opens over the tab and returns to it. A push that starts the app opens its record over the Tasks tab. Test requests and test reports open read-only in the app; orders, invoices and payments open on the web. |
 | Lists         | A list is read again when pulled down and reads its next page when scrolled to the end. |
 
@@ -49,13 +50,13 @@ The app looks and moves like the web, following [UX and UI](../../../conventions
 
 | Rule          | Description |
 | ------------- | ----------- |
-| Home          | The app opens on the Tasks tab, the person's day as the Tasks app shows it on the web ([SH-10](../../shared.md#sh-10-tasks-and-to-do-list)): today's planned tasks, the next tasks to do with the action each needs, the tasks waiting in the queues they can claim from, and their finished work. Each part opens its list, and a task's action is taken from the day. |
+| Home          | The app opens on the Tasks tab: the person's apps, then their day as the Tasks app shows it on the web ([SH-10](../../shared.md#sh-10-tasks-and-to-do-list)): today's planned tasks, the next tasks to do, the tasks waiting in the queues they can claim from, and their finished work. A task planned today shows once, on today's plan, and the next tasks leave it out. Each task shows the action it needs, which is taken from the day. Each part opens its list, and today's plan opens the calendar. |
 | To-do list    | The person's open tasks, soonest deadline first, their finished tasks, and the tasks waiting in their queues. Opening a task opens its document at the action to take. |
 | Lifecycle     | The person claims a task from a queue, starts it and marks a task created by hand done, as on the web. A task already claimed by someone else cannot be claimed. |
 | Managing      | A person with the task permissions, such as a head of department for their department, assigns a waiting task, reassigns one with a reason and creates a task by hand with an assignee and a deadline. |
 | Notifications | The person's notifications ([SH-11](../../shared.md#sh-11-schedules-and-reminders)), unread first; opening one opens its document and marks it read. |
 | Pushes        | A push names the event and the document's code. Tapping it opens the document; when the person can no longer see the document, the app says so instead of showing an empty screen. A push to a tester never names the customer or the customer's name for a sample. |
-| Preferences   | The person turns pushes on or off per event in the notification settings of the menu, which are their notification preferences ([SH-11](../../shared.md#sh-11-schedules-and-reminders)). Mandatory events cannot be turned off. |
+| Preferences   | The person turns pushes on or off per event in the notification settings of the Account tab, which are their notification preferences ([SH-11](../../shared.md#sh-11-schedules-and-reminders)). Mandatory events cannot be turned off. |
 
 ## Conversations (SH-12, US-S23)
 
@@ -88,22 +89,28 @@ Conversations follow [SH-12](../../shared.md#sh-12-conversations).
 | Approving     | A head of department sees the results of their department waiting for their signature, and signs or rejects one with a reason, following [Samples and results](../features/head-of-department.md#2-samples-and-results-us-hd06-to-us-hd09). |
 | Read only     | A result that is approved, or waiting for someone else's signature, is shown and cannot be changed. |
 
-## Collecting and receiving samples (US-SD04, US-SD05)
+## Collecting and receiving samples (US-SD04, US-SD05, US-SD16 to US-SD19)
+
+A collection at the customer's site is done on the phone from start to arrival; only printing the labels needs a computer.
 
 | Rule             | Description |
 | ---------------- | ----------- |
-| Collection tasks | Sample delivery staff see their collection tasks with their time and place, and mark one done once the samples are collected, following [Collecting samples](../features/sample-delivery-staff.md#1-collecting-samples-us-sd01-to-us-sd05). |
+| Collection tasks | Sample delivery staff see their collection tasks with their time and place, following [Collecting samples](../features/sample-delivery-staff.md#1-collecting-samples-us-sd01-to-us-sd05-us-sd16-to-us-sd18). |
+| Start collection | **Start collection** on a claimed task, pressed when leaving for the site, sets the request's expected samples to collecting. |
+| At the site      | For each sample of the task's request, staff enter its physical state, the amount, its condition (good, unusable or insufficient) with a note, and extra samples or excess material. These fill the draft handover record. |
 | Photos           | Photos taken with the camera when a sample is collected or received are attached to the sample. Testers never see them. |
-| Handover record  | Sample delivery staff open a draft handover record of a test request and give the phone to the customer, who reads the samples listed, signs by hand on the screen and confirms. The staff member's own stored signature is added for their side. The signatures, the time and the phone are recorded, and the signed PDF is emailed to the customer. A signed record is only shown. |
+| Handover record  | Sample delivery staff open the draft handover record of the request and give the phone to the customer. The app shows the record as the PDF that will be issued, in the customer's language, with what was just entered; **Sign** is enabled once the customer has scrolled to its end. The customer signs by hand on the screen and confirms. The staff member's own stored signature is added for their side. The signatures, the time and the phone are recorded, and the signed PDF, the one that was shown, is emailed to the customer. A signed record is only shown. |
+| Samples arrived  | **Samples arrived** on the task, pressed back at the laboratory, receives the samples the signed record lists in good condition; staff may enter where they are stored. It is refused while the record is unsigned. |
+| Handover to departments | Staff scan the labels of received samples, choose one of the departments that test them and confirm; each scanned sample says "Added <lab code>." and joins the list of scanned samples right under the camera, with the receiving departments under that list. After a handover, a sample that another department still tests stays listed for it, and one with no department left says so. Each sample's handover to that department is delivering until a person of the department scans the label to record the receipt ([Scanning](#scanning-us-hd06-us-t30-us-t31)). A sample without a printed label, or a department that tests none of its parameters, is refused. |
 
 ## Signing reports and change requests (US-LH01, US-LH02, US-LH03)
 
 | Rule            | Description |
 | --------------- | ----------- |
-| Reports         | The Lab Head sees the test reports waiting for their signature in the Menu, reads each report's printed results and views its PDF, following [Test reports](../features/lab-head.md#1-test-reports-us-lh01-to-us-lh03). |
+| Reports         | The Lab Head sees the test reports waiting for their signature from the apps of the Tasks tab, reads each report's printed results and views its PDF, following [Test reports](../features/lab-head.md#1-test-reports-us-lh01-to-us-lh03). |
 | Signing         | Signing a report takes a deliberate action and a confirmation ([SH-04](../../shared.md#sh-04-signatures-and-digital-signing)), and issues the report as on the web. Recording a report's delivery stays on the web. |
 | Rejecting       | Rejecting a report requires a reason and choosing the printed results to check again, which return to their department's approval as on the web. |
-| Change requests | A person on a change request's approval chain sees the change requests waiting for their approval in the Menu, reads what is to change and why, and approves one with a confirmation or rejects it with a reason ([Reports and change requests](../overview.md#reports-and-change-requests)). |
+| Change requests | A person on a change request's approval chain sees the change requests waiting for their approval from the apps of the Tasks tab, reads what is to change and why, and approves one with a confirmation or rejects it with a reason ([Reports and change requests](../overview.md#reports-and-change-requests)). |
 | Read only       | Anyone who may read a test request sees its code, status, expected report date, samples, tests and reports, and only people who read every test request see the customer and the customer's name for a sample. Anyone who may read a test report views its PDF; an issued report or a decided change request is only shown. |
 
 ## Calendar (SH-11)
@@ -134,6 +141,10 @@ Conversations follow [SH-12](../../shared.md#sh-12-conversations).
 - A head of department may approve their own result on the phone, as on the web; the Lab Head reviews it when signing the final report.
 - A photo taken on the phone appears on the sample on the web and not to testers.
 - A handover record signed on the phone records the phone and emails the PDF; it cannot be changed afterwards.
+- Starting a collection on the phone shows its samples as collecting on the web; confirming the arrival shows them as received, with the amounts and conditions entered at the site.
+- The customer cannot sign a handover record on the phone before its PDF has been shown to its end.
+- Confirming the arrival of a collection whose handover record is unsigned is refused with a message.
+- Scanning two labelled, received samples and choosing a department creates one delivering handover for each; a sample whose label was not printed is refused.
 - The Lab Head views a draft report's PDF and signs the report from the phone with a confirmation; the report shows as issued on the web.
 - Rejecting a report on the phone requires a reason and at least one printed result to check again, and sends the chosen results back to their department.
 - Approving or rejecting a change request on the phone applies or refuses it as on the web, and rejecting without a reason is refused.

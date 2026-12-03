@@ -27,12 +27,10 @@ env:
     id: "sign-in-submit"
 - extendedWaitUntil:
     visible:
-      id: "tab-menu"
+      id: "app-test-reports"
     timeout: 60000
 - tapOn:
-    id: "tab-menu"
-- tapOn:
-    id: "menu-test-reports"
+    id: "app-test-reports"
 - extendedWaitUntil:
     visible:
       id: "test-report-row"

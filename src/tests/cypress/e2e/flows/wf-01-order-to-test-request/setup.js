@@ -30,7 +30,7 @@ export function pickupDay(locale = "en-CA") {
 }
 
 // Lead twice and E. coli three times on bottled water: Lead needs an acidified polyethylene bottle and E. coli a chilled
-// sterile glass bottle, so 3 objects in two sampling groups make 6 expected samples.
+// sterile glass bottle, so there are 3 samples: the first two in two sampling groups and the last in one.
 export const SAMPLING_LINES = [
   ["sol_demo.demo_test_parameter_lead", 2],
   ["sol_demo.demo_test_parameter_e_coli", 3],

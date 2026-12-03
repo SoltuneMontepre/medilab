@@ -33,6 +33,7 @@ from odoo.addons.sol_laboratory.constants.notifications import (
     CHANNEL_POPUP,
     CHANNEL_PUSH,
     EVENT_TASK_REMINDER,
+    INBOX_BUS_NOTIFICATION,
     VIETNAM_ZONE,
 )
 from odoo.addons.sol_laboratory.services.notice_text import notice_datetime
@@ -426,7 +427,7 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
 
         with self.assertRaisesRegex(
             UserError,
-            f"^{escaped(self.fast.display_name)} is not free for {escaped(booking.display_name)} at that time.$",
+            f"^{escaped(self.fast.display_name)} is not free for {escaped(booking.display_name)} at that time. The earliest free time is .+$",
         ):
             booking.with_user(self.tester.user_id).write({"starts_at": other.starts_at + SLOT})
 
@@ -440,7 +441,21 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
 
         with self.assertRaisesRegex(
             UserError,
-            f"^{escaped(self.room.display_name)} is not free for {escaped(booking.display_name)} at that time.$",
+            f"^{escaped(self.room.display_name)} is not free for {escaped(booking.display_name)} at that time. The earliest free time is .+$",
+        ):
+            booking.with_user(self.head.user_id).write({"starts_at": later})
+
+        self.assertEqual(self.graph(self.test), before)
+
+    def test_a_refused_move_says_so_when_its_room_is_taken_for_all_the_days_ahead(self):
+        booking = self.booked()
+        later = MONDAY + timedelta(hours=2)
+        self.book(self.room, later, hours=15 * 24)
+        before = self.graph(self.test)
+
+        with self.assertRaisesRegex(
+            UserError,
+            f"^{escaped(self.room.display_name)} is not free for {escaped(booking.display_name)} at that time. No free time was found in the next 14 days.$",
         ):
             booking.with_user(self.head.user_id).write({"starts_at": later})
 
@@ -452,7 +467,7 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
 
         with self.assertRaisesRegex(
             UserError,
-            f"^{escaped(self.tester.display_name)} is not free for {escaped(booking.display_name)} at that time.$",
+            f"^{escaped(self.tester.display_name)} is not free for {escaped(booking.display_name)} at that time. The earliest free time is .+$",
         ):
             booking.with_user(self.tester.user_id).write({"starts_at": EVENING})
 
@@ -517,7 +532,9 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
         with freeze_time(at), patch.object(type(self.tester.user_id), "_bus_send") as sent:
             for _ in range(runs):
                 self.env[MODEL_SCHEDULED_JOB]._run_key(REMIND)
-        return [call.args[1]["message_id"] for call in sent.call_args_list if call.args[:1] == ("mail.message/inbox",)]
+        return [
+            call.args[1]["message_id"] for call in sent.call_args_list if call.args[:1] == (INBOX_BUS_NOTIFICATION,)
+        ]
 
     def reminders(self, booking):
         return self.env[MODEL_MAIL_MESSAGE].search(

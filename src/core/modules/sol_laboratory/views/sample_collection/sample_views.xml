@@ -5,6 +5,15 @@
         <field name="model">medilab.sample</field>
         <field name="arch" type="xml">
             <list duplicate="0" decoration-muted="status in ('cancelled', 'disposed', 'returned')">
+                <header>
+                    <button
+                        name="%(action_medilab_department_handover)d"
+                        type="action"
+                        string="Hand Over"
+                        class="btn-primary"
+                        groups="sol_laboratory.group_permission_sample_handover_create_all"
+                    />
+                </header>
                 <field name="code" />
                 <field name="request_id" />
                 <field name="customer_sample_name" />
@@ -14,7 +23,7 @@
                 <field
                     name="status"
                     widget="badge"
-                    decoration-info="status in ('received', 'testing')"
+                    decoration-info="status in ('collecting', 'received', 'in_department', 'testing')"
                     decoration-warning="status in ('expected', 'on_hold', 'awaiting_approval')"
                     decoration-success="status in ('completed', 'reported', 'retained')"
                     decoration-danger="status in ('rejected', 'cancelled')"
@@ -63,6 +72,15 @@
                         groups="sol_laboratory.group_permission_sample_edit_all,sol_laboratory.group_permission_sample_handover_create_all"
                     />
                     <button
+                        name="%(action_medilab_department_handover)d"
+                        type="action"
+                        string="Hand Over"
+                        class="btn-primary"
+                        context="{'active_model': 'medilab.sample', 'active_ids': [id]}"
+                        invisible="not label_printed_at or status not in ('received', 'in_department', 'testing')"
+                        groups="sol_laboratory.group_permission_sample_handover_create_all"
+                    />
+                    <button
                         name="action_request_recollection"
                         type="object"
                         string="Collect Again"
@@ -90,12 +108,16 @@
                     <field
                         name="status"
                         widget="statusbar"
-                        statusbar_visible="expected,received,testing,awaiting_approval,completed,reported"
+                        statusbar_visible="expected,received,in_department,testing,awaiting_approval,completed,reported"
                     />
                 </header>
                 <sheet>
                     <div class="alert alert-info" role="status" invisible="status != 'expected'">
                         Enter the physical state, the amount received and the condition under Receipt, then press Receive.
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="status != 'collecting'">
+                        Sample delivery staff are collecting this sample at the customer's site. Samples Arrived on its
+                        collection task receives it with what the signed handover record holds.
                     </div>
                     <div class="alert alert-warning" role="alert" invisible="not regulation_notice">
                         <field name="regulation_notice" />
@@ -133,6 +155,7 @@
                                 invisible="not sampling_location_id and status != 'expected'"
                             />
                             <field name="received_at" invisible="not received_at" />
+                            <field name="label_printed_at" invisible="not label_printed_at" />
                         </group>
                     </group>
                     <!-- Receipt is entered inline while reception works on the sample, then kept in its own page. -->
@@ -232,7 +255,6 @@
                             <field name="expected_sampling_ids" readonly="1">
                                 <list decoration-warning="not group_number">
                                     <field name="group_number" />
-                                    <field name="objects" />
                                     <field name="container_type" />
                                     <field name="preservation" />
                                     <field name="amount" invisible="not unit_id" />
@@ -242,9 +264,18 @@
                             </field>
                         </page>
                         <page string="Handovers" name="handovers">
-                            <field name="handover_ids">
-                                <list editable="bottom">
+                            <group>
+                                <field name="test_department_ids" widget="many2many_tags" />
+                            </group>
+                            <field name="handover_ids" readonly="1">
+                                <list>
                                     <field name="department_id" />
+                                    <field
+                                        name="status"
+                                        widget="badge"
+                                        decoration-warning="status == 'delivering'"
+                                        decoration-success="status == 'received'"
+                                    />
                                     <field name="received_at" />
                                     <field name="received_by_id" />
                                 </list>
@@ -340,6 +371,9 @@
                 <field name="customer_sample_name" />
                 <field name="sample_type_id" />
                 <filter name="expected" string="Expected" domain="[('status', '=', 'expected')]" />
+                <filter name="collecting" string="Collecting" domain="[('status', '=', 'collecting')]" />
+                <filter name="received" string="In Central Store" domain="[('status', '=', 'received')]" />
+                <filter name="in_department" string="In Department" domain="[('status', '=', 'in_department')]" />
                 <filter name="on_hold" string="On Hold" domain="[('status', '=', 'on_hold')]" />
                 <filter name="rejected" string="Rejected" domain="[('status', '=', 'rejected')]" />
                 <filter name="retained" string="Retained" domain="[('status', '=', 'retained')]" />

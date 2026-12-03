@@ -12,6 +12,11 @@ from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 @tagged("post_install", "-at_install")
 class TestOrderSamples(OrderCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.cadmium_product = cls.env[MODEL_PRODUCT_TEMPLATE].search([("parameter_id", "=", cls.other.id)], limit=1)
+
     def package_line(self, order):
         return order._catalog_lines().filtered(lambda line: line.product_id.product_tmpl_id == self.package_product)
 
@@ -73,26 +78,79 @@ class TestOrderSamples(OrderCase):
         self.assertEqual(order._catalog_lines().sample_type_id, chosen)
         self.assertEqual(self.package_line(order).linked_line_ids.sample_type_id, chosen)
 
-    def test_copying_a_sample_copies_its_lines_with_their_prices(self):
-        order = self.make_order([(self.lead_product, 2), (self.package_product, 1)])
-        sample = self.make_sample(order)
-        order._catalog_lines().sample_id = sample
-        order._catalog_lines().filtered(
-            lambda line: line.product_id.product_tmpl_id == self.lead_product
-        ).price_unit = 1234
+    def sample_order(self, lines):
+        """A draft order whose lines are all on the sample type, with the samples its quantities need."""
+        order = self.make_order(lines)
+        order.order_line.sample_type_id = self.sample_type
+        order._assign_samples()
+        return order
 
-        copy = sample.copy_sample()
+    def test_an_order_has_as_many_samples_of_a_type_as_the_largest_quantity_on_it(self):
+        order = self.sample_order([(self.lead_product, 2), (self.cadmium_product, 1)])
 
-        self.assertEqual(copy.order_id, order)
-        self.assertEqual(copy.customer_sample_name, sample.customer_sample_name)
-        self.assertNotEqual(copy, sample)
-        self.assertEqual(len(copy.line_ids._catalog_lines()), 2)
-        lead = copy.line_ids._catalog_lines().filtered(
-            lambda line: line.product_id.product_tmpl_id == self.lead_product
+        first, second = order.sample_ids.sorted("sequence")
+
+        self.assertEqual(len(order.sample_ids), 2)
+        self.assertEqual(first._tested_lines(), order._catalog_lines())
+        lead = order._catalog_lines().filtered(lambda line: line.product_id.product_tmpl_id == self.lead_product)
+        self.assertEqual(second._tested_lines(), lead)
+        self.assertEqual((first._position(), second._position()), (1, 2))
+        self.assertEqual(order._catalog_lines().sample_id, first)
+
+    def test_a_sample_names_the_parameters_and_packages_tested_on_it(self):
+        order = self.sample_order([(self.lead_product, 2), (self.cadmium_product, 1)])
+
+        first, second = order.sample_ids.sorted("sequence")
+
+        summary = assert_instance(first.tested_summary, str)
+        self.assertIn(self.lead_product.display_name, summary)
+        self.assertIn(self.cadmium_product.display_name, summary)
+        self.assertEqual(second.tested_summary, self.lead_product.display_name)
+
+    def test_lowering_a_quantity_removes_the_surplus_sample_and_raising_it_adds_one(self):
+        order = self.sample_order([(self.lead_product, 3)])
+        kept = order.sample_ids.sorted("sequence")[:2]
+        self.assertEqual(len(order.sample_ids), 3)
+
+        order._catalog_lines().product_uom_qty = 2
+        order._assign_samples()
+
+        self.assertEqual(order.sample_ids, kept)
+
+        order._catalog_lines().product_uom_qty = 3
+        order._assign_samples()
+
+        self.assertEqual(len(order.sample_ids), 3)
+        self.assertEqual(order.sample_ids & kept, kept)
+
+    def test_a_package_is_tested_on_as_many_samples_as_it_is_ordered(self):
+        order = self.sample_order([(self.package_product, 2)])
+
+        self.assertEqual(len(order.sample_ids), 2)
+        self.assertEqual(
+            [sample._tested_lines() for sample in order.sample_ids.sorted("sequence")], [self.package_line(order)] * 2
         )
-        self.assertEqual((lead.price_unit, lead.product_uom_qty), (1234, 2))
-        self.assertEqual(len(copy.line_ids), 4)
-        self.assertEqual(len(sample.line_ids), 4)
+
+    def test_feasibility_counts_one_item_for_each_sample_and_way(self):
+        order = self.sample_order([(self.lead_product, 2), (self.cadmium_product, 1)])
+
+        items = order._test_items()
+
+        self.assertEqual(len(items), 3)
+        self.assertEqual({key for key, _way, _type in items}, {(self.sample_type.id, 1), (self.sample_type.id, 2)})
+        self.assertEqual(len([item for item in items if item[0][1] == 2]), 1)
+
+        package = self.sample_order([(self.package_product, 2)])
+
+        self.assertEqual(len(package._test_items()), 4)
+
+    def test_a_sample_type_without_lines_loses_its_samples(self):
+        order = self.sample_order([(self.lead_product, 2)])
+
+        order._catalog_lines().sample_type_id = False
+        order._assign_samples()
+
+        self.assertFalse(order.sample_ids)
 
     def test_a_line_cannot_use_a_sample_of_another_order(self):
         order = self.make_order([(self.lead_product, 1)])
@@ -101,24 +159,26 @@ class TestOrderSamples(OrderCase):
         with self.assertRaises(ValidationError):
             order._catalog_lines().sample_id = self.make_sample(other)
 
-    def test_sending_gives_each_line_a_sample_of_its_sample_type(self):
+    def test_sending_gives_each_ordered_object_a_sample_of_the_sample_type(self):
         order = self.make_order(
-            [(self.lead_product, 1)],
+            [(self.lead_product, 2), (self.cadmium_product, 1)],
             status="claimed",
             user_id=self.sales.id,
             advance_method="cash",
             advance_mode="full",
         )
-        line = order._catalog_lines()
-        line.sample_type_id = self.sample_type
-        self.assertFalse(line.sample_id)
+        lines = order._catalog_lines()
+        lines.sample_type_id = self.sample_type
+        self.assertFalse(lines.sample_id)
         self.set_drop_off(order)
 
         order.with_user(self.sales).action_send_quotation()
 
-        self.assertEqual(line.sample_id.sample_type_id, line.sample_type_id)
-        self.assertEqual(line.sample_id.customer_sample_name, line.sample_type_id.name)
-        self.assertFalse(line.sample_id.physical_state)
+        self.assertEqual(len(order.sample_ids), 2)
+        self.assertEqual(order.sample_ids.sample_type_id, self.sample_type)
+        self.assertEqual(order.sample_ids.mapped("customer_sample_name"), [self.sample_type.name] * 2)
+        self.assertEqual(lines.sample_id, order.sample_ids.sorted("sequence")[0])
+        self.assertFalse(any(order.sample_ids.mapped("physical_state")))
 
     def test_a_line_without_a_sample_type_keeps_the_quotation_from_being_sent(self):
         order = self.make_order(

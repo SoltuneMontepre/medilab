@@ -8,6 +8,8 @@ import type { Session } from "../../session";
 export interface UnsentSignature {
   recordId: number;
   signature: string;
+  // The token of the record's PDF the customer read before signing.
+  previewToken: string;
   signedAt: string;
 }
 
@@ -19,8 +21,8 @@ function signatureFile(recordId: number): File {
 }
 
 /** Keeps the customer's signature of the record on the phone, as a PNG in base64, before it is sent. */
-export async function keepSignature(recordId: number, signature: string): Promise<UnsentSignature> {
-  const kept: UnsentSignature = { recordId, signature, signedAt: new Date().toISOString() };
+export async function keepSignature(recordId: number, signature: string, previewToken: string): Promise<UnsentSignature> {
+  const kept: UnsentSignature = { recordId, signature, previewToken, signedAt: new Date().toISOString() };
   const folder = new Directory(Paths.document, FOLDER);
   if (!folder.exists) {
     folder.create({ intermediates: true });
@@ -44,7 +46,7 @@ export async function unsentSignature(recordId: number): Promise<UnsentSignature
 export async function sendSignature(kept: UnsentSignature, call: Session["call"]): Promise<HandoverRecord | null> {
   const record = await call<HandoverRecord>(`/handover-records/${kept.recordId}/sign`, {
     method: "POST",
-    body: { signature: kept.signature, confirmed: true },
+    body: { signature: kept.signature, confirmed: true, preview_token: kept.previewToken },
   });
   discardSignature(kept.recordId);
   return record;

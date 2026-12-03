@@ -149,7 +149,7 @@ class TestRequestFeasibility(models.Model, TestRequestFeasibilityBase):
         if not days:
             return False
         margin = self.env[MODEL_RES_CONFIG_SETTINGS]._get_parameter("safety_margin_days")
-        return self._date_after_working_days(max(days), margin) if margin else max(days)
+        return self._return_date_after(max(days), margin)
 
     @api.model
     def _finishes_by(self, simulated, answer_date):

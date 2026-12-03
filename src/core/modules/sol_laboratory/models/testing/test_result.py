@@ -138,8 +138,9 @@ class TestResult(models.Model, TestResultBase):
         comparison_requested = fields.Boolean(compute="_compute_limit", store=True)
         # True for the result reported to the customer: the latest one entered for the sample test.
         is_reported = fields.Boolean(string="Reported Result", readonly=True, copy=False)
-        # Measured value in the unit, stored exactly; 0 for a text result.
-        value = fields.Float(min_display_digits=1)
+        # Measured value in the unit, stored exactly; empty until the tester enters it, which is not zero, and for a
+        # text result without a measured number.
+        value = NullableFloat(min_display_digits=1)
         # Decimals the value shows, such as 3 for 0.010; copied from the way of testing and correctable by the tester.
         value_decimals = fields.Integer(
             string="Decimals", compute="_compute_value_decimals", store=True, readonly=False
@@ -354,8 +355,9 @@ class TestResult(models.Model, TestResultBase):
     @api.depends_context("lang")
     def _compute_value_display(self):
         for result in self:
-            result.value_display = result.value_text or formatLang(
-                self.env, result.value, digits=result.value_decimals, rounding_method="HALF-UP"
+            result.value_display = result.value_text or (
+                result.value is not False
+                and formatLang(self.env, result.value, digits=result.value_decimals, rounding_method="HALF-UP")
             )
 
     @api.depends("value", "value_text", "lod", "loq", "unit_id")
@@ -467,8 +469,23 @@ class TestResult(models.Model, TestResultBase):
         self._approval_start()
         self._approval_set_state(STATE_REQUESTED)
 
+    def action_request_sign(self):
+        self.ensure_one()
+        self._check_signable()
+        return super().action_request_sign()
+
     def action_sign(self):
         self.ensure_one()
+        self._check_signable()
+        sending = self.status == STATE_NONE
+        signed = super().action_sign()
+        if sending:
+            # Sending the result ends its measurement, unless the tester marked it finished before.
+            self._release_machine()
+        return signed
+
+    def _check_signable(self):
+        """Refuse a result that cannot be sent or approved as it is, before a signing code is asked."""
         if self.status == STATE_NONE:
             test = self.sudo().sample_test_id
             if test.status != test._work_status():
@@ -477,6 +494,8 @@ class TestResult(models.Model, TestResultBase):
                 )
             if not self.is_reported:
                 raise UserError(self.env._("Only the reported result of a sample test is sent for approval."))
+            if self.value is False and not self.value_text:
+                raise UserError(self.env._("Enter the result as a number or as a text."))
             if self.comparison_requested and not self.conclusion:
                 raise UserError(
                     self.env._(
@@ -489,12 +508,6 @@ class TestResult(models.Model, TestResultBase):
                     "Assess the result against the regulation as pass, fail or insufficient basis before approving it."
                 )
             )
-        sending = self.status == STATE_NONE
-        signed = super().action_sign()
-        if sending:
-            # Sending the result ends its measurement, unless the tester marked it finished before.
-            self._release_machine()
-        return signed
 
     def action_use_suggestion(self):
         """The tester confirms the text suggested for a value below the LOD or LOQ, in each language the report may be
@@ -551,8 +564,10 @@ class TestResult(models.Model, TestResultBase):
 
     def _below_threshold_text(self, env):
         """The text for a value below the LOD, or else below the LOQ, with the copied threshold and unit in the
-        language of env, such as "<0.05 mg/L (below LOQ)"; False when the value is not below either."""
+        language of env, such as "<0.05 mg/L (below LOQ)"; False without a value or when it is not below either."""
         self.ensure_one()
+        if self.value is False:
+            return False
         for threshold, which in ((self.lod, env._("below LOD")), (self.loq, env._("below LOQ"))):
             if threshold is not False and self.value < threshold:
                 shown = plain_number(env, threshold)
@@ -677,11 +692,6 @@ class TestResult(models.Model, TestResultBase):
             EVENT_TEST_RESULT_REJECTED,
             self,
             f"test_result:{self.id}:rejected",
-            lambda env: env._(
-                "Result %(result)s was rejected: %(reason)s",
-                result=self.with_context(lang=env.lang)._email_reference(),
-                reason=reason,
-            ),
-            subject=self._email_reference(),
+            *self._notice_texts("rejected", reason),
             partners=self.entered_by_id.partner_id,
         )

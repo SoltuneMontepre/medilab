@@ -81,7 +81,7 @@ A permission is refused when its document type does not list its action in `_per
 
 ### Role
 
-A role holds permissions. Creating a role creates its group, `sol_laboratory.group_role_<code>`, named `Role: <code>`; changing the role's permissions replaces the group's implied groups by the groups of those permissions; deleting the role deletes the group. A role code is lowercase letters, digits and underscores, starting with a letter, and cannot change once the role exists, because it names the role's group; the name can change.
+A role holds permissions. Creating a role creates its group, `sol_laboratory.group_role_<code>`, named after the role and shown by the role's name in the reader's language; renaming the role renames the group; changing the role's permissions replaces the group's implied groups by the groups of those permissions; deleting the role deletes the group. A role code is lowercase letters, digits and underscores, starting with a letter, and cannot change once the role exists, because it names the role's group's external id; the name can change.
 
 The **administrator** role ships with the module. Its group, `sol_laboratory.group_role_administrator`, implies Odoo's settings group and the manager group of Odoo's Employees app, so a person holding the role also configures Odoo and manages its employees. E-commerce adds Odoo's Billing group, which opens invoices, payments and reconciliation days. Every permission a module creates is added to the administrator role, so its group implies every permission group, including those of features added later. The role cannot be deleted or renamed, and no permission can be removed from it.
 
@@ -142,7 +142,7 @@ The permission groups below gate fields in the interface. Field names are the te
 | Permission | Fields shown by the permission |
 | ---------- | ------------------------------ |
 | `customer.edit.all` | `citizen_id` |
-| `expected_sampling.read.all` | `amount`, `container_type`, `expected_sample_count`, `expected_sampling_ids`, `group_number`, `method_ids`, `objects`, `preservation`, `unit_id` |
+| `expected_sampling.read.all` | `amount`, `container_type`, `expected_sample_count`, `expected_sampling_ids`, `group_number`, `method_ids`, `preservation`, `unit_id` |
 | `handover_record_sample.read.all` | `actual_count`, `condition`, `excess_material`, `expected_count`, `extra_count`, `handover_line_ids`, `missing_count`, `quantity`, `record_id` |
 | `laboratory_file_version.read.all` | `docx_version_id`, `preview_docx_version_id` |
 | `laboratory_folder.create.all` | `laboratory_folder_count` |

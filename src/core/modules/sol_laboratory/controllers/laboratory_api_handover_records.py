@@ -7,7 +7,8 @@ from odoo.addons.sol_laboratory.services.mobile_documents import readable
 
 
 class LaboratoryApiHandoverRecords(http.Controller):
-    """Handover records on Medilab Mobile: the records the person may read and the customer's signature on one."""
+    """Handover records on Medilab Mobile: the records the person may read, what staff record of each sample at the
+    customer's site and the customer's signature on one."""
 
     @laboratory_api_route("/handover-records", ["GET"], "listHandoverRecords", permission=False)
     def list_records(self, device, _body, status, after=None, limit=None):
@@ -19,6 +20,20 @@ class LaboratoryApiHandoverRecords(http.Controller):
     @laboratory_api_route("/handover-records/<int:record_id>", ["GET"], "getHandoverRecord", permission=False)
     def get_record(self, device, _body, record_id):
         return readable(device.env[MODEL_HANDOVER_RECORD].browse(record_id))._mobile_detail()
+
+    @laboratory_api_route(
+        "/handover-records/<int:record_id>/preview", ["GET"], "previewHandoverRecord", permission=False
+    )
+    def preview_record(self, device, _body, record_id):
+        return readable(device.env[MODEL_HANDOVER_RECORD].browse(record_id))._mobile_preview()
+
+    @laboratory_api_route(
+        "/handover-records/<int:record_id>/samples/<int:sample_id>", ["PUT"], "recordHandoverSample", permission=False
+    )
+    def record_sample(self, device, body, record_id, sample_id):
+        record = readable(device.env[MODEL_HANDOVER_RECORD].browse(record_id))
+        record._record_at_site_from_phone(sample_id, body)
+        return record._mobile_detail()
 
     @laboratory_api_route("/handover-records/<int:record_id>/sign", ["POST"], "signHandoverRecord", permission=False)
     def sign_record(self, device, body, record_id):

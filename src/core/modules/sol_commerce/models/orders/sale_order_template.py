@@ -39,6 +39,7 @@ class SaleOrderTemplate(models.Model, SaleOrderTemplateBase):
         self.env[MODEL_ORDER_TEMPLATE]._check_source(self)
         return {
             "type": "ir.actions.act_window",
+            "name": self.env._("Save as template"),
             "res_model": MODEL_ORDER_TEMPLATE_SAVE,
             "view_mode": "form",
             "target": "new",

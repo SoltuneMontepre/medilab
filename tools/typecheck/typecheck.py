@@ -21,6 +21,8 @@ SEVERITY_COUNTS = {
 SUMMARY_COUNTS = ("filesAnalyzed", *SEVERITY_COUNTS.values())
 # Checking every module needs more than the 4 GB heap Node gives pyright by default.
 NODE_HEAP_MB = 8192
+# Pyright checks files on this many threads at most, one per CPU.
+MAX_THREADS = 4
 
 
 def fails(diagnostic):
@@ -188,6 +190,8 @@ def main():
         "-m",
         "pyright",
         "--outputjson",
+        "--threads",
+        str(min(os.cpu_count() or 1, MAX_THREADS)),
         "--project",
         str(CONFIG),
         *files,

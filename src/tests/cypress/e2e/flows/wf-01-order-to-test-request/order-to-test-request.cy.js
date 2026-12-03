@@ -299,6 +299,12 @@ describe("WF-01 Order to confirmed test request", () => {
         cy.signInAs("sample_delivery_staff");
         cy.openRecord({ model: "medilab.test.request", id });
         cy.readRecord({ model: "medilab.test.request", id }, ["status"]).its("status").should("eq", "confirmed");
+
+        step("The request's code, customer and request date cannot be changed");
+        for (const name of ["code", "customer_id", "request_date"]) {
+          cy.get(`.o_field_widget[name=${name}]`).should("have.class", "o_readonly_modifier");
+        }
+        callRefused("medilab.test.request", "write", [[id], { code: "YC.CHANGED" }]).should("contain", "cannot be changed");
       });
     });
   });

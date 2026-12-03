@@ -1,6 +1,7 @@
 from odoo import http
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 
+from odoo.addons.sol_laboratory.constants.laboratory_files import PERMISSION_DENIED
 from odoo.addons.sol_laboratory.constants.medilab_mobile import ALREADY_CLAIMED, TASK_PAGE_SIZE
 from odoo.addons.sol_laboratory.constants.models import MODEL_TASK
 from odoo.addons.sol_laboratory.services.laboratory_api import laboratory_api_route
@@ -55,6 +56,15 @@ class LaboratoryApiTasks(http.Controller):
     def start_task(self, device, _body, task_id):
         task = readable(device.env[MODEL_TASK].browse(task_id))
         task.action_start()
+        return task._mobile_detail()
+
+    @laboratory_api_route("/tasks/<int:task_id>/samples-arrived", ["POST"], "confirmSamplesArrived", permission=False)
+    def confirm_arrival(self, device, body, task_id):
+        task = readable(device.env[MODEL_TASK].browse(task_id))
+        try:
+            task.action_confirm_arrival((body or {}).get("storage_location") or None)
+        except AccessError as error:
+            raise LaboratoryFileError(PERMISSION_DENIED, error.args[0]) from error
         return task._mobile_detail()
 
     @laboratory_api_route("/tasks/<int:task_id>/done", ["POST"], "finishTask", permission=False)

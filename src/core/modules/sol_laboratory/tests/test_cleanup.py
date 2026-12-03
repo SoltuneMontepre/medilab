@@ -209,7 +209,7 @@ class TestCleanup(AuditLookup, PeopleCase):
         self.assertEqual((archive.row_count, archive.size_bytes), (len(entries), len(data)))
         rows = [json.loads(line) for line in gzip.decompress(data).decode().splitlines()]
         self.assertEqual({row["id"] for row in rows}, set(entries.ids))
-        self.assertEqual({row["note"] for row in rows}, notes)
+        self.assertEqual({row["note"] and row["note"]["en_US"] for row in rows}, notes)
         self.assertTrue(
             any(change["new_value"] == "Bottled mineral water" for row in rows for change in row["changes"])
         )

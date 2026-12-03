@@ -31,11 +31,6 @@
                             <field name="parent_id" />
                         </group>
                         <group>
-                            <label for="minimum_quantity" />
-                            <div class="o_row">
-                                <field name="minimum_quantity" />
-                                <field name="minimum_quantity_unit_id" />
-                            </div>
                             <field name="is_retained" />
                             <field name="retention_days" invisible="not is_retained" />
                         </group>
@@ -46,6 +41,16 @@
                         <field name="post_test_requirements" />
                         <field name="disposal_method" />
                     </group>
+                    <separator string="Sampling Requirements of Methods" />
+                    <field name="sampling_requirement_ids" readonly="1">
+                        <list>
+                            <field name="method_id" />
+                            <field name="amount" />
+                            <field name="unit_id" />
+                            <field name="container_type" />
+                            <field name="preservation" />
+                        </list>
+                    </field>
                 </sheet>
             </form>
         </field>

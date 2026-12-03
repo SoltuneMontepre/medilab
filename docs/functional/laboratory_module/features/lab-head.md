@@ -1,6 +1,6 @@
 # Features of: Lab head
 
-The lab head configures parameter authorizations, reviews laboratory-wide testing statistics, reviews approved results, including a Head of Department's self-approved entries, signs reports, and assigns and books the tasks of every department.
+The lab head configures parameter authorizations, reviews laboratory-wide testing statistics, reviews approved results, including a Head of Department's self-approved entries, and signs reports. A lab head also has every feature of a [head of department](head-of-department.md), in every department.
 
 ## I. User stories
 
@@ -31,6 +31,7 @@ Follows [Reports and change requests](../overview.md#reports-and-change-requests
 | Draft correction | Before any signature, changing the template prepares a new PDF and requires a new review. Once signed at any level, the draft stays locked until signatures are withdrawn in the permitted order. After issue, a change request and replacement report are required. |
 | Content | The report identifies the customer, request, receipt and issue dates, report number, samples and lab codes. For each sample, print its sample type, received amount and condition, recorded analysis start and end dates, and report-relevant request or sample notes when provided. The result table prints parameter, measured result, unit and method. Comparison limits and conclusions appear only for the requested regulation scope, with wording limited to that scope and insufficient basis where applicable. Below-LOD/LOQ text prints the snapshot threshold and unit. Print the actual result approvers, including a Head of Department who approved their own result, and the report signer; tester signatures stay internal. Cancelled tests are excluded. |
 | Rejection      | The lab head can reject a report with a reason, naming the results to check again. Those results go back to their head of department's approval: their approvals are withdrawn, and their sample tests, samples and request wait for approval again. The head approves each again, or rejects it to the tester, whose retest follows WF-04 Result entry and approval. The report waits until they are approved again; the lab head then reviews its new PDF in the same signing task. |
+| Number and QR | The report number and the verification QR follow [Reports and change requests](../overview.md#reports-and-change-requests): the number has the form `00001.2612/KQ-VTT`, and the QR on the first page opens the report's own verification page. |
 | Issued | Before PDF review, reserve the report number as specified in [Test reports](../../../specs/test-reports.md#preparing-the-pdf). After the final approval, digitally sign the prepared PDF when signing is on, store it, then issue the report and make its number official. When signing is off, store the approved prepared PDF and issue it without a digital signature. |
 | Pending digital signing | A Viettel Sign failure preserves the approvals and leaves the report unissued while signing is retried. It cannot be delivered or downloaded by the customer, sends no release notification and does not replace an earlier report. |
 | Change request | An issued report keeps its signed file while a change request is processed. Result corrections automatically create or link the report correction. After its required approvals and all corrected results are approved, create a replacement draft and a new signing task. Only issuing the signed replacement marks the old report replaced and notifies the customer that the new PDF is ready. |
@@ -55,6 +56,9 @@ Acceptance criteria:
 - A report with expired regulation basis cannot issue its conclusion until the Lab Head confirms that basis.
 - Rejecting a report without a reason or without naming a result is refused; the named results go back to their head of department's approval, and the lab head reviews the report again in the same signing task.
 - After the final approval, the report is issued under the number in its reviewed PDF only after that PDF is digitally signed when signing is on and stored, in the request's language.
+- The first report prepared in December 2026 by a laboratory whose document code is VTT is numbered `00001.2612/KQ-VTT`, the next `00002.2612/KQ-VTT`, and the first of January 2027 `00001.2701/KQ-VTT`.
+- The head of a report prints its number as Số/No and its test request's code as Mã số/Code.
+- Scanning the QR on an issued report opens its verification page without signing in and shows the issued PDF; scanning the QR of a replaced report warns that it was replaced and gives the replacement's number.
 - A digital-signing outage preserves the approvals; only a successful retry on the still-approved candidate permits issue, customer notification and replacement of an earlier report.
 - A corrected report is issued only after its corrected results and required change requests are approved and the Lab Head signs the replacement. The previous report is kept and marked replaced on issue.
 - Rejecting a replacement report keeps its signing task until its results are approved again, even when the request is already reported.
@@ -91,13 +95,14 @@ Acceptance criteria:
 
 - The Lab Head can view all departments together or filter a department for the same period.
 
-### 5. Task assignment, claiming and bookings (US-LH07 to US-LH09)
+### 5. Work of every department (US-LH07 to US-LH09)
 
 | Rule | Description |
 | --- | --- |
 | Assignment | The Lab Head assigns and reassigns the tasks of every department under the same rules as a [head of department](head-of-department.md#1-work-and-schedule-us-hd01-to-us-hd05-us-hd12-us-hd14-us-hd19-us-hd21): the assignee belongs to the task's department and is authorized for its parameter, and a move needs a reason. |
 | Claiming | The Lab Head claims the waiting testing task of any department's sample test whose parameter they are authorized to test, and enters its result as its tester. The result goes to the department's head for approval as any other. |
 | Bookings | The Lab Head books, approves, moves and cancels the bookings of every department, and approves or rejects the moves of its plan revisions, those that combine runs included, under the same rules as a head of department. A booking the Lab Head places or moves by hand is pinned. |
+| Other work | The Lab Head takes every other action of a head of department in any department, under the same rules: approving or rejecting its results, changing a due date or priority, asking for a sample again, creating a sample's folders and assessing an interrupted result. A result the Lab Head entered still goes to the department's head for approval. |
 
 Acceptance criteria:
 
@@ -109,6 +114,8 @@ Acceptance criteria:
 - The Lab Head books a queued testing task of any department for an authorized tester of that department with Book Machine.
 - A testing task of any department whose tester proposed a slot waits in the Lab Head's department queue for approval.
 - The Lab Head approves every move of a plan revision, whichever departments it affects.
+- The Lab Head approves or rejects a result of any department, but not a result they entered.
+- The Lab Head changes the due date or priority of a sample test of any department, asks for its sample again, creates its sample's folders and assesses its interrupted result.
 
 ## III. Related documents
 

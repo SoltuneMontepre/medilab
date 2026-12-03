@@ -1,6 +1,5 @@
-from datetime import timedelta
+from datetime import date, timedelta
 
-from odoo import fields
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 
@@ -20,6 +19,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_LABORATORY_SYNC_RULE,
     MODEL_RES_CONFIG_SETTINGS,
 )
+from odoo.addons.sol_laboratory.constants.notifications import VIETNAM_ZONE
 from odoo.addons.sol_laboratory.constants.settings import LABORATORY_FOLDER_RETENTION_PARAMETER
 
 
@@ -47,12 +47,15 @@ class TestLaboratoryFolderAdministration(LaboratoryFilesCase):
         self.assertIn(self.outsider, self.folder.member_ids.user_id)
 
     def test_archiving_sets_the_retention_date_from_the_retention_period(self):
-        today = fields.Date.context_today(self.folder)
+        # Today is the administrator's: 17:30 UTC on 1 December is already 2 December in Vietnam.
+        self.administrator.tz = VIETNAM_ZONE
+        today = date(2026, 12, 2)
         other = self.env[MODEL_LABORATORY_FOLDER].create({"name": "AAS", "owner_id": self.tester.id})
 
-        self.folder.with_user(self.administrator).action_archive_folder()
-        self.env["ir.config_parameter"].set_str(LABORATORY_FOLDER_RETENTION_PARAMETER, "30")
-        other.with_user(self.administrator).action_archive_folder()
+        with self.mock_datetime_and_now("2026-12-01 17:30:00"):
+            self.folder.with_user(self.administrator).action_archive_folder()
+            self.env["ir.config_parameter"].set_str(LABORATORY_FOLDER_RETENTION_PARAMETER, "30")
+            other.with_user(self.administrator).action_archive_folder()
 
         self.assertTrue(self.folder.archived_at)
         self.assertEqual(self.folder.retention_until, today + timedelta(days=1825))

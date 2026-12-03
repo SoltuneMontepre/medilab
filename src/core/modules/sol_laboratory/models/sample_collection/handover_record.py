@@ -14,6 +14,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_LOCK_MIXIN,
     MODEL_PERMISSION_MIXIN,
     MODEL_PERSON,
+    MODEL_SAMPLE,
     MODEL_TEST_REQUEST,
 )
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_HANDOVER_RECORD_SIGNED
@@ -115,9 +116,11 @@ class HandoverRecord(models.Model, HandoverRecordBase):
     @api.onchange("request_id")
     def _onchange_request_id(self):
         samples = self.request_id.sample_ids.filtered(
-            lambda sample: sample.status == "expected"
-            and not sample.handover_line_ids.filtered(
-                lambda line: not line.missing_count and line.record_id != self._origin
+            lambda sample: (
+                sample.status in ("expected", "collecting")
+                and not sample.handover_line_ids.filtered(
+                    lambda line: not line.missing_count and line.record_id != self._origin
+                )
             )
         )
         self.sample_ids = [Command.clear()] + [Command.create({"sample_id": sample.id}) for sample in samples]
@@ -127,26 +130,19 @@ class HandoverRecord(models.Model, HandoverRecordBase):
         if any(record.status == "signed" for record in self):
             raise UserError(self.env._("A signed handover record cannot be deleted."))
 
-    def action_sign(self, signature):
-        """Record the customer's handwritten signature, as PNG bytes. Only Medilab Mobile's route records the phone it
-        was signed on, from the key that signed the phone in."""
+    def action_sign(self, signature, preview_token):
+        """Record the customer's handwritten signature, as PNG bytes, on the record shown to them as its PDF with the
+        preview token. Only Medilab Mobile's route records the phone it was signed on, from the key that signed the
+        phone in."""
         for record in self:
+            record._check_shown(preview_token)
             record._sign(signature)
 
     def _check_staff_may_sign(self):
         """Refuse having the customer sign unless the person is the staff member who took the samples, with a signature
         image, a signing authenticator and an open signing window."""
         self.ensure_one()
-        person = self.env[MODEL_PERSON]._current()
-        if person != self.sudo().received_by_id:
-            raise UserError(
-                self.env._(
-                    "Only %s, who took the samples, has the customer sign handover record %s.",
-                    self.sudo().received_by_id.name,
-                    self.code,
-                )
-            )
-        person._signing_check_ready()
+        person = self._check_staff_ready()
         if not person._signing_window_open():
             raise SigningConfirmationRequired(
                 self.env._("Enter a code of your signing authenticator before the customer signs.")
@@ -220,6 +216,8 @@ class HandoverRecord(models.Model, HandoverRecordBase):
                 "status": "signed",
             }
         )
+        # A sample collected at the customer's site and recorded there as unusable or insufficient is settled now.
+        self.env[MODEL_SAMPLE]._settle_at_site(self.sample_ids)
 
     def _files_locked(self):
         """True when a record's signature and PDF can no longer change."""

@@ -24,8 +24,6 @@ class SamplingSnapshotMixin(models.AbstractModel, SamplingSnapshotMixinBase):
     _order = "group_number, id"
 
     if not TYPE_CHECKING:
-        # Number of objects of the sample: the largest quantity of the lines tested on it.
-        objects = fields.Integer(required=True, default=1)
         # Which sampling group the row belongs to, from 1; 0 for the methods that state no sampling requirement.
         group_number = fields.Integer(string="Group", required=True, default=0)
         # Container of the group, as the requirements stated it, in each language; empty without a requirement.
@@ -33,7 +31,7 @@ class SamplingSnapshotMixin(models.AbstractModel, SamplingSnapshotMixinBase):
         # Preservation condition of the group, as the requirements stated it, in each language; empty without a
         # requirement.
         preservation = fields.Char(translate=True)
-        # Amount the group's methods need together in the unit, for each object.
+        # Amount the group's methods need together in the unit.
         amount = fields.Float(digits=0)
         # Unit of the amount; empty without a requirement.
         unit_id = fields.Many2one(MODEL_MEASUREMENT_UNIT, string="Unit", ondelete="restrict")
@@ -41,13 +39,12 @@ class SamplingSnapshotMixin(models.AbstractModel, SamplingSnapshotMixinBase):
         method_ids = fields.Many2many(MODEL_TESTING_METHOD, string="Testing Methods")
 
     @api.model
-    def _create_rows(self, values, rows, missing, objects):
+    def _create_rows(self, values, rows, missing):
         """Keep the calculated sampling rows of one sample, with the values given, and the methods without a
         requirement as a row of group 0."""
         vals_list = [
             {
                 **values,
-                "objects": objects,
                 "group_number": row["group"],
                 "container_type": row["requirements"][:1].container_type,
                 "preservation": row["requirements"][:1].preservation,
@@ -58,7 +55,7 @@ class SamplingSnapshotMixin(models.AbstractModel, SamplingSnapshotMixinBase):
             for row in rows
         ]
         if missing:
-            vals_list.append({**values, "objects": objects, "group_number": 0, "method_ids": missing.ids})
+            vals_list.append({**values, "group_number": 0, "method_ids": missing.ids})
         created = self.create(vals_list)
         for record, row in zip(created, rows, strict=False):
             record._copy_translations(row["requirements"][:1])
@@ -71,7 +68,6 @@ class SamplingSnapshotMixin(models.AbstractModel, SamplingSnapshotMixinBase):
             copy = self.env[model].create(
                 {
                     **values,
-                    "objects": row.objects,
                     "group_number": row.group_number,
                     "container_type": row.container_type,
                     "preservation": row.preservation,
@@ -94,6 +90,5 @@ class SamplingSnapshotMixin(models.AbstractModel, SamplingSnapshotMixinBase):
             self.update_field_translations(field_name, {code: value for code, value in translations.items() if value})
 
     def _expected_count(self):
-        """Expected samples of one sample's rows: its objects times its sampling groups."""
-        groups = {row.group_number for row in self if row.group_number}
-        return max(self.mapped("objects"), default=0) * len(groups)
+        """Expected samples of one sample's rows: one for each of its sampling groups."""
+        return len({row.group_number for row in self if row.group_number})

@@ -293,6 +293,26 @@ describe("SF-01 Invoicing and payment collection", () => {
     });
   });
 
+  it("TC-SF01-A7 offers Sales a PayOS QR for a bank transfer without saying PayOS is not configured", () => {
+    refAs(ADMINISTRATOR, "sol_commerce.payment_provider_payos").then(({ model, id }) =>
+      callAs(ADMINISTRATOR, model, "read", [[id], ["is_published"]])
+        .its("0.is_published")
+        .should("eq", true),
+    );
+    balanceOrder().then((order) => {
+      cy.signInAs("sales");
+      cy.openRecord(order);
+      refAs(ADMINISTRATOR, "sol_commerce.action_payment_collection").then(({ id }) => {
+        openDialog(`button[name="${id}"]`);
+        call("medilab.payment.collection", "fields_get", [["method"]], { attributes: ["selection"] }).then(({ method }) =>
+          choose("method", new Map(method.selection).get("bank_transfer")),
+        );
+        cy.get(".modal:visible button[name=action_generate_payos_qr]").should("be.visible");
+        cy.get(".modal:visible .alert").should("not.exist");
+      });
+    });
+  });
+
   it("TC-SF01-E1 refuses a payment above the amount still owed", () => {
     finalInvoice().then((invoice) => {
       readInvoice(invoice, ["amount_residual"]).then(({ amount_residual: owed }) => {

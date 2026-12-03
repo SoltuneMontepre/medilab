@@ -35,7 +35,7 @@ else:
 # The statuses of a test still open for work: it can be measured, scheduled or cancelled.
 OPEN_STATUSES = ("waiting", "assigned", "testing")
 # The statuses of a sample while results can be entered for its tests.
-OPEN_SAMPLE_STATUSES = ("received", "testing")
+OPEN_SAMPLE_STATUSES = ("received", "in_department", "testing")
 # The statuses of a sample test while a result can be entered for it: open, or sent to a subcontractor.
 MEASURABLE_STATUSES = (*OPEN_STATUSES, "outsourced")
 FINISHED_STATUSES = ("approved", "cancelled")
@@ -133,6 +133,8 @@ class SampleTest(models.Model, SampleTestBase):
         can_move_subcontractor = fields.Boolean(compute="_compute_can_move_subcontractor")
         # True when a result can be entered for the test now.
         can_enter_result = fields.Boolean(compute="_compute_can_enter_result")
+        # True when the current person can cancel the test: it is open and their department tests it.
+        can_cancel = fields.Boolean(compute="_compute_can_cancel")
         # The subcontractor that tests it; empty when the laboratory tests it in-house.
         subcontractor_id = fields.Many2one(related="parameter_method_id.subcontractor_id")
         # The unit results of its way of testing are expressed in on the sample's type.
@@ -164,6 +166,14 @@ class SampleTest(models.Model, SampleTestBase):
         recommended_previous_start = fields.Datetime(compute="_compute_recommendation")
 
     _quantity_positive = models.Constraint("CHECK(quantity >= 1)", "A parameter is tested at least once on a sample.")
+
+    @api.depends("parameter_id")
+    @api.depends_context("lang")
+    def _compute_display_name(self):
+        # Named after its parameter in each reader's language, so a notice written for several readers names it in
+        # each one's own.
+        for test in self:
+            test.display_name = test.parameter_id.display_name
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -322,6 +332,13 @@ class SampleTest(models.Model, SampleTestBase):
     def _compute_can_enter_result(self):
         for test in self:
             test.can_enter_result = not test._result_refusal()
+
+    @api.depends_context("uid")
+    @api.depends("status")
+    def _compute_can_cancel(self):
+        person = self.env[MODEL_PERSON]._current()
+        for test in self:
+            test.can_cancel = test.status in OPEN_STATUSES and test._tested_by_department_of(person)
 
     @api.depends("status", "dispatch_ids.status")
     def _compute_can_move_subcontractor(self):

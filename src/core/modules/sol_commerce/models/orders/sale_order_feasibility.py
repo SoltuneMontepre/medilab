@@ -99,13 +99,15 @@ class SaleOrderFeasibility(models.Model, SaleOrderFeasibilityBase):
         return self.committed_date
 
     def _test_items(self):
-        """One item for each test the order brings the laboratory, (sample key, way, sample type): the lines of one
-        order sample, or of one sample type before the quotation gives them samples, are tested on one sample."""
+        """One item for each test the order brings the laboratory, (sample key, way, sample type): a line ordered in a
+        quantity of k is tested on the first k samples of its sample type."""
         self.ensure_one()
         items = []
         for line in self._estimation_lines():
-            key = ("sample", line.sample_id.id) if line.sample_id else ("type", line.sample_type_id.id)
-            items += [(key, way, line.sample_type_id) for way in line._resolved_ways()]
+            ordered = line.linked_line_id or line
+            for position in range(1, max(int(ordered.product_uom_qty), 1) + 1):
+                key = (line.sample_type_id.id, position)
+                items += [(key, way, line.sample_type_id) for way in line._resolved_ways()]
         return items
 
     def _incomplete(self):

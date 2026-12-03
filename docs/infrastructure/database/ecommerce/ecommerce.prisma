@@ -136,6 +136,22 @@ model TestRequest {
   @@map("medilab_test_request")
 }
 
+/// Laboratory's party on a document, shown with the columns this module uses: the party an order's report names or its invoices are made out to.
+model RequestParty {
+  /// Row identifier.
+  id             Int         @id @default(autoincrement())
+  /// The name of the company or person the document is made out to.
+  name           String?     @db.VarChar
+  /// Orders whose report names the party.
+  report_orders  SaleOrder[] @relation("OrderReportParty")
+  /// Orders invoiced to the party.
+  invoice_orders SaleOrder[] @relation("OrderInvoiceParty")
+  /// Invoices made out to the party.
+  invoices       Invoice[]
+
+  @@map("medilab_request_party")
+}
+
 /// Odoo's contact table, shown with the columns this module uses.
 model Contact {
   /// Row identifier.
@@ -468,8 +484,8 @@ model SaleOrder {
   expected_collection_date DateTime?      @db.Date
   /// pickup when the laboratory picks the samples up, drop_off when the customer brings them; empty until the customer or Sales chooses.
   collection_method String?               @db.VarChar
-  /// Where the customer wants the samples picked up.
-  collection_address String?
+  /// Where the customer wants the samples picked up, in each language.
+  collection_address Json?
   /// The part of the day the customer prefers for the pickup or the drop-off: morning, afternoon or any.
   collection_time   String?               @db.VarChar
   /// What the customer tells collection staff, such as whom to call at the gate.
@@ -520,6 +536,28 @@ model SaleOrder {
   document_version  Int                   @default(1)
   /// The order this one was reordered from.
   reordered_from_id Int?
+  /// The party the test report names, with its address, tax ID, contact, phone and e-mail; created from the customer when the Send quotation dialog opens.
+  report_party_id   Int?
+  /// The party invoiced, with the same details; changed apart from the party on the report.
+  invoice_party_id  Int?
+  /// What the customer says about the testing speed.
+  testing_speed_note String?              @db.Text
+  /// What the customer has the samples tested for.
+  purpose           String?               @db.Text
+  /// True when the customer wants the sample material that is not tested back.
+  return_untested   Boolean               @default(false)
+  /// What the customer asks about the return.
+  return_note       String?               @db.Text
+  /// Language the customer wants the report in: vi, en or bilingual.
+  report_language   String?               @default("bilingual") @db.VarChar
+  /// How the report reaches the customer: in_person, post, email or other.
+  delivery_method   String?               @default("in_person") @db.VarChar
+  /// The address the report is delivered to.
+  delivery_address  String?               @db.Text
+  /// How many printed copies of the report the customer wants.
+  printed_copies    Int                   @default(1)
+  /// What else the customer asks the laboratory to mind.
+  customer_note     String?               @db.Text
   /// The customer.
   customer          Customer              @relation(fields: [customer_id], references: [id], onDelete: Restrict)
   /// The customer's contact for this order.
@@ -530,6 +568,10 @@ model SaleOrder {
   test_request      TestRequest?          @relation(fields: [test_request_id], references: [id], onDelete: Restrict)
   /// The order this one was reordered from.
   reordered_from    SaleOrder?            @relation("Reorders", fields: [reordered_from_id], references: [id], onDelete: SetNull)
+  /// The party the test report names.
+  report_party      RequestParty?         @relation("OrderReportParty", fields: [report_party_id], references: [id], onDelete: Restrict)
+  /// The party invoiced.
+  invoice_party     RequestParty?         @relation("OrderInvoiceParty", fields: [invoice_party_id], references: [id], onDelete: Restrict)
   /// Orders reordered from this one.
   reorders          SaleOrder[]           @relation("Reorders")
   /// Templates saved from this order.
@@ -569,8 +611,10 @@ model OrderSample {
   id                   Int             @id @default(autoincrement())
   /// The order.
   order_id             Int
-  /// Name the customer gives the sample, such as "Lavie bottled water 1 L".
+  /// Name the customer gives the sample, such as "Lavie bottled water 1 L", in each language (jsonb).
   customer_sample_name String          @db.VarChar
+  /// The amount of the sample as the customer states it, such as "2 bottles of 500 mL", in each language (jsonb).
+  customer_amount      String?         @db.VarChar
   /// The sample type (nền mẫu).
   sample_type_id       Int
   /// solid, liquid, gas or semi_solid.
@@ -891,6 +935,8 @@ model Invoice {
   is_move_sent    Boolean       @default(false)
   /// When the invoice first went to the customer; collection reports count the days to payment from it.
   sent_at         DateTime?
+  /// The party the invoice is made out to, the order's party on the invoice; the customer when empty.
+  invoice_party_id Int?
   /// The order invoiced.
   order           SaleOrder     @relation(fields: [order_id], references: [id], onDelete: Restrict)
   /// The contact the invoice is addressed to.
@@ -913,6 +959,8 @@ model Invoice {
   payments        Payment[]
   /// Online payments of the invoice.
   transactions    PaymentTransaction[]
+  /// The party the invoice is made out to.
+  invoice_party   RequestParty? @relation(fields: [invoice_party_id], references: [id], onDelete: Restrict)
 
   @@index([order_id])
   @@index([payment_request_id])

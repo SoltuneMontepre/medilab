@@ -80,3 +80,14 @@ class TestRequestSimulation(SchedulingCase):
 
     def test_the_margin_counts_working_days_back_over_a_weekend(self):
         self.assertEqual(self.requests._working_days_before(date(2026, 10, 20), 2), date(2026, 10, 16))
+
+    def test_testing_that_finishes_on_a_day_off_returns_after_the_margin_working_days(self):
+        saturday = date(2026, 10, 17)
+
+        returned = self.requests._return_date_after(saturday, 2)
+
+        self.assertGreaterEqual(self.requests._working_days_before(returned, 2), saturday)
+        self.assertEqual(self.requests._return_date_after(saturday, 0), saturday)
+
+    def test_testing_that_finishes_on_a_working_day_returns_the_margin_working_days_later(self):
+        self.assertEqual(self.requests._return_date_after(date(2026, 10, 12), 2), date(2026, 10, 14))

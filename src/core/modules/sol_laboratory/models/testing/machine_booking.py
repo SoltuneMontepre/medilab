@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
-from odoo.tools import SQL
+from odoo.tools import SQL, format_datetime
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_MIXIN,
@@ -31,6 +31,7 @@ from odoo.addons.sol_laboratory.constants.scheduling import (
 )
 from odoo.addons.sol_laboratory.models.testing.sample_test import OPEN_STATUSES as OPEN_TEST_STATUSES
 from odoo.addons.sol_laboratory.services.record_id import persisted_ids
+from odoo.addons.sol_laboratory.services.translations import in_every_language
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_machine_booking as MachineBookingBase
@@ -90,6 +91,10 @@ class SlotConflict(NamedTuple):
 
     resource_type: str
     display_name: str | Literal[False]
+
+
+# How far ahead a refused slot looks for the earliest free time it names.
+EARLIEST_FREE_HORIZON = timedelta(days=14)
 
 
 class SlotAvailability(NamedTuple):
@@ -260,6 +265,7 @@ class MachineBooking(models.Model, MachineBookingBase):
         return super()._auto_init()
 
     @api.depends("sample_test_id")
+    @api.depends_context("lang")
     def _compute_display_name(self):
         for booking in self:
             test = booking.sudo().sample_test_id
@@ -513,21 +519,29 @@ class MachineBooking(models.Model, MachineBookingBase):
 
         return SlotAvailability(starts_at, None)
 
-    def _check_free(self, start, availability):
-        """Refuse a slot that does not start at start, naming the resource that is not free."""
+    def _check_free(self, start, availability, later=None):
+        """Refuse a slot that does not start at start, naming the resource that is not free and the earliest free time
+        later finds within the days ahead, or that it finds none."""
         if availability.starts_at == start:
             return
+        earliest_start = later(start + EARLIEST_FREE_HORIZON).starts_at if later else availability.starts_at
         if not availability.conflict or not availability.conflict.display_name:
-            raise UserError(
-                self.env._("The resources for %(booking)s are not free at that time.", booking=self.display_name)
-            )
-        raise UserError(
-            self.env._(
+            refusal = self.env._("The resources for %(booking)s are not free at that time.", booking=self.display_name)
+        else:
+            refusal = self.env._(
                 "%(resource)s is not free for %(booking)s at that time.",
                 resource=availability.conflict.display_name,
                 booking=self.display_name,
             )
-        )
+        if earliest_start and earliest_start > start:
+            earliest = self.env._(
+                "The earliest free time is %s.", format_datetime(self.env, earliest_start, dt_format="short")
+            )
+            refusal = f"{refusal} {earliest}"
+        elif later and not earliest_start:
+            none_found = self.env._("No free time was found in the next %s days.", EARLIEST_FREE_HORIZON.days)
+            refusal = f"{refusal} {none_found}"
+        raise UserError(refusal)
 
     def _move(self, start):
         self.ensure_one()
@@ -540,7 +554,11 @@ class MachineBooking(models.Model, MachineBookingBase):
         rooms = self._room_steps(way)
         until = start + max(length, _rooms_end(rooms))
         sample = self.sample_test_id.sample_id
-        self._check_free(start, self._slot_availability(start, length, until, rooms, way, sample))
+        self._check_free(
+            start,
+            self._slot_availability(start, length, until, rooms, way, sample),
+            lambda horizon: self._slot_availability(start, length, horizon, rooms, way, sample),
+        )
         # Whoever may edit the department's bookings, the head, pins the booking where they put it; its own tester moving
         # it leaves a pin as it was.
         by_head = (
@@ -590,9 +608,7 @@ class MachineBooking(models.Model, MachineBookingBase):
                     event.unlink()
                 continue
             values = {
-                "name": f"{booking.machine_id.name}: {booking.display_name}"
-                if booking.machine_id
-                else booking.display_name,
+                "name": in_every_language(self.env, booking._event_name),
                 "start": booking.starts_at,
                 "stop": booking.ends_at,
                 "allday": False,
@@ -617,6 +633,13 @@ class MachineBooking(models.Model, MachineBookingBase):
             # Writing the planned time also drops the task's own event: the bookings' events show it.
             if (task.planned_start, task.planned_end) != (planned["planned_start"], planned["planned_end"]):
                 task.write(planned)
+
+    def _event_name(self, lang: str, place=None) -> str:
+        """The title of the booking's event in the language: the machine, or the room it books, then the test."""
+        self.ensure_one()
+        booking = self.sudo().with_context(lang=lang)
+        place = (place or booking.machine_id).with_context(lang=lang)
+        return f"{place.name}: {booking.display_name}" if place else booking.display_name or ""
 
     def _sync_room_events(self):
         """Book the locations of the method's steps for the step times of an active booking, on its person's calendar.
@@ -650,7 +673,9 @@ class MachineBooking(models.Model, MachineBookingBase):
             events.create(
                 {
                     **values,
-                    "name": f"{step.location_id.name}: {self.display_name}",
+                    "name": in_every_language(
+                        self.env, lambda lang, step=step: self._event_name(lang, step.location_id)
+                    ),
                     "location_id": step.location_id.id,
                     "machine_booking_id": self.id,
                     "step_id": step.id,

@@ -8,12 +8,15 @@ describe("WF-01 order confirmation and test request (F-10)", () => {
       callAs("demo.sales", "sale.order", "read", [[order.id], ["test_request_id"]]).then(([read]) => {
         cy.signInAs("sample_delivery_staff");
         cy.readRecord({ model: "medilab.test.request", id: read.test_request_id[0] }, ["sample_ids"]).then(({ sample_ids }) => {
-          expect(sample_ids, "samples of the request").to.have.length(1);
+          expect(sample_ids, "one sample for each ordered object").to.have.length(3);
+          const counts = [];
+          cy.wrap(sample_ids)
+            .each((id) => cy.readRecord({ model: "medilab.sample", id }, ["expected_sample_count"]).then(({ expected_sample_count }) => counts.push(expected_sample_count)))
+            .then(() => expect(counts.sort(), "expected samples of each sample").to.deep.equal([1, 2, 2]));
           const sample = { model: "medilab.sample", id: sample_ids[0] };
-          cy.readRecord(sample, ["expected_sample_count"]).its("expected_sample_count").should("eq", 6);
           cy.openRecord(sample);
           openTab("expected_sampling");
-          cy.get(".o_field_widget[name=expected_sample_count]").should("contain", "6");
+          cy.get(".o_field_widget[name=expected_sample_count]").should("contain", "2");
           cy.get(".o_field_widget[name=expected_sampling_ids] .o_data_row").should("have.length", 2);
         });
       });

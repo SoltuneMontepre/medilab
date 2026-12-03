@@ -160,3 +160,10 @@ class TestQuotationApproval(OrderCase):
         with self.assertRaises(AccessError):
             self.env[MODEL_QUOTATION_APPROVAL_THRESHOLDS].with_user(self.sales).create({"discount": 90}).action_save()
         self.assertEqual(params.get_float(APPROVAL_DISCOUNT_PARAMETER), 15)
+
+    def test_an_order_without_a_salesperson_can_be_opened_and_still_needs_the_approval(self):
+        order = self.make_order([(self.lead_product, 1)])
+        order._catalog_lines().discount = 50
+
+        self.assertFalse(order.user_id)
+        self.assertTrue(order._approval_needed())

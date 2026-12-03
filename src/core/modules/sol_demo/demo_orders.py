@@ -153,6 +153,7 @@ def _pay_in_full(env, order):
         .create(
             {
                 "move_type": "out_invoice",
+                "invoice_kind": "final",
                 "partner_id": order.customer_id.id,
                 "order_id": order.id,
                 "invoice_line_ids": [

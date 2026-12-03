@@ -19,6 +19,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERMISSION_MIXIN,
 )
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
+from odoo.addons.sol_laboratory.services.translations import in_every_language
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_archive_file as ArchiveFileBase
@@ -133,11 +134,17 @@ class ArchiveFile(models.Model, ArchiveFileBase):
 
 
 def _audit_rows(entries):
-    # Each entry with its stored fields and its changes, as the trail recorded them.
+    # Each entry with its stored fields and its changes, as the trail recorded them: a note in every language.
     entry_fields = [name for name, field in entries._fields.items() if field.store and field.type != "one2many"]
+    translated = [name for name in entry_fields if entries._fields[name].translate]
     change_fields = [name for name, field in entries.change_ids._fields.items() if field.store]
     changes = defaultdict(list)
     for change in entries.change_ids.read(change_fields, load=None):
         changes[change["entry_id"]].append(change)
     for entry in entries.read(entry_fields):
+        record = entries.browse(entry["id"])
+        for name in (name for name in translated if entry[name]):
+            entry[name] = in_every_language(
+                entries.env, lambda lang, name=name: record.with_context(lang=lang)[name] or ""
+            )
         yield {**entry, "changes": changes[entry["id"]]}

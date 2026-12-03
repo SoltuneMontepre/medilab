@@ -9,14 +9,16 @@ const readOrder =
   () =>
     cy.readRecord(order, fields);
 
-// The expected samples a page shows inside `container`: one sample with its objects, expected samples and groups.
-function expectSampling(container, { objects, expected, groups }) {
+// The samples a page shows inside `container`: each with its expected samples, one for each of its sampling groups.
+function expectSampling(container, expected) {
   cy.get(container)
-    .find(".o_medilab_expected_sampling")
-    .within(() => {
-      cy.get(".o_medilab_objects").should("have.text", String(objects));
-      cy.get(".o_medilab_expected").should("have.text", String(expected));
-      cy.get("tbody tr").should("have.length", groups);
+    .find(".o_medilab_expected_sampling > div")
+    .should("have.length", expected.length)
+    .each(($sample, index) => {
+      cy.wrap($sample).within(() => {
+        cy.get(".o_medilab_expected").should("have.text", String(expected[index]));
+        cy.get("tbody tr").should("have.length", expected[index]);
+      });
     });
 }
 
@@ -54,7 +56,7 @@ describe("WF-01 quotation, revisions and templates (F-06, F-07)", () => {
     });
   });
 
-  it("TC-F06-01 shows sales and the customer the expected samples: 3 objects in two groups make 6", () => {
+  it("TC-F06-01 shows sales and the customer the expected samples of each of the 3 samples", () => {
     orderAt("claimed", { lines: SAMPLING_LINES }).then((order) => {
       cy.signInAs("sales");
       cy.openRecord(order);
@@ -66,7 +68,8 @@ describe("WF-01 quotation, revisions and templates (F-06, F-07)", () => {
 
       cy.signInAs("customer");
       cy.visit(`/orders/${order.id}/quotation`);
-      expectSampling("main", { objects: 3, expected: 6, groups: 2 });
+      // Lead is tested on the first two samples and E. coli on all three.
+      expectSampling("main", [2, 2, 1]);
     });
   });
 

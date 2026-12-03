@@ -96,4 +96,70 @@
             </div>
         </t>
     </template>
+
+    <!-- A test report's own page, which the QR code on its PDF opens; it shows nothing of a report not issued yet. -->
+    <template id="verify_report_page" name="Verify a Test Report">
+        <t t-call="portal.frontend_layout">
+            <div class="container py-4" style="max-width: 48rem">
+                <h1>Verify a test report</h1>
+                <div t-if="not found" class="alert alert-danger" role="status">No test report matches this address.</div>
+                <div t-elif="not issued" class="alert alert-info" role="status">This test report is not issued yet.</div>
+                <t t-else="">
+                    <div t-if="replacement" class="alert alert-warning" role="status">
+                        This report was replaced by report <strong t-out="replacement" />, which is the one in force.
+                    </div>
+                    <div t-else="" class="alert alert-success" role="status">The laboratory issued this report.</div>
+                    <table class="table">
+                        <tbody>
+                            <tr>
+                                <td>Report number</td>
+                                <td t-out="number" />
+                            </tr>
+                            <tr>
+                                <td>Issued on</td>
+                                <td t-out="issued_on" />
+                            </tr>
+                            <tr>
+                                <td>Status</td>
+                                <td t-out="status" />
+                            </tr>
+                        </tbody>
+                    </table>
+                    <t t-if="checks">
+                        <h2 class="h4 mt-4">Digital signature of the issued PDF</h2>
+                        <table class="table">
+                            <tbody>
+                                <tr>
+                                    <td>The digital signature verifies</td>
+                                    <td class="text-end">
+                                        <span t-if="checks['signature_valid']" class="badge text-bg-success">Passed</span>
+                                        <span t-else="" class="badge text-bg-danger">Failed</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Signed with the laboratory's certificate</td>
+                                    <td class="text-end">
+                                        <span t-if="checks['laboratory_certificate']" class="badge text-bg-success">Passed</span>
+                                        <span t-else="" class="badge text-bg-danger">Failed</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Unchanged since it was signed</td>
+                                    <td class="text-end">
+                                        <span t-if="checks['unchanged']" class="badge text-bg-success">Passed</span>
+                                        <span t-else="" class="badge text-bg-danger">Failed</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </t>
+                    <p t-else="" class="text-muted">The laboratory issued this report without a digital signature.</p>
+                    <div class="d-flex gap-2">
+                        <a t-att-href="pdf_url" target="_blank" rel="noopener" class="btn btn-primary">View PDF</a>
+                        <a t-att-href="pdf_url + '?download=1'" class="btn btn-secondary">Download PDF</a>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
 </odoo>

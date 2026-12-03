@@ -4,7 +4,7 @@ from odoo.http import request
 
 from odoo.addons.portal.controllers.portal import CustomerPortal
 from odoo.addons.sol_laboratory.constants.models import MODEL_SUBCONTRACT_DISPATCH
-from odoo.addons.sol_laboratory.constants.portal import DISPATCH_COUNTER
+from odoo.addons.sol_laboratory.constants.portal import DISPATCH_COUNTER, PORTAL_VIEW_DUE, PORTAL_VIEW_OVERDUE
 from odoo.addons.sol_laboratory.constants.routes import FRONTEND_PAGE
 from odoo.addons.sol_laboratory.models.sample_collection.subcontract_dispatch import SENT_STATUSES
 from odoo.addons.sol_laboratory.services.request_env import request_env
@@ -28,13 +28,14 @@ class MedilabDispatchPortal(CustomerPortal):
     def portal_my_dispatches(self, status=None, **kwargs):
         dispatches = request_env()[MODEL_SUBCONTRACT_DISPATCH]
         labels = dict(dispatches._fields["status"]._description_selection(request_env()))
-        status = status if status in SENT_STATUSES else None
+        views = {PORTAL_VIEW_DUE: request_env()._("Results due"), PORTAL_VIEW_OVERDUE: request_env()._("Overdue")}
+        status = status if status in SENT_STATUSES or status in views else None
         values = self._prepare_portal_layout_values()
         values.update(
             page_name="dispatches",
-            dispatches=dispatches._portal_dispatches(request_env().user, status=status),
+            dispatches=dispatches._portal_listed(request_env().user, status),
             has_dispatches=bool(dispatches.sudo().search_count(dispatches._portal_domain(request_env().user), limit=1)),
-            statuses=[(value, labels[value]) for value in SENT_STATUSES],
+            statuses=[(value, labels[value]) for value in SENT_STATUSES] + list(views.items()),
             status=status,
         )
         return request.render("sol_laboratory.portal_my_dispatches", values)

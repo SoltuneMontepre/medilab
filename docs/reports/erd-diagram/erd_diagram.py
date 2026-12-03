@@ -27,13 +27,13 @@ HERE = Path(__file__).resolve().parent
 README = HERE / "readme.md"
 LAYOUT = HERE / "overview-layout.json"
 AREAS = [
-    ("Catalog", "catalog", "#F9C08A"),
-    ("Resources", "resources", "#B7DDA8"),
-    ("Scheduling", "scheduling", "#D9D99A"),
-    ("Testing", "testing", "#F4A9A9"),
-    ("Approval", "approval", "#BFC0EC"),
-    ("Sales", "sales", "#A9D4EE"),
-    ("Finance", "finance", "#DDB4DD"),
+    ("Catalog", "catalog"),
+    ("Resources", "resources"),
+    ("Scheduling", "scheduling"),
+    ("Testing", "testing"),
+    ("Approval", "approval"),
+    ("Sales", "sales"),
+    ("Finance", "finance"),
 ]
 HUBS = {"Signature", "ChangeRequest"}  # drawn as a copy next to each other area that uses them
 CARDINALITIES = {"1": (1, False), "0..1": (0, False), "0..*": (0, True), "1..*": (1, True)}
@@ -41,12 +41,14 @@ KINDS = {"Strong", "Weak", "Composite"}
 DIAMOND_OPACITY = 0.35  # a composite entity's diamond is faint, so the name written over it stays readable
 COLS, ROWS = 13, 9
 CELL_W, CELL_H = 360.0, 250.0
-GHOST_FILL = "#E8E8E8"
-LINE = "#9C5A24"
-CHEN_STYLE = """<style>
-element { BackGroundColor #F9C08A; LineColor #9C5A24 }
-.rel { BackGroundColor #FFF3E0 }
-.ext { BackGroundColor #E8E8E8 }
+LINE = "#000000"
+FILL = "#FFFFFF"
+MARGIN = 30  # white space around every diagram, so the lowest boxes do not touch the edge
+# An entity of another area is dashed, as is a copy of Signature or ChangeRequest in the overview
+CHEN_STYLE = f"""<style>
+document {{ Margin {MARGIN} }}
+element {{ BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }}
+.ext {{ LineStyle 5 }}
 </style>"""
 
 
@@ -69,7 +71,7 @@ def read_model():
     has exactly one supporting relationship, in which it has exactly one owner.
     """
     text = README.read_text(encoding="utf-8")
-    areas = {title for title, _, _ in AREAS}
+    areas = {title for title, _ in AREAS}
     entities = {}
     for name, vietnamese, area, kind, identified_by, _step, _source in table_rows(text, "## Entities"):
         if area not in areas or name in entities or kind not in KINDS:
@@ -114,22 +116,6 @@ def composite_labels(relationship):
     ends = relationship["ends"]
     return [("1", "M" if any(CARDINALITIES[card][1] for k, (_, card) in enumerate(ends) if k != i) else "1")
             for i in range(len(ends))]
-
-
-NOTATION = [
-    ("1 / M", "Largest number of that entity in the relationship; M is many"),
-    ("Double box", "Weak entity: identified only within the entity it belongs to"),
-    ("Double diamond", "Supporting relationship of a weak entity and the entity it belongs to"),
-    ("Diamond in a box", "Composite (associative) entity: identified by the entities it links, each one-to-many"),
-]
-
-
-def chen_legend(with_external):
-    """Legend of an area diagram."""
-    rows = ["|= Notation |= Meaning |"] + [f"| {notation} | {meaning} |" for notation, meaning in NOTATION]
-    if with_external:
-        rows.append("|<#E8E8E8> Grey box | Entity of another area |")
-    return "legend right\n" + "\n".join(rows) + "\nendlegend"
 
 
 def nodes_of(relationship):
@@ -224,7 +210,7 @@ def label_composite_lines(svg_path, legs):
 
 
 def area_diagram(title, area, entities, relationships):
-    """Chen diagram of one area: its relationships, with the other areas' entities in grey.
+    """Chen diagram of one area: its relationships, with the other areas' entities dashed.
 
     Returns the PlantUML source and the lines of composite entities, whose labels label_composite_lines writes.
     """
@@ -244,7 +230,7 @@ def area_diagram(title, area, entities, relationships):
         else:
             centre[i] = f"R{i}"
             stereotype = " <<identifying>>" if relationship["identifying"] else ""
-            lines.append(f'relationship "{relationship["label"]}" as R{i}{stereotype} <<rel>> {{\n}}')
+            lines.append(f'relationship "{relationship["label"]}" as R{i}{stereotype} {{\n}}')
     legs = []
     for i, relationship in enumerate(chosen, 1):
         composite = relationship["composite"]
@@ -257,7 +243,7 @@ def area_diagram(title, area, entities, relationships):
                 legs.append({"path": "-".join(pair), "composite": composite, "own": leg, "at_composite": at_composite})
                 leg = "--"
             lines.append(f" {leg} ".join(pair))
-    lines += [chen_legend(bool(external)), "@endchen", ""]
+    lines += ["@endchen", ""]
     return "\n".join(lines), legs
 
 
@@ -461,7 +447,6 @@ def overview_diagram(entities, relationships, positions):
         sys.exit("overview-layout.json does not match the tables; run with --relayout")
     points = {name: (column * CELL_W, row * CELL_H) for name, (column, row) in positions.items()}
     top = max(y for _, y in points.values()) + CELL_H
-    colours = {title: colour for title, _, colour in AREAS}
 
     def pin(point):
         return f'"{point[0]:.0f},{top - point[1]:.0f}!"'
@@ -471,8 +456,7 @@ def overview_diagram(entities, relationships, positions):
            "outputorder=nodesfirst", 'fontname="Arial"', "label=<<b>Conceptual ERD — Overview</b>>", "labelloc=t",
            "fontsize=22", f'node [fontname="Arial", color="{LINE}"]', f'edge [fontname="Arial", fontsize=11, color="{LINE}"]']
     for name, node in nodes.items():
-        style = (f'style="filled,dashed", fillcolor="{GHOST_FILL}"' if node["ghost"]
-                 else f'style=filled, fillcolor="{colours[node["area"]]}"')
+        style = f'style="filled,dashed", fillcolor="{FILL}"' if node["ghost"] else f'style=filled, fillcolor="{FILL}"'
         # The class names the kind for drawio_from_svg; a weak entity is a double box
         kind = f', class={node["kind"].lower()}' + (", peripheries=2" if node["kind"] == "Weak" else "")
         out.append(f'{alias[name]} [shape=box, {style}{kind}, pos={pin(points[name])}, label=<<font point-size="14">'
@@ -483,7 +467,7 @@ def overview_diagram(entities, relationships, positions):
             continue
         label = "\\n".join(textwrap.wrap(relationship["label"], 12))
         double = ", class=identifying, peripheries=2" if relationship["identifying"] else ""
-        out.append(f'R{relationship["number"]} [shape=diamond, style=filled, fillcolor="#FFF3E0", fontsize=10, '
+        out.append(f'R{relationship["number"]} [shape=diamond, style=filled, fillcolor="{FILL}", fontsize=10, '
                    f'margin=0.01{double}, label="{label}", pos={pin(centres[relationship["number"]])}]')
     for relationship in drawn:
         if relationship["composite"]:
@@ -493,15 +477,6 @@ def overview_diagram(entities, relationships, positions):
             continue
         for name, leg in zip(relationship["nodes"], chen_legs(relationship)):
             out.append(f'{alias[name]} -- R{relationship["number"]} [taillabel="{leg[1]}"]')
-    rows = "".join(f'<tr><td>{notation}</td><td align="left">{meaning}</td></tr>' for notation, meaning in NOTATION)
-    rows += "".join(f'<tr><td bgcolor="{colour}">{title}</td><td align="left">Entity of this area</td></tr>'
-                    for title, _, colour in AREAS)
-    right = max(x for x, _ in points.values())
-    out.append('legend [shape=plaintext, label=<<table border="1" cellborder="1" cellspacing="0" cellpadding="4">'
-               f'<tr><td><b>Notation</b></td><td><b>Meaning</b></td></tr>{rows}'
-               f'<tr><td bgcolor="{GHOST_FILL}">Grey dashed box</td><td align="left">Copy of Signature or '
-               'ChangeRequest next to the area that uses it</td></tr>'
-               f'</table>>, pos={pin((right - CELL_W * 0.3, top - CELL_H * 0.1))}]')
     out += ["}", "@enddot", ""]
     return "\n".join(out)
 
@@ -527,7 +502,7 @@ def svg_quality(path):
                 numbers = [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", element.get("points") or element.get("d"))]
                 shapes.append(list(zip(numbers[0::2], numbers[1::2])))
         classes = (group.get("class") or "").split()
-        if "node" in classes and title.text != "legend":
+        if "node" in classes:
             # A double box or diamond has two outlines; lines end at the outer one
             boxes[title.text] = max(shapes, key=lambda s: max(p[0] for p in s) - min(p[0] for p in s))[:-1]
         elif "edge" in classes:
@@ -673,7 +648,6 @@ def drawio_from_svg(svg_path, drawio_path):
     cells.append(f'<mxCell id="title" value={quoteattr(title.text)} style="text;html=1;fontFamily=Arial;fontSize=22;'
                  f'fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">'
                  f'{geometry(float(title.get("x")) + tx, float(title.get("y")) + ty - 24, 320, 30)}</mxCell>')
-    cell = f"border:1px solid {LINE};padding:4px"
     for group in graph.findall("s:g", namespace):
         name = group.find("s:title", namespace).text
         polygon = group.find("s:polygon", namespace)
@@ -681,33 +655,18 @@ def drawio_from_svg(svg_path, drawio_path):
         outline = [p for each in group.findall("s:polygon", namespace) for p in numbers(each.get("points"))]
         texts = group.findall("s:text", namespace)
         classes = (group.get("class") or "").split()
-        if "node" in classes and name == "legend":
-            x, y, width, height = box(outline)
-            rows = "".join(f'<tr><td style="{cell}">{notation}</td><td style="{cell}">{meaning}</td></tr>'
-                           for notation, meaning in NOTATION)
-            rows += "".join(f'<tr><td style="{cell};background:{colour}">{title}</td>'
-                            f'<td style="{cell}">Entity of this area</td></tr>' for title, _, colour in AREAS)
-            label = (f'<table style="border-collapse:collapse;font-family:Arial;font-size:14px">'
-                     f'<tr><th style="{cell}">Notation</th><th style="{cell}">Meaning</th></tr>{rows}'
-                     f'<tr><td style="{cell};background:{GHOST_FILL}">Grey dashed box</td>'
-                     f'<td style="{cell}">Copy of Signature or ChangeRequest next to the area that uses it</td></tr>'
-                     f'</table>')
-            # draw.io lays the HTML table out a little wider than Graphviz, so the legend box grows to the left
-            cells.append(f'<mxCell id="legend" value={quoteattr(label)} style="text;html=1;align=left;'
-                         f'verticalAlign=top;" vertex="1" parent="1">{geometry(x - 80, y, width + 80, height)}</mxCell>')
-        elif "node" in classes:
+        if "node" in classes:
             x, y, width, height = box(outline)
             if name.startswith("R"):
                 label = "<br>".join(t.text for t in texts)
                 shape = "shape=rhombus;double=1;" if "identifying" in classes else "shape=rhombus;"
-                style = (f"{shape}perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;fillColor=#FFF3E0;"
+                style = (f"{shape}perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;fillColor={FILL};"
                          f"strokeColor={LINE};fontFamily=Arial;fontSize=10;")
             else:
                 label = (f'<font style="font-size:14px">{texts[0].text}</font><br>'
                          f'<i><font style="font-size:10px">{texts[1].text}</font></i>')
-                fill = next(p.get("fill") for p in group.findall("s:polygon", namespace) if p.get("fill") != "none")
                 style = (f"{'shape=ext;margin=3;double=1;' if 'weak' in classes else 'rounded=0;'}whiteSpace=wrap;"
-                         f"html=1;fillColor={fill};strokeColor={LINE};fontFamily=Arial;spacing=0;")
+                         f"html=1;fillColor={FILL};strokeColor={LINE};fontFamily=Arial;spacing=0;")
                 if polygon.get("stroke-dasharray"):
                     style += "dashed=1;dashPattern=5 2;"
             cells.append(f'<mxCell id="{name}" value={quoteattr(label)} style="{style}" vertex="1" parent="1">'
@@ -797,7 +756,7 @@ def main():
     positions = json.loads(LAYOUT.read_text(encoding="utf-8"))["positions"]
     outputs = [(HERE / "conceptual.puml", overview_diagram(entities, relationships, positions), [])]
     outputs += [(HERE / f"conceptual-{slug}.puml", *area_diagram(title, title, entities, relationships))
-                for title, slug, _ in AREAS]
+                for title, slug in AREAS]
     composites = [name for name, entity in entities.items() if entity["kind"] == "Composite"]
     for path, source, legs in outputs:
         path.write_text(source, encoding="utf-8", newline="\n")
@@ -813,7 +772,8 @@ def main():
     drawio_from_svg(graphviz, HERE / "conceptual.drawio")
     crossings, through = svg_quality(graphviz)
     graphviz.unlink()
-    subprocess.run([args.drawio, "-x", "-f", "svg", "-o", str(exported), str(HERE / "conceptual.drawio")],
+    subprocess.run([args.drawio, "-x", "-f", "svg", "--border", str(MARGIN), "-o", str(exported),
+                    str(HERE / "conceptual.drawio")],
                    check=True, capture_output=True)
     # draw.io gives the exported SVG a random id; a fixed one keeps a regenerated file unchanged
     exported.write_text(re.sub(r"ge-svg-[\w-]+", "ge-svg-conceptual", exported.read_text(encoding="utf-8")),

@@ -146,3 +146,56 @@ class TestOrderCart(OrderCase):
 
         self.assertIn(self.lead_product, found)
         self.assertNotIn(self.package_product, found)
+
+    def other_sample_type(self, code):
+        """A sample type the lead parameter is offered on besides the bottled water."""
+        sample_type = self.env[MODEL_SAMPLE_TYPE].create({"name": f"Water {code}", "code": code})
+        self.offer(self.parameter, sample_type)
+        return sample_type
+
+    def test_an_item_on_several_sample_types_asks_for_one_when_the_customer_must_choose(self):
+        self.other_sample_type("LM-CART-A")
+        order = self.make_order([])
+
+        with self.assertRaisesRegex(UserError, "Choose the sample type of"):
+            order.add_catalog_product(self.lead_product, 1, sample_type_required=True)
+
+        self.assertFalse(order.order_line)
+
+    def test_an_item_on_one_sample_type_needs_no_choice(self):
+        order = self.make_order([])
+
+        order.add_catalog_product(self.lead_product, 1, sample_type_required=True)
+
+        self.assertEqual(order._catalog_lines().sample_type_id, self.sample_type)
+
+    def test_the_chosen_sample_type_is_the_one_of_the_line(self):
+        chosen = self.other_sample_type("LM-CART-B")
+        order = self.make_order([])
+
+        order.add_catalog_product(self.lead_product, 1, sample_type=chosen, sample_type_required=True)
+
+        self.assertEqual(order._catalog_lines().sample_type_id, chosen)
+
+    def test_a_sample_type_the_item_cannot_be_ordered_on_is_refused(self):
+        cabbage = self.env[MODEL_SAMPLE_TYPE].create({"name": "Cabbage", "code": "LM-CART-CAB"})
+        order = self.make_order([])
+
+        with self.assertRaisesRegex(UserError, "cannot be ordered on this sample type"):
+            order.add_catalog_product(self.lead_product, 1, sample_type=cabbage)
+
+        self.assertFalse(order.order_line)
+
+    def test_the_same_product_on_another_sample_type_is_another_line(self):
+        chosen = self.other_sample_type("LM-CART-C")
+        order = self.make_order([])
+
+        order.add_catalog_product(self.lead_product, 1, sample_type=self.sample_type)
+        order.add_catalog_product(self.lead_product, 1, sample_type=chosen)
+        order.add_catalog_product(self.lead_product, 2, sample_type=self.sample_type)
+
+        lines = order._catalog_lines()
+        self.assertEqual(len(lines), 2)
+        self.assertEqual(
+            {line.sample_type_id: line.product_uom_qty for line in lines}, {self.sample_type: 3, chosen: 1}
+        )

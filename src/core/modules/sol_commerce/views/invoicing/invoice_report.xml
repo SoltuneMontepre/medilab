@@ -41,6 +41,25 @@
                 alt="Logo"
             />
         </xpath>
+        <!-- An invoice of an order is made out to the party Sales confirmed with the customer. -->
+        <xpath expr="//t[@t-set='address']" position="after">
+            <t t-set="invoice_party" t-value="o.sudo().invoice_party_id" />
+            <t t-if="invoice_party" t-set="address">
+                <img
+                    t-if="o.partner_id.commercial_partner_id.image_128"
+                    t-att-src="image_data_uri(o.partner_id.commercial_partner_id.image_128)"
+                    class="mb-2"
+                    style="max-height: 60px"
+                    alt="Logo"
+                />
+                <div class="medilab_invoice_party" t-out="invoice_party.name" />
+                <div t-if="invoice_party.address" style="white-space: pre-line" t-out="invoice_party.address" />
+                <div t-if="invoice_party.vat">Tax ID: <span t-out="invoice_party.vat" /></div>
+                <div t-if="invoice_party.contact_name" t-out="invoice_party.contact_name" />
+                <div t-if="invoice_party.phone" t-out="invoice_party.phone" />
+                <div t-if="invoice_party.email" t-out="invoice_party.email" />
+            </t>
+        </xpath>
     </template>
 
     <record id="account.account_invoices" model="ir.actions.report">

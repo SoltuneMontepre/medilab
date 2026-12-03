@@ -15,17 +15,22 @@ export function draftRecord(values: Partial<HandoverRecord> = {}): HandoverRecor
     signed_device: "",
     samples: [
       {
+        sample_id: 51,
         code: "PTN.2026.0051",
         sample_type: "Bắp cải",
         customer_sample_name: "Bắp cải lô A",
         expected_count: 1,
         actual_count: 1,
+        physical_state: "Rắn",
+        physical_state_code: "solid",
         quantity: "1 small head",
         excess_material: "",
         condition: "Không đủ",
+        condition_code: "insufficient",
         condition_note: "Below the minimum amount for the sample type.",
       },
     ],
+    can_record: true,
     can_sign: true,
     ...values,
   };
@@ -37,6 +42,7 @@ export function signedRecord(values: Partial<HandoverRecord> = {}): HandoverReco
     status: "signed",
     signed_at: "2026-11-17T02:10:00+00:00",
     signed_device: "Pixel 8",
+    can_record: false,
     can_sign: false,
     ...values,
   });

@@ -1,3 +1,5 @@
+import re
+
 from odoo.tests import tagged
 
 from .order_case import OrderCase
@@ -15,6 +17,10 @@ class TestPaymentCollectionPreview(OrderCase):
             .with_user(self.sales)
             .create({"order_id": order.id, "method": method, "amount": 1000})
         )
+
+    def publish_payos(self, published):
+        self.env.ref("sol_commerce.payment_provider_payos").is_published = published
+        self.env.ref("sol_commerce.payment_method_payos_qr").active = published
 
     def sent_order(self):
         order = self.make_quotable_order()
@@ -50,10 +56,30 @@ class TestPaymentCollectionPreview(OrderCase):
             with self.subTest(value=value):
                 self.assertIn(value, details)
 
-    def test_a_bank_transfer_without_an_account_says_so(self):
+    def test_the_summary_shows_the_deadline_without_seconds(self):
+        order = self.sent_order()
+        self.assertTrue(order.payment_request_id.deadline)
+
+        summary = str(self.collection(order, "cash").summary_html)
+
+        self.assertNotRegex(summary, re.compile(r"\d{1,2}:\d{2}:\d{2}"))
+
+    def test_a_bank_transfer_without_an_account_or_payos_says_so(self):
+        self.publish_payos(False)
         order = self.sent_order()
         order.company_id.partner_id.bank_ids.unlink()
 
         details = str(self.collection(order, "bank_transfer").qr_html)
 
         self.assertIn("not configured", details)
+
+    def test_a_bank_transfer_without_an_account_offers_payos_without_a_notice(self):
+        self.publish_payos(True)
+        order = self.sent_order()
+        order.company_id.partner_id.bank_ids.unlink()
+
+        collection = self.collection(order, "bank_transfer")
+
+        self.assertTrue(collection.payos_available)
+        self.assertFalse(collection.payos_checkout_url)
+        self.assertFalse(collection.qr_html)

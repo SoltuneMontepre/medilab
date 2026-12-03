@@ -80,6 +80,7 @@ Acceptance criteria:
 - Assigning a task to a tester notifies them; claiming a task notifies nobody.
 - Approving a booking checks that the tester, every required location and a machine when required are available; an unavailable room blocks a booking without a machine too.
 - A tester moves their proposed booking to a free slot or another linked machine; the plan keeps it there, the head is notified, and the head approves it.
+- A slot that is not free is refused with a message naming the tester, machine or location that is taken and the earliest free time, or that none was found in the next 14 days.
 - A tester cannot propose a slot for another tester, nor for a booking that is not theirs.
 - A slot where the tester, the machine or a required location is taken is refused, and so is a machine not linked to the booking's testing method.
 - A sample test whose sample its department has not received, that is held for the customer's agreement or that is cancelled cannot be booked.
@@ -150,6 +151,7 @@ Acceptance criteria:
 - A result saved with its start keeps its booking and machine; a retest takes a new booking, never the one an earlier result was measured in.
 - Rejecting a result proposes a new booking for its retest in the department's plan.
 - Using the suggested text of a value below the LOD or LOQ keeps the measured value.
+- A new result shows no value and suggests no text until the tester enters a value; an entered 0 is a measured value and shows with the decimals of the way of testing.
 - With fewer approved results than the minimum to compare, only the limit check runs; a text result is not checked.
 - The warning never names a customer or shows another customer's sample.
 - A tester opening a testing task, or the sample test it opens, sees the steps of its method with their number, duration, what to do and note, in step number order; a method without steps shows none.

@@ -1,6 +1,6 @@
 {
     "name": "Medilab - E-commerce",
-    "version": "20.0.1.28.0",
+    "version": "20.0.1.31.0",
     "summary": "Adds e-commerce features into the exising core laboratory module.",
     "category": "Services/Laboratory",
     "icon": "/sol_commerce/static/description/icon.svg",
@@ -58,8 +58,10 @@
         "views/orders/order_template_views.xml",
         "views/orders/order_template_save_views.xml",
         "views/orders/quotation_send_views.xml",
+        "views/orders/quotation_send_details_views.xml",
         "views/orders/sample_collection_start_views.xml",
         "views/orders/test_report_views.xml",
+        "views/orders/test_request_views.xml",
         "views/orders/quotation_agreement_views.xml",
         "views/orders/sale_order_views.xml",
         "views/orders/sale_order_approval_views.xml",

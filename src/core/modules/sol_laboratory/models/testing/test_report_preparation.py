@@ -29,13 +29,25 @@ from odoo.addons.sol_laboratory.constants.report_templates import (
     REPORT_GENERATION_CONTEXT,
     REQUIRED_BINDINGS,
 )
-from odoo.addons.sol_laboratory.constants.signing import UNSIGNED_PRINT_CONTEXT
+from odoo.addons.sol_laboratory.constants.signing import (
+    UNSIGNED_PRINT_CONTEXT,
+    VERIFICATION_QR_PIXELS,
+    VERIFY_PATH,
+)
 from odoo.addons.sol_laboratory.constants.xml_ids import REPORT_DRAFTS_FOLDER, TEST_REPORT_REPORT
-from odoo.addons.sol_laboratory.models.testing.test_report import ISSUED_STATUSES, PRINT_LANGS
+from odoo.addons.sol_laboratory.models.testing.test_report import ISSUED_STATUSES, PRINT_LANGS, file_stem
 from odoo.addons.sol_laboratory.services import laboratory_bucket, report_docx, report_stamp
 from odoo.addons.sol_laboratory.services.editing_service_health import is_editing_service_configured
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
-from odoo.addons.sol_laboratory.services.report_docx import CENTER, details, paragraph, signature_box, signatures, table
+from odoo.addons.sol_laboratory.services.report_docx import (
+    CENTER,
+    details,
+    paragraph,
+    picture,
+    signature_box,
+    signatures,
+    table,
+)
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_test_report as TestReportBase
@@ -220,9 +232,12 @@ class TestReport(models.Model, TestReportBase):
         values = {**report._binding_values(), **dict.fromkeys(ISSUE_BINDINGS, "")}
         docx = version.docx_version_id
         try:
-            # A version made before the box of the report's own signatures gets it at the end of its body.
-            template = report_docx.with_block(
-                docx.content_id._read_bytes(), "report_signatures", report._print_labels()["signed"]
+            # A version made before the box of the report's own signatures gets it at the end of its body, and one made
+            # before the verification QR gets it after the report number.
+            labels = report._print_labels()
+            template = report_docx.with_block(docx.content_id._read_bytes(), "report_signatures", labels["signed"])
+            template = report_docx.with_block_after(
+                template, "verification_qr", labels["verification"], "report_number"
             )
             filled = report_docx.fill(template, values, report._binding_images())
             content = self.env[MODEL_LABORATORY_CONTENT]._store_bytes(filled)
@@ -266,27 +281,29 @@ class TestReport(models.Model, TestReportBase):
         file._lock_for_new_version()
         current = file.current_version_id
         business = report._binding_values()
-        # The module ships the report sequence, so a number always comes back.
-        number = report.code or cast("str", self.env["ir.sequence"].next_by_code(MODEL_TEST_REPORT))
         day = report._laboratory_day(fields.Datetime.now())
+        number = report._reserve_number(day)
         try:
             docx = report._with_signature_box(current.content_id._read_bytes(), business)
             report._check_draft_matches(docx, business)
             final = report_docx.fill(
-                docx, {"report_number": number, "report_date": format_date(report._print_env(), day)}
+                docx,
+                {
+                    "report_number": number,
+                    "report_date": format_date(report._print_env(), day),
+                    "verification_qr": [picture(report._verification_qr())],
+                },
             )
             content = self.env[MODEL_LABORATORY_CONTENT]._store_bytes(final)
         except report_docx.ReportDocumentInvalid:
             raise UserError(self.env._("The draft is not a DOCX document that can be read.")) from None
         except laboratory_bucket.BucketUnavailable:
             raise UserError(self.env._("The laboratory files storage is unavailable; prepare the PDF later.")) from None
-        # The number is reserved for this version of the report; issuing it makes it official.
-        report.code = number
         final_version = file.with_context(**{REPORT_GENERATION_CONTEXT: True})._add_version(
             content=content, source=GENERATED, user=self.env.user, base_version=current
         )
         candidates = self.env[MODEL_TEST_REPORT_CANDIDATE]
-        pdf = candidates._convert(final_version.content_id, f"{number}.docx")
+        pdf = candidates._convert(final_version.content_id, f"{file_stem(number)}.docx")
         return candidates._store(report, final_version, pdf, business, number, day)
 
     def _prepare_built_in_candidate(self):
@@ -294,9 +311,8 @@ class TestReport(models.Model, TestReportBase):
         number."""
         report = self.sudo()
         business = report._binding_values()
-        # The module ships the report sequence, so a number always comes back.
-        report.code = report.code or cast("str", self.env["ir.sequence"].next_by_code(MODEL_TEST_REPORT))
         day = report._laboratory_day(fields.Datetime.now())
+        report._reserve_number(day)
         pdf, _report_type = (
             self.env[MODEL_IR_ACTIONS_REPORT]
             .sudo()
@@ -306,6 +322,15 @@ class TestReport(models.Model, TestReportBase):
         )
         no_docx = self.env[MODEL_LABORATORY_FILE_VERSION]
         return self.env[MODEL_TEST_REPORT_CANDIDATE]._store(report, no_docx, pdf, business, report.code, day)
+
+    def _reserve_number(self, day):
+        """The report's number, reserved for this version of the report when its PDF is first prepared on the day; issuing
+        the report makes it official. A reservation abandoned with its preparation is never given to another report."""
+        report = self.sudo()
+        if not report.code:
+            # The module ships the report sequence, so a number always comes back; its count restarts each year.
+            report.code = cast("str", self.env["ir.sequence"].next_by_code(MODEL_TEST_REPORT, sequence_date=day))
+        return report.code
 
     def _with_signature_box(self, docx, values):
         """Give a draft generated before the box of the report's own signatures that block and its marker."""
@@ -495,7 +520,7 @@ class TestReport(models.Model, TestReportBase):
             ],
         }
         return {
-            "report_number": "PKQ.2026.0001",
+            "report_number": "00001.2601/KQ-VTT",
             "report_date": format_date(example, today),
             "request_code": "YC.26.01.0001",
             "customer_name": example._("Example Customer Co., Ltd."),
@@ -512,4 +537,14 @@ class TestReport(models.Model, TestReportBase):
                 ]
             ),
             "report_signatures": [signature_box(report_stamp.marker(0))],
+            "verification_qr": [
+                picture(
+                    self.env[MODEL_IR_ACTIONS_REPORT].barcode(
+                        "QR",
+                        f"{self.get_base_url()}{VERIFY_PATH}/example",
+                        width=VERIFICATION_QR_PIXELS,
+                        height=VERIFICATION_QR_PIXELS,
+                    )
+                )
+            ],
         }

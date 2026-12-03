@@ -39,10 +39,15 @@ class TestResultMobile(models.Model, TestResultMobileBase):
     )
 
     @api.model
+    def _mobile_waiting(self):
+        """The results waiting for the person's signature, oldest first.
+        Whether they may sign is computed, so the results are filtered after searching."""
+        return self.search([("status", "=", STATE_REQUESTED)], order="entered_at, id").filtered("approval_can_sign")
+
+    @api.model
     def _mobile_awaiting(self, offset, limit):
-        """A page of the results waiting for the person's signature, oldest first, and whether another page follows.
-        Whether they may sign is computed, so the results are filtered before paging."""
-        waiting = self.search([("status", "=", STATE_REQUESTED)], order="entered_at, id").filtered("approval_can_sign")
+        """A page of the results waiting for the person, and whether another page follows."""
+        waiting = self._mobile_waiting()
         return waiting[offset : offset + limit], len(waiting) > offset + limit
 
     @api.model
@@ -73,7 +78,7 @@ class TestResultMobile(models.Model, TestResultMobileBase):
     def _mobile_value(self):
         """The result as shown, with its unit when it is a number."""
         unit = self.sudo().unit_id.name
-        if self.value_text or not unit:
+        if self.value_text or not unit or not self.value_display:
             return self.value_display or ""
         return f"{self.value_display} {unit}"
 
@@ -88,7 +93,7 @@ class TestResultMobile(models.Model, TestResultMobileBase):
             **result._mobile_values()[0],
             "sample_test_id": result.sample_test_id.id,
             "way": result.sudo().parameter_method_id.display_name or "",
-            "value": None if result.value_text else result.value,
+            "value": None if result.value_text or result.value is False else result.value,
             "value_text": result.value_text or "",
             "decimals": result.value_decimals,
             "value_suggestion": result.value_suggestion or "",

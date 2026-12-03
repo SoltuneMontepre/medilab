@@ -110,7 +110,8 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
         self.assertEqual(sample.received_by_id, self.tai)
         self.assertTrue(sample.received_at)
         self.assertEqual(self.request.status, "sample_received")
-        self.assertEqual(self.sample.handover_ids.department_id, self.department)
+        self.assertFalse(self.sample.handover_ids)
+        self.hand_over(sample)
         self.scanned_by_chemistry(sample)
         tasks = self.queued_testing_tasks(sample)
         self.assertEqual(len(tasks), len(sample.test_ids))
@@ -166,7 +167,11 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
 
     def sign_on_phone(self, record):
         self.answered(self.confirm_signing(self.tai))
-        body = {"signature": base64.b64encode(SIGNATURE).decode(), "confirmed": True}
+        body = {
+            "signature": base64.b64encode(SIGNATURE).decode(),
+            "confirmed": True,
+            "preview_token": record._preview_token(),
+        }
         return self.on_phone(self.tai, "POST", f"/handover-records/{record.id}/sign", body)
 
     def test_a_record_of_a_customer_without_an_email_is_signed_on_the_phone_and_not_emailed(self):
@@ -210,6 +215,7 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
         self.env[MODEL_SAMPLE_TEST].create({"sample_id": self.sample.id, "parameter_id": coliforms.id})
         sample = self.enter_receipt("500 ml", "good")
         sample.action_receive_entered()
+        self.hand_over(sample)
         microbiologist = phone_person(self.env, "Tran Thi Binh", "binh.micro", microbiology, SCANNER_PERMISSIONS)
 
         scan = self.env[MODEL_SAMPLE_SCAN].with_user(microbiologist.user_id).create({"code": sample.code})
@@ -249,7 +255,7 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
         self.assertEqual(sample.code, code)
         self.assertEqual(sample.test_ids, tests)
         self.assertEqual(collection.status, "done")
-        self.assertEqual(self.sample.handover_ids.department_id, self.department)
+        self.hand_over(sample)
         self.scanned_by_chemistry(sample)
         tasks = self.queued_testing_tasks(sample)
         self.assertEqual(len(tasks), len(tests))
