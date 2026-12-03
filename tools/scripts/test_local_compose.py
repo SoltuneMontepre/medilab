@@ -17,6 +17,14 @@ from onlyoffice_state import OnlyofficeError
 
 
 class LocalComposeTest(unittest.TestCase):
+    def test_local_odoo_never_receives_a_brevo_setting(self):
+        # Local Odoo, CI and cloud sessions send every e-mail to Mailpit; only production can reach Brevo.
+        compose = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "..", "infrastructure", "docker-compose.yml"
+        )
+        with open(compose, encoding="utf-8") as file:
+            self.assertNotIn("BREVO_", file.read())
+
     def test_compose_wrapper_refuses_attached_identity_overrides_before_resolution(
         self,
     ):

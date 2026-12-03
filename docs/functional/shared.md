@@ -395,10 +395,10 @@ All integrations are optional and enabled in the settings. Credentials come from
 
 ### 1. Brevo (email)
 
-The system sends all e-mail through Brevo's SMTP relay, set as Odoo's outgoing mail server in the configuration file, so every e-mail, from notifications to quotations, goes through Odoo's mail queue.
+The system sends all e-mail through Brevo's SMTP relay, set in production's environment, so every e-mail, from notifications to quotations, goes through Odoo's mail queue. Without it, and in every other environment, e-mail goes to Mailpit; see [Brevo](../specs/brevo.md).
 
 - Used for: notifications, alerts, quotations and invoices with attachments, reminders and reports.
-- Administrators configure the sender and the templates. Templates are Odoo e-mail templates (`mail.template`), translatable (SH-08), and use the customer's contact (Sales documents) and notification preferences.
+- E-mail leaves from an address on the domain Brevo authenticates and keeps the name of its author, and a reply reaches the responsible person. Administrators configure the templates. Templates are Odoo e-mail templates (`mail.template`), translatable (SH-08), and use the customer's contact (Sales documents) and notification preferences.
 - Delivery status (sent, delivered, opened, bounced, failed) is recorded against the message from Brevo's webhooks, on Odoo's notification of each recipient, so staff can see whether a customer received a quotation.
 - The webhook is accepted only when `Authorization: Bearer` matches `BREVO_WEBHOOK_TOKEN`. Brevo's create-webhook call can set that bearer token. A missing or wrong token is rejected before any event is stored. The event is matched by the `X-Mailin-custom` header `notification:<id>` or by the message id together with the recipient address. A later weaker event does not replace a bounce or a failure. A hard bounce flags `email_bounced` only on the partner of that notification whose address is the event address.
 - A permanent bounce or an invalid address flags the customer's contact, so no automatic email goes to it until Sales corrects the address and the customer confirms it (SH-11).

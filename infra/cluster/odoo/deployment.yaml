@@ -45,6 +45,10 @@ spec:
             - secretRef:
                 name: firebase
                 optional: true
+            # Optional: without the Brevo secret Odoo still starts and sends e-mail to Mailpit.
+            - secretRef:
+                name: brevo
+                optional: true
           env:
             - name: HOST
               value: medilab-db-rw

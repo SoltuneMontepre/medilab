@@ -12,10 +12,12 @@ Terraform manages the `soltunemontepre.tech` zone's records and the tunnel that 
 | Public hostnames | `modules/tunnel` | One per web host name, each sending its requests to `http://traefik.kube-system.svc.cluster.local:80` |
 | Fallback         | `modules/tunnel` | Any other host name on the tunnel gets a 404                                                          |
 | Web DNS records  | `modules/dns`    | A proxied CNAME per web host name to `<tunnel-id>.cfargotunnel.com`                                   |
+| Mail DNS records | `modules/dns`    | The unproxied records in `mail_dns_records` that authenticate the sending domain with Brevo           |
 
 - The web host names are `lims.soltunemontepre.tech`, `argocd.soltunemontepre.tech`, `mail.soltunemontepre.tech`, `cloudbeaver.soltunemontepre.tech`, `grafana.soltunemontepre.tech` and `office.soltunemontepre.tech`; add one by adding it to `web_hostnames` in `infra/dns.tf`, which creates its record and its public hostname together.
 - The tunnel's token is the sensitive output `tunnel_token`. Terraform does not store it in Doppler; see `CLOUDFLARE_TUNNEL_TOKEN` in [Secrets](secrets.md).
 - Deleting a host name from `web_hostnames` and applying removes its record and its public hostname.
+- `mail_dns_records` in `infra/variables.tf` holds the records Brevo shows when `notify.soltunemontepre.tech` is added as a sending domain: the `brevo-code` TXT, the DKIM record and the `_dmarc` TXT. They are not secret and are committed. The map is empty until Brevo is set up, and `task tf:plan` then shows no mail record; see [Setting up Brevo](../specs/brevo.md#setting-up).
 
 Terraform also creates the `medilab-release` R2 bucket, from which phones download Medilab Mobile; see [cd-mobile-app](pipelines.md#cd-mobile-app).
 

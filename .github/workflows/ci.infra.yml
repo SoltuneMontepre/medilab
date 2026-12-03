@@ -132,7 +132,7 @@ jobs:
         if: steps.filter.outputs.relevant == 'true' || github.event_name == 'workflow_dispatch'
         run: 'python3 -m pip install --only-binary :all: PyYAML==6.0.3'
 
-      - name: Check the route order
+      - name: Check the cluster manifests
         if: steps.filter.outputs.relevant == 'true' || github.event_name == 'workflow_dispatch'
         run: python3 -m unittest discover -s tools/infrastructure/cluster -p 'test_*.py' -v
 

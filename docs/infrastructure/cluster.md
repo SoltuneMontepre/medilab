@@ -52,18 +52,19 @@ Every chart and image is pinned and upgraded by changing it in `infra/cluster/`:
 
 External Secrets reads the Doppler `infra` config through the `doppler` `ClusterSecretStore`, with the service token that Ansible stores in the `doppler-token` Secret of the `external-secrets` namespace. Each component gets its own Secret, refreshed every hour:
 
-| Secret               | Doppler secrets                                                          | Used by                    |
-| -------------------- | ------------------------------------------------------------------------ | -------------------------- |
-| `backup-bucket`      | `BUCKET_ADDRESS`, `BUCKET_BACKUP_ACCESS_KEY`, `BUCKET_BACKUP_SECRET_KEY` | The `backups` object store |
-| `filestore-bucket`   | `BUCKET_ADDRESS`, `BUCKET_MAIN_ACCESS_KEY`, `BUCKET_MAIN_SECRET_KEY`     | Odoo and the upgrade Job   |
-| `payos`              | `PAYOS_CLIENT_ID`, `PAYOS_API_KEY`, `PAYOS_CHECKSUM_KEY`                 | Odoo                       |
-| `firebase`           | `FIREBASE_CREDENTIALS`, `FIREBASE_PROJECT_ID`                            | Odoo                       |
-| `release-catalog`    | `RELEASE_BUCKET_PUBLIC_ADDRESS`                                          | Odoo's `release-catalog`   |
-| `cloudflared-tunnel` | `CLOUDFLARE_TUNNEL_TOKEN`                                                | `cloudflared`              |
-| `odoo-config`        | `ODOO_ADMIN_PASSWORD`, written into `odoo.conf`                          | Odoo and the upgrade Job   |
-| `mailpit-ui-auth`    | `MAILPIT_UI_AUTH`                                                        | Mailpit                    |
-| `cloudbeaver-admin`  | `CLOUDBEAVER_ADMIN_NAME`, `CLOUDBEAVER_ADMIN_PASSWORD`                   | CloudBeaver                |
-| `grafana-admin`      | `GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD`                           | Grafana                    |
+| Secret               | Doppler secrets                                                                                                                   | Used by                    |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| `backup-bucket`      | `BUCKET_ADDRESS`, `BUCKET_BACKUP_ACCESS_KEY`, `BUCKET_BACKUP_SECRET_KEY`                                                          | The `backups` object store |
+| `filestore-bucket`   | `BUCKET_ADDRESS`, `BUCKET_MAIN_ACCESS_KEY`, `BUCKET_MAIN_SECRET_KEY`                                                              | Odoo and the upgrade Job   |
+| `payos`              | `PAYOS_CLIENT_ID`, `PAYOS_API_KEY`, `PAYOS_CHECKSUM_KEY`                                                                          | Odoo                       |
+| `firebase`           | `FIREBASE_CREDENTIALS`, `FIREBASE_PROJECT_ID`                                                                                     | Odoo                       |
+| `brevo`              | `BREVO_SMTP_HOST`, `BREVO_SMTP_PORT`, `BREVO_SMTP_USER`, `BREVO_SMTP_PASSWORD`, `BREVO_WEBHOOK_TOKEN`, `BREVO_ALLOWED_RECIPIENTS` | Odoo                       |
+| `release-catalog`    | `RELEASE_BUCKET_PUBLIC_ADDRESS`                                                                                                   | Odoo's `release-catalog`   |
+| `cloudflared-tunnel` | `CLOUDFLARE_TUNNEL_TOKEN`                                                                                                         | `cloudflared`              |
+| `odoo-config`        | `ODOO_ADMIN_PASSWORD`, written into `odoo.conf`                                                                                   | Odoo and the upgrade Job   |
+| `mailpit-ui-auth`    | `MAILPIT_UI_AUTH`                                                                                                                 | Mailpit                    |
+| `cloudbeaver-admin`  | `CLOUDBEAVER_ADMIN_NAME`, `CLOUDBEAVER_ADMIN_PASSWORD`                                                                            | CloudBeaver                |
+| `grafana-admin`      | `GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD`                                                                                    | Grafana                    |
 
 `BUCKET_ADDRESS` gets `https://` in front when Doppler holds it without a scheme. The database password is not in Doppler: CloudNativePG creates it in the `medilab-db-app` Secret.
 
@@ -79,7 +80,8 @@ External Secrets reads the Doppler `infra` config through the `doppler` `Cluster
 - `odoo.conf` comes from the `odoo-config` Secret, not the image: six workers, one cron thread, `proxy_mode`, no database manager and only the `medilab` database. Odoo reaches the database through the `medilab-db-rw` service with the user in `medilab-db-app`, with at most 8 connections per process.
 - Odoo and the database together get 8 GiB: the Odoo pod requests three cores and 4 GiB with a 5 GiB limit, and each worker is recycled above 576 MiB and killed above 896 MiB, so every process fits the limit at its soft memory limit. A worker is also recycled after 8192 requests. The pod has no CPU limit, so it uses the node's idle cores.
 - The upgrade Job requests three cores and 2 GiB with a 4 GiB limit, on top of those 8 GiB while it runs.
-- With no outgoing mail server stored in Odoo and no Brevo settings in the environment, Odoo sends every e-mail to Mailpit on port 1025, without TLS.
+- With no outgoing mail server stored in Odoo and `BREVO_SMTP_HOST` empty, Odoo sends every e-mail to Mailpit on port 1025, without TLS. `odoo.conf` sets the sender `Medilab <no-reply@notify.soltunemontepre.tech>` and `from_filter = notify.soltunemontepre.tech`, so an e-mail whose author is on another domain leaves from that address with the author's name.
+- Odoo gets the Brevo relay, webhook token and allowed recipients from the `brevo` Secret; see [Brevo](../specs/brevo.md). Doppler must hold all six keys, empty until Brevo is switched on: without them the `brevo` ExternalSecret is degraded and Argo CD fails the sync. The pod's reference to the Secret is optional, so Odoo still starts and sends to Mailpit while the Secret is missing. The upgrade Job does not get them, so e-mail it queues is sent later by the cron through the same switch. `task brevo:webhook` creates Brevo's webhook; see [Setting up Brevo](../specs/brevo.md#setting-up).
 - Odoo and the upgrade Job get the `medilab-filestore` bucket credentials and endpoint from the `filestore-bucket` Secret as `BUCKET_LABORATORY_*`, with `BUCKET_LABORATORY_NAME=medilab-filestore`, `BUCKET_LABORATORY_REGION=us-east-1` and `BUCKET_FILESTORE=1`. Attachments are kept in the bucket and cached in the pod's `/var/lib/odoo` `emptyDir` alongside the sessions; see [Laboratory files](../specs/laboratory-files.md#filestore).
 - Odoo gets the PayOS client id, API key and checksum key from the `payos` Secret as `PAYOS_CLIENT_ID`, `PAYOS_API_KEY` and `PAYOS_CHECKSUM_KEY`; see [PayOS](../specs/payos.md). The upgrade Job runs no cron and does not get them. `task payos:webhook` registers Odoo's webhook URL on that channel; see [Setting up PayOS](../specs/payos.md#setting-up).
 - Odoo gets the Firebase service-account JSON and project id from the `firebase` Secret as `FIREBASE_CREDENTIALS` and `FIREBASE_PROJECT_ID`, with which the push job sends pushes to Medilab Mobile; see [Firebase](../functional/shared.md#4-firebase-cloud-messaging-mobile-push). Doppler must hold both: without them the `firebase` ExternalSecret is degraded and Argo CD fails the sync. The pod's reference to the Secret is optional, so Odoo still starts while the Secret is missing, and the push job only defers pushes. The upgrade Job does not get them.
@@ -94,7 +96,7 @@ External Secrets reads the Doppler `infra` config through the `doppler` `Cluster
 
 ## Mailpit
 
-- Mailpit receives every e-mail Odoo sends over SMTP and delivers none. It keeps the latest 5000 messages in a database on a 2 GiB `local-path` volume, and accepts any SMTP login.
+- Mailpit receives every e-mail Odoo sends over SMTP while Brevo is off, and every e-mail that `BREVO_ALLOWED_RECIPIENTS` holds back from Brevo, and delivers none. It is the rollback target when Brevo is switched off. It keeps the latest 5000 messages in a database on a 2 GiB `local-path` volume, and accepts any SMTP login.
 - Traefik routes `mail.soltunemontepre.tech` to its web UI, which asks for the users in `MAILPIT_UI_AUTH`.
 
 ## CloudBeaver

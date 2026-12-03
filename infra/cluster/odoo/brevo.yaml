@@ -1,0 +1,34 @@
+# Odoo's Brevo SMTP relay, webhook token and allowed recipients, read from Doppler. With BREVO_SMTP_HOST empty, Odoo
+# sends every e-mail to the odoo.conf server, Mailpit.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: brevo
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: doppler
+  target:
+    name: brevo
+  data:
+    - secretKey: BREVO_SMTP_HOST
+      remoteRef:
+        key: BREVO_SMTP_HOST
+    - secretKey: BREVO_SMTP_PORT
+      remoteRef:
+        key: BREVO_SMTP_PORT
+    - secretKey: BREVO_SMTP_USER
+      remoteRef:
+        key: BREVO_SMTP_USER
+    - secretKey: BREVO_SMTP_PASSWORD
+      remoteRef:
+        key: BREVO_SMTP_PASSWORD
+    - secretKey: BREVO_WEBHOOK_TOKEN
+      remoteRef:
+        key: BREVO_WEBHOOK_TOKEN
+    - secretKey: BREVO_ALLOWED_RECIPIENTS
+      remoteRef:
+        key: BREVO_ALLOWED_RECIPIENTS

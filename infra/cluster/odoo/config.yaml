@@ -1,5 +1,6 @@
 # The production odoo.conf, with the master password from Doppler. The database connection comes from the environment.
-# Six worker processes and one cron fit the pod's 5 GiB at their soft memory limit; e-mail goes to Mailpit.
+# Six worker processes and one cron fit the pod's 5 GiB at their soft memory limit. E-mail goes to Mailpit unless the
+# brevo secret sets BREVO_SMTP_HOST, and leaves from the domain Brevo authenticates, keeping the author's name.
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
@@ -36,6 +37,8 @@ spec:
           smtp_server = mailpit
           smtp_port = 1025
           smtp_ssl = False
+          email_from = Medilab <no-reply@notify.soltunemontepre.tech>
+          from_filter = notify.soltunemontepre.tech
           admin_passwd = {{ .adminPassword }}
   data:
     - secretKey: adminPassword
