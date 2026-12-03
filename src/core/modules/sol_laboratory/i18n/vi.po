@@ -17019,6 +17019,11 @@ msgstr ""
 "thí nghiệm."
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__can_cancel
+msgid "Can Cancel"
+msgstr "Có thể hủy"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__can_enter_result
 msgid "Can Enter Result"
 msgstr "Có thể nhập kết quả"

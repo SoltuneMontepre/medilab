@@ -3717,6 +3717,11 @@ msgid "Can Book Machine"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__can_cancel
+msgid "Can Cancel"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__can_change_due_date
 msgid "Can Change Due Date"
 msgstr ""
