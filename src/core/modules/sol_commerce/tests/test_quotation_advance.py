@@ -309,7 +309,7 @@ class TestQuotationAdvance(OrderCase):
         payment = self.env["account.payment"].browse(received)
         self.assertEqual(order.pending_amount, 1000)
         self.assertFalse(order.invoice_ids)
-        with self.assertRaisesRegex(UserError, "pending payment"):
+        with self.assertRaisesRegex(UserError, "verifying your payment"):
             self.as_customer(order).action_decline("Changed our mind")
         with self.assertRaisesRegex(UserError, "pending payment"):
             order.with_user(self.sales).action_sales_cancel()
