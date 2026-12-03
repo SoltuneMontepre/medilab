@@ -22077,3 +22077,17 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
 msgid "Cancel this booking? Its sample test goes back to the plan to be booked again."
 msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
+msgid ""
+"The way of testing of %s has no duration, so it cannot be booked. Ask an "
+"administrator to give it one."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
+msgid "%s has no way of testing yet, so it cannot be booked."
+msgstr ""

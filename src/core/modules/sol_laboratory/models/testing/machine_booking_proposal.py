@@ -86,6 +86,16 @@ class MachineBookingProposal(models.Model, MachineBookingProposalBase):
                     booking=self.display_name,
                 )
             )
+        if not way:
+            raise UserError(self.env._("%s has no way of testing yet, so it cannot be booked.", self.display_name))
+        if not length:
+            raise UserError(
+                self.env._(
+                    "The way of testing of %s has no duration, so it cannot be booked. Ask an administrator to give "
+                    "it one.",
+                    self.display_name,
+                )
+            )
         rooms = self._room_steps(way)
         department = self.sudo().department_id
         pinned = self.sudo().search(
