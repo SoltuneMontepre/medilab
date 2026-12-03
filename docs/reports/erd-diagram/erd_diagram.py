@@ -43,10 +43,12 @@ COLS, ROWS = 13, 9
 CELL_W, CELL_H = 360.0, 250.0
 LINE = "#000000"
 FILL = "#FFFFFF"
+MARGIN = 30  # white space around every diagram, so the lowest boxes do not touch the edge
 # An entity of another area is dashed, as is a copy of Signature or ChangeRequest in the overview
-CHEN_STYLE = """<style>
-element { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
-.ext { LineStyle 5 }
+CHEN_STYLE = f"""<style>
+document {{ Margin {MARGIN} }}
+element {{ BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }}
+.ext {{ LineStyle 5 }}
 </style>"""
 
 
@@ -770,7 +772,8 @@ def main():
     drawio_from_svg(graphviz, HERE / "conceptual.drawio")
     crossings, through = svg_quality(graphviz)
     graphviz.unlink()
-    subprocess.run([args.drawio, "-x", "-f", "svg", "-o", str(exported), str(HERE / "conceptual.drawio")],
+    subprocess.run([args.drawio, "-x", "-f", "svg", "--border", str(MARGIN), "-o", str(exported),
+                    str(HERE / "conceptual.drawio")],
                    check=True, capture_output=True)
     # draw.io gives the exported SVG a random id; a fixed one keeps a regenerated file unchanged
     exported.write_text(re.sub(r"ge-svg-[\w-]+", "ge-svg-conceptual", exported.read_text(encoding="utf-8")),
