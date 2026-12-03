@@ -133,6 +133,8 @@ class SampleTest(models.Model, SampleTestBase):
         can_move_subcontractor = fields.Boolean(compute="_compute_can_move_subcontractor")
         # True when a result can be entered for the test now.
         can_enter_result = fields.Boolean(compute="_compute_can_enter_result")
+        # True when the current person can cancel the test: it is open and their department tests it.
+        can_cancel = fields.Boolean(compute="_compute_can_cancel")
         # The subcontractor that tests it; empty when the laboratory tests it in-house.
         subcontractor_id = fields.Many2one(related="parameter_method_id.subcontractor_id")
         # The unit results of its way of testing are expressed in on the sample's type.
@@ -330,6 +332,13 @@ class SampleTest(models.Model, SampleTestBase):
     def _compute_can_enter_result(self):
         for test in self:
             test.can_enter_result = not test._result_refusal()
+
+    @api.depends_context("uid")
+    @api.depends("status")
+    def _compute_can_cancel(self):
+        person = self.env[MODEL_PERSON]._current()
+        for test in self:
+            test.can_cancel = test.status in OPEN_STATUSES and test._tested_by_department_of(person)
 
     @api.depends("status", "dispatch_ids.status")
     def _compute_can_move_subcontractor(self):
