@@ -4,6 +4,7 @@ from odoo.tests import tagged
 from odoo.tools.misc import format_date
 
 from .portal_case import PortalCase
+from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_REPORT
 from odoo.addons.sol_laboratory.constants.notifications import VIETNAM_ZONE
 
 
@@ -94,3 +95,22 @@ class TestOrderPage(PortalCase):
 
         self.assertIn("12 Le Loi", page)
         self.assertIn(self.sales.name, page)
+
+    def test_order_sidebar_links_posted_invoices_and_issued_reports(self):
+        order = self.make_confirmed_order()
+        invoice = order._draft_final_invoice()
+        invoice.action_post()
+        report = self.env[MODEL_TEST_REPORT].create(
+            {
+                "code": "00001.2612/KQ-VTT",
+                "request_id": order.test_request_id.id,
+                "status": "issued",
+                "language": "vi",
+                "issued_at": datetime(2026, 12, 3, 9, 0),
+            }
+        )
+
+        tree = self.tree(f"/orders/{order.id}")
+
+        self.assertTrue(self.find(tree, f"//a[@href='/my/invoices/{invoice.id}']"))
+        self.assertTrue(self.find(tree, f"//a[@href='/my/test-reports/{report.id}/download']"))
