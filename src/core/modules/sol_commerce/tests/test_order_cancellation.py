@@ -107,8 +107,7 @@ class TestOrderCancellation(OrderCase):
         self.assertEqual(order.order_status, "confirmed")
 
     def test_sales_can_cancel_a_confirmed_order_that_testing_has_not_finished(self):
-        order = self.make_order([(self.lead_product, 1)], status="confirmed", user_id=self.sales.id)
-
+        order = self.make_confirmed_order()
         request = order.sudo().test_request_id
 
         order.with_user(self.sales).action_sales_cancel()
