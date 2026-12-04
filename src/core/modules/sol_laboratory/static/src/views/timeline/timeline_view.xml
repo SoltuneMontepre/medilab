@@ -33,6 +33,15 @@
                             t-on-click="() => this.model.move(1)"/>
                 </div>
                 <h2 class="o_timeline_title mb-0" t-out="this.title"/>
+                <div t-if="this.perspectives.length" class="btn-group" role="group" aria-label="Rows">
+                    <t t-foreach="this.perspectives" t-as="perspective" t-key="perspective.key">
+                        <button type="button" class="btn btn-secondary"
+                                t-att-class="{ active: perspective.key === this.model.groupField }"
+                                t-att-aria-pressed="perspective.key === this.model.groupField ? 'true' : 'false'"
+                                t-on-click="() => this.model.setPerspective(perspective.key)"
+                                t-out="perspective.label"/>
+                    </t>
+                </div>
                 <div class="btn-group ms-auto" role="group" aria-label="Scale">
                     <t t-foreach="this.scales" t-as="scale" t-key="scale.key">
                         <button type="button" class="btn btn-secondary"
@@ -58,7 +67,14 @@
                 </div>
                 <t t-foreach="this.model.data.rows" t-as="row" t-key="row.key">
                     <div class="o_timeline_row">
-                        <div class="o_timeline_label text-truncate" t-att-title="row.label" t-out="row.label"/>
+                        <div class="o_timeline_label" t-att-title="row.label">
+                            <div class="text-truncate" t-out="row.label"/>
+                            <div t-if="row.info and row.info.state_label" class="o_timeline_row_info d-flex flex-wrap align-items-center gap-1">
+                                <span class="badge" t-att-class="this.rowStateClass(row)" t-out="row.info.state_label"/>
+                                <small t-if="this.rowFreeLabel(row)" t-out="this.rowFreeLabel(row)"/>
+                            </div>
+                            <small t-if="row.info and row.info.detail" class="o_timeline_row_detail d-block text-truncate" t-att-title="row.info.detail" t-out="row.info.detail"/>
+                        </div>
                         <div class="o_timeline_lane" t-att-style="this.rowStyle(row)">
                             <div class="o_timeline_lines d-flex">
                                 <t t-foreach="ticks" t-as="tick" t-key="tick.key">
@@ -74,7 +90,9 @@
                                         t-att-style="this.itemStyle(item)"
                                         t-att-title="this.itemTooltip(item)"
                                         t-att-aria-label="this.itemTooltip(item)"
-                                        t-on-click="() => this.props.openRecord(item.id)">
+                                        t-att-aria-expanded="item.members ? (this.state.run === item ? 'true' : 'false') : undefined"
+                                        t-on-click="() => this.openItem(item)">
+                                    <i t-if="item.members" class="oi me-1" data-icon="stacks" aria-hidden="true"/>
                                     <span class="text-truncate" t-out="item.name"/>
                                     <span t-if="item.subtitle" class="o_timeline_item_subtitle text-truncate" t-out="item.subtitle"/>
                                 </button>
@@ -82,6 +100,21 @@
                         </div>
                     </div>
                 </t>
+                <div t-if="this.state.run" class="o_timeline_run card shadow" role="dialog" t-att-aria-label="this.state.run.name">
+                    <div class="card-header d-flex align-items-center justify-content-between gap-2">
+                        <strong t-out="this.state.run.name"/>
+                        <button type="button" class="btn btn-link btn-sm oi" data-icon="close" aria-label="Close"
+                                data-tooltip="Close" t-on-click="() => this.state.run = null"/>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        <button t-foreach="this.state.run.members" t-as="member" t-key="member.id" type="button"
+                                class="list-group-item list-group-item-action d-flex justify-content-between gap-2"
+                                t-on-click="() => this.openMember(member)">
+                            <span class="text-truncate" t-out="member.name"/>
+                            <small class="text-muted text-nowrap" t-out="member.subtitle"/>
+                        </button>
+                    </div>
+                </div>
                 <div t-if="!this.model.hasData()" class="o_timeline_empty">
                     Nothing is planned or due in this period.
                 </div>
@@ -90,7 +123,7 @@
                 <section t-foreach="this.model.data.rows" t-as="row" t-key="row.key">
                     <h3 class="h6" t-out="row.label"/>
                     <button t-foreach="row.items" t-as="item" t-key="item.id" type="button"
-                            class="o_timeline_record" t-on-click="() => this.props.openRecord(item.id)">
+                            class="o_timeline_record" t-on-click="() => this.openItem(item)">
                         <span>
                             <strong t-out="item.name"/>
                             <small t-out="(item.startAt || item.deadline)?.toLocaleString({month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'})"/>

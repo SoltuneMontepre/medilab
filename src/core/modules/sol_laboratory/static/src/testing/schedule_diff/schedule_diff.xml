@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="sol_laboratory.ScheduleDiff">
+        <section class="o_schedule_diff mb-3" t-if="this.data and this.data.moves.length" aria-label="Schedule before and after">
+            <t t-set="headline" t-value="this.headline"/>
+            <div class="o_schedule_diff_summary d-flex flex-wrap align-items-center gap-2">
+                <span class="o_schedule_diff_headline d-flex align-items-center gap-1" t-att-class="'text-' + headline.tone + '-emphasis'">
+                    <i class="oi" t-att-data-icon="headline.tone === 'success' ? 'check_circle' : 'warning'" aria-hidden="true"/>
+                    <strong t-out="headline.text"/>
+                </span>
+                <span class="badge text-bg-light" t-out="this.data.summary.kind_label"/>
+                <t t-foreach="this.chips" t-as="chip" t-key="chip.key">
+                    <span class="badge rounded-pill d-inline-flex align-items-center gap-1" t-att-class="'text-bg-' + chip.tone">
+                        <i class="oi" t-att-data-icon="chip.icon" aria-hidden="true"/>
+                        <t t-out="chip.label"/>
+                    </span>
+                </t>
+                <div class="btn-group btn-group-sm ms-auto" role="group" aria-label="Show">
+                    <t t-foreach="this.modes" t-as="mode" t-key="mode.key">
+                        <button type="button" class="btn btn-secondary"
+                                t-att-class="{ active: this.state.mode === mode.key }"
+                                t-att-aria-pressed="this.state.mode === mode.key ? 'true' : 'false'"
+                                t-on-click="() => this.state.mode = mode.key"
+                                t-out="mode.label"/>
+                    </t>
+                </div>
+            </div>
+            <div class="o_schedule_diff_grid">
+                <div class="o_schedule_diff_row o_schedule_diff_head">
+                    <div class="o_schedule_diff_label"/>
+                    <div class="o_schedule_diff_lane o_schedule_diff_axis">
+                        <span t-foreach="this.ticks" t-as="tick" t-key="tick.key" class="o_schedule_diff_tick"
+                              t-att-style="'left: ' + tick.left + '%'" t-out="tick.label"/>
+                    </div>
+                </div>
+                <div t-foreach="this.rows" t-as="row" t-key="row.id" class="o_schedule_diff_row">
+                    <div class="o_schedule_diff_label text-truncate" t-att-title="row.name" t-out="row.name"/>
+                    <div class="o_schedule_diff_lane" t-att-style="this.rowStyle(row)">
+                        <span t-foreach="this.ticks" t-as="tick" t-key="tick.key" class="o_schedule_diff_gridline"
+                              t-att-style="'left: ' + tick.left + '%'"/>
+                        <span t-foreach="row.bands" t-as="band" t-key="band_index"
+                              class="o_schedule_diff_band" t-att-class="'o_schedule_diff_band_' + band.kind"
+                              t-att-style="this.bandStyle(band)" t-att-title="band.label"/>
+                        <span t-if="this.nowLeft !== null" class="o_schedule_diff_now" t-att-style="'left: ' + this.nowLeft + '%'"/>
+                        <t t-foreach="row.items" t-as="item" t-key="item.key">
+                            <span t-if="item.arrowFrom" class="o_schedule_diff_arrow"
+                                  t-att-class="{ o_schedule_diff_arrow_back: item.arrowFrom > item.start }"
+                                  t-att-style="this.arrowStyle(item)" aria-hidden="true"/>
+                            <button type="button" t-att-class="this.itemClass(item)" t-att-style="this.itemStyle(item)"
+                                    t-att-title="item.tooltip" t-att-aria-label="item.tooltip"
+                                    t-att-disabled="!item.bookingId"
+                                    t-on-click="() => this.openBooking(item)">
+                                <span class="text-truncate" t-out="item.label"/>
+                            </button>
+                        </t>
+                    </div>
+                </div>
+            </div>
+            <div class="o_schedule_diff_legend d-flex flex-wrap gap-3">
+                <span><i class="o_schedule_diff_swatch o_schedule_diff_safe"/>Safe shift</span>
+                <span><i class="o_schedule_diff_swatch o_schedule_diff_risk"/>Held back or deadline at risk</span>
+                <span><i class="o_schedule_diff_swatch o_schedule_diff_conflict"/>Conflict</span>
+                <span><i class="o_schedule_diff_swatch o_schedule_diff_ghost"/>Old slot</span>
+                <span><i class="o_schedule_diff_swatch o_schedule_diff_priority"/>Urgent booking</span>
+                <span><i class="o_schedule_diff_swatch o_schedule_diff_other"/>Other booking</span>
+                <span><i class="o_schedule_diff_swatch o_schedule_diff_band_maintenance"/>Maintenance</span>
+                <span><i class="o_schedule_diff_swatch o_schedule_diff_band_calibration"/>Calibration expired</span>
+                <span><i class="o_schedule_diff_swatch o_schedule_diff_band_off_hours"/>Outside working hours</span>
+                <span><i class="o_schedule_diff_swatch o_schedule_diff_band_overtime"/>OverTime</span>
+            </div>
+        </section>
+    </t>
+
+</templates>

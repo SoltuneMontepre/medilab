@@ -301,12 +301,6 @@
         </field>
     </record>
 
-    <record id="action_medilab_task_dashboard" model="ir.actions.client">
-        <field name="name">Tasks</field>
-        <field name="tag">sol_laboratory.task_dashboard</field>
-        <field name="path">tasks</field>
-    </record>
-
     <record id="action_medilab_task_mine" model="ir.actions.act_window">
         <field name="name">My Tasks</field>
         <field name="res_model">medilab.task</field>

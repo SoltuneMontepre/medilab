@@ -1,0 +1,222 @@
+.o_schedule_diff {
+    border: 1px solid $border-color;
+    border-radius: $border-radius-lg;
+    background: $o-view-background-color;
+
+    .o_schedule_diff_summary {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid $border-color;
+    }
+
+    .o_schedule_diff_grid {
+        overflow-x: auto;
+    }
+
+    .o_schedule_diff_row {
+        display: grid;
+        grid-template-columns: 11rem minmax(40rem, 1fr);
+        border-bottom: 1px solid $border-color;
+
+        @media (max-width: 767.98px) {
+            grid-template-columns: 7rem minmax(32rem, 1fr);
+        }
+    }
+
+    .o_schedule_diff_label {
+        position: sticky;
+        left: 0;
+        z-index: 3;
+        padding: 0.5rem 0.75rem;
+        font-weight: 600;
+        background: $o-view-background-color;
+        border-right: 1px solid $border-color;
+    }
+
+    .o_schedule_diff_lane {
+        position: relative;
+        min-height: 2rem;
+    }
+
+    .o_schedule_diff_axis {
+        height: 2rem;
+    }
+
+    .o_schedule_diff_tick {
+        position: absolute;
+        top: 0.45rem;
+        transform: translateX(-50%);
+        font-size: 0.75rem;
+        color: $o-main-color-muted;
+        white-space: nowrap;
+    }
+
+    .o_schedule_diff_gridline {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        border-left: 1px dashed $border-color;
+    }
+
+    .o_schedule_diff_now {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        z-index: 2;
+        width: 2px;
+        background: $o-danger;
+    }
+
+    .o_schedule_diff_band {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+    }
+
+    .o_schedule_diff_band_off_hours {
+        background: $o-gray-100;
+    }
+
+    .o_schedule_diff_band_maintenance {
+        background: repeating-linear-gradient(135deg, rgba($o-warning, 0.22) 0 6px, transparent 6px 12px);
+    }
+
+    .o_schedule_diff_band_calibration {
+        background: repeating-linear-gradient(135deg, rgba($o-danger, 0.18) 0 6px, transparent 6px 12px);
+    }
+
+    .o_schedule_diff_band_overtime {
+        background: rgba($o-info, 0.12);
+    }
+
+    .o_schedule_diff_item {
+        position: absolute;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        height: 24px;
+        padding: 0 0.375rem;
+        overflow: hidden;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-align: left;
+        border: 1px solid transparent;
+        border-left-width: 4px;
+        border-radius: $o-border-radius;
+        color: $o-main-text-color;
+
+        &:disabled {
+            opacity: 1;
+            cursor: default;
+        }
+
+        &:not(:disabled):hover,
+        &:focus-visible {
+            z-index: 4;
+            box-shadow: 0 2px 8px rgba($o-main-headings-color, 0.2);
+        }
+
+        &:focus-visible {
+            outline: 2px solid $o-action;
+            outline-offset: 1px;
+        }
+    }
+
+    .o_schedule_diff_other,
+    .o_schedule_diff_current {
+        background: $o-gray-200;
+        border-color: $o-gray-500;
+        color: $o-gray-700;
+    }
+
+    .o_schedule_diff_priority {
+        background: mix($o-action, $o-view-background-color, 16%);
+        border-color: $o-action;
+    }
+
+    .o_schedule_diff_move.o_schedule_diff_safe,
+    .o_schedule_diff_swatch.o_schedule_diff_safe {
+        background: mix($o-success, $o-view-background-color, 18%);
+        border-color: $o-success;
+    }
+
+    .o_schedule_diff_move.o_schedule_diff_risk,
+    .o_schedule_diff_swatch.o_schedule_diff_risk {
+        background: mix($o-warning, $o-view-background-color, 22%);
+        border-color: $o-warning;
+    }
+
+    .o_schedule_diff_move.o_schedule_diff_conflict,
+    .o_schedule_diff_swatch.o_schedule_diff_conflict {
+        background: mix($o-danger, $o-view-background-color, 16%);
+        border-color: $o-danger;
+    }
+
+    .o_schedule_diff_ghost,
+    .o_schedule_diff_would {
+        background: transparent;
+        border-style: dashed;
+        border-color: $o-gray-500;
+        color: $o-main-color-muted;
+        font-weight: 400;
+    }
+
+    .o_schedule_diff_would.o_schedule_diff_risk {
+        border-color: $o-warning;
+    }
+
+    .o_schedule_diff_would.o_schedule_diff_conflict {
+        border-color: $o-danger;
+    }
+
+    .o_schedule_diff_arrow {
+        position: absolute;
+        z-index: 1;
+        height: 0;
+        border-top: 2px solid $o-gray-500;
+
+        &::after {
+            content: "";
+            position: absolute;
+            right: -1px;
+            top: -6px;
+            border: 5px solid transparent;
+            border-left: 7px solid $o-gray-500;
+        }
+
+        &.o_schedule_diff_arrow_back::after {
+            right: auto;
+            left: -1px;
+            border-left: 5px solid transparent;
+            border-right: 7px solid $o-gray-500;
+        }
+    }
+
+    .o_schedule_diff_legend {
+        padding: 0.5rem 1rem 0.75rem;
+        font-size: 0.75rem;
+        color: $o-main-color-muted;
+
+        span {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+    }
+
+    .o_schedule_diff_swatch {
+        display: inline-block;
+        width: 1.25rem;
+        height: 0.75rem;
+        border: 1px solid $o-gray-500;
+        border-left-width: 3px;
+        border-radius: 2px;
+    }
+
+    .o_schedule_diff_swatch.o_schedule_diff_ghost {
+        border-style: dashed;
+    }
+
+    .o_schedule_diff_swatch.o_schedule_diff_priority {
+        border-color: $o-action;
+    }
+}

@@ -204,6 +204,33 @@
         </field>
     </record>
 
+    <record id="view_medilab_machine_booking_timeline" model="ir.ui.view">
+        <field name="name">medilab.machine.booking.timeline</field>
+        <field name="model">medilab.machine.booking</field>
+        <field name="arch" type="xml">
+            <timeline
+                date_start="starts_at"
+                date_stop="ends_at"
+                date_deadline="due_date"
+                show_unplanned="0"
+                status_field="status"
+                row_field="machine_id"
+                subtitle_field="person_id"
+                perspectives="machine_id,person_id,department_id"
+                row_info="get_timeline_rows"
+                combine_field="method_id"
+                scale="day"
+            >
+                <field name="machine_id" />
+                <field name="person_id" />
+                <field name="department_id" />
+                <field name="method_id" />
+                <field name="status" />
+                <field name="due_date" />
+            </timeline>
+        </field>
+    </record>
+
     <record id="view_medilab_machine_booking_search" model="ir.ui.view">
         <field name="name">medilab.machine.booking.search</field>
         <field name="model">medilab.machine.booking</field>
@@ -215,7 +242,9 @@
                 <field name="department_id" />
                 <filter name="open" string="Not Finished" domain="[('status', 'in', ('proposed', 'scheduled', 'in_progress'))]" />
                 <filter name="proposed" string="Plan" domain="[('status', '=', 'proposed')]" />
+                <filter name="urgent" string="Urgent" domain="['|', ('sample_test_id.marked_urgent', '=', True), ('sample_test_id.sample_id.request_id.priority', '!=', False)]" />
                 <filter name="at_risk" string="At Risk" domain="[('sample_test_id.at_risk', '=', True)]" />
+                <filter name="overrun" string="Overrun" domain="[('status', '=', 'in_progress'), ('overrun_state', '!=', False)]" />
                 <filter name="pinned" string="Pinned" domain="[('is_pinned', '=', True)]" />
                 <filter name="missed" string="Missed" domain="[('is_missed', '=', True)]" />
                 <separator />
@@ -235,7 +264,16 @@
         <field name="name">Machine Schedule</field>
         <field name="res_model">medilab.machine.booking</field>
         <field name="path">machine-schedule</field>
-        <field name="view_mode">calendar,list,form</field>
+        <field name="view_mode">calendar,timeline,list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+
+    <record id="action_medilab_machine_workload" model="ir.actions.act_window">
+        <field name="name">Lab Workload</field>
+        <field name="res_model">medilab.machine.booking</field>
+        <field name="path">lab-workload</field>
+        <field name="view_mode">timeline,list,form</field>
+        <field name="view_id" ref="view_medilab_machine_booking_timeline" />
         <field name="context">{'search_default_open': 1}</field>
     </record>
 

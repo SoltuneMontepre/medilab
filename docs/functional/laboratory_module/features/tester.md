@@ -15,6 +15,7 @@ The tester, also called lab QA, runs assigned tests with a machine when the way 
 - **US-T21** As a tester, I want to be warned when the machine of my booking is due for calibration or maintenance soon or was repaired recently, so that I check it before I test.
 - **US-T31** As a tester, I want to propose the slot and machine of my booking for the head to approve, so that I test when and where suits the work.
 - **US-T32** As a tester, I want to see the slot the plan proposes for a testing task I may claim or hold, and to know when it changes, so that I can plan my work before the head approves it.
+- **US-T33** As a tester, I want one board of my day: what to do today, the methods to prepare, the bookings on my machines and my most pressing deadlines, so that I see at a glance what to do next.
 
 ### Results
 
@@ -247,6 +248,24 @@ Acceptance criteria:
 
 - Scanning the label of a sample offers none of the testing tasks of another department.
 - A result entered and signed on the phone shows on the web waiting for the head of department, with the tester's signature.
+
+### 7. Operations board (US-T33)
+
+Follows [Operations board](../../../specs/scheduling.md#operations-board).
+
+| Rule | Description |
+| --- | --- |
+| My day | The Tasks app opens on the tester's board: today's work in order of time, the methods to prepare in the next 7 days, the bookings on the machines they use and their tests most pressing first. |
+| Other bookings | A booking of another person shows only that the machine is taken, never its sample, parameter or tester. |
+| Machine status | A tester sees each machine's [live status](../../../specs/scheduling.md#machine-status-and-lab-workload), and on the Lab Workload only their own machines and self. |
+
+Acceptance criteria:
+
+- The tester's board lists their booking today and their test past due without a booking.
+- The tester's Lab Workload lists only the machines of their bookings.
+- A booking of another tester on the same machine shows as taken, without its sample, parameter or tester.
+- Searching a sample code without accents finds it, and the past-due filter shows only the tests past due.
+- Selecting a booking shows its times, machine, method steps and warnings, and opens the booking.
 
 ## III. Related documents
 

@@ -45,6 +45,7 @@
                         <field name="continues" invisible="not continues" />
                         <field name="create_date" string="Proposed" />
                     </group>
+                    <widget name="schedule_diff" />
                     <field name="move_ids" readonly="1">
                         <list
                             create="0"
