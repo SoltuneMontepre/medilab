@@ -1,7 +1,7 @@
 from odoo.tools import SQL
 
-# The open statuses of a task; an open collection task keeps its samples collecting.
-OPEN_STATUSES = ("open", "assigned", "in_progress")
+from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE, MODEL_TEST_REQUEST
+from odoo.addons.sol_laboratory.constants.tasks import FINAL_STATUSES, SAMPLE_COLLECTION_CODE
 
 
 # A collection task finished while its signed samples were still on their way left them collecting for good. Its last
@@ -21,9 +21,9 @@ def migrate(cr, _version):
                 SELECT DISTINCT ON (task.document_id) task.id
                   FROM medilab_task task
                   JOIN medilab_task_type task_type ON task_type.id = task.type_id
-                                                  AND task_type.code = 'sample_collection'
+                                                  AND task_type.code = %(collection)s
                   JOIN stranded ON stranded.request_id = task.document_id
-                 WHERE task.document_model = 'medilab.test.request'
+                 WHERE task.document_model = %(request)s
                    AND task.status = 'done'
                    AND task.assignee_id IS NOT NULL
                    AND NOT EXISTS (
@@ -32,13 +32,15 @@ def migrate(cr, _version):
                         WHERE other.type_id = task.type_id
                           AND other.document_model = task.document_model
                           AND other.document_id = task.document_id
-                          AND other.status IN %(open)s
+                          AND other.status NOT IN %(final)s
                    )
                  ORDER BY task.document_id, task.id DESC
             )
             UPDATE medilab_task task SET status = 'in_progress', done_at = NULL FROM latest WHERE task.id = latest.id
             """,
-            open=OPEN_STATUSES,
+            final=FINAL_STATUSES,
+            collection=SAMPLE_COLLECTION_CODE,
+            request=MODEL_TEST_REQUEST,
         )
     )
     cr.execute(
@@ -56,14 +58,17 @@ def migrate(cr, _version):
                    SELECT 1
                      FROM medilab_task task
                      JOIN medilab_task_type task_type ON task_type.id = task.type_id
-                                                     AND task_type.code = 'sample_collection'
-                    WHERE task.status IN %(open)s
+                                                     AND task_type.code = %(collection)s
+                    WHERE task.status NOT IN %(final)s
                       AND (
-                          (task.document_model = 'medilab.test.request' AND task.document_id = sample.request_id)
-                          OR (task.document_model = 'medilab.sample' AND task.document_id = sample.id)
+                          (task.document_model = %(request)s AND task.document_id = sample.request_id)
+                          OR (task.document_model = %(sample)s AND task.document_id = sample.id)
                       )
                )
             """,
-            open=OPEN_STATUSES,
+            final=FINAL_STATUSES,
+            collection=SAMPLE_COLLECTION_CODE,
+            request=MODEL_TEST_REQUEST,
+            sample=MODEL_SAMPLE,
         )
     )
