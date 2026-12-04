@@ -39,6 +39,7 @@ class TestAuditReport(AuditCase):
     def test_a_report_leaves_out_other_periods(self):
         # The database holds entries of other days, such as those of its install; look at this test's own entry.
         signed = self.entries(self.limit, "sign").create_date
+        assert signed
         day = fields.Date.context_today(self.env["res.users"].with_user(self.auditor), signed)
         filters = {"document_model": self.limit._name, "action": "sign"}
         previous_day = day - timedelta(days=1)
