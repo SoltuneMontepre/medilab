@@ -66,6 +66,18 @@
             />
             <menuitem id="menu_machine_booking" action="action_medilab_machine_booking" sequence="10" />
             <menuitem
+                id="menu_machine_status"
+                action="action_medilab_machine_status"
+                sequence="11"
+                groups="group_permission_machine_booking_read_all,group_permission_machine_booking_read_own_department"
+            />
+            <menuitem
+                id="menu_machine_workload"
+                action="action_medilab_machine_workload"
+                sequence="12"
+                groups="group_permission_machine_booking_read_all,group_permission_machine_booking_read_own_department"
+            />
+            <menuitem
                 id="menu_outsourcing_suggestion"
                 action="action_medilab_sample_test_outsourcing"
                 sequence="20"

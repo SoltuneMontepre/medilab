@@ -253,10 +253,12 @@ Follows [Operations board](../../../specs/scheduling.md#operations-board).
 | --- | --- |
 | My day | The Tasks app opens on the tester's board: today's work in order of time, the methods to prepare in the next 7 days, the bookings on the machines they use and their tests most pressing first. |
 | Other bookings | A booking of another person shows only that the machine is taken, never its sample, parameter or tester. |
+| Machine status | A tester sees each machine's [live status](../../../specs/scheduling.md#machine-status-and-lab-workload), and on the Lab Workload only their own machines and self. |
 
 Acceptance criteria:
 
 - The tester's board lists their booking today and their test past due without a booking.
+- The tester's Lab Workload lists only the machines of their bookings.
 - A booking of another tester on the same machine shows as taken, without its sample, parameter or tester.
 - Searching a sample code without accents finds it, and the past-due filter shows only the tests past due.
 - Selecting a booking shows its times, machine, method steps and warnings, and opens the booking.

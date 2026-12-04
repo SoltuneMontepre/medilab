@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 11:22+0000\n"
-"PO-Revision-Date: 2026-12-04 11:22+0000\n"
+"POT-Creation-Date: 2026-12-04 13:04+0000\n"
+"PO-Revision-Date: 2026-12-04 13:04+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -120,6 +120,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
 msgid "%(hours)s h %(minutes)s min"
 msgstr ""
 
@@ -598,8 +599,20 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
+msgid "%s conflicts"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "%s d late"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
+msgid "%s deadlines at risk"
 msgstr ""
 
 #. module: sol_laboratory
@@ -619,6 +632,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
 msgid "%s h"
 msgstr ""
 
@@ -702,6 +716,12 @@ msgstr ""
 msgid ""
 "%s has teams of its own or records that name it as their department, so it "
 "cannot become a team."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
+msgid "%s held back"
 msgstr ""
 
 #. module: sol_laboratory
@@ -870,6 +890,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
+msgid "%s is not working or is busy at that time."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_conditions.py:0
 msgid "%s is out of use for a planned service at that time."
 msgstr ""
@@ -880,6 +906,12 @@ msgstr ""
 msgid ""
 "%s is outside the requested regulation comparison, so it takes no "
 "conclusion."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
+msgid "%s is taken at that time."
 msgstr ""
 
 #. module: sol_laboratory
@@ -915,6 +947,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
 msgid "%s min"
 msgstr ""
 
@@ -967,9 +1000,21 @@ msgid "%s running"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
+msgid "%s runs saved"
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/system/scheduled_job.py:0
 msgid "%s runs within a minute."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
+msgid "%s shifted"
 msgstr ""
 
 #. module: sol_laboratory
@@ -1000,6 +1045,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
 msgid "%s urgent"
 msgstr ""
 
@@ -1103,8 +1149,37 @@ msgid "<i class=\"oi me-1\" data-icon=\"save\" aria-hidden=\"true\"/>Enter"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_kanban
+msgid "<i class=\"oi me-1\" data-icon=\"view_timeline\" aria-hidden=\"true\"/>Timeline"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_calendar_event_form_quick_create_location
 msgid "<i class=\"oi oi-filled\" data-icon=\"meeting_room\" title=\"Booked Location\"/>"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_kanban
+msgid ""
+"<i class=\"oi text-muted\" data-icon=\"schedule\" aria-hidden=\"true\"/>\n"
+"                            <span>Free from</span>"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_kanban
+msgid "<i class=\"oi text-primary\" data-icon=\"science\" title=\"Running now\"/>"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_kanban
+msgid ""
+"<i class=\"oi\" data-icon=\"event\" aria-hidden=\"true\"/>\n"
+"                            <span>Next run</span>"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_kanban
+msgid "<i class=\"oi\" data-icon=\"warning\" title=\"Calibration and maintenance\"/>"
 msgstr ""
 
 #. module: sol_laboratory
@@ -1160,6 +1235,11 @@ msgstr ""
 msgid ""
 "<span class=\"o_audit_system_avatar\" invisible=\"user_id\"><i class=\"oi\" "
 "data-icon=\"settings\" title=\"System\"/></span>"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_form
+msgid "<span class=\"o_stat_text\">Timeline</span>"
 msgstr ""
 
 #. module: sol_laboratory
@@ -1869,6 +1949,12 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_role_code_unique
 msgid "A role with this code already exists."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
+msgid "A room the method needs is taken at that time."
 msgstr ""
 
 #. module: sol_laboratory
@@ -3498,6 +3584,11 @@ msgid "Available Machines"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_search
+msgid "Available Now"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__available_result_ids
 msgid "Available Result"
 msgstr ""
@@ -3755,8 +3846,10 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
 msgid "Booked"
 msgstr ""
 
@@ -3862,6 +3955,12 @@ msgid "Built-in"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine__availability_state__busy
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_search
+msgid "Busy"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__buyer_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__buyer_id
 msgid "Buyer"
@@ -3929,6 +4028,7 @@ msgid "Calibration"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine__availability_state__calibration_overdue
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_search
 msgid "Calibration Overdue"
 msgstr ""
@@ -3939,9 +4039,29 @@ msgid "Calibration Warning (days)"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/machine_availability.py:0
+msgid "Calibration due %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/plan_revision_diff.py:0
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.xml:0
+msgid "Calibration expired"
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "Calibration overdue"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/machine_availability.py:0
+msgid "Calibration overdue since %s"
 msgstr ""
 
 #. module: sol_laboratory
@@ -4492,6 +4612,12 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.xml:0
+msgid "Checking the slot…"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_chemical
 msgid "Chemical"
 msgstr ""
@@ -4514,6 +4640,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
 msgid "Choose a machine for %s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
+msgid "Choose a machine linked to the testing method."
 msgstr ""
 
 #. module: sol_laboratory
@@ -4564,6 +4696,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/sample_handover.py:0
 msgid "Choose the samples and the department to hand them over to."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
+msgid "Choose the start to see whether the slot is free."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
+msgid "Choose the tester to see whether the slot is free."
 msgstr ""
 
 #. module: sol_laboratory
@@ -4661,6 +4805,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+#: code:addons/sol_laboratory/static/src/views/timeline/timeline_view.xml:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_my_signature_form
 msgid "Close"
 msgstr ""
@@ -5007,11 +5152,19 @@ msgid "Confirmed"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.xml:0
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_laboratory_editing_session__status__conflict
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_laboratory_file_version__source__conflict
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_laboratory_upload__status__conflict
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_plan_revision_move__status__conflict
 msgid "Conflict"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
+msgid "Conflict: the booking was placed by hand and is not moved."
 msgstr ""
 
 #. module: sol_laboratory
@@ -5738,6 +5891,8 @@ msgid "Currency"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__exceptional_location_id
 msgid "Current"
 msgstr ""
@@ -6007,6 +6162,12 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__deadline
 msgid "Deadline"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
+msgid "Deadline at risk: it would finish after its due date."
 msgstr ""
 
 #. module: sol_laboratory
@@ -6438,6 +6599,12 @@ msgstr ""
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_laboratory_device
 #: model:ir.ui.menu,name:sol_laboratory.menu_laboratory_device
 msgid "Devices"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
+msgid "Diff Overlay"
 msgstr ""
 
 #. module: sol_laboratory
@@ -7043,7 +7210,9 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
 msgid "Due %s"
 msgstr ""
 
@@ -8069,6 +8238,12 @@ msgid "Every level has already signed."
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
+msgid "Every moved booking still finishes before its due date."
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
 msgid "Example Customer Co., Ltd."
@@ -8555,9 +8730,22 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine__availability_state__available
 msgid "Free"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/views/timeline/timeline_renderer.js:0
+msgid "Free %s"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__next_available_at
+msgid "Free From"
 msgstr ""
 
 #. module: sol_laboratory
@@ -8603,6 +8791,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_report__date_from
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__date_from
 msgid "From"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
+msgid "From %(old)s to %(new)s"
 msgstr ""
 
 #. module: sol_laboratory
@@ -8985,6 +9179,20 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__held_person_id
 msgid "Held Person"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.xml:0
+msgid "Held back or deadline at risk"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
+msgid ""
+"Held back: it would finish after its due date, so it keeps its slot until "
+"the customer agrees."
 msgstr ""
 
 #. module: sol_laboratory
@@ -9467,6 +9675,11 @@ msgid "In Department"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine__availability_state__maintenance
+msgid "In Maintenance"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__in_my_queue
 msgid "In My Queue"
 msgstr ""
@@ -9880,6 +10093,12 @@ msgid "Jobs"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.js:0
+msgid "Joins a run"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_due_date_change_form
 msgid "Keep at Risk"
 msgstr ""
@@ -9936,6 +10155,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Lab Code"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_machine_workload
+#: model:ir.ui.menu,name:sol_laboratory.menu_machine_workload
+msgid "Lab Workload"
 msgstr ""
 
 #. module: sol_laboratory
@@ -10565,6 +10790,11 @@ msgid "List"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__availability_state
+msgid "Live Status"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.laboratory_editor_page
 msgid "Loading editor..."
 msgstr ""
@@ -10758,6 +10988,12 @@ msgid "Logo"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
+msgid "Longest shift %s"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__partner_longitude
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__partner_longitude
 msgid "Longitude"
@@ -10765,6 +11001,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: model:ir.model,name:sol_laboratory.model_medilab_machine
@@ -10801,6 +11038,12 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_machine_service
 msgid "Machine Service"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_machine_status
+#: model:ir.ui.menu,name:sol_laboratory.menu_machine_status
+msgid "Machine Status"
 msgstr ""
 
 #. module: sol_laboratory
@@ -10898,6 +11141,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.xml:0
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine_service__kind__maintenance
 msgid "Maintenance"
 msgstr ""
@@ -10910,6 +11154,18 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_config_settings__maintenance_warning_days
 msgid "Maintenance Warning (days)"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/machine_availability.py:0
+msgid "Maintenance due %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/machine_availability.py:0
+msgid "Maintenance overdue since %s"
 msgstr ""
 
 #. module: sol_laboratory
@@ -11299,6 +11555,12 @@ msgid "Missed"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.js:0
+msgid "Misses the due date"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__missing_limits
 msgid "Missing Limits"
 msgstr ""
@@ -11660,6 +11922,7 @@ msgid "Next Meeting"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__next_booking_at
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_scheduled_job__nextcall
 msgid "Next Run"
 msgstr ""
@@ -11979,6 +12242,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.js:0
+msgid "Not free"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "Not known yet"
 msgstr ""
@@ -12254,6 +12523,12 @@ msgstr ""
 #: code:addons/sol_laboratory/models/system/audit_report.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_change__old_value
 msgid "Old Value"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.xml:0
+msgid "Old slot"
 msgstr ""
 
 #. module: sol_laboratory
@@ -12963,6 +13238,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.xml:0
+msgid "Other booking"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "Other department"
 msgstr ""
@@ -12986,6 +13267,12 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__outside_usual_range
 msgid "Outside Usual Range"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.xml:0
+msgid "Outside working hours"
 msgstr ""
 
 #. module: sol_laboratory
@@ -13035,6 +13322,8 @@ msgid "Outsourcing Suggestions"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.xml:0
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_overtime
 #: model:ir.model,name:sol_laboratory.model_medilab_overtime
 #: model:ir.ui.menu,name:sol_laboratory.menu_overtime
@@ -13045,6 +13334,12 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_overtime_period
 msgid "OverTime ends after it starts."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/plan_revision_diff.py:0
+msgid "OverTime: %s"
 msgstr ""
 
 #. module: sol_laboratory
@@ -13061,6 +13356,9 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__overrun_state
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine__availability_state__overrun
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_search
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_search
 msgid "Overrun"
 msgstr ""
 
@@ -15622,6 +15920,12 @@ msgid "Planned Start"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.xml:0
+msgid "Planned service"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_device__platform
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_mobile_device__platform
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_device_search
@@ -15737,6 +16041,8 @@ msgid "Pressing"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.js:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_report_template_version__preview_attachment_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_report_template_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_report_template_version_form
@@ -15957,6 +16263,8 @@ msgid "Propose Booking"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine_booking__status__proposed
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_plan_revision__status__proposed
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_plan_revision_move__status__proposed
@@ -17488,6 +17796,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine__availability_state__retired
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine__status__retired
 msgid "Retired"
 msgstr ""
@@ -17707,6 +18016,12 @@ msgid "Row Count"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/views/timeline/timeline_view.xml:0
+msgid "Rows"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__rtc_session_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__rtc_session_ids
 msgid "Rtc Session"
@@ -17741,6 +18056,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_item_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_run_search
 msgid "Running"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__current_booking_ids
+msgid "Running Bookings"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__current_run_summary
+msgid "Running Now"
 msgstr ""
 
 #. module: sol_laboratory
@@ -17792,6 +18117,18 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__message_has_sms_error
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__message_has_sms_error
 msgid "SMS Delivery error"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.xml:0
+msgid "Safe shift"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
+msgid "Safe: it still finishes before its due date."
 msgstr ""
 
 #. module: sol_laboratory
@@ -18256,6 +18593,12 @@ msgid "Schedule"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.xml:0
+msgid "Schedule before and after"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_scheduled_job_search
 msgid "Schedule off"
 msgstr ""
@@ -18396,6 +18739,11 @@ msgid "Service History"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__service_warning
+msgid "Service Warning"
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_overrun.py:0
 #: code:addons/sol_laboratory/models/testing/machine_booking_overrun_estimate.py:0
@@ -18452,6 +18800,12 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_folder_search
 msgid "Shared with Me"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.xml:0
+msgid "Show"
 msgstr ""
 
 #. module: sol_laboratory
@@ -18806,6 +19160,20 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_handover_record_sample__physical_state__solid
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__physical_state__solid
 msgid "Solid"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
+msgid ""
+"Some moves conflict with bookings placed by hand; they stay where they are."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
+msgid ""
+"Some tests would finish after their due date; check them before approving."
 msgstr ""
 
 #. module: sol_laboratory
@@ -19518,6 +19886,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__person_id
@@ -20868,6 +21237,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
+msgid "The resources are not free at that time."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking.py:0
 msgid "The resources for %(booking)s are not free at that time."
 msgstr ""
@@ -20903,6 +21278,14 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_laboratory_folder_sample_category_unique
 msgid "The sample already has a folder of this category."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
+msgid ""
+"The sample joins the run already booked at that time: %(samples)s of "
+"%(capacity)s places taken."
 msgstr ""
 
 #. module: sol_laboratory
@@ -20969,6 +21352,19 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/signing/res_config_settings.py:0
 msgid "The signing confirmation lasts from %(low)s to %(high)s minutes."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
+msgid ""
+"The slot is free, but the test would finish after its internal due date."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
+msgid "The slot is free."
 msgstr ""
 
 #. module: sol_laboratory
@@ -21104,6 +21500,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
+msgid "The way of testing has no duration."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
 msgid ""
 "The way of testing of %s has no duration, so it cannot be booked. Ask an "
@@ -21158,6 +21560,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/system/signing_confirmation.py:0
 msgid "This action does not sign."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.js:0
+msgid "This booking"
 msgstr ""
 
 #. module: sol_laboratory
@@ -21563,6 +21971,12 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
+msgid "This test has no way of testing yet."
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 msgid "This test is at risk of missing its internal due date."
 msgstr ""
@@ -21871,6 +22285,11 @@ msgid "Unassigned"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_search
+msgid "Unavailable"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_location__unavailability_ids
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_location_form
 msgid "Unavailable Times"
@@ -21888,6 +22307,7 @@ msgid "Unchanged since it was signed"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine__availability_state__under_repair
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_search
 msgid "Under Repair"
 msgstr ""
@@ -22009,6 +22429,7 @@ msgstr ""
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_test__priority__urgent
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_search
 msgid "Urgent"
 msgstr ""
 
@@ -22026,6 +22447,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "Urgent and at risk first, then by due date"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.xml:0
+msgid "Urgent booking"
 msgstr ""
 
 #. module: sol_laboratory
@@ -23077,4 +23504,10 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "· first"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.xml:0
+msgid "— Use this time"
 msgstr ""

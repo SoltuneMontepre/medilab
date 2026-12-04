@@ -86,4 +86,16 @@ describe("Machine conditions", () => {
       expect(next.status, "nothing moves by itself").to.equal("scheduled");
     });
   });
+
+  it("TC-F885-1 shows the overrun on the machine status board, and the lab workload", () => {
+    callAs(ADMIN, "medilab.machine", "read", [[fixture.machine], ["name"]]).then(([machine]) => {
+      cy.signInAs("lab_head");
+      cy.visit("/odoo/machine-status");
+      cy.get(".o_kanban_record").filter(`:contains("${machine.name}")`).should("contain", "Overrun");
+      cy.visit("/odoo/lab-workload");
+      cy.get(".o_timeline_row").filter(`:contains("${machine.name}")`).first().should("contain", "Overrun");
+      cy.get(".o_timeline_toolbar button").contains("Person").click();
+      cy.get(".o_timeline_row").should("not.contain", machine.name);
+    });
+  });
 });

@@ -69,6 +69,7 @@ describe("SF-10 the head approves a plan revision", () => {
         cy.signInAs("head_of_department");
         cy.visit(`/odoo/plan-revisions/${revision.id}`);
         rowsOfScenario(scenario).should("have.length", 2).each(($row) => expect($row.text()).to.contain("Held Back"));
+        cy.get(".o_schedule_diff").should("contain", "2 held back").and("contain", "2 deadlines at risk");
       });
       currentBooking(scenario.z).its("starts_at").should("equal", scenario.zBooking.starts_at);
       currentBooking(scenario.y).its("starts_at").should("equal", scenario.yBooking.starts_at);

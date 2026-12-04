@@ -1,6 +1,6 @@
 # Scheduling
 
-Stories: US-T01, US-T02, US-T03, US-T19, US-T20, US-T21, US-T31, US-T32, US-T33, US-HD03, US-HD04, US-HD05, US-HD09, US-HD12, US-HD14, US-HD19, US-HD20, US-HD21, US-HD22, US-LH04, US-LH10, US-S26
+Stories: US-T01, US-T02, US-T03, US-T19, US-T20, US-T21, US-T31, US-T32, US-T33, US-HD03, US-HD04, US-HD05, US-HD09, US-HD12, US-HD14, US-HD19, US-HD20, US-HD21, US-HD22, US-HD23, US-LH04, US-LH10, US-LH11, US-S26
 
 ## Goal
 
@@ -215,6 +215,20 @@ The Tasks app opens on the operations board, the live view of the testing work. 
 | Details | Selecting a booking, a test or a machine shows its details beside the board: its times, warnings and method steps, and the machine's coming runs and maintenance. From there it opens the record or the machine schedule. |
 | Work | The board links to the person's open and overdue tasks, the tasks they can claim, and the results, laboratory file versions and bookings waiting for their approval. |
 | Live | The board reads everything at one moment and reads it again every minute. It stores nothing: a machine's state and when it is free are worked out from its bookings and services each time. |
+
+### Machine status and lab workload
+
+The Schedule menu shows **Machine Status** and **Lab Workload** to those who read machine bookings. Testers see a machine's live status on its form and in its list. Sales and anyone else outside testing see the machines without their live status.
+
+| Rule | Description |
+| --- | --- |
+| Live status | Each machine shows one state, worst first: past its end, running, in maintenance, calibration overdue, under repair, available or retired. It also shows the runs on it now as method and samples of capacity, when it is next free after its runs, the scheduled runs that follow them and its downtime, and its next run. The state can be filtered as available, busy, past its end or out of use. |
+| Service warning | A machine whose calibration or maintenance is overdue, or due within 14 days, says so on its card and form. |
+| Lab workload | A timeline of the bookings, by machine, by tester or by department, over a day, a week or a month. Every machine, tester or department of the person's scope is a row, idle or not, with its live state. The Lab Head sees the whole laboratory, a head of department the department and a tester only their own machines and self, with no department rows. |
+| Shared runs | Bookings of one method that share a machine and an interval show as one run with its samples of capacity. Selecting it lists its bookings, each opening its record. |
+| Workload filters | Urgent, at risk, past its end, proposed and pinned bookings. |
+| Schedule diff | A plan revision shows its moves on the machines they touch, before and after: each booking's old slot, the slot it takes or would take and an arrow between them. A move is safe, at risk when it is held back or would end past its internal due date, or a conflict when it would move a pinned booking. The diff also shows the other bookings on those machines, their maintenance, the end of their calibration, the laboratory's non-working hours and the testers' OverTime, and counts the urgent bookings, moves, held-back moves, conflicts, deadlines at risk, runs saved and longest shift. A booking the person may not read shows only that its machine is taken. |
+| Booking preview | While a head chooses the tester, machine and start of a booking, the Book Machine dialog says whether the slot is free, joins a run of the same method already booked, would end past the test's internal due date or is not free and why. When it is not free, it offers the earliest free start. It shows the machine's and the tester's bookings around the slot and the machine's downtime. It writes nothing. |
 
 ### Data
 

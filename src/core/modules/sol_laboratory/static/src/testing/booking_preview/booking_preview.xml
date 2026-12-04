@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="sol_laboratory.BookingPreview">
+        <section class="o_booking_preview" aria-live="polite" t-att-aria-busy="this.state.loading ? 'true' : 'false'">
+            <t t-if="this.preview">
+                <t t-set="verdict" t-value="this.verdict"/>
+                <div class="o_booking_preview_verdict d-flex flex-wrap align-items-center gap-2"
+                     t-att-class="'border-' + verdict.tone">
+                    <span class="badge d-inline-flex align-items-center gap-1" t-att-class="'text-bg-' + verdict.tone">
+                        <i class="oi" t-att-data-icon="verdict.icon" aria-hidden="true"/>
+                        <t t-out="verdict.title"/>
+                    </span>
+                    <span class="flex-grow-1" t-out="this.preview.message"/>
+                    <button t-if="this.preview.earliest" type="button" class="btn btn-sm btn-secondary"
+                            t-on-click="() => this.useEarliest()">
+                        <t t-out="this.earliestLabel"/> — Use this time
+                    </button>
+                </div>
+                <t t-if="this.hasStrip">
+                    <div class="o_booking_preview_meta d-flex flex-wrap gap-3">
+                        <span><i class="oi me-1" data-icon="event" aria-hidden="true"/><t t-out="this.slotLabel"/></span>
+                        <span t-if="this.dueLabel"><i class="oi me-1" data-icon="flag" aria-hidden="true"/><t t-out="this.dueLabel"/></span>
+                    </div>
+                    <div class="o_booking_preview_strip">
+                        <div class="o_booking_preview_row o_booking_preview_axis">
+                            <span class="o_booking_preview_name"/>
+                            <div class="o_booking_preview_lane">
+                                <span t-foreach="this.ticks" t-as="tick" t-key="tick.key" class="o_booking_preview_tick"
+                                      t-att-style="'left: ' + tick.left + '%'" t-out="tick.label"/>
+                            </div>
+                        </div>
+                        <div t-foreach="this.lanes" t-as="lane" t-key="lane.kind" class="o_booking_preview_row">
+                            <span class="o_booking_preview_name text-truncate" t-att-title="lane.name">
+                                <small class="d-block text-muted" t-out="lane.title"/>
+                                <t t-out="lane.name"/>
+                            </span>
+                            <div class="o_booking_preview_lane" t-att-style="'height: ' + lane.height + 'px'">
+                                <span t-foreach="lane.downtimes" t-as="downtime" t-key="downtime_index"
+                                      class="o_booking_preview_downtime" t-att-style="this.spanStyle(downtime, lane)"
+                                      title="Planned service"/>
+                                <span t-if="this.dueVisible" class="o_booking_preview_due" t-att-style="this.dueStyle()"/>
+                                <span t-foreach="lane.items" t-as="item" t-key="item.id"
+                                      t-att-class="this.itemClass(item)" t-att-style="this.spanStyle(item, lane)"
+                                      t-att-title="this.itemLabel(item)">
+                                    <span class="text-truncate" t-out="this.itemLabel(item)"/>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+            <div t-else="" class="o_booking_preview_verdict text-muted">Checking the slot…</div>
+        </section>
+    </t>
+
+</templates>

@@ -8,7 +8,6 @@ from odoo.fields import Domain
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE,
     MODEL_MACHINE_BOOKING,
-    MODEL_MACHINE_METHOD,
     MODEL_OPERATIONS_BOARD,
     MODEL_PERSON,
     MODEL_SAMPLE,
@@ -16,6 +15,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TASK,
     MODEL_TEST_RESULT,
 )
+from odoo.addons.sol_laboratory.models.master_data.machine_availability import STATE_ORDER
 from odoo.addons.sol_laboratory.models.tasks.task import OPEN_STATUSES as OPEN_TASK_STATUSES
 
 if TYPE_CHECKING:
@@ -26,24 +26,6 @@ else:
 SCOPE_LAB = "lab"
 SCOPE_DEPARTMENT = "department"
 SCOPE_PERSONAL = "personal"
-
-# The live states of a machine, worst first.
-STATE_OVERRUN = "overrun"
-STATE_BUSY = "busy"
-STATE_MAINTENANCE = "maintenance"
-STATE_CALIBRATION = "calibration_overdue"
-STATE_REPAIR = "under_repair"
-STATE_RETIRED = "retired"
-STATE_AVAILABLE = "available"
-STATE_ORDER = (
-    STATE_OVERRUN,
-    STATE_BUSY,
-    STATE_MAINTENANCE,
-    STATE_CALIBRATION,
-    STATE_REPAIR,
-    STATE_AVAILABLE,
-    STATE_RETIRED,
-)
 
 OPEN_TEST_STATUSES = ("waiting", "assigned", "testing")
 OPEN_BOOKING_STATUSES = ("proposed", "scheduled", "in_progress")
@@ -254,18 +236,7 @@ class OperationsBoard(models.AbstractModel, OperationsBoardBase):
 
     def _machine_cards(self, scope, machines, bookings, now, horizon):
         """The machines with their live state, the busiest first."""
-        all_bookings = (
-            self.env[MODEL_MACHINE_BOOKING]
-            .sudo()
-            .search(
-                Domain("machine_id", "in", machines.ids)
-                & Domain("status", "in", ("scheduled", "in_progress"))
-                & (Domain("status", "=", "in_progress") | Domain("ends_at", ">", now))
-            )
-        )
-        by_machine = defaultdict(self.env[MODEL_MACHINE_BOOKING].sudo)
-        for booking in all_bookings:
-            by_machine[booking.machine_id.id] |= booking
+        by_machine = machines._open_bookings(now)
         cards = [
             self._machine_card(machine, by_machine[machine.id], bookings, now, scope, horizon) for machine in machines
         ]
@@ -274,28 +245,9 @@ class OperationsBoard(models.AbstractModel, OperationsBoardBase):
         )
 
     def _machine_card(self, machine, machine_bookings, board_bookings, now, scope, horizon):
-        running = machine_bookings.filtered(lambda booking: booking.status == "in_progress")
-        downtime = machine._downtimes(now, now + timedelta(seconds=1))[:1]
-        state, free_at = STATE_AVAILABLE, now
-        if machine.status == "retired" or not machine.active:
-            state, free_at = STATE_RETIRED, None
-        elif machine.status == "under_repair":
-            state, free_at = STATE_REPAIR, None
-        elif downtime:
-            state, free_at = STATE_MAINTENANCE, downtime.downtime_end
-        elif machine._usable_until() <= now:
-            state, free_at = STATE_CALIBRATION, None
-        elif running:
-            past_end = running.filtered(lambda booking: booking.ends_at and booking.ends_at <= now)
-            if past_end:
-                state = STATE_OVERRUN
-                free_at = max(past_end.mapped("estimated_end")) if all(past_end.mapped("estimated_end")) else None
-            else:
-                state, free_at = STATE_BUSY, max(running.mapped("ends_at"))
-        scheduled = machine_bookings.filtered(lambda booking: booking.status == "scheduled" and booking.starts_at)
-        next_booking = scheduled.filtered(lambda booking: booking.starts_at >= now).sorted("starts_at")[:1]
-        if free_at:
-            free_at = self._free_after(free_at, scheduled, machine)
+        live = machine._live_state(machine_bookings, now)
+        downtime = live["downtime"]
+        next_booking = live["next_booking"]
         mine = board_bookings.filtered(
             lambda booking: booking.machine_id == machine and booking.starts_at and booking.starts_at >= now
         ).sorted("starts_at")[:1]
@@ -305,9 +257,9 @@ class OperationsBoard(models.AbstractModel, OperationsBoardBase):
             "code": machine.code,
             "location": machine.location_id.display_name or "",
             "department": machine.location_id.department_id.name or "",
-            "state": state,
-            "run": self._run_summary(running, private=scope == SCOPE_PERSONAL),
-            "free_at": fields.Datetime.to_string(free_at) if free_at else False,
+            "state": live["state"],
+            "run": self._run_summary(live["runs"], private=scope == SCOPE_PERSONAL),
+            "free_at": fields.Datetime.to_string(live["free_at"]) if live["free_at"] else False,
             "until": fields.Datetime.to_string(downtime.downtime_end) if downtime else False,
             "next_booking": fields.Datetime.to_string(next_booking.starts_at) if next_booking else False,
             "next_mine": fields.Datetime.to_string(mine.starts_at) if mine else False,
@@ -329,43 +281,21 @@ class OperationsBoard(models.AbstractModel, OperationsBoardBase):
             ],
         }
 
-    def _free_after(self, moment, scheduled, machine):
-        """The first moment from the given one that no scheduled booking or downtime of the machine covers."""
-        changed = True
-        while changed:
-            changed = False
-            for booking in scheduled:
-                if booking.starts_at <= moment < booking.ends_at:
-                    moment, changed = booking.ends_at, True
-            for service in machine._downtimes(moment, moment + timedelta(seconds=1)):
-                moment, changed = service.downtime_end, True
-        return moment
-
-    def _run_summary(self, running, private=False):
-        """The measurements running on a machine, those sharing one run counted against its capacity. A tester sees
-        the samples and testers of other people's runs only as a count."""
-        runs = defaultdict(self.env[MODEL_MACHINE_BOOKING].sudo)
-        for booking in running:
-            runs[booking.method_id.id, booking.starts_at, booking.ends_at] |= booking
-        summary = []
-        for (_method, start, end), group in runs.items():
-            link = (
-                self.env[MODEL_MACHINE_METHOD]
-                .sudo()
-                .search([("machine_id", "=", group.machine_id.id), ("method_id", "=", group.method_id.id)], limit=1)
-            )
-            summary.append(
-                {
-                    "method": group.method_id.name or "",
-                    "samples": len(group),
-                    "capacity": link.capacity or len(group),
-                    "codes": [] if private else group.sample_test_id.sample_id.mapped("code"),
-                    "testers": [] if private else sorted(set(group.person_id.mapped("name"))),
-                    "start": fields.Datetime.to_string(start) if start else False,
-                    "end": fields.Datetime.to_string(end) if end else False,
-                }
-            )
-        return summary
+    def _run_summary(self, runs, private=False):
+        """The measurements running on a machine. A tester sees the samples and testers of other people's runs only as
+        a count."""
+        return [
+            {
+                "method": run["method"],
+                "samples": run["samples"],
+                "capacity": run["capacity"],
+                "codes": [] if private else run["bookings"].sample_test_id.sample_id.mapped("code"),
+                "testers": [] if private else sorted(set(run["bookings"].person_id.mapped("name"))),
+                "start": fields.Datetime.to_string(run["start"]) if run["start"] else False,
+                "end": fields.Datetime.to_string(run["end"]) if run["end"] else False,
+            }
+            for run in runs
+        ]
 
     def _method_rows(self, bookings):
         """The testing methods of the coming bookings, each with its steps once, so the tester prepares them."""
