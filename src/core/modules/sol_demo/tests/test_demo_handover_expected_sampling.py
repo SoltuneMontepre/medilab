@@ -1,14 +1,22 @@
 from odoo.tests import TransactionCase, tagged
 
-from odoo.addons.sol_laboratory.constants.models import MODEL_PARAMETER_METHOD, MODEL_SAMPLING_REQUIREMENT
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_HANDOVER_RECORD,
+    MODEL_PARAMETER_METHOD,
+    MODEL_SAMPLE,
+    MODEL_SAMPLING_REQUIREMENT,
+)
+from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 
 
 @tagged("post_install", "-at_install")
 class TestDemoHandoverExpectedSampling(TransactionCase):
+    def sample(self, name):
+        return reference_as(self.env[MODEL_SAMPLE], f"sol_demo.{name}")
+
     def line(self, record, sample):
-        return self.env.ref(f"sol_demo.{record}").sample_ids.filtered(
-            lambda line: line.sample_id == self.env.ref(f"sol_demo.{sample}")
-        )
+        lines = reference_as(self.env[MODEL_HANDOVER_RECORD], f"sol_demo.{record}").sample_ids
+        return lines.filtered(lambda line: line.sample_id == self.sample(sample))
 
     def counts(self, line):
         return line.expected_count, line.actual_count, line.extra_count, line.missing_count
@@ -20,7 +28,7 @@ class TestDemoHandoverExpectedSampling(TransactionCase):
             ("demo_sample_collected", 1),
             ("demo_sample_bottled_water_paid", 3),
         ):
-            sample = self.env.ref(f"sol_demo.{name}")
+            sample = self.sample(name)
             rows = sample.expected_sampling_ids
             ways = self.env[MODEL_PARAMETER_METHOD].search([("parameter_id", "in", sample.test_ids.parameter_id.ids)])
             calculated, _missing = self.env[MODEL_SAMPLING_REQUIREMENT]._sampling_rows(

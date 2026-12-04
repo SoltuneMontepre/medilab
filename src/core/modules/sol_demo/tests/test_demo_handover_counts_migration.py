@@ -3,7 +3,8 @@ from pathlib import Path
 from odoo.modules.module import load_script
 from odoo.tests import TransactionCase, tagged
 
-from odoo.addons.sol_laboratory.constants.models import MODEL_EXPECTED_SAMPLING
+from odoo.addons.sol_laboratory.constants.models import MODEL_EXPECTED_SAMPLING, MODEL_HANDOVER_RECORD, MODEL_SAMPLE
+from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 
 MIGRATIONS = Path(__file__).resolve().parents[1] / "migrations" / "20.0.1.61.0"
 EARLIER_VERSION = "20.0.1.60.0"
@@ -17,10 +18,12 @@ class TestDemoHandoverCountsMigration(TransactionCase):
         cls.pre = load_script(str(MIGRATIONS / "pre-migrate.py"), "demo_handover_counts_pre")
         cls.post = load_script(str(MIGRATIONS / "post-migrate.py"), "demo_handover_counts_post")
 
+    def sample(self, name):
+        return reference_as(self.env[MODEL_SAMPLE], f"sol_demo.{name}")
+
     def line(self, record, sample):
-        return self.env.ref(f"sol_demo.{record}").sample_ids.filtered(
-            lambda line: line.sample_id == self.env.ref(f"sol_demo.{sample}")
-        )
+        lines = reference_as(self.env[MODEL_HANDOVER_RECORD], f"sol_demo.{record}").sample_ids
+        return lines.filtered(lambda line: line.sample_id == self.sample(sample))
 
     def counts(self, line):
         return line.expected_count, line.actual_count, line.extra_count, line.missing_count
@@ -45,7 +48,7 @@ class TestDemoHandoverCountsMigration(TransactionCase):
 
     def expected_sampling_of(self, sample):
         """The demo sample's expected sampling, removed as before the upgrade and restored by the data files."""
-        rows = self.env.ref(f"sol_demo.{sample}").expected_sampling_ids
+        rows = self.sample(sample).expected_sampling_ids
         values = rows.copy_data()
         rows.unlink()
         return lambda: self.env[MODEL_EXPECTED_SAMPLING].create(values)

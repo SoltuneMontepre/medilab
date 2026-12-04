@@ -9,7 +9,13 @@ from odoo.tools import mute_logger
 
 from .request_case import RequestCase
 from .signing_ready import SIGNATURE_PNG, make_ready, sign_shown
-from odoo.addons.sol_laboratory.constants.models import MODEL_EXPECTED_SAMPLING, MODEL_HANDOVER_RECORD, MODEL_PERSON
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_EXPECTED_SAMPLING,
+    MODEL_HANDOVER_RECORD,
+    MODEL_IR_UI_VIEW,
+    MODEL_PERSON,
+)
+from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
 from odoo.addons.sol_laboratory.services.signing_confirmation import SigningConfirmationRequired
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
@@ -119,9 +125,9 @@ class TestHandoverRecord(RequestCase):
         self.assertEqual(self.record.sample_ids.expected_count, 0)
 
     def test_the_differences_of_a_sample_with_nothing_expected_are_shown_empty(self):
-        for view in ("sol_laboratory.view_medilab_handover_record_form", "sol_laboratory.view_medilab_sample_form"):
+        for view in ("view_medilab_handover_record_form", "view_medilab_sample_form"):
             with self.subTest(view=view):
-                arch = etree.fromstring(self.env.ref(view).arch)
+                arch = etree.fromstring(reference_as(self.env[MODEL_IR_UI_VIEW], f"sol_laboratory.{view}").arch)
                 for name in ("extra_count", "missing_count"):
                     (field,) = arch.xpath(f"//field[@name='{name}']")
                     self.assertEqual(field.get("invisible"), "not expected_count")

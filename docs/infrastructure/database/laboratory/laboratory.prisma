@@ -1169,21 +1169,19 @@ model Sample {
   @@map("medilab_sample")
 }
 
-/// The containers, preservation and amounts expected for a sample of a test request (Nhu Cầu Lấy Mẫu Dự Kiến), kept from the accepted quotation: one row per sampling group and unit. Group 0 lists the methods without a sampling requirement. The expected samples are the objects times the groups.
+/// The containers, preservation and amounts expected for a sample of a test request (Nhu Cầu Lấy Mẫu Dự Kiến), kept from the accepted quotation: one row per sampling group and unit. Group 0 lists the methods without a sampling requirement. The sample expects one physical sample for each of its groups from 1.
 model ExpectedSampling {
   /// Row identifier.
   id             Int                      @id @default(autoincrement())
   /// The sample of the test request the sampling needs are expected for.
   sample_id      Int
-  /// Number of objects of the sample: the largest quantity of the lines tested on it.
-  objects        Int                      @default(1)
   /// Which sampling group the row belongs to, from 1; 0 for the methods that state no sampling requirement.
   group_number   Int                      @default(0)
   /// Container of the group, as the requirements stated it, in each language; empty without a requirement.
   container_type Json?
   /// Preservation condition of the group, as the requirements stated it, in each language; empty without a requirement.
   preservation   Json?
-  /// Amount the group's methods need together in the unit, for each object.
+  /// Amount the group's methods need together in the unit.
   amount         Decimal?                 @db.Decimal
   /// Unit of the amount; empty without a requirement.
   unit_id        Int?
