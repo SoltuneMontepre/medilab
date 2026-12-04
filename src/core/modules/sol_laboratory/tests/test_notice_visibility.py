@@ -122,19 +122,32 @@ class TestNoticeVisibility(TransactionCase):
         self.assertEqual(notice.notification_type, "email")
         self.assertEqual(notice.notification_status, "ready")
 
-    def test_a_notice_that_is_not_mandatory_is_not_in_the_portal_unless_the_customer_chose_it(self):
+    def test_a_notice_that_is_not_mandatory_is_in_the_portal_and_emailed_by_default(self):
+        notice = self.raise_notice(self.hoa.partner_id, self.optional)
+        self.assertTrue(notice.portal_visible)
+        self.assertTrue(notice.mail_mail_id)
+        # Odoo keeps recording what happens to the email, so the notice stays its email notification.
+        self.assertEqual(notice.notification_type, "email")
+        self.assertEqual(notice.notification_status, "ready")
+        self.assertIn(notice, self.listed_for(self.hoa))
+
+    def test_a_customer_who_turned_the_portal_off_does_not_see_a_notice_that_is_not_mandatory(self):
+        self.env[MODEL_NOTIFICATION_PREFERENCE].sudo().create(
+            {"user_id": self.hoa.id, "event_id": self.optional.id, "channel": CHANNEL_POPUP, "enabled": False}
+        )
         notice = self.raise_notice(self.hoa.partner_id, self.optional)
         self.assertFalse(notice.portal_visible)
-        self.assertEqual(notice.notification_type, "email")
+        self.assertTrue(notice.mail_mail_id)
         self.assertNotIn(notice, self.listed_for(self.hoa))
 
-    def test_a_customer_who_chose_the_portal_sees_a_notice_that_is_not_mandatory(self):
+    def test_a_customer_who_turned_the_email_off_sees_the_notice_in_the_portal_only(self):
         self.env[MODEL_NOTIFICATION_PREFERENCE].sudo().create(
-            {"user_id": self.hoa.id, "event_id": self.optional.id, "channel": CHANNEL_POPUP, "enabled": True}
+            {"user_id": self.hoa.id, "event_id": self.optional.id, "channel": CHANNEL_EMAIL, "enabled": False}
         )
         notice = self.raise_notice(self.hoa.partner_id, self.optional)
         self.assertTrue(notice.portal_visible)
-        self.assertEqual(notice.notification_type, "inbox")
+        self.assertFalse(notice.mail_mail_id)
+        self.assertEqual((notice.notification_type, notice.notification_status), ("email", "canceled"))
         self.assertIn(notice, self.listed_for(self.hoa))
 
     def test_staff_keep_odoos_inbox_and_get_no_portal_notice(self):

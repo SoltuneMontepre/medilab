@@ -90,7 +90,7 @@
                 <p>
                     <a href="/my/addresses">Addresses</a>
                     <t t-if="medilab_customer.is_company"> · <a href="/my/contacts">Contacts</a></t>
-                    · <a href="/my/notifications">Notification preferences</a>
+                    · <a href="/my/notifications#notification-preferences">Notification preferences</a>
                     · <a href="/orders">My orders</a>
                 </p>
             </div>

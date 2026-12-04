@@ -41,6 +41,7 @@ from . import (
     login,
     medilab_sync_setup,
     portal,
+    portal_notifications,
     report,
     test_report,
     verify,

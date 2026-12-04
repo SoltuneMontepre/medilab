@@ -30,6 +30,12 @@ class TestPayments(InvoicingCase):
     def pay(self, amount, method="bank_transfer"):
         return self.env["account.payment"].create_pending_payment(self.invoice, amount, method)
 
+    def test_a_notice_about_a_payment_opens_its_invoice(self):
+        payment = self.pay(1_000_000)
+
+        self.assertEqual(payment._portal_notice_url(), f"/my/invoices/{self.invoice.id}")
+        self.assertIsNone(self.env["account.payment"].new({})._portal_notice_url())
+
     def test_pending_amount_follows_drafts_and_drops_confirmed_and_rejected_payments(self):
         cash = self.pay(1_000_000, "cash")
         transfer = self.pay(500_000)

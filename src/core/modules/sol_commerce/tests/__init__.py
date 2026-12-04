@@ -68,6 +68,7 @@ from . import (
     test_payos,
     test_payos_return,
     test_portal_amounts,
+    test_portal_bell_orders,
     test_portal_dates,
     test_portal_home,
     test_portal_home_customer,

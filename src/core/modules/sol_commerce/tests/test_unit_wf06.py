@@ -194,7 +194,7 @@ class TestUnitWf06(HttpCase, ReportCase):
     def test_saving_results_released_with_both_channels_off_is_saved_for_future_notices(self):
         self.order = self.new_order(self.hoa)
         earlier = self.earlier_notice(self.hoa)
-        self.assertEqual(self.channels(earlier), {self.hoa: (True, False)})
+        self.assertEqual(self.channels(earlier), {self.hoa: (True, True)})
 
         response = self.save()
 
@@ -205,4 +205,4 @@ class TestUnitWf06(HttpCase, ReportCase):
         self.assertEqual(
             {(row.channel, row.enabled) for row in saved}, {(CHANNEL_EMAIL, False), (CHANNEL_POPUP, False)}
         )
-        self.assertEqual(self.channels(earlier), {self.hoa: (True, False)})
+        self.assertEqual(self.channels(earlier), {self.hoa: (True, True)})
