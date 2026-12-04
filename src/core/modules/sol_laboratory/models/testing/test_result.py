@@ -540,7 +540,7 @@ class TestResult(models.Model, TestResultBase):
             result.can_retest = rejected and result.sample_test_id.can_enter_result
             task = rejected and result.sample_test_id.sudo()._testing_task()
             result.retest_task_id = task and task.can_edit and task
-            result.retest_assignee_id = task and task.assignee_id
+            result.retest_assignee_id = task.assignee_id if task else False
 
     @api.depends("request_id.report_ids")
     def _compute_report_id(self):
