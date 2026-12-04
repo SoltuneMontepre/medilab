@@ -93,4 +93,8 @@ class TestTesterReservationRaces(CrossDepartmentRaceCase):
             },
         )
 
-        self.assert_one_reservation(outcomes)
+        # The approval that loses the race either fails or, for the revision, replaces it with the recalculation.
+        applied = self.committed(lambda env: env[MODEL_PLAN_REVISION].browse(revision_id).status == "applied")
+        self.assertEqual(outcomes["second"][0] == "committed", not applied, self.race_evidence)
+        self.assertFalse(self.committed(self.tester_overlaps), self.race_evidence)
+        self.committed(self.assert_committed_invariants)
