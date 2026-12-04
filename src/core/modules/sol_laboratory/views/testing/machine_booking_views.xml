@@ -7,11 +7,12 @@
             <list
                 create="0"
                 decoration-muted="status in ('done', 'cancelled')"
-                decoration-danger="at_risk and status in ('proposed', 'scheduled')"
+                decoration-danger="(at_risk and status in ('proposed', 'scheduled')) or overrun_state in ('overdue', 'unknown')"
                 decoration-warning="is_missed"
             >
                 <field name="at_risk" column_invisible="1" />
                 <field name="is_missed" column_invisible="1" />
+                <field name="overrun_state" column_invisible="1" />
                 <field name="can_book" column_invisible="1" />
                 <field name="can_propose" column_invisible="1" />
                 <field name="display_name" string="Sample Test" />
@@ -46,16 +47,18 @@
                 <header>
                     <field name="can_book" invisible="1" />
                     <field name="can_propose" invisible="1" />
-                    <button name="action_book" type="object" string="Book Machine" invisible="status != 'proposed' or not can_book" />
-                    <button name="action_book" type="object" string="Propose Booking" invisible="status != 'proposed' or not can_propose" />
                     <button
                         name="action_approve"
                         type="object"
                         string="Approve"
-                        class="btn-primary"
+                        class="btn-success"
                         invisible="status != 'proposed' or not starts_at"
                         groups="sol_laboratory.group_permission_machine_booking_edit_all,sol_laboratory.group_permission_machine_booking_edit_own_department"
                     />
+                    <button name="action_start" type="object" string="Start" class="btn-primary" invisible="status != 'scheduled'" />
+                    <button name="action_done" type="object" string="Done" class="btn-primary" invisible="status != 'in_progress'" />
+                    <button name="action_book" type="object" string="Book Machine" invisible="status != 'proposed' or not can_book" />
+                    <button name="action_book" type="object" string="Propose Booking" invisible="status != 'proposed' or not can_propose" />
                     <button
                         name="action_return_to_plan"
                         type="object"
@@ -63,9 +66,30 @@
                         class="btn-secondary"
                         invisible="status != 'proposed' or not is_pinned"
                     />
-                    <button name="action_start" type="object" string="Start" class="btn-primary" invisible="status != 'scheduled'" />
                     <button name="action_reschedule" type="object" string="Reschedule" class="btn-secondary" invisible="not is_missed" />
-                    <button name="action_done" type="object" string="Done" class="btn-primary" invisible="status != 'in_progress'" />
+                    <field name="can_report_overrun" invisible="1" />
+                    <field name="can_review_overrun" invisible="1" />
+                    <button
+                        name="action_accept_overrun_estimate"
+                        type="object"
+                        string="Accept Estimate"
+                        class="btn-success"
+                        invisible="not can_review_overrun or overrun_state != 'awaiting_review' or not estimated_end"
+                    />
+                    <button
+                        name="action_report_overrun"
+                        type="object"
+                        string="Report Overrun"
+                        class="btn-secondary"
+                        invisible="not can_report_overrun or can_review_overrun"
+                    />
+                    <button
+                        name="action_report_overrun"
+                        type="object"
+                        string="Set Estimate"
+                        class="btn-secondary"
+                        invisible="not can_review_overrun"
+                    />
                     <button
                         name="action_cancel"
                         type="object"
@@ -79,13 +103,23 @@
                 <sheet>
                     <div class="oe_title">
                         <h1><field name="display_name" /></h1>
-                        <field name="priority" widget="badge" decoration-danger="priority == 'urgent'" decoration-warning="priority == 'due_soon'" />
-                        <field name="at_risk" invisible="1" />
-                        <span class="badge text-bg-danger ms-2" invisible="not at_risk">At Risk</span>
-                        <field name="is_pinned" invisible="1" />
-                        <span class="badge text-bg-info ms-2" invisible="not is_pinned">Pinned</span>
-                        <field name="is_missed" invisible="1" />
-                        <span class="badge text-bg-warning ms-2" invisible="not is_missed">Missed</span>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                            <field
+                                name="priority"
+                                widget="badge"
+                                invisible="priority == 'normal'"
+                                decoration-danger="priority == 'urgent'"
+                                decoration-warning="priority == 'due_soon'"
+                            />
+                            <field name="at_risk" invisible="1" />
+                            <span class="badge rounded-pill text-bg-danger" invisible="not at_risk">At Risk</span>
+                            <field name="is_pinned" invisible="1" />
+                            <span class="badge rounded-pill text-bg-info" invisible="not is_pinned">Pinned</span>
+                            <field name="is_missed" invisible="1" />
+                            <span class="badge rounded-pill text-bg-warning" invisible="not is_missed">Missed</span>
+                            <field name="overrun_state" invisible="1" />
+                            <span class="badge rounded-pill text-bg-danger" invisible="overrun_state not in ('overdue', 'unknown')">Overdue</span>
+                        </div>
                     </div>
                     <group>
                         <group>
@@ -105,6 +139,17 @@
                             <field name="ends_at" />
                             <field name="due_date" />
                         </group>
+                        <div name="overrun" colspan="2" class="o_machine_booking_overrun border-top pt-3 mt-1" invisible="not overrun_state">
+                            <span class="o_machine_booking_overdue d-none" invisible="overrun_state not in ('overdue', 'unknown')" />
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                <span class="fw-semibold">Overrun</span>
+                                <field name="overrun_state" widget="statusbar" statusbar_visible="overdue,awaiting_review,extended" class="w-auto" />
+                            </div>
+                            <group class="mt-2" invisible="not estimated_end and not overrun_note">
+                                <field name="estimated_end" string="Expected End" invisible="not estimated_end" />
+                                <field name="overrun_note" string="Note" invisible="not overrun_note" />
+                            </group>
+                        </div>
                     </group>
                     <notebook>
                         <page string="Method Steps" name="method_steps">
@@ -159,6 +204,33 @@
         </field>
     </record>
 
+    <record id="view_medilab_machine_booking_timeline" model="ir.ui.view">
+        <field name="name">medilab.machine.booking.timeline</field>
+        <field name="model">medilab.machine.booking</field>
+        <field name="arch" type="xml">
+            <timeline
+                date_start="starts_at"
+                date_stop="ends_at"
+                date_deadline="due_date"
+                show_unplanned="0"
+                status_field="status"
+                row_field="machine_id"
+                subtitle_field="person_id"
+                perspectives="machine_id,person_id,department_id"
+                row_info="get_timeline_rows"
+                combine_field="method_id"
+                scale="day"
+            >
+                <field name="machine_id" />
+                <field name="person_id" />
+                <field name="department_id" />
+                <field name="method_id" />
+                <field name="status" />
+                <field name="due_date" />
+            </timeline>
+        </field>
+    </record>
+
     <record id="view_medilab_machine_booking_search" model="ir.ui.view">
         <field name="name">medilab.machine.booking.search</field>
         <field name="model">medilab.machine.booking</field>
@@ -170,7 +242,9 @@
                 <field name="department_id" />
                 <filter name="open" string="Not Finished" domain="[('status', 'in', ('proposed', 'scheduled', 'in_progress'))]" />
                 <filter name="proposed" string="Plan" domain="[('status', '=', 'proposed')]" />
+                <filter name="urgent" string="Urgent" domain="['|', ('sample_test_id.marked_urgent', '=', True), ('sample_test_id.sample_id.request_id.priority', '!=', False)]" />
                 <filter name="at_risk" string="At Risk" domain="[('sample_test_id.at_risk', '=', True)]" />
+                <filter name="overrun" string="Overrun" domain="[('status', '=', 'in_progress'), ('overrun_state', '!=', False)]" />
                 <filter name="pinned" string="Pinned" domain="[('is_pinned', '=', True)]" />
                 <filter name="missed" string="Missed" domain="[('is_missed', '=', True)]" />
                 <separator />
@@ -190,7 +264,16 @@
         <field name="name">Machine Schedule</field>
         <field name="res_model">medilab.machine.booking</field>
         <field name="path">machine-schedule</field>
-        <field name="view_mode">calendar,list,form</field>
+        <field name="view_mode">calendar,timeline,list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+
+    <record id="action_medilab_machine_workload" model="ir.actions.act_window">
+        <field name="name">Lab Workload</field>
+        <field name="res_model">medilab.machine.booking</field>
+        <field name="path">lab-workload</field>
+        <field name="view_mode">timeline,list,form</field>
+        <field name="view_id" ref="view_medilab_machine_booking_timeline" />
         <field name="context">{'search_default_open': 1}</field>
     </record>
 

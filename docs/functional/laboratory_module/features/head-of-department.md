@@ -16,6 +16,8 @@ The head of department runs the testing work of one department: they assign its 
 - **US-HD19** As a head of department, I want to approve a feasible proposed booking of my department, so that it is reserved before its due date.
 - **US-HD20** As a head of department, I want the plan to measure tests of one method together and to propose combining runs for me to approve, so that machines run fewer times without missing a due date.
 - **US-HD21** As a head of department, I want to book a testing task's machine slot for a tester from the department queue or the machine schedule, so that the work is assigned and reserved in one step.
+- **US-HD22** As a head of department, I want one live board of my department: the machines, their bookings and state, the tests most at risk and the work waiting for my approval, so that I see where to act.
+- **US-HD23** As a head of department, I want my department's workload on one timeline, each plan revision's moves before and after, and to see whether a slot is free while I book it, so that I place and approve work without trial and error.
 
 ### Samples and results
 
@@ -52,17 +54,18 @@ Follows [Testing work and scheduling](../overview.md#testing-work-and-scheduling
 | Rule                | Description                                                                                                             |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | Queue | Testing tasks queue by department. The head assigns them or an authorized tester claims them; team membership does not create a separate testing queue. A testing task whose tester proposed a slot waits in the queue of the head and the Lab Head until one of them books it or returns it to the plan. |
-| Assignment | The head assigns a sample's department tasks or one task to a person authorized by the Lab Head for each parameter. The department's plan proposes a booking for the agreed way. Reassignment to another person requires a reason. A testing task stays in the department of its way of testing; the assign dialog shows only that department. Another task moved to another department also requires a reason, and a head who moves one still reads it, but no longer changes it, so its form stays open, read-only. |
+| Assignment | The head assigns a sample's department tasks or one task to a person authorized by the Lab Head for each parameter. The department's plan proposes a booking for the agreed way. Reassignment to another person requires a reason, which the new tester's notice gives and the sample test's form shows. A testing task stays in the department of its way of testing; the assign dialog shows only that department. Another task moved to another department also requires a reason, and a head who moves one still reads it, but no longer changes it, so its form stays open, read-only. |
 | Adjusting | The head moves or cancels not-started bookings of the department. Changes synchronize its tester, machine when needed and required location reservations; cancelling asks for confirmation first and returns its sample test to the plan without cancelling it. A booking the head places or moves by hand is pinned: plan revisions do not move it and report a conflict instead. |
 | Booking approval | The department's plan proposes a booking for each assigned or claimed task. When it is feasible before the due date, the head approves it; approving reserves its tester, machine when needed and required locations together and notifies the tester. The Lab Head may approve it too. A slot its tester proposed stays pinned for the head's approval; the head may instead return it to the plan, which places it again. Neither the tester nor the head reserves a proposed booking without this approval. A tester's proposed slot sends the head the `machine_booking.proposed` notification. |
 | Booking for a tester | Book Machine, on a testing task in the department queue, on the task's form and on a proposed booking in the machine schedule, opens a dialog with the plan's tester, machine and start. The head chooses an authorized tester of the department, a machine linked to the booking's testing method and a start; a tester other than the task's assignee needs a reason. Booking assigns the task to the tester, places the booking there and approves it, or does nothing when the slot is not free. It is offered once the department has received the sample. |
 | Marking urgent      | The head can mark any test of the department urgent, stating why, or remove the mark, as the tester does ([US-T19](tester.md#1-planning-us-t01-to-us-t04-us-t19-to-us-t21-us-t31)). |
-| Outsourcing | The scheduler suggests viable subcontracted ways with the same parameter and method when in-house resources cannot meet the due date. The head reviews them; outsourcing is internal and needs no customer agreement. |
+| Outsourcing | The scheduler suggests viable subcontracted ways with the same parameter and method when in-house resources cannot meet the due date. When only the assigned tester is not free before it, the test says so instead, for the head to assign another tester or plan OverTime. The head reviews them; outsourcing is internal and needs no customer agreement. |
 | Plan revisions | A recalculation that moves scheduled bookings, such as when urgent work needs a slot others hold, is a plan revision. It lists every moved booking with its new slot, internal due date and expected return date, and the head approves the moves in the department. A head who rejects them leaves the department's bookings in their slots; the urgent work stays unplaced with its deadline risk shown until the head frees capacity or outsources it. A move whose planned finish passes its internal due date would miss an expected return date: it is held back, and its booking keeps its slot, until Sales records the customer's agreement to a new date; the other moves are recalculated without it and can be applied. A running booking is never moved. Recording OverTime recalculates the plan, and the head approves the new revision. |
 | Deadline risk | Notify the head initially and in a daily consolidated summary while a risk remains. The queue and schedules show affected tests. Sales informs the customer when the expected return date is affected or at risk. |
 | Freeing capacity | Instead of waiting for a customer's agreement, the head may free capacity, such as with planned OverTime or another machine linked to the same method, and recalculate, or outsource the test to a subcontractor with the same method. A different method still needs a revised quotation and customer agreement. |
 | Due date override | The head may change an internal due date with a reason. Preserve the override when the expected return date changes, recalculate only automatic dates and report conflicts. Feasibility checks only read: they use the company calendar and holidays, give reasons and the earliest feasible date, and reserve or move no bookings. An infeasible internal date is refused unless the head keeps it at risk with a reason and risk flag; it implies no reserved resources. |
 | Outside working hours | The head records planned OverTime for a tester, an outside-hours interval and a reason, without an HR overtime shift; the tester can then be booked in that interval. The scheduler never creates, moves or recalculates OverTime: moving or cancelling a booking leaves it for the head to change. OverTime extends only the tester's availability; machines and locations keep their own. Actual overtime and payroll are outside scope. |
+| Overrun | For a measurement in progress past its end, the head accepts the end its tester expects, sets another, or marks the end unknown. An approved end holds the machine until then and recalculates the department's plan; an unknown end holds it until the measurement is finished, and orders that need the machine are not yet assessable. Scheduled bookings never move by themselves. |
 | Disruption | Downtime, an unavailable room or approved leave returns affected not-started bookings to the plan and notifies the head for reassignment or authorized claiming. Replan only on another machine linked to the same method. A machine that breaks down or loses calibration during a booking ends it; the head assesses the interrupted result as usable, needing a retest or needing more sample. A retest is a new result with a new booking. |
 
 Acceptance criteria:
@@ -75,6 +78,7 @@ Acceptance criteria:
 - A tester proposing a slot notifies the head of the department.
 - A testing task whose tester proposed a slot shows in the department queue of the head and the Lab Head, and leaves it once the booking is approved or returned to the plan; other testers do not see it there.
 - An infeasible proposed booking cannot be approved: it stays proposed for the head's review, with its sample test flagged at risk.
+- Approving the expected end of a measurement past its end lets the plan place work on its machine from that end; marking it unknown keeps the machine held, and an order that needs it answers In time as not yet assessable.
 - A tester cannot approve their own booking, and nobody but the head or the Lab Head reserves a proposed booking.
 - Reassigning a task to another person or department without a reason is refused; the reason is kept on the task.
 - Moving a testing task out of the department of its way of testing is refused, in the assign dialog, on the phone and by any other write.
@@ -209,6 +213,38 @@ Acceptance criteria:
 - Department filtering applies to all six measures and the underlying records.
 - The Lab Head can compare the same period across departments.
 - A test due in March and still open at the end of May counts as overdue in March, April and May.
+
+### 7. Operations board (US-HD22)
+
+Follows [Operations board](../../../specs/scheduling.md#operations-board).
+
+| Rule | Description |
+| --- | --- |
+| Department board | The Tasks app opens on the department's board: its machines with their bookings, state and maintenance, its tests that are urgent, at risk, due soon or past due, and the results, file versions and bookings waiting for the head's approval. |
+| Filters | The head filters the board by tester. |
+
+Acceptance criteria:
+
+- The head's board shows the bookings of every tester of the department with their tester.
+- A machine past the end of its booking shows past its end until its result is entered or its measurement is marked finished.
+- Filtering by a tester shows only that tester's bookings and tests.
+
+### 8. Lab workload, schedule diff and booking preview (US-HD23)
+
+Follows [Machine status and lab workload](../../../specs/scheduling.md#machine-status-and-lab-workload).
+
+| Rule | Description |
+| --- | --- |
+| Lab workload | The head sees the department's machines, testers and bookings on a timeline by machine or tester, idle rows included, with each machine's live state and its shared runs as one bar. |
+| Schedule diff | A plan revision of the department shows each move from its old slot to its new one, safe, at risk or in conflict. A booking of another department on the same machine shows only that the machine is taken. |
+| Booking preview | Book Machine says whether the chosen slot is free, joins a run, would pass the internal due date or is not free, and offers the earliest free start. |
+
+Acceptance criteria:
+
+- The Lab Workload by tester lists a tester of the department with no booking in the period.
+- A booking of another department on a machine of the diff shows no sample, parameter or tester.
+- Choosing a machine under repair in Book Machine says the slot is not free.
+- Choosing a slot that ends after the internal due date says the test would finish after it.
 
 ## III. Related documents
 

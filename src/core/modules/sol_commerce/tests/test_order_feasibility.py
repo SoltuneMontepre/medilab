@@ -86,6 +86,18 @@ class TestOrderFeasibility(OrderCase):
         self.assertEqual((answers["can_perform"], answers["in_time"]), (ANSWER_UNKNOWN, ANSWER_UNKNOWN))
         self.assertIn("pickup day", answers["can_perform_reason"])
 
+    def test_a_package_whose_parameters_all_have_ways_is_assessable(self):
+        order = self.make_quotable_order([(self.package_product, 1)])
+        order.write({"expected_collection_date": date(2026, 10, 12), "requested_date": date(2026, 10, 30)})
+        package_line = order.product_line_ids.filtered(lambda line: not line.linked_line_id)
+        self.assertTrue(package_line._package_parts())
+        self.assertTrue(all(part._resolved_ways() for part in package_line._package_parts()))
+
+        answers = self.answers(order)
+
+        self.assertFalse(order._incomplete())
+        self.assertEqual((answers["can_perform"], answers["in_time"]), (ANSWER_YES, ANSWER_YES))
+
     def test_a_sent_quotation_answers_for_its_expected_return_date_which_the_answer_does_not_move(self):
         order = self.order()
         order.with_user(self.sales).action_send_quotation()
@@ -131,6 +143,19 @@ class TestOrderFeasibility(OrderCase):
         message = str(refusal.exception)
         for name in (self.parameter.name, self.pair.display_name, self.method.name, self.machine.name):
             self.assertNotIn(name, message)
+
+    def test_a_priority_request_on_an_incomplete_order_is_refused_with_what_is_missing(self):
+        order = self.order(requested=date(2026, 10, 13))
+        order.expected_collection_date = False
+        order.priority_request = "requested"
+
+        with self.assertRaises(UserError) as refusal:
+            order.with_user(self.sales).action_accept_priority()
+
+        message = str(refusal.exception)
+        self.assertEqual(message, order._incomplete())
+        self.assertIn("pickup day", message)
+        self.assertEqual(order.priority_request, "requested")
 
     def test_a_priority_order_picked_up_after_its_date_is_not_in_time(self):
         # The laboratory could finish on Monday, but the sample is only picked up on Thursday.

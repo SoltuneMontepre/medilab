@@ -241,8 +241,8 @@ class ProductTemplate(models.Model, ProductTemplateBase):
         }
 
     def _package_extras(self):
-        """The parameter products on sale that a customer can add to the package, by name; a customer only those they
-        can order."""
+        """The parameter products on sale that can be added to the package, by name: those that can be ordered on a
+        sample type every parameter of the package can be ordered on."""
         self.ensure_one()
         extras = self.sudo().search(
             Domain("sale_ok", "=", True)
@@ -250,9 +250,13 @@ class ProductTemplate(models.Model, ProductTemplateBase):
             & Domain("parameter_id", "not in", self.service_package_id.line_ids.parameter_id.ids),
             order="name",
         )
-        if self.env.user.share:
-            extras = extras.filtered(lambda extra: extra.parameter_id._orderable_on_any())
-        return extras
+        shared = self._orderable_sample_types()
+        return extras.filtered(
+            lambda extra: any(
+                not extra.parameter_id._order_refusal(sample_type) and extra.parameter_id._offered_ways(sample_type)
+                for sample_type in shared
+            )
+        )
 
     @api.model
     def catalog_filters(self):

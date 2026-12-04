@@ -50,4 +50,6 @@ class TaskCollectionMobile(models.Model, TaskCollectionMobileBase):
     def _mobile_actions(self):
         actions = super()._mobile_actions()
         actions["arrive"] = self.can_confirm_arrival
+        # Samples a signed record lists are received by their arrival, not left collecting by a finished task.
+        actions["done"] = actions["done"] and not self.awaits_arrival
         return actions

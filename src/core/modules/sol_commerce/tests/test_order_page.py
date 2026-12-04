@@ -4,6 +4,7 @@ from odoo.tests import tagged
 from odoo.tools.misc import format_date
 
 from .portal_case import PortalCase
+from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_REPORT
 from odoo.addons.sol_laboratory.constants.notifications import VIETNAM_ZONE
 
 
@@ -61,3 +62,55 @@ class TestOrderPage(PortalCase):
         # The draft's return date is only an estimate, which the cart does not show either.
         self.assertTrue(draft.committed_date)
         self.assertNotIn("Expected return date", self.dates(draft))
+
+    def test_quotation_action_sits_with_the_grouped_actions(self):
+        order = self.sent_order()
+
+        tree = self.tree(f"/orders/{order.id}")
+
+        actions = self.find(tree, "//div[@id='order_actions']")[0]
+        quotation_links = self.find(actions, f".//a[@href='/orders/{order.id}/quotation']")
+        self.assertEqual(len(quotation_links), 1)
+        self.assertIn("btn-primary", (quotation_links[0].get("class") or ""))
+
+    def test_cancellation_request_shows_its_selection_label(self):
+        order = self.make_order([(self.lead_product, 1)], status="confirmed", user_id=self.sales.id)
+        order.with_user(self.portal).action_request_cancellation("Wrong sample")
+
+        page = self.page(f"/orders/{order.id}")
+
+        self.assertIn("Requested", page)
+        self.assertNotIn("Cancellation: requested", page)
+
+    def test_order_summary_shows_collection_details_and_salesperson(self):
+        order = self.make_order(
+            [(self.lead_product, 1)],
+            status="claimed",
+            user_id=self.sales.id,
+            collection_method="pickup",
+            collection_address="12 Le Loi",
+        )
+
+        page = self.page(f"/orders/{order.id}")
+
+        self.assertIn("12 Le Loi", page)
+        self.assertIn(self.sales.name, page)
+
+    def test_order_sidebar_links_posted_invoices_and_issued_reports(self):
+        order = self.make_confirmed_order()
+        invoice = order._draft_final_invoice()
+        invoice.action_post()
+        report = self.env[MODEL_TEST_REPORT].create(
+            {
+                "code": "00001.2612/KQ-VTT",
+                "request_id": order.test_request_id.id,
+                "status": "issued",
+                "language": "vi",
+                "issued_at": datetime(2026, 12, 3, 9, 0),
+            }
+        )
+
+        tree = self.tree(f"/orders/{order.id}")
+
+        self.assertTrue(self.find(tree, f"//a[@href='/my/invoices/{invoice.id}']"))
+        self.assertTrue(self.find(tree, f"//a[@href='/my/test-reports/{report.id}/download']"))

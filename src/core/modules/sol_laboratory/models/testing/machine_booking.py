@@ -29,7 +29,6 @@ from odoo.addons.sol_laboratory.constants.scheduling import (
     SCHEDULING_CONTEXT,
     SCHEDULING_TOKEN,
 )
-from odoo.addons.sol_laboratory.models.testing.sample_test import OPEN_STATUSES as OPEN_TEST_STATUSES
 from odoo.addons.sol_laboratory.services.record_id import persisted_ids
 from odoo.addons.sol_laboratory.services.translations import in_every_language
 
@@ -50,6 +49,10 @@ SCHEDULER_FIELDS = frozenset(
 # ponytail: a test without a due date is fitted within this many days; give it a due date to plan further ahead.
 HORIZON_DAYS = 30
 SIMULATION_PRELOAD_CONTEXT = "_medilab_simulation_preload"
+
+
+# Until when a measurement past its end holds its machine when no estimate of its end is approved.
+HELD_INDEFINITELY = datetime.max
 
 
 def held_past_end(now):
@@ -76,7 +79,7 @@ class SimulationPreload(NamedTuple):
 
     window: tuple[datetime, datetime]
     usable_until: dict[int, datetime]
-    held_machines: set[int]
+    held_machines: dict[int, datetime]
     closures: Any
     working: dict[int, list[tuple[datetime, datetime]]]
     busy: Any
@@ -228,10 +231,8 @@ class MachineBooking(models.Model, MachineBookingBase):
         priority = fields.Selection(related="sample_test_id.priority")
         # True when the sample test is at risk of missing its internal due date.
         at_risk = fields.Boolean(related="sample_test_id.at_risk")
-        # Steps of the testing method of the sample test's way of testing, which the person follows.
-        method_step_ids = fields.One2many(
-            related="sample_test_id.parameter_method_id.method_id.step_ids", string="Method Steps"
-        )
+        # Steps of the testing method the booking books, which the person follows.
+        method_step_ids = fields.One2many(related="method_id.step_ids", string="Method Steps")
         # Hours all the method's steps take, such as ashing before the measurement; the booking holds only the machine.
         method_hours = fields.Float(string="Method Takes (hours)", compute="_compute_method_hours", digits=(16, 1))
         # Calendar events booking the locations of the method's steps for this booking.
@@ -716,7 +717,7 @@ class MachineBooking(models.Model, MachineBookingBase):
 
         A running booking keeps running for the new assignee. One not yet running returns to its department's plan for a
         slot in the new assignee's working time, or without a tester when the task goes back to a queue. For a newly
-        assigned test, check that a machine can finish it in time, and suggest outsourcing it when none can.
+        assigned test whose sample its department has not received, check that it can finish in time, as the plan does.
         """
         for task in tasks.sudo().filtered_domain(self.env[MODEL_TASK]._testing_domain()):
             bookings = task.booking_ids._open()
@@ -732,11 +733,16 @@ class MachineBooking(models.Model, MachineBookingBase):
                     "previous_start": False,
                 }
             )
-            if not bookings and task.assignee_id:
-                test = self.env[MODEL_SAMPLE_TEST].sudo().browse(task.document_id)
-                # A test not received by its department is not in the plan yet: tell now whether a machine can finish it.
-                if test.status in OPEN_TEST_STATUSES:
-                    test.outsourcing_suggested = not self._recommend(test, task.assignee_id, task.department_id)
+            if bookings:
+                continue
+            test = self.env[MODEL_SAMPLE_TEST].sudo().browse(task.document_id)
+            # A test not received by its department is not in the plan yet: tell now whether it can finish in time.
+            # A test that awaits no booking, such as one whose result is corrected, keeps its outsourcing suggestion.
+            if task.assignee_id and test._awaits_plan() and test._booking_refusal():
+                found = self._recommend(test, task.assignee_id, task.department_id)
+                self._flag_no_slot(test, task.assignee_id, task.department_id, found)
+            elif test.tester_not_free:
+                test.tester_not_free = False
         self._plan(tasks.sudo().department_id)
 
     @api.model

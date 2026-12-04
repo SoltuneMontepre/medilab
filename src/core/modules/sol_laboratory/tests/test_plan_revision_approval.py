@@ -6,8 +6,8 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
 from .assertions import assert_instance
-from .plan_revision_case import AFTERNOON, THURSDAY, TUESDAY, WEDNESDAY, PlanRevisionCase
-from odoo.addons.sol_laboratory.constants.models import MODEL_PLAN_REVISION
+from .plan_revision_case import AFTERNOON, RUN, THURSDAY, TUESDAY, WEDNESDAY, PlanRevisionCase
+from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_METHOD, MODEL_PLAN_REVISION
 
 
 @freeze_time(TUESDAY)
@@ -107,7 +107,7 @@ class TestPlanRevisionApproval(PlanRevisionCase):
         with self.assertRaisesRegex(UserError, "No move waits for your approval"):
             revision.with_user(self.head.user_id).action_approve()
 
-    def test_a_slot_taken_meanwhile_refuses_the_whole_revision(self):
+    def test_a_slot_taken_meanwhile_applies_nothing_and_the_plan_is_recalculated(self):
         revision = self.two_department_revision()
         revision.with_user(self.head.user_id).action_approve()
         # Another booking takes the microbiology machine at the new time before its head approves.
@@ -115,10 +115,41 @@ class TestPlanRevisionApproval(PlanRevisionCase):
         taken = self.booked(other, self.microbiologist)
         taken._set({"starts_at": WEDNESDAY, "ends_at": WEDNESDAY + timedelta(minutes=45)})
 
-        with self.assertRaisesRegex(UserError, "was taken meanwhile"):
-            revision.with_user(self.microbiology_head.user_id).action_approve()
+        action = revision.with_user(self.microbiology_head.user_id).action_approve()
 
-        self.assertEqual((revision.status, self.z.starts_at, self.m.starts_at), ("proposed", WEDNESDAY, AFTERNOON))
+        assert isinstance(action, dict)
+        self.assertEqual(action["params"]["type"], "warning")
+        self.assertEqual((revision.status, self.z.starts_at, self.m.starts_at), ("cancelled", WEDNESDAY, AFTERNOON))
+
+    def test_a_revision_whose_moved_booking_started_meanwhile_is_replaced_by_the_recalculation(self):
+        self.urgent_arrives()
+        self.record_overtime()
+        stale = self.open_revision()
+
+        # Z's start passes before the head approves, so Z can no longer move.
+        with freeze_time(WEDNESDAY + timedelta(minutes=5)):
+            action = stale.with_user(self.head.user_id).action_approve()
+
+        assert isinstance(action, dict)
+        self.assertEqual((action["params"]["type"], stale.status), ("warning", "cancelled"))
+        self.assertEqual((self.z.starts_at, self.y.starts_at), (WEDNESDAY, AFTERNOON))
+
+    def test_a_booking_that_keeps_its_start_but_takes_the_length_of_its_interval_moves(self):
+        # GC-01 now measures 2 samples at a time: Z and W fill Wednesday morning, and Y was booked for 30 minutes.
+        self.env[MODEL_MACHINE_METHOD].search([("machine_id", "=", self.fast.id)]).capacity = 2
+        w = self.booked(self.committed())
+        w._set({"starts_at": WEDNESDAY, "ends_at": WEDNESDAY + RUN})
+        self.y._set({"ends_at": AFTERNOON + timedelta(minutes=30)})
+        self.urgent_arrives()
+        revision = self.open_revision()
+
+        moves = {move.booking_id: (move.starts_at, move.ends_at) for move in revision.move_ids}
+        self.assertEqual(moves.get(self.y), (AFTERNOON, AFTERNOON + RUN))
+
+        revision.with_user(self.head.user_id).action_approve()
+
+        self.assertEqual(revision.status, "applied")
+        self.assertEqual((self.y.starts_at, self.y.ends_at), (AFTERNOON, AFTERNOON + RUN))
 
     def test_rejecting_a_revision_keeps_every_booking_and_the_same_recalculation_is_not_proposed_again(self):
         x_test, x = self.urgent_arrives()

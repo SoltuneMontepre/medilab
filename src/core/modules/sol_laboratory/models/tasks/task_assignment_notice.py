@@ -26,11 +26,13 @@ class TaskAssignmentNotice(models.Model, TaskAssignmentNoticeBase):
     def write(self, vals):
         before = {task: task.assignee_id for task in self} if "assignee_id" in vals else {}
         result = super().write(vals)
-        self.filtered(lambda task: task in before and task.assignee_id != before[task])._notify_assignee()
+        moved = self.filtered(lambda task: task in before and task.assignee_id != before[task])
+        moved._notify_assignee(with_reason="reassign_reason" in vals)
         return result
 
-    def _notify_assignee(self):
-        """Tell the assignee of each task that another person assigned it to them. Loading data tells nobody."""
+    def _notify_assignee(self, with_reason=False):
+        """Tell the assignee of each task that another person assigned it to them, and why when the write moved it with a
+        reason. Loading data tells nobody."""
         if self.env.su:
             return
         for task in self.sudo():
@@ -56,14 +58,24 @@ class TaskAssignmentNotice(models.Model, TaskAssignmentNoticeBase):
             stamp = fields.Datetime.to_string(fields.Datetime.now())
             env = staff_env(task.env, assignee.user_id)
             name = task.with_env(env).name
+            reason = with_reason and task.reassign_reason
             self.env[MODEL_MAIL_MESSAGE].raise_event(
                 EVENT_TASK_ASSIGNED,
                 task,
                 f"task:{task.id}:assigned:{assignee.id}:{stamp}",
-                lambda env, task=task: env._(
-                    "%(person)s assigned you %(task)s.",
-                    person=task.assigned_by_id.name,
-                    task=task.with_env(env).name,
+                lambda env, task=task, reason=reason: (
+                    env._(
+                        "%(person)s assigned you %(task)s. Reason: %(reason)s",
+                        person=task.assigned_by_id.name,
+                        task=task.with_env(env).name,
+                        reason=reason,
+                    )
+                    if reason
+                    else env._(
+                        "%(person)s assigned you %(task)s.",
+                        person=task.assigned_by_id.name,
+                        task=task.with_env(env).name,
+                    )
                 ),
                 subject=name,
                 partners=assignee.user_id.partner_id,

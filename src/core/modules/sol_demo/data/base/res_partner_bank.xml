@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- The laboratory's bank account, which the portal shows with its VietQR code for bank transfers. -->
+    <record id="demo_res_partner_bank_company" model="res.partner.bank">
+        <field name="partner_id" ref="base.main_partner" />
+        <field name="account_number">0071000123456</field>
+        <field name="bank_name">Vietcombank</field>
+        <field name="bank_bic">BFTVVNVX</field>
+        <field name="proxy_type">bank_acc</field>
+        <field name="proxy_value">0071000123456</field>
+        <field name="allow_out_payment" eval="True" />
+    </record>
+</odoo>

@@ -170,10 +170,16 @@ describe("WF-02 Sample reception and handover", () => {
         expect(read.status).to.equal("assigned");
         expect(read.planned_start).to.equal(false);
       });
+      step("Staff open the task from their tasks: it opens the test request, which offers the collection's actions");
+      cy.visit("/odoo/my-tasks");
+      search(task.name);
+      cy.contains(".o_data_row", task.name).click();
+      cy.get(".o_field_widget[name=code]").should("contain.text", request.code);
+      cy.contains(".o_statusbar_buttons button", "Samples Arrived").should("not.exist");
       step("Staff start the collection when they leave for the customer's site");
-      cy.openRecord(task);
       cy.contains(".o_statusbar_buttons button", "Start Collection").click();
       cy.contains(".o_statusbar_buttons button", "Samples Arrived").should("be.visible");
+      cy.contains(".o_statusbar_buttons button", "Handover Record").should("be.visible");
       for (const each of request.samples) {
         cy.readRecord(each, ["status"]).its("status").should("eq", "collecting");
       }
@@ -237,6 +243,7 @@ describe("WF-02 Sample reception and handover", () => {
           );
           // The last sample received finishes the collection task.
           cy.readRecord(task, ["status"]).its("status").should("eq", "done");
+          cy.contains(".o_statusbar_buttons button", "Samples Arrived").should("not.exist");
         });
       });
     });

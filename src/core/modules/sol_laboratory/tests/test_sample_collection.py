@@ -68,6 +68,7 @@ class TestSampleCollection(RequestCase):
         self.env[MODEL_TASK_TYPE].search([("code", "=", SAMPLE_COLLECTION_CODE)]).write(
             {"route": "role", "role_id": role.id}
         )
+        self.request.action_confirm()
         sample = self.sample.with_user(self.staff.user_id)
         sample.action_receive("50 mL", "insufficient")
 

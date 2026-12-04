@@ -1,6 +1,6 @@
 # Scheduling
 
-Stories: US-T01, US-T02, US-T03, US-T19, US-T20, US-T21, US-T31, US-T32, US-HD03, US-HD04, US-HD05, US-HD09, US-HD12, US-HD14, US-HD19, US-HD20, US-HD21, US-LH04, US-S26
+Stories: US-T01, US-T02, US-T03, US-T19, US-T20, US-T21, US-T31, US-T32, US-T33, US-HD03, US-HD04, US-HD05, US-HD09, US-HD12, US-HD14, US-HD19, US-HD20, US-HD21, US-HD22, US-HD23, US-LH04, US-LH10, US-LH11, US-S26
 
 ## Goal
 
@@ -22,7 +22,7 @@ Plan every received sample test of a department on the people, machines and room
 | One tester at a time | A tester is never reserved for two bookings whose intervals overlap, except bookings sharing one machine interval. Reserving a booking, by an approval, a plan revision or a reschedule, locks its machine and then its tester before checking, so two reservations of one tester at the same time cannot both succeed, whichever machines they use. |
 | Booking for a tester | The head books a proposed booking in one step: they choose an authorized tester of the department, a machine linked to its testing method and a start. The task is assigned to that tester, with a reason when it moves from another assignee, the booking is put in that slot and approved, all together or nothing. |
 | Proposing | The tester of a proposed booking puts it in a slot and on a machine of their choice, as the head may; the booking stays proposed and pinned. A slot the tester proposes sends the `machine_booking.proposed` notification to the head of the department, and its task waits in the department queue of whoever may approve it until the booking is approved or returned to the plan. |
-| Feasible booking | A proposed booking is feasible when its slot and the steps in its locations finish by the sample test's internal due date. Its planned finish is the later of the end of its slot and the end of its last step in a location. An infeasible booking, one the plan found no such slot for, cannot be approved and goes to the head's review: it stays proposed and the plan flags its sample test at risk and suggests outsourcing it. |
+| Feasible booking | A proposed booking is feasible when its slot and the steps in its locations finish by the sample test's internal due date. Its planned finish is the later of the end of its slot and the end of its last step in a location. An infeasible booking, one the plan found no such slot for, cannot be approved and goes to the head's review: it stays proposed and the plan flags its sample test at risk and suggests outsourcing it. When only the task's assignee has no free time before the due date and another authorized person of the department has a slot, the plan flags the assignee as not free instead of suggesting outsourcing, for the head to assign another tester or plan OverTime. |
 | Eligibility | A sample test can be booked only once its sample is received by its department, is not held for the customer's agreement and is not cancelled. The tester must be on the Lab Head's authorization list for its parameter. |
 | Machine conditions | A machine booking needs valid calibration and cannot end after the machine's calibration validity. Planned maintenance reserves machine time; overdue maintenance blocks new bookings until completion. A machine under repair or retired gets no booking. |
 
@@ -39,6 +39,17 @@ A machine that takes several samples in one load, such as an ICP-MS with an auto
 A booking holds its machine until the tester submits its result or marks the measurement finished, whichever comes first, which frees the machine early. Entering a draft result starts the measurement of a booking not started yet. Bookings sharing the interval free their places one by one. A machine is busy from the start of a booking on it until every booking sharing that interval has its result submitted, its measurement marked finished or is cancelled, and available otherwise. Busy is not unavailability: it returns no booking to the plan. A way that needs no machine has no machine to mark. When a booking's end passes without either, the machine stays held, the next bookings on it are flagged at risk, and the tester and the head of department are notified; nothing moves by itself.
 
 A measurement in progress past its end keeps its machine from taking a new booking until its result is entered or it is marked finished. The scheduled job `machine_bookings.overrun` checks every 15 minutes for scheduled and in-progress bookings past their end and sends the mandatory `machine_booking.overrun` notification once for each end: to the testers and heads of the booking and of the next bookings on its machine, the bookings of the earliest later interval, which the notification names as at risk. The booking's form says its end has passed, and the form of each scheduled booking on a held machine says it is at risk.
+
+A measurement past its end is managed as an overrun, so that the plan and the answers for Sales hold its machine only as long as the laboratory expects it to run:
+
+| Overrun state | Description |
+| --- | --- |
+| Overdue | The overrun job found the measurement in progress past its end, or past the end the head approved. The machine is held with no end. |
+| Awaiting review | The tester reported when the measurement is expected to end, or that they cannot tell, with an optional note. The head of department is notified with `machine_booking.overrun`. The machine is held with no end until the head decides. |
+| Extended | The head accepted the tester's estimate or set one, later than now. The plan and the feasibility check hold the machine until that end and place work on it from then; the department's plan is recalculated at once. When that end passes and the measurement still runs, it is overdue again and notified again. |
+| Unknown | The head found no reliable estimate. The machine is held with no end until the measurement is finished. |
+
+Quick picks in the estimate dialog fill an end 1 hour, 2 hours, 4 hours or 1 day from now, on a slot boundary. The tester of the booking reports; the head of department, who may edit the booking, accepts, sets an estimate or marks the end unknown, and an estimate the head enters is approved at once. Entering the result or marking the measurement finished frees the machine whatever the state. A scheduled booking on the held machine never moves by itself: only the plan's proposed bookings, and a plan revision the head approves, take the new end into account. Whether the tester is held with the machine is an [open question](../../questions/laboratory.md#scheduler).
 
 ### Missing the start
 
@@ -85,7 +96,7 @@ The scheduled job `machine_bookings.combine_runs` makes these calculations. Each
 | Rule | Description |
 | --- | --- |
 | Before the task is taken | A person of the department authorized for the parameter sees, on the queued task and its sample test, the proposed slot's start and end, its machine and how many samples its interval holds, marked as proposed and reserving nothing, to be worked out again for them when they take it. Other testers see no slot. |
-| Once the task is assigned or claimed | The plan works the slot out again on the assignee's working time, OverTime and leave. The assignee sees it, marked proposed until the head approves it; claiming shows the new slot at once. |
+| Once the task is assigned or claimed | The plan works the slot out again on the assignee's working time, OverTime and leave. The assignee sees it, marked proposed until the head approves it; claiming shows the new slot at once. When the plan finds no slot for the assignee by the due date, the sample test says whether the assignee is not free or no one can finish it in time, as in [Feasible booking](#bookings). |
 | A changed slot | When a recalculation moves the proposed slot of an assigned task, the task and the sample test show that the slot changed, with the previous start, until the booking is approved or moves again, and the assignee gets one in-app notification for each change, `machine_booking.proposal_moved`. A queued task's slot changes without a notification. |
 | What it shows | The sample's lab code, the parameter, the machine and the times. Never the customer or the customer's name for the sample. |
 | Rights | Seeing a slot or claiming a task gives no right to read other bookings, approve a booking or read a plan revision. |
@@ -121,7 +132,7 @@ A booking the head places or moves by hand is pinned: plan revisions do not move
 
 A department's plan has a revision when it holds a proposed booking of urgent work and the recalculation moves a scheduled booking that has not started. The recalculation places the urgent bookings and those scheduled bookings one at a time in priority order, each in the earliest free slot of its own testing method, a scheduled booking staying in its slot while that is free, so urgent work takes only the slots it needs and the bookings it displaces move on in turn. A running or pinned booking stays where it is. A move held back stays where it is too, and the calculation starts again without it, so a revision may hold back several moves. Where a pinned booking stands in the way, the revision reports a conflict: the move the plan would make if the booking were not pinned, which is never applied.
 
-Each head approves the moves of their department, the person who may edit its bookings, as for approving a booking. The revision is applied once every move to approve is approved, exactly once even when the last two heads approve at the same time. Applying checks again that each booking is still scheduled on the machine and in the interval the revision moves it from, that its tester is still authorized and free, and that each new slot is free and fit to use; otherwise nothing is applied. The bookings then leave their slots and take their new ones together, their testers are notified with `machine_booking.moved`, and the plan is recalculated so that the urgent work takes the slot it needed. The held-back moves and conflicts stay in the revision's record. A head who rejects the revision leaves the bookings in their slots; the same recalculation is not proposed again, any other is. A newer recalculation cancels a revision not yet applied, so each department has one open revision. Sales reads no plan revision: the order and its test request show how many of their tests a revision holds back for the customer's agreement and the day the last would finish, never a machine, tester or time; changing the expected return date of the test request recalculates the plan: the move is proposed in a new revision once it fits. Recording, changing or deleting OverTime recalculates the plans of the testers' departments.
+Each head approves the moves of their department, the person who may edit its bookings, as for approving a booking. The revision is applied once every move to approve is approved, exactly once even when the last two heads approve at the same time. Applying checks again that each booking is still scheduled on the machine and in the interval the revision moves it from, that its tester is still authorized and free, and that each new slot is free and fit to use; otherwise nothing is applied, and the plan is recalculated at once: a revision it changes is replaced by the new one for approval. A booking that keeps its start but takes an interval of another length, such as when the length of its machine and method changed, moves too. The bookings then leave their slots and take their new ones together, their testers are notified with `machine_booking.moved`, and the plan is recalculated so that the urgent work takes the slot it needed. The held-back moves and conflicts stay in the revision's record. A head who rejects the revision leaves the bookings in their slots; the same recalculation is not proposed again, any other is. A newer recalculation cancels a revision not yet applied, so each department has one open revision. Sales reads no plan revision: the order and its test request show how many of their tests a revision holds back for the customer's agreement and the day the last would finish, never a machine, tester or time; changing the expected return date of the test request recalculates the plan: the move is proposed in a new revision once it fits. Recording, changing or deleting OverTime recalculates the plans of the testers' departments.
 
 For example, GC-01 has two 4-hour intervals on Wednesday. Z holds the morning and Y the afternoon; both are normal tests with the expected return date Friday, so both have the internal due date Wednesday. On Tuesday at 16:00, urgent sample X arrives with the same dates. The revision proposes X on Wednesday morning, Z on Wednesday afternoon and Y on Thursday morning. Y's move passes its internal due date, so it is held back and Sales asks Y's customer for a new date. Recalculated without moving Y, X could take only Z's morning and Z would have to go to Thursday morning, past its own internal due date, so Z's move is held back too. GC-01 has no Wednesday interval left, so X gets Thursday morning and is flagged at risk. The head of chemistry records OverTime for the tester on Wednesday from 17:00 to 21:00; the recalculated revision puts X in the morning, Z in the afternoon and Y in the evening, all before Wednesday's end, and the head approves it without asking any customer.
 
@@ -133,7 +144,7 @@ The due date check of one sample test and one date answers in this order, on its
 
 | Step | Description |
 | --- | --- |
-| Free slot | The earliest slot of the agreed way, with its tester, machine when needed and every room of its steps, that ends by the date, as the plan would place it. A scheduled booking of the test itself that ends later does not hold its machine. A measurement already running keeps its end: it decides the answer. |
+| Free slot | The earliest slot of the agreed way, with its tester, machine when needed and every room of its steps, that ends by the date, as the plan would place it. A scheduled booking of the test itself that ends later does not hold its machine. A measurement already running keeps its end: it decides the answer. A measurement past its end holds its machine until the end the head approved; without one, the check finds no slot on that machine. |
 | Simulated moves | Without a free slot, the check takes the earliest slot there would be if the department's scheduled bookings that have not started moved, and lifts the fewest of them, in start order, that stand on its tester, machine or rooms. It places the test there and each lifted booking again, in priority order, in its earliest free slot. The date is feasible only when every lifted booking still ends by its own internal due date; it lists them with their new slots. Nothing moves until a plan revision is approved. |
 | Reasons | When neither works, the check says what keeps the test from finishing by the date: it has passed, a measurement runs past it, the earliest free slot ends after it, the tester is not free before it, or moving a booking would pass that booking's own due date. |
 | Earliest feasible date | The end of the earliest company-local day, within 30 days, by which one of the steps works. |
@@ -160,6 +171,7 @@ Each answer is yes, no or not yet assessable. When it is not yes, the order give
 | In time | The promised date has passed | Agree a new date with the customer |
 | Not yet assessable | The order is incomplete: a line without a sample type or a way of testing, or no pickup day | Complete the order |
 | Not yet assessable | The laboratory's data is incomplete: a way without a standard turnaround | Ask the administrator |
+| Not yet assessable | A machine the order needs, with no free slot elsewhere, is held by a measurement past its end without an end the head approved | Ask the head of department |
 
 | Rule | Description |
 | --- | --- |
@@ -188,6 +200,36 @@ The head records planned OverTime for a tester, an outside-hours interval and a 
 
 The calibration, maintenance and recent-repair warning windows are three independent settings, each 7 days by default. They warn when planning or starting within the window and never allow a blocked booking. A booking warns when it ends within the calibration window before the end of its machine's calibration date or within the maintenance window before the end of its maintenance due date, and when it starts within the recent-repair window after the day of the machine's latest repair; the booking's form shows the warning. A window of 0 days turns its warning off. Returning a machine to in use after a repair requires a calibration or maintenance record dated after the repair.
 
+### Operations board
+
+The Tasks app opens on the operations board, the live view of the testing work. A tester sees their own work, a head of department their department's and the Lab Head the whole laboratory's. Someone with none of these opens on their tasks.
+
+| Rule | Description |
+| --- | --- |
+| Today | A tester's board lists what they do today in order of time: the bookings to start, to run and to finish, and their tests past due or at risk that have no booking yet. |
+| Methods to prepare | A tester sees the testing methods of their bookings in the next 7 days, each with its samples, its first start, its machine and its steps. |
+| Machine bookings | A timeline shows the machines over a day, three days or a week, from 7:00 to 19:00, with their bookings, their maintenance and the time they cannot be used. Each machine shows its state: free and until when, running, past its end, in maintenance, calibration overdue or under repair. A tester sees their department's machines and those of their bookings, their own first. A booking outside the person's own scope shows only that the machine is taken, never its sample, parameter or tester. |
+| Week | A tester sees their next 7 days day by day: their bookings and the due dates of their tests. |
+| Deadlines | The board lists the tests most pressing first: urgent, then at risk, then by due date; or by due date alone. A tester sees their own tests; a head sees the department's tests that are urgent, at risk, due soon or past due. The Lab Head also sees each department's load today: its runs, the hours booked, the testers busy and its pressing tests. |
+| Filters | A search finds a sample code, parameter, method, machine or tester, with or without Vietnamese accents. Filters show only what is running, past its end, missed its start, past due, at risk or urgent. A head filters by tester, the Lab Head by department too. |
+| Details | Selecting a booking, a test or a machine shows its details beside the board: its times, warnings and method steps, and the machine's coming runs and maintenance. From there it opens the record or the machine schedule. |
+| Work | The board links to the person's open and overdue tasks, the tasks they can claim, and the results, laboratory file versions and bookings waiting for their approval. |
+| Live | The board reads everything at one moment and reads it again every minute. It stores nothing: a machine's state and when it is free are worked out from its bookings and services each time. |
+
+### Machine status and lab workload
+
+The Schedule menu shows **Machine Status** and **Lab Workload** to those who read machine bookings. Testers see a machine's live status on its form and in its list. Sales and anyone else outside testing see the machines without their live status.
+
+| Rule | Description |
+| --- | --- |
+| Live status | Each machine shows one state, worst first: past its end, running, in maintenance, calibration overdue, under repair, available or retired. It also shows the runs on it now as method and samples of capacity, when it is next free after its runs, the scheduled runs that follow them and its downtime, and its next run. The state can be filtered as available, busy, past its end or out of use. |
+| Service warning | A machine whose calibration or maintenance is overdue, or due within 14 days, says so on its card and form. |
+| Lab workload | A timeline of the bookings, by machine, by tester or by department, over a day, a week or a month. Every machine, tester or department of the person's scope is a row, idle or not, with its live state. The Lab Head sees the whole laboratory, a head of department the department and a tester only their own machines and self, with no department rows. |
+| Shared runs | Bookings of one method that share a machine and an interval show as one run with its samples of capacity. Selecting it lists its bookings, each opening its record. |
+| Workload filters | Urgent, at risk, past its end, proposed and pinned bookings. |
+| Schedule diff | A plan revision shows its moves on the machines they touch, before and after: each booking's old slot, the slot it takes or would take and an arrow between them. A move is safe, at risk when it is held back or would end past its internal due date, or a conflict when it would move a pinned booking. The diff also shows the other bookings on those machines, their maintenance, the end of their calibration, the laboratory's non-working hours and the testers' OverTime, and counts the urgent bookings, moves, held-back moves, conflicts, deadlines at risk, runs saved and longest shift. A booking the person may not read shows only that its machine is taken. |
+| Booking preview | While a head chooses the tester, machine and start of a booking, the Book Machine dialog says whether the slot is free, joins a run of the same method already booked, would end past the test's internal due date or is not free and why. When it is not free, it offers the earliest free start. It shows the machine's and the tester's bookings around the slot and the machine's downtime. It writes nothing. |
+
 ### Data
 
 The tables are drawn in [laboratory.prisma](../infrastructure/database/laboratory/laboratory.prisma). A department's plan is its proposed bookings and has no table of its own. Whether a machine is busy is worked out from its bookings in progress, including one past its end, and is not stored. A sample test's arrival is when its department received the sample, and its planned finish is the end of its booking.
@@ -196,7 +238,7 @@ The tables are drawn in [laboratory.prisma](../infrastructure/database/laborator
 | --- | --- |
 | `medilab_machine_method` | A machine linked to a testing method, with the booking duration and the capacity in samples |
 | `medilab_parameter_method` | The duration and capacity of a way whose method has no machine |
-| `medilab_machine_booking` | A booking: its sample test, method, tester, interval, machine when needed, state and pinned flag, the authorized tester a proposed slot of an unassigned task holds, and when the plan last moved its proposed slot with the start it had before |
+| `medilab_machine_booking` | A booking: its sample test, method, tester, interval, machine when needed, state and pinned flag, the authorized tester a proposed slot of an unassigned task holds, when the plan last moved its proposed slot with the start it had before, and for a measurement past its end its overrun state, estimated end and note |
 | `calendar_event` | The tester's event of a scheduled booking, and a reservation of each bookable step location |
 | `medilab_plan_revision`, `medilab_plan_revision_move` | A plan revision of a department, whether it makes room for urgent work or combines runs, the runs it saves and whether its calculation continues; each booking it moves, holds back or finds in conflict, with the previous and the new machine and interval, the approving head and the move's state |
 | `medilab_parameter_authorization` | The parameters the Lab Head authorized each person to test |
@@ -204,7 +246,7 @@ The tables are drawn in [laboratory.prisma](../infrastructure/database/laborator
 | `medilab_location_unavailability` | Intervals a location cannot be used |
 | `medilab_machine_service` | Done and planned services, with the downtime a planned maintenance reserves |
 | `medilab_test_request`, `medilab_committed_date_change` | The requested and expected return dates, and each change of the expected return date with the customer's confirmation; the order in E-commerce (`sale_order`) carries both dates while it is quoted |
-| `medilab_sample_test` | The internal due date and the head's override with its reason, the urgent mark with its reason, and the at-risk flag |
+| `medilab_sample_test` | The internal due date and the head's override with its reason, the urgent mark with its reason, the at-risk flag, and whether outsourcing is suggested or its assignee is not free |
 | `medilab_test_result` | The booking a result was measured in, and the head's assessment of an interrupted result |
 
 The three warning windows, the due-soon threshold and the safety margin are settings, and so is whether confirming an order no longer feasible warns or refuses.

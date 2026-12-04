@@ -1,4 +1,5 @@
-import { Component, t, useProps } from "@odoo/owl";
+import { Component, proxy, t, useProps } from "@odoo/owl";
+import { deserializeDateTime } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { percentOf } from "./timeline_utils";
 
@@ -11,6 +12,17 @@ const STATUS_CLASSES = {
   in_progress: "o_timeline_item_forward",
   done: "o_timeline_item_finished",
   cancelled: "o_timeline_item_stopped",
+  proposed: "o_timeline_item_waiting",
+  scheduled: "o_timeline_item_forward",
+};
+const ROW_STATE_CLASSES = {
+  available: "text-bg-success",
+  busy: "text-bg-primary",
+  overrun: "text-bg-danger",
+  maintenance: "text-bg-warning",
+  calibration_overdue: "text-bg-danger",
+  under_repair: "text-bg-warning",
+  retired: "text-bg-secondary",
 };
 
 export class TimelineRenderer extends Component {
@@ -20,8 +32,45 @@ export class TimelineRenderer extends Component {
     openRecord: t.function(),
   });
 
+  setup() {
+    this.state = proxy({ run: null });
+  }
+
   get model() {
     return this.props.model;
+  }
+
+  get perspectives() {
+    const { perspectives, fields } = this.model.meta;
+    if (this.model.hasGroupBy || perspectives.length < 2) {
+      return [];
+    }
+    return perspectives.map((field) => ({ key: field, label: fields[field]?.string || field }));
+  }
+
+  rowStateClass(row) {
+    return ROW_STATE_CLASSES[row.info?.state] || "text-bg-secondary";
+  }
+
+  rowFreeLabel(row) {
+    if (!row.info?.free_at || row.info.state === "available") {
+      return "";
+    }
+    return _t("Free %s", deserializeDateTime(row.info.free_at).toLocaleString(DateTime.DATETIME_SHORT));
+  }
+
+  openItem(item) {
+    if (item.members) {
+      this.state.run = item;
+      return;
+    }
+    this.state.run = null;
+    this.props.openRecord(item.recordId);
+  }
+
+  openMember(member) {
+    this.state.run = null;
+    this.props.openRecord(member.recordId);
   }
 
   get scales() {
@@ -78,13 +127,15 @@ export class TimelineRenderer extends Component {
   }
 
   rowStyle(row) {
-    return `height: ${row.lanes * LANE_HEIGHT + 8}px`;
+    return `min-height: ${row.lanes * LANE_HEIGHT + 8}px`;
   }
 
   itemClass(item) {
     return {
       [STATUS_CLASSES[item.status] || "o_timeline_item_forward"]: true,
       o_timeline_item_point: item.isPoint,
+      o_timeline_item_run: Boolean(item.members),
+      o_timeline_item_overrun: item.status === "in_progress" && item.end < DateTime.local().toMillis(),
       o_timeline_item_overdue: item.deadline && item.deadline < DateTime.local() && !["done", "cancelled"].includes(item.status),
     };
   }
@@ -98,6 +149,9 @@ export class TimelineRenderer extends Component {
 
   itemTooltip(item) {
     const parts = [item.name];
+    if (item.members) {
+      parts.push(...item.members.map((member) => member.name));
+    }
     if (item.subtitle) {
       parts.push(item.subtitle);
     }

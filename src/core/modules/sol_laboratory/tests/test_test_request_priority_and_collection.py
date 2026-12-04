@@ -50,7 +50,7 @@ class TestTestRequestPriorityAndCollection(RequestCase):
         expected_standard_date = requests._date_after_working_days(standard.request_date, 5)
         self.assertEqual(standard.turnaround_days, 5)
         self.assertFalse(standard.priority)
-        self.assertEqual(standard.priority_badge, "standard")
+        self.assertFalse(standard.priority_badge)
 
         urgent = self.standalone_request()
         urgent.requested_date = requests._date_after_working_days(urgent.request_date, 2)
@@ -60,7 +60,7 @@ class TestTestRequestPriorityAndCollection(RequestCase):
         # Manual writes cannot keep priority enabled when the requested date meets standard turnaround.
         urgent.write({"requested_date": expected_standard_date, "priority": True})
         self.assertFalse(urgent.priority)
-        self.assertEqual(urgent.priority_badge, "standard")
+        self.assertFalse(urgent.priority_badge)
 
         # Re-enabling urgency puts the priority request first in default search order.
         urgent.requested_date = requests._date_after_working_days(urgent.request_date, 1)

@@ -6,9 +6,14 @@
         <field name="inherit_id" ref="sol_laboratory.view_medilab_test_request_form" />
         <field name="arch" type="xml">
             <xpath expr="//field[@name='report_recipient_id']" position="before">
-                <field name="report_party_id" placeholder="The customer" />
+                <field
+                    name="report_party_id"
+                    string="Report Made Out To"
+                    placeholder="The customer"
+                    invisible="status != 'draft' and not report_party_id"
+                />
                 <field name="delivery_address" invisible="delivery_method == 'in_person'" />
-                <field name="printed_copies" />
+                <field name="printed_copies" invisible="delivery_method == 'email'" />
             </xpath>
             <xpath expr="//notebook" position="inside">
                 <page string="Customer Request" name="customer_request">

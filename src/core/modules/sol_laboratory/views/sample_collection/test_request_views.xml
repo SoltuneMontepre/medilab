@@ -12,7 +12,6 @@
                     widget="badge"
                     class="o_medilab_priority_badge"
                     decoration-danger="priority_badge == 'priority'"
-                    decoration-muted="priority_badge == 'standard'"
                     optional="show"
                 />
                 <field name="customer_id" />
@@ -40,12 +39,38 @@
             <form duplicate="0">
                 <header>
                     <button
+                        name="action_open_results"
+                        type="object"
+                        string="Review Results"
+                        class="btn-primary"
+                        invisible="status != 'awaiting_approval'"
+                        groups="sol_laboratory.group_permission_test_result_read_all"
+                    />
+                    <button
                         name="action_confirm"
                         type="object"
                         string="Confirm"
                         class="btn-success"
                         invisible="status != 'draft'"
                         groups="sol_laboratory.group_permission_test_request_edit_all"
+                    />
+                    <field name="can_start_collection" invisible="1" />
+                    <field name="can_open_trip_record" invisible="1" />
+                    <field name="can_confirm_collection_arrival" invisible="1" />
+                    <!-- The actions of the collection task of the request that the current user claimed. -->
+                    <button
+                        name="action_start_collection"
+                        type="object"
+                        string="Start Collection"
+                        class="btn-primary"
+                        invisible="not can_start_collection"
+                    />
+                    <button
+                        name="action_open_collection_arrival"
+                        type="object"
+                        string="Samples Arrived"
+                        class="btn-success"
+                        invisible="not can_confirm_collection_arrival"
                     />
                     <button
                         name="%(action_medilab_committed_date_change)d"
@@ -57,11 +82,18 @@
                         groups="sol_laboratory.group_permission_committed_date_change_create_all"
                     />
                     <button
+                        name="action_open_trip_record"
+                        type="object"
+                        string="Handover Record"
+                        class="btn-secondary"
+                        invisible="not can_open_trip_record"
+                    />
+                    <button
                         name="action_print_labels"
                         type="object"
                         string="Print Labels"
                         class="btn-secondary"
-                        invisible="not sample_ids"
+                        invisible="not can_print_labels"
                     />
                     <button
                         name="action_cancel"
@@ -100,23 +132,26 @@
                                 widget="badge"
                                 class="o_medilab_priority_badge"
                                 decoration-danger="priority_badge == 'priority'"
-                                decoration-muted="priority_badge == 'standard'"
                             />
                         </div>
                     </div>
                     <group>
-                        <group>
+                        <group string="Request">
                             <field name="customer_id" readonly="from_order or status != 'draft'" />
-                            <field name="request_date" readonly="from_order or status != 'draft'" />
-                            <field name="requested_date" readonly="id" />
                             <field name="committed_date" readonly="id" />
-                            <field name="turnaround_days" readonly="id" />
+                            <field name="request_date" readonly="from_order or status != 'draft'" />
+                            <field name="requested_date" readonly="id" invisible="id and not requested_date" />
+                            <field name="turnaround_days" invisible="id" />
                         </group>
                         <group string="Report">
                             <field name="report_language" />
                             <field name="delivery_method" />
                             <field name="delivery_note" invisible="delivery_method == 'in_person'" />
-                            <field name="report_recipient_id" placeholder="The customer's contact" />
+                            <field
+                                name="report_recipient_id"
+                                placeholder="The customer's contact"
+                                invisible="status != 'draft' and not report_recipient_id"
+                            />
                         </group>
                         <group string="Sample Collection" invisible="not collection_task_count">
                             <field name="collection_appointment_display" readonly="1" />
@@ -127,7 +162,11 @@
                     </group>
                     <notebook>
                         <page string="Samples" name="samples">
-                            <field name="sample_ids">
+                            <field
+                                name="sample_ids"
+                                create="not from_order and status == 'draft'"
+                                delete="not from_order and status == 'draft'"
+                            >
                                 <list>
                                     <field name="code" required="0" />
                                     <field name="customer_sample_name" />
@@ -136,6 +175,35 @@
                                     <field name="regulation_id" />
                                     <field name="test_ids" widget="many2many_tags" string="Parameters" />
                                     <field name="status" widget="badge" />
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Tests" name="tests" invisible="not test_ids">
+                            <field name="test_ids">
+                                <list>
+                                    <field name="sample_id" string="Lab Code" />
+                                    <field name="parameter_id" />
+                                    <field name="way_id" optional="show" />
+                                    <field name="due_date" />
+                                    <field
+                                        name="status"
+                                        widget="badge"
+                                        decoration-warning="status in ('waiting', 'result_entered')"
+                                        decoration-info="status in ('assigned', 'testing', 'outsourced')"
+                                        decoration-success="status == 'approved'"
+                                    />
+                                    <field
+                                        name="result_display"
+                                        decoration-danger="result_outside_limit"
+                                        decoration-bf="result_outside_limit"
+                                        groups="sol_laboratory.group_permission_test_result_read_all"
+                                    />
+                                    <field
+                                        name="result_limit"
+                                        string="Limit"
+                                        groups="sol_laboratory.group_permission_test_result_read_all"
+                                    />
+                                    <field name="result_outside_limit" column_invisible="1" />
                                 </list>
                             </field>
                         </page>
@@ -209,6 +277,7 @@
                 <field name="customer_id" />
                 <filter name="open" string="Open" domain="[('status', 'not in', ('reported', 'cancelled'))]" />
                 <filter name="priority" string="Priority" domain="[('priority', '=', True)]" />
+                <filter name="samples_expected" string="Awaiting Samples" domain="[('sample_ids.status', '=', 'expected')]" />
                 <filter name="samples_collecting" string="Samples Collecting" domain="[('sample_ids.status', '=', 'collecting')]" />
                 <filter name="samples_received" string="Samples Received" domain="[('sample_ids.status', '=', 'received')]" />
                 <filter name="samples_in_department" string="Samples in Departments" domain="[('sample_ids.status', '=', 'in_department')]" />
@@ -221,10 +290,30 @@
         </field>
     </record>
 
+    <record id="view_medilab_test_request_calendar" model="ir.ui.view">
+        <field name="name">medilab.test.request.calendar</field>
+        <field name="model">medilab.test.request</field>
+        <field name="arch" type="xml">
+            <calendar
+                string="Test Requests"
+                date_start="committed_date"
+                color="status"
+                mode="month"
+                create="0"
+                quick_create="0"
+                event_open_popup="1"
+                show_date_picker="0"
+            >
+                <field name="customer_id" />
+                <field name="status" />
+            </calendar>
+        </field>
+    </record>
+
     <record id="action_medilab_test_request" model="ir.actions.act_window">
         <field name="name">Test Requests</field>
         <field name="res_model">medilab.test.request</field>
         <field name="path">test-requests</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">list,calendar,form</field>
     </record>
 </odoo>

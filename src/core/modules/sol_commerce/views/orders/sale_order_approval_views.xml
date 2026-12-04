@@ -87,6 +87,8 @@
                     context="{'default_order_id': id}"
                     invisible="not approval_can_reject"
                 />
+            </xpath>
+            <xpath expr="//header/button[@name='action_cancel']" position="before">
                 <button
                     name="action_withdraw"
                     type="object"

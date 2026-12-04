@@ -53,6 +53,7 @@ class SampleCollectionTrip(models.Model, SampleCollectionTripBase):
         record holds and the storage place staff enter, and record who received them and when."""
         self._check_may_receive()
         lines = lines.sudo().filtered(lambda line: line.condition == "good" and line.sample_id.status == "collecting")
+        lines.sample_id._check_receipt_allowed()
         unknown = lines.filtered(lambda line: not (line.physical_state or line.sample_id.physical_state))
         if unknown:
             raise UserError(

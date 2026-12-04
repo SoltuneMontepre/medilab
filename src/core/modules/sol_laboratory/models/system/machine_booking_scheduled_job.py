@@ -76,17 +76,22 @@ class ScheduledJob(models.Model, ScheduledJobBase):
 
     def _overrun_bookings(self):
         """The machine bookings whose end passed while they still hold their machine: their result is not entered and
-        their measurement is not marked finished."""
-        return (
-            self.env[MODEL_MACHINE_BOOKING]
-            .sudo()
-            .search(
-                Domain("status", "in", ("scheduled", "in_progress"))
-                & Domain("machine_id", "!=", False)
-                & Domain("ends_at", "<", fields.Datetime.now())
-                & Domain("sample_test_id.status", "!=", "cancelled")
-            )
+        their measurement is not marked finished. A measurement whose head approved a later end overruns once that end
+        passes."""
+        bookings = self.env[MODEL_MACHINE_BOOKING].sudo()
+        now = fields.Datetime.now()
+        return bookings.search(
+            Domain("status", "in", ("scheduled", "in_progress"))
+            & Domain("machine_id", "!=", False)
+            & Domain("ends_at", "<", now)
+            & Domain("sample_test_id.status", "!=", "cancelled")
+            & ~bookings._overrun_held_domain(now)
         )
+
+    @staticmethod
+    def _overrun_end(booking):
+        """The end a booking overran: the end its head approved, or its own."""
+        return (booking.overrun_state == "extended" and booking.estimated_end) or booking.ends_at
 
     def _queue_machine_bookings_overrun(self):
         # A measurement of a cancelled test kept its place until its end, which ends it.
@@ -104,12 +109,16 @@ class ScheduledJob(models.Model, ScheduledJobBase):
             ended._plan(ended.department_id)
         # The item key holds the end, so a booking is notified once for each end it overruns.
         for booking in self._overrun_bookings():
-            self.queue(MACHINE_BOOKINGS_OVERRUN_JOB, f"machine_booking:{booking.id}:{booking.ends_at}", booking)
+            self.queue(
+                MACHINE_BOOKINGS_OVERRUN_JOB, f"machine_booking:{booking.id}:{self._overrun_end(booking)}", booking
+            )
 
     def _handle_machine_bookings_overrun(self, item):
         booking = item._document()
         if not booking or not booking.exists() or booking not in self._overrun_bookings():
             return
+        end = self._overrun_end(booking)
+        booking._mark_overdue()
         # ponytail: the at-risk flag of the next bookings' sample tests is this notification until the sample test has
         # its own at-risk flag; nothing moves by itself.
         later = booking.search(
@@ -132,7 +141,7 @@ class ScheduledJob(models.Model, ScheduledJobBase):
                 "still holds the machine.",
                 booking=booking.display_name,
                 machine=booking.machine_id.display_name,
-                end=notice_datetime(env, booking.ends_at),
+                end=notice_datetime(env, end),
             )
             if following:
                 text += " " + env._(
@@ -144,7 +153,7 @@ class ScheduledJob(models.Model, ScheduledJobBase):
         self.env[MODEL_MAIL_MESSAGE].raise_event(
             EVENT_MACHINE_BOOKING_OVERRUN,
             booking,
-            f"machine_booking:{booking.id}:{booking.ends_at}:overrun",
+            f"machine_booking:{booking.id}:{end}:overrun",
             body,
             subject=booking.display_name,
             partners=bookings.person_id.user_id.partner_id | bookings.department_id.manager_id.user_id.partner_id,

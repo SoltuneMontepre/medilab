@@ -14,6 +14,8 @@ The lab head configures parameter authorizations, reviews laboratory-wide testin
 - **US-LH07** As a lab head, I want to assign the tasks of any department to a person of that department, and reassign them with a reason, so that work is handed down when its head of department is away.
 - **US-LH08** As a lab head, I want to claim a waiting sample test of any department that I am authorized to test, and enter its result, so that I can take on testing work myself.
 - **US-LH09** As a lab head, I want to book, approve, move and cancel the machine bookings of any department, and approve its plan revisions, so that testing stays scheduled when its head of department is away.
+- **US-LH10** As a lab head, I want one live board of the whole laboratory, with each department's load today, so that I see where the laboratory needs help.
+- **US-LH11** As a lab head, I want every machine's live status, the laboratory's workload on one timeline and each plan revision's moves before and after, so that I balance the machines and approve moves knowing what they change.
 
 ## II. Feature details
 
@@ -116,6 +118,36 @@ Acceptance criteria:
 - The Lab Head approves every move of a plan revision, whichever departments it affects.
 - The Lab Head approves or rejects a result of any department, but not a result they entered.
 - The Lab Head changes the due date or priority of a sample test of any department, asks for its sample again, creates its sample's folders and assesses its interrupted result.
+
+### 6. Operations board (US-LH10)
+
+Follows [Operations board](../../../specs/scheduling.md#operations-board).
+
+| Rule | Description |
+| --- | --- |
+| Laboratory board | The Tasks app opens on the laboratory's board: every machine in use with its bookings and state, the pressing tests of every department, and each department's runs, hours booked, busy testers and pressing tests today. |
+| Filters | The Lab Head filters the board by department and by tester. |
+
+Acceptance criteria:
+
+- The Lab Head's board shows the machines of every department, a machine under repair hatched as not usable.
+- Filtering by a department shows only its machines' bookings and its tests.
+
+### 7. Machine status and lab workload (US-LH11)
+
+Follows [Machine status and lab workload](../../../specs/scheduling.md#machine-status-and-lab-workload).
+
+| Rule | Description |
+| --- | --- |
+| Machine status | The Lab Head sees every machine's live state, its runs now, when it is next free, its next run and its overdue or coming service, and filters the machines that are available, busy, past their end or out of use. |
+| Lab workload | The Lab Head sees the bookings of the whole laboratory on a timeline by machine, tester or department, idle rows included, and filters urgent, at-risk, past-end, proposed and pinned bookings. |
+| Schedule diff | Before approving a plan revision, the Lab Head sees each move from its old slot to its new one with its consequence, on the machines it touches. |
+
+Acceptance criteria:
+
+- A machine whose measurement runs past its end shows as past its end on Machine Status and on the Lab Workload.
+- The Lab Workload by machine lists a machine with no booking in the period.
+- A plan revision whose moves would pass their due date shows them held back and at risk on its diff.
 
 ## III. Related documents
 
