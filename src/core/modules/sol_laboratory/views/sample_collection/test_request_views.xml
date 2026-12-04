@@ -39,6 +39,14 @@
             <form duplicate="0">
                 <header>
                     <button
+                        name="action_open_results"
+                        type="object"
+                        string="Review Results"
+                        class="btn-primary"
+                        invisible="status != 'awaiting_approval'"
+                        groups="sol_laboratory.group_permission_test_result_read_all"
+                    />
+                    <button
                         name="action_confirm"
                         type="object"
                         string="Confirm"
@@ -105,16 +113,20 @@
                     <group>
                         <group string="Request">
                             <field name="customer_id" readonly="from_order or status != 'draft'" />
-                            <field name="request_date" readonly="from_order or status != 'draft'" />
-                            <field name="requested_date" readonly="id" />
                             <field name="committed_date" readonly="id" />
-                            <field name="turnaround_days" readonly="id" />
+                            <field name="request_date" readonly="from_order or status != 'draft'" />
+                            <field name="requested_date" readonly="id" invisible="id and not requested_date" />
+                            <field name="turnaround_days" invisible="id" />
                         </group>
                         <group string="Report">
                             <field name="report_language" />
                             <field name="delivery_method" />
                             <field name="delivery_note" invisible="delivery_method == 'in_person'" />
-                            <field name="report_recipient_id" placeholder="The customer's contact" />
+                            <field
+                                name="report_recipient_id"
+                                placeholder="The customer's contact"
+                                invisible="status != 'draft' and not report_recipient_id"
+                            />
                         </group>
                         <group string="Sample Collection" invisible="not collection_task_count">
                             <field name="collection_appointment_display" readonly="1" />

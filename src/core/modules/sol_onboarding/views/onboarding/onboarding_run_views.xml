@@ -39,16 +39,16 @@
                         groups="sol_laboratory.group_permission_onboarding_run_edit_all"
                     />
                     <button
+                        name="action_refresh_organisations"
+                        type="object"
+                        string="Refresh Organisations"
+                        groups="sol_laboratory.group_permission_onboarding_run_edit_all"
+                    />
+                    <button
                         name="action_cancel"
                         type="object"
                         string="Cancel"
                         invisible="state != 'running'"
-                        groups="sol_laboratory.group_permission_onboarding_run_edit_all"
-                    />
-                    <button
-                        name="action_refresh_organisations"
-                        type="object"
-                        string="Refresh Organisations"
                         groups="sol_laboratory.group_permission_onboarding_run_edit_all"
                     />
                     <field name="state" widget="statusbar" statusbar_visible="draft,running,done" />

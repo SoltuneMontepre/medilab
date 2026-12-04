@@ -77,8 +77,6 @@
                     <field name="is_collection" invisible="1" />
                     <field name="can_confirm_arrival" invisible="1" />
                     <button name="action_claim" type="object" string="Claim" class="btn-primary" invisible="not in_my_queue" />
-                    <button name="action_book_machine" type="object" string="Book Machine" invisible="not can_book_machine" />
-                    <button name="action_book_machine" type="object" string="Propose Booking" invisible="not can_propose_booking" />
                     <button
                         name="action_start"
                         type="object"
@@ -102,17 +100,19 @@
                         invisible="not can_confirm_arrival"
                     />
                     <button
-                        name="action_open_trip_record"
-                        type="object"
-                        string="Handover Record"
-                        invisible="not is_collection or not is_mine or status != 'in_progress'"
-                    />
-                    <button
                         name="action_done"
                         type="object"
                         string="Mark Done"
                         class="btn-success"
                         invisible="not is_mine or closed_by_system or status not in ('assigned', 'in_progress')"
+                    />
+                    <button name="action_book_machine" type="object" string="Book Machine" invisible="not can_book_machine" />
+                    <button name="action_book_machine" type="object" string="Propose Booking" invisible="not can_propose_booking" />
+                    <button
+                        name="action_open_trip_record"
+                        type="object"
+                        string="Handover Record"
+                        invisible="not is_collection or not is_mine or status != 'in_progress'"
                     />
                     <button
                         name="%(action_medilab_task_reassign)d"

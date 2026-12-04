@@ -46,8 +46,6 @@
                 <header>
                     <field name="can_book" invisible="1" />
                     <field name="can_propose" invisible="1" />
-                    <button name="action_book" type="object" string="Book Machine" invisible="status != 'proposed' or not can_book" />
-                    <button name="action_book" type="object" string="Propose Booking" invisible="status != 'proposed' or not can_propose" />
                     <button
                         name="action_approve"
                         type="object"
@@ -56,6 +54,10 @@
                         invisible="status != 'proposed' or not starts_at"
                         groups="sol_laboratory.group_permission_machine_booking_edit_all,sol_laboratory.group_permission_machine_booking_edit_own_department"
                     />
+                    <button name="action_start" type="object" string="Start" class="btn-primary" invisible="status != 'scheduled'" />
+                    <button name="action_done" type="object" string="Done" class="btn-primary" invisible="status != 'in_progress'" />
+                    <button name="action_book" type="object" string="Book Machine" invisible="status != 'proposed' or not can_book" />
+                    <button name="action_book" type="object" string="Propose Booking" invisible="status != 'proposed' or not can_propose" />
                     <button
                         name="action_return_to_plan"
                         type="object"
@@ -63,9 +65,7 @@
                         class="btn-secondary"
                         invisible="status != 'proposed' or not is_pinned"
                     />
-                    <button name="action_start" type="object" string="Start" class="btn-primary" invisible="status != 'scheduled'" />
                     <button name="action_reschedule" type="object" string="Reschedule" class="btn-secondary" invisible="not is_missed" />
-                    <button name="action_done" type="object" string="Done" class="btn-primary" invisible="status != 'in_progress'" />
                     <button
                         name="action_cancel"
                         type="object"

@@ -24,15 +24,6 @@
                         groups="sol_laboratory.group_permission_subcontract_dispatch_create_all"
                     />
                     <button
-                        name="%(action_medilab_sample_test_outsource)d"
-                        type="action"
-                        string="Move to Another Subcontractor"
-                        context="{'default_sample_test_id': id}"
-                        invisible="not can_move_subcontractor or not outsourcing_method_ids"
-                        groups="sol_laboratory.group_permission_subcontract_dispatch_create_all"
-                    />
-                    <field name="can_move_subcontractor" invisible="1" />
-                    <button
                         name="action_enter_result"
                         type="object"
                         string="Enter Result"
@@ -40,17 +31,16 @@
                         invisible="not can_enter_result"
                         groups="sol_laboratory.group_permission_test_result_create_all"
                     />
-                    <field name="can_enter_result" invisible="1" />
+                    <field name="can_move_subcontractor" invisible="1" />
                     <button
-                        name="%(action_medilab_sample_test_cancel)d"
+                        name="%(action_medilab_sample_test_outsource)d"
                         type="action"
-                        string="Cancel Test"
-                        class="btn-danger"
+                        string="Move to Another Subcontractor"
                         context="{'default_sample_test_id': id}"
-                        invisible="not can_cancel"
-                        groups="sol_laboratory.group_permission_sample_test_edit_all"
+                        invisible="not can_move_subcontractor or not outsourcing_method_ids"
+                        groups="sol_laboratory.group_permission_subcontract_dispatch_create_all"
                     />
-                    <field name="can_cancel" invisible="1" />
+                    <field name="can_enter_result" invisible="1" />
                     <button
                         name="%(action_medilab_sample_test_urgent_mark)d"
                         type="action"
@@ -58,14 +48,7 @@
                         context="{'default_sample_test_id': id}"
                         invisible="not can_mark_urgent or marked_urgent"
                     />
-                    <button
-                        name="action_unmark_urgent"
-                        type="object"
-                        string="Remove Urgent Mark"
-                        invisible="not can_mark_urgent or not marked_urgent"
-                    />
-                    <field name="can_mark_urgent" invisible="1" />
-                    <field name="marked_urgent" invisible="1" />
+                    <field name="can_cancel" invisible="1" />
                     <button
                         name="%(action_medilab_sample_test_due_date_change)d"
                         type="action"
@@ -78,6 +61,23 @@
                         type="object"
                         string="Use Automatic Due Date"
                         invisible="not can_change_due_date or not due_date_reason"
+                    />
+                    <field name="can_mark_urgent" invisible="1" />
+                    <field name="marked_urgent" invisible="1" />
+                    <button
+                        name="%(action_medilab_sample_test_cancel)d"
+                        type="action"
+                        string="Cancel Test"
+                        class="btn-danger"
+                        context="{'default_sample_test_id': id}"
+                        invisible="not can_cancel"
+                        groups="sol_laboratory.group_permission_sample_test_edit_all"
+                    />
+                    <button
+                        name="action_unmark_urgent"
+                        type="object"
+                        string="Remove Urgent Mark"
+                        invisible="not can_mark_urgent or not marked_urgent"
                     />
                     <field name="can_change_due_date" invisible="1" />
                     <field name="status" widget="statusbar" />

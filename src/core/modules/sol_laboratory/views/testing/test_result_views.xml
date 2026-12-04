@@ -62,19 +62,19 @@
                         invisible="not can_book_machine"
                     />
                     <button
-                        name="action_withdraw"
-                        type="object"
-                        string="Withdraw Signature"
-                        class="btn-secondary"
-                        invisible="not approval_can_withdraw"
-                    />
-                    <button
                         name="%(action_medilab_change_request_raise)d"
                         type="action"
                         string="Request a Change"
                         context="{'default_document_model': 'medilab.test.result', 'default_document_id': id}"
                         invisible="is_replaced or not (status == 'approved' or (status == 'rejected' and replaces_id))"
                         groups="sol_laboratory.group_permission_test_result_edit_all"
+                    />
+                    <button
+                        name="action_withdraw"
+                        type="object"
+                        string="Withdraw Signature"
+                        class="btn-secondary"
+                        invisible="not approval_can_withdraw"
                     />
                     <field name="status" widget="statusbar" statusbar_visible="none,requested,approved" />
                 </header>

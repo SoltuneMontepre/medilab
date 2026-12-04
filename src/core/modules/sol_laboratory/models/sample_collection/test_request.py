@@ -200,6 +200,14 @@ class TestRequest(models.Model, TestRequestBase):
         for request in self:
             request.can_print_labels = any(request.sample_ids.mapped("label_ready"))
 
+    def action_open_results(self):
+        """The request's results, those awaiting approval first."""
+        self.ensure_one()
+        action = self.env["ir.actions.act_window"]._for_xml_id("sol_laboratory.action_medilab_test_result")
+        action["domain"] = [("sample_id.request_id", "=", self.id)]
+        action["context"] = {"search_default_awaiting_approval": 1}
+        return action
+
     def action_confirm(self):
         self._set_status("confirmed")
 

@@ -59,7 +59,7 @@
                         name="action_receive_entered"
                         type="object"
                         string="Put On Hold"
-                        class="btn-secondary"
+                        class="btn-primary"
                         invisible="status != 'expected' or condition != 'insufficient'"
                         groups="sol_laboratory.group_permission_sample_edit_all,sol_laboratory.group_permission_sample_handover_create_all"
                     />
