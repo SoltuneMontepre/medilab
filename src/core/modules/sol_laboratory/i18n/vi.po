@@ -1279,6 +1279,7 @@ msgid "Assigned"
 msgstr "Đã giao"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__testing_assigned_by_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__assigned_by_id
 msgid "Assigned By"
 msgstr "Người giao"
@@ -8218,6 +8219,7 @@ msgid "Reason Required"
 msgstr "Cần lý do"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__testing_reassign_reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__reassign_reason
 msgid "Reassign Reason"
 msgstr "Lý do giao lại"
@@ -19212,6 +19214,7 @@ msgstr "Người ghi"
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__person_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__person_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__tester_id
 #: model:res.groups,name:sol_laboratory.group_role_tester
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_overtime_search
 msgid "Tester"
@@ -23204,3 +23207,14 @@ msgstr "Biên bản giao nhận mẫu đã ký của %s có mẫu chưa về đ�
 #: code:addons/sol_laboratory/models/sample_collection/test_request_collection.py:0
 msgid "You have no collection of %s to carry out."
 msgstr "Bạn không có chuyến lấy mẫu nào của %s để thực hiện."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_assignment_notice.py:0
+msgid "%(person)s assigned you %(task)s. Reason: %(reason)s"
+msgstr "%(person)s đã giao cho bạn %(task)s. Lý do: %(reason)s"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "Assignment"
+msgstr "Phân công"

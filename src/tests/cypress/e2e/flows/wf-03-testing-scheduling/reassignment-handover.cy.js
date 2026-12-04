@@ -7,6 +7,12 @@ import { HEAD, PEOPLE, assignedNitrite, awayFromQuarterHour, book, releaseFixtur
 
 const REASON = "Lý Văn Hùng is available for this analysis.";
 
+// The sample test form names its tester and gives the reason its testing task was last moved.
+function assignmentShows(tester, reason) {
+  cy.get('.o_form_view .o_field_widget[name="tester_id"]').should("contain", tester);
+  cy.get('.o_form_view .o_field_widget[name="testing_reassign_reason"]').should("contain", reason);
+}
+
 beforeEach(resetFixtures);
 afterEach(releaseFixtures);
 
@@ -35,6 +41,13 @@ describe("WF-03 the receiving side of a reassignment", () => {
         cy.visit("/odoo/my-tasks");
         search(sample.code);
         cy.contains(".o_data_row", test.task.name).should("be.visible");
+        step("Its row opens the sample test, which shows the new tester, who assigned it and why it moved");
+        cy.contains(".o_data_row", test.task.name).find(".o_data_cell").first().click();
+        assignmentShows("Lý Văn Hùng", REASON);
+        // The log lists the move of the testing task; the reason stays on the form.
+        cy.contains(".o_audit_aside .o_kanban_record", "Assignee: Đặng Thị Lan → Lý Văn Hùng")
+          .should("contain", "Task")
+          .and("not.contain", REASON);
         cy.visit("/odoo/machine-schedule?view_type=list");
         search(booking.machine_id[1], { field: "Machine" });
         cy.contains(".o_data_row", sample.code).should("be.visible").and("contain", "Lý Văn Hùng");
@@ -47,6 +60,9 @@ describe("WF-03 the receiving side of a reassignment", () => {
         cy.visit("/odoo/machine-schedule?view_type=list");
         search(booking.machine_id[1], { field: "Machine" });
         cy.get(".o_list_renderer").should("not.contain", sample.code);
+        step("The previous assignee reads who took the test over and why on the sample test");
+        cy.visit(`/odoo/sample-tests/${test.id}`);
+        assignmentShows("Lý Văn Hùng", REASON);
       });
     });
   });

@@ -122,8 +122,8 @@ class TaskReassign(models.TransientModel, TaskReassignBase):
             "assigned_by_id": self.env[MODEL_PERSON]._current().id if self.assignee_id else False,
             "status": "assigned" if self.assignee_id else "open",
         }
-        if self.reason_required:
-            vals["reassign_reason"] = self.reason
+        # An assignment that needs no reason leaves no earlier reason beside the new holder.
+        vals["reassign_reason"] = self.reason if self.reason_required else False
         self.task_ids.filtered(
             lambda task: task.assignee_id != self.assignee_id or task.department_id != self.department_id
         ).write(vals)

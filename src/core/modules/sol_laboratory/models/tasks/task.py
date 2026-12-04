@@ -416,7 +416,9 @@ class Task(models.Model, TaskBase):
                 raise UserError(self.env._("%s is already claimed.", task.name))
             if not task._claimable_by(person):
                 raise UserError(self.env._("%s waits in a queue you do not belong to.", task.name))
-        tasks.write({"assignee_id": person.id, "assigned_by_id": person.id, "status": "assigned"})
+        tasks.write(
+            {"assignee_id": person.id, "assigned_by_id": person.id, "status": "assigned", "reassign_reason": False}
+        )
         return self._claimed_action()
 
     def _claimed_action(self):
