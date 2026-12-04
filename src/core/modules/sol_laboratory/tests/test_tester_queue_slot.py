@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 from unittest.mock import patch
 
 from freezegun import freeze_time
+from lxml import etree
 
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
@@ -18,8 +19,10 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TASK,
 )
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_MACHINE_BOOKING_PROPOSAL_MOVED
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 SLOT_FIELDS = ["recommended_machine_id", "recommended_start", "recommended_end", "recommended_run_size"]
+TASK_SLOT_FIELDS = ["proposed_start", "proposed_end", "proposed_machine_id", "proposed_run_size"]
 # The end of the working day after MONDAY: the internal due date of a test that cannot wait for the tester's leave.
 TUESDAY_EVENING = datetime(2026, 10, 13, 17, 0)
 
@@ -55,14 +58,36 @@ class TestTesterQueueSlot(ScheduleInvariantsCase):
         self.assertEqual(seen["recommended_start"], MONDAY)
         self.assertTrue(seen["recommended_machine_id"])
         self.assertEqual(seen["recommended_run_size"], 1)
-        self.assertEqual(task.proposed_start, MONDAY)
+        slot = task.read(TASK_SLOT_FIELDS)[0]
+        self.assertEqual(
+            (slot["proposed_start"], slot["proposed_end"], slot["proposed_machine_id"], slot["proposed_run_size"]),
+            (MONDAY, seen["recommended_end"], seen["recommended_machine_id"], 1),
+        )
+        self.assertGreater(slot["proposed_end"], MONDAY)
+
+    def test_the_task_lists_and_form_show_the_whole_proposed_slot_marked_as_proposed(self):
+        tasks = self.env[MODEL_TASK].with_user(self.tester.user_id)
+        screens = [
+            ("sol_laboratory.view_medilab_task_queue_list", "list"),
+            ("sol_laboratory.view_medilab_task_awaiting_list", "list"),
+            ("sol_laboratory.view_medilab_task_form", "form"),
+        ]
+        for xmlid, view_type in screens:
+            arch = tasks.get_views([(self.env.ref(xmlid).id, view_type)])["views"][view_type]["arch"]
+            fields = assert_instance(etree.fromstring(arch).xpath("//field[starts-with(@name, 'proposed_')]"), list)
+            shown = {field.get("name"): field for field in fields}
+            with self.subTest(view=xmlid):
+                self.assertLessEqual({*TASK_SLOT_FIELDS, "proposed_previous_start"}, set(shown))
+                if view_type == "list":
+                    for name in TASK_SLOT_FIELDS:
+                        self.assertTrue(shown[name].get("decoration-info"), name)
 
     def test_a_tester_not_authorized_sees_no_slot_and_cannot_claim(self):
         seen = self.slot_seen_by(self.other_tester)
         task = self.env[MODEL_TASK].with_user(self.other_tester.user_id).browse(self.task.ids)
 
         self.assertEqual((seen["recommended_start"], seen["recommended_machine_id"]), (False, False))
-        self.assertFalse(task.proposed_start)
+        self.assertEqual([task.read(TASK_SLOT_FIELDS)[0][name] for name in TASK_SLOT_FIELDS], [False, False, False, 0])
         with self.assertRaises((UserError, AccessError)):
             task.action_claim()
 

@@ -12,8 +12,17 @@
                 <field name="type_id" optional="show" />
                 <field name="deadline" widget="relative_date" invisible="status in ('done', 'cancelled')" />
                 <field name="planned_start" optional="hide" />
-                <field name="proposed_start" string="Proposed Start" optional="show" />
-                <field name="proposed_previous_start" string="Moved From" optional="show" decoration-warning="proposed_previous_start" />
+                <field name="proposed_start" string="Proposed Start" optional="show" width="130" decoration-info="proposed_start" />
+                <field name="proposed_end" string="Proposed End" optional="show" width="130" decoration-info="proposed_start" />
+                <field name="proposed_machine_id" string="Proposed Machine" optional="show" decoration-info="proposed_start" />
+                <field
+                    name="proposed_run_size"
+                    string="Samples in the Run"
+                    optional="show"
+                    invisible="not proposed_machine_id"
+                    decoration-info="proposed_start"
+                />
+                <field name="proposed_previous_start" string="Moved From" optional="show" width="130" decoration-warning="proposed_previous_start" />
                 <field name="location_display" optional="show" />
                 <field name="department_id" optional="show" groups="sol_laboratory.group_permission_task_read_all" />
                 <field name="assignee_id" optional="show" />
@@ -54,8 +63,17 @@
                 <field name="location_display" optional="show" />
                 <field name="department_id" optional="show" groups="sol_laboratory.group_permission_task_read_all" />
                 <!-- The slot the plan proposes, worked out again for whoever claims the task. -->
-                <field name="proposed_start" string="Proposed Start" optional="show" />
-                <field name="proposed_machine_id" string="Proposed Machine" optional="show" />
+                <field name="proposed_start" string="Proposed Start" optional="show" width="130" decoration-info="proposed_start" />
+                <field name="proposed_end" string="Proposed End" optional="show" width="130" decoration-info="proposed_start" />
+                <field name="proposed_machine_id" string="Proposed Machine" optional="show" decoration-info="proposed_start" />
+                <field
+                    name="proposed_run_size"
+                    string="Samples in the Run"
+                    optional="show"
+                    invisible="not proposed_machine_id"
+                    decoration-info="proposed_start"
+                />
+                <field name="proposed_previous_start" string="Moved From" optional="show" width="130" decoration-warning="proposed_previous_start" />
                 <button name="action_claim" type="object" string="Claim" class="btn-primary btn-sm" />
             </list>
         </field>
@@ -169,6 +187,16 @@
                             <field name="planned_start" readonly="not can_edit" invisible="id and planned_start == deadline and not can_edit" />
                             <field name="planned_end" readonly="not can_edit" invisible="id and not planned_end and not can_edit" />
                             <field name="done_at" invisible="not done_at" />
+                        </group>
+                        <group string="Proposed Slot" invisible="not proposed_start">
+                            <field name="proposed_machine_id" string="Machine" invisible="not proposed_machine_id" />
+                            <field name="proposed_start" string="Start" />
+                            <field name="proposed_end" string="End" />
+                            <field name="proposed_run_size" string="Samples in the Run" invisible="not proposed_machine_id" />
+                            <div class="text-warning" colspan="2" invisible="not proposed_previous_start">
+                                The plan moved this proposed slot; it started at <field name="proposed_previous_start" class="d-inline" />.
+                            </div>
+                            <div class="text-muted small" colspan="2">Proposed: it reserves nothing until the head approves it.</div>
                         </group>
                         <field name="reassign_reason" colspan="2" invisible="not reassign_reason" />
                         <field name="note" colspan="2" nolabel="1" placeholder="Details of the work" readonly="not can_edit" />
