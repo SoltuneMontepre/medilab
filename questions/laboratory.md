@@ -84,7 +84,6 @@
 - **Assignment and approval notices.** Assigning a task notifies the person it is assigned to, and approving a booking notifies its tester, but no document says whether these two events are mandatory or whether the person or the administrator may turn them off, nor whether a task the system itself assigns to a person, such as a collection task, notifies them too. For now both events can be turned off, only a task another person assigns notifies, and nobody is notified of their own action. This is provisional, not decided. (US-HD02, US-T02)
 - **A result without a booking.** A result measured in the laboratory belongs to exactly one booking, yet a draft result without a machine, because no booking supplied one, is described too, and a tester can enter and send a result while the head could not book any machine. May an in-house result be sent for approval without a booking, and what does it print as its machine and analysis dates? (US-T03, US-HD04)
 - **Receipt by label on the web.** The department records a sample's receipt by scanning its label in the web interface. After a receipt, does the dialog confirm the sample and department it received and stay open for the next label, or close? (US-HD06, US-T30)
-- **Retracting a request for approval.** A request awaiting approval offers Review Results, which opens its results. Should the person who sent a result for approval be able to retract it to draft before the head of department decides, and from the request or only from the result?
 
 ## Reports and laboratory files
 

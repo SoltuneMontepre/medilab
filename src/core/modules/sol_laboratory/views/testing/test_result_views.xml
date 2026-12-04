@@ -72,9 +72,17 @@
                     <button
                         name="action_withdraw"
                         type="object"
+                        string="Retract"
+                        class="btn-secondary"
+                        invisible="not approval_can_withdraw or status != 'requested'"
+                        confirm="Take this result back to draft?"
+                    />
+                    <button
+                        name="action_withdraw"
+                        type="object"
                         string="Withdraw Signature"
                         class="btn-secondary"
-                        invisible="not approval_can_withdraw"
+                        invisible="not approval_can_withdraw or status == 'requested'"
                     />
                     <field name="status" widget="statusbar" statusbar_visible="none,requested,approved" />
                 </header>
