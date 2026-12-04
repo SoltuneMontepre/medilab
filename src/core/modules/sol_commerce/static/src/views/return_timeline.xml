@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="sol_commerce.ReturnTimelineField">
+        <div class="o_medilab_timeline" t-if="this.data">
+            <div class="o_medilab_timeline_head">
+                <div class="o_medilab_timeline_result">
+                    <span class="o_medilab_timeline_caption">Expected return</span>
+                    <strong class="o_medilab_timeline_date"><t t-out="this.expectedDay?.weekday"/> <t t-out="this.expectedDay?.label"/></strong>
+                    <span t-foreach="this.verdicts" t-as="verdict" t-key="verdict_index" t-attf-class="o_medilab_timeline_verdict o_medilab_timeline_verdict_{{verdict.tone}}" t-out="verdict.text"/>
+                </div>
+                <div class="o_medilab_timeline_legend" role="group" aria-label="Highlight">
+                    <button t-foreach="this.legend" t-as="item" t-key="item.key" type="button"
+                        t-attf-class="o_medilab_timeline_chip o_medilab_timeline_chip_{{item.key}} {{this.state.active === item.key ? 'active' : ''}}"
+                        t-att-aria-pressed="this.state.active === item.key ? 'true' : 'false'"
+                        t-on-click="() => this.toggle(item.key)">
+                        <i t-if="item.icon" t-attf-class="oi o_medilab_timeline_chip_icon o_medilab_timeline_marker_{{item.key}}" t-att-data-icon="item.icon" aria-hidden="true"/>
+                        <span t-else="" class="o_medilab_timeline_swatch"/>
+                        <t t-out="item.label"/>
+                    </button>
+                </div>
+            </div>
+            <div class="o_medilab_timeline_scroll">
+                <div t-attf-class="o_medilab_timeline_grid {{this.state.active ? 'o_medilab_timeline_highlight_' + this.state.active : ''}}"
+                    t-attf-style="grid-template-columns: repeat({{this.data.days.length}}, minmax(3.5rem, 1fr));">
+                    <button t-foreach="this.days" t-as="day" t-key="day.date" type="button"
+                        t-attf-class="o_medilab_timeline_day {{day.working ? '' : 'o_medilab_timeline_off'}} {{day.requested ? 'o_medilab_timeline_day_requested' : ''}} {{day.expected ? 'o_medilab_timeline_day_expected' : ''}} {{this.state.focus === day.index ? 'o_medilab_timeline_focus' : ''}}"
+                        t-attf-style="grid-column: {{day.column}};"
+                        t-att-aria-label="day.weekday + ' ' + day.label + (day.events.length ? ': ' + day.events.join(', ') : '')"
+                        t-on-mouseenter="() => this.state.focus = day.index"
+                        t-on-focus="() => this.state.focus = day.index"
+                        t-on-mouseleave="() => this.state.focus = null"
+                        t-on-blur="() => this.state.focus = null">
+                        <span class="o_medilab_timeline_weekday"><i t-if="day.requested" class="oi" data-icon="flag" aria-hidden="true"/><t t-out="day.weekday"/></span>
+                        <span class="o_medilab_timeline_daynum" t-out="day.label"/>
+                    </button>
+                    <div t-foreach="this.guides" t-as="guide" t-key="guide.key"
+                        t-attf-class="o_medilab_timeline_guide o_medilab_timeline_guide_{{guide.key}} {{this.dimmed(guide.key) ? 'o_medilab_timeline_dim' : ''}}"
+                        t-att-style="guide.style"/>
+                    <div t-if="this.lateStyle" class="o_medilab_timeline_late" t-att-style="this.lateStyle"/>
+                    <div t-foreach="this.segments" t-as="segment" t-key="segment.key"
+                        t-attf-class="o_medilab_timeline_bar o_medilab_timeline_bar_{{segment.bar}} {{this.dimmed(segment.bar) ? 'o_medilab_timeline_dim' : ''}}"
+                        t-att-style="segment.style" t-att-title="segment.title">
+                        <span t-out="segment.label"/>
+                    </div>
+                    <div t-foreach="this.markerCells" t-as="cell" t-key="cell.column" class="o_medilab_timeline_markers" t-att-style="cell.style">
+                        <span t-foreach="cell.markers" t-as="marker" t-key="marker.key"
+                            t-attf-class="o_medilab_timeline_pin {{this.dimmed(marker.key) ? 'o_medilab_timeline_dim' : ''}}" t-att-title="marker.label">
+                            <i t-attf-class="oi o_medilab_timeline_marker o_medilab_timeline_marker_{{marker.key}}" t-att-data-icon="marker.icon" aria-hidden="true"/>
+                            <span t-attf-class="o_medilab_timeline_caption_{{marker.key}}" t-out="marker.caption"/>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <p class="o_medilab_timeline_detail" aria-live="polite">
+                <t t-if="this.focusDay">
+                    <strong><t t-out="this.focusDay.weekday"/> <t t-out="this.focusDay.label"/></strong>
+                    <t t-foreach="this.focusDay.events" t-as="event" t-key="event_index">
+                        <span class="o_medilab_timeline_event" t-out="event"/>
+                    </t>
+                </t>
+                <t t-else="">Point at a day to see what happens on it.</t>
+            </p>
+        </div>
+    </t>
+</templates>

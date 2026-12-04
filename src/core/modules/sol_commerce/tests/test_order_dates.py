@@ -10,9 +10,10 @@ from odoo.tests.form import O2MProxy
 
 from .order_case import OrderCase
 from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER
+from odoo.addons.sol_commerce.models.orders.sale_order_priority_review import SaleOrderPriorityReview
+from odoo.addons.sol_laboratory.constants.feasibility import IMPACT_INFEASIBLE, IMPACT_NONE
 from odoo.addons.sol_laboratory.constants.models import MODEL_PARAMETER_METHOD, MODEL_SAMPLE_TEST, MODEL_TEST_REQUEST
 from odoo.addons.sol_laboratory.constants.notifications import VIETNAM_ZONE
-from odoo.addons.sol_laboratory.models.sample_collection.test_request_estimate import TestRequestEstimate
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 
@@ -122,22 +123,22 @@ class TestOrderDates(OrderCase):
         order.with_user(self.sales).action_send_quotation()
         self.assertFalse(order.priority)
 
-    def test_an_infeasible_priority_request_is_refused_with_the_earliest_date(self):
+    def test_an_infeasible_priority_request_is_not_accepted_and_shows_the_earliest_date(self):
         order = self.make_quotable_order()
         requested = self.today() + timedelta(days=1)
         order.write({"requested_date": requested, "priority_request": "requested"})
         earliest = self.today() + timedelta(days=9)
 
-        with (
-            patch.object(
-                TestRequestEstimate,
-                "_check_priority",
-                return_value={"date": earliest, "feasible": False, "reasons": []},
-            ),
-            self.assertRaisesRegex(UserError, "earliest feasible date is"),
+        with patch.object(
+            SaleOrderPriorityReview,
+            "_priority_assessment",
+            return_value={"impact": IMPACT_INFEASIBLE, "date": earliest, "reason": "not_before_date", "rows": []},
         ):
             order.with_user(self.sales).action_accept_priority()
+
         self.assertEqual(order.priority_request, "requested")
+        self.assertEqual((order.priority_impact, order.priority_earliest_date), (IMPACT_INFEASIBLE, earliest))
+        self.assertEqual(order.priority_next, "offer")
 
     def pick_up_later(self, order):
         """Pick the samples up 3 working days from now, so the standard return date is 8 working days away."""
@@ -148,9 +149,9 @@ class TestOrderDates(OrderCase):
         order.write({"requested_date": requested})
         self.assertEqual(order.priority_request, "requested")
         with patch.object(
-            TestRequestEstimate,
-            "_check_priority",
-            return_value={"date": requested, "feasible": True, "reasons": []},
+            SaleOrderPriorityReview,
+            "_priority_assessment",
+            return_value={"impact": IMPACT_NONE, "date": requested, "reason": False, "rows": []},
         ):
             order.with_user(self.sales).action_accept_priority()
 
@@ -229,27 +230,34 @@ class TestOrderDates(OrderCase):
         )
         bookings = self.env["medilab.machine.booking"].search_count([])
 
-        check = self.env[MODEL_TEST_REQUEST]._check_priority(self.pair | subcontracted, self.today())
+        requests = self.env[MODEL_TEST_REQUEST]
+        check = requests._classify_priority(
+            requests._priority_runs(list(enumerate(self.pair | subcontracted))), self.today()
+        )
 
-        self.assertFalse(check["feasible"])
-        self.assertTrue(any("data is incomplete" in reason for reason in check["reasons"]))
+        self.assertEqual(check["impact"], IMPACT_INFEASIBLE)
+        self.assertIn("data is incomplete", assert_instance(requests._feasibility_reason_text(check["reason"]), str))
         self.assertEqual(self.env["medilab.machine.booking"].search_count([]), bookings)
 
     def test_the_order_shows_how_its_return_date_is_reached(self):
         order = self.make_quotable_order()
         order.write({"expected_collection_date": self.today() + timedelta(days=7), "requested_date": self.today()})
 
-        timeline = str(order.return_timeline)
+        timeline = assert_instance(order.return_timeline, dict)
 
-        for step in ("Sample pickup", "Standard turnaround", "Expected return", "Customer asked for"):
-            with self.subTest(step=step):
-                self.assertIn(step, timeline)
-        self.assertIn("text-warning", timeline)
+        self.assertTrue(timeline["pickup"])
+        self.assertEqual(timeline["start"], str(order.expected_collection_date))
+        self.assertEqual(timeline["turnaround"], order.turnaround_days)
+        self.assertEqual((timeline["expected"], timeline["requested"]), (str(order.committed_date), str(self.today())))
+        self.assertEqual(timeline["days"][0]["date"], timeline["start"])
+        self.assertEqual(timeline["days"][-1]["date"], timeline["expected"])
+        pickup = assert_instance(order.expected_collection_date, date)
+        self.assertEqual(len(timeline["days"]), (assert_instance(order.committed_date, date) - pickup).days + 1)
 
         order.with_user(self.sales).action_decline_priority()
         order.with_user(self.sales).action_send_quotation()
         order.invalidate_recordset(["return_timeline"])
-        self.assertIn("Expected return", str(order.return_timeline))
+        self.assertEqual(assert_instance(order.return_timeline, dict)["expected"], str(order.committed_date))
 
     def test_unsaved_order_form_simulates_return_dates_for_packages_and_pickup_changes(self):
         # The form helper loads every one-to-many's view, support requests included, which Sales cannot read.
@@ -261,11 +269,11 @@ class TestOrderDates(OrderCase):
                 line.sample_type_id = self.sample_type
             first_date = form.committed_date
             self.assertTrue(first_date)
-            self.assertIn("Expected return", str(form.return_timeline))
+            self.assertEqual(assert_instance(form.return_timeline, dict)["expected"], str(form.committed_date))
 
             form.expected_collection_date = self.today() + timedelta(days=5)
             later_date = form.committed_date
             assert isinstance(first_date, date)
             assert isinstance(later_date, date)
             self.assertGreater(later_date, first_date)
-            self.assertIn("Expected return", str(form.return_timeline))
+            self.assertEqual(assert_instance(form.return_timeline, dict)["expected"], str(form.committed_date))

@@ -202,6 +202,12 @@ model User {
   opened_support         SupportRequest[]      @relation("SupportOpener")
   /// Support requests the user handles.
   handled_support        SupportRequest[]      @relation("SupportHandler")
+  /// Priority requests the user approved as Head of Laboratory.
+  priority_approvals     SaleOrder[]           @relation("PriorityApprover")
+  /// Priority reviews the user asked for.
+  priority_reviews_asked PriorityReview[]      @relation("PriorityReviewRequester")
+  /// Priority reviews the user decided.
+  priority_reviews_decided PriorityReview[]    @relation("PriorityReviewDecider")
 
   @@map("res_users")
 }
@@ -504,6 +510,22 @@ model SaleOrder {
   priority          Boolean               @default(false)
   /// True when the order is an accepted priority order or still awaits a priority decision, so lists sort it first.
   is_priority_attention Boolean           @default(false)
+  /// What accepting the priority request does to the laboratory's work at the last check: no_impact, safe_displacement, commitment_or_deadline_risk or infeasible; empty before a check and after the order changes.
+  priority_impact   String?               @db.VarChar
+  /// The earliest date the laboratory can return results as priority work, from the last check.
+  priority_earliest_date DateTime?        @db.Date
+  /// Fingerprint of the order's tests, ways and dates the last check and review were made for.
+  priority_signature String?              @db.VarChar
+  /// Status of the last Head of Laboratory review of the request: pending, approved, refused or cancelled; empty without one.
+  priority_review_status String?          @db.VarChar
+  /// The Head of Laboratory's note to Sales on the last review.
+  priority_review_note String?            @db.Text
+  /// How the accepted request was decided: direct or lab_head_review.
+  priority_approval_path String?          @db.VarChar
+  /// The Head of Laboratory who approved the accepted request.
+  priority_approved_by_id Int?
+  /// When the Head of Laboratory approved it.
+  priority_approved_at DateTime?
   /// When the advance must be paid; 3 days after sending by default, set by sales when sending.
   payment_deadline  DateTime?
   /// online, bank_transfer, cash, or none when the Head of Sales sends without an advance.
@@ -596,6 +618,10 @@ model SaleOrder {
   support_requests  SupportRequest[]
   /// The customer's feedback on the order.
   ratings           Rating[]
+  /// The Head of Laboratory who approved the accepted priority request.
+  priority_approved_by User?              @relation("PriorityApprover", fields: [priority_approved_by_id], references: [id], onDelete: SetNull)
+  /// The Head of Laboratory reviews of its priority request.
+  priority_reviews  PriorityReview[]
 
   @@index([customer_id, order_status])
   @@index([order_status, submitted_at])
@@ -1266,4 +1292,81 @@ model NotificationContact {
   @@unique([partner_id, event_id])
   @@index([event_id])
   @@map("medilab_notification_contact")
+}
+
+/// A Head of Laboratory review of a priority request that moves other work, affects other customers or cannot be met. Only the Head of Laboratory reads it.
+model PriorityReview {
+  /// Row identifier.
+  id              Int                  @id @default(autoincrement())
+  /// The order whose priority request is reviewed.
+  order_id        Int
+  /// The order's number, kept for search.
+  order_name      String?              @db.VarChar
+  /// The salesperson who asked for the review.
+  requested_by_id Int?
+  /// The date the customer asked for.
+  requested_date  DateTime?            @db.Date
+  /// The earliest date the laboratory can return results as priority work.
+  earliest_date   DateTime?            @db.Date
+  /// safe_displacement, commitment_or_deadline_risk or infeasible, from the latest check.
+  impact          String               @db.VarChar
+  /// pending, approved, refused or cancelled.
+  status          String               @db.VarChar
+  /// The Head of Laboratory's note to Sales; required to refuse.
+  decision_note   String?              @db.Text
+  /// The Head of Laboratory who decided.
+  decided_by_id   Int?
+  /// When it was decided.
+  decided_at      DateTime?
+  /// The order whose priority request is reviewed.
+  order           SaleOrder            @relation(fields: [order_id], references: [id], onDelete: Cascade)
+  /// The salesperson who asked for the review.
+  requested_by    User?                @relation("PriorityReviewRequester", fields: [requested_by_id], references: [id], onDelete: SetNull)
+  /// The Head of Laboratory who decided.
+  decided_by      User?                @relation("PriorityReviewDecider", fields: [decided_by_id], references: [id], onDelete: SetNull)
+  /// The changes accepting the request makes to the schedule.
+  moves           PriorityReviewMove[]
+
+  @@index([order_id])
+  @@index([status])
+  @@map("medilab_priority_review")
+}
+
+/// One change a priority review lists: a slot of the order's own tests, or another test the order moves, with its slot before and after.
+model PriorityReviewMove {
+  /// Row identifier.
+  id                  Int            @id @default(autoincrement())
+  /// The review.
+  review_id           Int
+  /// incoming, shifted, at_risk or commitment.
+  kind                String         @db.VarChar
+  /// Sort rank of the kind, the most serious first.
+  kind_rank           Int?
+  /// The test as the review names it.
+  label               String         @db.VarChar
+  /// The laboratory department of the test; a Laboratory hr_department row.
+  department_id       Int?
+  /// The other test it moves; a Laboratory medilab_sample_test row, empty for the order's own slots.
+  sample_test_id      Int?
+  /// The booking it moves; a Laboratory medilab_machine_booking row.
+  booking_id          Int?
+  /// The machine before the move; a Laboratory medilab_machine row.
+  previous_machine_id Int?
+  /// Start before the move.
+  previous_starts_at  DateTime?
+  /// End before the move.
+  previous_ends_at    DateTime?
+  /// The machine after the move; a Laboratory medilab_machine row.
+  machine_id          Int?
+  /// Start after the move.
+  starts_at           DateTime?
+  /// End after the move.
+  ends_at             DateTime?
+  /// The internal due date of the moved test.
+  due_date            DateTime?
+  /// The review.
+  review              PriorityReview @relation(fields: [review_id], references: [id], onDelete: Cascade)
+
+  @@index([review_id])
+  @@map("medilab_priority_review_move")
 }

@@ -12,8 +12,9 @@ from odoo.addons.sol_commerce.constants.settings import (
     PRIORITY_ORDERS_PARAMETER,
     PRIORITY_SURCHARGE_PARAMETER,
 )
+from odoo.addons.sol_commerce.models.orders.sale_order_priority_review import SaleOrderPriorityReview
+from odoo.addons.sol_laboratory.constants.feasibility import IMPACT_NONE
 from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE_TEST, MODEL_TEST_REQUEST
-from odoo.addons.sol_laboratory.models.sample_collection.test_request_estimate import TestRequestEstimate
 
 
 @tagged("post_install", "-at_install")
@@ -50,9 +51,9 @@ class TestOrderPriority(OrderCase):
 
     def accept(self, order):
         with patch.object(
-            TestRequestEstimate,
-            "_check_priority",
-            return_value={"date": order.requested_date, "feasible": True, "reasons": []},
+            SaleOrderPriorityReview,
+            "_priority_assessment",
+            return_value={"impact": IMPACT_NONE, "date": order.requested_date, "reason": False, "rows": []},
         ):
             order.with_user(self.sales).action_accept_priority()
 

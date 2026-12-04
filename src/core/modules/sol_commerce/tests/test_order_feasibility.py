@@ -7,7 +7,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
 from .order_case import OrderCase
-from odoo.addons.sol_laboratory.constants.feasibility import ANSWER_NO, ANSWER_UNKNOWN, ANSWER_YES
+from odoo.addons.sol_laboratory.constants.feasibility import ANSWER_NO, ANSWER_UNKNOWN, ANSWER_YES, IMPACT_INFEASIBLE
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE,
     MODEL_MACHINE_BOOKING,
@@ -15,6 +15,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PARAMETER_AUTHORIZATION,
     MODEL_PERSON,
 )
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 from odoo.addons.sol_laboratory.tests.scheduling_case import calibrated
 
 MONDAY = datetime(2026, 10, 12, 8, 0)
@@ -132,15 +133,15 @@ class TestOrderFeasibility(OrderCase):
         with self.assertRaises(AccessError):
             order.with_user(self.portal).read(["can_perform"])
 
-    def test_an_infeasible_priority_request_is_refused_with_a_reason_group(self):
+    def test_an_infeasible_priority_request_is_not_accepted_and_names_no_resource(self):
         order = self.order(requested=date(2026, 10, 12))
         self.machine.status = "under_repair"
         order.priority_request = "requested"
 
-        with self.assertRaises(UserError) as refusal:
-            order.with_user(self.sales).action_accept_priority()
+        order.with_user(self.sales).action_accept_priority()
 
-        message = str(refusal.exception)
+        self.assertEqual((order.priority_request, order.priority_impact), ("requested", IMPACT_INFEASIBLE))
+        message = assert_instance(order.with_user(self.sales).priority_outcome, str)
         for name in (self.parameter.name, self.pair.display_name, self.method.name, self.machine.name):
             self.assertNotIn(name, message)
 
@@ -173,10 +174,9 @@ class TestOrderFeasibility(OrderCase):
         order.expected_collection_date = date(2026, 10, 15)
         order.priority_request = "requested"
 
-        with self.assertRaises(UserError) as refusal:
-            order.with_user(self.sales).action_accept_priority()
+        order.with_user(self.sales).action_accept_priority()
 
-        self.assertIn("cannot return results by", str(refusal.exception))
+        self.assertIn("cannot return the results by", assert_instance(order.priority_outcome, str))
         self.assertEqual(order.priority_request, "requested")
 
     def test_the_timeline_finishes_testing_the_day_the_plan_does(self):
