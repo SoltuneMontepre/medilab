@@ -78,7 +78,7 @@ class PlanRevisionDiff(models.Model, PlanRevisionBase):
         kinds = dict(self._fields["kind"]._description_selection(self.env))
         return {
             "kind": self.kind,
-            "kind_label": kinds.get(self.kind, ""),
+            "kind_label": kinds.get(self.kind or "", ""),
             "status": self.status,
             "urgent": len(moves.booking_id.filtered(lambda booking: booking.priority == "urgent")),
             "shifted": sum(move.status in ("proposed", "approved", "applied") for move in moves),

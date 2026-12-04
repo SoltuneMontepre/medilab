@@ -90,7 +90,9 @@ class MachineBookingWorkload(models.Model, MachineBookingBase):
             {
                 "id": person.id,
                 "label": person.display_name,
-                "detail": ", ".join(running[person].mapped("display_name")) if person in running else "",
+                "detail": ", ".join(name for name in running[person].mapped("display_name") if name)
+                if person in running
+                else "",
                 "state": "busy" if person in running else "available",
             }
             for person in people.sorted("name")

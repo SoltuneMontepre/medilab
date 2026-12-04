@@ -43,7 +43,7 @@ class TestMachineAvailability(ResultCase):
         self.assertEqual(self.state(self.fast), "busy")
         self.assertEqual(self.fast.current_booking_ids, self.booking)
         self.assertEqual(self.fast.next_available_at, MONDAY + HOUR)
-        self.assertIn("1/", self.fast.current_run_summary)
+        self.assertIn("1/", self.fast.current_run_summary or "")
 
     def test_a_booking_running_past_its_end_is_an_overrun(self):
         self.run_now(self.booking, MONDAY - 2 * HOUR, MONDAY - HOUR)
@@ -100,7 +100,7 @@ class TestMachineAvailability(ResultCase):
 
         self.assertEqual(self.rows(outsider, "machine_id"), [])
 
-    def preview(self, machine, person, start):
+    def preview(self, machine, person, start) -> dict:
         return self.env[MODEL_MACHINE_BOOKING_BOOK].get_preview(
             self.booking.id, machine.id, person.id, start and start.isoformat(sep=" ")
         )
