@@ -1,5 +1,7 @@
 import hashlib
 
+from lxml import etree
+
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
@@ -22,6 +24,13 @@ class TestTestReportIssuance(ChangeRequestCase):
         self.send(version)
         self.approve(version)
         return version
+
+    def test_the_form_shows_the_issued_pdf_without_opening_its_file(self):
+        arch = etree.fromstring(self.env[MODEL_TEST_REPORT].get_view(view_type="form")["arch"])
+        pdf = arch.find(".//field[@name='attachment_id']")
+        assert pdf is not None
+
+        self.assertIn("'no_open': True", pdf.get("options") or "")
 
     def test_a_report_is_signed_only_once_its_pdf_is_prepared(self):
         self.complete()
