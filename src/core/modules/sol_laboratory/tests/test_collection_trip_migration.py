@@ -7,7 +7,7 @@ from odoo.tests import tagged
 from .request_case import RequestCase
 from .signing_ready import SIGNATURE_PNG, make_ready, sign_shown
 from .test_collection_trip import STAFF_PERMISSIONS
-from odoo.addons.sol_laboratory.constants.models import MODEL_PERMISSION, MODEL_PERSON, MODEL_SAMPLE, MODEL_TASK
+from odoo.addons.sol_laboratory.constants.models import MODEL_PERMISSION, MODEL_PERSON, MODEL_TASK
 from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
 
@@ -89,4 +89,4 @@ class TestCollectionTripMigration(RequestCase):
         self.migrate()
 
         self.assertEqual(self.signed_task.status, "done")
-        self.assertEqual(self.env[MODEL_SAMPLE].browse(self.sample.id).status, "received")
+        self.assertEqual(self.sample.status, "received")
