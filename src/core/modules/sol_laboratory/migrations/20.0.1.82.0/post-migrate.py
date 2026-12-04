@@ -33,7 +33,7 @@ def migrate(cr, _version):
     if not samples:
         return
     settled = samples.filtered(
-        lambda sample: (
+        lambda sample: bool(
             sample.label_printed_at
             or sample.handover_ids
             or sample.handover_line_ids.filtered(lambda line: line.record_id.status == "signed")
@@ -55,4 +55,6 @@ def migrate(cr, _version):
     before = reset._audit_values()
     models.BaseModel.write(reset, RECEIPT_VALUES)
     reset._audit_log("edit", reset._audit_changes(before, reset._audit_values()))
-    _logger.info("Samples %s of draft test requests are expected again.", ", ".join(reset.mapped("code")))
+    _logger.info(
+        "Samples %s of draft test requests are expected again.", ", ".join(sample.code or "" for sample in reset)
+    )

@@ -171,7 +171,7 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
         arch = sample.get_view(view_type="form")["arch"]
         for button in etree.fromstring(arch).iterfind(".//header/button"):
             if button.get("name") in ("action_receive_entered", "action_receive_more_entered"):
-                self.assertIn("receipt_notice or ", button.get("invisible"))
+                self.assertIn("receipt_notice or ", button.get("invisible", ""))
         request.action_confirm()
         self.assertFalse(sample.receipt_notice)
 
