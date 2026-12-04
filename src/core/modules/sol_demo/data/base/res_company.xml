@@ -2,5 +2,6 @@
 <odoo noupdate="1">
     <record id="base.main_company" model="res.company">
         <field name="tz">Asia/Ho_Chi_Minh</field>
+        <field name="city">Ho Chi Minh City</field>
     </record>
 </odoo>

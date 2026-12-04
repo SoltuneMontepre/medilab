@@ -1051,12 +1051,14 @@ msgstr "Tài khoản"
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/payment_collection.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Account holder"
 msgstr "Chủ tài khoản"
 
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/payment_collection.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Account number"
 msgstr "Số tài khoản"
 
@@ -1706,6 +1708,7 @@ msgstr "Yêu cầu thanh toán số dư không có thời hạn."
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/payment_collection.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Bank"
 msgstr "Ngân hàng"
 
@@ -5953,11 +5956,6 @@ msgid "Receipt No."
 msgstr "Số phiếu thu"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
-msgid "Receipt time (Vietnam)"
-msgstr "Thời điểm nhận tiền (giờ Việt Nam)"
-
-#. module: sol_commerce
 #: model:ir.model,name:sol_commerce.model_medilab_receivable_report
 msgid "Receivables"
 msgstr "Công Nợ Phải Thu"
@@ -7783,6 +7781,7 @@ msgstr "Chuyển khoản"
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/payment_collection.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Transfer content"
 msgstr "Nội dung chuyển khoản"
 
@@ -8651,3 +8650,23 @@ msgstr "Ghi chú lấy mẫu"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 msgid "We are verifying your payment."
 msgstr "Chúng tôi đang xác minh khoản thanh toán của bạn."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+msgid "We have received your payment."
+msgstr "Chúng tôi đã nhận được khoản thanh toán của bạn."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+msgid "Ask your salesperson for our bank account."
+msgstr "Hỏi chuyên viên sales số tài khoản của chúng tôi."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+msgid "VietQR"
+msgstr "VietQR"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+msgid "I have transferred it"
+msgstr "Tôi đã chuyển khoản"
