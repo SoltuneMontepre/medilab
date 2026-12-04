@@ -75,8 +75,13 @@
                                     <field name="physical_state" />
                                     <field name="expected_count" width="[120]" />
                                     <field name="actual_count" width="[120]" />
-                                    <field name="extra_count" width="[120]" />
-                                    <field name="missing_count" width="[120]" decoration-warning="missing_count" />
+                                    <field name="extra_count" width="[120]" invisible="not expected_count" />
+                                    <field
+                                        name="missing_count"
+                                        width="[120]"
+                                        decoration-warning="missing_count"
+                                        invisible="not expected_count"
+                                    />
                                     <field name="quantity" />
                                     <field name="excess_material" optional="show" />
                                     <field name="condition" />

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
-    <!-- One bottle more than the two expected is handed over: it adds no test and stays with the sample. -->
+    <!-- One bottle more than the one expected is handed over: it adds no test and stays with the sample. -->
     <record id="demo_handover_record_signed" model="medilab.handover.record">
         <field name="request_id" ref="demo_test_request_reception" />
         <field name="handed_over_at" eval="DateTime.now().strftime('%Y-%m-%d %H:%M:%S')" />
@@ -9,7 +9,7 @@
         <field
             name="sample_ids"
             eval="[
-                Command.create({'sample_id': ref('demo_sample_reception_good'), 'actual_count': 3, 'quantity': '3 bottles of 2 L', 'condition': 'good'}),
+                Command.create({'sample_id': ref('demo_sample_reception_good'), 'actual_count': 2, 'quantity': '2 bottles of 2 L', 'condition': 'good'}),
                 Command.create({'sample_id': ref('demo_sample_reception_damaged'), 'quantity': '1 bottle of 500 mL', 'condition': 'unusable', 'condition_note': 'The bottle cracked and the sample leaked.'}),
             ]"
         />
@@ -24,7 +24,7 @@
             eval="[Command.create({'sample_id': ref('demo_sample_reception_insufficient'), 'quantity': '1 small head', 'condition': 'insufficient', 'condition_note': 'Below the minimum amount for the sample type.'})]"
         />
     </record>
-    <!-- One of the two bottles expected arrives; the other bottle and the source water wait for another collection. -->
+    <!-- One of the three bottles expected arrives; the other two and the source water wait for another collection. -->
     <record id="demo_handover_record_fewer" model="medilab.handover.record">
         <field name="request_id" ref="demo_test_request_paid" />
         <field name="handed_over_at" eval="(DateTime.now() - relativedelta(hours=3)).strftime('%Y-%m-%d %H:%M:%S')" />
