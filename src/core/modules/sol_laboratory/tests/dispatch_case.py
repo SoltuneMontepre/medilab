@@ -17,6 +17,11 @@ DISPATCH_PERMISSIONS = (
 )
 
 
+def page_body(html):
+    """A portal page without its header, whose bell lists the notices of the dispatches."""
+    return html[html.index("<main") : html.index("</main>")]
+
+
 class DispatchCase(ResultCase):
     """Lead can also be tested by three subcontractors. The head of the department outsources the lead test, which no machine can finish in time, and the sample delivery staff carry it; a person of
     Northern signs in to the portal, and so does a person of Southern."""

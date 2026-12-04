@@ -213,6 +213,7 @@ class SubcontractDispatch(models.Model, SubcontractDispatchBase):
                     self.env._("Enter when the results of %s are expected back, not before it is sent.", dispatch.code)
                 )
             dispatch._set_status("sent", sent_date=sent_date, expected_date=expected_date)
+            dispatch._notify_sent()
 
     def _check_carrier(self):
         """The dispatch is carried by its sample delivery staff or a delivery service, which gives a tracking number."""

@@ -3800,6 +3800,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__email
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor_contact__email
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_notification_preference__channel__email
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
 msgid "Email"
 msgstr "Email"
 
@@ -11649,6 +11650,7 @@ msgstr "Lần đẩy thông báo"
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_notification_preference
 #: model:ir.ui.menu,name:sol_laboratory.menu_notification_preference
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
 msgid "Notification preferences"
 msgstr "Tuỳ chọn thông báo"
 
@@ -12113,6 +12115,7 @@ msgstr "Lỗi"
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__event_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_preference__event_id
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
 msgid "Event"
 msgstr "Sự kiện"
 
@@ -24211,6 +24214,85 @@ msgid "They wait for another collection, or Sales cancels them."
 msgstr "Các mẫu này chờ lần lấy mẫu tiếp theo, hoặc nhân viên kinh doanh hủy chúng."
 
 #. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_subcontract_dispatch_sent
+msgid "Dispatch sent"
+msgstr "Phiếu gửi đã được gửi đi"
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_subcontract_dispatch_sent
+msgid "The laboratory sent you a dispatch of sample tests"
+msgstr "Phòng thí nghiệm đã gửi cho bạn một phiếu gửi chỉ tiêu"
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_subcontract_dispatch_test_cancelled
+msgid "Test cancelled"
+msgstr "Chỉ tiêu bị hủy"
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_subcontract_dispatch_test_cancelled
+msgid "The laboratory cancelled a sample test of a dispatch sent to you"
+msgstr "Phòng thí nghiệm đã hủy một chỉ tiêu trong phiếu gửi đã gửi cho bạn"
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_subcontract_dispatch_overdue
+msgid "Results overdue"
+msgstr "Kết quả quá hạn"
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_subcontract_dispatch_overdue
+msgid "The results of a dispatch sent to you are past their expected date"
+msgstr "Kết quả của một phiếu gửi đã gửi cho bạn đã quá ngày hẹn trả"
+
+#. module: sol_laboratory
+#: model:ir.actions.server,name:sol_laboratory.ir_cron_subcontract_dispatches_overdue_ir_actions_server
+#: model:medilab.scheduled.job,name:sol_laboratory.scheduled_job_subcontract_dispatches_overdue
+msgid "Overdue subcontractor results"
+msgstr "Kết quả thầu phụ quá hạn"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_notice.py:0
+msgid ""
+"Dispatch %(dispatch)s with 1 sample test is on its way to you. Its results "
+"are expected by %(date)s."
+msgstr ""
+"Phiếu gửi %(dispatch)s gồm 1 chỉ tiêu đang được chuyển đến bạn. Kết quả hẹn "
+"trả trước ngày %(date)s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_notice.py:0
+msgid ""
+"Dispatch %(dispatch)s with %(count)s sample tests is on its way to you. Its "
+"results are expected by %(date)s."
+msgstr ""
+"Phiếu gửi %(dispatch)s gồm %(count)s chỉ tiêu đang được chuyển đến bạn. Kết "
+"quả hẹn trả trước ngày %(date)s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_notice.py:0
+msgid ""
+"The laboratory cancelled %(parameter)s of sample %(sample)s in dispatch "
+"%(dispatch)s. Do not test it or enter its result."
+msgstr ""
+"Phòng thí nghiệm đã hủy chỉ tiêu %(parameter)s của mẫu %(sample)s trong "
+"phiếu gửi %(dispatch)s. Không thử nghiệm và không nhập kết quả cho chỉ tiêu "
+"này."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_notice.py:0
+msgid ""
+"The results of dispatch %(dispatch)s were expected by %(date)s and are "
+"overdue. Enter them on the portal, or tell the laboratory when to expect "
+"them."
+msgstr ""
+"Kết quả của phiếu gửi %(dispatch)s hẹn trả trước ngày %(date)s và đã quá "
+"hạn. Hãy nhập kết quả trên cổng thông tin, hoặc báo cho phòng thí nghiệm khi"
+" nào có kết quả."
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notification
 msgid ""
 "<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>Back to "
@@ -24266,3 +24348,23 @@ msgstr "Thời điểm đọc trên cổng thông tin"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
 msgid "Unread"
 msgstr "Chưa đọc"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
+msgid "Always sent"
+msgstr "Luôn được gửi"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
+msgid "In the portal"
+msgstr "Trên cổng thông tin"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
+msgid "<i class=\"oi me-1\" data-icon=\"save\" aria-hidden=\"true\"/>Save"
+msgstr "<i class=\"oi me-1\" data-icon=\"save\" aria-hidden=\"true\"/>Lưu"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
+msgid "Your preferences are saved. They apply to future notifications."
+msgstr "Đã lưu tuỳ chọn của bạn. Tuỳ chọn áp dụng cho các thông báo sau này."

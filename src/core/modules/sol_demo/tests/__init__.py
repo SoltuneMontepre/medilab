@@ -6,6 +6,7 @@ from . import (
     test_demo_contacts,
     test_demo_data_convention,
     test_demo_delivery_permissions,
+    test_demo_dispatch_notices,
     test_demo_echo,
     test_demo_handover_counts_migration,
     test_demo_handover_expected_sampling,

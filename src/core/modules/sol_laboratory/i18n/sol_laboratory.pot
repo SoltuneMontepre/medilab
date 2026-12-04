@@ -7834,6 +7834,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__email
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor_contact__email
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_notification_preference__channel__email
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
 msgid "Email"
 msgstr ""
 
@@ -8258,6 +8259,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__event_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_preference__event_id
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
 msgid "Event"
 msgstr ""
 
@@ -12445,6 +12447,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_notification_preference
 #: model:ir.ui.menu,name:sol_laboratory.menu_notification_preference
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
 msgid "Notification preferences"
 msgstr ""
 
@@ -23664,6 +23667,75 @@ msgid "— Use this time"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_subcontract_dispatch_sent
+msgid "Dispatch sent"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_subcontract_dispatch_sent
+msgid "The laboratory sent you a dispatch of sample tests"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_subcontract_dispatch_test_cancelled
+msgid "Test cancelled"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_subcontract_dispatch_test_cancelled
+msgid "The laboratory cancelled a sample test of a dispatch sent to you"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_subcontract_dispatch_overdue
+msgid "Results overdue"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_subcontract_dispatch_overdue
+msgid "The results of a dispatch sent to you are past their expected date"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.actions.server,name:sol_laboratory.ir_cron_subcontract_dispatches_overdue_ir_actions_server
+#: model:medilab.scheduled.job,name:sol_laboratory.scheduled_job_subcontract_dispatches_overdue
+msgid "Overdue subcontractor results"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_notice.py:0
+msgid ""
+"Dispatch %(dispatch)s with 1 sample test is on its way to you. Its results "
+"are expected by %(date)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_notice.py:0
+msgid ""
+"Dispatch %(dispatch)s with %(count)s sample tests is on its way to you. Its "
+"results are expected by %(date)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_notice.py:0
+msgid ""
+"The laboratory cancelled %(parameter)s of sample %(sample)s in dispatch "
+"%(dispatch)s. Do not test it or enter its result."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_notice.py:0
+msgid ""
+"The results of dispatch %(dispatch)s were expected by %(date)s and are "
+"overdue. Enter them on the portal, or tell the laboratory when to expect "
+"them."
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notification
 msgid ""
 "<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>Back to "
@@ -23712,4 +23784,24 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
 msgid "Unread"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
+msgid "Always sent"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
+msgid "In the portal"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
+msgid "Your preferences are saved. They apply to future notifications."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
+msgid "<i class=\"oi me-1\" data-icon=\"save\" aria-hidden=\"true\"/>Save"
 msgstr ""

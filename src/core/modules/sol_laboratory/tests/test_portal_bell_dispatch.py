@@ -1,6 +1,7 @@
 import re
 from secrets import token_urlsafe
 
+from odoo.fields import Domain
 from odoo.tests import HttpCase, tagged
 
 from .dispatch_case import DispatchCase
@@ -23,9 +24,14 @@ class TestPortalBellDispatch(HttpCase, DispatchCase):
     def rejected(self):
         dispatch = self.receive_dispatch(self.outsource())
         result = self.enter_on_portal(dispatch, "7")
-        self.as_person(result, self.head).action_reject(REASON)
         notices = self.env[MODEL_MAIL_NOTIFICATION].sudo()
-        notice = notices.search(notices._portal_domain(self.northern_user))
+        # She has read the notice that the dispatch was sent.
+        notices._portal_mark_all_read(self.northern_user)
+        self.as_person(result, self.head).action_reject(REASON)
+        notice = notices.search(
+            notices._portal_domain(self.northern_user)
+            & Domain("mail_message_id.notification_key", "=", f"test_result:{result.id}:rejected")
+        )
         return dispatch, notice
 
     def sign_in(self, user):

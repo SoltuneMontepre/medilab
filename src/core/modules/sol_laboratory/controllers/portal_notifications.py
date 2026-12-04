@@ -5,7 +5,7 @@ from odoo.fields import Domain
 from odoo.http import request
 
 from odoo.addons.portal.controllers.portal import pager as portal_pager
-from odoo.addons.sol_laboratory.constants.models import MODEL_MAIL_NOTIFICATION
+from odoo.addons.sol_laboratory.constants.models import MODEL_MAIL_NOTIFICATION, MODEL_NOTIFICATION_PREFERENCE
 from odoo.addons.sol_laboratory.constants.portal import NOTIFICATIONS_PAGE
 from odoo.addons.sol_laboratory.constants.routes import FRONTEND_PAGE
 from odoo.addons.sol_laboratory.services.request_env import request_env
@@ -66,6 +66,15 @@ class MedilabNotificationPortal(http.Controller):
         request_env()[MODEL_MAIL_NOTIFICATION]._portal_mark_all_read(request_env().user)
         return request.redirect(redirect or NOTIFICATIONS_PAGE, local=True)
 
+    @http.route(f"{NOTIFICATIONS_PAGE}/subcontractor", type="http", auth="user", methods=["POST"], **FRONTEND_PAGE)
+    def portal_save_subcontractor_notifications(self, **post):
+        """Save where each of a subcontractor's events reaches the signed-in person; anyone else saves nothing."""
+        preferences = request_env()[MODEL_NOTIFICATION_PREFERENCE]
+        if not preferences._portal_subcontractor_rows():
+            return request.redirect(NOTIFICATIONS_PAGE)
+        preferences._portal_save_subcontractor_choices(set(post))
+        return request.redirect(f"{NOTIFICATIONS_PAGE}?saved=1#subcontractor-preferences")
+
     def _own_notification(self, notification_id):
         """The signed-in user's own notice. A notice that is someone else's answers like one that does not exist."""
         model = request_env()[MODEL_MAIL_NOTIFICATION].sudo()
@@ -89,4 +98,5 @@ class MedilabNotificationPortal(http.Controller):
             ),
             "pager": pager,
             "page_name": "notifications",
+            "subcontractor_rows": request_env()[MODEL_NOTIFICATION_PREFERENCE]._portal_subcontractor_rows(),
         }

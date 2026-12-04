@@ -657,6 +657,7 @@ class SampleTest(models.Model, SampleTestBase):
         # A test cancelled with its sample or request has no reason of its own, but still the time it was cancelled.
         tests.filtered(lambda test: not test.cancelled_at).cancelled_at = fields.Datetime.now()
         tests.status = "cancelled"
+        tests._active_dispatches()._notify_tests_cancelled(tests)
         self.env[MODEL_TASK]._cancel_for_document(tests, TESTING_ACTION)
         tests._release_bookings()
         tests.sample_id._follow_tests()
