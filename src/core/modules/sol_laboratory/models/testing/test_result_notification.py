@@ -57,8 +57,9 @@ class TestResultNotification(models.Model, TestResultNotificationBase):
         return lambda env: env._("Result %s was sent for approval.", subject(env)), subject
 
     def _portal_notice_url(self):
-        """A notice about a result, such as its rejection, opens the page of the dispatch its test was sent in, in the
-        subcontractor's portal; None for a result tested in the laboratory."""
+        """A notice about a result, such as its rejection, opens the page of the latest dispatch its test was sent in, in
+        the subcontractor's portal; None for a result tested in the laboratory."""
         self.ensure_one()
-        dispatch = self.sample_test_id.dispatch_ids.filtered(lambda dispatch: dispatch.status in SENT_STATUSES)[:1]
+        sent = self.sample_test_id.dispatch_ids.filtered(lambda dispatch: dispatch.status in SENT_STATUSES)
+        dispatch = sent.sorted("id")[-1:]
         return dispatch._portal_notice_url() if dispatch else None
