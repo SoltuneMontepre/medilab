@@ -30,6 +30,7 @@
                     />
                     <field name="starts_at" />
                 </group>
+                <widget name="booking_preview" />
                 <footer>
                     <button name="action_confirm" type="object" string="Book" class="btn-primary" invisible="not can_book" />
                     <button name="action_confirm" type="object" string="Propose" class="btn-primary" invisible="can_book" />

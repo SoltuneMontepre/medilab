@@ -357,7 +357,7 @@ class SaleOrderPriorityReview(models.Model, SaleOrderPriorityReviewBase):
 
     def write(self, vals):
         checked = (
-            self.filtered(lambda order: order.priority_request == "requested" and order.priority_impact)
+            self.filtered(lambda order: order.priority_request == "requested" and bool(order.priority_impact))
             if not self.env.context.get(SYNCING_PRIORITY) and PRIORITY_FIELDS & set(vals)
             else self.browse()
         )

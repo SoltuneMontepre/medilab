@@ -54,6 +54,24 @@
                         invisible="status != 'draft'"
                         groups="sol_laboratory.group_permission_test_request_edit_all"
                     />
+                    <field name="can_start_collection" invisible="1" />
+                    <field name="can_open_trip_record" invisible="1" />
+                    <field name="can_confirm_collection_arrival" invisible="1" />
+                    <!-- The actions of the collection task of the request that the current user claimed. -->
+                    <button
+                        name="action_start_collection"
+                        type="object"
+                        string="Start Collection"
+                        class="btn-primary"
+                        invisible="not can_start_collection"
+                    />
+                    <button
+                        name="action_open_collection_arrival"
+                        type="object"
+                        string="Samples Arrived"
+                        class="btn-success"
+                        invisible="not can_confirm_collection_arrival"
+                    />
                     <button
                         name="%(action_medilab_committed_date_change)d"
                         type="action"
@@ -62,6 +80,13 @@
                         context="{'default_request_id': id}"
                         invisible="status in ('completed', 'reported', 'cancelled')"
                         groups="sol_laboratory.group_permission_committed_date_change_create_all"
+                    />
+                    <button
+                        name="action_open_trip_record"
+                        type="object"
+                        string="Handover Record"
+                        class="btn-secondary"
+                        invisible="not can_open_trip_record"
                     />
                     <button
                         name="action_print_labels"

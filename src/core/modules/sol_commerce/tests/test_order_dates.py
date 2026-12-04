@@ -236,14 +236,14 @@ class TestOrderDates(OrderCase):
         )
 
         self.assertEqual(check["impact"], IMPACT_INFEASIBLE)
-        self.assertIn("data is incomplete", requests._feasibility_reason_text(check["reason"]))
+        self.assertIn("data is incomplete", assert_instance(requests._feasibility_reason_text(check["reason"]), str))
         self.assertEqual(self.env["medilab.machine.booking"].search_count([]), bookings)
 
     def test_the_order_shows_how_its_return_date_is_reached(self):
         order = self.make_quotable_order()
         order.write({"expected_collection_date": self.today() + timedelta(days=7), "requested_date": self.today()})
 
-        timeline = order.return_timeline
+        timeline = assert_instance(order.return_timeline, dict)
 
         self.assertTrue(timeline["pickup"])
         self.assertEqual(timeline["start"], str(order.expected_collection_date))
@@ -251,12 +251,13 @@ class TestOrderDates(OrderCase):
         self.assertEqual((timeline["expected"], timeline["requested"]), (str(order.committed_date), str(self.today())))
         self.assertEqual(timeline["days"][0]["date"], timeline["start"])
         self.assertEqual(timeline["days"][-1]["date"], timeline["expected"])
-        self.assertEqual(len(timeline["days"]), (order.committed_date - order.expected_collection_date).days + 1)
+        pickup = assert_instance(order.expected_collection_date, date)
+        self.assertEqual(len(timeline["days"]), (assert_instance(order.committed_date, date) - pickup).days + 1)
 
         order.with_user(self.sales).action_decline_priority()
         order.with_user(self.sales).action_send_quotation()
         order.invalidate_recordset(["return_timeline"])
-        self.assertEqual(order.return_timeline["expected"], str(order.committed_date))
+        self.assertEqual(assert_instance(order.return_timeline, dict)["expected"], str(order.committed_date))
 
     def test_unsaved_order_form_simulates_return_dates_for_packages_and_pickup_changes(self):
         # The form helper loads every one-to-many's view, support requests included, which Sales cannot read.
@@ -268,11 +269,11 @@ class TestOrderDates(OrderCase):
                 line.sample_type_id = self.sample_type
             first_date = form.committed_date
             self.assertTrue(first_date)
-            self.assertEqual(form.return_timeline["expected"], str(form.committed_date))
+            self.assertEqual(assert_instance(form.return_timeline, dict)["expected"], str(form.committed_date))
 
             form.expected_collection_date = self.today() + timedelta(days=5)
             later_date = form.committed_date
             assert isinstance(first_date, date)
             assert isinstance(later_date, date)
             self.assertGreater(later_date, first_date)
-            self.assertEqual(form.return_timeline["expected"], str(form.committed_date))
+            self.assertEqual(assert_instance(form.return_timeline, dict)["expected"], str(form.committed_date))

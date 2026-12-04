@@ -76,6 +76,7 @@
                     <field name="can_propose_booking" invisible="1" />
                     <field name="is_collection" invisible="1" />
                     <field name="can_confirm_arrival" invisible="1" />
+                    <field name="awaits_arrival" invisible="1" />
                     <button name="action_claim" type="object" string="Claim" class="btn-primary" invisible="not in_my_queue" />
                     <button
                         name="action_start"
@@ -104,7 +105,7 @@
                         type="object"
                         string="Mark Done"
                         class="btn-success"
-                        invisible="not is_mine or closed_by_system or status not in ('assigned', 'in_progress')"
+                        invisible="not is_mine or closed_by_system or awaits_arrival or status not in ('assigned', 'in_progress')"
                     />
                     <button name="action_book_machine" type="object" string="Book Machine" invisible="not can_book_machine" />
                     <button name="action_book_machine" type="object" string="Propose Booking" invisible="not can_propose_booking" />
@@ -134,7 +135,7 @@
                         type="object"
                         string="Cancel Task"
                         class="btn-danger"
-                        invisible="not id or not can_edit or closed_by_system or status in ('done', 'cancelled')"
+                        invisible="not id or not can_edit or closed_by_system or awaits_arrival or status in ('done', 'cancelled')"
                         groups="sol_laboratory.group_permission_task_edit_all,sol_laboratory.group_permission_task_edit_own_department"
                     />
                     <field name="status" widget="statusbar" statusbar_visible="open,assigned,in_progress,done" />
@@ -298,12 +299,6 @@
                 </group>
             </search>
         </field>
-    </record>
-
-    <record id="action_medilab_task_dashboard" model="ir.actions.client">
-        <field name="name">Tasks</field>
-        <field name="tag">sol_laboratory.task_dashboard</field>
-        <field name="path">tasks</field>
     </record>
 
     <record id="action_medilab_task_mine" model="ir.actions.act_window">

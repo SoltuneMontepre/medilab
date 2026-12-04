@@ -30,6 +30,8 @@ class TestSampleReception(RequestCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.staff = cls.env.ref("sol_laboratory.person_administrator")
+        # Samples are received once their request is confirmed.
+        cls.request.action_confirm()
         permission = "sol_laboratory.permission_{}"
         cls.receptionist = cls.env[MODEL_PERSON].create(
             {
@@ -94,7 +96,6 @@ class TestSampleReception(RequestCase):
         )
 
     def test_receptionist_records_receipt_without_general_sample_edit(self):
-        self.request.action_confirm()
         self.sample.physical_state = False
         sample = self.sample.with_user(self.receptionist.user_id)
 
@@ -117,7 +118,6 @@ class TestSampleReception(RequestCase):
         self.assertEqual(self.request.status, "sample_received")
 
     def test_receptionist_can_receive_more_of_an_on_hold_sample(self):
-        self.request.action_confirm()
         sample = self.receive("50 mL", "insufficient").with_user(self.receptionist.user_id)
 
         sample.write({"received_quantity": "1 L", "storage_location": "Fridge 2"})
@@ -213,21 +213,18 @@ class TestSampleReception(RequestCase):
         self.assertFalse(sample.handover_ids)
 
     def test_receiving_the_first_sample_moves_the_request_to_sample_received(self):
-        self.request.action_confirm()
 
         self.receive("2 bottles of 1 L", "good")
 
         self.assertEqual(self.request.status, "sample_received")
 
     def test_a_sample_without_its_physical_state_is_not_received(self):
-        self.request.action_confirm()
         self.sample.physical_state = False
 
         with self.assertRaisesRegex(UserError, "solid, liquid, gas or semi-solid"):
             self.receive("2 bottles of 1 L", "good")
 
     def test_an_unusable_or_insufficient_sample_is_never_received_first(self):
-        self.request.action_confirm()
         for condition in ("unusable", "insufficient"):
             with self.subTest(condition=condition):
                 sample = self.sample.copy({"request_id": self.request.id})
@@ -291,7 +288,6 @@ class TestSampleReception(RequestCase):
             sample.with_user(head.user_id).action_request_recollection()
 
     def test_more_sample_receives_it_for_a_handover(self):
-        self.request.action_confirm()
         sample = self.receive("50 mL", "insufficient")
 
         sample.action_receive_more("1 L")

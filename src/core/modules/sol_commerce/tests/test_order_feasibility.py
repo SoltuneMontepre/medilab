@@ -15,6 +15,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PARAMETER_AUTHORIZATION,
     MODEL_PERSON,
 )
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 from odoo.addons.sol_laboratory.tests.scheduling_case import calibrated
 
 MONDAY = datetime(2026, 10, 12, 8, 0)
@@ -140,7 +141,7 @@ class TestOrderFeasibility(OrderCase):
         order.with_user(self.sales).action_accept_priority()
 
         self.assertEqual((order.priority_request, order.priority_impact), ("requested", IMPACT_INFEASIBLE))
-        message = order.with_user(self.sales).priority_outcome
+        message = assert_instance(order.with_user(self.sales).priority_outcome, str)
         for name in (self.parameter.name, self.pair.display_name, self.method.name, self.machine.name):
             self.assertNotIn(name, message)
 
@@ -175,7 +176,7 @@ class TestOrderFeasibility(OrderCase):
 
         order.with_user(self.sales).action_accept_priority()
 
-        self.assertIn("cannot return the results by", order.priority_outcome)
+        self.assertIn("cannot return the results by", assert_instance(order.priority_outcome, str))
         self.assertEqual(order.priority_request, "requested")
 
     def test_the_timeline_finishes_testing_the_day_the_plan_does(self):

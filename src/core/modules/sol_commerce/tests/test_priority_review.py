@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 from unittest.mock import patch
 
 from odoo import fields
@@ -17,6 +17,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TASK,
     MODEL_TEST_REQUEST,
 )
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 REVIEW_PERMISSIONS = ("priority.review.read.all", "priority.review.edit.all", "priority.review.move.read.all")
 
@@ -158,7 +159,7 @@ class TestPriorityReview(OrderCase):
         order = self.priority_order()
         review = self.ask(order, IMPACT_SAFE)
 
-        order.write({"requested_date": order.requested_date - timedelta(days=1)})
+        order.write({"requested_date": assert_instance(order.requested_date, date) - timedelta(days=1)})
 
         self.assertEqual(review.status, "cancelled")
         self.assertEqual((order.priority_impact, order.priority_next), (False, "check"))

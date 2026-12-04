@@ -65,4 +65,4 @@ class PriorityReviewMove(models.Model, PriorityReviewMoveBase):
     def _compute_kind_rank(self):
         ranks = {"incoming": 0, "commitment": 1, "at_risk": 2, "shifted": 3}
         for move in self:
-            move.kind_rank = ranks.get(move.kind, 9)
+            move.kind_rank = ranks.get(move.kind or "", 9)

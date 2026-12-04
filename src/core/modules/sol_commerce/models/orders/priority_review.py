@@ -100,8 +100,8 @@ class PriorityReview(models.Model, PriorityReviewBase):
         """The values of a review's rows from the rows of the laboratory's simulation."""
         values = []
         for row in rows:
-            before = row["before"] or (False, False, False)
-            after = row["after"] or (False, False, False)
+            before = row["before"] or (None, False, False)
+            after = row["after"] or (None, False, False)
             values.append(
                 {
                     "kind": row["kind"],

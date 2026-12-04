@@ -47,7 +47,7 @@ class TestOrderDiscount(OrderCase):
         assert isinstance(columns, list)
         assert isinstance(buttons, list)
 
-        self.assertTrue(all(column.get("column_invisible") for column in columns))
+        self.assertTrue(all(assert_instance(column, etree._Element).get("column_invisible") for column in columns))
         self.assertEqual(len(buttons), 1)
 
     def test_the_discount_button_shows_until_the_quotation_is_sent(self):

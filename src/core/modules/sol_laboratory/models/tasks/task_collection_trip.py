@@ -32,8 +32,11 @@ class TaskCollectionTrip(models.Model, TaskCollectionTripBase):
     if not TYPE_CHECKING:
         # True for a sample collection task that names the sample or the test request it collects for.
         is_collection = fields.Boolean(compute="_compute_is_collection")
-        # True when the current user may confirm that the task's collected samples arrived at the laboratory.
+        # True when the current user may confirm that the task's collected samples arrived at the laboratory: a sample is
+        # collecting and its request lets staff receive it.
         can_confirm_arrival = fields.Boolean(compute="_compute_can_confirm_arrival")
+        # True while a signed handover record lists a sample of the collection in good condition that has not arrived.
+        awaits_arrival = fields.Boolean(compute="_compute_awaits_arrival")
 
     @api.depends("type_id", "document_model", "document_id")
     def _compute_is_collection(self):
@@ -48,8 +51,29 @@ class TaskCollectionTrip(models.Model, TaskCollectionTripBase):
                 task.is_mine
                 and task.status == "in_progress"
                 and task._is_collection_trip()
-                and "collecting" in task.sudo()._collection_samples().mapped("status")
+                and any(
+                    sample.status == "collecting" and not sample.receipt_notice
+                    for sample in task.sudo()._collection_samples()
+                )
             )
+
+    @api.depends("status", "document_model", "document_id")
+    def _compute_awaits_arrival(self):
+        for task in self:
+            task.awaits_arrival = task.status in OPEN_STATUSES and bool(task.sudo()._signed_lines())
+
+    def _signed_lines(self):
+        """The lines of signed handover records that list a still collecting sample of the collection in good
+        condition: what Samples Arrived receives."""
+        self.ensure_one()
+        collecting = self._collection_samples().filtered(lambda sample: sample.status == "collecting")
+        return self.env[MODEL_HANDOVER_RECORD_SAMPLE].search(
+            [
+                ("sample_id", "in", collecting.ids),
+                ("record_id.status", "=", "signed"),
+                ("condition", "=", "good"),
+            ]
+        )
 
     def _is_collection_trip(self):
         self.ensure_one()
@@ -118,18 +142,7 @@ class TaskCollectionTrip(models.Model, TaskCollectionTripBase):
         for task in tasks:
             if not task._is_collection_trip() or task.status != "in_progress":
                 raise UserError(self.env._("Start the collection of %s before confirming its arrival.", task.name))
-            collecting = task._collection_samples().filtered(lambda sample: sample.status == "collecting")
-            lines = (
-                self.env[MODEL_HANDOVER_RECORD_SAMPLE]
-                .sudo()
-                .search(
-                    [
-                        ("sample_id", "in", collecting.ids),
-                        ("record_id.status", "=", "signed"),
-                        ("condition", "=", "good"),
-                    ]
-                )
-            )
+            lines = task._signed_lines()
             if not lines:
                 raise UserError(
                     self.env._(
@@ -139,6 +152,40 @@ class TaskCollectionTrip(models.Model, TaskCollectionTripBase):
                 )
             received |= self.env[MODEL_SAMPLE]._receive_on_arrival(lines, storage_location)
         return received
+
+    def action_done(self):
+        trips = self._own_tasks().filtered(lambda task: task._is_collection_trip())
+        trips._check_nothing_awaits_arrival()
+        result = super().action_done()
+        trips._release_uncollected()
+        return result
+
+    def action_cancel(self):
+        trips = self.sudo().filtered(lambda task: task._is_collection_trip())
+        trips._check_nothing_awaits_arrival()
+        result = super().action_cancel()
+        trips._release_uncollected()
+        return result
+
+    def _check_nothing_awaits_arrival(self):
+        """Refuse to end a collection whose signed samples are still on their way: only Samples Arrived receives them."""
+        for task in self:
+            if task._signed_lines():
+                raise UserError(
+                    self.env._(
+                        "The signed handover record of %s lists samples that have not arrived: confirm them with "
+                        "Samples Arrived first.",
+                        task.name,
+                    )
+                )
+
+    def _release_uncollected(self):
+        """Put the samples a finished collection did not bring back, still collecting, back to expected: they wait for
+        another collection."""
+        for task in self:
+            task._collection_samples().filtered(lambda sample: sample.status == "collecting").write(
+                {"status": "expected"}
+            )
 
     def action_open_arrival(self):
         self.ensure_one()

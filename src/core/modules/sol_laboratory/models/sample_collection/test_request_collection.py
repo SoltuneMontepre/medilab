@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERSON,
@@ -39,6 +40,12 @@ class TestRequestCollection(models.Model, TestRequestCollectionBase):
         can_open_collection_tasks = fields.Boolean(compute="_compute_can_open_collection_tasks")
         # Name and phone number of the request's contact: its report recipient, or else the customer.
         customer_contact_display = fields.Char(string="Customer Contact", compute="_compute_customer_contact_display")
+        # True when the current user claimed a collection of the request and may start it.
+        can_start_collection = fields.Boolean(compute="_compute_collection_trip_actions")
+        # True when the current user is collecting the request's samples and may open the handover record they fill.
+        can_open_trip_record = fields.Boolean(compute="_compute_collection_trip_actions")
+        # True when the current user may confirm that the request's collected samples arrived at the laboratory.
+        can_confirm_collection_arrival = fields.Boolean(compute="_compute_collection_trip_actions")
 
     def _collection_tasks_by_request(self, tasks):
         """Return matching sample collection tasks indexed by request id."""
@@ -81,6 +88,50 @@ class TestRequestCollection(models.Model, TestRequestCollectionBase):
         by_request = self._collection_tasks_by_request(tasks)
         for request in self:
             request.can_open_collection_tasks = bool(by_request.get(request.id))
+
+    @api.depends("status", "sample_ids.status")
+    @api.depends_context("uid")
+    def _compute_collection_trip_actions(self):
+        for request in self:
+            task = request._my_collection_task()
+            request.can_start_collection = task.can_start
+            request.can_open_trip_record = task.is_collection and task.status == "in_progress"
+            request.can_confirm_collection_arrival = task.can_confirm_arrival
+
+    def _my_collection_task(self):
+        """The open collection task of the request that the current user claimed, which the request's form offers the
+        actions of, or none."""
+        self.ensure_one()
+        tasks = self.env[MODEL_TASK]
+        person = self.env[MODEL_PERSON]._current()
+        if not person or not self.id:
+            return tasks
+        return tasks.search(
+            [
+                ("type_id.code", "=", SAMPLE_COLLECTION_CODE),
+                ("document_model", "=", MODEL_TEST_REQUEST),
+                ("document_id", "=", self.id),
+                ("assignee_id", "=", person.id),
+                ("status", "in", ("assigned", "in_progress")),
+            ],
+            order="id desc",
+            limit=1,
+        )
+
+    def _collection_trip_task(self):
+        task = self._my_collection_task()
+        if not task:
+            raise UserError(self.env._("You have no collection of %s to carry out.", self.code))
+        return task
+
+    def action_start_collection(self):
+        self._collection_trip_task().action_start()
+
+    def action_open_trip_record(self):
+        return self._collection_trip_task().action_open_trip_record()
+
+    def action_open_collection_arrival(self):
+        return self._collection_trip_task().action_open_arrival()
 
     @api.depends(
         "report_recipient_id.name",

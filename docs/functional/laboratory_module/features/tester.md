@@ -15,6 +15,7 @@ The tester, also called lab QA, runs assigned tests with a machine when the way 
 - **US-T21** As a tester, I want to be warned when the machine of my booking is due for calibration or maintenance soon or was repaired recently, so that I check it before I test.
 - **US-T31** As a tester, I want to propose the slot and machine of my booking for the head to approve, so that I test when and where suits the work.
 - **US-T32** As a tester, I want to see the slot the plan proposes for a testing task I may claim or hold, and to know when it changes, so that I can plan my work before the head approves it.
+- **US-T33** As a tester, I want one board of my day: what to do today, the methods to prepare, the bookings on my machines and my most pressing deadlines, so that I see at a glance what to do next.
 
 ### Results
 
@@ -69,7 +70,8 @@ Follows [Testing work and scheduling](../overview.md#testing-work-and-scheduling
 | Overrun | The tester of a measurement in progress past its end reports when it is expected to end, or that they cannot tell, with a note; the head reviews it. Until the head approves an end, the machine stays held and orders that need it are not yet assessable. |
 | Adjusting | Move or cancel their own not-started booking, keeping all required reservations synchronized under SH-11. Cancelling the booking returns its sample test to the plan without cancelling it. A move is made from the booking's form or by dragging it on the machine schedule, only to a free slot. |
 | Missed start | A scheduled booking whose start passed without being started is missed: the tester and the head are notified once, and the tester reschedules it to the earliest free slot of the tester, machine and locations, or starts it late or cancels it. Nothing frees the booking's reservations until then. |
-| Log | The form of a sample test has an Audit Log panel beside the sheet, below it on narrow screens, for whoever reads sample tests, such as the tester and the head of department. It lists, newest first, when and by whom the test, its bookings and its results were created or changed, with the fields changed and their old and new values, from the [audit trail](../../../specs/audit-trail.md#log-of-a-form). It does not give access to the Audit Trail app. |
+| Assignment | The form of a sample test shows its tester and who assigned its testing task. The reason the task was last moved shows to the people of its department, the previous tester included, and to whoever reads the task, such as the Lab Head. |
+| Log | The form of a sample test has an Audit Log panel beside the sheet, below it on narrow screens, for whoever reads sample tests, such as the tester and the head of department. It lists, newest first, when and by whom the test, its bookings, its results and its testing tasks were created or changed, with the fields changed and their old and new values, from the [audit trail](../../../specs/audit-trail.md#log-of-a-form). It does not give access to the Audit Trail app. |
 
 Acceptance criteria:
 
@@ -99,7 +101,8 @@ Acceptance criteria:
 - A currently valid calibration due within the warning window shows its date; booking proceeds only if all other maintenance and resource conditions hold.
 - A machine with a repair recorded within the warning days shows a warning naming the repair.
 - A tester sees the lab code of a sample, not its customer or the customer's name for it.
-- A person who reads sample tests sees in the Audit Log panel of a test who changed its status, booked it and entered or signed its results, and when; a person who cannot read sample tests sees no entry.
+- A person who reads sample tests sees in the Audit Log panel of a test who changed its status, booked it, moved its testing task and entered or signed its results, and when; a person who cannot read sample tests sees no entry.
+- After the head moves a testing task to another tester, the sample test shows the new tester, the head and the reason to both testers and the head; a person of another department reads the tester but not the reason.
 
 #### Proposed slot (US-T32)
 
@@ -110,6 +113,7 @@ Follows [Proposed slot for testers](../../../specs/scheduling.md#proposed-slot-f
 | Before taking a task | A tester of the department authorized for the parameter sees the slot the plan proposes for a queued testing task: its start, end, machine and how many samples its interval holds, marked as proposed. It is worked out again for whoever takes the task. |
 | Assigned by the head | Once the head assigns the task, the plan works the slot out on the tester's working time, OverTime and leave, and the tester, told by the `task.assigned` notification, sees it until the head approves it. |
 | Claimed | Claiming works the slot out for the claimer and shows it at once; nobody is notified. |
+| Not free | When the tester has no free time before the due date, on leave or outside working hours and OverTime, while another authorized tester of the department has a slot, the task shows no slot and the sample test says that its tester is not free and that the head can assign another tester or plan OverTime. Outsourcing is not suggested. |
 | Changed slot | When a recalculation moves the proposed slot of the tester's task, the task and the sample test show that it changed and the previous start, and the tester gets one in-app notification for each change. |
 | No approval | Seeing a slot or claiming a task does not let the tester approve a booking or read a plan revision. |
 
@@ -118,6 +122,7 @@ Acceptance criteria:
 - A tester authorized for the parameter sees the proposed slot of a queued task of their department; a tester who is not, or of another department, sees no slot and cannot claim it.
 - After the head assigns the task, the tester sees a slot within their working time.
 - After claiming, the tester sees the slot worked out for them.
+- A tester with no free time before the due date sees that they are not free, not a suggestion to outsource, while another authorized tester could finish the test in time.
 - A moved proposed slot shows as changed with its previous start, and the tester is notified once for each change.
 - A tester cannot approve a booking or read a plan revision.
 - The slot shows the sample's lab code, never its customer.
@@ -140,7 +145,7 @@ Follows [Results](../overview.md#results) and [Signing](../overview.md#signing).
 | Task done   | The testing task is done when the tester submits the result; approving it is the head's work at the result approval level. A rejected result keeps its record and review, and opens a new testing task for the same sample test, assigned to the same tester, for a correction or a new measurement. |
 | Telling the head | Submitting a result tells the head of the department that tested it, unless the head submitted it, through the mandatory `test_result.sent` notification. A result submitted again after its tester withdrew it tells the head again. |
 | Outsourced  | The results of an outsourced test are entered by the subcontractor or by a lab QA; each result records who entered it. |
-| Method steps | A tester sees the steps of the testing method of the way of testing chosen for their sample test, in step number order, from the testing task, the booking and the sample test the task opens. They only read them; the administrator maintains them ([Administrator](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28)). |
+| Method steps | A tester sees the steps of the testing method of their sample test, in step number order, from the testing task, the booking and the sample test the task opens: the method of the way of testing chosen for the test, or, before a way is chosen, the method its booking books. A booking shows the steps of the method it books and the hours they take in all, also while it is proposed. They only read them; the administrator maintains them ([Administrator](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28)). |
 
 Acceptance criteria:
 
@@ -243,6 +248,24 @@ Acceptance criteria:
 
 - Scanning the label of a sample offers none of the testing tasks of another department.
 - A result entered and signed on the phone shows on the web waiting for the head of department, with the tester's signature.
+
+### 7. Operations board (US-T33)
+
+Follows [Operations board](../../../specs/scheduling.md#operations-board).
+
+| Rule | Description |
+| --- | --- |
+| My day | The Tasks app opens on the tester's board: today's work in order of time, the methods to prepare in the next 7 days, the bookings on the machines they use and their tests most pressing first. |
+| Other bookings | A booking of another person shows only that the machine is taken, never its sample, parameter or tester. |
+| Machine status | A tester sees each machine's [live status](../../../specs/scheduling.md#machine-status-and-lab-workload), and on the Lab Workload only their own machines and self. |
+
+Acceptance criteria:
+
+- The tester's board lists their booking today and their test past due without a booking.
+- The tester's Lab Workload lists only the machines of their bookings.
+- A booking of another tester on the same machine shows as taken, without its sample, parameter or tester.
+- Searching a sample code without accents finds it, and the past-due filter shows only the tests past due.
+- Selecting a booking shows its times, machine, method steps and warnings, and opens the booking.
 
 ## III. Related documents
 

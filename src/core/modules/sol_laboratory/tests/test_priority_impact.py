@@ -13,6 +13,7 @@ from odoo.addons.sol_laboratory.constants.feasibility import (
     REASON_NOT_BEFORE_DATE,
 )
 from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING, MODEL_TEST_REQUEST
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 RUN = timedelta(minutes=45)
 
@@ -51,7 +52,7 @@ class TestPriorityImpact(SchedulingCase):
     def test_going_ahead_of_the_plan_moves_its_proposed_booking_without_writing_it(self):
         booking = self.propose(self.new_test())
 
-        rows = self.runs()["ahead_rows"]
+        rows = assert_instance(self.runs()["ahead_rows"], list)
 
         self.assertEqual([(row["booking"], row["kind"]) for row in rows], [(booking, "shifted")])
         self.assertEqual(rows[0]["after"][1], MONDAY + RUN)
@@ -60,7 +61,7 @@ class TestPriorityImpact(SchedulingCase):
     def test_moving_work_past_its_internal_due_date_is_a_risk(self):
         booking = self.propose(self.new_test(due_date=MONDAY + RUN))
 
-        rows = self.runs()["ahead_rows"]
+        rows = assert_instance(self.runs()["ahead_rows"], list)
 
         self.assertEqual([(row["booking"], row["kind"]) for row in rows], [(booking, "at_risk")])
         self.assertEqual(self.requests._impact_of(rows), IMPACT_RISK)
@@ -74,7 +75,7 @@ class TestPriorityImpact(SchedulingCase):
         runs = self.runs()
 
         self.assertFalse(runs["ahead_rows"])
-        self.assertEqual([(row["booking"], row["kind"]) for row in runs["lifted_rows"]], [(booking, "commitment")])
+        self.assertEqual([(row["booking"], row["kind"]) for row in assert_instance(runs["lifted_rows"], list)], [(booking, "commitment")])
         self.assertEqual(booking.status, "scheduled")
         self.assertEqual(self.env[MODEL_MACHINE_BOOKING].search_count([("status", "=", "proposed")]), 0)
 

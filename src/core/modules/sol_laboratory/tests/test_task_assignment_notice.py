@@ -78,6 +78,16 @@ class TestTaskAssignmentNotice(TaskCase):
         self.assertEqual(self.told(task), self.chemist.user_id.partner_id | self.colleague.user_id.partner_id)
         self.assertEqual(task.assignee_id, self.colleague)
 
+    def test_the_notice_of_a_move_gives_its_reason_and_a_first_assignment_gives_none(self):
+        task = self.receive_sample(self.chemistry)
+        self.assign(task, self.chemist)
+
+        self.assign(task, self.colleague, reason="The chemist is on leave")
+
+        first, moved = self.notices(task).sorted("id")
+        self.assertNotIn("Reason:", first.body or "")
+        self.assertIn(f"{self.head.name} assigned you {task.name}. Reason: The chemist is on leave", moved.body or "")
+
     def test_reassigning_a_task_to_the_same_person_does_not_create_another_open_notice(self):
         task = self.receive_sample(self.chemistry)
         self.assign(task, self.chemist)

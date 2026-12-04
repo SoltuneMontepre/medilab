@@ -71,7 +71,7 @@ class TestResultCheck(models.Model, TestResultCheckBase):
             else:
                 limit = result.limit_text or ""
             unit = result.sudo().limit_unit_id.name if limit and not result.limit_text else ""
-            result.limit_display = " ".join(filter(None, (limit, unit))) or False
+            result.limit_display = " ".join(part for part in (limit, unit) if part) or False
 
     @api.depends("value", "value_text", "conclusion", "limit_min", "limit_max", "limit_unit_id", "unit_id")
     def _compute_outside_limit(self):
