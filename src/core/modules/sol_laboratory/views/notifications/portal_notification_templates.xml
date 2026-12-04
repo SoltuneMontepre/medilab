@@ -65,9 +65,9 @@
                     <form t-if="bell['count']" action="/my/notifications/read" method="post">
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                         <input type="hidden" name="redirect" t-att-value="request.httprequest.full_path.rstrip('?')" />
-                        <button type="submit" class="btn btn-secondary btn-sm" id="notification-bell-read"><i class="oi me-1" data-icon="done_all" aria-hidden="true" />Mark all as read</button>
+                        <button type="submit" class="btn btn-secondary btn-sm" id="notification-bell-read"><i class="oi me-1" data-icon="check" aria-hidden="true" />Mark all as read</button>
                     </form>
-                    <a href="/my/notifications" class="btn btn-secondary btn-sm ms-auto" id="notification-bell-all"><i class="oi me-1" data-icon="list" aria-hidden="true" />See all</a>
+                    <a href="/my/notifications" class="btn btn-secondary btn-sm ms-auto" id="notification-bell-all"><i class="oi me-1" data-icon="format_list_bulleted" aria-hidden="true" />See all</a>
                 </div>
             </div>
         </li>

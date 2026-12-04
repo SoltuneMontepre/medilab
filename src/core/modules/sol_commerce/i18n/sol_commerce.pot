@@ -445,7 +445,7 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "<i class=\"oi me-1\" data-icon=\"save\" aria-hidden=\"true\"/>Save"
 msgstr ""
 
@@ -1370,7 +1370,7 @@ msgid "Already applied to the order"
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "Always sent"
 msgstr ""
 
@@ -1712,11 +1712,6 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_list
 msgid "Back to my account"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification
-msgid "Back to notifications"
 msgstr ""
 
 #. module: sol_commerce
@@ -3345,7 +3340,7 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_list
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_invoice_form
 msgid "Email"
 msgstr ""
@@ -3408,7 +3403,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_notification_contact__event_id
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "Event"
 msgstr ""
 
@@ -3891,7 +3886,7 @@ msgid "In Time Reason"
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "In the portal"
 msgstr ""
 
@@ -4482,7 +4477,6 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_priority_review_move__kind__incoming
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
 msgid "New"
 msgstr ""
 
@@ -4528,11 +4522,6 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__advance_method__none
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__advance_mode__none
 msgid "No advance"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
-msgid "No notifications yet."
 msgstr ""
 
 #. module: sol_commerce
@@ -4697,20 +4686,10 @@ msgid "Nothing is charged now. Sales sends you a quotation to accept and pay."
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification
-msgid "Notification"
-msgstr ""
-
-#. module: sol_commerce
 #: model:portal.entry,name:sol_commerce.portal_entry_notifications
 #: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "Notification preferences"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
-msgid "Notifications"
 msgstr ""
 
 #. module: sol_commerce
@@ -7343,7 +7322,7 @@ msgid "Sent and unpaid"
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "Sent to"
 msgstr ""
 
@@ -7903,7 +7882,7 @@ msgid "The company has no journal for this payment."
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "The contact of the document"
 msgstr ""
 
@@ -9024,7 +9003,7 @@ msgid "Your payment has been processed."
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "Your preferences are saved. They apply to future notifications."
 msgstr ""
 

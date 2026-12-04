@@ -163,7 +163,8 @@ header#top .navbar-dark .nav-link {
 }
 
 .o_medilab_notification_menu {
-    width: min(22rem, calc(100vw - #{map-get($spacers, 3)} * 2));
+    width: 22rem;
+    max-width: calc(100vw - #{map-get($spacers, 3) * 2});
 }
 
 .o_medilab_notification_dot {

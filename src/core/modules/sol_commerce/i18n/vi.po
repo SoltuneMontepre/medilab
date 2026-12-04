@@ -474,7 +474,7 @@ msgstr "<i class=\"oi me-1\" data-icon=\"repeat\" aria-hidden=\"true\"/>Đặt l
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "<i class=\"oi me-1\" data-icon=\"save\" aria-hidden=\"true\"/>Save"
 msgstr "<i class=\"oi me-1\" data-icon=\"save\" aria-hidden=\"true\"/>Lưu"
 
@@ -1479,7 +1479,7 @@ msgid "Already applied to the order"
 msgstr "Đã áp dụng cho đơn hàng"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "Always sent"
 msgstr "Luôn được gửi"
 
@@ -1808,11 +1808,6 @@ msgstr "Chờ lấy mẫu"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_list
 msgid "Back to my account"
 msgstr "Quay lại tài khoản của tôi"
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification
-msgid "Back to notifications"
-msgstr "Quay lại thông báo"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_pending
@@ -3397,7 +3392,7 @@ msgstr "Sửa thuế"
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_list
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_invoice_form
 msgid "Email"
 msgstr "Email"
@@ -3449,7 +3444,7 @@ msgstr "Nhập tên của bạn."
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_notification_contact__event_id
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "Event"
 msgstr "Sự kiện"
 
@@ -3929,7 +3924,7 @@ msgid "In Time Reason"
 msgstr "Lý Do Chưa Kịp Hạn"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "In the portal"
 msgstr "Trên cổng thông tin"
 
@@ -4467,7 +4462,7 @@ msgid "Needs your action"
 msgstr "Cần bạn xử lý"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_priority_review_move__kind__incoming
 msgid "New"
 msgstr "Mới"
 
@@ -4514,11 +4509,6 @@ msgstr "Không"
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__advance_mode__none
 msgid "No advance"
 msgstr "Không tạm ứng"
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
-msgid "No notifications yet."
-msgstr "Chưa có thông báo."
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.support_new
@@ -4677,21 +4667,11 @@ msgid "Nothing is charged now. Sales sends you a quotation to accept and pay."
 msgstr "Bạn chưa phải thanh toán lúc này. Bộ phận kinh doanh sẽ gửi báo giá để bạn chấp nhận và thanh toán."
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification
-msgid "Notification"
-msgstr "Thông báo"
-
-#. module: sol_commerce
 #: model:portal.entry,name:sol_commerce.portal_entry_notifications
 #: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "Notification preferences"
 msgstr "Tuỳ chọn thông báo"
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
-msgid "Notifications"
-msgstr "Thông báo"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
@@ -7240,7 +7220,7 @@ msgid "Sent and unpaid"
 msgstr "Đã gửi, chưa thanh toán"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "Sent to"
 msgstr "Gửi đến"
 
@@ -7766,7 +7746,7 @@ msgid "The company has no journal for this payment."
 msgstr "Công ty không có nhật ký cho khoản thanh toán này."
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "The contact of the document"
 msgstr "Người liên hệ của chứng từ"
 
@@ -8917,7 +8897,7 @@ msgid "Your payment has been processed."
 msgstr "Thanh toán của bạn đã được xử lý."
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "Your preferences are saved. They apply to future notifications."
 msgstr "Đã lưu tuỳ chọn của bạn. Tuỳ chọn áp dụng cho các thông báo sau này."
 
@@ -9409,4 +9389,3 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quoted_totals
 msgid "VAT"
 msgstr "Thuế GTGT"
-

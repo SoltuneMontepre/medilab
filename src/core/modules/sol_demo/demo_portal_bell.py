@@ -52,7 +52,7 @@ def _seed_subcontractor_bell(env):
         env[MODEL_SUBCONTRACT_DISPATCH]
         .with_user(person)
         ._portal_dispatches(person, dispatch.id)
-        ._portal_enter_result(test.id, "0.048", "")
+        ._portal_enter_result(test.id, "4.8", "")
     )
     result.with_user(head).action_reject(REJECTION_REASON)
     _xml_id(env, "demo_subcontract_dispatch_rejected_result", dispatch)
