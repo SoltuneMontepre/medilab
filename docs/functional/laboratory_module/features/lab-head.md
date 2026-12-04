@@ -63,7 +63,7 @@ Acceptance criteria:
 - Scanning the QR on an issued report opens its verification page without signing in and shows the issued PDF; scanning the QR of a replaced report warns that it was replaced and gives the replacement's number.
 - A digital-signing outage preserves the approvals; only a successful retry on the still-approved candidate permits issue, customer notification and replacement of an earlier report.
 - A corrected report is issued only after its corrected results and required change requests are approved and the Lab Head signs the replacement. The previous report is kept and marked replaced on issue.
-- Rejecting a replacement report keeps its signing task until its results are approved again, even when the request is already reported.
+- Rejecting a replacement report keeps its signing task until its results are approved again, even when the request is already reported or sent.
 
 ### 2. Parameter authorization (US-LH04)
 

@@ -32,6 +32,7 @@ Sample delivery staff (nhân viên giao nhận mẫu) collect samples at the cus
 ### Delivering reports
 
 - **US-SD14** As sample delivery staff, I want to see the issued reports waiting for delivery and record each delivery, so that every customer gets their report the way they asked.
+- **US-SD20** As sample delivery staff, I want a report I deliver to show as sent to the customer, so that everyone sees which reports reached their customer and which still wait.
 
 ### Returning samples
 
@@ -121,14 +122,16 @@ Acceptance criteria:
 - Only the sample delivery staff of a draft dispatch see the action to hand it over; handing it to a delivery service without a tracking number is refused.
 - Recording a failed delivery without a reason is refused; the dispatch is cancelled and its sample tests stay outsourced.
 
-### 4. Delivering reports (US-SD14)
+### 4. Delivering reports (US-SD14, US-SD20)
 
 Follows [Reports and change requests](../overview.md#reports-and-change-requests).
 
 | Rule     | Description                                                                                                         |
 | -------- | ------------------------------------------------------------------------------------------------------------------- |
-| Waiting  | Issued, undelivered reports are listed with their delivery method, note and the contact who receives them. A report pending digital signing remains unissued and enters this list only after its signed PDF is stored and the report is issued. |
+| Waiting  | Issued reports not yet sent are listed with their delivery method, note and the contact who receives them. A report pending digital signing remains unissued and enters this list only after its signed PDF is stored and the report is issued. |
 | Delivery | Sample delivery staff deliver the report as the test request says. They hand a report over in person or by post and then record when it was delivered; for a report sent by email, recording the delivery has the system email it to its recipient. They are recorded as who delivered it. |
+| Sent | Recording the delivery, by any method, sets the report and its test request to **Sent to Customer** (Đã gửi khách hàng) and takes the report off the waiting list. A request whose report is issued and not yet sent shows **Reported** (Đã phát hành phiếu). The customer downloading the report in the portal does not mark it sent. Nobody can undo the sent state; the audit trail keeps who recorded it and when. |
+| Replacement | A replacement report is delivered through its own recording. Issuing it marks the earlier report replaced, sent or not, and returns the request to Reported until the replacement is sent. The replaced report keeps when and by whom it was delivered. |
 
 Acceptance criteria:
 
@@ -137,6 +140,11 @@ Acceptance criteria:
 - A report not yet issued cannot be delivered.
 - Recording the delivery of a report sent by email e-mails its issued PDF to its recipient; recording one handed over in person or sent by post sends no email.
 - Recording a delivery needs the permission to deliver reports; a person without it cannot.
+- Recording a delivery in person, by post, by email or another way sets the report and its test request to Sent to Customer, and the report leaves the list waiting for delivery.
+- A report already sent cannot be delivered again, and nobody can set it back to Issued.
+- Downloading the report in the customer portal leaves it Issued.
+- Issuing a replacement for a sent report sets the old report to Replaced, keeping its delivery time, and the request back to Reported until the replacement's delivery is recorded.
+- A sent report stays downloadable in the customer portal and its verification page shows it as issued.
 
 ### 5. Returning samples (US-SD15)
 

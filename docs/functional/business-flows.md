@@ -244,11 +244,11 @@ flowchart TD
 
 - **Trigger:** a subcontracted way with the test's parameter and method is proposed because in-house resources cannot meet the due date, or the head outsources a test urgently with a reason.
 - **Result:** the subcontractor's result is approved like any other result.
-- **Stories:** US-HD05, US-HD10, US-HD11, US-HD13, US-SD13, US-SUB01, US-SUB02, US-T09, US-HD08.
+- **Stories:** US-HD05, US-HD10, US-HD11, US-HD13, US-SD13, US-SUB01, US-SUB02, US-SUB03, US-T09, US-HD08.
 - **Features:** [F-38](../reports/feature-list/readme.md#f-38-outsourcing-suggestions-urgent-outsourcing-and-dispatches), [F-39](../reports/feature-list/readme.md#f-39-direct-outsourcing), [F-40](../reports/feature-list/readme.md#f-40-subcontractor-results).
 - **States:** sample test waiting or assigned → outsourced → result entered → approved (→ outsourced when rejected); dispatch draft → sent → received, or draft or sent → cancelled before any result.
 - **Starts from:** sample tests in WF-03 Testing assignment and scheduling that no in-house resource can finish before their due date, or that the head outsources urgently, and accredited subcontractors.
-- **Main path:** The system suggests a subcontracted way with the test's parameter and method; the head accepts it and puts the sample tests in a dispatch. When sample delivery staff take the dispatch to carry it, the system marks it sent and records the date sent, who took it and the expected date, which is the date sent plus the way's turnaround. The subcontractor confirms receipt of the samples on the portal, which marks the dispatch received, and enters the results; the head is notified and approves them like any other result. When every remaining test of the sample is approved, the sample completes and goes to WF-06 Report signing, release and delivery. Outsourcing is internal: the subcontractor tests the parameter with the method the customer agreed, so the customer is neither told nor asked.
+- **Main path:** The system suggests a subcontracted way with the test's parameter and method; the head accepts it and puts the sample tests in a dispatch. When sample delivery staff take the dispatch to carry it, the system marks it sent, records the date sent, who took it and the expected date, which is the date sent plus the way's turnaround, and notifies the subcontractor's people. The subcontractor confirms receipt of the samples on the portal, which marks the dispatch received, and enters the results; the head is notified and approves them like any other result. When every remaining test of the sample is approved, the sample completes and goes to WF-06 Report signing, release and delivery. Outsourcing is internal: the subcontractor tests the parameter with the method the customer agreed, so the customer is neither told nor asked.
 - **Alternative paths:**
   - WF-05-A1: A dispatch goes by a delivery service; the sample delivery staff who hand it over record the service and its tracking number.
   - WF-05-A2: A lab QA enters the results the subcontractor sent back; for a subcontractor that does not use the portal, the head marks the dispatch received.
@@ -278,7 +278,7 @@ flowchart TD
     end
     wf03([WF-03: no machine meets the due date]) --> suggest --> h1
     urgent([WF-03: emergency, no suggestion yet]) --> h0
-    h2 --> d1 --> sent[Mark it sent; record when, who took it and the expected date] --> delivered
+    h2 --> d1 --> sent[Mark it sent; record when, who took it and the expected date] --> notifySub[Notify the subcontractor] --> delivered
     delivered -->|yes| s1
     delivered -->|no| cancel[Cancel the dispatch; its tests stay outsourced] --> wf02([Delivery failed: WF-02 requests the same sample again])
     s1 --> received[Mark the dispatch received] --> s2
@@ -293,14 +293,14 @@ flowchart TD
 ## WF-06 Report signing, release and delivery
 
 - **Trigger:** every sample test of a test request is approved or cancelled, and the system creates the draft report and a signing task for the lab head.
-- **Result:** the signed report is issued, delivered to the customer and downloadable on the portal.
-- **Stories:** US-LH01, US-LH02, US-SD14, US-SD15, US-C07, US-C18, US-C19.
+- **Result:** the signed report is issued, downloadable on the portal, and sent to the customer once its delivery is recorded.
+- **Stories:** US-LH01, US-LH02, US-SD14, US-SD15, US-SD20, US-C07, US-C18, US-C19.
 - **Features:** [F-43](../reports/feature-list/readme.md#f-43-report-signing-and-digital-signature), [F-45](../reports/feature-list/readme.md#f-45-report-delivery-and-download), [F-47](../reports/feature-list/readme.md#f-47-notifications-and-preferences), [F-49](../reports/feature-list/readme.md#f-49-languages-and-bilingual-reports).
-- **States:** test report draft → signing → issued (→ replaced), where signing retains final internal approval while required digital signing is pending; test request completed → reported and order completed only on issue.
+- **States:** test report draft → signing → issued → sent to customer (→ replaced), where signing retains final internal approval while required digital signing is pending; test request completed → reported → sent to customer, and order completed only on issue.
 - **Starts from:** test requests whose sample tests are all approved or cancelled, with their draft reports.
-- **Main path:** MediLab fills the draft from an available template version and approved business data, validates it and prepares the read-only PDF with its reserved number and the QR code of its verification address, and the Lab Head is notified. Nobody edits the draft. The Lab Head reviews that PDF, its approved results and any requested regulation basis, then gives final internal approval. With digital signing enabled, MediLab digitally signs that same PDF and stores it before issuing the report. Issue makes the reserved number official, updates the request and order, and enables delivery and customer notification.
+- **Main path:** MediLab fills the draft from an available template version and approved business data, validates it and prepares the read-only PDF with its reserved number and the QR code of its verification address, and the Lab Head is notified. Nobody edits the draft. The Lab Head reviews that PDF, its approved results and any requested regulation basis, then gives final internal approval. With digital signing enabled, MediLab digitally signs that same PDF and stores it before issuing the report. Issue makes the reserved number official, updates the request and order, and enables delivery and customer notification. Sample delivery staff record the e-mail delivery, which has MediLab e-mail the PDF to the recipient and marks the report and its request sent to the customer.
 - **Alternative paths:**
-  - WF-06-A1: The report is delivered in person or by post; recording it sends no e-mail.
+  - WF-06-A1: The report is delivered in person or by post; recording it sends no e-mail and marks the report sent to the customer.
   - WF-06-A2: The request asks for an English, a Vietnamese or a bilingual report.
   - WF-06-A3: A request with a cancelled test issues a report without it.
   - WF-06-A4: With digital signing disabled, MediLab stores the reviewed PDF without a digital signature and issues it after final internal approval.
@@ -312,7 +312,7 @@ flowchart TD
   - WF-06-E2: The lab head rejects the report naming results and a reason; the head of department approves the named results again, or rejects them to the tester for a corrected result, and the lab head reviews the new PDF in the same signing task.
   - WF-06-E3: A regulation expires during testing: testing continues, but before issue the Lab Head confirms the comparison basis. Sales obtains customer agreement for a changed scope; no regulation is switched or dropped automatically.
   - WF-06-E4: A business-data mismatch or conversion outage blocks preparation. Once it is resolved, MediLab prepares a new PDF and the Lab Head reviews it again. An outage does not block delivery of an already issued PDF.
-- **Acceptance criteria:** See [Lab head](laboratory_module/features/lab-head.md), [Test reports](../specs/test-reports.md) and [Digital signing](../specs/digital-signing.md). Rejecting a report without a reason or without naming a result is refused. An unissued report cannot be delivered, and a customer downloads only their own reports. Final internal approval does not issue a report whose required digital signature is pending or failed. No customer notification, download, delivery or replacement of an earlier report occurs before issue. The full order lifecycle runs from the portal through reception, testing and approval to the issued report.
+- **Acceptance criteria:** See [Lab head](laboratory_module/features/lab-head.md), [Sample delivery staff](laboratory_module/features/sample-delivery-staff.md#4-delivering-reports-us-sd14-us-sd20), [Test reports](../specs/test-reports.md) and [Digital signing](../specs/digital-signing.md). Rejecting a report without a reason or without naming a result is refused. An unissued report cannot be delivered, and a customer downloads only their own reports. Final internal approval does not issue a report whose required digital signature is pending or failed. No customer notification, download, delivery or replacement of an earlier report occurs before issue. Only a recorded delivery marks a report sent to the customer; a portal download does not. The full order lifecycle runs from the portal through reception, testing and approval to the issued report.
 - **Paths in other flows:** SF-03 for correcting results in an initial or replacement report and for a change request on an issued report; SF-04 for samples after issue; SF-08 for report template versions.
 
 ```mermaid
@@ -345,8 +345,9 @@ flowchart TD
     issued --> notifyCustomer[Notify the customer]
     notifyCustomer --> c2
     notifyCustomer --> d0
-    d0 -->|yes| d1 --> send[E-mail the report PDF]
+    d0 -->|yes| d1 --> send[E-mail the report PDF] --> sentReport[Mark the report and request sent to the customer]
     d0 -->|no| d3
+    d2 --> sentReport
 ```
 
 ## SF-01 Invoicing and payment collection
