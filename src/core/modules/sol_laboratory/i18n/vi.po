@@ -23174,3 +23174,4 @@ msgstr "<span class=\"badge rounded-pill text-bg-danger\" invisible=\"overrun_st
 #: code:addons/sol_laboratory/models/testing/machine_booking_overrun.py:0
 msgid "Behind schedule, with no estimated end time."
 msgstr "Trễ tiến độ, chưa có giờ kết thúc dự kiến."
+

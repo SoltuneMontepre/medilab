@@ -574,9 +574,9 @@
             <xpath expr="//list[@name='sol_list']//field[@name='price_total']" position="attributes">
                 <attribute name="invisible">display_type or is_downpayment or linked_line_id or linked_virtual_id</attribute>
             </xpath>
+            <!-- A discount is given with the Discount button, and the lines show the price after it. -->
             <xpath expr="//list[@name='sol_list']/field[@name='discount']" position="attributes">
-                <attribute name="readonly">parent.state != 'draft'</attribute>
-                <attribute name="invisible">display_type or is_downpayment or linked_line_id or linked_virtual_id</attribute>
+                <attribute name="column_invisible">1</attribute>
             </xpath>
             <xpath expr="//list[@name='sol_list']/control/create[@name='add_product_control']" position="attributes">
                 <attribute name="string">Add a parameter or package</attribute>

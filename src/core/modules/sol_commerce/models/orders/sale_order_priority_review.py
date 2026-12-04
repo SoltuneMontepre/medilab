@@ -109,9 +109,7 @@ class SaleOrderPriorityReview(models.Model, SaleOrderPriorityReviewBase):
         self.ensure_one()
         _ = self.env._
         if self.priority_request == "accepted" and self.priority_approval_path:
-            if self.priority_approval_path == PATH_REVIEW:
-                return _("Priority accepted after the Head of Laboratory's approval."), "success", False
-            return _("Priority accepted directly: the request fits the schedule."), "success", False
+            return self._priority_accepted_text(), "success", False
         if self.priority_request != "requested" or self.state != "draft" or not self.requested_date:
             return False, False, False
         requested = format_date(self.env, self.requested_date)
@@ -151,6 +149,16 @@ class SaleOrderPriorityReview(models.Model, SaleOrderPriorityReviewBase):
             "warning",
             "review",
         )
+
+    def _priority_accepted_text(self):
+        """How the accepted request was decided, with the return date the order now promises."""
+        self.ensure_one()
+        date = format_date(self.env, self.committed_date)
+        if self.priority_approval_path == PATH_REVIEW:
+            return self.env._(
+                "Priority accepted with the Head of Laboratory's approval. The confirmed return date is %s.", date
+            )
+        return self.env._("Priority accepted. The confirmed return date is %s.", date)
 
     def _priority_signature(self):
         """What the check depends on: the tests the order brings, with their samples and ways, and its dates."""
@@ -258,11 +266,7 @@ class SaleOrderPriorityReview(models.Model, SaleOrderPriorityReviewBase):
                     }
                 )
                 order.write({"priority_request": "accepted", "committed_date": order.requested_date})
-                order._post_priority_note(
-                    self.env._("Priority accepted after the Head of Laboratory's approval.")
-                    if approved
-                    else self.env._("Priority accepted directly: the request fits the schedule.")
-                )
+                order._post_priority_note(order._priority_accepted_text())
                 continue
             order._clear_priority_review()
             order._store_priority_assessment(result)

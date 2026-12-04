@@ -6,7 +6,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
 from .order_case import OrderCase
-from odoo.addons.sol_commerce.constants.models import MODEL_PRIORITY_REVIEW
+from odoo.addons.sol_commerce.constants.models import MODEL_PRIORITY_REVIEW, MODEL_PRIORITY_REVIEW_MOVE
 from odoo.addons.sol_commerce.constants.settings import PRIORITY_SURCHARGE_PARAMETER
 from odoo.addons.sol_commerce.models.orders.sale_order_priority_review import SaleOrderPriorityReview
 from odoo.addons.sol_laboratory.constants.feasibility import IMPACT_INFEASIBLE, IMPACT_NONE, IMPACT_RISK, IMPACT_SAFE
@@ -18,7 +18,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_REQUEST,
 )
 
-REVIEW_PERMISSIONS = ("priority_review.read.all", "priority_review.edit.all", "priority_review_move.read.all")
+REVIEW_PERMISSIONS = ("priority.review.read.all", "priority.review.edit.all", "priority.review.move.read.all")
 
 
 @tagged("post_install", "-at_install")
@@ -178,10 +178,11 @@ class TestPriorityReview(OrderCase):
     def test_sales_reads_no_review(self):
         review = self.ask(self.priority_order(), IMPACT_SAFE)
 
+        self.env.invalidate_all()
         with self.assertRaises(AccessError):
-            review.with_user(self.sales).read(["impact"])
+            review.with_user(self.sales).check_access("read")
         with self.assertRaises(AccessError):
-            review.move_ids.with_user(self.sales).read(["machine_id"])
+            self.env[MODEL_PRIORITY_REVIEW_MOVE].with_user(self.sales).search([])
 
     def test_only_the_head_of_laboratory_decides(self):
         review = self.ask(self.priority_order(), IMPACT_SAFE)

@@ -40,26 +40,23 @@ class TestOrderDiscount(OrderCase):
     def test_sales_hold_the_line_discount(self):
         self.assertTrue(self.sales.has_group(LINE_DISCOUNT_GROUP))
 
-    def test_the_order_form_shows_sales_the_discount_column_and_button(self):
-        arch = self.form_arch(self.sales)
-
-        self.assertTrue(arch.xpath(f"{LINES}/list/field[@name='discount']"))
-        buttons = arch.xpath(f"{DISCOUNT_BUTTON}[not(@disabled)]")
-        assert isinstance(buttons, list)
-        self.assertEqual(len(buttons), 1)
-
-    def test_the_discount_column_and_button_show_until_the_quotation_is_sent(self):
+    def test_the_order_form_shows_sales_the_discount_button_and_no_discount_column(self):
         arch = self.form_arch(self.sales)
         columns = arch.xpath(f"{LINES}/list/field[@name='discount']")
         buttons = arch.xpath(f"{DISCOUNT_BUTTON}[not(@disabled)]")
         assert isinstance(columns, list)
         assert isinstance(buttons, list)
-        column, button = columns[0], buttons[0]
-        assert isinstance(column, etree._Element)
+
+        self.assertTrue(all(column.get("column_invisible") for column in columns))
+        self.assertEqual(len(buttons), 1)
+
+    def test_the_discount_button_shows_until_the_quotation_is_sent(self):
+        arch = self.form_arch(self.sales)
+        buttons = arch.xpath(f"{DISCOUNT_BUTTON}[not(@disabled)]")
+        assert isinstance(buttons, list)
+        button = buttons[0]
         assert isinstance(button, etree._Element)
 
-        self.assertFalse(column.get("column_invisible"))
-        self.assertEqual(column.get("readonly"), "parent.state != 'draft'")
         self.assertEqual(button.get("invisible"), "locked or state != 'draft' or not order_can_edit")
 
     def test_a_salesperson_gives_a_line_a_discount(self):

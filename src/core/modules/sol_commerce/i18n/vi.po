@@ -6081,6 +6081,22 @@ msgstr "Đã chấp nhận ưu tiên trực tiếp: yêu cầu kịp lịch."
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid ""
+"Priority accepted with the Head of Laboratory's approval. The confirmed "
+"return date is %s."
+msgstr ""
+"Đã chấp nhận ưu tiên với sự phê duyệt của Trưởng Phòng Thí Nghiệm. Ngày trả "
+"kết quả đã xác nhận là %s."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "Priority accepted. The confirmed return date is %s."
+msgstr "Đã chấp nhận ưu tiên. Ngày trả kết quả đã xác nhận là %s."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
 msgid "Priority declined."
 msgstr "Đã từ chối ưu tiên."
 
@@ -9388,3 +9404,4 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quoted_totals
 msgid "VAT"
 msgstr "Thuế GTGT"
+
