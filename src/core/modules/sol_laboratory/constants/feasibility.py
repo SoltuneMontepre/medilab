@@ -27,3 +27,15 @@ REASON_OVERRUN_UNESTIMATED = "overrun_unestimated"
 PERFORM_REASONS = (REASON_NO_EQUIPMENT, REASON_CANNOT_PERFORM_YET, REASON_SUBCONTRACTOR_UNAVAILABLE)
 # The reasons an order is not yet assessable, the first that applies given first.
 UNKNOWN_REASONS = (REASON_ORDER_INCOMPLETE, REASON_LAB_DATA_INCOMPLETE, REASON_OVERRUN_UNESTIMATED)
+
+# What accepting a priority request does to the laboratory's work, from the simulation of the order as urgent work.
+# Fits without moving any work the laboratory holds: Sales decides alone.
+IMPACT_NONE = "no_impact"
+# Moves work of other orders that has no reserved slot yet, which all still finishes by its internal due date.
+IMPACT_SAFE = "safe_displacement"
+# Moves a scheduled booking, or leaves other work finishing after its internal due date.
+IMPACT_RISK = "commitment_or_deadline_risk"
+# No arrangement finishes the order by the requested date.
+IMPACT_INFEASIBLE = "infeasible"
+# The impacts from the least to the most disruptive.
+IMPACTS = (IMPACT_NONE, IMPACT_SAFE, IMPACT_RISK, IMPACT_INFEASIBLE)

@@ -24,7 +24,7 @@ class TestOperationsBoard(ResultCase):
         super().setUp()
         self.booking = self.schedule(self.test, self.tester)
 
-    def board(self, person):
+    def board(self, person) -> dict:
         return self.env[MODEL_OPERATIONS_BOARD].with_user(person.user_id).get_board_data()
 
     def test_a_tester_sees_their_own_bookings_and_tests(self):

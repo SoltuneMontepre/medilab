@@ -5,6 +5,7 @@ from freezegun import freeze_time
 from odoo.tests import tagged
 
 from .scheduling_case import MONDAY, SchedulingCase
+from odoo.addons.sol_laboratory.constants.feasibility import IMPACT_INFEASIBLE
 from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE, MODEL_SUBCONTRACTOR, MODEL_TEST_REQUEST
 
 
@@ -17,6 +18,9 @@ class TestFeasibilityReasonGroups(SchedulingCase):
         super().setUp()
         self.env.company.tz = "UTC"
         self.requests = self.env[MODEL_TEST_REQUEST]
+
+    def assess(self, ways, requested_date):
+        return self.requests._classify_priority(self.requests._priority_runs(list(enumerate(ways))), requested_date)
 
     def assert_names_nothing(self, reasons):
         text = " ".join(str(reason) for reason in reasons)
@@ -34,17 +38,18 @@ class TestFeasibilityReasonGroups(SchedulingCase):
             }
         )
 
-        checked = self.requests._check_priority([self.pair, subcontracted], date(2026, 10, 13))
+        checked = self.assess([self.pair, subcontracted], date(2026, 10, 13))
 
-        self.assertTrue(checked["reasons"])
-        self.assert_names_nothing(checked["reasons"])
+        self.assertEqual(checked["impact"], IMPACT_INFEASIBLE)
+        self.assert_names_nothing([self.requests._feasibility_reason_text(checked["reason"], checked["date"])])
 
     def test_no_free_slot_gives_a_reason_group(self):
         self.pair.turnaround_days = 1
         (self.fast | self.slow).write({"status": "under_repair"})
 
-        checked = self.requests._check_priority([self.pair], date(2026, 10, 13))
+        checked = self.assess([self.pair], date(2026, 10, 13))
 
-        self.assertFalse(checked["feasible"])
-        self.assertTrue(checked["reasons"])
-        self.assert_names_nothing(checked["reasons"])
+        self.assertEqual(checked["impact"], IMPACT_INFEASIBLE)
+        reason = self.requests._feasibility_reason_text(checked["reason"], checked["date"])
+        self.assertTrue(reason)
+        self.assert_names_nothing([reason])

@@ -40,6 +40,7 @@ from . import (
     test_request_estimate,
     test_request_feasibility,
     test_request_fixed,
+    test_request_impact,
     test_request_mobile,
     test_request_plan,
     test_request_simulation,

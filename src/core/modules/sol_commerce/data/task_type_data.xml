@@ -45,6 +45,16 @@
         <field name="role_id" ref="sol_laboratory.role_administrator" />
         <field name="deadline_hours">24</field>
     </record>
+    <record id="task_type_priority_review" model="medilab.task.type">
+        <field name="code">priority_review</field>
+        <field name="name">Priority review</field>
+        <field name="trigger">priority_review_requested</field>
+        <field name="document_model">medilab.priority.review</field>
+        <field name="action">review_priority</field>
+        <field name="route">role</field>
+        <field name="role_id" ref="sol_laboratory.role_administrator" />
+        <field name="deadline_hours">4</field>
+    </record>
     <record id="task_type_payment_review" model="medilab.task.type">
         <field name="code">payment_review</field>
         <field name="name">Payment confirmation</field>

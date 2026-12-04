@@ -21,6 +21,13 @@
         name="write"
         eval="[[ref('sol_commerce.task_type_order_quotation')], {'role_id': ref('demo_role_sales')}]"
     />
+    <!-- The lab head reviews the priority requests that move other work. The type came after the demo was first
+         installed, so a function routes it on every update. -->
+    <function
+        model="medilab.task.type"
+        name="write"
+        eval="[[ref('sol_commerce.task_type_priority_review')], {'role_id': ref('demo_role_lab_head')}]"
+    />
     <data noupdate="1">
         <!-- The lab head signs the reports. -->
         <record id="sol_laboratory.task_type_report_signing" model="medilab.task.type">
