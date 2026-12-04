@@ -19,7 +19,7 @@ class TestSigningBrowser(BaseCase):
 
     def test_an_unknown_client_is_kept_as_it_names_itself(self):
         self.assertEqual(browser_name("curl/8.5.0"), "curl/8.5.0")
-        self.assertEqual(len(browser_name("x" * 1000)), MAX_USER_AGENT_LENGTH)
+        self.assertEqual(len(browser_name("x" * 1000) or ""), MAX_USER_AGENT_LENGTH)
 
     def test_no_browser_without_a_user_agent_or_a_request(self):
         self.assertFalse(browser_name(""))

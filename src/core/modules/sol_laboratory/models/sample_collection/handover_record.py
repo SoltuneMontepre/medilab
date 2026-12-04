@@ -178,7 +178,7 @@ class HandoverRecord(models.Model, HandoverRecordBase):
             (self.env._("Handed over at"), notice_datetime(self.env, self.handed_over_at)),
         ]
 
-    def _sign(self, signature, device=None, browser=False):
+    def _sign(self, signature, device=None, browser: str | bool = False):
         self.ensure_one()
         if self.status != "draft":
             raise UserError(self.env._("A signed handover record cannot be changed. Create a new record instead."))
