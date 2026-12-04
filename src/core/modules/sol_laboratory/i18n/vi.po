@@ -144,6 +144,12 @@ msgstr "%s có nguy cơ trễ hạn"
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "1 booking to approve"
+msgstr "1 lượt đặt máy chờ duyệt"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "%s bookings to approve"
 msgstr "%s lượt đặt máy chờ duyệt"
 
@@ -166,6 +172,12 @@ msgid ""
 "%s does not tell editing from archiving yet, so it has no edit or archive "
 "permission."
 msgstr "%s chưa phân biệt sửa và lưu trữ, nên chưa có quyền sửa hoặc lưu trữ."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "1 file version to sign"
+msgstr "1 phiên bản tệp chờ ký"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -298,6 +310,12 @@ msgstr "%s phút"
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "1 missed start"
+msgstr "1 lượt lỡ giờ bắt đầu"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "%s missed starts"
 msgstr "%s lượt lỡ giờ bắt đầu"
 
@@ -334,6 +352,12 @@ msgstr "%s quá giờ kết thúc"
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "1 result to approve"
+msgstr "1 kết quả chờ duyệt"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "%s results to approve"
 msgstr "%s kết quả chờ duyệt"
 
@@ -357,6 +381,18 @@ msgid ""
 msgstr ""
 "%s đang đăng nhập vào hệ thống, nên không thể xóa tên đăng nhập; hãy lưu trữ "
 "nhân sự thay vào đó."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "1 task"
+msgstr "1 nhiệm vụ"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "1 task, overdue"
+msgstr "1 nhiệm vụ, đã quá hạn"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -4280,8 +4316,20 @@ msgstr "Đang trống"
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "until %s"
+msgstr "đến %s"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "Free until %s"
 msgstr "Trống đến %s"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "nothing booked"
+msgstr "chưa có lượt đặt"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -23701,8 +23749,20 @@ msgstr "· đầu tiên"
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
+msgid "1 conflict"
+msgstr "1 xung đột"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
 msgid "%s conflicts"
 msgstr "%s xung đột"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
+msgid "1 deadline at risk"
+msgstr "1 chỉ tiêu có nguy cơ trễ hạn"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -23727,6 +23787,12 @@ msgstr "%s không làm việc hoặc đang bận vào lúc đó."
 #: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
 msgid "%s is taken at that time."
 msgstr "%s đã có lịch vào lúc đó."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
+msgid "1 run saved"
+msgstr "Tiết kiệm 1 lượt chạy"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -23762,10 +23828,10 @@ msgstr "<i class=\"oi text-primary\" data-icon=\"science\" title=\"Đang chạy\
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_kanban
 msgid ""
-"<i class=\"oi\" data-icon=\"event\" aria-hidden=\"true\"/>\n"
+"<i class=\"oi\" data-icon=\"calendar_today\" aria-hidden=\"true\"/>\n"
 "                            <span>Next run</span>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"event\" aria-hidden=\"true\"/>\n"
+"<i class=\"oi\" data-icon=\"calendar_today\" aria-hidden=\"true\"/>\n"
 "                            <span>Lượt chạy tiếp theo</span>"
 
 #. module: sol_laboratory

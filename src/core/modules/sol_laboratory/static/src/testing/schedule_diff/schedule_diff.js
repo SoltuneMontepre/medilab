@@ -65,22 +65,25 @@ export class ScheduleDiff extends Component {
 
   get chips() {
     const summary = this.data.summary;
+    const atRisk = summary.at_risk === 1 ? _t("1 deadline at risk") : _t("%s deadlines at risk", summary.at_risk);
+    const conflicts = summary.conflicts === 1 ? _t("1 conflict") : _t("%s conflicts", summary.conflicts);
+    const saved = summary.runs_saved === 1 ? _t("1 run saved") : _t("%s runs saved", summary.runs_saved);
     const chips = [];
     if (summary.urgent) {
       chips.push({ key: "urgent", icon: "priority_high", tone: "danger", label: _t("%s urgent", summary.urgent) });
     }
     chips.push({ key: "shifted", icon: "swap_horiz", tone: "success", label: _t("%s shifted", summary.shifted) });
     if (summary.held_back) {
-      chips.push({ key: "held", icon: "front_hand", tone: "warning", label: _t("%s held back", summary.held_back) });
+      chips.push({ key: "held", icon: "back_hand", tone: "warning", label: _t("%s held back", summary.held_back) });
     }
     if (summary.at_risk) {
-      chips.push({ key: "risk", icon: "schedule", tone: "warning", label: _t("%s deadlines at risk", summary.at_risk) });
+      chips.push({ key: "risk", icon: "schedule", tone: "warning", label: atRisk });
     }
     if (summary.conflicts) {
-      chips.push({ key: "conflict", icon: "block", tone: "danger", label: _t("%s conflicts", summary.conflicts) });
+      chips.push({ key: "conflict", icon: "block", tone: "danger", label: conflicts });
     }
     if (summary.runs_saved) {
-      chips.push({ key: "saved", icon: "stacks", tone: "info", label: _t("%s runs saved", summary.runs_saved) });
+      chips.push({ key: "saved", icon: "stacks", tone: "info", label: saved });
     }
     if (summary.longest_shift) {
       chips.push({

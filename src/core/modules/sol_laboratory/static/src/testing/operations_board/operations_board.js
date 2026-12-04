@@ -222,12 +222,13 @@ export class OperationsBoard extends Component {
     const now = this.state.now;
     const bookings = this.data.bookings;
     const tests = this.data.tests;
+    const missed = (count) => (count === 1 ? _t("1 missed start") : _t("%s missed starts", count));
     const counts = [
       ["running", "info", "play_circle", bookings.filter((booking) => booking.status === "in_progress").length, (count) => _t("%s running", count)],
       ["overrun", "danger", "timer_off", bookings.filter((booking) => booking.overrun).length, (count) => _t("%s past their end", count)],
-      ["missed", "warning", "event_busy", bookings.filter((booking) => booking.missed).length, (count) => _t("%s missed starts", count)],
+      ["missed", "warning", "event_busy", bookings.filter((booking) => booking.missed).length, missed],
       ["late", "danger", "warning", tests.filter((test) => test.dueAt && test.dueAt < now).length, (count) => _t("%s past due", count)],
-      ["risk", "warning", "report", tests.filter((test) => test.at_risk).length, (count) => _t("%s at risk", count)],
+      ["risk", "warning", "hourglass_top", tests.filter((test) => test.at_risk).length, (count) => _t("%s at risk", count)],
       ["urgent", "danger", "priority_high", tests.filter((test) => test.priority === "urgent").length, (count) => _t("%s urgent", count)],
     ];
     return counts
@@ -248,11 +249,15 @@ export class OperationsBoard extends Component {
     const work = this.data.work;
     const links = [];
     if (work.tasks) {
+      let text = work.overdue ? _t("%(tasks)s tasks, %(overdue)s overdue", work) : _t("%s tasks", work.tasks);
+      if (work.tasks === 1) {
+        text = work.overdue ? _t("1 task, overdue") : _t("1 task");
+      }
       links.push({
         key: "tasks",
         tone: work.overdue ? "danger" : "primary",
         icon: "task_alt",
-        text: work.overdue ? _t("%(tasks)s tasks, %(overdue)s overdue", work) : _t("%s tasks", work.tasks),
+        text,
         run: () => this.action.doAction(MY_TASKS_ACTION),
       });
     }
@@ -260,15 +265,15 @@ export class OperationsBoard extends Component {
       links.push({ key: "claim", tone: "muted", icon: "inbox", text: _t("%s to claim", work.claimable), run: () => this.action.doAction(QUEUE_ACTION) });
     }
     const labels = {
-      results: (count) => _t("%s results to approve", count),
-      versions: (count) => _t("%s file versions to sign", count),
-      bookings: (count) => _t("%s bookings to approve", count),
+      results: (count) => (count === 1 ? _t("1 result to approve") : _t("%s results to approve", count)),
+      versions: (count) => (count === 1 ? _t("1 file version to sign") : _t("%s file versions to sign", count)),
+      bookings: (count) => (count === 1 ? _t("1 booking to approve") : _t("%s bookings to approve", count)),
     };
     for (const [key, model] of Object.entries(APPROVALS)) {
       const ids = work.approvals[key];
       if (ids.length) {
         const name = labels[key](ids.length);
-        links.push({ key, tone: "warning", icon: "approval", text: name, run: () => this.openList(model, ids, name) });
+        links.push({ key, tone: "warning", icon: "fact_check", text: name, run: () => this.openList(model, ids, name) });
       }
     }
     return links;
@@ -433,8 +438,11 @@ export class OperationsBoard extends Component {
     };
     const tones = { available: "success", busy: "info", overrun: "danger", maintenance: "warning" };
     let status = "";
+    // What a row shows beside the state's label, which already says "Free".
+    let detail;
     if (machine.state === "available") {
       status = next ? _t("Free until %s", this.dayTime(next)) : _t("Free, nothing booked");
+      detail = next ? _t("until %s", this.dayTime(next)) : _t("nothing booked");
     } else if (machine.state === "busy" || machine.state === "maintenance") {
       status = freeAt ? _t("Free from %s", this.dayTime(freeAt)) : "";
     } else if (machine.state === "overrun") {
@@ -442,7 +450,7 @@ export class OperationsBoard extends Component {
     } else if (machine.state === "calibration_overdue") {
       status = _t("Calibrate it before use");
     }
-    return { stateLabel: labels[machine.state], tone: tones[machine.state] || "danger", status };
+    return { stateLabel: labels[machine.state], tone: tones[machine.state] || "danger", status, detail: detail ?? status };
   }
 
   // The first day the machine overview shows.
@@ -567,7 +575,10 @@ export class OperationsBoard extends Component {
         bars: bars.map((bar) => this.overviewBar(bar)),
       };
     });
-    const nowLeft = this.state.now > start && this.state.now < end ? position(this.state.now) : null;
+    // Outside the hours shown, the present has no place on the scale.
+    const nowHour = hoursOf(this.state.now);
+    const nowShown = this.state.now > start && this.state.now < end && nowHour >= first && nowHour < last;
+    const nowLeft = nowShown ? position(this.state.now) : null;
     return { rows, ticks, dayHeads: days > 1 ? dayHeads : [], now: nowLeft };
   }
 

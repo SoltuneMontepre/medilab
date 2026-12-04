@@ -28,6 +28,7 @@
         z-index: 3;
         padding: 0.5rem 0.75rem;
         font-weight: 600;
+        overflow-wrap: anywhere;
         background: $o-view-background-color;
         border-right: 1px solid $border-color;
     }
@@ -103,10 +104,16 @@
         border-left-width: 4px;
         border-radius: $o-border-radius;
         color: $o-main-text-color;
+        container-type: inline-size;
 
         &:disabled {
             opacity: 1;
             cursor: default;
+        }
+
+        // Sample codes start alike, so a narrow bar cuts the start of its code and keeps the end.
+        > span {
+            direction: rtl;
         }
 
         &:not(:disabled):hover,
@@ -118,6 +125,13 @@
         &:focus-visible {
             outline: 2px solid $o-action;
             outline-offset: 1px;
+        }
+    }
+
+    // A bar with room for only a character or two keeps its colour and its tooltip.
+    @container (max-width: 2.5rem) {
+        .o_schedule_diff_item > span {
+            display: none;
         }
     }
 

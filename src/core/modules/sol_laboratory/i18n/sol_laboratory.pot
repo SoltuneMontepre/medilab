@@ -552,6 +552,12 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "1 booking to approve"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "%s bookings to approve"
 msgstr ""
 
@@ -606,6 +612,12 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
+msgid "1 conflict"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
 msgid "%s conflicts"
 msgstr ""
 
@@ -613,6 +625,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "%s d late"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
+msgid "1 deadline at risk"
 msgstr ""
 
 #. module: sol_laboratory
@@ -627,6 +645,12 @@ msgstr ""
 msgid ""
 "%s does not hold the sample delivery staff role named in the Laboratory "
 "settings."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "1 file version to sign"
 msgstr ""
 
 #. module: sol_laboratory
@@ -960,6 +984,12 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "1 missed start"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "%s missed starts"
 msgstr ""
 
@@ -996,6 +1026,12 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "1 result to approve"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "%s results to approve"
 msgstr ""
 
@@ -1003,6 +1039,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "%s running"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
+msgid "1 run saved"
 msgstr ""
 
 #. module: sol_laboratory
@@ -1028,6 +1070,18 @@ msgstr ""
 #: code:addons/sol_laboratory/models/system/person.py:0
 msgid ""
 "%s signs in, so their login cannot be emptied; archive the person instead."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "1 task"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "1 task, overdue"
 msgstr ""
 
 #. module: sol_laboratory
@@ -1179,7 +1233,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_kanban
 msgid ""
-"<i class=\"oi\" data-icon=\"event\" aria-hidden=\"true\"/>\n"
+"<i class=\"oi\" data-icon=\"calendar_today\" aria-hidden=\"true\"/>\n"
 "                            <span>Next run</span>"
 msgstr ""
 
@@ -8800,7 +8854,19 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "until %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "Free until %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "nothing booked"
 msgstr ""
 
 #. module: sol_laboratory
