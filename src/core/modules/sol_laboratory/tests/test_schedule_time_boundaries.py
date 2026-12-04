@@ -26,9 +26,9 @@ class TestScheduleTimeBoundaries(LabTimezoneCase):
         test.invalidate_recordset()
         return test.recommended_machine_id, test.recommended_start, test.recommended_end
 
-    def assert_no_slot(self, test):
+    def assert_no_slot(self, test, tester_not_free=False):
         self.assertEqual(self.recommendation(test), (self.env[MODEL_MACHINE], False, False))
-        self.assertTrue(test.outsourcing_suggested)
+        self.assertEqual((test.outsourcing_suggested, test.tester_not_free), (not tester_not_free, tester_not_free))
         with self.assertRaisesRegex(UserError, "No machine can finish"), self.rolled_back():
             self.schedule(test, self.tester)
         self.assertFalse(
@@ -101,7 +101,8 @@ class TestScheduleTimeBoundaries(LabTimezoneCase):
         with self.subTest(busy_until="09:30"), self.rolled_back():
             self.occupy(self.fast, start, datetime(2026, 10, 12, 9, 30))
             self.testing_task(test, self.tester)
-            self.assert_no_slot(test)
+            # The other tester and the head work until 17:00 UTC, so only the tester's day is over.
+            self.assert_no_slot(test, tester_not_free=True)
             self.assert_schedule_invariants(test)
 
     @freeze_time("2026-10-12 15:00:00")

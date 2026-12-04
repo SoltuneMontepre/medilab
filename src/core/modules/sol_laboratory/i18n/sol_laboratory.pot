@@ -22534,3 +22534,15 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_status
 msgid "Booking Status"
 msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__tester_not_free
+msgid "Tester Not Free"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid ""
+"The assigned tester has no free time before the due date. The head of "
+"department can assign the test to another tester or plan OverTime for them."
+msgstr ""

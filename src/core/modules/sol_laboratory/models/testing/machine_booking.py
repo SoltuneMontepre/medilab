@@ -29,7 +29,6 @@ from odoo.addons.sol_laboratory.constants.scheduling import (
     SCHEDULING_CONTEXT,
     SCHEDULING_TOKEN,
 )
-from odoo.addons.sol_laboratory.models.testing.sample_test import OPEN_STATUSES as OPEN_TEST_STATUSES
 from odoo.addons.sol_laboratory.services.record_id import persisted_ids
 from odoo.addons.sol_laboratory.services.translations import in_every_language
 
@@ -720,7 +719,7 @@ class MachineBooking(models.Model, MachineBookingBase):
 
         A running booking keeps running for the new assignee. One not yet running returns to its department's plan for a
         slot in the new assignee's working time, or without a tester when the task goes back to a queue. For a newly
-        assigned test, check that a machine can finish it in time, and suggest outsourcing it when none can.
+        assigned test whose sample its department has not received, check that it can finish in time, as the plan does.
         """
         for task in tasks.sudo().filtered_domain(self.env[MODEL_TASK]._testing_domain()):
             bookings = task.booking_ids._open()
@@ -736,11 +735,16 @@ class MachineBooking(models.Model, MachineBookingBase):
                     "previous_start": False,
                 }
             )
-            if not bookings and task.assignee_id:
-                test = self.env[MODEL_SAMPLE_TEST].sudo().browse(task.document_id)
-                # A test not received by its department is not in the plan yet: tell now whether a machine can finish it.
-                if test.status in OPEN_TEST_STATUSES:
-                    test.outsourcing_suggested = not self._recommend(test, task.assignee_id, task.department_id)
+            if bookings:
+                continue
+            test = self.env[MODEL_SAMPLE_TEST].sudo().browse(task.document_id)
+            # A test not received by its department is not in the plan yet: tell now whether it can finish in time.
+            # A test that awaits no booking, such as one whose result is corrected, keeps its outsourcing suggestion.
+            if task.assignee_id and test._awaits_plan() and test._booking_refusal():
+                found = self._recommend(test, task.assignee_id, task.department_id)
+                self._flag_no_slot(test, task.assignee_id, task.department_id, found)
+            elif test.tester_not_free:
+                test.tester_not_free = False
         self._plan(tasks.sudo().department_id)
 
     @api.model

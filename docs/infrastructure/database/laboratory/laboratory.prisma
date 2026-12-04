@@ -1245,6 +1245,8 @@ model SampleTest {
   outsourcing_suggested Boolean        @default(false)
   /// True when the test's planned finish is after its internal due date, no free slot lets it finish by then, or its booking or the booking before it on the machine overran; its tester and head of department are told when it turns true, then daily until it is false.
   at_risk             Boolean          @default(false)
+  /// True when the plan finds no slot by the due date for the assignee of the testing task while another authorized person of the department has one, so the head assigns another tester or plans OverTime instead of outsourcing.
+  tester_not_free     Boolean          @default(false)
   /// True when its tester or head of department marked the test urgent, so the plan places it in the urgent class whatever its due date.
   marked_urgent       Boolean          @default(false)
   /// Why the test was marked urgent.
