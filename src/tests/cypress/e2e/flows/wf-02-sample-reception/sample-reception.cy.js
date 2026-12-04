@@ -537,7 +537,7 @@ describe("WF-02 feature acceptance criteria", () => {
   });
 
   it("TC-F16-02 stores the signature, time and device of a signed handover record and e-mails its PDF", () => {
-    staffRequest().then((request) => {
+    orderRequest().then((request) => {
       const [sample] = request.samples;
       receive(sample);
       // The customer signs on the phone of sample delivery staff, which MediLab records itself.
