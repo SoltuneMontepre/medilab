@@ -103,7 +103,7 @@
                         </div>
                     </div>
                     <group>
-                        <group>
+                        <group string="Request">
                             <field name="customer_id" readonly="from_order or status != 'draft'" />
                             <field name="request_date" readonly="from_order or status != 'draft'" />
                             <field name="requested_date" readonly="id" />
@@ -125,7 +125,11 @@
                     </group>
                     <notebook>
                         <page string="Samples" name="samples">
-                            <field name="sample_ids">
+                            <field
+                                name="sample_ids"
+                                create="not from_order and status == 'draft'"
+                                delete="not from_order and status == 'draft'"
+                            >
                                 <list>
                                     <field name="code" required="0" />
                                     <field name="customer_sample_name" />
@@ -134,6 +138,27 @@
                                     <field name="regulation_id" />
                                     <field name="test_ids" widget="many2many_tags" string="Parameters" />
                                     <field name="status" widget="badge" />
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Tests" name="tests" invisible="not test_ids">
+                            <field name="test_ids">
+                                <list>
+                                    <field name="sample_id" string="Lab Code" />
+                                    <field name="parameter_id" />
+                                    <field name="parameter_method_id" optional="show" />
+                                    <field name="due_date" />
+                                    <field
+                                        name="status"
+                                        widget="badge"
+                                        decoration-warning="status in ('waiting', 'result_entered')"
+                                        decoration-info="status in ('assigned', 'testing', 'outsourced')"
+                                        decoration-success="status == 'approved'"
+                                    />
+                                    <field
+                                        name="result_display"
+                                        groups="sol_laboratory.group_permission_test_result_read_all"
+                                    />
                                 </list>
                             </field>
                         </page>

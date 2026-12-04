@@ -123,6 +123,8 @@ class TestRequest(models.Model, TestRequestBase):
         sample_ids = fields.One2many(MODEL_SAMPLE, "request_id", string="Samples")
         # True once a sample of the request is received, so its label can be printed.
         has_received_sample = fields.Boolean(compute="_compute_has_received_sample")
+        # Sample tests of the request's samples, without the cancelled ones.
+        test_ids = fields.Many2many(MODEL_SAMPLE_TEST, string="Tests", compute="_compute_test_ids")
         # Sample tests the laboratory cancelled with a reason; the report leaves them out.
         cancelled_test_ids = fields.Many2many(
             MODEL_SAMPLE_TEST, string="Cancelled Tests", compute="_compute_cancelled_test_ids"
@@ -140,6 +142,11 @@ class TestRequest(models.Model, TestRequestBase):
         )
 
     _code_unique = models.Constraint("UNIQUE(code)", "The code of a test request must be unique.")
+
+    @api.depends("sample_ids.test_ids.cancel_reason")
+    def _compute_test_ids(self):
+        for request in self:
+            request.test_ids = request.sample_ids.test_ids.filtered(lambda test: not test.cancel_reason)
 
     @api.depends("sample_ids.test_ids.cancel_reason")
     def _compute_cancelled_test_ids(self):

@@ -103,6 +103,8 @@ class SampleTest(models.Model, SampleTestBase):
         booking_ids = fields.One2many(MODEL_MACHINE_BOOKING, "sample_test_id", string="Bookings")
         # Results of the test, the latest entered first.
         result_ids = fields.One2many(MODEL_TEST_RESULT, "sample_test_id", string="Results")
+        # The latest result's value with its unit; empty before a result is entered.
+        result_display = fields.Char(string="Result", compute="_compute_result_display")
         # Why the test was cancelled, such as the parameter cannot be tested on this sample.
         cancel_reason = fields.Text(readonly=True, copy=False)
         # Head of department who cancelled the test.
@@ -278,6 +280,13 @@ class SampleTest(models.Model, SampleTestBase):
                         customer=customer.display_name,
                     )
                 )
+
+    @api.depends("result_ids.value_display", "result_ids.is_replaced", "unit_id")
+    def _compute_result_display(self):
+        for test in self:
+            result = test.result_ids.filtered(lambda line: not line.is_replaced)[:1]
+            value = result.value_display
+            test.result_display = value and " ".join(filter(None, (value, result.unit_id.name or test.unit_id.name)))
 
     @api.depends("parameter_method_id", "sample_id.sample_type_id")
     def _compute_unit(self):
