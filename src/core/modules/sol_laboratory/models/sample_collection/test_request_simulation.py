@@ -378,12 +378,15 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
         preload = SimulationPreload(
             window=(window_start, window_end),
             usable_until=usable_until,
-            held_machines={
-                machine.id: held_bookings.filtered(
-                    lambda booking, machine=machine: booking.machine_id == machine
-                )._held_until(now)
-                for machine in held_bookings.machine_id
-            },
+            held_machines=cast(
+                "dict[int, datetime]",
+                {
+                    machine.id: held_bookings.filtered(
+                        lambda booking, machine=machine: booking.machine_id == machine
+                    )._held_until(now)
+                    for machine in held_bookings.machine_id
+                },
+            ),
             closures=closures,
             working=working,
             busy=busy,

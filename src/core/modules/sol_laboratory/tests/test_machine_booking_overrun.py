@@ -11,6 +11,7 @@ from odoo.addons.sol_laboratory.constants.jobs import MACHINE_BOOKINGS_OVERRUN_J
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE_BOOKING,
     MODEL_MACHINE_BOOKING_OVERRUN_ESTIMATE,
+    MODEL_PARAMETER_METHOD,
     MODEL_SCHEDULED_JOB,
     MODEL_TEST_REQUEST,
 )
@@ -61,7 +62,8 @@ class TestMachineBookingOverrun(ResultCase):
         self.booking.invalidate_recordset()
 
     def held_without_estimate(self):
-        return self.env[MODEL_TEST_REQUEST]._held_without_estimate([self.other.parameter_method_id])
+        ways = self.env[MODEL_PARAMETER_METHOD].search([("parameter_id", "=", self.other.parameter_id.id)])
+        return self.env[MODEL_TEST_REQUEST]._held_without_estimate(list(ways))
 
     @freeze_time(LATE)
     def test_an_overrun_holds_the_machine_until_the_head_approves_the_end_its_tester_reports(self):
