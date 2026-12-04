@@ -128,41 +128,48 @@
     </template>
 
     <template id="order_table" name="Order history">
-        <p t-if="not has_orders">No orders yet. <a href="/catalog">Browse the catalog</a>.</p>
-        <p t-elif="not orders">No orders match these filters. <a href="/orders">Clear the filters</a>.</p>
-        <div t-else="" class="table-responsive">
-            <table class="table align-middle">
-                <thead>
-                    <tr>
-                        <th>Order</th>
-                        <th class="d-none d-md-table-cell">Date</th>
-                        <th>Status</th>
-                        <th class="text-end">Total excluding VAT</th>
-                        <th />
-                    </tr>
-                </thead>
-                <tbody>
-                    <t t-foreach="orders" t-as="order">
+        <div t-if="not has_orders" class="card card-body text-center py-5">
+            <p class="mb-3 text-muted">No orders yet.</p>
+            <div><a class="btn btn-primary" href="/catalog"><i class="oi me-1" data-icon="science" aria-hidden="true" />Browse the catalog</a></div>
+        </div>
+        <div t-elif="not orders" class="card card-body text-center py-5">
+            <p class="mb-0">No orders match these filters. <a href="/orders">Clear the filters</a>.</p>
+        </div>
+        <div t-else="" class="card">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 o_medilab_card_table">
+                    <thead>
                         <tr>
-                            <td>
-                                <a t-att-href="'/orders/%s%s' % (order.id, filter_query)" t-out="order.name" />
-                                <div class="small text-muted" t-out="order.portal_summary()" />
-                                <div class="small text-muted d-md-none" t-out="order.listed_at" t-options="{'widget': 'date'}" />
-                            </td>
-                            <td class="text-nowrap d-none d-md-table-cell" t-out="order.listed_at" t-options="{'widget': 'date'}" />
-                            <td><t t-call="sol_commerce.order_status" /></td>
-                            <td class="text-end text-nowrap" t-out="order.catalog_total" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
-                            <td class="text-end">
-                                <form t-if="order.can_reorder()" t-att-action="'/orders/%s/reorder' % order.id" method="post">
-                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
-                                    <t t-call="sol_commerce.order_filter_inputs" />
-                                    <button type="submit" class="btn btn-secondary btn-sm text-nowrap"><i class="oi me-1" data-icon="repeat" aria-hidden="true" />Reorder</button>
-                                </form>
-                            </td>
+                            <th>Order</th>
+                            <th class="d-none d-md-table-cell text-nowrap">Date</th>
+                            <th>Status</th>
+                            <th class="text-end text-nowrap">Total excluding VAT</th>
+                            <th class="o_medilab_shrink" />
                         </tr>
-                    </t>
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="orders" t-as="order">
+                            <tr>
+                                <td>
+                                    <a class="fw-semibold" t-att-href="'/orders/%s%s' % (order.id, filter_query)" t-out="order.name" />
+                                    <div class="small text-muted" t-out="order.portal_summary()" />
+                                    <div class="small text-muted d-md-none" t-out="order.listed_at" t-options="{'widget': 'date'}" />
+                                </td>
+                                <td class="text-nowrap d-none d-md-table-cell" t-out="order.listed_at" t-options="{'widget': 'date'}" />
+                                <td class="text-nowrap"><t t-call="sol_commerce.order_status" /></td>
+                                <td class="text-end text-nowrap fw-semibold" t-out="order.catalog_total" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
+                                <td class="text-end o_medilab_shrink">
+                                    <form t-if="order.can_reorder()" t-att-action="'/orders/%s/reorder' % order.id" method="post">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                                        <t t-call="sol_commerce.order_filter_inputs" />
+                                        <button type="submit" class="btn btn-secondary btn-sm text-nowrap"><i class="oi me-1" data-icon="repeat" aria-hidden="true" />Reorder</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </template>
 
