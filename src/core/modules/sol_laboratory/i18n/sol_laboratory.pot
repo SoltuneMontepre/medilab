@@ -8566,6 +8566,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_signing__record_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Handover Record"
 msgstr ""
 
@@ -17485,7 +17486,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 msgid ""
 "Sample delivery staff are collecting this sample at the customer's site. Samples Arrived on its\n"
-"                        collection task receives it with what the signed handover record holds."
+"                        test request receives it with what the signed handover record holds."
 msgstr ""
 
 #. module: sol_laboratory
@@ -17559,6 +17560,7 @@ msgstr ""
 #: code:addons/sol_laboratory/models/tasks/task_collection_trip.py:0
 #: model:ir.model,name:sol_laboratory.model_medilab_sample_arrival
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Samples Arrived"
 msgstr ""
 
@@ -18372,6 +18374,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Start Collection"
 msgstr ""
 
@@ -22545,4 +22548,36 @@ msgstr ""
 msgid ""
 "The assigned tester has no free time before the due date. The head of "
 "department can assign the test to another tester or plan OverTime for them."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__awaits_arrival
+msgid "Awaits Arrival"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_confirm_collection_arrival
+msgid "Can Confirm Collection Arrival"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_open_trip_record
+msgid "Can Open Trip Record"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_start_collection
+msgid "Can Start Collection"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_trip.py:0
+msgid "The signed handover record of %s lists samples that have not arrived: confirm them with Samples Arrived first."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_collection.py:0
+msgid "You have no collection of %s to carry out."
 msgstr ""

@@ -43,6 +43,7 @@ from . import (
     test_cleanup,
     test_code_sequences,
     test_collection_trip,
+    test_collection_trip_migration,
     test_combined_runs,
     test_committed_date_change,
     test_customer,

@@ -193,3 +193,79 @@ class TestCollectionTrip(RequestCase):
         record._onchange_request_id()
 
         self.assertEqual(record.sample_ids.sample_id, self.request.sample_ids)
+
+    def test_the_request_the_collection_task_opens_offers_its_collector_the_trip_actions(self):
+        as_staff = self.request.with_user(self.staff.user_id)
+        opened = self.task.with_user(self.staff.user_id).action_open_document()
+        self.assertEqual((opened["res_model"], opened["res_id"]), (self.request._name, self.request.id))
+        self.assertTrue(as_staff.can_start_collection)
+        self.assertFalse(as_staff.can_confirm_collection_arrival)
+
+        as_staff.action_start_collection()
+
+        self.assertEqual(self.task.status, "in_progress")
+        self.assertEqual(set(self.request.sample_ids.mapped("status")), {"collecting"})
+        as_staff.invalidate_recordset()
+        self.assertFalse(as_staff.can_start_collection)
+        self.assertTrue(as_staff.can_open_trip_record)
+        self.assertTrue(as_staff.can_confirm_collection_arrival)
+        record = as_staff.action_open_trip_record()
+        self.assertEqual((record["res_model"], record["res_id"]), (MODEL_HANDOVER_RECORD, self.task._trip_record().id))
+        arrival = as_staff.action_open_collection_arrival()
+        self.assertEqual(
+            (arrival["res_model"], arrival["context"]), (MODEL_SAMPLE_ARRIVAL, {"default_task_id": self.task.id})
+        )
+        arch = self.request.get_view(view_type="form")["arch"]
+        for button in ("action_start_collection", "action_open_trip_record", "action_open_collection_arrival"):
+            self.assertIn(f'name="{button}"', arch)
+
+    def test_only_the_collector_sees_the_trip_actions_on_the_request(self):
+        other = self.person("Tran Van Binh", "binh.trip", STAFF_PERMISSIONS)
+        as_other = self.request.with_user(other.user_id)
+
+        self.assertFalse(as_other.can_start_collection)
+        with self.assertRaisesRegex(UserError, "no collection"):
+            as_other.action_start_collection()
+        self.start()
+        as_other.invalidate_recordset()
+        self.assertFalse(as_other.can_open_trip_record or as_other.can_confirm_collection_arrival)
+        self.assertEqual(self.request.sample_ids.mapped("status"), ["collecting", "collecting"])
+
+    def test_marking_the_trip_done_is_refused_while_signed_samples_wait_for_their_arrival(self):
+        record = self.start()
+        self.record(record, self.sample, physical_state="liquid")
+        sign_shown(record, SIGNATURE_PNG)
+        task = self.task.with_user(self.staff.user_id)
+
+        self.assertTrue(task.awaits_arrival)
+        self.assertFalse(task._mobile_actions()["done"])
+        with self.assertRaisesRegex(UserError, "Samples Arrived"):
+            task.action_done()
+
+        self.assertEqual((self.task.status, self.sample.status), ("in_progress", "collecting"))
+
+    def test_marking_the_trip_done_puts_the_samples_not_handed_over_back_to_expected(self):
+        record = self.start()
+        self.record(record, self.sample, physical_state="liquid")
+        sign_shown(record, SIGNATURE_PNG)
+        self.arrive()
+        task = self.task.with_user(self.staff.user_id)
+        self.assertFalse(task.awaits_arrival)
+
+        task.action_done()
+
+        self.assertEqual(self.task.status, "done")
+        self.assertEqual((self.sample.status, self.second.status), ("received", "expected"))
+
+    def test_cancelling_the_trip_follows_the_same_rules_as_marking_it_done(self):
+        record = self.start()
+        self.record(record, self.sample, physical_state="liquid")
+        sign_shown(record, SIGNATURE_PNG)
+
+        with self.assertRaisesRegex(UserError, "Samples Arrived"):
+            self.task.action_cancel()
+        self.arrive()
+        self.task.action_cancel()
+
+        self.assertEqual(self.task.status, "cancelled")
+        self.assertEqual((self.sample.status, self.second.status), ("received", "expected"))
