@@ -7226,6 +7226,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_digital_signature_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_handover_record_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
 msgid "Download PDF"
 msgstr ""
@@ -8052,6 +8053,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__ends_at
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_ends_at
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 msgid "End"
 msgstr ""
 
@@ -11119,6 +11121,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__machine_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 msgid "Machine"
 msgstr ""
 
@@ -11740,6 +11743,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_awaiting_list
 msgid "Moved From"
 msgstr ""
 
@@ -16396,12 +16400,15 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_end
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_awaiting_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
 msgid "Proposed End"
 msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_machine_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_awaiting_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
 msgid "Proposed Machine"
 msgstr ""
 
@@ -16413,6 +16420,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_run_size
 msgid "Proposed Run Size"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+msgid "Proposed Slot"
 msgstr ""
 
 #. module: sol_laboratory
@@ -16429,6 +16441,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 msgid "Proposed: it reserves nothing until the head approves it."
 msgstr ""
 
@@ -18568,6 +18581,9 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_awaiting_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
 msgid "Samples in the Run"
 msgstr ""
 
@@ -19025,6 +19041,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_signature
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__signature_attachment_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__signature_image
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_signing__signature
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_test_report_document
@@ -19376,6 +19393,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__staff_signature_attachment_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__staff_signature_image
 msgid "Staff Signature"
 msgstr ""
 
@@ -21183,6 +21201,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 msgid "The plan moved this proposed slot; it started at"
 msgstr ""
 
