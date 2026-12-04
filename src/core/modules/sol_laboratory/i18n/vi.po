@@ -14639,7 +14639,9 @@ msgstr "Ký phiếu kết quả"
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.actions.report,name:sol_laboratory.action_report_test_report
 #: model:ir.model,name:sol_laboratory.model_medilab_test_report
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__report_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__report_id
 msgid "Test Report"
 msgstr "Phiếu Kết Quả"
