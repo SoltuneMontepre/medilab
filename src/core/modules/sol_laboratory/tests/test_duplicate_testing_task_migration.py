@@ -6,7 +6,7 @@ from odoo.modules.module import load_script
 from odoo.tests import tagged
 
 from .scheduling_case import MONDAY, SchedulingCase
-from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE_TEST, MODEL_TASK
+from odoo.addons.sol_laboratory.constants.models import MODEL_TASK
 from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_RECEIVED_TRIGGER, TESTING_ACTION
 
 POST_MIGRATE = Path(__file__).resolve().parents[1] / "migrations" / "20.0.1.79.0" / "post-migrate.py"
@@ -76,4 +76,4 @@ class TestDuplicateTestingTaskMigration(SchedulingCase):
         self.migrate()
 
         self.assertEqual((self.single_task.status, self.single_task.assignee_id), ("assigned", self.tester))
-        self.assertEqual(self.env[MODEL_SAMPLE_TEST].browse(self.single_test.id).status, "assigned")
+        self.assertEqual(self.single_test.status, "assigned")
