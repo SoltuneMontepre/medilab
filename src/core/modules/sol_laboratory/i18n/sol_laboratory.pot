@@ -496,6 +496,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_testing_once.py:0
+msgid "%s already has an open testing task."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/system/user_link.py:0
 msgid "%s already signs in as another user."
 msgstr ""

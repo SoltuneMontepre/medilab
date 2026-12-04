@@ -58,6 +58,7 @@ from . import (
     test_dispatch_portal,
     test_document_locking,
     test_due_date_check,
+    test_duplicate_testing_task_migration,
     test_editing_service_health,
     test_editing_service_urls,
     test_feasibility_reason_groups,

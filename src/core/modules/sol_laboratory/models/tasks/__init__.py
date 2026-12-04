@@ -18,5 +18,6 @@ from . import (
     task_proposed_slot,
     task_reassign,
     task_testing_department,
+    task_testing_once,
     task_type,
 )

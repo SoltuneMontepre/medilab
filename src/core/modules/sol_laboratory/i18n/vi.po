@@ -14507,6 +14507,12 @@ msgstr "%s đã có một yêu cầu thay đổi đang chờ duyệt."
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_testing_once.py:0
+msgid "%s already has an open testing task."
+msgstr "%s đã có một nhiệm vụ kiểm nghiệm đang mở."
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/change_request.py:0
 msgid "%s can no longer be changed; reject the request."
 msgstr "%s không còn thay đổi được; hãy từ chối yêu cầu."
