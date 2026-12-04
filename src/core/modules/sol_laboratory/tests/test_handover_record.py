@@ -127,7 +127,10 @@ class TestHandoverRecord(RequestCase):
     def test_the_differences_of_a_sample_with_nothing_expected_are_shown_empty(self):
         for view in ("view_medilab_handover_record_form", "view_medilab_sample_form"):
             with self.subTest(view=view):
-                arch = etree.fromstring(reference_as(self.env[MODEL_IR_UI_VIEW], f"sol_laboratory.{view}").arch)
+                source = reference_as(self.env[MODEL_IR_UI_VIEW], f"sol_laboratory.{view}").arch
+                if not source:
+                    self.fail(f"{view} has no arch")
+                arch = etree.fromstring(source)
                 for name in ("extra_count", "missing_count"):
                     (field,) = arch.xpath(f"//field[@name='{name}']")
                     self.assertEqual(field.get("invisible"), "not expected_count")
