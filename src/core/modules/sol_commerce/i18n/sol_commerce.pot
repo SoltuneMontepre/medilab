@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 12:48+0000\n"
-"PO-Revision-Date: 2026-12-02 12:48+0000\n"
+"POT-Creation-Date: 2026-12-04 04:02+0000\n"
+"PO-Revision-Date: 2026-12-04 04:02+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -326,17 +326,11 @@ msgid "<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>Accept quo
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
 msgid ""
 "<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>I have "
 "transferred it"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
-msgid ""
-"<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>Report bank "
-"transfer"
 msgstr ""
 
 #. module: sol_commerce
@@ -760,6 +754,11 @@ msgid "A locked day stays locked."
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__overrun_unestimated
+msgid "A machine is held past its time"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.constraint,message:sol_commerce.constraint_medilab_service_package_line_package_parameter_unique
 msgid "A package holds each parameter once; raise its quantity instead."
 msgstr ""
@@ -931,6 +930,13 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.constraint,message:sol_commerce.constraint_product_template_parameter_unique
 msgid "A test parameter has only one product, archived products included."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/test_request.py:0
+msgid ""
+"A test request comes from a confirmed order. Confirm the order to create it."
 msgstr ""
 
 #. module: sol_commerce
@@ -1291,7 +1297,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_collection__amount
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_request__amount
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_sampling__amount
-#: model_terms:ir.ui.view,arch_db:sol_commerce.expected_sampling
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "Amount"
@@ -1516,8 +1521,9 @@ msgid "Ask the laboratory for help and follow the conversation"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
-msgid "Ask your salesperson for the laboratory's bank account."
+msgid "Ask your salesperson for our bank account."
 msgstr ""
 
 #. module: sol_commerce
@@ -1619,8 +1625,8 @@ msgid "Balance Notice"
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "Balance due"
 msgstr ""
 
@@ -1659,7 +1665,6 @@ msgstr ""
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
-#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
 msgid "Bank reference"
 msgstr ""
@@ -2120,6 +2125,16 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_account_payment__method
 #: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Collection method"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
+msgid "Collection note"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
+msgid "Collection time"
 msgstr ""
 
 #. module: sol_commerce
@@ -2844,8 +2859,8 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:product.template,name:sol_commerce.product_quotation_discount_product_template
-#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "Discount"
 msgstr ""
 
@@ -6569,6 +6584,11 @@ msgid "Sample Volume"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.expected_sampling
+msgid "Sample amount"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
 msgid "Sample collection"
@@ -6592,7 +6612,6 @@ msgstr ""
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_return_timeline.py:0
-#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
 msgid "Sample pickup"
 msgstr ""
@@ -8045,6 +8064,11 @@ msgid "Update your account"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quoted_totals
+msgid "VAT"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_price_period__valid_from
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_tax_rate__valid_from
 msgid "Valid From"
@@ -8078,6 +8102,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
 msgid "Verify the order's advance before collecting its samples."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+msgid "VietQR"
 msgstr ""
 
 #. module: sol_commerce
@@ -8139,6 +8168,19 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "Way of testing:"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/sale_order.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+msgid "We are verifying your payment."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+msgid "We have received your payment."
 msgstr ""
 
 #. module: sol_commerce
@@ -8461,63 +8503,4 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "working days of receiving the samples"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.expected_sampling
-msgid "Sample amount"
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/test_request.py:0
-msgid "A test request comes from a confirmed order. Confirm the order to create it."
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
-msgid "Collection time"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
-msgid "Collection note"
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/invoicing/sale_order.py:0
-#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
-#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
-msgid "We are verifying your payment."
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
-msgid "We have received your payment."
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
-msgid "Ask your salesperson for our bank account."
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
-msgid "VietQR"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
-msgid "I have transferred it"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.quoted_totals
-msgid "VAT"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__overrun_unestimated
-msgid "A machine is held past its time"
 msgstr ""
