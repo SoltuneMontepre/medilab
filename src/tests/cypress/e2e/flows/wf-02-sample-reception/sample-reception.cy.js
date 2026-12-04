@@ -555,6 +555,12 @@ describe("WF-02 feature acceptance criteria", () => {
               expect(read.attachment_id, "PDF").to.be.an("array");
               expect(read.sent_at, "e-mailed").to.be.a("string");
             });
+            step("The signed record shows both signatures and downloads its PDF, whose file never opens");
+            cy.openRecord({ model: "medilab.handover.record", id });
+            cy.get(".o_field_widget[name=signature_image] img").should("be.visible");
+            cy.get(".o_field_widget[name=staff_signature_image] img").should("be.visible");
+            cy.get(".o_field_widget[name=attachment_id]").should("contain", ".pdf").find("a").should("not.exist");
+            cy.get(".o_form_statusbar button[name=action_download]").should("be.visible");
           });
         }),
       );

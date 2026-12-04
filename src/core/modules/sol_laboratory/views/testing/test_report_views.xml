@@ -143,7 +143,7 @@
                             <field name="version" />
                             <field name="replaces_id" invisible="not replaces_id" />
                             <field name="issued_at" invisible="not issued_at" />
-                            <field name="attachment_id" invisible="not attachment_id" />
+                            <field name="attachment_id" invisible="not attachment_id" options="{'no_open': True}" />
                             <field name="digital_signature_id" invisible="not digital_signature_id" options="{'no_open': True}" />
                             <field
                                 name="template_version_id"
