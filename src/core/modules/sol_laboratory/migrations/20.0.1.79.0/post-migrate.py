@@ -5,7 +5,7 @@ from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING, M
 from odoo.addons.sol_laboratory.constants.tasks import TESTING_ACTION
 from odoo.addons.sol_laboratory.models.testing.machine_booking import ACTIVE_STATUSES
 
-# The further a testing task is, the more of its test's work it holds.
+# The open statuses of a task, the furthest first.
 PROGRESS = ("in_progress", "assigned", "open")
 
 
@@ -21,17 +21,18 @@ def migrate(cr, _version):
         by_test[task.document_id] = by_test.get(task.document_id, tasks) | task
     kept = extra = tasks
     for test_tasks in by_test.values():
+        if len(test_tasks) < 2:
+            continue
         first = min(
             test_tasks,
             key=lambda task: (
                 not task.booking_ids.filtered(lambda booking: booking.status in ACTIVE_STATUSES),
-                PROGRESS.index(task.status) if task.status in PROGRESS else len(PROGRESS),
+                PROGRESS.index(task.status),
                 task.id,
             ),
         )
-        if len(test_tasks) > 1:
-            kept |= first
-            extra |= test_tasks - first
+        kept |= first
+        extra |= test_tasks - first
     if extra:
         extra.write({"status": "cancelled"})
         env[MODEL_SAMPLE_TEST]._follow_assignment(kept)

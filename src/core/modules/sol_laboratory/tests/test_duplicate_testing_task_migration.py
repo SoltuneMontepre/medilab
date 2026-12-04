@@ -61,6 +61,17 @@ class TestDuplicateTestingTaskMigration(SchedulingCase):
 
         self.assertEqual((self.task.status, self.second.status), ("cancelled", "in_progress"))
 
+    def test_the_task_holding_the_scheduled_booking_stays(self):
+        bookings = self.schedule(self.test, self.tester)
+        self.env.cr.execute(
+            "UPDATE medilab_machine_booking SET task_id = %s WHERE id IN %s", [self.second.id, tuple(bookings.ids)]
+        )
+        self.env.invalidate_all()
+
+        self.migrate()
+
+        self.assertEqual((self.task.status, self.second.status), ("cancelled", "assigned"))
+
     def test_a_test_with_one_open_testing_task_keeps_it(self):
         self.migrate()
 
