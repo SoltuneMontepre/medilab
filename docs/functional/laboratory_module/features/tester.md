@@ -100,7 +100,8 @@ Acceptance criteria:
 - A currently valid calibration due within the warning window shows its date; booking proceeds only if all other maintenance and resource conditions hold.
 - A machine with a repair recorded within the warning days shows a warning naming the repair.
 - A tester sees the lab code of a sample, not its customer or the customer's name for it.
-- A person who reads sample tests sees in the Audit Log panel of a test who changed its status, booked it and entered or signed its results, and when; a person who cannot read sample tests sees no entry.
+- A person who reads sample tests sees in the Audit Log panel of a test who changed its status, booked it, moved its testing task and entered or signed its results, and when; a person who cannot read sample tests sees no entry.
+- After the head moves a testing task to another tester, the sample test shows the new tester, the head and the reason to both testers and the head; a person of another department reads the tester but not the reason.
 
 #### Proposed slot (US-T32)
 
