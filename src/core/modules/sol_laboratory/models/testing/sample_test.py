@@ -300,7 +300,7 @@ class SampleTest(models.Model, SampleTestBase):
             result = test.result_ids.filtered(lambda line: not line.is_replaced)[:1]
             value = result.value_display
             unit = not result.value_text and (result.unit_id.name or test.unit_id.name)
-            test.result_display = value and " ".join(filter(None, (value, unit)))
+            test.result_display = value and " ".join(part for part in (value, unit) if part)
             test.result_limit = result.limit_display
             test.result_outside_limit = result.outside_limit
 
