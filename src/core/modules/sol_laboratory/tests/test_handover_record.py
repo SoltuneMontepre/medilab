@@ -104,6 +104,28 @@ class TestHandoverRecord(RequestCase):
         self.assertTrue(self.sample._extras_kept())
         self.assertEqual(self.sample.returnable, "extras")
 
+    def test_a_sample_with_nothing_expected_records_no_difference(self):
+        line = self.record.sample_ids
+
+        self.assertEqual((line.expected_count, line.actual_count), (0, 1))
+        line.actual_count = 2
+        self.assertEqual((line.extra_count, line.missing_count), (0, 0))
+        sign_shown(self.record, b"signature-bytes")
+        self.assertFalse(self.sample.returnable)
+
+    def test_a_group_without_a_sampling_requirement_expects_no_sample(self):
+        self.env[MODEL_EXPECTED_SAMPLING].create({"sample_id": self.sample.id, "group_number": 0})
+
+        self.assertEqual(self.record.sample_ids.expected_count, 0)
+
+    def test_the_differences_of_a_sample_with_nothing_expected_are_shown_empty(self):
+        for view in ("sol_laboratory.view_medilab_handover_record_form", "sol_laboratory.view_medilab_sample_form"):
+            with self.subTest(view=view):
+                arch = etree.fromstring(self.env.ref(view).arch)
+                for name in ("extra_count", "missing_count"):
+                    (field,) = arch.xpath(f"//field[@name='{name}']")
+                    self.assertEqual(field.get("invisible"), "not expected_count")
+
     def test_a_sample_handed_over_short_waits_for_another_collection(self):
         self.expect(2)
         self.record.sample_ids.actual_count = 1
