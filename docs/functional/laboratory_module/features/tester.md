@@ -110,6 +110,7 @@ Follows [Proposed slot for testers](../../../specs/scheduling.md#proposed-slot-f
 | Before taking a task | A tester of the department authorized for the parameter sees the slot the plan proposes for a queued testing task: its start, end, machine and how many samples its interval holds, marked as proposed. It is worked out again for whoever takes the task. |
 | Assigned by the head | Once the head assigns the task, the plan works the slot out on the tester's working time, OverTime and leave, and the tester, told by the `task.assigned` notification, sees it until the head approves it. |
 | Claimed | Claiming works the slot out for the claimer and shows it at once; nobody is notified. |
+| Not free | When the tester has no free time before the due date, on leave or outside working hours and OverTime, while another authorized tester of the department has a slot, the task shows no slot and the sample test says that its tester is not free and that the head can assign another tester or plan OverTime. Outsourcing is not suggested. |
 | Changed slot | When a recalculation moves the proposed slot of the tester's task, the task and the sample test show that it changed and the previous start, and the tester gets one in-app notification for each change. |
 | No approval | Seeing a slot or claiming a task does not let the tester approve a booking or read a plan revision. |
 
@@ -118,6 +119,7 @@ Acceptance criteria:
 - A tester authorized for the parameter sees the proposed slot of a queued task of their department; a tester who is not, or of another department, sees no slot and cannot claim it.
 - After the head assigns the task, the tester sees a slot within their working time.
 - After claiming, the tester sees the slot worked out for them.
+- A tester with no free time before the due date sees that they are not free, not a suggestion to outsource, while another authorized tester could finish the test in time.
 - A moved proposed slot shows as changed with its previous start, and the tester is notified once for each change.
 - A tester cannot approve a booking or read a plan revision.
 - The slot shows the sample's lab code, never its customer.

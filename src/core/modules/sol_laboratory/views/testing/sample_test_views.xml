@@ -101,6 +101,10 @@
                     >
                         No machine can finish this test before its due date, and no subcontractor offers a way of testing for it.
                     </div>
+                    <div class="alert alert-warning" role="alert" invisible="not tester_not_free or status not in ('waiting', 'assigned', 'testing')">
+                        The assigned tester has no free time before the due date. The head of department can assign the test to another tester or plan OverTime for them.
+                    </div>
+                    <field name="tester_not_free" invisible="1" />
                     <div
                         class="alert alert-warning"
                         role="alert"

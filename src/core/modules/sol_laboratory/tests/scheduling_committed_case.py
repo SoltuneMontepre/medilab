@@ -69,7 +69,14 @@ FOREIGN_COLUMNS = {
         "write_uid",
         "write_date",
     ),
-    "medilab_sample_test": ("status", "parameter_method_id", "outsourcing_suggested", "write_uid", "write_date"),
+    "medilab_sample_test": (
+        "status",
+        "parameter_method_id",
+        "outsourcing_suggested",
+        "tester_not_free",
+        "write_uid",
+        "write_date",
+    ),
 }
 COUNTED_TABLES = (
     "medilab_machine_booking",
@@ -290,7 +297,9 @@ class SchedulingCommittedCase(TransactionCase):
             "tasks": tasks.read(
                 ["status", "assignee_id", "assigned_by_id", "planned_start", "planned_end", "write_date"]
             ),
-            "tests": tests.read(["status", "parameter_method_id", "outsourcing_suggested", "write_date"]),
+            "tests": tests.read(
+                ["status", "parameter_method_id", "outsourcing_suggested", "tester_not_free", "write_date"]
+            ),
             "bookings": bookings.read(
                 [
                     "status",

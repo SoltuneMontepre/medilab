@@ -35,7 +35,9 @@ class TestScheduleIntegrity(SchedulingCase, LocationCase):
     def graph(booking):
         return {
             "booking": booking.read(["status", "starts_at", "ends_at", "calendar_event_id", "room_event_ids"]),
-            "test": booking.sample_test_id.read(["status", "parameter_method_id", "outsourcing_suggested"]),
+            "test": booking.sample_test_id.read(
+                ["status", "parameter_method_id", "outsourcing_suggested", "tester_not_free"]
+            ),
             "task": booking.task_id.read(["status", "assignee_id", "planned_start", "planned_end"]),
             "events": (booking.calendar_event_id | booking.room_event_ids)
             .sorted("id")

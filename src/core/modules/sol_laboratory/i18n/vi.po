@@ -23154,3 +23154,18 @@ msgstr "<span class=\"badge rounded-pill text-bg-danger\" invisible=\"overrun_st
 #: code:addons/sol_laboratory/models/testing/machine_booking_overrun.py:0
 msgid "Behind schedule, with no estimated end time."
 msgstr "Trễ tiến độ, chưa có giờ kết thúc dự kiến."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__tester_not_free
+msgid "Tester Not Free"
+msgstr "Thử nghiệm viên không rảnh"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid ""
+"The assigned tester has no free time before the due date. The head of "
+"department can assign the test to another tester or plan OverTime for them."
+msgstr ""
+"Thử nghiệm viên được giao không rảnh trước hạn hoàn thành. Trưởng bộ phận có "
+"thể giao chỉ tiêu này cho thử nghiệm viên khác hoặc lên lịch Làm Thêm Giờ "
+"cho họ."

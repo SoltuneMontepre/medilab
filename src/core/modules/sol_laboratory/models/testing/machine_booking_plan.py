@@ -36,7 +36,8 @@ class MachineBookingPlan(models.Model, MachineBookingPlanBase):
         in priority order, each in the earliest slot by its due date where its tester, machine and rooms are free around
         the scheduled bookings and the slots placed before it, or a normal or due-soon one in a run it can join by its due
         date when that leaves no test late. A test without such a slot keeps a proposed booking
-        without a slot and is suggested for outsourcing. Scheduled bookings never move here: urgent work that needs
+        without a slot and is suggested for outsourcing, or flagged as its assignee not being free when another
+        authorized person of the department has a slot. Scheduled bookings never move here: urgent work that needs
         their slots gets a plan revision.
         """
         # ponytail: a department's whole plan is recalculated on every change; start from the changed test if plans
@@ -48,8 +49,7 @@ class MachineBookingPlan(models.Model, MachineBookingPlanBase):
             placed = proposals.filtered(lambda booking: bool(booking.is_pinned and booking.starts_at))
             for booking in placed:
                 test = booking.sample_test_id
-                if test.outsourcing_suggested:
-                    test.outsourcing_suggested = False
+                self._flag_no_slot(test, booking.person_id, department, found=True)
                 tests |= test
             waiting = proposals - placed
             moved = self.browse()
@@ -75,9 +75,17 @@ class MachineBookingPlan(models.Model, MachineBookingPlanBase):
                         values["previous_start"] = booking.starts_at
                         moved |= booking
                 booking._set_changed(values)
-                if test.outsourcing_suggested != (not found):
-                    test.outsourcing_suggested = not found
+                self._flag_no_slot(test, booking.person_id, department, found)
                 tests |= test
+            # A test the plan no longer places, or places now, keeps no flag that its assignee is not free.
+            not_free = waiting.sample_test_id.filtered("tester_not_free")
+            tests.search(
+                [
+                    ("tester_not_free", "=", True),
+                    ("booking_ids.department_id", "=", department.id),
+                    ("id", "not in", not_free.ids),
+                ]
+            ).tester_not_free = False
             tests |= (
                 self.sudo()
                 .search([("department_id", "=", department.id), ("status", "in", ACTIVE_STATUSES)])
@@ -88,6 +96,19 @@ class MachineBookingPlan(models.Model, MachineBookingPlanBase):
             self._revise(department)
             self._queue_combining(department)
         tests._refresh_risk()
+
+    @api.model
+    def _flag_no_slot(self, test, person, department, found):
+        """Suggest outsourcing a test the plan found no slot for by its due date, unless only its assignee, the person,
+        is not free: when another authorized person of the department has a slot, flag that instead."""
+        not_free = False
+        if not found and person:
+            others = self._authorized_people(department, test).get(test.parameter_id.id, person.browse()) - person
+            not_free = bool(others) and bool(self._recommend_slot(test, list(others), department))
+        values = {"outsourcing_suggested": not found and not not_free, "tester_not_free": not_free}
+        changed = {name: value for name, value in values.items() if test[name] != value}
+        if changed:
+            test.write(changed)
 
     @api.model
     def _plan_slots(self, department, ordered, placed, authorized):
