@@ -132,7 +132,7 @@ class TestHandoverRecord(RequestCase):
                     self.fail(f"{view} has no arch")
                 arch = etree.fromstring(source)
                 for name in ("extra_count", "missing_count"):
-                    (field,) = arch.xpath(f"//field[@name='{name}']")
+                    (field,) = [node for node in arch.iter("field") if node.get("name") == name]
                     self.assertEqual(field.get("invisible"), "not expected_count")
 
     def test_a_sample_handed_over_short_waits_for_another_collection(self):
