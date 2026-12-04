@@ -132,10 +132,11 @@
                             <field name="request_id" readonly="agreed_on_order" />
                             <field name="customer_sample_name" readonly="agreed_on_order" />
                             <field name="sample_type_id" readonly="agreed_on_order" />
-                            <field name="physical_state" />
+                            <field name="physical_state" required="status == 'expected'" />
                             <field
                                 name="regulation_id"
                                 readonly="agreed_on_order"
+                                invisible="agreed_on_order and not regulation_id"
                                 domain="[
                                     ('sample_type_ids', 'parent_of', sample_type_id),
                                     '|', ('valid_from', '=', False), ('valid_from', '&lt;=', context_today().strftime('%Y-%m-%d')),
@@ -161,14 +162,22 @@
                     <!-- Receipt is entered inline while reception works on the sample, then kept in its own page. -->
                     <group string="Receipt" invisible="status not in ('expected', 'on_hold')">
                         <group>
-                            <field name="received_quantity" />
-                            <field name="condition" readonly="status != 'expected'" />
-                            <field name="condition_note" readonly="status != 'expected'" />
-                            <field name="sample_form" />
-                            <field name="container_type" />
+                            <field
+                                name="received_quantity"
+                                required="status == 'expected'"
+                                placeholder="e.g. 2 bottles of 1 L"
+                            />
+                            <field name="condition" readonly="status != 'expected'" required="status == 'expected'" />
+                            <field
+                                name="condition_note"
+                                readonly="status != 'expected'"
+                                required="status == 'expected' and condition == 'unusable'"
+                                invisible="status == 'expected' and condition not in ('unusable', 'insufficient')"
+                            />
+                            <field name="sample_form" placeholder="e.g. whole bottle" />
+                            <field name="container_type" placeholder="e.g. 1 L glass bottle" />
                         </group>
-                        <group>
-                            <field name="received_by_id" />
+                        <group invisible="not recollection_requested_at">
                             <field name="recollection_requested_at" />
                             <field name="recollection_requested_by_id" />
                         </group>
@@ -228,14 +237,17 @@
                                 <group>
                                     <field name="received_quantity" readonly="1" />
                                     <field name="condition" readonly="1" />
-                                    <field name="condition_note" readonly="1" />
-                                    <field name="sample_form" />
-                                    <field name="container_type" />
+                                    <field name="condition_note" readonly="1" invisible="not condition_note" />
+                                    <field name="sample_form" invisible="not sample_form" />
+                                    <field name="container_type" invisible="not container_type" />
                                 </group>
                                 <group>
-                                    <field name="received_by_id" />
-                                    <field name="recollection_requested_at" />
-                                    <field name="recollection_requested_by_id" />
+                                    <field name="received_by_id" invisible="not received_by_id" />
+                                    <field name="recollection_requested_at" invisible="not recollection_requested_at" />
+                                    <field
+                                        name="recollection_requested_by_id"
+                                        invisible="not recollection_requested_by_id"
+                                    />
                                     <field
                                         name="retained_until"
                                         invisible="status in ('reported', 'retained', 'cancelled', 'disposed', 'returned')"

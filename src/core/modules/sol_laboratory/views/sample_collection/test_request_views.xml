@@ -60,7 +60,7 @@
                         type="object"
                         string="Print Labels"
                         class="btn-secondary"
-                        invisible="not sample_ids"
+                        invisible="not has_received_sample"
                     />
                     <button
                         name="action_cancel"
@@ -207,6 +207,7 @@
                 <field name="customer_id" />
                 <filter name="open" string="Open" domain="[('status', 'not in', ('reported', 'cancelled'))]" />
                 <filter name="priority" string="Priority" domain="[('priority', '=', True)]" />
+                <filter name="samples_expected" string="Awaiting Samples" domain="[('sample_ids.status', '=', 'expected')]" />
                 <filter name="samples_collecting" string="Samples Collecting" domain="[('sample_ids.status', '=', 'collecting')]" />
                 <filter name="samples_received" string="Samples Received" domain="[('sample_ids.status', '=', 'received')]" />
                 <filter name="samples_in_department" string="Samples in Departments" domain="[('sample_ids.status', '=', 'in_department')]" />

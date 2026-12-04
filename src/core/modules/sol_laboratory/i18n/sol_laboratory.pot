@@ -22111,3 +22111,28 @@ msgstr ""
 #: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
 msgid "%s has no way of testing yet, so it cannot be booked."
 msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "e.g. 2 bottles of 1 L"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "e.g. whole bottle"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "e.g. 1 L glass bottle"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
+msgid "Awaiting Samples"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__has_received_sample
+msgid "Has Received Sample"
+msgstr ""
