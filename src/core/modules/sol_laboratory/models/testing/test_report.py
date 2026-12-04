@@ -24,6 +24,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_RESULT,
 )
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_TEST_REPORT_DELIVERED, EVENT_TEST_REPORT_ISSUED
+from odoo.addons.sol_laboratory.constants.portal import TEST_REPORTS_PAGE
 from odoo.addons.sol_laboratory.constants.report_templates import (
     CANDIDATE_PRINT_CONTEXT,
     REPORT_NUMBER_LABEL,
@@ -334,6 +335,10 @@ class TestReport(models.Model, TestReportBase):
         offered."""
         customer = self.env[MODEL_CUSTOMER]._of_user(user)
         return Domain("status", "in", CURRENT_STATUSES) & Domain("request_id.customer_id", "=", customer.id)
+
+    def _portal_notice_url(self):
+        """A notice about a report opens the customer's test reports, where it is downloaded."""
+        return TEST_REPORTS_PAGE
 
     def _print_langs(self):
         return PRINT_LANGS[self.language or ""]

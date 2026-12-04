@@ -69,7 +69,7 @@ Technical names used in Python live in the `constants/` package at the root of t
 | `constants/audit.py`       | How the audit trail masks values, such as `MASK_PERSONAL`                                   |
 | `constants/jobs.py`        | Context keys of scheduled jobs and what the cleanup job removes, such as `CLEANUP_KINDS`    |
 | `constants/locks.py`       | The bus notification and release reasons of document locks, such as `LOCK_BUS_TYPE`         |
-| `constants/portal.py`      | Names of the portal home's counters and of the Dispatches page's views, such as `DISPATCH_COUNTER` |
+| `constants/portal.py`      | Names of the portal home's counters and of the Dispatches page's views, and the addresses of the portal pages notices open, such as `DISPATCH_COUNTER` and `DISPATCHES_PAGE` |
 | `constants/routes.py`      | Route options that `odoo.http` does not declare, such as `FRONTEND_PAGE` and `DEVICE_KEY`   |
 | `constants/stock.py`       | Statuses of lots and containers and the Odoo states receipts rely on, such as `CONTAINER_SEALED` |
 | `constants/signing.py`     | Digital signing jobs, certificate statuses, contexts and paths, such as `DIGITAL_SIGNING_JOB` |

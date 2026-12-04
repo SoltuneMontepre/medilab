@@ -13,6 +13,7 @@ from . import (
     test_demo_mandatory_notices,
     test_demo_notification_recipients,
     test_demo_paid_order_invoices,
+    test_demo_portal_bell,
     test_demo_quotation_language,
     test_demo_quotations,
     test_demo_report_payment_migration,

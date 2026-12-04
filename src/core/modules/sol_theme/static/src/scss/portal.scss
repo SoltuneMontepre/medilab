@@ -155,6 +155,22 @@ header#top .navbar-dark .nav-link {
     }
 }
 
+// The notification bell: its count sits on the bell's corner, and its list is wide enough for a title on two lines,
+// within a phone's width. An unread notice is marked with a dot, and a read one keeps the dot's room so titles line up.
+.o_medilab_notification_count {
+    font-size: $ml-font-size-xs;
+    line-height: 1;
+}
+
+.o_medilab_notification_menu {
+    width: min(22rem, calc(100vw - #{map-get($spacers, 3)} * 2));
+}
+
+.o_medilab_notification_dot {
+    width: map-get($spacers, 2);
+    height: map-get($spacers, 2);
+}
+
 // A column sized to its content, so the columns after the first line up across tables.
 .o_medilab_shrink {
     width: 1%;

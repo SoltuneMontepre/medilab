@@ -3,6 +3,7 @@ from . import (
     account_move_party,
     account_move_task,
     account_payment,
+    account_payment_portal,
     account_payment_register,
     account_payment_task,
     audit_entry,

@@ -18,6 +18,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SUBCONTRACTOR,
     MODEL_TEST_RESULT,
 )
+from odoo.addons.sol_laboratory.constants.portal import DISPATCHES_PAGE
 from odoo.addons.sol_laboratory.constants.settings import SAMPLE_DELIVERY_ROLE_PARAMETER
 from odoo.addons.sol_laboratory.constants.xml_ids import DISPATCH_READER_GROUP
 from odoo.addons.sol_laboratory.services.number_text import plain_digits
@@ -236,6 +237,11 @@ class SubcontractDispatch(models.Model, SubcontractDispatchBase):
     def _set_status(self, status, **vals):
         self._check_permission("edit")
         self.sudo().write({"status": status, **vals})
+
+    def _portal_notice_url(self):
+        """A notice about a dispatch opens its page in the subcontractor's portal."""
+        self.ensure_one()
+        return f"{DISPATCHES_PAGE}/{self.id}"
 
     @api.model
     def _portal_subcontractors(self, user):
