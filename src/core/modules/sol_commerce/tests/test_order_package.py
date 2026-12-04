@@ -12,6 +12,7 @@ class TestOrderPackage(OrderCase):
         super().setUpClass()
         cls.arsenic = cls.create_parameter("Arsenic (As)", cls.group)
         cls.create_price(cls.arsenic, 60000)
+        cls.offer(cls.arsenic, cls.sample_type)
 
     def cart(self):
         return self.make_order([])
