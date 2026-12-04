@@ -86,6 +86,31 @@ class PaymentRequest(models.Model, PaymentRequestBase):
             )
             request.remaining_amount = max(request.currency_id.round(request.amount - request.verified_amount), 0)
 
+    def _transfer_details(self):
+        """Where the customer transfers the amount still needed: the laboratory's first bank account, its VietQR code
+        and the transfer content; empty when the laboratory has no bank account."""
+        self.ensure_one()
+        bank = self.sudo().company_id.partner_id.bank_ids[:1]
+        if not bank:
+            return {}
+        content = self.quotation_id.code or self.order_id.name
+        qr = bank.build_qr_code_base64(
+            self.remaining_amount,
+            content,
+            False,
+            self.currency_id,
+            self.order_id.partner_id,
+            qr_method="emv_qr",
+            silent_errors=True,
+        )
+        return {
+            "bank": bank.bank_name or "",
+            "account": bank.account_number or "",
+            "holder": bank.holder_name or self.company_id.name,
+            "content": content,
+            "qr": qr,
+        }
+
     def _takes_payments(self):
         self.ensure_one()
         return bool(
