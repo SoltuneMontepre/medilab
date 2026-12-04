@@ -69,7 +69,8 @@ Follows [Testing work and scheduling](../overview.md#testing-work-and-scheduling
 | Overrun | The tester of a measurement in progress past its end reports when it is expected to end, or that they cannot tell, with a note; the head reviews it. Until the head approves an end, the machine stays held and orders that need it are not yet assessable. |
 | Adjusting | Move or cancel their own not-started booking, keeping all required reservations synchronized under SH-11. Cancelling the booking returns its sample test to the plan without cancelling it. A move is made from the booking's form or by dragging it on the machine schedule, only to a free slot. |
 | Missed start | A scheduled booking whose start passed without being started is missed: the tester and the head are notified once, and the tester reschedules it to the earliest free slot of the tester, machine and locations, or starts it late or cancels it. Nothing frees the booking's reservations until then. |
-| Log | The form of a sample test has an Audit Log panel beside the sheet, below it on narrow screens, for whoever reads sample tests, such as the tester and the head of department. It lists, newest first, when and by whom the test, its bookings and its results were created or changed, with the fields changed and their old and new values, from the [audit trail](../../../specs/audit-trail.md#log-of-a-form). It does not give access to the Audit Trail app. |
+| Assignment | The form of a sample test shows its tester and who assigned its testing task. The reason the task was last moved shows to the people of its department, the previous tester included, and to whoever reads the task, such as the Lab Head. |
+| Log | The form of a sample test has an Audit Log panel beside the sheet, below it on narrow screens, for whoever reads sample tests, such as the tester and the head of department. It lists, newest first, when and by whom the test, its bookings, its results and its testing tasks were created or changed, with the fields changed and their old and new values, from the [audit trail](../../../specs/audit-trail.md#log-of-a-form). It does not give access to the Audit Trail app. |
 
 Acceptance criteria:
 
@@ -99,7 +100,8 @@ Acceptance criteria:
 - A currently valid calibration due within the warning window shows its date; booking proceeds only if all other maintenance and resource conditions hold.
 - A machine with a repair recorded within the warning days shows a warning naming the repair.
 - A tester sees the lab code of a sample, not its customer or the customer's name for it.
-- A person who reads sample tests sees in the Audit Log panel of a test who changed its status, booked it and entered or signed its results, and when; a person who cannot read sample tests sees no entry.
+- A person who reads sample tests sees in the Audit Log panel of a test who changed its status, booked it, moved its testing task and entered or signed its results, and when; a person who cannot read sample tests sees no entry.
+- After the head moves a testing task to another tester, the sample test shows the new tester, the head and the reason to both testers and the head; a person of another department reads the tester but not the reason.
 
 #### Proposed slot (US-T32)
 

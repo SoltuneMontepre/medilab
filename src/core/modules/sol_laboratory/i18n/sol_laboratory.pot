@@ -3150,6 +3150,7 @@ msgid "Assigned"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__testing_assigned_by_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__assigned_by_id
 msgid "Assigned By"
 msgstr ""
@@ -16066,6 +16067,7 @@ msgid "Reason Required"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__testing_reassign_reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__reassign_reason
 msgid "Reassign Reason"
 msgstr ""
@@ -18988,6 +18990,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__person_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__person_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__tester_id
 #: model:res.groups,name:sol_laboratory.group_role_tester
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_overtime_search
 msgid "Tester"
@@ -22602,4 +22605,15 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/test_request_collection.py:0
 msgid "You have no collection of %s to carry out."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_assignment_notice.py:0
+msgid "%(person)s assigned you %(task)s. Reason: %(reason)s"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "Assignment"
 msgstr ""

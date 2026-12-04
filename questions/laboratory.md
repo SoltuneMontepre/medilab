@@ -110,6 +110,7 @@
 - **Vietnamese name of report templates.** The glossary calls a ReportTemplate "Mẫu Biểu Mẫu", which repeats "mẫu" and reads as "template of a template". Should it become an unambiguous term, such as "Biểu Mẫu Phiếu Kết Quả" or "Mẫu Phiếu"? Until the glossary changes, the menu keeps "Mẫu Biểu Mẫu". (#848)
 - **Analysis start on the report.** The report prints each sample's first recorded analysis start, and a result takes its start from its booking. A result entered before its booking's start prints a start in the future. Does the report print the booked start, or the time the result was entered when that is earlier? (US-LH02, US-T03)
 - **Language of the verification page.** Anyone opens the verification page from the QR code without signing in, and the QR address carries no language. Which language does it open in: the report's language, the browser's, or Vietnamese? (US-LH02)
+- **Telling the previous tester of a move.** A head who moves a testing task to another tester tells only the new tester; the previous one reads the move and its reason on the sample test's form and log. Should the previous tester be notified too? For now nobody else is notified; this is provisional, not decided. (US-HD02, WF-03-E1)
 
 ## Related documents
 

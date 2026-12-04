@@ -147,6 +147,11 @@
                                 No subcontractor tests this parameter with the method the customer accepted: outsourcing it with another method needs a revised quotation the customer accepts.
                             </div>
                         </group>
+                        <group string="Assignment" invisible="not tester_id and not testing_reassign_reason">
+                            <field name="tester_id" invisible="not tester_id" />
+                            <field name="testing_assigned_by_id" invisible="not testing_assigned_by_id" />
+                            <field name="testing_reassign_reason" invisible="not testing_reassign_reason" />
+                        </group>
                         <group string="Recommendation" invisible="not recommended_start">
                             <field name="recommended_method_id" string="Way of Testing" />
                             <field name="recommended_machine_id" string="Machine" invisible="not recommended_machine_id" />
