@@ -1,5 +1,5 @@
 from collections import defaultdict
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
@@ -116,9 +116,11 @@ class MachineAvailability(models.Model, MachineBase):
                     self.env._("Maintenance due %s"),
                 ),
             ):
-                if due and due < today:
+                if not isinstance(due, date):
+                    continue
+                if due < today:
                     warnings.append(overdue % format_date(self.env, due))
-                elif due and due <= today + SERVICE_NOTICE:
+                elif due <= today + SERVICE_NOTICE:
                     warnings.append(soon % format_date(self.env, due))
             machine.service_warning = "; ".join(warnings)
 
@@ -194,9 +196,9 @@ class MachineAvailability(models.Model, MachineBase):
             changed = False
             for booking in scheduled:
                 if booking.starts_at <= moment < booking.ends_at:
-                    moment, changed = booking.ends_at, True
+                    moment, changed = booking.ends_at or moment, True
             for service in self._downtimes(moment, moment + timedelta(seconds=1)):
-                moment, changed = service.downtime_end, True
+                moment, changed = service.downtime_end or moment, True
         return moment
 
     def _runs(self, running):

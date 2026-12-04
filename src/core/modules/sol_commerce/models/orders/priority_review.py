@@ -100,8 +100,8 @@ class PriorityReview(models.Model, PriorityReviewBase):
         """The values of a review's rows from the rows of the laboratory's simulation."""
         values = []
         for row in rows:
-            before = row["before"] or (None, False, False)
-            after = row["after"] or (None, False, False)
+            previous_machine, previous_start, previous_end = row["before"] or (None, False, False)
+            machine, start, end = row["after"] or (None, False, False)
             values.append(
                 {
                     "kind": row["kind"],
@@ -109,12 +109,12 @@ class PriorityReview(models.Model, PriorityReviewBase):
                     "department_id": row["department"].id,
                     "sample_test_id": row["test"].id if row["test"] and row["test"].id else False,
                     "booking_id": row["booking"].id if row["booking"] else False,
-                    "previous_machine_id": before[0].id if before[0] else False,
-                    "previous_starts_at": before[1],
-                    "previous_ends_at": before[2],
-                    "machine_id": after[0].id if after[0] else False,
-                    "starts_at": after[1],
-                    "ends_at": after[2],
+                    "previous_machine_id": previous_machine.id if previous_machine else False,
+                    "previous_starts_at": previous_start,
+                    "previous_ends_at": previous_end,
+                    "machine_id": machine.id if machine else False,
+                    "starts_at": start,
+                    "ends_at": end,
                     "due_date": row["due"],
                 }
             )
