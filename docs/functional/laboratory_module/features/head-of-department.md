@@ -16,6 +16,8 @@ The head of department runs the testing work of one department: they assign its 
 - **US-HD19** As a head of department, I want to approve a feasible proposed booking of my department, so that it is reserved before its due date.
 - **US-HD20** As a head of department, I want the plan to measure tests of one method together and to propose combining runs for me to approve, so that machines run fewer times without missing a due date.
 - **US-HD21** As a head of department, I want to book a testing task's machine slot for a tester from the department queue or the machine schedule, so that the work is assigned and reserved in one step.
+- **US-HD22** As a head of department, I want one live board of my department: the machines, their bookings and state, the tests most at risk and the work waiting for my approval, so that I see where to act.
+- **US-HD23** As a head of department, I want my department's workload on one timeline, each plan revision's moves before and after, and to see whether a slot is free while I book it, so that I place and approve work without trial and error.
 
 ### Samples and results
 
@@ -211,6 +213,38 @@ Acceptance criteria:
 - Department filtering applies to all six measures and the underlying records.
 - The Lab Head can compare the same period across departments.
 - A test due in March and still open at the end of May counts as overdue in March, April and May.
+
+### 7. Operations board (US-HD22)
+
+Follows [Operations board](../../../specs/scheduling.md#operations-board).
+
+| Rule | Description |
+| --- | --- |
+| Department board | The Tasks app opens on the department's board: its machines with their bookings, state and maintenance, its tests that are urgent, at risk, due soon or past due, and the results, file versions and bookings waiting for the head's approval. |
+| Filters | The head filters the board by tester. |
+
+Acceptance criteria:
+
+- The head's board shows the bookings of every tester of the department with their tester.
+- A machine past the end of its booking shows past its end until its result is entered or its measurement is marked finished.
+- Filtering by a tester shows only that tester's bookings and tests.
+
+### 8. Lab workload, schedule diff and booking preview (US-HD23)
+
+Follows [Machine status and lab workload](../../../specs/scheduling.md#machine-status-and-lab-workload).
+
+| Rule | Description |
+| --- | --- |
+| Lab workload | The head sees the department's machines, testers and bookings on a timeline by machine or tester, idle rows included, with each machine's live state and its shared runs as one bar. |
+| Schedule diff | A plan revision of the department shows each move from its old slot to its new one, safe, at risk or in conflict. A booking of another department on the same machine shows only that the machine is taken. |
+| Booking preview | Book Machine says whether the chosen slot is free, joins a run, would pass the internal due date or is not free, and offers the earliest free start. |
+
+Acceptance criteria:
+
+- The Lab Workload by tester lists a tester of the department with no booking in the period.
+- A booking of another department on a machine of the diff shows no sample, parameter or tester.
+- Choosing a machine under repair in Book Machine says the slot is not free.
+- Choosing a slot that ends after the internal due date says the test would finish after it.
 
 ## III. Related documents
 

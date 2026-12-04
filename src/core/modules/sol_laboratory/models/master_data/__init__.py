@@ -8,6 +8,7 @@ from . import (
     location,
     location_unavailability,
     machine,
+    machine_availability,
     machine_method,
     machine_service,
     measurement_unit,

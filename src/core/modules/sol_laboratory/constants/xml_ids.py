@@ -13,6 +13,8 @@ BOOKING_READER_GROUPS = (
     "sol_laboratory.group_permission_machine_booking_read_all,"
     "sol_laboratory.group_permission_machine_booking_read_own_department"
 )
+# Who sees what a machine is doing now: the readers of bookings and the testers who run them.
+MACHINE_LIVE_GROUPS = f"{BOOKING_READER_GROUPS},sol_laboratory.group_permission_test_result_create_all"
 # Only people who can read results see the results a test report prints.
 TEST_RESULT_READER_GROUP = "sol_laboratory.group_permission_test_result_read_all"
 # Only people who can read dispatches see the report a subcontractor returned; sample delivery staff do not.
