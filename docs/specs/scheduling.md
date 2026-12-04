@@ -1,6 +1,6 @@
 # Scheduling
 
-Stories: US-T01, US-T02, US-T03, US-T19, US-T20, US-T21, US-T31, US-T32, US-HD03, US-HD04, US-HD05, US-HD09, US-HD12, US-HD14, US-HD19, US-HD20, US-HD21, US-LH04, US-S26
+Stories: US-T01, US-T02, US-T03, US-T19, US-T20, US-T21, US-T31, US-T32, US-T33, US-HD03, US-HD04, US-HD05, US-HD09, US-HD12, US-HD14, US-HD19, US-HD20, US-HD21, US-HD22, US-LH04, US-LH10, US-S26
 
 ## Goal
 
@@ -199,6 +199,22 @@ The head records planned OverTime for a tester, an outside-hours interval and a 
 ### Warnings
 
 The calibration, maintenance and recent-repair warning windows are three independent settings, each 7 days by default. They warn when planning or starting within the window and never allow a blocked booking. A booking warns when it ends within the calibration window before the end of its machine's calibration date or within the maintenance window before the end of its maintenance due date, and when it starts within the recent-repair window after the day of the machine's latest repair; the booking's form shows the warning. A window of 0 days turns its warning off. Returning a machine to in use after a repair requires a calibration or maintenance record dated after the repair.
+
+### Operations board
+
+The Tasks app opens on the operations board, the live view of the testing work. A tester sees their own work, a head of department their department's and the Lab Head the whole laboratory's. Someone with none of these opens on their tasks.
+
+| Rule | Description |
+| --- | --- |
+| Today | A tester's board lists what they do today in order of time: the bookings to start, to run and to finish, and their tests past due or at risk that have no booking yet. |
+| Methods to prepare | A tester sees the testing methods of their bookings in the next 7 days, each with its samples, its first start, its machine and its steps. |
+| Machine bookings | A timeline shows the machines over a day, three days or a week, from 7:00 to 19:00, with their bookings, their maintenance and the time they cannot be used. Each machine shows its state: free and until when, running, past its end, in maintenance, calibration overdue or under repair. A tester sees their department's machines and those of their bookings, their own first. A booking outside the person's own scope shows only that the machine is taken, never its sample, parameter or tester. |
+| Week | A tester sees their next 7 days day by day: their bookings and the due dates of their tests. |
+| Deadlines | The board lists the tests most pressing first: urgent, then at risk, then by due date; or by due date alone. A tester sees their own tests; a head sees the department's tests that are urgent, at risk, due soon or past due. The Lab Head also sees each department's load today: its runs, the hours booked, the testers busy and its pressing tests. |
+| Filters | A search finds a sample code, parameter, method, machine or tester, with or without Vietnamese accents. Filters show only what is running, past its end, missed its start, past due, at risk or urgent. A head filters by tester, the Lab Head by department too. |
+| Details | Selecting a booking, a test or a machine shows its details beside the board: its times, warnings and method steps, and the machine's coming runs and maintenance. From there it opens the record or the machine schedule. |
+| Work | The board links to the person's open and overdue tasks, the tasks they can claim, and the results, laboratory file versions and bookings waiting for their approval. |
+| Live | The board reads everything at one moment and reads it again every minute. It stores nothing: a machine's state and when it is free are worked out from its bookings and services each time. |
 
 ### Data
 

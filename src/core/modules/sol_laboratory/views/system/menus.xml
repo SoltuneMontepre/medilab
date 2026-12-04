@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <menuitem id="menu_tasks_root" name="Tasks" action="action_medilab_task_dashboard" sequence="5">
+    <menuitem id="menu_tasks_root" name="Tasks" action="action_medilab_operations_board" sequence="5">
+        <menuitem
+            id="menu_task_operations_board"
+            action="action_medilab_operations_board"
+            sequence="5"
+            groups="group_permission_test_result_create_all,group_permission_machine_booking_read_all,group_permission_machine_booking_read_own_department"
+        />
         <menuitem id="menu_task_mine" action="action_medilab_task_mine" sequence="10" />
         <menuitem id="menu_task_queue" action="action_medilab_task_queue" sequence="15" />
         <menuitem id="menu_task_finished" action="action_medilab_task_finished" sequence="20" />
@@ -52,6 +58,12 @@
             />
         </menuitem>
         <menuitem id="menu_laboratory_schedule" name="Schedule" sequence="50">
+            <menuitem
+                id="menu_operations_board"
+                action="action_medilab_operations_board"
+                sequence="5"
+                groups="group_permission_machine_booking_read_all,group_permission_machine_booking_read_own_department"
+            />
             <menuitem id="menu_machine_booking" action="action_medilab_machine_booking" sequence="10" />
             <menuitem
                 id="menu_outsourcing_suggestion"

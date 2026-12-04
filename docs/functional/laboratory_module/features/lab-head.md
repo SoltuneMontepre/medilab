@@ -14,6 +14,7 @@ The lab head configures parameter authorizations, reviews laboratory-wide testin
 - **US-LH07** As a lab head, I want to assign the tasks of any department to a person of that department, and reassign them with a reason, so that work is handed down when its head of department is away.
 - **US-LH08** As a lab head, I want to claim a waiting sample test of any department that I am authorized to test, and enter its result, so that I can take on testing work myself.
 - **US-LH09** As a lab head, I want to book, approve, move and cancel the machine bookings of any department, and approve its plan revisions, so that testing stays scheduled when its head of department is away.
+- **US-LH10** As a lab head, I want one live board of the whole laboratory, with each department's load today, so that I see where the laboratory needs help.
 
 ## II. Feature details
 
@@ -116,6 +117,20 @@ Acceptance criteria:
 - The Lab Head approves every move of a plan revision, whichever departments it affects.
 - The Lab Head approves or rejects a result of any department, but not a result they entered.
 - The Lab Head changes the due date or priority of a sample test of any department, asks for its sample again, creates its sample's folders and assesses its interrupted result.
+
+### 6. Operations board (US-LH10)
+
+Follows [Operations board](../../../specs/scheduling.md#operations-board).
+
+| Rule | Description |
+| --- | --- |
+| Laboratory board | The Tasks app opens on the laboratory's board: every machine in use with its bookings and state, the pressing tests of every department, and each department's runs, hours booked, busy testers and pressing tests today. |
+| Filters | The Lab Head filters the board by department and by tester. |
+
+Acceptance criteria:
+
+- The Lab Head's board shows the machines of every department, a machine under repair hatched as not usable.
+- Filtering by a department shows only its machines' bookings and its tests.
 
 ## III. Related documents
 

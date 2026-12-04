@@ -16,6 +16,7 @@ The head of department runs the testing work of one department: they assign its 
 - **US-HD19** As a head of department, I want to approve a feasible proposed booking of my department, so that it is reserved before its due date.
 - **US-HD20** As a head of department, I want the plan to measure tests of one method together and to propose combining runs for me to approve, so that machines run fewer times without missing a due date.
 - **US-HD21** As a head of department, I want to book a testing task's machine slot for a tester from the department queue or the machine schedule, so that the work is assigned and reserved in one step.
+- **US-HD22** As a head of department, I want one live board of my department: the machines, their bookings and state, the tests most at risk and the work waiting for my approval, so that I see where to act.
 
 ### Samples and results
 
@@ -211,6 +212,21 @@ Acceptance criteria:
 - Department filtering applies to all six measures and the underlying records.
 - The Lab Head can compare the same period across departments.
 - A test due in March and still open at the end of May counts as overdue in March, April and May.
+
+### 7. Operations board (US-HD22)
+
+Follows [Operations board](../../../specs/scheduling.md#operations-board).
+
+| Rule | Description |
+| --- | --- |
+| Department board | The Tasks app opens on the department's board: its machines with their bookings, state and maintenance, its tests that are urgent, at risk, due soon or past due, and the results, file versions and bookings waiting for the head's approval. |
+| Filters | The head filters the board by tester. |
+
+Acceptance criteria:
+
+- The head's board shows the bookings of every tester of the department with their tester.
+- A machine past the end of its booking shows past its end until its result is entered or its measurement is marked finished.
+- Filtering by a tester shows only that tester's bookings and tests.
 
 ## III. Related documents
 

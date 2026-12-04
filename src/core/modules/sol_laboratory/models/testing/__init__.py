@@ -19,6 +19,7 @@ from . import (
     machine_booking_plan,
     machine_booking_proposal,
     machine_booking_revision,
+    operations_board,
     overtime,
     plan_revision,
     plan_revision_move,
