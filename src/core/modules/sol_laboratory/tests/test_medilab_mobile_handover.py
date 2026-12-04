@@ -50,6 +50,7 @@ class TestMedilabMobileHandover(PhoneCalls, RequestCase):
         cls.staff = phone_person(cls.env, "Le Thi Lan", "lan.handover", None, STAFF_PERMISSIONS)
         cls.reader = phone_person(cls.env, "Pham Van Doc", "doc.handover", None, READER_PERMISSIONS)
         cls.tester = phone_person(cls.env, "Nguyen Van An", "an.handover", cls.department, ("sample_read_all",))
+        cls.request.action_confirm()
         cls.record = cls.env[MODEL_HANDOVER_RECORD].create(
             {
                 "request_id": cls.request.id,

@@ -41,6 +41,7 @@ class TestScheduleStateMachine(ScheduleInvariantsCase):
     def test_a_received_sample_test_goes_from_its_queue_to_a_done_booking(self):
         self.grant(self.tester, "test_result.read.all", "test_result.create.all")
         staff = self.env.ref("sol_laboratory.person_administrator").user_id
+        self.request.action_confirm()
         self.sample.with_user(staff).action_receive("2 bottles of 1 L", "good")
         self.receive(self.sample, self.department)
         self.assertEqual(self.statuses(self.test), ("waiting", "open", "proposed"))

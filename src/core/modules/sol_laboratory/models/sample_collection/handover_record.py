@@ -93,8 +93,23 @@ class HandoverRecord(models.Model, HandoverRecordBase):
         sent_at = fields.Datetime(readonly=True, copy=False)
         # Samples on the record, with the amount and condition handed over.
         sample_ids = fields.One2many(MODEL_HANDOVER_RECORD_SAMPLE, "record_id", string="Samples")
+        # Why the customer may not sign the record yet, such as its test request being a draft; empty once they may.
+        signing_notice = fields.Char(compute="_compute_signing_notice", compute_sudo=True)
 
     _code_unique = models.Constraint("UNIQUE(code)", "The code of a handover record must be unique.")
+
+    @api.depends("request_id.status")
+    def _compute_signing_notice(self):
+        for record in self:
+            request = record.request_id
+            record.signing_notice = request.status == "draft" and self.env._(
+                "Handover record %s is signed once test request %s is confirmed.", record.code, request.code
+            )
+
+    def _check_signing_allowed(self):
+        for record in self:
+            if record.signing_notice:
+                raise UserError(record.signing_notice)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -165,6 +180,7 @@ class HandoverRecord(models.Model, HandoverRecordBase):
             raise UserError(self.env._("A signed handover record cannot be changed. Create a new record instead."))
         if not self.sample_ids:
             raise UserError(self.env._("Add the samples to handover record %s before signing it.", self.code))
+        self._check_signing_allowed()
         self.check_access("write")
         staff = self._check_staff_may_sign()
         attachments = self.env[MODEL_IR_ATTACHMENT]

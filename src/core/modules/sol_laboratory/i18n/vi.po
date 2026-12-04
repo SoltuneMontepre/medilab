@@ -1392,6 +1392,7 @@ msgid "Assigned"
 msgstr "Đã giao"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__testing_assigned_by_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__assigned_by_id
 msgid "Assigned By"
 msgstr "Người giao"
@@ -4388,6 +4389,12 @@ msgid ""
 "Handover record %s changed after it was shown, or was not shown. Show it to "
 "the customer again before they sign."
 msgstr "Biên bản giao nhận mẫu %s đã thay đổi sau khi cho khách hàng xem, hoặc chưa được cho xem. Hãy cho khách hàng xem lại trước khi ký."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+msgid "Handover record %s is signed once test request %s is confirmed."
+msgstr "Biên bản giao nhận mẫu %s chỉ được ký khi yêu cầu thử nghiệm %s đã được xác nhận."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -8589,9 +8596,15 @@ msgid "Reason Required"
 msgstr "Cần lý do"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__testing_reassign_reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__reassign_reason
 msgid "Reassign Reason"
 msgstr "Lý do giao lại"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__receipt_notice
+msgid "Receipt Notice"
+msgstr "Thông báo tiếp nhận"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__receipt_reminder_email
@@ -8929,14 +8942,15 @@ msgstr "Đang chạy đến %s"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 msgid ""
 "Sample delivery staff are collecting this sample at the customer's site. Samples Arrived on its\n"
-"                        collection task receives it with what the signed handover record holds."
-msgstr "Nhân viên giao nhận mẫu đang lấy mẫu này tại khách hàng. Nút Mẫu đã về đến đơn vị trên nhiệm vụ lấy mẫu sẽ nhận mẫu với các thông tin trong biên bản giao nhận mẫu đã ký."
+"                        test request receives it with what the signed handover record holds."
+msgstr "Nhân viên giao nhận mẫu đang lấy mẫu này tại khách hàng. Nút Mẫu đã về đến đơn vị trên yêu cầu thử nghiệm sẽ nhận mẫu với các thông tin trong biên bản giao nhận mẫu đã ký."
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task_collection_trip.py:0
 #: model:ir.model,name:sol_laboratory.model_medilab_sample_arrival
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Samples Arrived"
 msgstr "Mẫu đã về đến đơn vị"
 
@@ -8988,6 +9002,7 @@ msgstr "Người khác"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Start Collection"
 msgstr "Bắt đầu đi lấy mẫu"
 
@@ -9073,6 +9088,12 @@ msgid ""
 "The proposed slot of %s was taken meanwhile. Check the new proposed slot and"
 " approve it again."
 msgstr "Khung giờ đề xuất của %s vừa bị chiếm. Hãy kiểm tra khung giờ đề xuất mới và phê duyệt lại."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample.py:0
+msgid "The samples of test request %s are received once it is confirmed."
+msgstr "Mẫu của yêu cầu thử nghiệm %s chỉ được tiếp nhận khi yêu cầu đã được xác nhận."
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_arrival_form
@@ -12768,6 +12789,7 @@ msgstr "Thời điểm bàn giao"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_signing__record_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Handover Record"
 msgstr "Biên Bản Giao Nhận Mẫu"
 
@@ -17798,6 +17820,11 @@ msgid "Roles Until a Date"
 msgstr "Vai Trò Có Hạn"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__signing_notice
+msgid "Signing Notice"
+msgstr "Thông báo ký"
+
+#. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_signing_process
 msgid "Signing Process"
 msgstr "Quy Trình Ký"
@@ -19736,6 +19763,7 @@ msgstr "Người ghi"
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__person_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__person_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__tester_id
 #: model:res.groups,name:sol_laboratory.group_role_tester
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_overtime_search
 msgid "Tester"
@@ -23379,11 +23407,6 @@ msgid "Outside Usual Range"
 msgstr "Ngoài khoảng thường gặp"
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-msgid "Retest assigned to"
-msgstr "Người thử nghiệm lại"
-
-#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__retest_assignee_id
 msgid "Retest Assigned To"
 msgstr "Người thử nghiệm lại"
@@ -24063,3 +24086,61 @@ msgstr "Lịch khẩn"
 #: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.xml:0
 msgid "— Use this time"
 msgstr "— Dùng giờ này"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__tester_not_free
+msgid "Tester Not Free"
+msgstr "Thử nghiệm viên không rảnh"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid ""
+"The assigned tester has no free time before the due date. The head of "
+"department can assign the test to another tester or plan OverTime for them."
+msgstr ""
+"Thử nghiệm viên được giao không rảnh trước hạn hoàn thành. Trưởng bộ phận có "
+"thể giao chỉ tiêu này cho thử nghiệm viên khác hoặc lên lịch Làm Thêm Giờ "
+"cho họ."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__awaits_arrival
+msgid "Awaits Arrival"
+msgstr "Chờ Mẫu Về Đến Đơn Vị"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_confirm_collection_arrival
+msgid "Can Confirm Collection Arrival"
+msgstr "Có Thể Xác Nhận Mẫu Đã Về"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_open_trip_record
+msgid "Can Open Trip Record"
+msgstr "Có Thể Mở Biên Bản Của Chuyến Lấy Mẫu"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_start_collection
+msgid "Can Start Collection"
+msgstr "Có Thể Bắt Đầu Đi Lấy Mẫu"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_trip.py:0
+msgid "The signed handover record of %s lists samples that have not arrived: confirm them with Samples Arrived first."
+msgstr "Biên bản giao nhận mẫu đã ký của %s có mẫu chưa về đến đơn vị: hãy xác nhận bằng nút Mẫu đã về đến đơn vị trước."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_collection.py:0
+msgid "You have no collection of %s to carry out."
+msgstr "Bạn không có chuyến lấy mẫu nào của %s để thực hiện."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_assignment_notice.py:0
+msgid "%(person)s assigned you %(task)s. Reason: %(reason)s"
+msgstr "%(person)s đã giao cho bạn %(task)s. Lý do: %(reason)s"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "Assignment"
+msgstr "Phân công"

@@ -31,6 +31,7 @@ from . import (
     res_config_settings,
     result_check_settings,
     sample_test,
+    sample_test_assignment,
     sample_test_cancel,
     sample_test_claim,
     sample_test_due_date,

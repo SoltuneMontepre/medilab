@@ -214,6 +214,8 @@ class Sample(models.Model, SampleBase):
         test_department_ids = fields.Many2many(
             MODEL_DEPARTMENT, string="Testing Departments", compute="_compute_test_department_ids", compute_sudo=True
         )
+        # Why staff may not record the sample's arrival yet, such as its request being a draft; empty once they may.
+        receipt_notice = fields.Char(compute="_compute_receipt_notice", compute_sudo=True)
         # Containers, preservation and amounts expected for the sample, kept from the accepted quotation.
         expected_sampling_ids = fields.One2many(MODEL_EXPECTED_SAMPLING, "sample_id", string="Expected Sampling")
         # Number of physical samples expected: one for each sampling group.
@@ -249,6 +251,25 @@ class Sample(models.Model, SampleBase):
     def _compute_can_collect_again(self):
         for sample in self:
             sample.can_collect_again = sample._collectable_again()
+
+    @api.depends("request_id.status")
+    def _compute_receipt_notice(self):
+        for sample in self:
+            sample.receipt_notice = sample._receipt_refusal()
+
+    def _receipt_refusal(self):
+        """Why the sample's request does not let staff record its arrival yet; False once it does."""
+        self.ensure_one()
+        request = self.sudo().request_id
+        if request.status == "draft":
+            return self.env._("The samples of test request %s are received once it is confirmed.", request.code)
+        return False
+
+    def _check_receipt_allowed(self):
+        for sample in self:
+            refusal = sample._receipt_refusal()
+            if refusal:
+                raise UserError(refusal)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -438,6 +459,7 @@ class Sample(models.Model, SampleBase):
     def action_receive(self, quantity, condition, condition_note=None, storage_location=None):
         """Record the condition staff decide on arrival. Only a sample in good condition is received; the system
         rejects an unusable one and puts an insufficient one on hold, neither of them received."""
+        self._check_receipt_allowed()
         if condition not in RECEIPT_STATUS:
             raise UserError(self.env._("Condition must be good, unusable or insufficient."))
         if not quantity:
@@ -492,6 +514,7 @@ class Sample(models.Model, SampleBase):
             )
 
     def action_receive_more(self, quantity, storage_location=None):
+        self._check_receipt_allowed()
         if any(sample.status != "on_hold" for sample in self):
             raise UserError(self.env._("Only a sample on hold can receive more sample."))
         if not quantity:

@@ -12,7 +12,7 @@ from odoo.addons.sol_laboratory.constants.models import MODEL_AUDIT_ENTRY
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
 class TestSampleTestLog(AuditLookup, ResultCase):
-    def test_whoever_reads_sample_tests_reads_the_log_of_the_test_its_bookings_and_its_results(self):
+    def test_whoever_reads_sample_tests_reads_the_log_of_the_test_its_bookings_its_results_and_its_testing_task(self):
         self.grant(self.tester, "sample_test.read.all")
         booking = self.schedule(self.test, self.tester)
         result = self.enter()
@@ -20,7 +20,9 @@ class TestSampleTestLog(AuditLookup, ResultCase):
 
         log = self.as_person(self.test, self.tester).log_ids
 
-        self.assertEqual(log, self.entries(self.test) | self.entries(booking) | self.entries(result))
+        self.assertEqual(
+            log, self.entries(self.test) | self.entries(booking) | self.entries(result) | self.entries(self.task)
+        )
         self.assertFalse(log & self.entries(other))
         self.assertTrue(log.mapped("change_ids.display_name"))
 

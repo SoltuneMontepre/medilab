@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 13:04+0000\n"
-"PO-Revision-Date: 2026-12-04 13:04+0000\n"
+"POT-Creation-Date: 2026-12-04 13:27+0000\n"
+"PO-Revision-Date: 2026-12-04 13:27+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -236,6 +236,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task_assignment_notice.py:0
 msgid "%(person)s assigned you %(task)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_assignment_notice.py:0
+msgid "%(person)s assigned you %(task)s. Reason: %(reason)s"
 msgstr ""
 
 #. module: sol_laboratory
@@ -3357,6 +3363,7 @@ msgid "Assigned"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__testing_assigned_by_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__assigned_by_id
 msgid "Assigned By"
 msgstr ""
@@ -3372,6 +3379,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign__assignee_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_search
 msgid "Assignee"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "Assignment"
 msgstr ""
 
 #. module: sol_laboratory
@@ -3680,6 +3692,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_home_dispatches
 msgid "Awaiting receipt"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__awaits_arrival
+msgid "Awaits Arrival"
 msgstr ""
 
 #. module: sol_laboratory
@@ -4122,6 +4139,11 @@ msgid "Can Confirm Arrival"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_confirm_collection_arrival
+msgid "Can Confirm Collection Arrival"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__can_decide
 msgid "Can Decide"
 msgstr ""
@@ -4155,6 +4177,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_open_collection_tasks
 msgid "Can Open Collection Tasks"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_open_trip_record
+msgid "Can Open Trip Record"
 msgstr ""
 
 #. module: sol_laboratory
@@ -4210,6 +4237,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__can_start
 msgid "Can Start"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_start_collection
+msgid "Can Start Collection"
 msgstr ""
 
 #. module: sol_laboratory
@@ -9024,6 +9056,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_signing__record_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Handover Record"
 msgstr ""
 
@@ -9058,6 +9091,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
 msgid "Handover record %s is attached."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+msgid "Handover record %s is signed once test request %s is confirmed."
 msgstr ""
 
 #. module: sol_laboratory
@@ -16835,6 +16874,7 @@ msgid "Reassign"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__testing_reassign_reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__reassign_reason
 msgid "Reassign Reason"
 msgstr ""
@@ -16842,6 +16882,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 msgid "Receipt"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__receipt_notice
+msgid "Receipt Notice"
 msgstr ""
 
 #. module: sol_laboratory
@@ -18333,7 +18378,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 msgid ""
 "Sample delivery staff are collecting this sample at the customer's site. Samples Arrived on its\n"
-"                        collection task receives it with what the signed handover record holds."
+"                        test request receives it with what the signed handover record holds."
 msgstr ""
 
 #. module: sol_laboratory
@@ -18407,6 +18452,7 @@ msgstr ""
 #: code:addons/sol_laboratory/models/tasks/task_collection_trip.py:0
 #: model:ir.model,name:sol_laboratory.model_medilab_sample_arrival
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Samples Arrived"
 msgstr ""
 
@@ -19079,6 +19125,11 @@ msgid "Signing Confirmed Until"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__signing_notice
+msgid "Signing Notice"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_signing_process
 msgid "Signing Process"
 msgstr ""
@@ -19271,6 +19322,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Start Collection"
 msgstr ""
 
@@ -19891,9 +19943,15 @@ msgstr ""
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__person_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__person_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__tester_id
 #: model:res.groups,name:sol_laboratory.group_role_tester
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_overtime_search
 msgid "Tester"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__tester_not_free
+msgid "Tester Not Free"
 msgstr ""
 
 #. module: sol_laboratory
@@ -20077,6 +20135,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/system/archive_file.py:0
 msgid "The archive file of %s does not match its checksum."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid ""
+"The assigned tester has no free time before the due date. The head of "
+"department can assign the test to another tester or plan OverTime for them."
 msgstr ""
 
 #. module: sol_laboratory
@@ -21289,6 +21354,12 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample.py:0
+msgid "The samples of test request %s are received once it is confirmed."
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_arrival_form
 msgid ""
 "The samples the signed handover record lists in good condition are received with the state, amount\n"
@@ -21346,6 +21417,14 @@ msgstr ""
 #: code:addons/sol_laboratory/controllers/laboratory_api_signature.py:0
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_mobile.py:0
 msgid "The signature is not valid base64."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_trip.py:0
+msgid ""
+"The signed handover record of %s lists samples that have not arrived: "
+"confirm them with Samples Arrived first."
 msgstr ""
 
 #. module: sol_laboratory
@@ -23228,6 +23307,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/mixins/approval_mixin.py:0
 msgid "You have already signed this document."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_collection.py:0
+msgid "You have no collection of %s to carry out."
 msgstr ""
 
 #. module: sol_laboratory

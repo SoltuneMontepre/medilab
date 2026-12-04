@@ -153,12 +153,16 @@ class TestResultSanityCheck(SanityCheckCase):
         for name in filter(None, (self.customer.name, self.sample.code, self.sample.customer_sample_name)):
             self.assertNotIn(name, warning)
 
-    def test_the_result_form_warns_the_tester_while_they_enter_the_value(self):
+    def test_the_result_form_marks_the_value_against_the_limit_while_the_tester_enters_it(self):
         results = self.env[MODEL_TEST_RESULT].with_user(self.tester.user_id)
         form = Form(results.with_context(default_sample_test_id=self.test.id))
+        form.value = 0.012
+
+        self.assertTrue(form.outside_limit)
         form.value = 0.0095
         form.conclusion = "pass"
 
-        self.assertIn("regulation limit", text(form.check_preview))
+        self.assertFalse(form.outside_limit)
+        self.assertTrue(form.limit_display)
         result = form.save()
         self.assertFalse(result.check_warning)
