@@ -33,9 +33,9 @@ function orderRequestId(order) {
   return callAs(SALES, "sale.order", "read", [[order.id], ["test_request_id"]]).then(([read]) => read.test_request_id[0]);
 }
 
-// A portal order whose advance is verified and whose balance is still open at reception.
-export function orderRequest() {
-  return orderAt("confirmed").then(orderRequestId).then(readRequest);
+// A portal order whose advance is verified and whose balance is still open at reception; `options` go to `orderAt`.
+export function orderRequest(options) {
+  return orderAt("confirmed", options).then(orderRequestId).then(readRequest);
 }
 
 // The sample collection task sales start on a confirmed order, waiting in the queue of sample delivery staff, with the

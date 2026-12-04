@@ -7,7 +7,12 @@ from .mobile_phones import PhoneCalls, phone_person
 from .request_case import RequestCase
 from odoo.addons.sol_laboratory.constants.laboratory_files import NOT_FOUND, PERMISSION_DENIED
 from odoo.addons.sol_laboratory.constants.medilab_mobile import ACTION_REFUSED
-from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE, MODEL_TASK
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_EXPECTED_SAMPLING,
+    MODEL_HANDOVER_RECORD,
+    MODEL_SAMPLE,
+    MODEL_TASK,
+)
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
 
 # The customer's handwritten signature as the phone draws it: a PNG.
@@ -131,6 +136,28 @@ class TestMedilabMobileCollection(PhoneCalls, RequestCase):
             (self.sample.received_quantity, self.sample.storage_location, self.sample.physical_state),
             ("2 bottles of 1 L", "Fridge 2", "liquid"),
         )
+
+    def test_a_received_sample_handed_over_short_is_recorded_on_the_next_record(self):
+        for number in (1, 2):
+            self.env[MODEL_EXPECTED_SAMPLING].create(
+                {"sample_id": self.sample.id, "group_number": number, "container_type": f"PET bottle {number}"}
+            )
+        record_id = self.start()["handover_record_id"]
+        self.answered(self.at_site(record_id, self.sample, {**AT_SITE, "actual_count": 1}))
+        self.answered(self.at_site(record_id, self.other))
+        self.sign(record_id)
+        self.answered(self.on_phone(self.staff, "POST", f"/tasks/{self.task.id}/samples-arrived", {}))
+        later = self.env[MODEL_HANDOVER_RECORD].create(
+            {"request_id": self.request.id, "handed_over_by_name": "Tran Van Khach", "received_by_id": self.staff.id}
+        )
+
+        recorded = self.answered(self.at_site(later.id, self.sample, {**AT_SITE, "actual_count": 1}))
+        refused = self.at_site(later.id, self.other)
+
+        [line] = recorded["samples"]
+        self.assertEqual((line["sample_id"], line["actual_count"]), (self.sample.id, 1))
+        self.assertEqual(later.sample_ids.expected_count, 1)
+        self.assertApiRefused(ACTION_REFUSED, refused)
 
     def test_a_person_who_may_not_receive_samples_is_refused_the_arrival(self):
         record_id = self.start()["handover_record_id"]

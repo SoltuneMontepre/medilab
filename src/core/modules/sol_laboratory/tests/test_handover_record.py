@@ -133,7 +133,7 @@ class TestHandoverRecord(RequestCase):
                     self.fail(f"{view} has no arch")
                 arch = etree.fromstring(source)
                 for name in ("extra_count", "missing_count"):
-                    (field,) = [node for node in arch.iter("field") if node.get("name") == name]
+                    (field,) = arch.iterfind(f".//field//field[@name='{name}']")
                     self.assertEqual(field.get("invisible"), "not expected_count")
 
     def test_a_sample_handed_over_short_waits_for_another_collection(self):
@@ -158,6 +158,79 @@ class TestHandoverRecord(RequestCase):
         )
         sign_shown(later.with_env(self.record.env), b"signature-bytes")
         self.assertEqual(self.sample.handover_line_ids.mapped("actual_count"), [1, 1])
+        # The later record expects only what the first one lacked, so it hands over nothing short.
+        self.assertEqual(self.sample.handover_line_ids.mapped("expected_count"), [2, 1])
+        self.assertEqual(self.sample.handover_line_ids.mapped("missing_count"), [1, 0])
+        self.assertEqual(self.sample.missing_count, 0)
+
+    def short_and_received(self):
+        """Hand over one of the sample's two expected samples on the signed record, then receive the sample."""
+        self.expect(2)
+        self.record.sample_ids.actual_count = 1
+        sign_shown(self.record, b"signature-bytes")
+        self.sample.with_env(self.record.env).action_receive("1 bottle", "good")
+
+    def new_record_form(self):
+        form = Form(self.env[MODEL_HANDOVER_RECORD])
+        form.request_id = self.request
+        form.handed_over_by_name = "Tran Van Khach"
+        form.received_by_id = self.record.received_by_id
+        return form
+
+    def test_a_received_sample_handed_over_short_is_listed_on_a_new_record(self):
+        self.short_and_received()
+
+        self.assertEqual(self.sample.status, "received")
+        self.assertEqual(self.sample.missing_count, 1)
+        form = self.new_record_form()
+        self.assertEqual(len(form.sample_ids), 1)
+        with assert_instance(form.sample_ids, O2MProxy).edit(0) as line:
+            self.assertEqual(line.sample_id, self.sample)
+            self.assertEqual((line.expected_count, line.actual_count, line.missing_count), (1, 1, 0))
+            line.quantity = "1 bottle"
+            line.condition = "good"
+
+    def test_handing_over_the_rest_settles_the_shortfall(self):
+        self.short_and_received()
+        form = self.new_record_form()
+        with assert_instance(form.sample_ids, O2MProxy).edit(0) as line:
+            line.quantity = "1 bottle"
+            line.condition = "good"
+        later = form.save()
+
+        sign_shown(later.with_env(self.record.env), b"signature-bytes")
+
+        self.assertEqual(later.sample_ids.missing_count, 0)
+        self.assertEqual(self.sample.missing_count, 0)
+        self.assertEqual(self.sample.status, "received")
+        self.assertEqual(len(self.new_record_form().sample_ids), 0)
+
+    def test_a_line_added_by_hand_expects_what_its_sample_still_lacks(self):
+        self.short_and_received()
+        form = self.new_record_form()
+        assert_instance(form.sample_ids, O2MProxy).remove(0)
+
+        with assert_instance(form.sample_ids, O2MProxy).new() as line:
+            self.assertEqual(line.expected_count, 0)
+            line.sample_id = self.sample
+            line.quantity = "1 bottle"
+            line.condition = "good"
+            self.assertEqual(line.expected_count, 1)
+
+    def test_a_draft_short_line_counts_nothing_missing_until_signed(self):
+        self.expect(2)
+        self.record.sample_ids.actual_count = 1
+
+        self.assertEqual(self.record.sample_ids.missing_count, 1)
+        self.assertEqual(self.sample.missing_count, 0)
+
+    def test_a_finished_sample_has_nothing_missing(self):
+        self.short_and_received()
+
+        self.sample._cancel()
+
+        self.assertEqual(self.sample.missing_count, 0)
+        self.assertEqual(len(self.new_record_form().sample_ids), 0)
 
     def test_choosing_the_request_lists_its_samples_still_to_be_handed_over(self):
         form = Form(self.env[MODEL_HANDOVER_RECORD])

@@ -13,6 +13,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERSON,
     MODEL_SAMPLE,
 )
+from odoo.addons.sol_laboratory.models.sample_collection.sample_handover_shortfall import AWAITING_HANDOVER_STATUSES
 from odoo.addons.sol_laboratory.services.laboratory_api import api_datetime
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
 from odoo.addons.sol_laboratory.services.mobile_documents import not_found
@@ -101,7 +102,7 @@ class HandoverRecordMobile(models.Model, HandoverRecordMobileBase):
         sample = self.env[MODEL_SAMPLE].sudo().browse(sample_id).exists()
         if not sample or sample.request_id != self.sudo().request_id:
             raise not_found(self.env)
-        if sample.status not in ("expected", "collecting"):
+        if not (sample.status in AWAITING_HANDOVER_STATUSES or sample.missing_count):
             raise UserError(self.env._("%s is no longer waiting to be handed over.", sample.code))
         condition = values["condition"]
         if condition != "good" and not (values.get("condition_note") or "").strip():

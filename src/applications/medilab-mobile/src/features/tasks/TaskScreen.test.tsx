@@ -157,6 +157,7 @@ describe("TaskScreen", () => {
           status: "received",
           status_label: "Đã về đến đơn vị",
           recorded: false,
+          missing_count: 0,
         },
       ],
       actions: { ...NO_ACTIONS, done: true },
@@ -180,7 +181,7 @@ describe("TaskScreen", () => {
   });
 
   it("starts a collection, records its samples at the site, opens its record and confirms their arrival", async () => {
-    const sample = { id: 42, code: "PTN.2026.0042", sampling_location: "", recorded: false };
+    const sample = { id: 42, code: "PTN.2026.0042", sampling_location: "", recorded: false, missing_count: 0 };
     const assigned = detail({
       name: "Lấy mẫu nước khoáng",
       status: "assigned",
@@ -232,12 +233,48 @@ describe("TaskScreen", () => {
     expect(screen.queryByTestId("task-arrive")).toBeNull();
   });
 
+  it("records the rest of a received sample handed over short at the site", async () => {
+    const started = detail({
+      status: "in_progress",
+      handover_record_id: 12,
+      document: { model: "medilab.test.request", id: 7, code: "YC.2026.0007", screen: "test_request" },
+      samples: [
+        {
+          id: 42,
+          code: "PTN.2026.0042",
+          sampling_location: "",
+          status: "received",
+          status_label: "Đã về đến đơn vị",
+          recorded: false,
+          missing_count: 1,
+        },
+      ],
+    });
+    fakeMediLab({ status: 200, body: started });
+    await renderSignedIn(<TaskScreen />);
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Ghi nhận PTN.2026.0042 tại nơi lấy mẫu" }));
+
+    expect(router.push).toHaveBeenLastCalledWith({
+      pathname: "/handover-records/[id]/samples/[sampleId]",
+      params: { id: "12", sampleId: "42", code: "PTN.2026.0042" },
+    });
+  });
+
   it("says why the arrival is refused while the handover record is unsigned", async () => {
     const started = detail({
       status: "in_progress",
       handover_record_id: 12,
       samples: [
-        { id: 42, code: "PTN.2026.0042", sampling_location: "", status: "collecting", status_label: "", recorded: true },
+        {
+          id: 42,
+          code: "PTN.2026.0042",
+          sampling_location: "",
+          status: "collecting",
+          status_label: "",
+          recorded: true,
+          missing_count: 0,
+        },
       ],
       actions: { ...NO_ACTIONS, arrive: true },
     });

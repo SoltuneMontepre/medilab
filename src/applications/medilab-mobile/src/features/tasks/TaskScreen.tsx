@@ -198,8 +198,10 @@ function Details({ task }: Readonly<{ task: TaskDetail }>) {
       {task.samples.length > 0 && (
         <Sheet title={t("task.samples")}>
           {task.samples.map((sample) => {
-            // A started collection records each sample still to collect on its draft handover record.
-            const record = task.status === "in_progress" && AT_SITE.includes(sample.status) ? task.handover_record_id : null;
+            // A started collection records each sample still to collect on its draft handover record, and the rest of a
+            // sample handed over short.
+            const toCollect = AT_SITE.includes(sample.status) || sample.missing_count > 0;
+            const record = task.status === "in_progress" && toCollect ? task.handover_record_id : null;
             return (
               <LinkRow
                 key={sample.id}

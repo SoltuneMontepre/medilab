@@ -515,6 +515,46 @@ describe("WF-02 Sample reception and handover", () => {
       });
     });
   });
+
+  it("TC-WF02-E8 lists a sample handed over short on the next handover record, even once received, until the rest is handed over", () => {
+    // Lead and coliforms are sampled in two bottles: an acidified one and a sterile one.
+    orderRequest({ lines: [[PARAMETERS.lead, 1], [PARAMETERS.coliforms, 1]] }).then((request) => {
+      const [sample] = request.samples;
+      step("The customer hands over one of the two expected bottles and signs the record");
+      draftRecord(request, sample, "1 chai 500 ml").then((id) => {
+        callAs(STAFF, "medilab.handover.record", "read", [[id], ["sample_ids"]]).then(([{ sample_ids: [line] }]) =>
+          callAs(STAFF, "medilab.handover.record.sample", "write", [[line], { actual_count: 1 }]),
+        );
+        signShown(id, PNG);
+      });
+      receive(sample);
+
+      step("The received sample warns that one expected bottle is still missing");
+      cy.signInAs("sample_delivery_staff");
+      cy.openRecord(sample);
+      cy.get(".alert-warning .o_field_widget[name=missing_count]").should("have.text", "1");
+      cy.openRecord(request);
+      openTab("samples");
+      cy.contains(".o_field_widget[name=sample_ids] .o_data_row", sample.code).find("td[name=missing_count]").should("have.text", "1");
+
+      step("A new handover record of the request lists the sample, expecting only the missing bottle");
+      newRecord("/odoo/handover-records");
+      pick("request_id", request.code);
+      cy.get(".o_field_widget[name=sample_ids] .o_data_row").should("have.length", 1).and("contain", sample.code);
+      cy.get(".o_field_widget[name=sample_ids] .o_data_row td[name=expected_count]").should("have.text", "1");
+      cy.get(".o_field_widget[name=handed_over_by_name] input").type("Phạm Thị Hoa");
+      pick("received_by_id", "Võ Văn Tài");
+      cy.get(".o_field_widget[name=sample_ids] .o_data_row td[name=quantity]").click();
+      cy.get(".o_selected_row .o_field_widget[name=quantity] input").type("1 chai 250 ml");
+      choose("condition", "Good");
+      save();
+      cy.location("pathname").then((path) => {
+        step("Handing the missing bottle over clears the shortfall");
+        signShown(Number(path.split("/").pop()), PNG);
+        cy.readRecord(sample, ["status", "missing_count"]).should("deep.include", { status: "received", missing_count: 0 });
+      });
+    });
+  });
 });
 
 describe("WF-02 feature acceptance criteria", () => {

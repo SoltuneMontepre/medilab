@@ -90,6 +90,7 @@ class TestMedilabMobilePhotos(PhoneCalls, RequestCase):
                     "status": "received",
                     "status_label": "Received at Laboratory",
                     "recorded": False,
+                    "missing_count": 0,
                 }
             ],
         )

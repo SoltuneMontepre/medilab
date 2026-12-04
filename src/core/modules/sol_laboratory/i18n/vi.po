@@ -20946,6 +20946,7 @@ msgstr "Mẫu Thừa và Lượng Mẫu Dư"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__missing_count
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__missing_count
 msgid "Missing Samples"
 msgstr "Số Mẫu Thiếu"
 
@@ -24184,3 +24185,19 @@ msgstr "%(person)s đã giao cho bạn %(task)s. Lý do: %(reason)s"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 msgid "Assignment"
 msgstr "Phân công"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "Expected samples not handed over yet:"
+msgstr "Số mẫu dự kiến chưa được giao nhận:"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_search
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
+msgid "Samples Short"
+msgstr "Mẫu giao thiếu"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "They wait for another collection, or Sales cancels them."
+msgstr "Các mẫu này chờ lần lấy mẫu tiếp theo, hoặc nhân viên kinh doanh hủy chúng."

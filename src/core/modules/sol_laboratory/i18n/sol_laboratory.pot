@@ -6,8 +6,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 13:40+0000\n"
-"PO-Revision-Date: 2026-12-04 13:40+0000\n"
+"POT-Creation-Date: 2026-12-04 13:40+0000
+"
+"PO-Revision-Date: 2026-12-04 13:40+0000
+"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -8363,6 +8365,11 @@ msgid "Expected end"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "Expected samples not handed over yet:"
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "Expected to end %s"
@@ -11609,6 +11616,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__missing_count
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__missing_count
 msgid "Missing Samples"
 msgstr ""
 
@@ -18497,6 +18505,12 @@ msgid "Samples Received"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_search
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
+msgid "Samples Short"
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 msgid "Samples and Results"
@@ -21660,6 +21674,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task_reassign.py:0
 msgid "These testing tasks stay in %s, which tests them."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "They wait for another collection, or Sales cancels them."
 msgstr ""
 
 #. module: sol_laboratory

@@ -5,6 +5,7 @@ from odoo.tests import tagged
 from .request_case import RequestCase
 from .signing_ready import SIGNATURE_PNG, make_ready, sign_shown
 from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_EXPECTED_SAMPLING,
     MODEL_HANDOVER_RECORD,
     MODEL_PERMISSION,
     MODEL_PERSON,
@@ -284,3 +285,29 @@ class TestCollectionTrip(RequestCase):
 
         self.assertEqual(self.task.status, "cancelled")
         self.assertEqual((self.sample.status, self.second.status), ("received", "expected"))
+
+    def test_a_sample_handed_over_short_waits_for_the_next_collection(self):
+        for number in (1, 2):
+            self.env[MODEL_EXPECTED_SAMPLING].create(
+                {"sample_id": self.sample.id, "group_number": number, "container_type": f"PET bottle {number}"}
+            )
+        record = self.start()
+        self.record(record, self.sample, physical_state="liquid", actual_count=1)
+        self.record(record, self.second, physical_state="liquid")
+        sign_shown(record, SIGNATURE_PNG)
+        self.arrive()
+
+        self.assertEqual((self.sample.status, self.sample.missing_count), ("received", 1))
+        self.assertEqual(self.task.status, "done")
+        later = self.task.copy({"status": "assigned", "assignee_id": self.staff.id})
+        later.with_user(self.staff.user_id).action_start()
+        second_record = later._trip_record().with_user(self.staff.user_id)
+        self.assertNotEqual(second_record, record)
+        self.assertEqual(self.sample.status, "received")
+        self.record(second_record, self.sample, quantity="1 bottle of 1 L")
+        self.assertEqual(second_record.sample_ids.expected_count, 1)
+
+        sign_shown(second_record, SIGNATURE_PNG)
+
+        self.assertEqual(self.sample.missing_count, 0)
+        self.assertEqual(later.status, "done")
