@@ -48,6 +48,7 @@ class TestMedilabMobilePhotos(PhoneCalls, RequestCase):
         )
         # The laboratory received the sample and handed it over to the tester's department.
         staff = cls.env.ref("sol_laboratory.person_administrator")
+        cls.request.action_confirm()
         cls.sample.with_user(staff.user_id).action_receive("2 bottles of 1 L", "good")
         cls.hand_over(cls.sample)
         collection = cls.env.ref("sol_laboratory.task_type_sample_collection")

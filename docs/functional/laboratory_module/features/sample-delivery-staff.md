@@ -73,6 +73,7 @@ Acceptance criteria:
 - A sample recorded as unusable at the site is rejected when the record is signed, and an insufficient one is on hold; neither is received on arrival.
 - The customer cannot sign before the record's PDF has been shown to its end, and the PDF signed is the one shown.
 - Only the staff member who took the samples has the customer sign, after confirming with their authenticator code.
+- The customer signs a handover record only once its test request is confirmed; until then the record says so and offers no signing, on the web or in Medilab Mobile.
 - A signed handover record cannot be edited.
 
 ### 2. Receiving samples (US-SD07 to US-SD12, US-SD19)
@@ -91,7 +92,7 @@ Follows the reception rules and the sample lifecycle in the [Laboratory overview
 
 Acceptance criteria:
 
-- The samples of a test request are received only once the request is confirmed and any order payment hold is cleared; receiving a sample of a draft request is refused.
+- The samples of a test request are received only once the request is confirmed and any order payment hold is cleared; receiving, rejecting or holding a sample of a draft request is refused, as is receiving more of it or its arrival. Until then the sample says why and offers no Receive, Reject, Put On Hold or Receive More, and its collection offers no Samples Arrived, on the web or in Medilab Mobile.
 - With E-commerce, the test request list offers no way to create a test request, and creating one without an order is refused for every role.
 - With E-commerce, a test request has no Confirm action for anyone.
 - A test request's code cannot be changed, and neither can its customer or request date once it is confirmed or comes from an order.

@@ -219,6 +219,21 @@ class TestCollectionTrip(RequestCase):
         for button in ("action_start_collection", "action_open_trip_record", "action_open_collection_arrival"):
             self.assertIn(f'name="{button}"', arch)
 
+    def test_samples_of_a_draft_request_being_collected_offer_no_samples_arrived(self):
+        request = self.create_request()
+        task = self.task.copy({"document_id": request.id})
+        as_staff = request.with_user(self.staff.user_id)
+        task.with_user(self.staff.user_id).action_start()
+
+        self.assertEqual(request.sample_ids.status, "collecting")
+        self.assertFalse(task.with_user(self.staff.user_id).can_confirm_arrival)
+        self.assertFalse(as_staff.can_confirm_collection_arrival)
+        request.action_confirm()
+        task.invalidate_recordset()
+        as_staff.invalidate_recordset()
+        self.assertTrue(task.with_user(self.staff.user_id).can_confirm_arrival)
+        self.assertTrue(as_staff.can_confirm_collection_arrival)
+
     def test_only_the_collector_sees_the_trip_actions_on_the_request(self):
         other = self.person("Tran Van Binh", "binh.trip", STAFF_PERMISSIONS)
         as_other = self.request.with_user(other.user_id)

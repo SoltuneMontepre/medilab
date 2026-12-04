@@ -8605,6 +8605,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+msgid "Handover record %s is signed once test request %s is confirmed."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_preview.py:0
 msgid "Handover record %s is signed; open its PDF instead."
 msgstr ""
@@ -16070,6 +16076,11 @@ msgid "Receipt"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__receipt_notice
+msgid "Receipt Notice"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__receipt_reminder_email
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__receipt_reminder_email
 msgid "Receipt Reminder"
@@ -18192,6 +18203,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_device__signing_confirmed_until
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__signing_confirmed_until
 msgid "Signing Confirmed Until"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__signing_notice
+msgid "Signing Notice"
 msgstr ""
 
 #. module: sol_laboratory
@@ -20333,6 +20349,12 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_laboratory_folder_sample_category_unique
 msgid "The sample already has a folder of this category."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample.py:0
+msgid "The samples of test request %s are received once it is confirmed."
 msgstr ""
 
 #. module: sol_laboratory

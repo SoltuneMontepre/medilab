@@ -44,7 +44,7 @@
                         type="object"
                         string="Receive"
                         class="btn-primary"
-                        invisible="status != 'expected' or condition not in (False, 'good')"
+                        invisible="receipt_notice or status != 'expected' or condition not in (False, 'good')"
                         groups="sol_laboratory.group_permission_sample_edit_all,sol_laboratory.group_permission_sample_handover_create_all"
                     />
                     <button
@@ -52,7 +52,7 @@
                         type="object"
                         string="Reject"
                         class="btn-danger"
-                        invisible="status != 'expected' or condition != 'unusable'"
+                        invisible="receipt_notice or status != 'expected' or condition != 'unusable'"
                         groups="sol_laboratory.group_permission_sample_edit_all,sol_laboratory.group_permission_sample_handover_create_all"
                     />
                     <button
@@ -60,7 +60,7 @@
                         type="object"
                         string="Put On Hold"
                         class="btn-primary"
-                        invisible="status != 'expected' or condition != 'insufficient'"
+                        invisible="receipt_notice or status != 'expected' or condition != 'insufficient'"
                         groups="sol_laboratory.group_permission_sample_edit_all,sol_laboratory.group_permission_sample_handover_create_all"
                     />
                     <button
@@ -68,7 +68,7 @@
                         type="object"
                         string="Receive More"
                         class="btn-primary"
-                        invisible="status != 'on_hold'"
+                        invisible="receipt_notice or status != 'on_hold'"
                         groups="sol_laboratory.group_permission_sample_edit_all,sol_laboratory.group_permission_sample_handover_create_all"
                     />
                     <button
@@ -126,7 +126,10 @@
                     />
                 </header>
                 <sheet>
-                    <div class="alert alert-info" role="status" invisible="status != 'expected'">
+                    <div class="alert alert-warning" role="alert" invisible="not receipt_notice or status not in ('expected', 'on_hold')">
+                        <field name="receipt_notice" />
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="status != 'expected' or receipt_notice">
                         Enter the physical state, the amount received and the condition under Receipt, then press Receive.
                     </div>
                     <div class="alert alert-info" role="status" invisible="status != 'collecting'">

@@ -1,6 +1,7 @@
 import base64
 from datetime import datetime, time, timedelta
 
+from lxml import etree
 from psycopg2 import IntegrityError
 
 from odoo import fields
@@ -152,14 +153,72 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
         self.assertEqual((sample.received_at, sample.received_by_id), received)
         self.assertEqual(sample.status, "received")
 
-    def handover_record(self, lines=True):
+    def test_a_sample_of_a_draft_request_is_neither_received_rejected_nor_held_and_offers_no_receipt(self):
+        request = self.create_request()
+        sample = self.as_tai(request.sample_ids)
+        refusal = f"The samples of test request {request.code} are received once it is confirmed."
+        self.assertEqual(sample.receipt_notice, refusal)
+
+        for condition, note in (("good", False), ("unusable", "The bottle leaked"), ("insufficient", False)):
+            with self.subTest(condition=condition):
+                sample.write({"received_quantity": "500 ml", "condition": condition, "condition_note": note})
+
+                self.assertRefused(refusal, sample.action_receive_entered)
+                self.assertEqual(sample.status, "expected")
+                self.assertFalse(sample.received_at)
+                self.assertEqual(request.status, "draft")
+
+        arch = sample.get_view(view_type="form")["arch"]
+        for button in etree.fromstring(arch).iterfind(".//header/button"):
+            if button.get("name") in ("action_receive_entered", "action_receive_more_entered"):
+                self.assertIn("receipt_notice or ", button.get("invisible", ""))
+        request.action_confirm()
+        self.assertFalse(sample.receipt_notice)
+
+    def test_more_sample_of_a_draft_request_is_not_received(self):
+        request = self.create_request()
+        request.sample_ids.write({"status": "on_hold", "condition": "insufficient", "received_quantity": "50 ml"})
+        sample = self.as_tai(request.sample_ids)
+        sample.write({"received_quantity": "500 ml"})
+
+        self.assertRefused(
+            f"The samples of test request {request.code} are received once it is confirmed.",
+            sample.action_receive_more_entered,
+        )
+        self.assertEqual(sample.status, "on_hold")
+
+    def test_samples_of_a_draft_request_do_not_arrive_and_its_handover_record_is_not_signed(self):
+        request = self.create_request()
+        record = self.handover_record(request)
+        notice = f"Handover record {record.code} is signed once test request {request.code} is confirmed."
+        self.assertEqual(record.signing_notice, notice)
+
+        refused = self.sign_on_phone(record)
+
+        self.assertApiRefused(ACTION_REFUSED, refused)
+        self.assertEqual(refused.json()["error"]["message"], notice)
+        self.assertEqual(record.status, "draft")
+        self.assertRefused(notice, record.with_user(self.tai.user_id).action_open_customer_signing)
+        record.write({"status": "signed"})
+        request.sample_ids.write({"status": "collecting"})
+        self.assertRefused(
+            f"The samples of test request {request.code} are received once it is confirmed.",
+            self.env[MODEL_SAMPLE].with_user(self.tai.user_id)._receive_on_arrival,
+            record.sample_ids,
+        )
+        self.assertEqual(request.sample_ids.status, "collecting")
+
+    def handover_record(self, request=None, lines=True):
+        request = request or self.request
         return self.env[MODEL_HANDOVER_RECORD].create(
             {
-                "request_id": self.request.id,
+                "request_id": request.id,
                 "handed_over_at": fields.Datetime.now(),
                 "handed_over_by_name": "Tran Van Khach",
                 "received_by_id": self.tai.id,
-                "sample_ids": [Command.create({"sample_id": self.sample.id, "quantity": "500 ml", "condition": "good"})]
+                "sample_ids": [
+                    Command.create({"sample_id": request.sample_ids.id, "quantity": "500 ml", "condition": "good"})
+                ]
                 if lines
                 else [],
             }
