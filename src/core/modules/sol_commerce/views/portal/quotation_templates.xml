@@ -1,5 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- How and when the order's samples reach the laboratory, as the customer chose and Sales agreed. -->
+    <template id="order_collection_summary" name="Order sample collection">
+        <div t-if="order.collection_method" class="d-flex gap-2">
+            <dt class="fw-normal text-muted">Sample collection</dt>
+            <dd class="mb-0"><span t-field="order.collection_method" /></dd>
+        </div>
+        <div t-if="order.collection_method == 'pickup' and order.collection_address" class="d-flex gap-2">
+            <dt class="fw-normal text-muted">Pickup address</dt>
+            <dd class="mb-0" t-out="order.collection_address" />
+        </div>
+        <div t-if="order.expected_collection_date" class="d-flex gap-2">
+            <dt class="fw-normal text-muted">Sample pickup</dt>
+            <dd class="mb-0" t-out="order.expected_collection_date" t-options="{'widget': 'date'}" />
+        </div>
+        <div t-if="order.collection_method and order.collection_time" class="d-flex gap-2">
+            <dt class="fw-normal text-muted">Collection time</dt>
+            <dd class="mb-0"><span t-field="order.collection_time" /></dd>
+        </div>
+        <div t-if="order.collection_note" class="d-flex gap-2">
+            <dt class="fw-normal text-muted">Collection note</dt>
+            <dd class="mb-0" t-out="order.collection_note" />
+        </div>
+    </template>
+    <!-- The amounts of a sent quotation: before VAT, the VAT and the total. -->
+    <template id="quoted_totals" name="Quoted totals">
+        <tr>
+            <th t-att-colspan="colspan" class="fw-normal">Total excluding VAT</th>
+            <td class="text-end" t-out="order.amount_untaxed" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
+        </tr>
+        <tr>
+            <th t-att-colspan="colspan" class="fw-normal">VAT</th>
+            <td class="text-end" t-out="order.amount_tax" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
+        </tr>
+        <tr>
+            <th t-att-colspan="colspan">Total including VAT</th>
+            <th class="text-end" t-out="order.amount_total" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
+        </tr>
+    </template>
     <template id="quotation_page" name="Quotation">
         <t t-call="portal.frontend_layout">
             <t t-set="statuses" t-value="dict(quotation._fields['status']._description_selection(quotation.env))" />
@@ -24,10 +62,7 @@
                         <dt class="fw-normal text-muted">Requested date</dt>
                         <dd class="mb-0" t-out="order.requested_date" t-options="{'widget': 'date'}" />
                     </div>
-                    <div t-if="order.expected_collection_date" class="d-flex gap-2">
-                        <dt class="fw-normal text-muted">Sample pickup</dt>
-                        <dd class="mb-0" t-out="order.expected_collection_date" t-options="{'widget': 'date'}" />
-                    </div>
+                    <t t-call="sol_commerce.order_collection_summary" />
                     <div t-if="order.priority_request" class="d-flex gap-2">
                         <dt class="fw-normal text-muted">Priority</dt>
                         <dd class="mb-0" t-out="dict(order._fields['priority_request']._description_selection(order.env))[order.priority_request]" />
@@ -82,7 +117,10 @@
                             </tr>
                         </tbody>
                         <tfoot>
-                            <tr>
+                            <t t-if="not revising" t-call="sol_commerce.quoted_totals">
+                                <t t-set="colspan" t-value="4 if show_discount else 3" />
+                            </t>
+                            <tr t-else="">
                                 <th t-att-colspan="4 if show_discount else 3">Total including VAT</th>
                                 <th class="text-end" t-out="quotation.amount_total" t-options="{'widget': 'monetary', 'display_currency': quotation.currency_id}" />
                             </tr>
@@ -100,7 +138,9 @@
                     <input type="hidden" name="quotation_id" t-att-value="quotation.id" />
                     <button type="submit" class="btn btn-success"><i class="oi me-1" data-icon="check" aria-hidden="true" />Accept quotation</button>
                 </form>
-                <form t-if="quotation.status == 'sent'" t-att-action="'/orders/%s/quotation/decline' % order.id" method="post" class="mb-4">
+                <t t-set="verifying" t-value="quotation.status == 'sent' and order.sudo()._pending_collections()" />
+                <p t-if="verifying" class="alert alert-info">We are verifying your payment.</p>
+                <form t-if="quotation.status == 'sent' and not verifying" t-att-action="'/orders/%s/quotation/decline' % order.id" method="post" class="mb-4">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                     <input type="hidden" name="quotation_id" t-att-value="quotation.id" />
                     <textarea name="reason" class="form-control mb-2" placeholder="Reason" required="required" />

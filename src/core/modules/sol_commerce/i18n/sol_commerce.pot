@@ -993,12 +993,14 @@ msgstr ""
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/payment_collection.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Account holder"
 msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/payment_collection.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Account number"
 msgstr ""
 
@@ -1618,6 +1620,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 msgid "Balance due"
 msgstr ""
 
@@ -1649,6 +1652,7 @@ msgstr ""
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/payment_collection.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Bank"
 msgstr ""
 
@@ -2841,6 +2845,7 @@ msgstr ""
 #. module: sol_commerce
 #: model:product.template,name:sol_commerce.product_quotation_discount_product_template
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 msgid "Discount"
 msgstr ""
 
@@ -5421,6 +5426,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
 msgid "Pickup address"
 msgstr ""
 
@@ -6021,11 +6027,6 @@ msgid "Receipt No."
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
-msgid "Receipt time (Vietnam)"
-msgstr ""
-
-#. module: sol_commerce
 #: model:ir.model,name:sol_commerce.model_medilab_receivable_report
 msgid "Receivables"
 msgstr ""
@@ -6569,6 +6570,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
 msgid "Sample collection"
 msgstr ""
 
@@ -6591,6 +6593,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_return_timeline.py:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
 msgid "Sample pickup"
 msgstr ""
 
@@ -7897,11 +7900,13 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_table
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quoted_totals
 msgid "Total excluding VAT"
 msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quoted_totals
 msgid "Total including VAT"
 msgstr ""
 
@@ -7927,6 +7932,7 @@ msgstr ""
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/payment_collection.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Transfer content"
 msgstr ""
 
@@ -8466,4 +8472,47 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/test_request.py:0
 msgid "A test request comes from a confirmed order. Confirm the order to create it."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
+msgid "Collection time"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
+msgid "Collection note"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/sale_order.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+msgid "We are verifying your payment."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+msgid "We have received your payment."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+msgid "Ask your salesperson for our bank account."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+msgid "VietQR"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+msgid "I have transferred it"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quoted_totals
+msgid "VAT"
 msgstr ""
