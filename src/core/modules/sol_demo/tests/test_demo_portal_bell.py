@@ -11,7 +11,10 @@ class TestDemoPortalBell(TransactionCase):
 
     def bell(self, login):
         user = self.env["res.users"].search([("login", "=", login)])
-        return self.env[MODEL_MAIL_NOTIFICATION]._portal_bell(user)
+        bell = self.env[MODEL_MAIL_NOTIFICATION]._portal_bell(user)
+        if bell is None:
+            self.fail(f"{login} has no bell.")
+        return bell
 
     def test_the_customer_has_three_unread_notices_one_mandatory_and_two_seen(self):
         bell = self.bell("demo.customer")
