@@ -32,7 +32,8 @@ class TaskCollectionTrip(models.Model, TaskCollectionTripBase):
     if not TYPE_CHECKING:
         # True for a sample collection task that names the sample or the test request it collects for.
         is_collection = fields.Boolean(compute="_compute_is_collection")
-        # True when the current user may confirm that the task's collected samples arrived at the laboratory.
+        # True when the current user may confirm that the task's collected samples arrived at the laboratory: a sample is
+        # collecting and its request lets staff receive it.
         can_confirm_arrival = fields.Boolean(compute="_compute_can_confirm_arrival")
         # True while a signed handover record lists a sample of the collection in good condition that has not arrived.
         awaits_arrival = fields.Boolean(compute="_compute_awaits_arrival")
@@ -50,7 +51,10 @@ class TaskCollectionTrip(models.Model, TaskCollectionTripBase):
                 task.is_mine
                 and task.status == "in_progress"
                 and task._is_collection_trip()
-                and "collecting" in task.sudo()._collection_samples().mapped("status")
+                and any(
+                    sample.status == "collecting" and not sample.receipt_notice
+                    for sample in task.sudo()._collection_samples()
+                )
             )
 
     @api.depends("status", "document_model", "document_id")

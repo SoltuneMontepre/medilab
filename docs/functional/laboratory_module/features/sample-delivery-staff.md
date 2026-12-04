@@ -92,7 +92,7 @@ Follows the reception rules and the sample lifecycle in the [Laboratory overview
 
 Acceptance criteria:
 
-- The samples of a test request are received only once the request is confirmed and any order payment hold is cleared; receiving, rejecting or holding a sample of a draft request is refused, as is receiving more of it or its arrival. Until then the sample says why and offers no Receive, Reject, Put On Hold or Receive More.
+- The samples of a test request are received only once the request is confirmed and any order payment hold is cleared; receiving, rejecting or holding a sample of a draft request is refused, as is receiving more of it or its arrival. Until then the sample says why and offers no Receive, Reject, Put On Hold or Receive More, and its collection offers no Samples Arrived, on the web or in Medilab Mobile.
 - With E-commerce, the test request list offers no way to create a test request, and creating one without an order is refused for every role.
 - With E-commerce, a test request has no Confirm action for anyone.
 - A test request's code cannot be changed, and neither can its customer or request date once it is confirmed or comes from an order.
