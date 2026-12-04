@@ -54,15 +54,6 @@
                         invisible="status != 'draft'"
                         groups="sol_laboratory.group_permission_test_request_edit_all"
                     />
-                    <button
-                        name="%(action_medilab_committed_date_change)d"
-                        type="action"
-                        string="Change Return Date"
-                        class="btn-secondary"
-                        context="{'default_request_id': id}"
-                        invisible="status in ('completed', 'reported', 'cancelled')"
-                        groups="sol_laboratory.group_permission_committed_date_change_create_all"
-                    />
                     <field name="can_start_collection" invisible="1" />
                     <field name="can_open_trip_record" invisible="1" />
                     <field name="can_confirm_collection_arrival" invisible="1" />
@@ -82,9 +73,19 @@
                         invisible="not can_confirm_collection_arrival"
                     />
                     <button
+                        name="%(action_medilab_committed_date_change)d"
+                        type="action"
+                        string="Change Return Date"
+                        class="btn-secondary"
+                        context="{'default_request_id': id}"
+                        invisible="status in ('completed', 'reported', 'cancelled')"
+                        groups="sol_laboratory.group_permission_committed_date_change_create_all"
+                    />
+                    <button
                         name="action_open_trip_record"
                         type="object"
                         string="Handover Record"
+                        class="btn-secondary"
                         invisible="not can_open_trip_record"
                     />
                     <button
