@@ -264,7 +264,7 @@ Acceptance criteria:
 
 ### 6. Follow-up and analytics (US-S18, US-S19)
 
-- **Progress.** Each order shows the same four labels the customer sees (Waiting, Testing, Completed, Cancelled) plus the detail for internal use: the order status and the status of its test request. Issuing the test request's report completes the order. The order's **Result** says where its test result stands: Awaiting sample payment, Awaiting samples, Samples received once the test request has received its samples, Processing while testing and approval run, Waiting for full payment or Ready once the results are approved, and Sent once the report is issued.
+- **Progress.** Each order shows the same four labels the customer sees (Waiting, Testing, Completed, Cancelled) plus the detail for internal use: the order status and the status of its test request. Issuing the test request's report completes the order. The order's **Result** says where its test result stands: Awaiting sample payment, Awaiting samples, Samples received once the test request has received its samples, Processing while testing and approval run, Waiting for full payment or Ready once the results are approved, Issued once the report is issued, and Sent once its delivery is recorded ([Sample delivery staff](../../laboratory_module/features/sample-delivery-staff.md#4-delivering-reports-us-sd14-us-sd20)). The customer's labels do not change when the report is sent: Completed already means the report is issued.
 - **Pipeline.** Counts by stage: unclaimed, draft, sent and unpaid, accepted, confirmed.
 - **Performance.** Per salesperson and period: quotations sent, accepted, declined, revenue, and the time between each step (claim, send, payment, confirmation).
 - **Visibility.** A salesperson sees their own statistics; the Head of Sales sees everyone's. Odoo's own sales analyses and sales dashboard follow the same rule.
@@ -293,6 +293,7 @@ Every figure falls in the period of the order's date, which Odoo moves to the co
 Acceptance criteria:
 
 - An order shows Waiting once confirmed, Testing once analysis starts and until its report is issued, Completed once its report is issued, Cancelled when cancelled.
+- An order's Result reads Issued once its report is issued and Sent only once that report's delivery is recorded; a replacement report shows Issued again until it is sent.
 - A salesperson sees only their own pipeline and performance, and the unclaimed queue; the Head of Sales sees everyone's.
 
 ### 7. Support (US-S20, US-S23)

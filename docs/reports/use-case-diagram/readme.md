@@ -224,7 +224,7 @@ Notifications (US-C07, US-C18) repeats stories of Account and profile and of Tra
 | Hold Insufficient Sample | Receive Samples | US-SD11 |  |
 | Hand Samples to Departments | Receive Samples | US-SD12 |  |
 | Carry Outsourced Samples |  | US-SD13 | [Sample Delivery Staff §3](../../functional/laboratory_module/features/sample-delivery-staff.md#3-carrying-outsourced-samples-us-sd13) |
-| Deliver Test Reports |  | US-SD14 | [Sample Delivery Staff §4](../../functional/laboratory_module/features/sample-delivery-staff.md#4-delivering-reports-us-sd14) |
+| Deliver Test Reports |  | US-SD14 | [Sample Delivery Staff §4](../../functional/laboratory_module/features/sample-delivery-staff.md#4-delivering-reports-us-sd14-us-sd20) |
 | Return Unused Samples |  | US-SD15 | [Sample Delivery Staff §5](../../functional/laboratory_module/features/sample-delivery-staff.md#5-returning-samples-us-sd15) |
 
 ### Accountant

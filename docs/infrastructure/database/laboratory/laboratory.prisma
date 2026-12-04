@@ -1008,7 +1008,7 @@ model TestRequest {
   printed_copies Int    @default(1)
   /// What else the customer asks the laboratory to mind.
   customer_note String? @db.Text
-  /// draft, confirmed, sample_received, testing, awaiting_approval, completed, reported or cancelled.
+  /// draft, confirmed, sample_received, testing, awaiting_approval, completed, reported once its report is issued, delivered once the delivery of its current report is recorded, or cancelled.
   status       String   @db.VarChar
   /// Free notes about the request.
   note         String?  @db.Text
@@ -2493,7 +2493,7 @@ model TestReport {
   version         Int         @default(1)
   /// The version this report replaces; empty for version 1.
   replaces_id     Int?        @unique
-  /// draft, signing, pending_signing while its last level signed and its digitally signed PDF is not stored yet, issued once its PDF is stored, or replaced once its replacement is issued.
+  /// draft, signing, pending_signing while its last level signed and its digitally signed PDF is not stored yet, issued once its PDF is stored, delivered once its delivery is recorded, or replaced once its replacement is issued.
   status          String      @db.VarChar
   /// The version the next signature records; it grows when every signature is withdrawn or the report is signed again after a rejection.
   document_version Int         @default(1)
@@ -3026,10 +3026,12 @@ model Notification {
   is_read             Boolean        @default(false)
   /// When the user read it.
   read_date           DateTime?
-  /// True when the notification shows in the recipient's customer portal: a mandatory event, or an event the customer chose to see there.
+  /// True when the notification shows in the recipient's portal: a mandatory event, or an event the customer or subcontractor keeps on in the portal.
   portal_visible      Boolean        @default(false)
-  /// When the recipient first opened the notification in the customer portal.
+  /// When the recipient first opened the notification in the portal.
   portal_seen_at      DateTime?
+  /// When the recipient read the notification in the portal, by opening it or by marking all read from the bell; the bell counts it while this is empty.
+  portal_read_at      DateTime?
   /// The message notified.
   message             Message        @relation(fields: [mail_message_id], references: [id], onDelete: Cascade)
   /// Pushes of the notification to the user's mobile devices.
