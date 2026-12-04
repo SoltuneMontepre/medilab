@@ -235,13 +235,18 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
             return "samples_received"
         return "collection_hold" if hold else "awaiting_samples"
 
-    @api.depends("test_request_id.status", "test_request_id.sample_ids.status")
+    # A sample handed over short waits for another collection of the rest.
+    @api.depends(
+        "test_request_id.status", "test_request_id.sample_ids.status", "test_request_id.sample_ids.missing_count"
+    )
     def _compute_expects_samples(self):
         for order in self:
             request = order.test_request_id
             order.expects_samples = bool(request) and (
                 request.status in AWAITING_SAMPLE_STATUSES
-                or any(sample.status in ("expected", "collecting") for sample in request.sample_ids)
+                or any(
+                    sample.status in ("expected", "collecting") or sample.missing_count for sample in request.sample_ids
+                )
             )
 
     def _can_collect_samples(self):

@@ -4489,7 +4489,7 @@ components:
     CollectionSample:
       type: object
       additionalProperties: false
-      required: [id, code, sampling_location, status, status_label, recorded]
+      required: [id, code, sampling_location, status, status_label, recorded, missing_count]
       properties:
         id:
           type: integer
@@ -4508,6 +4508,11 @@ components:
         recorded:
           description: Whether staff recorded the sample at the customer's site on the collection's draft handover record.
           type: boolean
+        missing_count:
+          description: >-
+            Expected physical samples that no signed handover record has handed over yet; staff record them at the
+            customer's site on the next collection, whatever the sample's status.
+          type: integer
     TaskStep:
       type: object
       additionalProperties: false

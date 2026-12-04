@@ -175,6 +175,7 @@
                                     <field name="regulation_id" />
                                     <field name="test_ids" widget="many2many_tags" string="Parameters" />
                                     <field name="status" widget="badge" />
+                                    <field name="missing_count" decoration-warning="missing_count" invisible="not missing_count" />
                                 </list>
                             </field>
                         </page>
@@ -281,6 +282,7 @@
                 <filter name="samples_collecting" string="Samples Collecting" domain="[('sample_ids.status', '=', 'collecting')]" />
                 <filter name="samples_received" string="Samples Received" domain="[('sample_ids.status', '=', 'received')]" />
                 <filter name="samples_in_department" string="Samples in Departments" domain="[('sample_ids.status', '=', 'in_department')]" />
+                <filter name="samples_short" string="Samples Short" domain="[('sample_ids.missing_count', '>', 0)]" />
                 <filter name="cancelled" string="Cancelled" domain="[('status', '=', 'cancelled')]" />
                 <group>
                     <filter name="group_by_status" string="Status" context="{'group_by': 'status'}" />

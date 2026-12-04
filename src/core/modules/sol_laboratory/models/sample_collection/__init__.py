@@ -18,6 +18,7 @@ from . import (
     sample_arrival,
     sample_collection_trip,
     sample_handover,
+    sample_handover_shortfall,
     sample_label,
     sample_laboratory_folders,
     sample_mobile,

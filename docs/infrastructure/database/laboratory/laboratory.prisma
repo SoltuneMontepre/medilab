@@ -1126,6 +1126,8 @@ model Sample {
   recollection_requested_at DateTime?
   /// Head of department who asked for the sample to be collected again.
   recollection_requested_by_id Int?
+  /// Expected physical samples no signed handover record has handed over yet; 0 before the first signed record and once the sample is finished.
+  missing_count        Int?
   /// Last day the sample is kept: the report date plus the sample type's retention days.
   retained_until       DateTime?    @db.Date
   /// When the sample was disposed of.
@@ -2427,7 +2429,7 @@ model HandoverRecordSample {
   record_id Int
   /// The sample handed over.
   sample_id Int
-  /// Physical samples expected for the sample from its sampling requirements; 0 when none were calculated.
+  /// Physical samples expected for the sample from its sampling requirements, less those signed records handed over before; 0 when none were calculated.
   expected_count Int?
   /// Physical samples actually handed over, which the customer confirms by signing; the expected ones to start.
   actual_count   Int

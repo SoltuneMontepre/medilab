@@ -3,6 +3,7 @@ from pathlib import Path
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
+from odoo.fields import Command
 from odoo.modules.module import load_script
 from odoo.tests import Form, tagged
 
@@ -12,7 +13,12 @@ from odoo.addons.sol_commerce.constants.models import (
     MODEL_PRODUCT_TEMPLATE,
     MODEL_SAMPLE_COLLECTION_START,
 )
-from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_REQUEST
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_EXPECTED_SAMPLING,
+    MODEL_HANDOVER_RECORD,
+    MODEL_TEST_REQUEST,
+)
+from odoo.addons.sol_laboratory.constants.xml_ids import ADMINISTRATOR_PERSON
 
 CREDIT_MIGRATION = Path(__file__).resolve().parents[1] / "migrations" / "20.0.1.16.0" / "post-migrate.py"
 
@@ -432,3 +438,37 @@ class TestOrderConfirmation(OrderCase):
         with self.assertRaisesRegex(UserError, "all received"):
             order.with_user(self.sales).action_start_sample_collection()
         self.assertEqual(len(self.collection_tasks(order)), 1)
+
+    def test_a_sample_handed_over_short_is_collected_again(self):
+        self.route_collection_to_delivery_staff()
+        order = self.make_confirmed_order()
+        order.with_user(self.sales).action_start_sample_collection()
+        samples = order.test_request_id.sample_ids
+        samples.physical_state = "liquid"
+        short = samples[:1]
+        for number in (1, 2):
+            self.env[MODEL_EXPECTED_SAMPLING].create(
+                {"sample_id": short.id, "group_number": number, "container_type": f"PET bottle {number}"}
+            )
+        record = self.env[MODEL_HANDOVER_RECORD].create(
+            {
+                "request_id": order.test_request_id.id,
+                "handed_over_by_name": "Tran Van Khach",
+                "received_by_id": self.env.ref(ADMINISTRATOR_PERSON).id,
+                "sample_ids": [
+                    Command.create(
+                        {"sample_id": sample.id, "actual_count": 1, "quantity": "1 bottle", "condition": "good"}
+                    )
+                    for sample in samples
+                ],
+            }
+        )
+        record.write({"status": "signed"})
+
+        samples.with_user(self.sales).sudo().action_receive("1 bottle of 1 L", "good")
+
+        order.invalidate_recordset(["expects_samples"])
+        self.assertEqual((short.missing_count, self.collection_tasks(order).status), (1, "done"))
+        self.assertTrue(order.expects_samples)
+        order.with_user(self.sales).action_start_sample_collection()
+        self.assertEqual(len(self.collection_tasks(order)), 2)

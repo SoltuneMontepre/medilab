@@ -135,18 +135,11 @@ class HandoverRecord(models.Model, HandoverRecordBase):
             raise UserError(self.env._("A handover record is signed only by having the customer sign it."))
         return super().write(vals)
 
-    # Lists the request's samples still to be handed over, so staff only fill in what they received. A sample handed
-    # over short on another record stays listed for the next collection.
+    # Lists the request's samples still to be handed over, so staff only fill in what they received. A sample a signed
+    # record handed over short stays listed for the next collection, even once received.
     @api.onchange("request_id")
     def _onchange_request_id(self):
-        samples = self.request_id.sample_ids.filtered(
-            lambda sample: (
-                sample.status in ("expected", "collecting")
-                and not sample.handover_line_ids.filtered(
-                    lambda line: not line.missing_count and line.record_id != self._origin
-                )
-            )
-        )
+        samples = self.request_id.sample_ids.filtered(lambda sample: sample._awaits_handover(self))
         self.sample_ids = [Command.clear()] + [Command.create({"sample_id": sample.id}) for sample in samples]
 
     @api.depends("signature_attachment_id", "staff_signature_attachment_id")
@@ -258,6 +251,9 @@ class HandoverRecord(models.Model, HandoverRecordBase):
         )
         # A sample collected at the customer's site and recorded there as unusable or insufficient is settled now.
         self.env[MODEL_SAMPLE]._settle_at_site(self.sample_ids)
+        # Handing over the rest of a received sample handed over short ends its collection once signed.
+        if self.sample_ids.sample_id.filtered("received_at"):
+            self.request_id._finish_collections()
 
     def _files_locked(self):
         """True when a record's signature and PDF can no longer change."""

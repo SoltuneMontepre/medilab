@@ -34,7 +34,8 @@ class HandoverRecordSample(models.Model, HandoverRecordSampleBase):
         record_id = fields.Many2one(MODEL_HANDOVER_RECORD, string="Handover Record", required=True, ondelete="cascade")
         # The sample handed over.
         sample_id = fields.Many2one(MODEL_SAMPLE, required=True, ondelete="restrict", index=True)
-        # Physical samples expected for the sample from its sampling requirements; 0 when none were calculated.
+        # Physical samples expected for the sample from its sampling requirements, less those signed records handed
+        # over before; 0 when none were calculated.
         expected_count = fields.Integer(
             string="Expected Samples", compute="_compute_expected_count", store=True, precompute=True
         )
@@ -70,10 +71,24 @@ class HandoverRecordSample(models.Model, HandoverRecordSampleBase):
         "CHECK(actual_count > 0)", "Each sample on a handover record needs at least one actual sample."
     )
 
+    # A later collection expects only what the earlier signed records lacked. Lines of other records are not a
+    # dependency, so a signed line keeps the count its customer confirmed.
     @api.depends("sample_id.expected_sampling_ids.group_number")
     def _compute_expected_count(self):
         for line in self:
-            line.expected_count = line.sample_id.sudo().expected_sampling_ids._expected_count()
+            sample = line.sample_id.sudo()
+            earlier = sample._signed_handover_lines().filtered(lambda other: other._signed_before(line))
+            expected = sample.expected_sampling_ids._expected_count()
+            line.expected_count = max(expected - sum(earlier.mapped("actual_count")), 0)
+
+    def _signed_before(self, line):
+        """True when this signed line's record was signed before the line's record, or the line's is not signed yet."""
+        self.ensure_one()
+        if self._origin == line._origin:
+            return False
+        if line.record_id.status != "signed":
+            return True
+        return (self.record_id.signed_at, self.record_id.id) < (line.record_id.signed_at, line.record_id._origin.id)
 
     # A sample's expected sampling is kept from its accepted quotation and never changes, so a signed line keeps its
     # actual count.
