@@ -231,10 +231,8 @@ class MachineBooking(models.Model, MachineBookingBase):
         priority = fields.Selection(related="sample_test_id.priority")
         # True when the sample test is at risk of missing its internal due date.
         at_risk = fields.Boolean(related="sample_test_id.at_risk")
-        # Steps of the testing method of the sample test's way of testing, which the person follows.
-        method_step_ids = fields.One2many(
-            related="sample_test_id.parameter_method_id.method_id.step_ids", string="Method Steps"
-        )
+        # Steps of the testing method the booking books, which the person follows.
+        method_step_ids = fields.One2many(related="method_id.step_ids", string="Method Steps")
         # Hours all the method's steps take, such as ashing before the measurement; the booking holds only the machine.
         method_hours = fields.Float(string="Method Takes (hours)", compute="_compute_method_hours", digits=(16, 1))
         # Calendar events booking the locations of the method's steps for this booking.
