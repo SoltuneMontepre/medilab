@@ -52,7 +52,7 @@ class SampleHandoverShortfall(models.Model, SampleShortfallBase):
         other = record._origin
         return waiting and not self.sudo().handover_line_ids.filtered(
             lambda line: (
-                line.record_id._origin
+                bool(line.record_id._origin)
                 and line.record_id._origin != other
                 and line.record_id.status == "draft"
                 and not line.missing_count
