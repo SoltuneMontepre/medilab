@@ -77,6 +77,7 @@ from . import (
     test_portal_navigation,
     test_price_period,
     test_pricing_access,
+    test_priority_review,
     test_quotation_advance,
     test_quotation_approval,
     test_quotation_decline,

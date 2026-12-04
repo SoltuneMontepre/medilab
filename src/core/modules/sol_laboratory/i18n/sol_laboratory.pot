@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 03:29+0000\n"
-"PO-Revision-Date: 2026-12-04 03:29+0000\n"
+"POT-Creation-Date: 2026-12-04 07:24+0000\n"
+"PO-Revision-Date: 2026-12-04 07:24+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -14186,6 +14186,21 @@ msgid "Permission: price.period.read.all"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_priority_review_edit_all
+msgid "Permission: priority.review.edit.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_priority_review_move_read_all
+msgid "Permission: priority.review.move.read.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_priority_review_read_all
+msgid "Permission: priority.review.read.all"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:res.groups,name:sol_laboratory.group_permission_purchase_order_create_all
 msgid "Permission: purchase_order.create.all"
 msgstr ""
@@ -18762,7 +18777,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__vat
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_request_party__vat
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__vat
-#: model:res.country,vat_label:base.vn
 msgid "Tax ID"
 msgstr ""
 
@@ -20073,6 +20087,14 @@ msgid "The photo is not valid base64."
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/plan_revision.py:0
+msgid ""
+"The plan changed since the revision was proposed; it was worked out again "
+"for approval."
+msgstr ""
+
+#. module: sol_laboratory
 #: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_proposal_moved
 msgid "The plan moved the proposed slot of your task"
 msgstr ""
@@ -20309,14 +20331,6 @@ msgstr ""
 msgid ""
 "The role code %s may contain only lowercase letters, digits and underscores,"
 " and starts with a letter."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/plan_revision.py:0
-msgid ""
-"The plan changed since the revision was proposed; it was worked out again "
-"for approval."
 msgstr ""
 
 #. module: sol_laboratory

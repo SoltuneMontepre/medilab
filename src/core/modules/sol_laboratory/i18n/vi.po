@@ -6531,6 +6531,21 @@ msgid "Permission: laboratory.file.lock.read.all"
 msgstr "Quyền: laboratory.file.lock.read.all"
 
 #. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_priority_review_edit_all
+msgid "Permission: priority.review.edit.all"
+msgstr "Quyền: priority.review.edit.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_priority_review_move_read_all
+msgid "Permission: priority.review.move.read.all"
+msgstr "Quyền: priority.review.move.read.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_priority_review_read_all
+msgid "Permission: priority.review.read.all"
+msgstr "Quyền: priority.review.read.all"
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_letterhead
 msgid "Phone:"
 msgstr "Điện thoại:"

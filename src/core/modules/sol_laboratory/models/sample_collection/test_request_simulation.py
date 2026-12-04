@@ -283,7 +283,9 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
         return way_resources, capacities, all_people, all_machines, room_steps
 
     @api.model
-    def _preload_busy_bookings(self, all_machines, all_people, initial_planned, window_start, window_end):
+    def _preload_busy_bookings(self, all_machines, all_people, initial_planned, window_start, window_end, lifted=None):
+        """The bookings that hold machines and people in the window: the scheduled and running ones, except the lifted
+        ones a simulation places again, and the held proposed ones."""
         bookings = self.env[MODEL_MACHINE_BOOKING].sudo()
         if not (all_machines or all_people):
             return bookings.browse()
@@ -295,6 +297,7 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
         busy = bookings.search_fetch(
             holders
             & (Domain("status", "in", ACTIVE_STATUSES) | Domain("id", "in", initial_planned.ids))
+            & Domain("id", "not in", lifted.ids if lifted else [])
             & Domain("starts_at", "<", window_end)
             & Domain("ends_at", ">", window_start),
             [
@@ -332,7 +335,7 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
         return room_events, planned_room_uses, closures
 
     @api.model
-    def _build_simulation_preload(self, way_map, initial_planned, window_start, window_end, now):
+    def _build_simulation_preload(self, way_map, initial_planned, window_start, window_end, now, lifted=None):
         bookings = self.env[MODEL_MACHINE_BOOKING].sudo()
         if not way_map:
             empty_preload = SimulationPreload(
@@ -366,7 +369,7 @@ class TestRequestSimulation(models.Model, TestRequestSimulationBase):
             "dict[int, list[tuple[datetime, datetime]]]",
             {person.id: bookings._working_time(person, window_start, window_end) for person in all_people},
         )
-        busy = self._preload_busy_bookings(all_machines, all_people, initial_planned, window_start, window_end)
+        busy = self._preload_busy_bookings(all_machines, all_people, initial_planned, window_start, window_end, lifted)
         room_events, planned_room_uses, closures = self._preload_room_state(
             room_steps, initial_planned, window_start, window_end, now
         )

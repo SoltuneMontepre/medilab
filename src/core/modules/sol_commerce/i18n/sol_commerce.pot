@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 04:02+0000\n"
-"PO-Revision-Date: 2026-12-04 04:02+0000\n"
+"POT-Creation-Date: 2026-12-04 07:42+0000\n"
+"PO-Revision-Date: 2026-12-04 07:42+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -85,6 +85,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order.py:0
 msgid "%s cannot be ordered on this sample type."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+msgid "%s days after the customer's date"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+msgid "%s days before the customer's date"
 msgstr ""
 
 #. module: sol_commerce
@@ -169,20 +181,8 @@ msgid "%s waits in a queue you do not belong to."
 msgstr ""
 
 #. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_return_timeline.py:0
-msgid "%s working days"
-msgstr ""
-
-#. module: sol_commerce
 #: model:ir.actions.report,print_report_name:sol_commerce.action_report_reconciliation_day
 msgid "'Reconciliation %s' % object.day"
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_return_timeline.py:0
-msgid "+%s working days"
 msgstr ""
 
 #. module: sol_commerce
@@ -540,14 +540,21 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid ""
+"<i class=\"oi\" data-icon=\"event_available\" title=\"Earliest date the laboratory can meet\" aria-hidden=\"true\"/>\n"
+"                                Earliest date:"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "<i class=\"oi\" data-icon=\"flash_on\" title=\"Priority Order\" aria-hidden=\"true\"/>"
 msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid ""
-"<i class=\"oi\" data-icon=\"schedule\" title=\"Priority requested\" aria-"
-"hidden=\"true\"/>"
+"<i class=\"oi\" data-icon=\"format_quote\" title=\"Note from the Head of "
+"Laboratory\" aria-hidden=\"true\"/>"
 msgstr ""
 
 #. module: sol_commerce
@@ -565,6 +572,14 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.signup_customer_fields
 msgid "<small class=\"form-text text-muted\">Required for an individual.</small>"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid ""
+"<span class=\"badge rounded-pill text-bg-warning\" invisible=\"not "
+"priority_outcome or in_time != 'no' or priority_impact == "
+"'infeasible'\">Requires priority</span>"
 msgstr ""
 
 #. module: sol_commerce
@@ -592,6 +607,25 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_customer
 msgid "<span class=\"o_medilab_home_more_open\">Show less</span>"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid ""
+"<span class=\"o_medilab_priority_card_icon o_medilab_tone_success\" invisible=\"priority_outcome_tone != 'success'\">\n"
+"                        <i class=\"oi\" data-icon=\"event_available\" title=\"Fits\" aria-hidden=\"true\"/>\n"
+"                    </span>\n"
+"                    <span class=\"o_medilab_priority_card_icon o_medilab_tone_warning\" invisible=\"priority_outcome_tone != 'warning'\">\n"
+"                        <i class=\"oi\" data-icon=\"schedule\" title=\"Waiting\" aria-hidden=\"true\"/>\n"
+"                    </span>\n"
+"                    <span class=\"o_medilab_priority_card_icon o_medilab_tone_danger\" invisible=\"priority_outcome_tone != 'danger'\">\n"
+"                        <i class=\"oi\" data-icon=\"event_busy\" title=\"Cannot be met\" aria-hidden=\"true\"/>\n"
+"                    </span>"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "<span class=\"o_medilab_priority_card_title\">Priority request</span>"
 msgstr ""
 
 #. module: sol_commerce
@@ -632,6 +666,21 @@ msgid ""
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_form
+msgid "<span>Moved past their due date</span>"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_form
+msgid "<span>Moved, still in time</span>"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_form
+msgid "<span>New tests</span>"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_saleorder_document_customer_logo
 msgid "<span>Parameter or package</span>"
 msgstr ""
@@ -644,6 +693,11 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_saleorder_document_customer_logo
 msgid "<span>Quantity</span>"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_form
+msgid "<span>Scheduled bookings moved</span>"
 msgstr ""
 
 #. module: sol_commerce
@@ -946,6 +1000,7 @@ msgid "A verified payment request collection cannot be reversed."
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_next__accept
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cancellation_request_form
 msgid "Accept"
 msgstr ""
@@ -954,6 +1009,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_dates.py:0
 msgid "Accept or decline the customer's priority request before sending."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "Accept or decline the priority request before sending the quotation."
 msgstr ""
 
 #. module: sol_commerce
@@ -1212,6 +1273,13 @@ msgid ""
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_priority_review__impact__commitment_or_deadline_risk
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_impact__commitment_or_deadline_risk
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_search
+msgid "Affects other customers"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__account_payment__collection_review__late
 msgid "After the deadline"
 msgstr ""
@@ -1441,6 +1509,11 @@ msgid "Approval Can Withdraw"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_approval_path
+msgid "Approval Path"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__approval_status
 msgid "Approval Status"
 msgstr ""
@@ -1456,12 +1529,20 @@ msgid "Approval thresholds"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab_approval
 msgid "Approve"
 msgstr ""
 
 #. module: sol_commerce
+#: model:medilab.permission,name:sol_commerce.permission_priority_review_edit_all
+msgid "Approve and refuse priority reviews"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_priority_review__status__approved
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__approval_status__approved
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_review_status__approved
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__quotation_approval__approved
 msgid "Approved"
 msgstr ""
@@ -1516,6 +1597,28 @@ msgid "Archived"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+msgid "As priority, %s days after the customer's date"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+msgid "As priority, the laboratory meets the customer's date"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_next__review
+msgid "Ask"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Ask Head of Laboratory"
+msgstr ""
+
+#. module: sol_commerce
 #: model:portal.entry,description:sol_commerce.portal_entry_support
 msgid "Ask the laboratory for help and follow the conversation"
 msgstr ""
@@ -1524,6 +1627,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
 msgid "Ask your salesperson for our bank account."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_form
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_list
+msgid "Asked on"
 msgstr ""
 
 #. module: sol_commerce
@@ -1696,6 +1805,11 @@ msgid "Bilingual"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__booking_id
+msgid "Booking"
+msgstr ""
+
+#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
 msgid "Bottled drinking water"
@@ -1720,6 +1834,11 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__can_perform
 msgid "Can Be Performed"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__can_decide
+msgid "Can Decide"
 msgstr ""
 
 #. module: sol_commerce
@@ -1795,10 +1914,19 @@ msgid "Cancellation:"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_priority_review__status__cancelled
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__customer_status__cancelled
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__order_status__cancelled
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_review_status__cancelled
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_search
 msgid "Cancelled"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_priority_review__impact__infeasible
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_impact__infeasible
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_search
+msgid "Cannot be met"
 msgstr ""
 
 #. module: sol_commerce
@@ -1850,6 +1978,7 @@ msgid "Catalog total"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__kind
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
 msgid "Change"
 msgstr ""
@@ -1866,15 +1995,43 @@ msgid "Change the order status with its actions."
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__move_ids
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_form
+msgid "Changes"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_next__check
+msgid "Check"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,help:sol_commerce.field_sale_order__customer_is_company
 #: model:ir.model.fields,help:sol_commerce.field_sale_order__partner_is_company
 msgid "Check if the contact is a company, otherwise it is a person"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Check schedule"
+msgstr ""
+
+#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_dates.py:0
 msgid "Check the pickup day"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "Check the schedule first to know the earliest date."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "Check the schedule to see whether the laboratory can meet %s."
 msgstr ""
 
 #. module: sol_commerce
@@ -2431,6 +2588,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_collection__create_uid
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_request__create_uid
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_price_period__create_uid
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__create_uid
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__create_uid
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation__create_uid
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_agreement__create_uid
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_approval_thresholds__create_uid
@@ -2461,6 +2620,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_collection__create_date
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_request__create_date
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_price_period__create_date
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__create_date
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__create_date
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation__create_date
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_agreement__create_date
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_approval_thresholds__create_date
@@ -2498,10 +2659,12 @@ msgid "Currency"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-javascript
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/invoice_document.py:0
 #: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cash_flow_report__partner_id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_customer_sales_terms__customer_id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_template__customer_id
@@ -2554,12 +2717,6 @@ msgid "Customer Status"
 msgstr ""
 
 #. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_return_timeline.py:0
-msgid "Customer asked for %s."
-msgstr ""
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_customer_profile
 msgid "Customer code"
@@ -2595,6 +2752,12 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__customer_sample_name
 msgid "Customer's Sample Name"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+msgid "Customer's date"
 msgstr ""
 
 #. module: sol_commerce
@@ -2636,6 +2799,12 @@ msgstr ""
 #: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__day
 msgid "Day"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+msgid "Day off"
 msgstr ""
 
 #. module: sol_commerce
@@ -2688,6 +2857,16 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cancellation_request__decided_by_id
 msgid "Decided By"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__decided_by_id
+msgid "Decided by"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__decided_at
+msgid "Decided on"
 msgstr ""
 
 #. module: sol_commerce
@@ -2829,6 +3008,16 @@ msgid "Delete taxes"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__department_id
+msgid "Department"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__department_ids
+msgid "Departments"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_steps
 msgid "Details"
 msgstr ""
@@ -2840,6 +3029,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__difference_total
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
 msgid "Difference"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_approval_path__direct
+msgid "Direct"
 msgstr ""
 
 #. module: sol_commerce
@@ -2918,6 +3112,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_request__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_person__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_price_period__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_agreement__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_approval_thresholds__display_name
@@ -3013,6 +3209,18 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
 msgid "E-mail address"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__earliest_date
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_earliest_date
+msgid "Earliest Date"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+msgid "Earliest priority date"
 msgstr ""
 
 #. module: sol_commerce
@@ -3255,8 +3463,9 @@ msgid "Expected Sampling"
 msgstr ""
 
 #. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_return_timeline.py:0
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+#: code:addons/sol_commerce/static/src/views/return_timeline.xml:0
 msgid "Expected return"
 msgstr ""
 
@@ -3344,6 +3553,12 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.ui.menu,name:sol_commerce.menu_reports_finance
 msgid "Finance"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_priority_review__impact__no_impact
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_impact__no_impact
+msgid "Fits the schedule"
 msgstr ""
 
 #. module: sol_commerce
@@ -3527,6 +3742,22 @@ msgid "Has Open Collection"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_review_status
+msgid "Head of Laboratory Review"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_approval_path__lab_head_review
+msgid "Head of Laboratory review"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.xml:0
+msgid "Highlight"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "History"
 msgstr ""
@@ -3560,6 +3791,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_request__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_person__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_price_period__id
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__id
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_agreement__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_approval_thresholds__id
@@ -3618,6 +3851,12 @@ msgid "If checked, some messages have a delivery error."
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__impact
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_search
+msgid "Impact"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_price_period__is_current
 msgid "In Force"
 msgstr ""
@@ -3645,6 +3884,11 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
 msgid "Increase the quantity"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__due_date
+msgid "Internal Due Date"
 msgstr ""
 
 #. module: sol_commerce
@@ -3856,6 +4100,11 @@ msgid "Kind"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__kind_rank
+msgid "Kind Rank"
+msgstr ""
+
+#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
 #: code:addons/sol_commerce/models/orders/sample_collection_start.py:0
@@ -3885,6 +4134,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_collection__write_uid
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_request__write_uid
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_price_period__write_uid
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__write_uid
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__write_uid
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation__write_uid
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_agreement__write_uid
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_approval_thresholds__write_uid
@@ -3915,6 +4166,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_collection__write_date
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_request__write_date
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_price_period__write_date
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__write_date
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__write_date
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation__write_date
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_agreement__write_date
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_approval_thresholds__write_date
@@ -3990,6 +4243,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_parameter_price__log_ids
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_request__log_ids
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_price_period__log_ids
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__log_ids
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__log_ids
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation__log_ids
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_sampling__log_ids
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__log_ids
@@ -4017,6 +4272,11 @@ msgid "Logo"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__machine_id
+msgid "Machine"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_revenue_report__group_id
 msgid "Main Group"
 msgstr ""
@@ -4027,6 +4287,13 @@ msgid "Main group"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid ""
+"Make the earliest date the laboratory can meet the customer's date, for the "
+"customer to agree."
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__manual_price
 msgid "Manual Price"
 msgstr ""
@@ -4034,6 +4301,13 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.module.module,shortdesc:base.module_sol_commerce
 msgid "Medilab - E-commerce"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid ""
+"Meeting %s moves other work, so the Head of Laboratory approves it first."
 msgstr ""
 
 #. module: sol_commerce
@@ -4115,6 +4389,32 @@ msgid "Move"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__at_risk_count
+msgid "Moved Late"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__shifted_count
+msgid "Moved in Time"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_priority_review_move__kind__at_risk
+msgid "Moved past its due date"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_priority_review_move__kind__shifted
+msgid "Moved, still in time"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_priority_review__impact__safe_displacement
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_impact__safe_displacement
+msgid "Moves other work"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home
 msgid "My account"
 msgstr ""
@@ -4161,8 +4461,24 @@ msgid "Needs your action"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_priority_review_move__kind__incoming
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
 msgid "New"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__ends_at
+msgid "New End"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__starts_at
+msgid "New Start"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__incoming_count
+msgid "New Tests"
 msgstr ""
 
 #. module: sol_commerce
@@ -4346,6 +4662,16 @@ msgid "Note for the collection <span class=\"text-muted\">(optional)</span>"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_review_note
+msgid "Note from the Head of Laboratory"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__decision_note
+msgid "Note to Sales"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
 msgid "Nothing is charged now. Sales sends you a quotation to accept and pay."
 msgstr ""
@@ -4393,6 +4719,11 @@ msgid "Number of messages with delivery error"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_next__offer
+msgid "Offer"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__res_config_settings__priority_orders__on
 msgid "Offered"
 msgstr ""
@@ -4432,6 +4763,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_party_id
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
 msgid "On the Report"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+msgid "On the customer's date"
 msgstr ""
 
 #. module: sol_commerce
@@ -4540,8 +4877,8 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_priority.py:0
-msgid "Only a priority request with a requested date can be accepted."
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "Only a priority request with a requested date can be checked."
 msgstr ""
 
 #. module: sol_commerce
@@ -4561,6 +4898,12 @@ msgstr ""
 #: code:addons/sol_commerce/models/orders/sale_order_approval.py:0
 msgid ""
 "Only a quotation whose approval is requested can be approved or declined."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/priority_review.py:0
+msgid "Only a review that is waiting can be approved or refused."
 msgstr ""
 
 #. module: sol_commerce
@@ -4677,6 +5020,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_template_save__order_id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_collection__order_id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_request__order_id
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__order_id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation__order_id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_agreement__order_id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_decline__order_id
@@ -4724,12 +5068,22 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Order Date"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "Order Details"
 msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__product_line_ids
 msgid "Order Lines"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__order_name
+msgid "Order Number"
 msgstr ""
 
 #. module: sol_commerce
@@ -5435,6 +5789,12 @@ msgid "Physical State"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+msgid "Pickup"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_address
 msgid "Pickup Address"
 msgstr ""
@@ -5467,6 +5827,12 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_task_place
 msgid "Place"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.xml:0
+msgid "Point at a day to see what happens on it."
 msgstr ""
 
 #. module: sol_commerce
@@ -5537,6 +5903,21 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form
 msgid "Preview PDF"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__previous_ends_at
+msgid "Previous End"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__previous_machine_id
+msgid "Previous Machine"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__previous_starts_at
+msgid "Previous Start"
 msgstr ""
 
 #. module: sol_commerce
@@ -5623,6 +6004,8 @@ msgid "Printed Copies"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_badge
 #: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_quotation_send__testing_speed__priority
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_badge__priority
@@ -5630,6 +6013,21 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_search
 msgid "Priority"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_approved_by_id
+msgid "Priority Approved by"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_approved_at
+msgid "Priority Approved on"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_next
+msgid "Priority Next"
 msgstr ""
 
 #. module: sol_commerce
@@ -5644,8 +6042,44 @@ msgid "Priority Orders"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_outcome
+msgid "Priority Outcome"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_outcome_tone
+msgid "Priority Outcome Tone"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_request
 msgid "Priority Request"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_priority_review
+msgid "Priority Review"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_priority_review_move
+msgid "Priority Review Change"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.actions.act_window,name:sol_commerce.action_medilab_priority_review
+#: model:ir.ui.menu,name:sol_commerce.menu_priority_review
+msgid "Priority Reviews"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_signature
+msgid "Priority Signature"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_stale
+msgid "Priority Stale"
 msgstr ""
 
 #. module: sol_commerce
@@ -5654,8 +6088,31 @@ msgid "Priority Surcharge (%)"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "Priority accepted after the Head of Laboratory's approval."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "Priority accepted directly: the request fits the schedule."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "Priority declined."
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_badge__requested
 msgid "Priority requested"
+msgstr ""
+
+#. module: sol_commerce
+#: model:medilab.task.type,name:sol_commerce.task_type_priority_review
+msgid "Priority review"
 msgstr ""
 
 #. module: sol_commerce
@@ -5749,6 +6206,7 @@ msgstr ""
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "Quotation Date"
 msgstr ""
 
@@ -5953,6 +6411,16 @@ msgid "Read price periods"
 msgstr ""
 
 #. module: sol_commerce
+#: model:medilab.permission,name:sol_commerce.permission_priority_review_move_read_all
+msgid "Read priority review changes"
+msgstr ""
+
+#. module: sol_commerce
+#: model:medilab.permission,name:sol_commerce.permission_priority_review_read_all
+msgid "Read priority reviews"
+msgstr ""
+
+#. module: sol_commerce
 #: model:medilab.permission,name:sol_commerce.permission_quotation_sampling_read_all
 msgid "Read quotation sampling"
 msgstr ""
@@ -6154,7 +6622,14 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__res_config_settings__confirmation_feasibility__refuse
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_form
 msgid "Refuse"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_priority_review__status__refused
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_review_status__refused
+msgid "Refused"
 msgstr ""
 
 #. module: sol_commerce
@@ -6333,6 +6808,7 @@ msgid "Requested By"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__requested_date
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__requested_date
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__requested_date
 msgid "Requested Date"
@@ -6341,6 +6817,11 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Requested amount"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__requested_by_id
+msgid "Requested by"
 msgstr ""
 
 #. module: sol_commerce
@@ -6383,6 +6864,12 @@ msgid "Retention"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+msgid "Return"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__return_note
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__return_note
 msgid "Return Note"
@@ -6409,6 +6896,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_revenue_report_pivot
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_revenue_report_trend
 msgid "Revenue"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__review_id
+msgid "Review"
 msgstr ""
 
 #. module: sol_commerce
@@ -6450,9 +6942,15 @@ msgid "SMS Delivery error"
 msgstr ""
 
 #. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_return_timeline.py:0
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
 msgid "Safety margin"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+msgid "Safety margin (working days: %s)"
 msgstr ""
 
 #. module: sol_commerce
@@ -6564,6 +7062,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model,name:sol_commerce.model_medilab_sample_test
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__sample_test_id
 msgid "Sample Test"
 msgstr ""
 
@@ -6610,8 +7109,8 @@ msgid ""
 msgstr ""
 
 #. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_return_timeline.py:0
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
 msgid "Sample pickup"
 msgstr ""
@@ -6628,6 +7127,8 @@ msgid "Sample:"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__sample_ids
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__sample_ids
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
@@ -6663,8 +7164,8 @@ msgid "Samples received"
 msgstr ""
 
 #. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_return_timeline.py:0
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
 msgid "Samples received from"
 msgstr ""
 
@@ -6705,13 +7206,34 @@ msgid "Scan to pay with PayOS"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_impact
+msgid "Schedule Impact"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_sample_collection_start__schedule_warning
 msgid "Schedule Warning"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "Schedule checked for %(date)s: %(impact)s."
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model,name:sol_commerce.model_medilab_scheduled_job
 msgid "Scheduled Job"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__commitment_count
+msgid "Scheduled Moved"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_priority_review_move__kind__commitment
+msgid "Scheduled booking moved"
 msgstr ""
 
 #. module: sol_commerce
@@ -6795,6 +7317,12 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
 msgid "Sent to"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "Sent to the Head of Laboratory for approval."
 msgstr ""
 
 #. module: sol_commerce
@@ -6905,9 +7433,15 @@ msgid "Standard Return Date"
 msgstr ""
 
 #. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_return_timeline.py:0
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
 msgid "Standard turnaround"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+msgid "Standard turnaround (working days: %s)"
 msgstr ""
 
 #. module: sol_commerce
@@ -6938,6 +7472,7 @@ msgstr ""
 #: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cancellation_request__status
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cash_flow_report__status
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__status
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation__status
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__status
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_support_request__status
@@ -6948,6 +7483,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
 #: model_terms:ir.ui.view,arch_db:sol_commerce.support_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_list
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_search
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_search
 msgid "Status"
 msgstr ""
@@ -7116,6 +7652,11 @@ msgid "Taxes"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_form
+msgid "Tell Sales why, when refusing."
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_template_line__template_id
 msgid "Template"
 msgstr ""
@@ -7123,6 +7664,11 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__template_omission_note
 msgid "Template Omission Note"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__label
+msgid "Test"
 msgstr ""
 
 #. module: sol_commerce
@@ -7157,6 +7703,8 @@ msgid "Tested on It"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__customer_status__testing
 msgid "Testing"
 msgstr ""
@@ -7184,8 +7732,8 @@ msgid "Testing Speed Note"
 msgstr ""
 
 #. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_return_timeline.py:0
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
 msgid "Testing finishes"
 msgstr ""
 
@@ -7200,6 +7748,46 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.expected_sampling
 msgid "Testing methods"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "The Head of Laboratory approved %s; accept or decline it."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid ""
+"The Head of Laboratory approved %s; accept or decline the priority request."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "The Head of Laboratory did not approve %(date)s: %(note)s"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid ""
+"The Head of Laboratory did not approve %(requested)s; offer the customer "
+"%(earliest)s."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid ""
+"The Head of Laboratory did not approve %s; decline the priority request."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "The Head of Laboratory is checking whether %s can be met."
 msgstr ""
 
 #. module: sol_commerce
@@ -7364,10 +7952,23 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_priority.py:0
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "The laboratory can meet %s; accept or decline it."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
 msgid ""
-"The laboratory cannot return results by %(requested)s. The earliest feasible"
-" date is %(earliest)s; offer it to the customer."
+"The laboratory cannot return the results by %(requested)s; offer the "
+"customer %(earliest)s or ask the Head of Laboratory."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid ""
+"The laboratory cannot return the results by %s; ask the Head of Laboratory."
 msgstr ""
 
 #. module: sol_commerce
@@ -7469,12 +8070,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/pricing/price_period.py:0
 msgid "The price periods of %(parameter)s overlap: %(period)s and %(other)s."
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_priority.py:0
-msgid "The priority request cannot be checked: %s"
 msgstr ""
 
 #. module: sol_commerce
@@ -7585,6 +8180,21 @@ msgstr ""
 msgid ""
 "The samples of this order are collected, so cancelling it needs a change "
 "request the Head of Sales approves."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid ""
+"The schedule changed since it was checked, so the request was not accepted. "
+"Read the new answer on the order."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/priority_review.py:0
+msgid ""
+"The schedule changed since the review was asked for. Check the new changes."
 msgstr ""
 
 #. module: sol_commerce
@@ -7821,6 +8431,12 @@ msgstr ""
 #: code:addons/sol_commerce/models/invoicing/account_payment.py:0
 #: code:addons/sol_commerce/models/invoicing/payment_request.py:0
 msgid "This payment request no longer takes new payments."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "This priority request needs no review now."
 msgstr ""
 
 #. module: sol_commerce
@@ -8064,6 +8680,11 @@ msgid "Update your account"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Use earliest date"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quoted_totals
 msgid "VAT"
 msgstr ""
@@ -8125,7 +8746,13 @@ msgid "View quotation"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_next__wait
+msgid "Wait"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__customer_status__waiting
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_search
 msgid "Waiting"
 msgstr ""
 
@@ -8147,6 +8774,12 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__result_status__payment_hold
 msgid "Waiting for full payment"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_priority_review__status__pending
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_review_status__pending
+msgid "Waiting for review"
 msgstr ""
 
 #. module: sol_commerce
@@ -8233,6 +8866,12 @@ msgstr ""
 msgid ""
 "Working days from the expected sample pickup to the earliest date a priority"
 " order may ask for."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/priority_review.py:0
+msgid "Write a note to Sales saying why the date is refused."
 msgstr ""
 
 #. module: sol_commerce
@@ -8410,12 +9049,6 @@ msgid "each"
 msgstr ""
 
 #. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_return_timeline.py:0
-msgid "for approval and signing"
-msgstr ""
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
 msgid "for the whole package"
 msgstr ""
@@ -8450,12 +9083,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_line.py:0
 msgid "no sample type"
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_return_timeline.py:0
-msgid "on the laboratory's schedule"
 msgstr ""
 
 #. module: sol_commerce

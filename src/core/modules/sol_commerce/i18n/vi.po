@@ -87,6 +87,18 @@ msgid "%(way)s does not test %(item)s on %(sample_type)s."
 msgstr "%(way)s không thử %(item)s trên %(sample_type)s."
 
 #. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+msgid "%s days after the customer's date"
+msgstr "Trễ %s ngày so với ngày khách yêu cầu"
+
+#. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+msgid "%s days before the customer's date"
+msgstr "Sớm %s ngày so với ngày khách yêu cầu"
+
+#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_line.py:0
 msgid "%s has no price, so the package cannot be ordered."
@@ -562,8 +574,40 @@ msgstr "<i class=\"oi me-1\" data-icon=\"upload\" aria-hidden=\"true\"/>Tải l�
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid ""
+"<i class=\"oi\" data-icon=\"event_available\" title=\"Earliest date the laboratory can meet\" aria-hidden=\"true\"/>\n"
+"                                Earliest date:"
+msgstr ""
+"<i class=\"oi\" data-icon=\"event_available\" title=\"Ngày sớm nhất phòng thí nghiệm có thể đáp ứng\" aria-hidden=\"true\"/>\n"
+"                                Ngày sớm nhất:"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "<i class=\"oi\" data-icon=\"event_available\" title=\"Fits\" aria-hidden=\"true\"/>"
+msgstr ""
+"<i class=\"oi\" data-icon=\"event_available\" title=\"Kịp lịch\" aria-"
+"hidden=\"true\"/>"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid ""
+"<i class=\"oi\" data-icon=\"event_busy\" title=\"Cannot be met\" aria-"
+"hidden=\"true\"/>"
+msgstr "<i class=\"oi\" data-icon=\"event_busy\" title=\"Không kịp\" aria-hidden=\"true\"/>"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "<i class=\"oi\" data-icon=\"flash_on\" title=\"Priority Order\" aria-hidden=\"true\"/>"
 msgstr "<i class=\"oi\" data-icon=\"flash_on\" title=\"Đơn Ưu Tiên\" aria-hidden=\"true\"/>"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid ""
+"<i class=\"oi\" data-icon=\"format_quote\" title=\"Note from the Head of "
+"Laboratory\" aria-hidden=\"true\"/>"
+msgstr ""
+"<i class=\"oi\" data-icon=\"format_quote\" title=\"Ghi chú của trưởng phòng "
+"thí nghiệm\" aria-hidden=\"true\"/>"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
@@ -580,6 +624,11 @@ msgid ""
 msgstr ""
 "<i class=\"oi text-success\" data-icon=\"check_circle\" aria-"
 "hidden=\"true\"/>Không có việc gì cần bạn xử lý."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "<i class=\"oi\" data-icon=\"schedule\" title=\"Waiting\" aria-hidden=\"true\"/>"
+msgstr "<i class=\"oi\" data-icon=\"schedule\" title=\"Đang chờ\" aria-hidden=\"true\"/>"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
@@ -599,6 +648,17 @@ msgstr "<small class=\"form-text text-muted\">Bắt buộc với doanh nghiệp.
 #: model_terms:ir.ui.view,arch_db:sol_commerce.signup_customer_fields
 msgid "<small class=\"form-text text-muted\">Required for an individual.</small>"
 msgstr "<small class=\"form-text text-muted\">Bắt buộc với cá nhân.</small>"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid ""
+"<span class=\"badge rounded-pill text-bg-warning\" invisible=\"not "
+"priority_outcome or in_time != 'no' or priority_impact == "
+"'infeasible'\">Requires priority</span>"
+msgstr ""
+"<span class=\"badge rounded-pill text-bg-warning\" invisible=\"not "
+"priority_outcome or in_time != 'no' or priority_impact == 'infeasible'\">Cần"
+" ưu tiên</span>"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
@@ -626,6 +686,34 @@ msgstr "<span class=\"o_medilab_date_legend o_medilab_date_legend_priority\"/> Y
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_customer
 msgid "<span class=\"o_medilab_home_more_open\">Show less</span>"
 msgstr "<span class=\"o_medilab_home_more_open\">Thu gọn</span>"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid ""
+"<span class=\"o_medilab_priority_card_icon o_medilab_tone_success\" invisible=\"priority_outcome_tone != 'success'\">\n"
+"                        <i class=\"oi\" data-icon=\"event_available\" title=\"Fits\" aria-hidden=\"true\"/>\n"
+"                    </span>\n"
+"                    <span class=\"o_medilab_priority_card_icon o_medilab_tone_warning\" invisible=\"priority_outcome_tone != 'warning'\">\n"
+"                        <i class=\"oi\" data-icon=\"schedule\" title=\"Waiting\" aria-hidden=\"true\"/>\n"
+"                    </span>\n"
+"                    <span class=\"o_medilab_priority_card_icon o_medilab_tone_danger\" invisible=\"priority_outcome_tone != 'danger'\">\n"
+"                        <i class=\"oi\" data-icon=\"event_busy\" title=\"Cannot be met\" aria-hidden=\"true\"/>\n"
+"                    </span>"
+msgstr ""
+"<span class=\"o_medilab_priority_card_icon o_medilab_tone_success\" invisible=\"priority_outcome_tone != 'success'\">\n"
+"                        <i class=\"oi\" data-icon=\"event_available\" title=\"Kịp\" aria-hidden=\"true\"/>\n"
+"                    </span>\n"
+"                    <span class=\"o_medilab_priority_card_icon o_medilab_tone_warning\" invisible=\"priority_outcome_tone != 'warning'\">\n"
+"                        <i class=\"oi\" data-icon=\"schedule\" title=\"Đang chờ\" aria-hidden=\"true\"/>\n"
+"                    </span>\n"
+"                    <span class=\"o_medilab_priority_card_icon o_medilab_tone_danger\" invisible=\"priority_outcome_tone != 'danger'\">\n"
+"                        <i class=\"oi\" data-icon=\"event_busy\" title=\"Không kịp\" aria-hidden=\"true\"/>\n"
+"                    </span>"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "<span class=\"o_medilab_priority_card_title\">Priority request</span>"
+msgstr "<span class=\"o_medilab_priority_card_title\">Yêu cầu ưu tiên</span>"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab_approval
@@ -675,6 +763,21 @@ msgid "<span>Difference</span>"
 msgstr "<span>Chênh lệch</span>"
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_form
+msgid "<span>Moved past their due date</span>"
+msgstr "<span>Bị dời quá hạn nội bộ</span>"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_form
+msgid "<span>Moved, still in time</span>"
+msgstr "<span>Bị dời, vẫn kịp hạn</span>"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_form
+msgid "<span>New tests</span>"
+msgstr "<span>Chỉ tiêu mới</span>"
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_invoice_document_laboratory
 msgid "<span>Paid</span>"
 msgstr "<span>Đã thanh toán</span>"
@@ -698,6 +801,11 @@ msgstr "<span>Phụ thu ưu tiên</span>"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_saleorder_document_customer_logo
 msgid "<span>Quantity</span>"
 msgstr "<span>Số lượng</span>"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_form
+msgid "<span>Scheduled bookings moved</span>"
+msgstr "<span>Lịch đặt đã chấp nhận bị dời</span>"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
@@ -1008,6 +1116,12 @@ msgstr ""
 "Hãy chấp nhận hoặc từ chối yêu cầu ưu tiên của khách hàng trước khi gửi."
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "Accept or decline the priority request before sending the quotation."
+msgstr "Hãy chấp nhận hoặc từ chối yêu cầu ưu tiên trước khi gửi báo giá."
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "Accept priority"
 msgstr "Chấp nhận ưu tiên"
@@ -1271,6 +1385,13 @@ msgstr ""
 "bán hàng, và chuỗi này bắt đầu lại mỗi năm."
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_priority_review__impact__commitment_or_deadline_risk
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_impact__commitment_or_deadline_risk
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_search
+msgid "Affects other customers"
+msgstr "Ảnh hưởng khách hàng khác"
+
+#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__account_payment__collection_review__late
 msgid "After the deadline"
 msgstr "Sau hạn thanh toán"
@@ -1490,6 +1611,11 @@ msgid "Approval Can Withdraw"
 msgstr "Có thể rút chữ ký"
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_approval_path
+msgid "Approval Path"
+msgstr "Cách Duyệt"
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__approval_status
 msgid "Approval Status"
 msgstr "Trạng thái phê duyệt"
@@ -1508,6 +1634,11 @@ msgstr "Ngưỡng phê duyệt"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab_approval
 msgid "Approve"
 msgstr "Phê duyệt"
+
+#. module: sol_commerce
+#: model:medilab.permission,name:sol_commerce.permission_priority_review_edit_all
+msgid "Approve and refuse priority reviews"
+msgstr "Duyệt và từ chối xét duyệt đơn ưu tiên"
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__approval_status__approved
@@ -1565,6 +1696,28 @@ msgid "Archived"
 msgstr "Đã lưu trữ"
 
 #. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+msgid "As priority, %s days after the customer's date"
+msgstr "Nếu ưu tiên, trễ %s ngày so với ngày khách yêu cầu"
+
+#. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+msgid "As priority, the laboratory meets the customer's date"
+msgstr "Nếu ưu tiên, phòng thí nghiệm kịp ngày khách yêu cầu"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_next__review
+msgid "Ask"
+msgstr "Hỏi"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Ask Head of Laboratory"
+msgstr "Hỏi Trưởng Phòng Thí Nghiệm"
+
+#. module: sol_commerce
 #: model:portal.entry,description:sol_commerce.portal_entry_support
 msgid "Ask the laboratory for help and follow the conversation"
 msgstr "Nhờ phòng thí nghiệm hỗ trợ và theo dõi trao đổi"
@@ -1573,6 +1726,12 @@ msgstr "Nhờ phòng thí nghiệm hỗ trợ và theo dõi trao đổi"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
 msgid "Ask your salesperson for the laboratory's bank account."
 msgstr "Vui lòng hỏi nhân viên kinh doanh số tài khoản ngân hàng của phòng thí nghiệm."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_form
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_list
+msgid "Asked on"
+msgstr "Hỏi Lúc"
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__balance_due__at_collection
@@ -1741,6 +1900,11 @@ msgid "Before the report"
 msgstr "Trước khi trả kết quả"
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__booking_id
+msgid "Booking"
+msgstr "Lịch Đặt"
+
+#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
 msgid "Bottled drinking water"
@@ -1756,6 +1920,11 @@ msgstr "Xem danh mục"
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__can_perform
 msgid "Can Be Performed"
 msgstr "Làm Được"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__can_decide
+msgid "Can Decide"
+msgstr "Có Thể Quyết Định"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__can_invoice_credit_order
@@ -1837,6 +2006,13 @@ msgid "Cancelled"
 msgstr "Đã hủy"
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_priority_review__impact__infeasible
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_impact__infeasible
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_search
+msgid "Cannot be met"
+msgstr "Không kịp"
+
+#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__not_before_date
 msgid "Cannot finish before the promised date"
 msgstr "Không thể hoàn tất trước ngày đã hứa"
@@ -1901,6 +2077,17 @@ msgid "Change the order status with its actions."
 msgstr "Thay đổi trạng thái đơn hàng bằng các thao tác của đơn hàng."
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__move_ids
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_form
+msgid "Changes"
+msgstr "Thay Đổi"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_next__check
+msgid "Check"
+msgstr "Kiểm tra"
+
+#. module: sol_commerce
 #: model:ir.model.fields,help:sol_commerce.field_sale_order__customer_is_company
 #: model:ir.model.fields,help:sol_commerce.field_sale_order__partner_is_company
 msgid "Check if the contact is a company, otherwise it is a person"
@@ -1908,10 +2095,27 @@ msgstr ""
 "Đánh dấu nếu liên hệ này là một công ty, không đánh dấu nếu là cá nhân"
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Check schedule"
+msgstr "Kiểm tra lịch"
+
+#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_dates.py:0
 msgid "Check the pickup day"
 msgstr "Kiểm tra ngày lấy mẫu"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "Check the schedule first to know the earliest date."
+msgstr "Hãy kiểm tra lịch trước để biết ngày sớm nhất."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "Check the schedule to see whether the laboratory can meet %s."
+msgstr "Hãy kiểm tra lịch để biết phòng thử nghiệm có kịp ngày %s không."
 
 #. module: sol_commerce
 #. odoo-python
@@ -2597,6 +2801,12 @@ msgid "Customer's Sample Name"
 msgstr "Tên Mẫu Của Khách Hàng"
 
 #. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+msgid "Customer's date"
+msgstr "Ngày khách yêu cầu"
+
+#. module: sol_commerce
 #: model:ir.ui.menu,name:sol_commerce.menu_reports_customers
 msgid "Customers"
 msgstr "Khách hàng"
@@ -2639,6 +2849,12 @@ msgstr "Ngày bạn muốn nhận kết quả"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__day
 msgid "Day"
 msgstr "Ngày"
+
+#. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+msgid "Day off"
+msgstr "Ngày nghỉ"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_receivable_report__days_overdue
@@ -2693,6 +2909,16 @@ msgstr "Quyết Định Lúc"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cancellation_request__decided_by_id
 msgid "Decided By"
 msgstr "Người Quyết Định"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__decided_by_id
+msgid "Decided by"
+msgstr "Người Quyết Định"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__decided_at
+msgid "Decided on"
+msgstr "Quyết Định Lúc"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cancellation_request_form
@@ -2833,6 +3059,16 @@ msgid "Delete taxes"
 msgstr "Xóa thuế"
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__department_id
+msgid "Department"
+msgstr "Phòng Ban"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__department_ids
+msgid "Departments"
+msgstr "Các Phòng Ban"
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_steps
 msgid "Details"
 msgstr "Thông tin"
@@ -2844,6 +3080,11 @@ msgstr "Thông tin"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
 msgid "Difference"
 msgstr "Chênh lệch"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_approval_path__direct
+msgid "Direct"
+msgstr "Trực tiếp"
 
 #. module: sol_commerce
 #. odoo-python
@@ -3015,6 +3256,18 @@ msgstr "Email"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
 msgid "E-mail address"
 msgstr "Địa chỉ e-mail"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__earliest_date
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_earliest_date
+msgid "Earliest Date"
+msgstr "Ngày Sớm Nhất"
+
+#. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+msgid "Earliest priority date"
+msgstr "Ngày ưu tiên sớm nhất"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_form
@@ -3337,6 +3590,12 @@ msgid "Finance"
 msgstr "Tài chính"
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_priority_review__impact__no_impact
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_impact__no_impact
+msgid "Fits the schedule"
+msgstr "Kịp lịch"
+
+#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__advance_mode__fixed
 msgid "Fixed amount"
 msgstr "Số tiền cố định"
@@ -3520,6 +3779,22 @@ msgid "Has Open Collection"
 msgstr "Đang Có Lượt Thu Mẫu"
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_review_status
+msgid "Head of Laboratory Review"
+msgstr "Xét Duyệt Của Trưởng Phòng Thí Nghiệm"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_approval_path__lab_head_review
+msgid "Head of Laboratory review"
+msgstr "Trưởng phòng thí nghiệm xét duyệt"
+
+#. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.xml:0
+msgid "Highlight"
+msgstr "Làm nổi bật"
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "History"
 msgstr "Lịch sử"
@@ -3613,6 +3888,12 @@ msgid "If checked, some messages have a delivery error."
 msgstr "Nếu chọn, một số tin nhắn sẽ có lỗi gửi."
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__impact
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_search
+msgid "Impact"
+msgstr "Ảnh Hưởng"
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_price_period__is_current
 msgid "In Force"
 msgstr "Đang áp dụng"
@@ -3636,6 +3917,11 @@ msgstr "Trên cổng thông tin"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
 msgid "Increase the quantity"
 msgstr "Tăng số lượng"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__due_date
+msgid "Internal Due Date"
+msgstr "Hạn Nội Bộ"
 
 #. module: sol_commerce
 #. odoo-python
@@ -3815,6 +4101,11 @@ msgid "Kind"
 msgstr "Loại"
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__kind_rank
+msgid "Kind Rank"
+msgstr "Thứ Tự Loại"
+
+#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_confirmation.py:0
 #: code:addons/sol_commerce/models/orders/sample_collection_start.py:0
@@ -3970,6 +4261,11 @@ msgid "Logo"
 msgstr "Logo"
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__machine_id
+msgid "Machine"
+msgstr "Máy"
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_revenue_report__group_id
 msgid "Main Group"
 msgstr "Nhóm chỉ tiêu chính"
@@ -3980,6 +4276,15 @@ msgid "Main group"
 msgstr "Nhóm chỉ tiêu chính"
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid ""
+"Make the earliest date the laboratory can meet the customer's date, for the "
+"customer to agree."
+msgstr ""
+"Đặt ngày sớm nhất phòng thí nghiệm có thể đáp ứng làm ngày khách yêu cầu, để"
+" khách hàng đồng ý."
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__manual_price
 msgid "Manual Price"
 msgstr "Giá nhập tay"
@@ -3988,6 +4293,15 @@ msgstr "Giá nhập tay"
 #: model:ir.module.module,shortdesc:base.module_sol_commerce
 msgid "Medilab - E-commerce"
 msgstr "Medilab - Thương mại điện tử"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid ""
+"Meeting %s moves other work, so the Head of Laboratory approves it first."
+msgstr ""
+"Để kịp ngày %s phải dời việc khác, nên trưởng phòng thí nghiệm cần duyệt "
+"trước."
 
 #. module: sol_commerce
 #. odoo-python
@@ -4067,6 +4381,32 @@ msgid "Move"
 msgstr "Bút toán"
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__at_risk_count
+msgid "Moved Late"
+msgstr "Bị Dời Quá Hạn"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__shifted_count
+msgid "Moved in Time"
+msgstr "Bị Dời Vẫn Kịp"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_priority_review_move__kind__at_risk
+msgid "Moved past its due date"
+msgstr "Bị dời quá hạn nội bộ"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_priority_review_move__kind__shifted
+msgid "Moved, still in time"
+msgstr "Bị dời, vẫn kịp hạn"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_priority_review__impact__safe_displacement
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_impact__safe_displacement
+msgid "Moves other work"
+msgstr "Phải dời việc khác"
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home
 msgid "My account"
 msgstr "Tài khoản của tôi"
@@ -4105,6 +4445,21 @@ msgstr "Cần bạn xử lý"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
 msgid "New"
 msgstr "Mới"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__ends_at
+msgid "New End"
+msgstr "Kết Thúc Mới"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__starts_at
+msgid "New Start"
+msgstr "Bắt Đầu Mới"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__incoming_count
+msgid "New Tests"
+msgstr "Chỉ Tiêu Mới"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.support_new
@@ -4282,6 +4637,16 @@ msgid "Note for the collection <span class=\"text-muted\">(optional)</span>"
 msgstr "Ghi chú cho việc lấy mẫu <span class=\"text-muted\">(không bắt buộc)</span>"
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_review_note
+msgid "Note from the Head of Laboratory"
+msgstr "Ghi chú của trưởng phòng thí nghiệm"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__decision_note
+msgid "Note to Sales"
+msgstr "Ghi Chú Cho Kinh Doanh"
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
 msgid "Nothing is charged now. Sales sends you a quotation to accept and pay."
 msgstr "Bạn chưa phải thanh toán lúc này. Bộ phận kinh doanh sẽ gửi báo giá để bạn chấp nhận và thanh toán."
@@ -4329,6 +4694,11 @@ msgid "Number of messages with delivery error"
 msgstr "Số tin nhắn bị gửi lỗi"
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_next__offer
+msgid "Offer"
+msgstr "Đề xuất ngày"
+
+#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__res_config_settings__priority_orders__on
 msgid "Offered"
 msgstr "Áp dụng"
@@ -4355,6 +4725,12 @@ msgstr "Mua chịu"
 #: code:addons/sol_commerce/models/orders/sale_order_discount.py:0
 msgid "On every line"
 msgstr "Trên từng dòng"
+
+#. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+msgid "On the customer's date"
+msgstr "Đúng ngày khách yêu cầu"
 
 #. module: sol_commerce
 #. odoo-python
@@ -4467,9 +4843,9 @@ msgstr "Chỉ hóa đơn đã phát hành mới được thanh toán."
 
 #. module: sol_commerce
 #. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_priority.py:0
-msgid "Only a priority request with a requested date can be accepted."
-msgstr "Chỉ chấp nhận được yêu cầu ưu tiên có ngày khách yêu cầu."
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "Only a priority request with a requested date can be checked."
+msgstr "Chỉ kiểm tra được yêu cầu ưu tiên có ngày khách yêu cầu."
 
 #. module: sol_commerce
 #. odoo-python
@@ -4489,6 +4865,12 @@ msgstr "Chỉ báo giá đã gửi mới có thể bị từ chối."
 msgid ""
 "Only a quotation whose approval is requested can be approved or declined."
 msgstr "Chỉ báo giá đã được yêu cầu phê duyệt mới có thể được phê duyệt hoặc từ chối."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/priority_review.py:0
+msgid "Only a review that is waiting can be approved or refused."
+msgstr "Chỉ xét duyệt đang chờ mới được duyệt hoặc từ chối."
 
 #. module: sol_commerce
 #. odoo-python
@@ -4656,6 +5038,11 @@ msgstr "Có thể sửa đơn hàng"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Order Date"
+msgstr "Ngày đặt hàng"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "Order Details"
 msgstr "Thông tin bổ sung"
 
@@ -4663,6 +5050,11 @@ msgstr "Thông tin bổ sung"
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__product_line_ids
 msgid "Order Lines"
 msgstr "Dòng Đơn Hàng"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__order_name
+msgid "Order Number"
+msgstr "Số Đơn Hàng"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form
@@ -5359,6 +5751,12 @@ msgid "Physical State"
 msgstr "Trạng Thái Vật Lý"
 
 #. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+msgid "Pickup"
+msgstr "Lấy mẫu"
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_address
 msgid "Pickup Address"
 msgstr "Địa Chỉ Lấy Mẫu"
@@ -5392,6 +5790,12 @@ msgstr "Giai đoạn phễu bán hàng"
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_task_place
 msgid "Place"
 msgstr "Địa Điểm"
+
+#. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.xml:0
+msgid "Point at a day to see what happens on it."
+msgstr "Trỏ vào một ngày để xem việc diễn ra trong ngày đó."
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__source__portal
@@ -5462,6 +5866,21 @@ msgstr "Xem trước"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form
 msgid "Preview PDF"
 msgstr "Xem trước PDF"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__previous_ends_at
+msgid "Previous End"
+msgstr "Kết Thúc Cũ"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__previous_machine_id
+msgid "Previous Machine"
+msgstr "Máy Cũ"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__previous_starts_at
+msgid "Previous Start"
+msgstr "Bắt Đầu Cũ"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
@@ -5550,6 +5969,21 @@ msgid "Priority"
 msgstr "Ưu tiên"
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_approved_by_id
+msgid "Priority Approved by"
+msgstr "Người Duyệt Ưu Tiên"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_approved_at
+msgid "Priority Approved on"
+msgstr "Duyệt Ưu Tiên Lúc"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_next
+msgid "Priority Next"
+msgstr "Bước Tiếp Theo Của Ưu Tiên"
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority
 msgid "Priority Order"
 msgstr "Đơn Ưu Tiên"
@@ -5561,9 +5995,45 @@ msgid "Priority Orders"
 msgstr "Đơn ưu tiên"
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_outcome
+msgid "Priority Outcome"
+msgstr "Kết Quả Kiểm Tra Ưu Tiên"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_outcome_tone
+msgid "Priority Outcome Tone"
+msgstr "Mức Độ Kết Quả Ưu Tiên"
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_request
 msgid "Priority Request"
 msgstr "Yêu Cầu Ưu Tiên"
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_priority_review
+msgid "Priority Review"
+msgstr "Xét Duyệt Đơn Ưu Tiên"
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_priority_review_move
+msgid "Priority Review Change"
+msgstr "Thay Đổi Lịch Của Đơn Ưu Tiên"
+
+#. module: sol_commerce
+#: model:ir.actions.act_window,name:sol_commerce.action_medilab_priority_review
+#: model:ir.ui.menu,name:sol_commerce.menu_priority_review
+msgid "Priority Reviews"
+msgstr "Xét Duyệt Đơn Ưu Tiên"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_signature
+msgid "Priority Signature"
+msgstr "Dấu Vết Kiểm Tra Ưu Tiên"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_stale
+msgid "Priority Stale"
+msgstr "Kết quả kiểm tra ưu tiên đã cũ"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_res_config_settings__priority_surcharge_percent
@@ -5571,9 +6041,32 @@ msgid "Priority Surcharge (%)"
 msgstr "Phụ phí ưu tiên (%)"
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "Priority accepted after the Head of Laboratory's approval."
+msgstr "Đã chấp nhận ưu tiên sau khi trưởng phòng thí nghiệm duyệt."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "Priority accepted directly: the request fits the schedule."
+msgstr "Đã chấp nhận ưu tiên trực tiếp: yêu cầu kịp lịch."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "Priority declined."
+msgstr "Đã từ chối ưu tiên."
+
+#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_badge__requested
 msgid "Priority requested"
 msgstr "Yêu cầu ưu tiên"
+
+#. module: sol_commerce
+#: model:medilab.task.type,name:sol_commerce.task_type_priority_review
+msgid "Priority review"
+msgstr "Xét duyệt đơn ưu tiên"
 
 #. module: sol_commerce
 #: model:product.template,name:sol_commerce.product_priority_surcharge_product_template
@@ -5868,6 +6361,16 @@ msgid "Read price periods"
 msgstr "Xem giá theo kỳ"
 
 #. module: sol_commerce
+#: model:medilab.permission,name:sol_commerce.permission_priority_review_move_read_all
+msgid "Read priority review changes"
+msgstr "Xem thay đổi lịch của đơn ưu tiên"
+
+#. module: sol_commerce
+#: model:medilab.permission,name:sol_commerce.permission_priority_review_read_all
+msgid "Read priority reviews"
+msgstr "Xem xét duyệt đơn ưu tiên"
+
+#. module: sol_commerce
 #: model:medilab.permission,name:sol_commerce.permission_quotation_sampling_read_all
 msgid "Read quotation sampling"
 msgstr "Xem nhu cầu lấy mẫu của báo giá"
@@ -6071,6 +6574,12 @@ msgid "Refuse"
 msgstr "Từ chối"
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_priority_review__status__refused
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_review_status__refused
+msgid "Refused"
+msgstr "Bị từ chối"
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__regulation_id
 msgid "Regulation"
 msgstr "Quy Chuẩn"
@@ -6203,6 +6712,11 @@ msgid "Requested amount"
 msgstr "Số tiền yêu cầu"
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__requested_by_id
+msgid "Requested by"
+msgstr "Người Hỏi"
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "Requested date"
@@ -6231,6 +6745,12 @@ msgid "Results within %s working days after the samples are picked up."
 msgstr "Có kết quả trong vòng %s ngày làm việc sau khi lấy mẫu."
 
 #. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+msgid "Return"
+msgstr "Trả kết quả"
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__return_timeline
 msgid "Return Timeline"
 msgstr "Tiến Trình Trả Kết Quả"
@@ -6246,6 +6766,11 @@ msgstr "Tiến Trình Trả Kết Quả"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_revenue_report_trend
 msgid "Revenue"
 msgstr "Doanh Thu"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__review_id
+msgid "Review"
+msgstr "Xét duyệt"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_account_payment__reviewed_at
@@ -6281,6 +6806,39 @@ msgid "Route the %s task type to the role of sample delivery staff first."
 msgstr ""
 "Hãy đặt nơi nhận của loại nhiệm vụ %s là vai trò nhân viên giao nhận mẫu "
 "trước."
+
+#. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+msgid "Safety margin (working days: %s)"
+msgstr "Dự phòng (ngày làm việc: %s)"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_impact
+msgid "Schedule Impact"
+msgstr "Ảnh Hưởng Đến Lịch"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "Schedule checked for %(date)s: %(impact)s."
+msgstr "Đã kiểm tra lịch cho ngày %(date)s: %(impact)s."
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__commitment_count
+msgid "Scheduled Moved"
+msgstr "Lịch Đặt Bị Dời"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_priority_review_move__kind__commitment
+msgid "Scheduled booking moved"
+msgstr "Lịch đặt đã chấp nhận bị dời"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "Sent to the Head of Laboratory for approval."
+msgstr "Đã gửi trưởng phòng thí nghiệm duyệt."
 
 #. module: sol_commerce
 #. odoo-python
@@ -6747,6 +7305,12 @@ msgid "Standard turnaround"
 msgstr "Thời gian trả kết quả tiêu chuẩn"
 
 #. module: sol_commerce
+#. odoo-javascript
+#: code:addons/sol_commerce/static/src/views/return_timeline.js:0
+msgid "Standard turnaround (working days: %s)"
+msgstr "Thời gian trả kết quả tiêu chuẩn (ngày làm việc: %s)"
+
+#. module: sol_commerce
 #: model:ir.actions.act_window,name:sol_commerce.action_medilab_sample_collection_start
 #: model:ir.model,name:sol_commerce.model_medilab_sample_collection_start
 msgid "Start Sample Collection"
@@ -6945,6 +7509,11 @@ msgid "Taxes"
 msgstr "Thuế"
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_form
+msgid "Tell Sales why, when refusing."
+msgstr "Khi từ chối, hãy cho bộ phận kinh doanh biết lý do."
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_template_line__template_id
 msgid "Template"
 msgstr "Đơn hàng mẫu"
@@ -6953,6 +7522,11 @@ msgstr "Đơn hàng mẫu"
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__template_omission_note
 msgid "Template Omission Note"
 msgstr "Các lựa chọn bị bỏ qua"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__label
+msgid "Test"
+msgstr "Chỉ Tiêu"
 
 #. module: sol_commerce
 #: model:ir.model,name:sol_commerce.model_medilab_test_parameter
@@ -7010,6 +7584,51 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.expected_sampling
 msgid "Testing methods"
 msgstr "Phương pháp thử"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "The Head of Laboratory approved %s; accept or decline it."
+msgstr "Trưởng phòng thí nghiệm đã duyệt ngày %s; hãy chấp nhận hoặc từ chối."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid ""
+"The Head of Laboratory approved %s; accept or decline the priority request."
+msgstr ""
+"Trưởng phòng thí nghiệm đã duyệt ngày %s; hãy chấp nhận hoặc từ chối yêu cầu"
+" ưu tiên."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "The Head of Laboratory did not approve %(date)s: %(note)s"
+msgstr "Trưởng phòng thí nghiệm không duyệt ngày %(date)s: %(note)s"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid ""
+"The Head of Laboratory did not approve %(requested)s; offer the customer "
+"%(earliest)s."
+msgstr ""
+"Trưởng phòng thí nghiệm không duyệt ngày %(requested)s; hãy đề xuất với "
+"khách hàng ngày %(earliest)s."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid ""
+"The Head of Laboratory did not approve %s; decline the priority request."
+msgstr ""
+"Trưởng phòng thí nghiệm không duyệt ngày %s; hãy từ chối yêu cầu ưu tiên."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "The Head of Laboratory is checking whether %s can be met."
+msgstr "Trưởng phòng thí nghiệm đang xem có kịp ngày %s không."
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.res_config_settings_view_form
@@ -7179,13 +7798,28 @@ msgstr "Hóa đơn cuối của đơn mua chịu được lập sau khi hoàn t�
 
 #. module: sol_commerce
 #. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_priority.py:0
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "The laboratory can meet %s; accept or decline it."
+msgstr "Phòng thử nghiệm kịp ngày %s; hãy chấp nhận hoặc từ chối."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
 msgid ""
-"The laboratory cannot return results by %(requested)s. The earliest feasible"
-" date is %(earliest)s; offer it to the customer."
+"The laboratory cannot return the results by %(requested)s; offer the "
+"customer %(earliest)s or ask the Head of Laboratory."
 msgstr ""
-"Phòng thử nghiệm không thể trả kết quả trước %(requested)s. Ngày sớm nhất có"
-" thể là %(earliest)s; hãy đề xuất ngày này cho khách hàng."
+"Phòng thử nghiệm không thể trả kết quả trước %(requested)s; hãy đề xuất với "
+"khách hàng ngày %(earliest)s hoặc hỏi trưởng phòng thí nghiệm."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid ""
+"The laboratory cannot return the results by %s; ask the Head of Laboratory."
+msgstr ""
+"Phòng thử nghiệm không thể trả kết quả trước %s; hãy hỏi trưởng phòng thí "
+"nghiệm."
 
 #. module: sol_commerce
 #. odoo-python
@@ -7279,12 +7913,6 @@ msgstr "Liên kết thanh toán không hợp lệ."
 #: code:addons/sol_commerce/models/pricing/price_period.py:0
 msgid "The price periods of %(parameter)s overlap: %(period)s and %(other)s."
 msgstr "Các kỳ giá của %(parameter)s bị trùng nhau: %(period)s và %(other)s."
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_priority.py:0
-msgid "The priority request cannot be checked: %s"
-msgstr "Không thể kiểm tra yêu cầu ưu tiên: %s"
 
 #. module: sol_commerce
 #. odoo-python
@@ -7408,6 +8036,23 @@ msgid ""
 msgstr ""
 "Mẫu của đơn hàng này đã được thu, nên việc hủy đơn cần yêu cầu thay đổi được"
 " Trưởng Phòng Kinh Doanh phê duyệt."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid ""
+"The schedule changed since it was checked, so the request was not accepted. "
+"Read the new answer on the order."
+msgstr ""
+"Lịch đã thay đổi kể từ lần kiểm tra nên yêu cầu chưa được chấp nhận. Hãy xem"
+" kết quả mới trên đơn hàng."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/priority_review.py:0
+msgid ""
+"The schedule changed since the review was asked for. Check the new changes."
+msgstr "Lịch đã thay đổi kể từ khi gửi xét duyệt. Hãy xem các thay đổi mới."
 
 #. module: sol_commerce
 #. odoo-python
@@ -7653,6 +8298,12 @@ msgstr "Gói dịch vụ này không còn trong giỏ hàng."
 #: code:addons/sol_commerce/models/invoicing/payment_request.py:0
 msgid "This payment request no longer takes new payments."
 msgstr "Yêu cầu thanh toán này đã ngừng nhận khoản thanh toán mới."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
+msgid "This priority request needs no review now."
+msgstr "Yêu cầu ưu tiên này hiện không cần xét duyệt."
 
 #. module: sol_commerce
 #. odoo-python
@@ -7903,6 +8554,11 @@ msgid "Update your account"
 msgstr "Cập nhật tài khoản"
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Use earliest date"
+msgstr "Dùng ngày sớm nhất"
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_price_period__valid_from
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_tax_rate__valid_from
 msgid "Valid From"
@@ -7948,6 +8604,11 @@ msgid "View quotation"
 msgstr "Xem báo giá"
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_next__wait
+msgid "Wait"
+msgstr "Chờ"
+
+#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__customer_status__waiting
 msgid "Waiting"
 msgstr "Chờ giao mẫu"
@@ -7971,6 +8632,12 @@ msgstr "Chờ"
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__result_status__payment_hold
 msgid "Waiting for full payment"
 msgstr "Chờ thanh toán đủ"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_priority_review__status__pending
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_review_status__pending
+msgid "Waiting for review"
+msgstr "Đang chờ duyệt"
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_stage__waiting
@@ -8051,6 +8718,12 @@ msgid ""
 msgstr ""
 "Số ngày làm việc từ ngày lấy mẫu dự kiến đến ngày sớm nhất mà đơn ưu tiên "
 "được yêu cầu."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/priority_review.py:0
+msgid "Write a note to Sales saying why the date is refused."
+msgstr "Hãy ghi chú cho bộ phận kinh doanh lý do từ chối ngày này."
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_customer_profile

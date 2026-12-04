@@ -6,6 +6,7 @@ from freezegun import freeze_time
 from odoo.tests import tagged
 
 from .scheduling_case import MONDAY, SchedulingCase
+from odoo.addons.sol_laboratory.constants.feasibility import IMPACT_INFEASIBLE
 from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_REQUEST
 
 WRITES = ("INSERT", "UPDATE", "DELETE")
@@ -50,9 +51,11 @@ class TestScheduleReadOnly(SchedulingCase):
         self.assertEqual(writes, [])
 
     def test_the_priority_check_places_the_order_after_urgent_work_and_writes_nothing(self):
-        result, writes = self.writes_during(lambda: self.requests._check_priority([self.pair], date(2026, 10, 14)))
+        result, writes = self.writes_during(
+            lambda: self.requests._classify_priority(self.requests._priority_runs([(0, self.pair)]), date(2026, 10, 14))
+        )
 
-        self.assertTrue(result["feasible"], result)
+        self.assertNotEqual(result["impact"], IMPACT_INFEASIBLE, result)
         self.assertEqual(writes, [])
 
     def test_the_due_date_check_writes_nothing(self):

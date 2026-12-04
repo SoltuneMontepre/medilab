@@ -138,7 +138,7 @@ For example, GC-01 has two 4-hour intervals on Wednesday. Z holds the morning an
 
 ### Feasibility check
 
-Ordinary orders are promised by the standard turnaround of their ways of testing, in working days from sample receipt, or later when the laboratory's load leaves their tests to finish later; the feasibility check decides priority requests. Both simulate the whole order: one test for each way of testing of each sample, placed one after another on the people authorized for its parameter in its department, the machines of its method and the rooms of its steps, by the [placement rule](#placement-rule), so that several parameters of one sample take one place in a shared interval. The order comes after the work the laboratory holds that the plan would place before it, by priority class, expected return date and arrival: scheduled and running bookings, the plans' proposed bookings and the expected tests of confirmed requests whose samples have not arrived, from their collection appointment. A priority order is urgent work, after urgent work only, from the end of its expected pickup day, or from now once that has passed. They only read: they simulate in-house resources and outsourced turnaround, including transport and processing, and move or reserve nothing. The latest finish plus the safety margin in working days gives the earliest feasible date; for an ordinary order the standard turnaround is the least it gives, and a way no free slot is found for within 30 days counts by its turnaround alone. The plan itself books only received samples; expected ones hold their place only in these simulations. A missing outsourced turnaround means the check cannot be completed. The check explains infeasibility and gives the earliest feasible date. A date the head keeps despite infeasibility stays flagged at risk and implies no reserved resources. While Sales waits for the customer's agreement to a changed date or method, the sample test is flagged at risk and keeps its accepted way; nothing is booked on an unapproved method.
+Ordinary orders are promised by the standard turnaround of their ways of testing, in working days from sample receipt, or later when the laboratory's load leaves their tests to finish later; the feasibility check decides [priority requests](#priority-requests). Both simulate the whole order: one test for each way of testing of each sample, placed one after another on the people authorized for its parameter in its department, the machines of its method and the rooms of its steps, by the [placement rule](#placement-rule), so that several parameters of one sample take one place in a shared interval. The order comes after the work the laboratory holds that the plan would place before it, by priority class, expected return date and arrival: scheduled and running bookings, the plans' proposed bookings and the expected tests of confirmed requests whose samples have not arrived, from their collection appointment. A priority order is urgent work, after urgent work only, from the end of its expected pickup day, or from now once that has passed. They only read: they simulate in-house resources and outsourced turnaround, including transport and processing, and move or reserve nothing. The latest finish plus the safety margin in working days gives the earliest feasible date; for an ordinary order the standard turnaround is the least it gives, and a way no free slot is found for within 30 days counts by its turnaround alone. The plan itself books only received samples; expected ones hold their place only in these simulations. A missing outsourced turnaround means the check cannot be completed. The check explains infeasibility and gives the earliest feasible date. A date the head keeps despite infeasibility stays flagged at risk and implies no reserved resources. While Sales waits for the customer's agreement to a changed date or method, the sample test is flagged at risk and keeps its accepted way; nothing is booked on an unapproved method.
 
 The due date check of one sample test and one date answers in this order, on its department's bookings as they are, and writes nothing:
 
@@ -183,6 +183,34 @@ Each answer is yes, no or not yet assessable. When it is not yes, the order give
 | An order no longer feasible | Sales revises the quotation while the order is claimed. The revision works the expected return date out again, asks only for the advance still needed after the verified money already on the order, and is confirmed once the customer agrees. |
 
 The administrator turns **Refuse** on only once the conditions of the [rollout](../decisions/order-feasibility-and-combined-runs.md#rollout) hold.
+
+### Priority requests
+
+Checking a priority request simulates the whole order three times from the end of its expected pickup day, or from now once that has passed, by the [placement rule](#placement-rule), and writes nothing. Each run gives a return date: the latest finish plus the safety margin in working days.
+
+| Run | How the order is placed |
+| --- | --- |
+| Behind | As ordinary work, after all the work the laboratory holds: scheduled, running and proposed bookings and the expected tests of confirmed requests. |
+| Ahead | As urgent work, after the urgent work the laboratory holds. Scheduled and running bookings keep their slots; the proposed bookings and expected tests it goes ahead of are placed again after it. |
+| Lifted | As Ahead, but the scheduled bookings of its departments that have not started, are not pinned and are not of urgent tests are placed again after it too. Running and pinned bookings never move. |
+
+The first run whose date is no later than the requested date decides the impact:
+
+| Impact | When |
+| --- | --- |
+| Fits the schedule (`no_impact`) | The Behind run meets the date, or the Ahead run meets it and places no other test later. |
+| Moves other work (`safe_displacement`) | The Ahead run meets the date and places other tests later, and each still finishes by its internal due date or was already late. |
+| Affects other customers (`commitment_or_deadline_risk`) | The Ahead run meets the date and leaves another test without a slot or finishing after its internal due date when it finished in time before, or only the Lifted run meets the date and moves a scheduled booking. |
+| Cannot be met (`infeasible`) | No run meets the date. The earliest feasible date is the Ahead run's; the reason group is that the laboratory cannot finish before the date, or that a measurement past its end holds a machine without an approved end. |
+
+Each check lists the changes: the order's own slots, each test placed later with its slot before and after, and whether it stays in time, finishes after its due date or is a scheduled booking that moves. Nothing moves when Sales accepts: an accepted priority order's tests are urgent when its request is confirmed, and the plan and its [revisions](#plan-revisions) move the work.
+
+| Rule | Description |
+| --- | --- |
+| Review | A request that moves other work or affects other customers waits for the Head of Laboratory, who approves it or refuses it with a note to Sales. Sales may also ask for a review of a request that cannot be met. Approving runs the check again: when its impact or changes differ, the review shows the new ones and stays waiting. |
+| Final check | Accepting runs the check again. It accepts directly when the request fits the schedule, and after review when an approval of the same order lines and dates still holds and the impact is no worse. Otherwise accepting stores the new answer and refuses. Confirming checks the order as any other, after locking its departments. |
+| Changes | Changing the order lines, packages, quantities, ways of testing, requested date or expected pickup day clears the check and cancels a waiting review. |
+| What Sales sees | The impact, whether it was accepted directly or after review, the review's status and note, the reason group and the earliest feasible date. Never the changes, a machine, a tester or a time of day. |
 
 ### Interruptions
 

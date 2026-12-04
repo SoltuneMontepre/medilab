@@ -4,11 +4,6 @@ from zoneinfo import ZoneInfo
 
 from odoo import api, fields, models
 
-from odoo.addons.sol_laboratory.constants.feasibility import (
-    REASON_LAB_DATA_INCOMPLETE,
-    REASON_NOT_BEFORE_DATE,
-    REASON_OVERRUN_UNESTIMATED,
-)
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_RES_CONFIG_SETTINGS,
     MODEL_SAMPLE_TEST,
@@ -123,31 +118,6 @@ class TestRequestEstimate(models.Model, TestRequestEstimateBase):
             "testing": max(days) if days else False,
             "margin": margin,
             "turnaround": turnaround or False,
-        }
-
-    @api.model
-    def _check_priority(self, ways, requested_date, start=None):
-        """Whether testing a test for each way in the list can return results by the requested date when the samples
-        can be tested from start, now when not given. The check only reads: it places the whole order from start, as
-        urgent work, after the urgent work the laboratory holds, and counts a subcontracted way's turnaround from
-        start. The latest finish plus the safety margin is the earliest feasible date. Returns that date, or False
-        with the reasons it cannot be given."""
-        # The reasons are groups Sales may see, which name no way, machine or tester.
-        for way in ways:
-            if way.sudo().subcontractor_id and not way.sudo().turnaround_days:
-                return {
-                    "date": False,
-                    "feasible": False,
-                    "reasons": [self._feasibility_reason_text(REASON_LAB_DATA_INCOMPLETE)],
-                }
-        earliest = self._earliest_return(ways, start or fields.Datetime.now(), 0, urgent=True, strict=True)
-        if not earliest["date"]:
-            reason = REASON_OVERRUN_UNESTIMATED if self._held_without_estimate(ways) else REASON_NOT_BEFORE_DATE
-            return {"date": False, "feasible": False, "reasons": [self._feasibility_reason_text(reason)]}
-        return {
-            "date": earliest["date"],
-            "feasible": bool(requested_date) and earliest["date"] <= requested_date,
-            "reasons": [],
         }
 
     def _commit_on_receipt(self):

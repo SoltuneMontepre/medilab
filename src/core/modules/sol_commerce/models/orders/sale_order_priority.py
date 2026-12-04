@@ -250,41 +250,6 @@ class SaleOrderPriority(models.Model, SaleOrderPriorityBase):
             self._sync_priority()
         return result
 
-    def action_accept_priority(self):
-        """Accept the customer's priority request when the feasibility check says the requested date can be met; the
-        requested date becomes the expected return date and the surcharge is added. An order that cannot be assessed
-        yet is refused with what it is missing."""
-        self.check_access("write")
-        for order in self:
-            if order.priority_request != "requested" or not order.requested_date:
-                raise UserError(self.env._("Only a priority request with a requested date can be accepted."))
-            incomplete = order._incomplete()
-            if incomplete:
-                raise UserError(incomplete)
-            check = self.env[MODEL_TEST_REQUEST]._check_priority(
-                order._test_ways(), order.requested_date, order._collection_start(order.expected_collection_date)
-            )
-            if not check["feasible"]:
-                if check["date"]:
-                    raise UserError(
-                        self.env._(
-                            "The laboratory cannot return results by %(requested)s. The earliest feasible date is "
-                            "%(earliest)s; offer it to the customer.",
-                            requested=format_date(self.env, order.requested_date),
-                            earliest=format_date(self.env, check["date"]),
-                        )
-                    )
-                raise UserError(self.env._("The priority request cannot be checked: %s", " ".join(check["reasons"])))
-            order.write({"priority_request": "accepted", "committed_date": order.requested_date})
-        self._sync_priority()
-        return True
-
-    def action_decline_priority(self):
-        self.check_access("write")
-        self.filtered(lambda order: order.priority_request == "requested").write({"priority_request": "declined"})
-        self._sync_priority()
-        return True
-
     def _priority_surcharge_lines(self):
         product = self.env.ref(PRIORITY_SURCHARGE_PRODUCT)
         return self.order_line.filtered(lambda line: line.product_id == product)
