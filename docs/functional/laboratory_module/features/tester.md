@@ -140,7 +140,7 @@ Follows [Results](../overview.md#results) and [Signing](../overview.md#signing).
 | Task done   | The testing task is done when the tester submits the result; approving it is the head's work at the result approval level. A rejected result keeps its record and review, and opens a new testing task for the same sample test, assigned to the same tester, for a correction or a new measurement. |
 | Telling the head | Submitting a result tells the head of the department that tested it, unless the head submitted it, through the mandatory `test_result.sent` notification. A result submitted again after its tester withdrew it tells the head again. |
 | Outsourced  | The results of an outsourced test are entered by the subcontractor or by a lab QA; each result records who entered it. |
-| Method steps | A tester sees the steps of the testing method of the way of testing chosen for their sample test, in step number order, from the testing task, the booking and the sample test the task opens. They only read them; the administrator maintains them ([Administrator](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28)). |
+| Method steps | A tester sees the steps of the testing method of their sample test, in step number order, from the testing task, the booking and the sample test the task opens: the method of the way of testing chosen for the test, or, before a way is chosen, the method its booking books. A booking shows the steps of the method it books and the hours they take in all, also while it is proposed. They only read them; the administrator maintains them ([Administrator](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28)). |
 
 Acceptance criteria:
 

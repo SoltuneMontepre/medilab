@@ -158,7 +158,7 @@ class Task(models.Model, TaskBase):
         # master data every internal user reads, and nothing else of the test is returned.
         testing = self.filtered_domain(self._testing_domain())
         tests = self.env[MODEL_SAMPLE_TEST].sudo().browse(testing.mapped("document_id")).exists()
-        steps_by_test = {test.id: test.parameter_method_id.method_id.step_ids.ids for test in tests}
+        steps_by_test = {test.id: test._steps_method().step_ids.ids for test in tests}
         location_by_test = {test.id: test.sample_id.sampling_location_id.ids for test in tests}
         steps = self.env[MODEL_TESTING_METHOD_STEP]
         locations = self.env[MODEL_LOCATION]

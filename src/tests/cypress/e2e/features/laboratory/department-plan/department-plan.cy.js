@@ -28,6 +28,13 @@ describe("Department plan", () => {
         cy.get(".o_statusbar_buttons button[name=action_approve]").should("not.exist");
         cy.signInAs("head_of_department");
         cy.visit(`/odoo/machine-schedule/${proposed.id}`);
+        callAs(ADMINISTRATOR, "medilab.testing.method.step", "search_count", [
+          [["method_id", "=", proposed.method_id[0]]],
+        ]).then((steps) => {
+          expect(steps, "the booked method has steps").to.be.greaterThan(0);
+          cy.get(".o_field_widget[name=method_step_ids] .o_data_row").should("have.length", steps);
+        });
+        cy.get(".o_field_widget[name=method_hours]").should("be.visible");
         cy.intercept("POST", "**/medilab.machine.booking/action_approve").as("approved");
         cy.get(".o_statusbar_buttons button[name=action_approve]").should("be.visible").click();
         cy.wait("@approved").its("response.body.error").should("not.exist");
