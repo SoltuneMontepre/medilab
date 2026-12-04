@@ -8,21 +8,12 @@ from .laboratory_files_case import PASSWORD
 from .mobile_phones import phone_person
 from .request_case import RequestCase
 from .signing_ready import SIGNATURE_PNG, signing_code
+from .test_medilab_mobile_handover import STAFF_PERMISSIONS
 from .test_signing_browser import CHROME_ON_WINDOWS
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_HANDOVER_RECORD,
     MODEL_HANDOVER_RECORD_SIGNING,
     MODEL_SIGNING_CONFIRMATION,
-)
-
-# What sample delivery staff may do with handover records, as the demo staff may.
-STAFF_PERMISSIONS = (
-    "handover_record_read_all",
-    "handover_record_edit_all",
-    "handover_record_sample_read_all",
-    "test_request_read_all",
-    "sample_read_all",
-    "customer_read_all",
 )
 
 
