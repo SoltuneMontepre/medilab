@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
@@ -88,7 +89,8 @@ class HandoverRecordSample(models.Model, HandoverRecordSampleBase):
             return False
         if line.record_id.status != "signed":
             return True
-        return (self.record_id.signed_at, self.record_id.id) < (line.record_id.signed_at, line.record_id._origin.id)
+        mine, theirs = self.record_id, line.record_id
+        return (mine.signed_at or datetime.min, mine.id) < (theirs.signed_at or datetime.min, theirs._origin.id)
 
     # A sample's expected sampling is kept from its accepted quotation and never changes, so a signed line keeps its
     # actual count.

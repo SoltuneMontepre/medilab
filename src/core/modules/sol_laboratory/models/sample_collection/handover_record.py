@@ -252,7 +252,7 @@ class HandoverRecord(models.Model, HandoverRecordBase):
         # A sample collected at the customer's site and recorded there as unusable or insufficient is settled now.
         self.env[MODEL_SAMPLE]._settle_at_site(self.sample_ids)
         # Handing over the rest of a received sample handed over short ends its collection once signed.
-        if self.sample_ids.sample_id.filtered("received_at"):
+        if self.sample_ids.sample_id.sudo().filtered("received_at"):
             self.request_id._finish_collections()
 
     def _files_locked(self):
