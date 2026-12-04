@@ -96,7 +96,8 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
                 ("in_progress", "Processing"),
                 ("payment_hold", "Waiting for full payment"),
                 ("ready", "Ready"),
-                ("reported", "Sent"),
+                ("reported", "Issued"),
+                ("delivered", "Sent"),
             ],
             string="Result",
             compute="_compute_show_unpaid_warning",
@@ -225,8 +226,8 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
         """Where the confirmed order's test result stands, from its test request; `hold` is its collection hold."""
         self.ensure_one()
         test_status = self.sudo().test_request_id.status
-        if test_status == "reported":
-            return "reported"
+        if test_status in ("reported", "delivered"):
+            return test_status
         if test_status == "completed":
             return "payment_hold" if self._withholds_report() else "ready"
         if test_status in ("testing", "awaiting_approval"):

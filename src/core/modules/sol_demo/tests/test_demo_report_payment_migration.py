@@ -100,7 +100,7 @@ class TestDemoReportPaymentMigration(HttpCase, ReportCase, FreeDemoRegulationCod
 
         report.with_user(self.courier.user_id).action_record_delivery()
         self.assertTrue(report.delivered_at)
-        self.assertEqual(report.request_id.status, "reported")
+        self.assertEqual(report.request_id.status, "delivered")
 
     def test_upgrade_releases_one_request_for_in_person_delivery(self):
         report = self.issue_report("in_person")

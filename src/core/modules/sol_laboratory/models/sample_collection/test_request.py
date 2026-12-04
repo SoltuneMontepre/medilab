@@ -36,10 +36,12 @@ TRANSITIONS = {
     "testing": ("awaiting_approval", "completed", "cancelled"),
     "awaiting_approval": ("testing", "completed"),
     "completed": ("reported", "testing"),
-    "reported": (),
+    "reported": ("delivered",),
+    # A replacement report, issued once the request's report was sent, waits to be sent in turn.
+    "delivered": ("reported",),
     "cancelled": (),
 }
-FINISHED_STATUSES = ("reported", "cancelled")
+FINISHED_STATUSES = ("reported", "delivered", "cancelled")
 
 
 # Yêu Cầu Thử Nghiệm
@@ -112,6 +114,7 @@ class TestRequest(models.Model, TestRequestBase):
                 ("awaiting_approval", "Awaiting Approval"),
                 ("completed", "Completed"),
                 ("reported", "Reported"),
+                ("delivered", "Sent to Customer"),
                 ("cancelled", "Cancelled"),
             ],
             required=True,

@@ -17,7 +17,12 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_REPORT,
 )
 from odoo.addons.sol_laboratory.constants.report_templates import CANDIDATE_ISSUED, REVIEWED_CANDIDATE_CONTEXT
-from odoo.addons.sol_laboratory.models.testing.test_report import ISSUED_STATUSES, SIGNING_ACTION, file_stem
+from odoo.addons.sol_laboratory.models.testing.test_report import (
+    CURRENT_STATUSES,
+    ISSUED_STATUSES,
+    SIGNING_ACTION,
+    file_stem,
+)
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_test_report as TestReportBase
@@ -201,11 +206,11 @@ class TestReport(models.Model, TestReportBase):
 
     @api.model
     def _correction_request(self, result, requested_change, reason, person):
-        """The change request of the issued report that prints the result, which a correction of the result joins:
-        the report's open one, the one whose replacement is still unissued, or a new one; none when no issued report
+        """The change request of the current report that prints the result, which a correction of the result joins:
+        the report's open one, the one whose replacement is still unissued, or a new one; none when no current report
         prints the result."""
         report = self.sudo().search(
-            [("request_id", "=", result.sudo().sample_id.request_id.id), ("status", "=", "issued")]
+            [("request_id", "=", result.sudo().sample_id.request_id.id), ("status", "in", CURRENT_STATUSES)]
         )
         if result not in report.result_ids:
             return self.env[MODEL_CHANGE_REQUEST]
@@ -256,14 +261,14 @@ class TestReport(models.Model, TestReportBase):
         """Once results of the requests are approved: create the replacements whose change requests waited for them,
         and give an unissued replacement whose results are all approved again a fresh signing task."""
         reports = self.sudo().search([("request_id", "in", requests.ids)])
-        issued = reports.filtered(lambda report: report.status == "issued" and report._change_request_open())
+        current = reports.filtered(lambda report: report._change_request_open())
         waiting = (
             self.env[MODEL_CHANGE_REQUEST]
             .sudo()
             .search(
                 [
                     ("document_model", "=", self._name),
-                    ("document_id", "in", issued.ids),
+                    ("document_id", "in", current.ids),
                     ("status", "=", STATE_APPROVED),
                 ]
             )

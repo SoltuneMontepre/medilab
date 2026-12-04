@@ -4090,8 +4090,13 @@ msgid "Is a Company"
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_action
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__result_status__reported
 msgid "Issued"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_action
+msgid "Issued on"
 msgstr ""
 
 #. module: sol_commerce
@@ -7315,7 +7320,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_quotation__status__sent
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__result_status__reported
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__result_status__delivered
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "Sent"
 msgstr ""

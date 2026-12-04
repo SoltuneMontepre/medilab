@@ -25,7 +25,7 @@
                     widget="badge"
                     decoration-info="status in ('confirmed', 'sample_received', 'testing')"
                     decoration-warning="status == 'awaiting_approval'"
-                    decoration-success="status in ('completed', 'reported')"
+                    decoration-success="status in ('completed', 'reported', 'delivered')"
                     decoration-danger="status == 'cancelled'"
                 />
             </list>
@@ -78,7 +78,7 @@
                         string="Change Return Date"
                         class="btn-secondary"
                         context="{'default_request_id': id}"
-                        invisible="status in ('completed', 'reported', 'cancelled')"
+                        invisible="status in ('completed', 'reported', 'delivered', 'cancelled')"
                         groups="sol_laboratory.group_permission_committed_date_change_create_all"
                     />
                     <button
@@ -107,7 +107,7 @@
                     <field
                         name="status"
                         widget="statusbar"
-                        statusbar_visible="draft,confirmed,sample_received,testing,awaiting_approval,completed,reported"
+                        statusbar_visible="draft,confirmed,sample_received,testing,awaiting_approval,completed,reported,delivered"
                     />
                 </header>
                 <sheet>
@@ -276,7 +276,7 @@
             <search>
                 <field name="code" />
                 <field name="customer_id" />
-                <filter name="open" string="Open" domain="[('status', 'not in', ('reported', 'cancelled'))]" />
+                <filter name="open" string="Open" domain="[('status', 'not in', ('reported', 'delivered', 'cancelled'))]" />
                 <filter name="priority" string="Priority" domain="[('priority', '=', True)]" />
                 <filter name="samples_expected" string="Awaiting Samples" domain="[('sample_ids.status', '=', 'expected')]" />
                 <filter name="samples_collecting" string="Samples Collecting" domain="[('sample_ids.status', '=', 'collecting')]" />

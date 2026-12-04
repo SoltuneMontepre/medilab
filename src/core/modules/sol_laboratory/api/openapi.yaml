@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: MediLab laboratory files API
-  version: 1.19.0
+  version: 1.20.0
   description: |
     The API Medilab Sync signs computers in with and reaches laboratory files through, and Medilab Mobile signs phones
     in with. Every refusal answers `{"error": {"code", "message"}}` with the HTTP status of its code; a device acts on
@@ -5395,7 +5395,7 @@ components:
           description: Sent only from the app's confirmation step.
           const: true
     TestReportStatus:
-      enum: [draft, signing, pending_signing, issued, replaced]
+      enum: [draft, signing, pending_signing, issued, delivered, replaced]
     TestReportLanguage:
       enum: [vi, en, bilingual]
     TestReportSummary:
@@ -5703,7 +5703,7 @@ components:
           type: string
           maxLength: 2000
     TestRequestStatus:
-      enum: [draft, confirmed, sample_received, testing, awaiting_approval, completed, reported, cancelled]
+      enum: [draft, confirmed, sample_received, testing, awaiting_approval, completed, reported, delivered, cancelled]
     TestRequestSampleTest:
       type: object
       additionalProperties: false

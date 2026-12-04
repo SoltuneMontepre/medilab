@@ -1,12 +1,13 @@
 from .demo_report_templates import prepare_report
 from .demo_results import _test
 from odoo.addons.sol_laboratory.constants.models import MODEL_CHANGE_REQUEST, MODEL_TEST_REPORT
+from odoo.addons.sol_laboratory.models.testing.test_report import CURRENT_STATUSES
 
 
 def seed_change_requests(env):
     """Change requests through the lab head's chains: one requested on a result, one applied as version 2 of a result,
-    one rejected with its reason, and one that replaced an issued report by version 2, whose own issue marked the
-    first version replaced."""
+    one rejected with its reason, and one that replaced a report sent to the customer by version 2, whose own issue
+    marked the first version replaced and left version 2 to deliver."""
     if env.ref("sol_demo.demo_change_request_requested", raise_if_not_found=False):
         return
     tester = env.ref("sol_demo.demo_res_users_tester")
@@ -49,7 +50,7 @@ def seed_change_requests(env):
         ("demo_change_request_rejected", rejected),
     ]
     # The report is issued only when the demo templates could be seeded.
-    if in_person.status == "issued":
+    if in_person.status in CURRENT_STATUSES:
         report = raise_on(
             courier,
             in_person,

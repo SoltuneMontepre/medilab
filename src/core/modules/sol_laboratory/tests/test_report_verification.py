@@ -85,6 +85,19 @@ class TestReportVerification(HttpCase, SigningCase):
         self.assertNotIn(self.customer.partner_id.name, page.text)
         self.assertEqual(self.url_open(f"/verify/{report.sudo().verification_token}/pdf").status_code, 404)
 
+    def test_a_report_sent_to_the_customer_shows_as_issued_and_nothing_of_its_delivery(self):
+        report = self.issue()
+        report.sudo().write({"status": "delivered", "delivered_at": "2026-12-01 03:00:00"})
+
+        page = self.page(report)
+
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("The laboratory issued this report.", page.text)
+        self.assertIn("Issued", page.text)
+        self.assertNotIn("Sent to Customer", page.text)
+        pdf = self.url_open(f"/verify/{report.sudo().verification_token}/pdf")
+        self.assertEqual(pdf.content, bytes(report.attachment_id.raw))
+
     def test_a_replaced_report_warns_and_gives_the_replacements_number(self):
         report = self.issue()
         replacement = self.replace(report)
@@ -123,9 +136,7 @@ class TestReportVerification(HttpCase, SigningCase):
         number = next(control for name, control in report_docx._controls(body) if name == "report_number")
         self.assertIsNotNone(next(qr.iter(f"{{{report_docx.WP}}}inline"), None))
         # The QR stands in the same row of the head as the number.
-        self.assertEqual(
-            next(qr.iterancestors(report_docx._w("tr"))), next(number.iterancestors(report_docx._w("tr")))
-        )
+        self.assertEqual(next(qr.iterancestors(report_docx._w("tr"))), next(number.iterancestors(report_docx._w("tr"))))
 
     def test_the_built_in_report_prints_the_qr_of_its_address(self):
         self.complete()

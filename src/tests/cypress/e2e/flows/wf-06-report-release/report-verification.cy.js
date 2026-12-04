@@ -11,12 +11,13 @@ const readReport = (xmlId) =>
 describe("WF-06 Report verification", () => {
   it("TC-WF06-A7 opens an issued report's verification page from the address of its QR code, without signing in", () => {
     readReport(BY_EMAIL).then((report) => {
-      expect(report.status).to.equal("issued");
+      expect(report.status, "sent to the customer").to.equal("delivered");
       step("A visitor scans the QR code of the issued report");
       becomeVisitor();
       cy.visit(`/verify/${report.verification_token}`);
       cy.contains("h1", "Verify a test report");
       cy.contains("The laboratory issued this report.");
+      cy.contains("Sent to Customer").should("not.exist");
       cy.contains("td", report.code);
       step("The visitor opens the issued PDF");
       cy.contains("a", "View PDF")
@@ -32,7 +33,7 @@ describe("WF-06 Report verification", () => {
 
   it("TC-WF06-A7 warns on a replaced report's page and gives the replacement's number", () => {
     readReport(REISSUED).then((replacement) => {
-      expect(replacement.status).to.equal("issued");
+      expect(replacement.status).to.be.oneOf(["issued", "delivered"]);
       callAs(ADMIN, "medilab.test.report", "read", [[replacement.replaces_id[0]], ["verification_token", "status"]])
         .its(0)
         .then((replaced) => {
