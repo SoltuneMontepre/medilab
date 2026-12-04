@@ -8637,6 +8637,11 @@ msgid "A test request comes from a confirmed order. Confirm the order to create 
 msgstr "Yêu cầu thử nghiệm được tạo từ đơn hàng đã xác nhận. Hãy xác nhận đơn hàng để tạo yêu cầu."
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__overrun_unestimated
+msgid "A machine is held past its time"
+msgstr "Một máy đang bị giữ quá giờ"
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
 msgid "Collection time"
 msgstr "Thời gian lấy mẫu"
@@ -8661,6 +8666,7 @@ msgstr "Chúng tôi đã nhận được khoản thanh toán của bạn."
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
 msgid "Ask your salesperson for our bank account."
 msgstr "Hỏi chuyên viên sales số tài khoản của chúng tôi."
 
@@ -8671,8 +8677,13 @@ msgstr "VietQR"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
-msgid "I have transferred it"
-msgstr "Tôi đã chuyển khoản"
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>I have "
+"transferred it"
+msgstr ""
+"<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>Tôi đã "
+"chuyển khoản"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quoted_totals

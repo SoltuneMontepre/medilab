@@ -40,6 +40,17 @@ A booking holds its machine until the tester submits its result or marks the mea
 
 A measurement in progress past its end keeps its machine from taking a new booking until its result is entered or it is marked finished. The scheduled job `machine_bookings.overrun` checks every 15 minutes for scheduled and in-progress bookings past their end and sends the mandatory `machine_booking.overrun` notification once for each end: to the testers and heads of the booking and of the next bookings on its machine, the bookings of the earliest later interval, which the notification names as at risk. The booking's form says its end has passed, and the form of each scheduled booking on a held machine says it is at risk.
 
+A measurement past its end is managed as an overrun, so that the plan and the answers for Sales hold its machine only as long as the laboratory expects it to run:
+
+| Overrun state | Description |
+| --- | --- |
+| Overdue | The overrun job found the measurement in progress past its end, or past the end the head approved. The machine is held with no end. |
+| Awaiting review | The tester reported when the measurement is expected to end, or that they cannot tell, with an optional note. The head of department is notified with `machine_booking.overrun`. The machine is held with no end until the head decides. |
+| Extended | The head accepted the tester's estimate or set one, later than now. The plan and the feasibility check hold the machine until that end and place work on it from then; the department's plan is recalculated at once. When that end passes and the measurement still runs, it is overdue again and notified again. |
+| Unknown | The head found no reliable estimate. The machine is held with no end until the measurement is finished. |
+
+Quick picks in the estimate dialog fill an end 1 hour, 2 hours, 4 hours or 1 day from now, on a slot boundary. The tester of the booking reports; the head of department, who may edit the booking, accepts, sets an estimate or marks the end unknown, and an estimate the head enters is approved at once. Entering the result or marking the measurement finished frees the machine whatever the state. A scheduled booking on the held machine never moves by itself: only the plan's proposed bookings, and a plan revision the head approves, take the new end into account. Whether the tester is held with the machine is an [open question](../../questions/laboratory.md#scheduler).
+
 ### Missing the start
 
 A scheduled booking whose start has passed without the tester starting it is missed. It keeps its tester, machine and locations until someone acts, and nothing moves by itself. The scheduled job `machine_bookings.missed` checks every 15 minutes and sends the mandatory `machine_booking.missed` notification once for each start, to the booking's tester and the head of its department; the booking's form and list show it as missed.
@@ -133,7 +144,7 @@ The due date check of one sample test and one date answers in this order, on its
 
 | Step | Description |
 | --- | --- |
-| Free slot | The earliest slot of the agreed way, with its tester, machine when needed and every room of its steps, that ends by the date, as the plan would place it. A scheduled booking of the test itself that ends later does not hold its machine. A measurement already running keeps its end: it decides the answer. |
+| Free slot | The earliest slot of the agreed way, with its tester, machine when needed and every room of its steps, that ends by the date, as the plan would place it. A scheduled booking of the test itself that ends later does not hold its machine. A measurement already running keeps its end: it decides the answer. A measurement past its end holds its machine until the end the head approved; without one, the check finds no slot on that machine. |
 | Simulated moves | Without a free slot, the check takes the earliest slot there would be if the department's scheduled bookings that have not started moved, and lifts the fewest of them, in start order, that stand on its tester, machine or rooms. It places the test there and each lifted booking again, in priority order, in its earliest free slot. The date is feasible only when every lifted booking still ends by its own internal due date; it lists them with their new slots. Nothing moves until a plan revision is approved. |
 | Reasons | When neither works, the check says what keeps the test from finishing by the date: it has passed, a measurement runs past it, the earliest free slot ends after it, the tester is not free before it, or moving a booking would pass that booking's own due date. |
 | Earliest feasible date | The end of the earliest company-local day, within 30 days, by which one of the steps works. |
@@ -160,6 +171,7 @@ Each answer is yes, no or not yet assessable. When it is not yes, the order give
 | In time | The promised date has passed | Agree a new date with the customer |
 | Not yet assessable | The order is incomplete: a line without a sample type or a way of testing, or no pickup day | Complete the order |
 | Not yet assessable | The laboratory's data is incomplete: a way without a standard turnaround | Ask the administrator |
+| Not yet assessable | A machine the order needs, with no free slot elsewhere, is held by a measurement past its end without an end the head approved | Ask the head of department |
 
 | Rule | Description |
 | --- | --- |
@@ -196,7 +208,7 @@ The tables are drawn in [laboratory.prisma](../infrastructure/database/laborator
 | --- | --- |
 | `medilab_machine_method` | A machine linked to a testing method, with the booking duration and the capacity in samples |
 | `medilab_parameter_method` | The duration and capacity of a way whose method has no machine |
-| `medilab_machine_booking` | A booking: its sample test, method, tester, interval, machine when needed, state and pinned flag, the authorized tester a proposed slot of an unassigned task holds, and when the plan last moved its proposed slot with the start it had before |
+| `medilab_machine_booking` | A booking: its sample test, method, tester, interval, machine when needed, state and pinned flag, the authorized tester a proposed slot of an unassigned task holds, when the plan last moved its proposed slot with the start it had before, and for a measurement past its end its overrun state, estimated end and note |
 | `calendar_event` | The tester's event of a scheduled booking, and a reservation of each bookable step location |
 | `medilab_plan_revision`, `medilab_plan_revision_move` | A plan revision of a department, whether it makes room for urgent work or combines runs, the runs it saves and whether its calculation continues; each booking it moves, holds back or finds in conflict, with the previous and the new machine and interval, the approving head and the move's state |
 | `medilab_parameter_authorization` | The parameters the Lab Head authorized each person to test |
