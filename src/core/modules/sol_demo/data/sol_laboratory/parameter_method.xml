@@ -18,6 +18,13 @@
         <field name="method_id" ref="demo_testing_method_smeww_3120" />
         <field name="subcontractor_id" ref="demo_subcontractor_northern_testing" />
     </record>
+    <!-- The laboratory sends arsenic in domestic water out, as its own SMEWW 3120 is not accredited for arsenic. -->
+    <record id="demo_parameter_method_arsenic_subcontracted" model="medilab.parameter.method">
+        <field name="turnaround_days">5</field>
+        <field name="parameter_id" ref="demo_test_parameter_arsenic" />
+        <field name="method_id" ref="demo_testing_method_smeww_3120" />
+        <field name="subcontractor_id" ref="demo_subcontractor_northern_testing" />
+    </record>
     <record id="demo_parameter_method_lead_aas_food" model="medilab.parameter.method">
         <field name="turnaround_days">3</field>
         <field name="parameter_id" ref="demo_test_parameter_lead" />

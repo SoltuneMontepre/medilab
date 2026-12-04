@@ -12,6 +12,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ACCREDITATION_SCOPE_LINE,
     MODEL_ARCHIVE_MIXIN,
     MODEL_AUDIT_MIXIN,
+    MODEL_LEGAL_RECORD_FILE_MIXIN,
     MODEL_LOCK_MIXIN,
     MODEL_PARAMETER_METHOD_SAMPLE_TYPE,
     MODEL_PERMISSION_MIXIN,
@@ -31,7 +32,15 @@ VALIDITY_FIELDS = {"valid_from", "valid_until", "active"}
 # Giấy Chứng Nhận Công Nhận
 class AccreditationCertificate(models.Model, AccreditationCertificateBase):
     _name = MODEL_ACCREDITATION_CERTIFICATE
-    _inherit = [MODEL_PERMISSION_MIXIN, MODEL_LOCK_MIXIN, MODEL_ARCHIVE_MIXIN, MODEL_AUDIT_MIXIN]
+    _inherit = [
+        MODEL_PERMISSION_MIXIN,
+        MODEL_LOCK_MIXIN,
+        MODEL_ARCHIVE_MIXIN,
+        MODEL_LEGAL_RECORD_FILE_MIXIN,
+        MODEL_AUDIT_MIXIN,
+    ]
+    # The file is left out of the trail, which notes its replacement by the file name.
+    _audit_exclude = ("document_file",)
     _description = "Accreditation Certificate"
     _order = "code"
     _rec_name = "code"

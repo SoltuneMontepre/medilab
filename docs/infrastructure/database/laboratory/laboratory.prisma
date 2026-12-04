@@ -142,6 +142,10 @@ model Regulation {
   valid_from        DateTime?              @db.Date
   /// Last day the regulation is in force; empty means in force until any date.
   valid_until       DateTime?              @db.Date
+  /// File name of the PDF of the document; the file itself is an attachment.
+  document_filename String?                @db.VarChar
+  /// True while the record has no PDF of its document.
+  document_missing  Boolean?
   /// False when the regulation is archived.
   active            Boolean                @default(true)
   /// Sample types the regulation applies to.
@@ -383,6 +387,10 @@ model AccreditationCertificate {
   valid_from   DateTime?                       @db.Date
   /// Last day the certificate is valid; empty means valid until any date.
   valid_until  DateTime?                       @db.Date
+  /// File name of the PDF of the document; the file itself is an attachment.
+  document_filename String?                @db.VarChar
+  /// True while the record has no PDF of its document.
+  document_missing  Boolean?
   /// False when the certificate is archived; an archived certificate accredits nothing.
   active       Boolean                         @default(true)
   /// Lines of the scope.
@@ -911,6 +919,10 @@ model QualityRegistration {
   valid_from        DateTime?                            @db.Date
   /// Last day the registration is valid; it counts as expired after this date.
   valid_until       DateTime?                            @db.Date
+  /// File name of the PDF of the document; the file itself is an attachment.
+  document_filename String?                @db.VarChar
+  /// True while the record has no PDF of its document.
+  document_missing  Boolean?
   /// Mark printed after the name of each covered parameter on the report, such as (*).
   report_mark       String?                              @db.VarChar
   /// False when the dossier is archived.

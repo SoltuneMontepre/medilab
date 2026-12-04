@@ -43,13 +43,14 @@ class TestTaxArchiving(PricingCase):
         self.assertFalse(rates.exists())
 
     def test_parameter_of_active_package_cannot_be_archived(self):
-        self.pair.action_archive()
         package = self.create_package((self.parameter, 2))
+        self.archive_in_use(self.parameter.method_ids)
 
         with self.assertRaises(UserError) as refusal:
             self.parameter.action_archive()
 
         self.assertIn(package.name, str(refusal.exception))
         package.action_archive()
+        package.regulation_id.action_archive()
         self.parameter.action_archive()
         self.assertFalse(self.parameter.active)

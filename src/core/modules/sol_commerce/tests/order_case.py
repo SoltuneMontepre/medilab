@@ -43,20 +43,21 @@ ORDER_PERMISSIONS = (
 
 
 class OrderCase(PricingCase):
-    """A priced parameter, a package of it and another parameter, a portal customer and two salespeople."""
+    """A priced parameter, a package of it and another parameter that follows a regulation on bottled water, a portal
+    customer and two salespeople."""
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         cls.other = cls.create_parameter("Cadmium (Cd)", cls.group)
         cls.other_price = cls.create_price(cls.other, 80000)
-        cls.package = cls.create_package((cls.parameter, 1), (cls.other, 1))
-        products = cls.env[MODEL_PRODUCT_TEMPLATE]
-        cls.lead_product = products.search([("parameter_id", "=", cls.parameter.id)], limit=1)
-        cls.package_product = products.search([("service_package_id", "=", cls.package.id)], limit=1)
         cls.sample_type = cls.env[MODEL_SAMPLE_TYPE].create({"name": "Bottled water", "code": "LM-QUOTE"})
         cls.offer(cls.parameter, cls.sample_type)
         cls.offer(cls.other, cls.sample_type)
+        cls.package = cls.create_package((cls.parameter, 1), (cls.other, 1), sample_type=cls.sample_type)
+        products = cls.env[MODEL_PRODUCT_TEMPLATE]
+        cls.lead_product = products.search([("parameter_id", "=", cls.parameter.id)], limit=1)
+        cls.package_product = products.search([("service_package_id", "=", cls.package.id)], limit=1)
         cls.accredit(cls.method, cls.parameter | cls.other, cls.sample_type)
         cls.customer = cls.env["res.partner"].create(
             {"name": "Cong ty Nuoc Sach", "is_company": True, "street": "12 Nguyen Hue", "city": "Ho Chi Minh"}

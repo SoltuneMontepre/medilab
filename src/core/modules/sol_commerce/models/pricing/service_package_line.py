@@ -62,6 +62,10 @@ class ServicePackageLine(models.Model, ServicePackageLineBase):
         lines.package_id._sync_catalog_product()
         return lines
 
+    @api.constrains("package_id", "parameter_id")
+    def _check_regulation_limits(self):
+        self.package_id._check_regulation_limits()
+
     def write(self, vals):
         packages = self.package_id
         result = super().write(vals)

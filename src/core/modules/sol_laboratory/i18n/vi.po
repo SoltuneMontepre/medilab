@@ -5413,6 +5413,7 @@ msgstr "Trạng Thái Lần Chạy Cuối"
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_folder_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_editing_session__last_saved_at
 msgid "Last Saved"
 msgstr "Lưu lần cuối"
 
@@ -9494,11 +9495,6 @@ msgstr "Phiên bản đã lưu"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.laboratory_editor_page
 msgid "Saved to MediLab."
 msgstr "Đã lưu vào MediLab."
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_editing_session__last_saved_at
-msgid "Last Saved"
-msgstr "Lưu lần cuối"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -23723,8 +23719,6 @@ msgstr "<span class=\"badge rounded-pill text-bg-danger\" invisible=\"overrun_st
 msgid "Behind schedule, with no estimated end time."
 msgstr "Trễ tiến độ, chưa có giờ kết thúc dự kiến."
 
-
-
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
@@ -24266,3 +24260,46 @@ msgstr "Thời điểm đọc trên cổng thông tin"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
 msgid "Unread"
 msgstr "Chưa đọc"
+
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__document_filename
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_legal_record_file_mixin__document_filename
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_quality_registration__document_filename
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__document_filename
+msgid "Document File Name"
+msgstr "Tên file văn bản"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__document_missing
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_legal_record_file_mixin__document_missing
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_quality_registration__document_missing
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__document_missing
+msgid "Document Missing"
+msgstr "Thiếu file văn bản"
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_legal_record_file_mixin
+msgid "Legal Record File"
+msgstr "File hồ sơ pháp lý"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_search
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_quality_registration_search
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_regulation_search
+msgid "Missing File"
+msgstr "Thiếu file"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/mixins/legal_record_file_mixin.py:0
+msgid "The document of %s must be a PDF file."
+msgstr "Văn bản của %s phải là file PDF."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_quality_registration_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_regulation_form
+msgid ""
+"The document's PDF is missing. The laboratory may not work under a document "
+"it cannot show: upload the file."
+msgstr "Hồ sơ này chưa có file PDF. Phòng thí nghiệm không được hoạt động theo một văn bản không xuất trình được: hãy tải file lên."
+

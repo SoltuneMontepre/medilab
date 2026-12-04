@@ -49,7 +49,7 @@ class Catalog(http.Controller):
                 "name": name or "",
                 "price_min": price_min or "",
                 "price_max": price_max or "",
-                "cart_quantity": int(sum(self._cart()._catalog_lines().mapped("product_uom_qty"))),
+                **self._cart_summary(),
             },
         )
 
@@ -59,23 +59,27 @@ class Catalog(http.Controller):
         if not product.sale_ok or not product.service_package_id or not product._customer_can_order():
             return request.redirect(CATALOG_PATH)
         cart_line = self._cart_package_line(product, line)
-        offer = product._catalog_offer()
-        extras = product._package_extras()
-        chosen = cart_line._package_parameter_ids() if cart_line else None
-        added = extras.filtered(lambda extra: extra.parameter_id in chosen) if chosen is not None else extras.browse()
         return request.render(
             "sol_commerce.catalog_package_page",
             {
                 "product": product,
-                "offer": offer,
-                "extras": extras - added,
-                "added": added,
+                "offer": product._catalog_offer(),
+                "sample_types": product._orderable_sample_types(request_env().user.partner_id),
                 "cart_line": cart_line,
-                "chosen": chosen,
+                "chosen": cart_line._package_parameter_ids() if cart_line else None,
                 "error": pop_error(),
-                "cart_quantity": int(sum(self._cart()._catalog_lines().mapped("product_uom_qty"))),
+                **self._cart_summary(),
             },
         )
+
+    def _cart_summary(self):
+        """What the Cart button says: how many items the cart holds and their total excluding VAT."""
+        cart = self._cart()
+        return {
+            "cart_quantity": int(sum(cart._catalog_lines().mapped("product_uom_qty"))),
+            "cart_total": cart.catalog_total,
+            "cart_currency": cart.currency_id or request_env().company.currency_id,
+        }
 
     def _cart_package_line(self, product, line_id):
         """The cart's line of the package the customer is changing; empty when they are adding it."""
@@ -104,7 +108,7 @@ class Catalog(http.Controller):
                 self._cart().change_catalog_package(cart_line, self._quantity(quantity), parameters)
                 return request.redirect(CART_PATH)
             self._get_or_create_cart().add_catalog_product(
-                product, self._quantity(quantity), parameters, sample_type, sample_type_required=parameters is None
+                product, self._quantity(quantity), parameters, sample_type, sample_type_required=True
             )
         except UserError as error:
             back = f"{CATALOG_PATH}/packages/{product.id}" if parameters is not None else CATALOG_PATH

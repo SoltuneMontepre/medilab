@@ -174,6 +174,7 @@ from . import (
     test_languages,
     test_last_place_races,
     test_legacy_task_links,
+    test_legal_record_file,
     test_location_bookings,
     test_locations,
     test_locations_in_testing,

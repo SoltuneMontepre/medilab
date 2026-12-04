@@ -350,7 +350,8 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
 
     def _repeat(self, original):
         """Give a reordered line the sample type and, for a package, the parameters of the line it repeats, as far as
-        they can still be ordered; a sample type that cannot is filled in only when one applies."""
+        they can still be ordered; a sample type that cannot is filled in only when one applies. A parameter the
+        repeated line held outside its package becomes a line of its own on the same sample type."""
         self.ensure_one()
         line = self.sudo()
         original = original.sudo()
@@ -359,9 +360,20 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
         else:
             line._preselect_sample_type()
         if original.linked_line_ids and line._package_of():
-            sold = original.linked_line_ids.product_id.product_tmpl_id.filtered("sale_ok").parameter_id
-            if sold:
-                line._set_package_parameters(sold)
+            products = original.linked_line_ids.product_id.product_tmpl_id.filtered("sale_ok")
+            own = line._package_of().line_ids.parameter_id
+            kept = products.parameter_id & own
+            if kept:
+                line._set_package_parameters(kept)
+            for product in products.filtered(lambda product: product.parameter_id not in own):
+                if not product._customer_can_order():
+                    continue
+                choices = product._orderable_sample_types(line.order_id.partner_id)
+                line.order_id.add_catalog_product(
+                    product,
+                    line.product_uom_qty,
+                    sample_type=line.sample_type_id if line.sample_type_id in choices else None,
+                )
 
     def _check_ways_can_be_sent(self):
         """Refuse sending while a parameter has no way of testing or its way can no longer be offered."""

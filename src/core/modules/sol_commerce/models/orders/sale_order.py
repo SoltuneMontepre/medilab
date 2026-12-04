@@ -3,7 +3,7 @@ from datetime import timedelta
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Command
 from odoo.tools import email_normalize, format_list
 
@@ -697,10 +697,24 @@ class SaleOrder(models.Model, SaleOrderBase):
         # The latest payment deadline the order allows; False when only the configured days limit it.
         return False
 
+    def _package_regulation(self, lines, position, sample_type):
+        """The one regulation the packages among the lines tested on the sample at the position follow, when it can be
+        chosen today for the sample type; none otherwise, so Sales chooses."""
+        tested = lines.filtered(lambda line: int(line.product_uom_qty) >= position)
+        regulation = tested.product_id.product_tmpl_id.sudo().service_package_id.regulation_id
+        if len(regulation) != 1:
+            return regulation.browse()
+        try:
+            regulation._check_selectable(sample_type)
+        except ValidationError:
+            return regulation.browse()
+        return regulation
+
     def _assign_samples(self):
         """Give the order as many samples of each sample type as the largest quantity ordered on it, each named after
         the type until Sales names it, and put each line on the first one; a sample's physical state is recorded at
-        handover. Samples beyond that number, or of a sample type no line has any more, are removed."""
+        handover. A new sample takes the regulation of the packages tested on it when they follow one regulation that
+        can be chosen today. Samples beyond that number, or of a sample type no line has any more, are removed."""
         self.ensure_one()
         lines = self._catalog_lines().filtered("sample_type_id")
         samples = self.env[MODEL_ORDER_SAMPLE].sudo()
@@ -721,6 +735,7 @@ class SaleOrder(models.Model, SaleOrderBase):
                         ),
                         "sample_type_id": sample_type.id,
                         "sequence": 10 * number,
+                        "regulation_id": self._package_regulation(typed, number, sample_type).id,
                     }
                 )
             first = existing[:1]
