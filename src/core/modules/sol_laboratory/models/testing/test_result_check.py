@@ -37,6 +37,10 @@ class TestResultCheck(models.Model, TestResultCheckBase):
         check_warning = fields.Text(string="Sent With Warning", readonly=True, copy=False, translate=True)
         # Why the sanity check finds the value unusual now, shown to the tester before sending; empty once it is sent.
         check_preview = fields.Text(string="Warning", compute="_compute_check_preview")
+        # The copied regulation limit as one line, such as "≤ 0.01 mg/L" or "6.5 – 8.5"; empty without one.
+        limit_display = fields.Char(string="Regulation Limit", compute="_compute_limit_display")
+        # True when the value is beyond the copied limit, or the result is assessed as fail.
+        outside_limit = fields.Boolean(compute="_compute_outside_limit")
 
     @api.depends("value", "value_text", "value_decimals", "status", "parameter_method_id", "sample_type_id")
     @api.depends_context("lang")
@@ -44,6 +48,30 @@ class TestResultCheck(models.Model, TestResultCheckBase):
         for result in self:
             warnings = result._check_warnings() if result.status == STATE_NONE else []
             result.check_preview = "\n".join(warnings) or False
+
+    @api.depends(
+        "limit_min_set", "limit_max_set", "limit_min", "limit_max", "limit_decimals", "limit_text", "limit_unit_id"
+    )
+    @api.depends_context("lang")
+    def _compute_limit_display(self):
+        for result in self:
+            digits = result.limit_decimals
+            low, high = (formatLang(self.env, value, digits=digits) for value in (result.limit_min, result.limit_max))
+            if result.limit_min_set and result.limit_max_set:
+                limit = f"{low} – {high}"
+            elif result.limit_max_set:
+                limit = f"≤ {high}"
+            elif result.limit_min_set:
+                limit = f"≥ {low}"
+            else:
+                limit = result.limit_text or ""
+            unit = result.sudo().limit_unit_id.name if limit and not result.limit_text else ""
+            result.limit_display = " ".join(filter(None, (limit, unit))) or False
+
+    @api.depends("value", "value_text", "conclusion", "limit_min", "limit_max", "limit_unit_id", "unit_id")
+    def _compute_outside_limit(self):
+        for result in self:
+            result.outside_limit = result.conclusion == "fail" or bool(result._outside_limits())
 
     def _send_from_portal(self):
         self._save_check_warning()

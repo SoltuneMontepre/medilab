@@ -169,8 +169,16 @@
                                     />
                                     <field
                                         name="result_display"
+                                        decoration-danger="result_outside_limit"
+                                        decoration-bf="result_outside_limit"
                                         groups="sol_laboratory.group_permission_test_result_read_all"
                                     />
+                                    <field
+                                        name="result_limit"
+                                        string="Limit"
+                                        groups="sol_laboratory.group_permission_test_result_read_all"
+                                    />
+                                    <field name="result_outside_limit" column_invisible="1" />
                                 </list>
                             </field>
                         </page>

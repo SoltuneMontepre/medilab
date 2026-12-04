@@ -8296,6 +8296,8 @@ msgstr "Phép Đo"
 
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_regulation_limit
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__limit_display
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__result_limit
 msgid "Regulation Limit"
 msgstr "Giới Hạn Quy Chuẩn"
 
@@ -13154,6 +13156,8 @@ msgstr "Đã bị thay thế"
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__limit_text
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Limit"
 msgstr "Giới hạn"
 
@@ -22852,3 +22856,18 @@ msgstr "Rút lại"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
 msgid "Take this result back to draft?"
 msgstr "Đưa kết quả này về bản nháp?"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__outside_limit
+msgid "Outside Limit"
+msgstr "Ngoài giới hạn"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__result_outside_limit
+msgid "Result Outside Limit"
+msgstr "Kết quả ngoài giới hạn"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "Outside the regulation limit"
+msgstr "Ngoài giới hạn quy chuẩn"

@@ -9,9 +9,11 @@
                 <field name="parameter_id" />
                 <field name="version" optional="show" />
                 <field name="is_replaced" column_invisible="1" />
-                <field name="value_display" />
+                <field name="value_display" decoration-danger="outside_limit" decoration-bf="outside_limit" />
                 <field name="unit_id" />
-                <field name="conclusion" />
+                <field name="limit_display" string="Limit" optional="show" />
+                <field name="outside_limit" column_invisible="1" />
+                <field name="conclusion" decoration-danger="conclusion == 'fail'" />
                 <field name="is_reported" optional="show" />
                 <field name="entered_by_id" />
                 <field name="entered_at" optional="show" />
@@ -170,6 +172,9 @@
                             </div>
                             <field name="rejected_at" class="text-muted" />
                             <field name="rejection_reason" class="d-block" />
+                        </div>
+                        <div class="alert alert-danger mb-0" role="alert" invisible="not outside_limit">
+                            Outside the regulation limit <field name="limit_display" class="d-inline" />
                         </div>
                         <div class="o_test_result_conclusion" invisible="not regulation_id or not comparison_requested">
                             <label for="conclusion" />

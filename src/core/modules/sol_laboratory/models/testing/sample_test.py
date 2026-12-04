@@ -107,6 +107,10 @@ class SampleTest(models.Model, SampleTestBase):
         way_id = fields.Many2one(MODEL_PARAMETER_METHOD, string="Way of Testing", compute="_compute_way_id")
         # The latest result's value with its unit; empty before a result is entered.
         result_display = fields.Char(string="Result", compute="_compute_result_display")
+        # The regulation limit the latest result is compared with; empty without one.
+        result_limit = fields.Char(string="Regulation Limit", compute="_compute_result_display")
+        # True when the latest result is outside its regulation limit.
+        result_outside_limit = fields.Boolean(compute="_compute_result_display")
         # Why the test was cancelled, such as the parameter cannot be tested on this sample.
         cancel_reason = fields.Text(readonly=True, copy=False)
         # Head of department who cancelled the test.
@@ -288,12 +292,17 @@ class SampleTest(models.Model, SampleTestBase):
         for test in self:
             test.way_id = test.parameter_method_id or test.parameter_id._default_way(test.sudo().sample_id.sample_type_id)
 
-    @api.depends("result_ids.value_display", "result_ids.is_replaced", "unit_id")
+    @api.depends(
+        "result_ids.value_display", "result_ids.is_replaced", "result_ids.limit_display", "result_ids.outside_limit"
+    )
     def _compute_result_display(self):
         for test in self:
             result = test.result_ids.filtered(lambda line: not line.is_replaced)[:1]
             value = result.value_display
-            test.result_display = value and " ".join(filter(None, (value, result.unit_id.name or test.unit_id.name)))
+            unit = not result.value_text and (result.unit_id.name or test.unit_id.name)
+            test.result_display = value and " ".join(filter(None, (value, unit)))
+            test.result_limit = result.limit_display
+            test.result_outside_limit = result.outside_limit
 
     @api.depends("parameter_method_id", "sample_id.sample_type_id")
     def _compute_unit(self):
