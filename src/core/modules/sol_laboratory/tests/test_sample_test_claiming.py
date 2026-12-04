@@ -40,7 +40,7 @@ class TestSampleTestClaiming(SchedulingCase):
         task = self.testing_task(self.test)
         self.as_tester(self.tester).action_claim_testing_task()
 
-        with self.assertRaises(UserError):
+        with self.assertRaisesRegex(UserError, "already claimed"):
             self.as_tester(self.other_tester).action_claim_testing_task()
         self.assertEqual(task.assignee_id, self.tester)
 
@@ -74,13 +74,6 @@ class TestSampleTestClaiming(SchedulingCase):
             with self.assertRaisesRegex(ValidationError, "already has an open testing task"):
                 create()
         self.assertEqual(self.env[MODEL_TASK]._system_tasks_of(self.test, TESTING_ACTION), task)
-
-    def test_a_second_tester_is_told_the_test_is_already_claimed(self):
-        self.testing_task(self.test)
-        self.as_tester(self.tester).action_claim_testing_task()
-
-        with self.assertRaisesRegex(UserError, "already claimed"):
-            self.as_tester(self.other_tester).action_claim_testing_task()
 
     def test_a_finished_testing_task_lets_the_test_open_the_next_one(self):
         task = self.testing_task(self.test)
