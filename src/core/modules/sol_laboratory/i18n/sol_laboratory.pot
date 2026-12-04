@@ -1098,18 +1098,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-msgid ""
-"<span>Check this value before sending it; you may still send it.</span>"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
 msgid "<span>Rejected by</span>"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-msgid "<span>Sent with a warning:</span>"
 msgstr ""
 
 #. module: sol_laboratory
@@ -3642,6 +3631,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__booking_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_id
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_testing_statistic__kind__booking
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
 msgid "Booking"
 msgstr ""
 
@@ -7566,6 +7556,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__ends_at
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__ends_at
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_ends_at
 msgid "End"
 msgstr ""
 
@@ -9672,6 +9663,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__code
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Lab Code"
 msgstr ""
 
@@ -10183,6 +10175,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__limit_text
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Limit"
 msgstr ""
 
@@ -16306,6 +16300,8 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_regulation_limit
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__limit_display
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__result_limit
 msgid "Regulation Limit"
 msgstr ""
 
@@ -16728,6 +16724,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_committed_date_change__request_id
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Request"
 msgstr ""
 
@@ -16829,6 +16826,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__result_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__result_display
 msgid "Result"
 msgstr ""
 
@@ -17425,6 +17423,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_home_dispatches
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_calendar
 msgid "Sample Tests"
 msgstr ""
 
@@ -18367,6 +18366,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_starts_at
 msgid "Start"
 msgstr ""
 
@@ -18857,6 +18857,8 @@ msgstr ""
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.actions.report,name:sol_laboratory.action_report_test_report
 #: model:ir.model,name:sol_laboratory.model_medilab_test_report
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__report_id
 msgid "Test Report"
 msgstr ""
 
@@ -18895,12 +18897,15 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_test_reports
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_search
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__request_id
 msgid "Test Request"
 msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_test_request
 #: model:ir.ui.menu,name:sol_laboratory.menu_test_request
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_calendar
 msgid "Test Requests"
 msgstr ""
 
@@ -19065,6 +19070,8 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__test_ids
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__test_ids
 msgid "Tests"
 msgstr ""
 
@@ -19353,6 +19360,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/sample.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 msgid ""
 "The customer must sign the handover record for each sample before printing "
 "its label."
@@ -21851,6 +21859,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_outsource__parameter_method_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__parameter_method_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__way_id
 msgid "Way of Testing"
 msgstr ""
 
@@ -22366,4 +22375,162 @@ msgstr ""
 #. module: sol_laboratory
 #: model:mail.template,subject:sol_laboratory.mail_template_task_reminder
 msgid "{{ object.name }}"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "Cancel this booking? Its sample test goes back to the plan to be booked again."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "e.g. 2 bottles of 1 L"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "e.g. whole bottle"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "e.g. 1 L glass bottle"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
+msgid "Awaiting Samples"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_print_labels
+msgid "Can Print Labels"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__label_ready
+msgid "Label Ready"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "Print Label"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "Waiting for"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "to receive the sample."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__awaiting_handover
+msgid "Awaiting Handover"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__delivering_to
+msgid "Delivering To"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+msgid "Review Results"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form_details
+msgid "Report Made Out To"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "Retract"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "Take this result back to draft?"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__outside_limit
+msgid "Outside Limit"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__result_outside_limit
+msgid "Result Outside Limit"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_deadline_calendar
+msgid "Deadlines"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "Enter Retest"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__can_retest
+msgid "Can Retest"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "Reassign"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__retest_task_id
+msgid "Retest Task"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
+msgid "%(low)s – %(high)s%(unit)s"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__usual_range
+msgid "Usual Range"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__outside_usual_range
+msgid "Outside Usual Range"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "Retest assigned to"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__retest_assignee_id
+msgid "Retest Assigned To"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_reassign.py:0
+msgid "%(task)s goes to %(holder)s."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_person_id
+msgid "Booked By"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_status
+msgid "Booking Status"
 msgstr ""

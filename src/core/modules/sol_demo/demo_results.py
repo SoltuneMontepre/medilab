@@ -210,6 +210,8 @@ def _enter(env, user, test, conclusion: str | None = None, **values):
     if task and task.assignee_id != person:
         task.write({"assignee_id": person.id, "reassign_reason": "Measured by another person."})
     result = env[MODEL_TEST_RESULT].with_user(user).create({"sample_test_id": test.id, **values})
+    if result.can_book_machine and result.available_machine_ids:
+        result._book_machine(result.available_machine_ids[:1])
     if conclusion and result.comparison_requested:
         result.conclusion = conclusion
     return result

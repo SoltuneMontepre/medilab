@@ -133,7 +133,11 @@ class TaskReassign(models.TransientModel, TaskReassignBase):
             "tag": "display_notification",
             "params": {
                 "type": "success",
-                "message": self.env._("%(count)s tasks go to %(holder)s.", count=len(self.task_ids), holder=holder),
+                "message": (
+                    self.env._("%(task)s goes to %(holder)s.", task=self.task_ids.display_name, holder=holder)
+                    if len(self.task_ids) == 1
+                    else self.env._("%(count)s tasks go to %(holder)s.", count=len(self.task_ids), holder=holder)
+                ),
                 "next": {"type": "ir.actions.act_window_close"},
             },
         }

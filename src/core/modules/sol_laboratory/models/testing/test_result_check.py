@@ -37,6 +37,15 @@ class TestResultCheck(models.Model, TestResultCheckBase):
         check_warning = fields.Text(string="Sent With Warning", readonly=True, copy=False, translate=True)
         # Why the sanity check finds the value unusual now, shown to the tester before sending; empty once it is sent.
         check_preview = fields.Text(string="Warning", compute="_compute_check_preview")
+        # The copied regulation limit as one line, such as "≤ 0.01 mg/L" or "6.5 – 8.5"; empty without one.
+        limit_display = fields.Char(string="Regulation Limit", compute="_compute_limit_display")
+        # The range the approved results of the way of testing on the sample type usually fall in, the mean plus or
+        # minus the allowed standard deviations, with how many results it is drawn from; empty with too few results.
+        usual_range = fields.Char(compute="_compute_usual_range")
+        # True when the numeric value is outside the usual range.
+        outside_usual_range = fields.Boolean(compute="_compute_usual_range")
+        # True when the value is beyond the copied limit, or the result is assessed as fail.
+        outside_limit = fields.Boolean(compute="_compute_outside_limit")
 
     @api.depends("value", "value_text", "value_decimals", "status", "parameter_method_id", "sample_type_id")
     @api.depends_context("lang")
@@ -44,6 +53,30 @@ class TestResultCheck(models.Model, TestResultCheckBase):
         for result in self:
             warnings = result._check_warnings() if result.status == STATE_NONE else []
             result.check_preview = "\n".join(warnings) or False
+
+    @api.depends(
+        "limit_min_set", "limit_max_set", "limit_min", "limit_max", "limit_decimals", "limit_text", "limit_unit_id"
+    )
+    @api.depends_context("lang")
+    def _compute_limit_display(self):
+        for result in self:
+            digits = result.limit_decimals
+            low, high = (formatLang(self.env, value, digits=digits) for value in (result.limit_min, result.limit_max))
+            if result.limit_min_set and result.limit_max_set:
+                limit = f"{low} – {high}"
+            elif result.limit_max_set:
+                limit = f"≤ {high}"
+            elif result.limit_min_set:
+                limit = f"≥ {low}"
+            else:
+                limit = result.limit_text or ""
+            unit = result.sudo().limit_unit_id.name if limit and not result.limit_text else ""
+            result.limit_display = " ".join(filter(None, (limit, unit))) or False
+
+    @api.depends("value", "value_text", "conclusion", "limit_min", "limit_max", "limit_unit_id", "unit_id")
+    def _compute_outside_limit(self):
+        for result in self:
+            result.outside_limit = result.conclusion == "fail" or bool(result._outside_limits())
 
     def _send_from_portal(self):
         self._save_check_warning()
@@ -84,12 +117,30 @@ class TestResultCheck(models.Model, TestResultCheckBase):
             return []
         return [warning for warning in (self._spread_warning(), *self._limit_warnings()) if warning]
 
-    def _spread_warning(self) -> str:
-        """The warning of a value further from the mean of the approved results than the spread allowed; empty with
-        fewer approved results than the minimum to compare."""
+    @api.depends("value", "value_text", "value_decimals", "unit_id", "parameter_method_id", "sample_type_id")
+    @api.depends_context("lang")
+    def _compute_usual_range(self):
+        for result in self:
+            spread = result._spread()
+            if not spread:
+                result.usual_range = result.outside_usual_range = False
+                continue
+            mean, allowed, _count = spread
+            digits = result.value_decimals
+            low, high = (formatLang(self.env, bound, digits=digits) for bound in (mean - allowed, mean + allowed))
+            unit = result.sudo().unit_id.name
+            result.usual_range = self.env._(
+                "%(low)s – %(high)s%(unit)s", low=low, high=high, unit=f" {unit}" if unit else ""
+            )
+            numeric = not result.value_text and result.value is not False
+            result.outside_usual_range = numeric and abs(result.value - mean) > allowed
+
+    def _spread(self):
+        """The mean of the approved results of the way of testing on the sample type, the distance from it the allowed
+        standard deviations give, and how many results there are; None with fewer than the minimum to compare."""
         result = self.sudo()
         if not result.parameter_method_id or not result.sample_type_id:
-            return ""
+            return None
         settings = self.env[MODEL_RES_CONFIG_SETTINGS]
         # The results of every customer are compared; only their mean and count are shown.
         approved = result.search_fetch(
@@ -102,19 +153,26 @@ class TestResultCheck(models.Model, TestResultCheckBase):
             ["value"],
         )
         if len(approved) < max(settings._get_parameter("result_check_minimum_count"), 2):
-            return ""
+            return None
         values = approved.mapped("value")
-        mean = statistics.fmean(values)
         deviations = settings._get_parameter("result_check_deviations")
-        if abs(self.value - mean) <= deviations * statistics.stdev(values):
+        return statistics.fmean(values), deviations * statistics.stdev(values), len(values)
+
+    def _spread_warning(self) -> str:
+        """The warning of a value further from the mean of the approved results than the spread allowed; empty with
+        fewer approved results than the minimum to compare."""
+        spread = self._spread()
+        if not spread or abs(self.value - spread[0]) <= spread[1]:
             return ""
+        mean, _allowed, count = spread
+        deviations = self.env[MODEL_RES_CONFIG_SETTINGS]._get_parameter("result_check_deviations")
         return self.env._(
             "%(value)s is more than %(deviations)s standard deviations from %(mean)s, the mean of the %(count)s "
             "approved results of this way of testing on this sample type.",
             value=self._shown_value(),
             deviations=plain_number(self.env, deviations),
             mean=self._with_unit(mean, self.value_decimals, self.unit_id),
-            count=len(values),
+            count=count,
         )
 
     def _limit_warnings(self) -> list[str]:

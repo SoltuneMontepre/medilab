@@ -41,15 +41,6 @@
                         groups="sol_laboratory.group_permission_laboratory_folder_edit_all"
                     />
                     <button
-                        name="action_archive_folder"
-                        type="object"
-                        string="Archive"
-                        class="btn-secondary"
-                        invisible="status == 'archived'"
-                        groups="sol_laboratory.group_permission_laboratory_folder_edit_all"
-                        confirm="The folder becomes read only for good and keeps its files until its retention date. Only its members can still be removed. Archive it?"
-                    />
-                    <button
                         name="action_approve_retention_removal"
                         type="object"
                         string="Approve Content Removal"
@@ -57,6 +48,15 @@
                         invisible="not retention_review_required or retention_approved_at"
                         groups="sol_laboratory.group_permission_laboratory_folder_edit_all"
                         confirm="This removes eligible unsigned file content from storage while preserving version history. Signed and shared content stays available. Approve removal?"
+                    />
+                    <button
+                        name="action_archive_folder"
+                        type="object"
+                        string="Archive"
+                        class="btn-secondary"
+                        invisible="status == 'archived'"
+                        groups="sol_laboratory.group_permission_laboratory_folder_edit_all"
+                        confirm="The folder becomes read only for good and keeps its files until its retention date. Only its members can still be removed. Archive it?"
                     />
                     <field name="status" widget="statusbar" />
                 </header>
