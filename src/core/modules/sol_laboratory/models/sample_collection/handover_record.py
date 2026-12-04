@@ -51,6 +51,7 @@ class HandoverRecord(models.Model, HandoverRecordBase):
     _rec_name = "code"
     # A signed record is never edited or deleted; a correction is a new record.
     _permission_actions = ("read", "create", "edit")
+    _lock_free_buttons = ("action_download",)
     # The Medilab Mobile screen that opens it.
     _mobile_screen = "handover_record"
 
@@ -81,6 +82,10 @@ class HandoverRecord(models.Model, HandoverRecordBase):
         staff_signature_attachment_id = fields.Many2one(
             MODEL_IR_ATTACHMENT, string="Staff Signature", readonly=True, copy=False, ondelete="restrict"
         )
+        # The customer's signature image, as the form shows it.
+        signature_image = fields.Binary(string="Signature", compute="_compute_signature_images")
+        # The staff member's signature image, as the form shows it.
+        staff_signature_image = fields.Binary(string="Staff Signature", compute="_compute_signature_images")
         # The signed-in phone the customer signed on; a phone is never deleted.
         signed_device_id = fields.Many2one(
             MODEL_LABORATORY_DEVICE, string="Signed on Device", readonly=True, copy=False, ondelete="restrict"
@@ -140,6 +145,12 @@ class HandoverRecord(models.Model, HandoverRecordBase):
         )
         self.sample_ids = [Command.clear()] + [Command.create({"sample_id": sample.id}) for sample in samples]
 
+    @api.depends("signature_attachment_id", "staff_signature_attachment_id")
+    def _compute_signature_images(self):
+        for record in self:
+            record.signature_image = record.signature_attachment_id.raw or False
+            record.staff_signature_image = record.staff_signature_attachment_id.raw or False
+
     @api.ondelete(at_uninstall=False)
     def _unlink_except_signed_records(self):
         if any(record.status == "signed" for record in self):
@@ -152,6 +163,14 @@ class HandoverRecord(models.Model, HandoverRecordBase):
         for record in self:
             record._check_shown(preview_token)
             record._sign(signature)
+
+    def action_download(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_url",
+            "url": f"/web/content/{self.attachment_id.id}?download=true",
+            "target": "self",
+        }
 
     def _check_staff_may_sign(self):
         """Refuse having the customer sign unless the person is the staff member who took the samples, with a signature

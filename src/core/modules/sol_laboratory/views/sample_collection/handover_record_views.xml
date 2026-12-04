@@ -33,6 +33,7 @@
                         class="btn-primary"
                         invisible="status != 'draft' or not sample_ids or not id or signing_notice"
                     />
+                    <button name="action_download" type="object" string="Download PDF" invisible="not attachment_id" />
                     <field name="status" widget="statusbar" statusbar_visible="draft,signed" />
                 </header>
                 <sheet>
@@ -54,9 +55,9 @@
                             <field name="signed_at" />
                             <field name="signed_device_id" />
                             <field name="sent_at" />
-                            <field name="signature_attachment_id" />
-                            <field name="staff_signature_attachment_id" />
-                            <field name="attachment_id" />
+                            <field name="attachment_id" options="{'no_open': True}" />
+                            <field name="signature_image" widget="image" options="{'size': [0, 90]}" invisible="not signature_image" />
+                            <field name="staff_signature_image" widget="image" options="{'size': [0, 90]}" invisible="not staff_signature_image" />
                         </group>
                     </group>
                     <notebook>

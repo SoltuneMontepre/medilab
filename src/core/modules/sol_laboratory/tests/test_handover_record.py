@@ -1,3 +1,4 @@
+from lxml import etree
 from psycopg2 import IntegrityError
 
 from odoo.exceptions import AccessError, UserError
@@ -141,12 +142,51 @@ class TestHandoverRecord(RequestCase):
             line.quantity = "1 bottle"
             line.condition = "good"
 
-    def test_the_files_of_a_signed_record_cannot_be_replaced(self):
+    def test_the_files_of_a_signed_record_cannot_be_replaced_or_deleted(self):
         sign_shown(self.record, b"signature-bytes")
 
-        for attachment in self.record.attachment_id | self.record.signature_attachment_id:
-            with self.subTest(attachment=attachment.name), self.assertRaises(UserError):
-                attachment.with_user(self.editor).write({"raw": b"forged"})
+        record = self.record
+        for attachment in record.attachment_id | record.signature_attachment_id | record.staff_signature_attachment_id:
+            with self.subTest(attachment=attachment.name):
+                with self.assertRaises(UserError):
+                    attachment.with_user(self.editor).write({"raw": b"forged"})
+                with self.assertRaises(UserError):
+                    attachment.with_user(self.editor).unlink()
+
+    def test_the_form_shows_the_records_files_without_opening_them(self):
+        view = self.env[MODEL_HANDOVER_RECORD].with_user(self.editor).get_view(view_type="form")
+        arch = etree.fromstring(view["arch"])
+        shown = {field.get("name"): field for field in arch.iter("field")}
+
+        self.assertIn("'no_open': True", shown["attachment_id"].get("options") or "")
+        for name in ("signature_image", "staff_signature_image"):
+            self.assertEqual(shown[name].get("widget"), "image")
+        self.assertNotIn("signature_attachment_id", shown)
+        self.assertNotIn("staff_signature_attachment_id", shown)
+        download = arch.find("header/button[@name='action_download']")
+        assert download is not None
+        # Downloading changes nothing, so it stays offered while someone else edits the record.
+        self.assertEqual(download.get("invisible"), "not attachment_id")
+
+    def test_a_signed_record_downloads_its_pdf(self):
+        sign_shown(self.record, b"signature-bytes")
+
+        action = self.record.with_user(self.editor).action_download()
+
+        self.assertEqual(action["type"], "ir.actions.act_url")
+        self.assertEqual(action["url"], f"/web/content/{self.record.attachment_id.id}?download=true")
+
+    def test_the_form_shows_both_signatures_as_images(self):
+        record = self.record.with_user(self.editor)
+        self.assertFalse(record.signature_image)
+        self.assertFalse(record.staff_signature_image)
+
+        sign_shown(self.record, SIGNATURE_PNG)
+        record.invalidate_recordset()
+
+        self.assertEqual(bytes(record.signature_image), SIGNATURE_PNG)
+        staff_image = bytes(self.record.received_by_id._signing_image().raw)
+        self.assertEqual(bytes(record.staff_signature_image), staff_image)
 
     def test_signing_keeps_the_staff_members_signature_and_prints_both(self):
         sign_shown(self.record, SIGNATURE_PNG)
