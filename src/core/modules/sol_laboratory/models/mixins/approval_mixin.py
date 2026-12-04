@@ -107,7 +107,7 @@ class ApprovalMixin(models.AbstractModel, ApprovalMixinBase):
         if not ((reason or "").strip()):
             raise UserError(self.env._("A rejection needs a reason."))
         self._approval_record(level, DECISION_REJECTED, reason)
-        self._audit("reject", f"{level.name}: {reason}")
+        self._audit("reject", f"{level.name}, version {self.document_version}: {reason}")
         self.sudo()._approval_set_state(STATE_REJECTED)
         self._approval_notify_rejected(reason)
 

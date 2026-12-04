@@ -9614,12 +9614,15 @@ msgstr "Chỉ Tiêu"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_test_reports
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_search
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__request_id
 msgid "Test Request"
 msgstr "Yêu Cầu Thử Nghiệm"
 
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_test_request
 #: model:ir.ui.menu,name:sol_laboratory.menu_test_request
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_calendar
 msgid "Test Requests"
 msgstr "Yêu Cầu Thử Nghiệm"
 
@@ -13679,6 +13682,7 @@ msgstr "Nhân Viên Giao Nhận Mẫu"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_home_dispatches
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_calendar
 msgid "Sample Tests"
 msgstr "Chỉ Tiêu Của Mẫu"
 
@@ -14021,6 +14025,8 @@ msgstr "Ký phiếu kết quả"
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.actions.report,name:sol_laboratory.action_report_test_report
 #: model:ir.model,name:sol_laboratory.model_medilab_test_report
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__report_id
 msgid "Test Report"
 msgstr "Phiếu Kết Quả"
 
@@ -18793,6 +18799,7 @@ msgstr "Số giờ đặt máy"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__booking_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_id
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_testing_statistic__kind__booking
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
 msgid "Booking"
 msgstr "Đặt máy"
 
@@ -18910,17 +18917,6 @@ msgstr ""
 msgid "%(value)s is within %(margin)s%% of the regulation limit %(limit)s."
 msgstr ""
 "%(value)s nằm trong khoảng %(margin)s%% của giới hạn quy chuẩn %(limit)s."
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-msgid "<span>Check this value before sending it; you may still send it.</span>"
-msgstr ""
-"<span>Kiểm tra lại giá trị này trước khi gửi; bạn vẫn có thể gửi.</span>"
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-msgid "<span>Sent with a warning:</span>"
-msgstr "<span>Đã gửi kèm cảnh báo:</span>"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,help:sol_laboratory.field_res_config_settings__result_check_minimum_count
@@ -22868,6 +22864,42 @@ msgid "Result Outside Limit"
 msgstr "Kết quả ngoài giới hạn"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_deadline_calendar
+msgid "Deadlines"
+msgstr "Hạn chót"
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-msgid "Outside the regulation limit"
-msgstr "Ngoài giới hạn quy chuẩn"
+msgid "Enter Retest"
+msgstr "Nhập kết quả thử lại"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__can_retest
+msgid "Can Retest"
+msgstr "Có thể thử lại"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "Reassign"
+msgstr "Giao lại"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__retest_task_id
+msgid "Retest Task"
+msgstr "Công việc thử lại"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
+msgid "%(low)s – %(high)s%(unit)s"
+msgstr "%(low)s – %(high)s%(unit)s"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__usual_range
+msgid "Usual Range"
+msgstr "Khoảng thường gặp"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__outside_usual_range
+msgid "Outside Usual Range"
+msgstr "Ngoài khoảng thường gặp"

@@ -35,6 +35,22 @@
             <form create="0" delete="0" duplicate="0">
                 <header>
                     <button
+                        name="action_retest"
+                        type="object"
+                        string="Enter Retest"
+                        class="btn-primary"
+                        invisible="not can_retest"
+                        groups="sol_laboratory.group_permission_test_result_create_all"
+                    />
+                    <button
+                        name="action_reassign_retest"
+                        type="object"
+                        string="Reassign"
+                        class="btn-primary"
+                        invisible="not retest_task_id"
+                        groups="sol_laboratory.group_permission_task_edit_all,sol_laboratory.group_permission_task_edit_own_department"
+                    />
+                    <button
                         name="action_request_sign"
                         type="object"
                         string="Send for Approval"
@@ -89,6 +105,35 @@
                     <field name="status" widget="statusbar" statusbar_visible="none,requested,approved" />
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button
+                            name="action_open_booking"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-calendar"
+                            string="Booking"
+                            invisible="not booking_id"
+                            groups="sol_laboratory.group_permission_machine_booking_read_all,sol_laboratory.group_permission_machine_booking_read_own_department"
+                        />
+                        <button
+                            name="action_open_request"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-flask"
+                            string="Test Request"
+                            invisible="status != 'approved' or not request_id"
+                            groups="sol_laboratory.group_permission_test_request_read_all"
+                        />
+                        <button
+                            name="action_open_report"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-file-text-o"
+                            string="Test Report"
+                            invisible="status != 'approved' or not report_id"
+                            groups="sol_laboratory.group_permission_test_report_read_all"
+                        />
+                    </div>
                     <div class="oe_title o_test_result_head" invisible="not id">
                         <h1><field name="display_name" /></h1>
                         <div class="o_test_result_meta">
@@ -153,17 +198,36 @@
                                 class="btn-secondary btn-sm"
                             />
                         </div>
-                        <div class="o_test_result_display" invisible="not id">
-                            <label for="value_display" />
-                            <field name="value_display" />
-                        </div>
-                        <div class="alert alert-warning mb-0" role="alert" invisible="not check_preview">
-                            <span>Check this value before sending it; you may still send it.</span>
-                            <field name="check_preview" class="d-block" />
-                        </div>
-                        <div class="alert alert-warning mb-0" role="alert" invisible="not check_warning">
-                            <span>Sent with a warning:</span>
-                            <field name="check_warning" class="d-block" />
+                        <div class="o_test_result_inputs o_test_result_display" invisible="not id">
+                            <div>
+                                <label for="value_display" />
+                                <field
+                                    name="value_display"
+                                    decoration-danger="outside_limit"
+                                    decoration-warning="outside_usual_range and not outside_limit"
+                                    decoration-success="limit_display and not outside_limit and not outside_usual_range"
+                                    decoration-bf="1"
+                                />
+                            </div>
+                            <div invisible="not usual_range">
+                                <label for="usual_range" />
+                                <field
+                                    name="usual_range"
+                                    decoration-warning="outside_usual_range"
+                                    decoration-bf="outside_usual_range"
+                                />
+                            </div>
+                            <div invisible="not limit_display">
+                                <label for="limit_display" />
+                                <field
+                                    name="limit_display"
+                                    decoration-danger="outside_limit"
+                                    decoration-success="not outside_limit"
+                                    decoration-bf="outside_limit"
+                                />
+                            </div>
+                            <field name="outside_usual_range" invisible="1" />
+                            <field name="outside_limit" invisible="1" />
                         </div>
                         <div class="alert alert-danger mb-0" role="alert" invisible="status != 'rejected'">
                             <div class="d-flex flex-wrap align-items-baseline gap-1">
@@ -172,9 +236,6 @@
                             </div>
                             <field name="rejected_at" class="text-muted" />
                             <field name="rejection_reason" class="d-block" />
-                        </div>
-                        <div class="alert alert-danger mb-0" role="alert" invisible="not outside_limit">
-                            Outside the regulation limit <field name="limit_display" class="d-inline" />
                         </div>
                         <div class="o_test_result_conclusion" invisible="not regulation_id or not comparison_requested">
                             <label for="conclusion" />
