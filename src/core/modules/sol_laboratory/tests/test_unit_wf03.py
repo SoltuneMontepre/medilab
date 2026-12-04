@@ -99,6 +99,13 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
         wizard.assignee_id = assignee
         return wizard.save().action_confirm()
 
+    def assignment(self, reader):
+        """The tester, assigner and reason of the last move the form of the test shows the reader, read afresh as a new
+        request reads them."""
+        self.env.invalidate_all()
+        test = self.as_person(self.test, reader)
+        return test.tester_id, test.testing_assigned_by_id, test.testing_reassign_reason
+
     def booked(self, test=None, person=None):
         """The scheduled booking of a test of the person, the tester by default."""
         test = test or self.test
@@ -231,7 +238,7 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
             task, department_id=self.department.id, assignee_id=self.other_tester.id, reason="Cuong is on leave"
         ).action_confirm()
 
-        self.assertEqual(result["params"]["message"], f"1 tasks go to {self.other_tester.name}.")
+        self.assertEqual(result["params"]["message"], f"{task.display_name} goes to {self.other_tester.name}.")
         self.assertEqual(
             (task.status, task.assignee_id, task.assigned_by_id, task.reassign_reason),
             ("assigned", self.other_tester, self.head, "Cuong is on leave"),
@@ -241,6 +248,73 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
         messages, partners = self.notices(ASSIGNED_EVENT, task)
         self.assertEqual(partners, self.other_tester.user_id.partner_id)
         self.assertIn(f"{self.head.name} assigned you {task.name}.", messages.body or "")
+
+    def test_the_sample_test_shows_its_new_tester_who_assigned_it_and_the_reason_for_the_move(self):
+        task = self.testing_task(self.test, self.tester)
+        outsider = self.create_person("Vo Thi Hoa", self.microbiology, "hoa.vo", permissions=("sample_test.read.all",))
+
+        self.reassign(
+            task, department_id=self.department.id, assignee_id=self.other_tester.id, reason="Cuong is on leave"
+        ).action_confirm()
+
+        for reader in self.head | self.tester | self.other_tester:
+            self.assertEqual(self.assignment(reader), (self.other_tester, self.head, "Cuong is on leave"), reader.name)
+        self.assertEqual(self.assignment(outsider), (self.other_tester, self.head, False))
+
+    def test_an_assignment_without_a_reason_clears_the_reason_of_the_last_move(self):
+        task = self.testing_task(self.test, self.tester)
+        self.reassign(
+            task, department_id=self.department.id, assignee_id=False, reason="Cuong is on leave"
+        ).action_confirm()
+        self.assertEqual(self.assignment(self.head)[2], "Cuong is on leave")
+
+        self.reassign(task, department_id=self.department.id, assignee_id=self.other_tester.id).action_confirm()
+
+        self.assertFalse(task.reassign_reason)
+        self.assertEqual(self.assignment(self.head), (self.other_tester, self.head, False))
+        self.reassign(
+            task, department_id=self.department.id, assignee_id=False, reason="Dung is on leave"
+        ).action_confirm()
+
+        self.as_person(task, self.tester).action_claim()
+
+        self.assertEqual((task.assignee_id, task.reassign_reason), (self.tester, False))
+
+    def test_the_sample_test_log_records_the_move_of_its_testing_task(self):
+        task = self.testing_task(self.test, self.tester)
+        outsider = self.create_person("Vo Thi Hoa", self.microbiology, "hoa.vo", permissions=("sample_test.read.all",))
+
+        self.reassign(
+            task, department_id=self.department.id, assignee_id=self.other_tester.id, reason="Cuong is on leave"
+        ).action_confirm()
+
+        for reader in self.tester | outsider:
+            moves = self.as_person(self.test, reader).log_ids.filtered(
+                lambda entry: (entry.document_model, entry.document_id, entry.action) == (MODEL_TASK, task.id, "edit")
+            )
+            changes = moves.change_ids
+            self.assertIn(
+                (
+                    "assignee_id",
+                    f"{self.tester.name} (#{self.tester.id})",
+                    f"{self.other_tester.name} (#{self.other_tester.id})",
+                ),
+                [(change.field_name, change.old_value, change.new_value) for change in changes],
+                reader.name,
+            )
+            # The reason is free text; the form shows it only to the department's people and those who read the task.
+            self.assertNotIn("reassign_reason", changes.mapped("field_name"), reader.name)
+
+    def test_the_reassignment_notice_gives_the_reason(self):
+        tasks = self.testing_task(self.test, self.tester)
+
+        self.reassign(
+            tasks, department_id=self.department.id, assignee_id=self.other_tester.id, reason="Cuong is on leave"
+        ).action_confirm()
+
+        messages, partners = self.notices(ASSIGNED_EVENT, tasks)
+        self.assertEqual(partners, self.other_tester.user_id.partner_id)
+        self.assertIn(f"{self.head.name} assigned you {tasks.name}. Reason: Cuong is on leave", messages.body or "")
 
     def test_reassigning_a_booked_testing_task_without_a_reason_keeps_the_dialog_open_and_changes_nothing(self):
         task = self.testing_task(self.test, self.tester)

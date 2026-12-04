@@ -278,6 +278,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid ""
 "<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>Back to "
 "the order"
@@ -357,6 +358,11 @@ msgid "<i class=\"oi me-1\" data-icon=\"close\" aria-hidden=\"true\"/>Cancel"
 msgstr "<i class=\"oi me-1\" data-icon=\"close\" aria-hidden=\"true\"/>Hủy"
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_list
+msgid "<i class=\"oi me-1\" data-icon=\"close\" aria-hidden=\"true\"/>Clear"
+msgstr "<i class=\"oi me-1\" data-icon=\"close\" aria-hidden=\"true\"/>Xóa lọc"
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "<i class=\"oi me-1\" data-icon=\"close\" aria-hidden=\"true\"/>Decline quotation"
 msgstr "<i class=\"oi me-1\" data-icon=\"close\" aria-hidden=\"true\"/>Từ chối báo giá"
@@ -368,6 +374,7 @@ msgstr "<i class=\"oi me-1\" data-icon=\"close\" aria-hidden=\"true\"/>Bỏ qua"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_action
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 msgid "<i class=\"oi me-1\" data-icon=\"contract\" aria-hidden=\"true\"/>View quotation"
 msgstr "<i class=\"oi me-1\" data-icon=\"contract\" aria-hidden=\"true\"/>Xem báo giá"
 
@@ -403,6 +410,11 @@ msgstr "<i class=\"oi me-1\" data-icon=\"delete\" aria-hidden=\"true\"/>Xóa"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_action
 msgid "<i class=\"oi me-1\" data-icon=\"download\" aria-hidden=\"true\"/>Download"
 msgstr "<i class=\"oi me-1\" data-icon=\"download\" aria-hidden=\"true\"/>Tải xuống"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+msgid "<i class=\"oi me-1\" data-icon=\"download\" aria-hidden=\"true\"/>PDF"
+msgstr "<i class=\"oi me-1\" data-icon=\"download\" aria-hidden=\"true\"/>PDF"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_list
@@ -468,6 +480,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_table
 msgid ""
 "<i class=\"oi me-1\" data-icon=\"science\" aria-hidden=\"true\"/>Browse the "
 "catalog"
@@ -643,6 +656,11 @@ msgstr "<span class=\"text-muted\">Kết quả</span>"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
 msgid "<span class=\"text-muted\">Results wanted by</span>"
 msgstr "<span class=\"text-muted\">Ngày muốn nhận kết quả</span>"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+msgid "<span class=\"visually-hidden\">Status: </span>"
+msgstr "<span class=\"visually-hidden\">Trạng thái: </span>"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
@@ -1038,12 +1056,14 @@ msgstr "Tài khoản"
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/payment_collection.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Account holder"
 msgstr "Chủ tài khoản"
 
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/payment_collection.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Account number"
 msgstr "Số tài khoản"
 
@@ -1631,11 +1651,6 @@ msgid "Back to payment"
 msgstr "Quay lại thanh toán"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
-msgid "Back to the order"
-msgstr "Quay lại đơn hàng"
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.support_new
 #: model_terms:ir.ui.view,arch_db:sol_commerce.support_page
 msgid "Back to the support requests"
@@ -1693,6 +1708,7 @@ msgstr "Yêu cầu thanh toán số dư không có thời hạn."
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/payment_collection.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Bank"
 msgstr "Ngân hàng"
 
@@ -1805,13 +1821,9 @@ msgstr "Yêu Cầu Hủy"
 #. module: sol_commerce
 #: model:ir.actions.act_window,name:sol_commerce.action_medilab_cancellation_request
 #: model:ir.ui.menu,name:sol_commerce.menu_cancellation_request
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 msgid "Cancellation requests"
 msgstr "Yêu Cầu Hủy"
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
-msgid "Cancellation:"
-msgstr "Hủy:"
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__customer_status__cancelled
@@ -2262,6 +2274,7 @@ msgstr "Đang xác nhận thanh toán"
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__partner_id
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_queue
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 msgid "Contact"
 msgstr "Liên Hệ"
 
@@ -2701,6 +2714,11 @@ msgid "Decline priority"
 msgstr "Từ chối ưu tiên"
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+msgid "Decline quotation"
+msgstr "Từ chối báo giá"
+
+#. module: sol_commerce
 #: model:ir.actions.act_window,name:sol_commerce.action_medilab_quotation_decline
 msgid "Decline the approval"
 msgstr "Từ chối phê duyệt"
@@ -2847,6 +2865,7 @@ msgstr "Bỏ qua"
 #. module: sol_commerce
 #: model:product.template,name:sol_commerce.product_quotation_discount_product_template
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 msgid "Discount"
 msgstr "Chiết khấu"
 
@@ -3630,6 +3649,7 @@ msgstr "Tăng số lượng"
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__downpayment_invoice_id
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_action
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 msgid "Invoice"
 msgstr "Hóa đơn"
 
@@ -4605,6 +4625,7 @@ msgstr "Hoặc chọn ngày cụ thể"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.support_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.support_new
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_order_feedback_list
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "Order"
 msgstr "Đơn Hàng"
 
@@ -4688,6 +4709,12 @@ msgstr "Hủy đơn hàng"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_search
 msgid "Order date"
 msgstr "Ngày đặt hàng"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+msgid "Order items"
+msgstr "Các mục đặt hàng"
 
 #. module: sol_commerce
 #. odoo-python
@@ -5618,6 +5645,7 @@ msgstr "Số lượng"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_steps
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_action
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 msgid "Quotation"
 msgstr "Báo Giá"
 
@@ -5684,6 +5712,7 @@ msgstr "Ngưỡng phê duyệt báo giá"
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_action
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "Quotation deadline"
 msgstr "Hạn báo giá"
 
@@ -5787,6 +5816,7 @@ msgstr "Thuế Suất"
 
 #. module: sol_commerce
 #: model:ir.model,name:sol_commerce.model_rating_rating
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 msgid "Rating"
 msgstr "Đánh giá"
 
@@ -5943,11 +5973,6 @@ msgstr "Phiếu Thu"
 #: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
 msgid "Receipt No."
 msgstr "Số phiếu thu"
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
-msgid "Receipt time (Vietnam)"
-msgstr "Thời điểm nhận tiền (giờ Việt Nam)"
 
 #. module: sol_commerce
 #: model:ir.model,name:sol_commerce.model_medilab_receivable_report
@@ -6139,13 +6164,9 @@ msgstr "Thay Thế"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cancellation_request__reply
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 msgid "Reply"
 msgstr "Phản Hồi"
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
-msgid "Reply:"
-msgstr "Phản hồi:"
 
 #. module: sol_commerce
 #: model:ir.model,name:sol_commerce.model_ir_actions_report
@@ -6965,6 +6986,7 @@ msgstr "Yêu Cầu Thử Nghiệm"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_action
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 msgid "Test report"
 msgstr "Phiếu Kết Quả"
 
@@ -7746,11 +7768,13 @@ msgstr "Tổng tiền trên"
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_table
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quoted_totals
 msgid "Total excluding VAT"
 msgstr "Tổng chưa gồm thuế GTGT"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quoted_totals
 msgid "Total including VAT"
 msgstr "Tổng đã gồm thuế GTGT"
 
@@ -7775,6 +7799,7 @@ msgstr "Chuyển khoản"
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/payment_collection.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Transfer content"
 msgstr "Nội dung chuyển khoản"
 
@@ -7933,11 +7958,6 @@ msgid "View all"
 msgstr "Xem tất cả"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
-msgid "View quotation"
-msgstr "Xem báo giá"
-
-#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__customer_status__waiting
 msgid "Waiting"
 msgstr "Chờ giao mẫu"
@@ -8044,6 +8064,8 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_customer_profile
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "Your salesperson"
 msgstr "Nhân viên kinh doanh phụ trách"
 
@@ -8195,11 +8217,6 @@ msgstr "Đã lưu tuỳ chọn của bạn. Tuỳ chọn áp dụng cho các th�
 #: model_terms:ir.ui.view,arch_db:sol_commerce.support_new
 msgid "Your question"
 msgstr "Câu hỏi của bạn"
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
-msgid "Your rating:"
-msgstr "Đánh giá của bạn:"
 
 #. module: sol_commerce
 #. odoo-python
@@ -8627,6 +8644,11 @@ msgid "A test request comes from a confirmed order. Confirm the order to create 
 msgstr "Yêu cầu thử nghiệm được tạo từ đơn hàng đã xác nhận. Hãy xác nhận đơn hàng để tạo yêu cầu."
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__overrun_unestimated
+msgid "A machine is held past its time"
+msgstr "Một máy đang bị giữ quá giờ"
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
 msgid "Collection time"
 msgstr "Thời gian lấy mẫu"
@@ -8635,3 +8657,42 @@ msgstr "Thời gian lấy mẫu"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
 msgid "Collection note"
 msgstr "Ghi chú lấy mẫu"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/sale_order.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+msgid "We are verifying your payment."
+msgstr "Chúng tôi đang xác minh khoản thanh toán của bạn."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+msgid "We have received your payment."
+msgstr "Chúng tôi đã nhận được khoản thanh toán của bạn."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
+msgid "Ask your salesperson for our bank account."
+msgstr "Hỏi chuyên viên sales số tài khoản của chúng tôi."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+msgid "VietQR"
+msgstr "VietQR"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>I have "
+"transferred it"
+msgstr ""
+"<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>Tôi đã "
+"chuyển khoản"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quoted_totals
+msgid "VAT"
+msgstr "Thuế GTGT"

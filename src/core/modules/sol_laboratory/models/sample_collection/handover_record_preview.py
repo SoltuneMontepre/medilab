@@ -97,6 +97,7 @@ class HandoverRecordPreview(models.Model, HandoverRecordPreviewBase):
         """The web's signing screen: the record as its PDF, which the customer reads to its end before signing. The
         staff member who took the samples confirms with a code of their signing authenticator first."""
         self.ensure_one()
+        self._check_signing_allowed()
         person = self._check_staff_ready()
         self._preview_pdf()
         if not person._signing_window_open():

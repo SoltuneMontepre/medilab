@@ -160,6 +160,8 @@ class Sample(models.Model, SampleBase):
         )
         # When sample delivery staff first printed the sample's label, which handing it over to a department needs.
         label_printed_at = fields.Datetime(string="Label Printed At", readonly=True, copy=False)
+        # True once the sample is received and signed for by the customer, so its label may be printed.
+        label_ready = fields.Boolean(compute="_compute_label_ready")
         # When the laboratory received the sample in good condition; empty for an unusable or insufficient arrival.
         received_at = fields.Datetime(readonly=True, copy=False)
         # Person who received the sample in good condition.
@@ -204,10 +206,16 @@ class Sample(models.Model, SampleBase):
         test_ids = fields.One2many(MODEL_SAMPLE_TEST, "sample_id", string="Tests")
         # Handovers of the sample to the departments that test it.
         handover_ids = fields.One2many(MODEL_SAMPLE_HANDOVER, "sample_id", string="Handovers")
+        # True while a department that tests the sample has no handover of it yet.
+        awaiting_handover = fields.Boolean(compute="_compute_handover_progress")
+        # Departments the sample is handed over to that have not recorded its receipt yet.
+        delivering_to = fields.Char(compute="_compute_handover_progress")
         # The departments that test the sample, each of which it is handed over to.
         test_department_ids = fields.Many2many(
             MODEL_DEPARTMENT, string="Testing Departments", compute="_compute_test_department_ids", compute_sudo=True
         )
+        # Why staff may not record the sample's arrival yet, such as its request being a draft; empty once they may.
+        receipt_notice = fields.Char(compute="_compute_receipt_notice", compute_sudo=True)
         # Containers, preservation and amounts expected for the sample, kept from the accepted quotation.
         expected_sampling_ids = fields.One2many(MODEL_EXPECTED_SAMPLING, "sample_id", string="Expected Sampling")
         # Number of physical samples expected: one for each sampling group.
@@ -243,6 +251,25 @@ class Sample(models.Model, SampleBase):
     def _compute_can_collect_again(self):
         for sample in self:
             sample.can_collect_again = sample._collectable_again()
+
+    @api.depends("request_id.status")
+    def _compute_receipt_notice(self):
+        for sample in self:
+            sample.receipt_notice = sample._receipt_refusal()
+
+    def _receipt_refusal(self):
+        """Why the sample's request does not let staff record its arrival yet; False once it does."""
+        self.ensure_one()
+        request = self.sudo().request_id
+        if request.status == "draft":
+            return self.env._("The samples of test request %s are received once it is confirmed.", request.code)
+        return False
+
+    def _check_receipt_allowed(self):
+        for sample in self:
+            refusal = sample._receipt_refusal()
+            if refusal:
+                raise UserError(refusal)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -393,6 +420,14 @@ class Sample(models.Model, SampleBase):
     def _in_use_domain(self):
         return Domain("status", "not in", FINISHED_STATUSES)
 
+    @api.depends("received_at", "handover_line_ids.record_id.status")
+    def _compute_label_ready(self):
+        signed = self.sudo().handover_line_ids.filtered(
+            lambda line: line.record_id.status == "signed" and line.record_id.request_id == line.sample_id.request_id
+        ).sample_id
+        for sample in self:
+            sample.label_ready = bool(sample.received_at) and sample in signed
+
     def _samples_for_labels(self, *, allow_partial=False):
         """Only received samples the customer acknowledged on a signed record of their request may be labelled."""
         self.check_access("read")
@@ -424,6 +459,7 @@ class Sample(models.Model, SampleBase):
     def action_receive(self, quantity, condition, condition_note=None, storage_location=None):
         """Record the condition staff decide on arrival. Only a sample in good condition is received; the system
         rejects an unusable one and puts an insufficient one on hold, neither of them received."""
+        self._check_receipt_allowed()
         if condition not in RECEIPT_STATUS:
             raise UserError(self.env._("Condition must be good, unusable or insufficient."))
         if not quantity:
@@ -478,6 +514,7 @@ class Sample(models.Model, SampleBase):
             )
 
     def action_receive_more(self, quantity, storage_location=None):
+        self._check_receipt_allowed()
         if any(sample.status != "on_hold" for sample in self):
             raise UserError(self.env._("Only a sample on hold can receive more sample."))
         if not quantity:
@@ -700,6 +737,14 @@ class Sample(models.Model, SampleBase):
             test: test.accepted_method_id.department_id or department_of.get(test.parameter_id.id, empty)
             for test in self.test_ids
         }
+
+    @api.depends("handover_ids.status", "test_ids.parameter_method_id")
+    def _compute_handover_progress(self):
+        for sample in self:
+            handovers = sample.sudo().handover_ids
+            sample.awaiting_handover = bool(sample.sudo()._test_departments() - handovers.department_id)
+            delivering = handovers.filtered(lambda handover: handover.status == "delivering")
+            sample.delivering_to = format_list(self.env, delivering.department_id.mapped("name"))
 
     def _test_departments(self):
         self.ensure_one()

@@ -66,13 +66,6 @@
                         invisible="not approval_can_reject"
                     />
                     <button
-                        name="action_withdraw"
-                        type="object"
-                        string="Withdraw Signature"
-                        class="btn-secondary"
-                        invisible="not approval_can_withdraw"
-                    />
-                    <button
                         name="action_record_delivery"
                         type="object"
                         string="Record Delivery"
@@ -80,7 +73,6 @@
                         invisible="status != 'issued' or delivered_at"
                         groups="sol_laboratory.group_permission_test_report_deliver_all"
                     />
-                    <button name="action_download" type="object" string="Download PDF" invisible="not attachment_id" />
                     <button
                         name="action_retry_digital_signing"
                         type="object"
@@ -89,18 +81,19 @@
                         invisible="not digital_signing_pending or not candidate_current"
                     />
                     <button
-                        name="action_print_draft"
-                        type="object"
-                        string="Print Draft"
-                        invisible="status not in ('draft', 'signing')"
-                    />
-                    <button
                         name="action_open_candidate"
                         type="object"
                         string="Review PDF"
                         class="btn-primary"
                         invisible="not has_candidate"
                         groups="sol_laboratory.group_permission_test_report_candidate_read_all"
+                    />
+                    <button name="action_download" type="object" string="Download PDF" invisible="not attachment_id" />
+                    <button
+                        name="action_print_draft"
+                        type="object"
+                        string="Print Draft"
+                        invisible="status not in ('draft', 'signing')"
                     />
                     <button
                         name="action_prepare_pdf"
@@ -124,6 +117,13 @@
                         context="{'default_document_model': 'medilab.test.report', 'default_document_id': id}"
                         invisible="status != 'issued'"
                         groups="sol_laboratory.group_permission_test_report_deliver_all"
+                    />
+                    <button
+                        name="action_withdraw"
+                        type="object"
+                        string="Withdraw Signature"
+                        class="btn-secondary"
+                        invisible="not approval_can_withdraw"
                     />
                     <field name="status" widget="statusbar" statusbar_visible="draft,signing,issued" />
                 </header>

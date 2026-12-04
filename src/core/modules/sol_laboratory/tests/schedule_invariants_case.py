@@ -55,7 +55,7 @@ class ScheduleInvariantsCase(SchedulingCase):
             "bookings": bookings.read(
                 ["status", "machine_id", "person_id", "starts_at", "ends_at", "calendar_event_id", "room_event_ids"]
             ),
-            "tests": tests.read(["status", "parameter_method_id", "outsourcing_suggested"]),
+            "tests": tests.read(["status", "parameter_method_id", "outsourcing_suggested", "tester_not_free"]),
             "tasks": tasks.read(["status", "assignee_id", "planned_start", "planned_end"]),
             "events": (bookings.calendar_event_id | bookings.room_event_ids)
             .sorted("id")

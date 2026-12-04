@@ -132,7 +132,7 @@
                     name="action_decline_priority"
                     type="object"
                     string="Decline priority"
-                    class="btn-secondary"
+                    class="btn-danger"
                     invisible="priority_request != 'requested' or state != 'draft'"
                 />
                 <button

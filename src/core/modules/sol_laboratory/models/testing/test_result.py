@@ -21,14 +21,17 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PARAMETER_METHOD,
     MODEL_PARAMETER_METHOD_SAMPLE_TYPE,
     MODEL_PERMISSION_MIXIN,
+    MODEL_PERSON,
     MODEL_REGULATION,
     MODEL_SAMPLE_TEST,
     MODEL_SAMPLE_TYPE,
     MODEL_SIGNATURE,
+    MODEL_TASK,
     MODEL_TEST_REPORT,
     MODEL_TEST_RESULT,
 )
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_TEST_RESULT_REJECTED
+from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REPORT_READER_GROUP
 from odoo.addons.sol_laboratory.fields.nullable_float import NullableFloat
 from odoo.addons.sol_laboratory.models.testing.machine_booking import ACTIVE_STATUSES
 from odoo.addons.sol_laboratory.services.number_text import plain_digits, plain_number
@@ -196,6 +199,14 @@ class TestResult(models.Model, TestResultBase):
             ondelete="restrict",
             index=True,
         )
+        # Who ran the booking.
+        booking_person_id = fields.Many2one(related="booking_id.person_id", string="Booked By")
+        # When the booking started.
+        booking_starts_at = fields.Datetime(related="booking_id.starts_at", string="Start")
+        # When the booking ended.
+        booking_ends_at = fields.Datetime(related="booking_id.ends_at", string="End")
+        # Where the booking is.
+        booking_status = fields.Selection(related="booking_id.status", string="Booking Status")
         # The machine the measurement ran on, taken from the booking the form is saved with; empty when outsourced.
         machine_id = fields.Many2one(
             MODEL_MACHINE, compute="_compute_measurement", store=True, readonly=True, ondelete="restrict"
@@ -230,6 +241,18 @@ class TestResult(models.Model, TestResultBase):
         is_replaced = fields.Boolean(string="Replaced", readonly=True, copy=False)
         # The signatures and rejections given on the result, withdrawn ones included.
         signature_ids = fields.Many2many(MODEL_SIGNATURE, compute="_compute_signature_ids", string="Signatures")
+        # True when the result is rejected and the current user may enter the retest on its sample test.
+        can_retest = fields.Boolean(compute="_compute_can_retest")
+        # The open testing task of a rejected result's sample test, which its head may give to another tester.
+        retest_task_id = fields.Many2one(MODEL_TASK, compute="_compute_can_retest")
+        # The person the retest of a rejected result is assigned to.
+        retest_assignee_id = fields.Many2one(MODEL_PERSON, compute="_compute_can_retest", string="Retest Assigned To")
+        # The test request of the result's sample.
+        request_id = fields.Many2one(related="sample_test_id.sample_id.request_id", string="Test Request")
+        # The latest report of the request.
+        report_id = fields.Many2one(
+            MODEL_TEST_REPORT, compute="_compute_report_id", string="Test Report", groups=TEST_REPORT_READER_GROUP
+        )
 
     _replaces_unique = models.Constraint("UNIQUE(replaces_id)", "A result is replaced by one newer version.")
     _one_reported = models.UniqueIndex(
@@ -508,6 +531,52 @@ class TestResult(models.Model, TestResultBase):
                     "Assess the result against the regulation as pass, fail or insufficient basis before approving it."
                 )
             )
+
+    @api.depends_context("uid")
+    @api.depends("status", "sample_test_id.can_enter_result")
+    def _compute_can_retest(self):
+        for result in self:
+            rejected = result.status == STATE_REJECTED
+            result.can_retest = rejected and result.sample_test_id.can_enter_result
+            task = rejected and result.sample_test_id.sudo()._testing_task()
+            result.retest_task_id = task and task.can_edit and task
+            result.retest_assignee_id = task.assignee_id if task else False
+
+    @api.depends("request_id.report_ids")
+    def _compute_report_id(self):
+        for result in self:
+            result.report_id = result.request_id.report_ids.sorted("id", reverse=True)[:1]
+
+    def _open_form(self, record):
+        """The form of the record."""
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": record._name,
+            "res_id": record.id,
+            "views": [(False, "form")],
+        }
+
+    def action_open_request(self):
+        """The test request of the result."""
+        self.ensure_one()
+        return self._open_form(self.request_id)
+
+    def action_open_report(self):
+        """The latest report of the result's request."""
+        self.ensure_one()
+        return self._open_form(self.report_id)
+
+    def action_retest(self):
+        """The tester enters the retest of a rejected result as a new result of its sample test."""
+        self.ensure_one()
+        return self.sample_test_id.action_enter_result()
+
+    def action_reassign_retest(self):
+        """The head gives the retest of a rejected result to another tester of the department."""
+        self.ensure_one()
+        action = self.env["ir.actions.act_window"]._for_xml_id("sol_laboratory.action_medilab_task_reassign")
+        action["context"] = {"active_model": MODEL_TASK, "active_ids": self.retest_task_id.ids}
+        return action
 
     def action_use_suggestion(self):
         """The tester confirms the text suggested for a value below the LOD or LOQ, in each language the report may be

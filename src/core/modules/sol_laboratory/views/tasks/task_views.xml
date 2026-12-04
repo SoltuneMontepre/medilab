@@ -76,9 +76,8 @@
                     <field name="can_propose_booking" invisible="1" />
                     <field name="is_collection" invisible="1" />
                     <field name="can_confirm_arrival" invisible="1" />
+                    <field name="awaits_arrival" invisible="1" />
                     <button name="action_claim" type="object" string="Claim" class="btn-primary" invisible="not in_my_queue" />
-                    <button name="action_book_machine" type="object" string="Book Machine" invisible="not can_book_machine" />
-                    <button name="action_book_machine" type="object" string="Propose Booking" invisible="not can_propose_booking" />
                     <button
                         name="action_start"
                         type="object"
@@ -102,17 +101,19 @@
                         invisible="not can_confirm_arrival"
                     />
                     <button
-                        name="action_open_trip_record"
-                        type="object"
-                        string="Handover Record"
-                        invisible="not is_collection or not is_mine or status != 'in_progress'"
-                    />
-                    <button
                         name="action_done"
                         type="object"
                         string="Mark Done"
                         class="btn-success"
-                        invisible="not is_mine or closed_by_system or status not in ('assigned', 'in_progress')"
+                        invisible="not is_mine or closed_by_system or awaits_arrival or status not in ('assigned', 'in_progress')"
+                    />
+                    <button name="action_book_machine" type="object" string="Book Machine" invisible="not can_book_machine" />
+                    <button name="action_book_machine" type="object" string="Propose Booking" invisible="not can_propose_booking" />
+                    <button
+                        name="action_open_trip_record"
+                        type="object"
+                        string="Handover Record"
+                        invisible="not is_collection or not is_mine or status != 'in_progress'"
                     />
                     <button
                         name="%(action_medilab_task_reassign)d"
@@ -134,7 +135,7 @@
                         type="object"
                         string="Cancel Task"
                         class="btn-danger"
-                        invisible="not id or not can_edit or closed_by_system or status in ('done', 'cancelled')"
+                        invisible="not id or not can_edit or closed_by_system or awaits_arrival or status in ('done', 'cancelled')"
                         groups="sol_laboratory.group_permission_task_edit_all,sol_laboratory.group_permission_task_edit_own_department"
                     />
                     <field name="status" widget="statusbar" statusbar_visible="open,assigned,in_progress,done" />
@@ -229,6 +230,28 @@
         </field>
     </record>
 
+    <record id="view_medilab_task_deadline_calendar" model="ir.ui.view">
+        <field name="name">medilab.task.deadline.calendar</field>
+        <field name="model">medilab.task</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <calendar
+                string="Deadlines"
+                date_start="deadline"
+                color="type_id"
+                mode="week"
+                quick_create="0"
+                event_open_popup="1"
+                show_date_picker="0"
+            >
+                <field name="type_id" />
+                <field name="status" />
+                <field name="assignee_id" />
+                <field name="department_id" />
+            </calendar>
+        </field>
+    </record>
+
     <record id="view_medilab_task_timeline" model="ir.ui.view">
         <field name="name">medilab.task.timeline</field>
         <field name="model">medilab.task</field>
@@ -314,8 +337,12 @@
         <field name="name">Awaiting Tasks</field>
         <field name="res_model">medilab.task</field>
         <field name="path">awaiting-tasks</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">list,calendar,form</field>
         <field name="view_id" ref="view_medilab_task_awaiting_list" />
+        <field
+            name="view_ids"
+            eval="[Command.clear(), Command.create({'view_mode': 'list', 'view_id': ref('view_medilab_task_awaiting_list')}), Command.create({'view_mode': 'calendar', 'view_id': ref('view_medilab_task_deadline_calendar')})]"
+        />
         <field name="domain">[('in_my_queue', '=', True)]</field>
         <field name="context">{'create': False}</field>
     </record>
@@ -337,8 +364,12 @@
         <field name="name">Department Queue</field>
         <field name="res_model">medilab.task</field>
         <field name="path">department-queue</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">list,calendar,form</field>
         <field name="view_id" ref="view_medilab_task_queue_list" />
+        <field
+            name="view_ids"
+            eval="[Command.clear(), Command.create({'view_mode': 'list', 'view_id': ref('view_medilab_task_queue_list')}), Command.create({'view_mode': 'calendar', 'view_id': ref('view_medilab_task_deadline_calendar')})]"
+        />
         <!-- A role's queue, such as sample collection for sample delivery staff, shows beside the departments'.
              A slot a tester proposed waits there for the head who approves it. -->
         <field name="domain">['|', ('status', '=', 'open'), ('proposal_to_approve', '=', True), '|', ('department_id', '!=', False), ('type_id.route', '=', 'role')]</field>

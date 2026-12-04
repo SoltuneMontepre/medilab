@@ -1,10 +1,11 @@
 from freezegun import freeze_time
 
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
 
 from .scheduling_case import MONDAY, SchedulingCase
-from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE_TEST
+from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE_TEST, MODEL_TASK
+from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_RECEIVED_TRIGGER, TESTING_ACTION
 
 
 @freeze_time(MONDAY)
@@ -39,7 +40,7 @@ class TestSampleTestClaiming(SchedulingCase):
         task = self.testing_task(self.test)
         self.as_tester(self.tester).action_claim_testing_task()
 
-        with self.assertRaises(UserError):
+        with self.assertRaisesRegex(UserError, "already claimed"):
             self.as_tester(self.other_tester).action_claim_testing_task()
         self.assertEqual(task.assignee_id, self.tester)
 
@@ -60,3 +61,24 @@ class TestSampleTestClaiming(SchedulingCase):
         self.assertIn(self.test, tests.search([("can_claim", "=", True)]))
         self.as_tester(lab_head).action_claim_testing_task()
         self.assertEqual((task.assignee_id, task.status), (lab_head, "assigned"))
+
+    def test_a_test_with_an_open_testing_task_gets_no_second_one(self):
+        task = self.testing_task(self.test)
+
+        for create in (
+            lambda: self.test._open_testing_task(self.department),
+            lambda: self.env[MODEL_TASK]._create_for_event(
+                SAMPLE_RECEIVED_TRIGGER, document=self.test, department=self.department
+            ),
+        ):
+            with self.assertRaisesRegex(ValidationError, "already has an open testing task"):
+                create()
+        self.assertEqual(self.env[MODEL_TASK]._system_tasks_of(self.test, TESTING_ACTION), task)
+
+    def test_a_finished_testing_task_lets_the_test_open_the_next_one(self):
+        task = self.testing_task(self.test)
+        self.env[MODEL_TASK]._close_for_document(self.test, TESTING_ACTION)
+
+        retest = self.test._open_testing_task(self.department)
+        self.assertNotEqual(retest, task)
+        self.assertEqual(self.test._testing_task(), retest)

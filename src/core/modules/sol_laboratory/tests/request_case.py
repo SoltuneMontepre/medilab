@@ -53,7 +53,10 @@ class RequestCase(MasterDataCase):
 
     @classmethod
     def handover_for(cls, sample):
-        """A draft handover record of the sample, taken by the administrator, who has the customer sign it."""
+        """A draft handover record of the sample, taken by the administrator, who has the customer sign it. Its request
+        is confirmed first, as the customer signs only for the samples of a confirmed request."""
+        if sample.request_id.status == "draft":
+            sample.request_id.action_confirm()
         staff = make_ready(cls.env.ref(ADMINISTRATOR_PERSON))
         return (
             cls.env[MODEL_HANDOVER_RECORD]

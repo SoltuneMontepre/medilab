@@ -68,6 +68,13 @@ class TestMethodStepsInTesting(SchedulingCase):
         )
         return test, task, booking
 
+    def proposed(self):
+        """A test without a way of testing, its testing task assigned to the runner and the booking the plan proposes for
+        it, which the head has not approved."""
+        test = self.new_test()
+        task = self.testing_task(test, self.runner)
+        return test, task, test.booking_ids
+
     def seen(self, records, person):
         """The steps the person sees on the records in a new request, as number, minutes, instruction and note."""
         self.env.invalidate_all()
@@ -129,6 +136,45 @@ class TestMethodStepsInTesting(SchedulingCase):
             {"model": test._name, "id": test.id, "code": test.sample_id.code, "screen": "sample_test"},
         )
 
+    def test_a_proposed_booking_shows_the_steps_and_hours_of_its_method_before_approval(self):
+        test, _task, booking = self.proposed()
+        expected = [
+            (1, 15, "Weigh the test portion.", False),
+            (2, 480, "Ash the test portion.", "Raise the temperature gradually."),
+            (3, 30, "Dissolve the ash and make up to volume.", False),
+        ]
+
+        self.assertEqual((booking.status, booking.method_id), ("proposed", self.method))
+        self.assertFalse(test.parameter_method_id)
+        self.assertEqual(self.seen(booking, self.runner), [expected])
+        self.assertEqual(self.seen(booking, self.head), [expected])
+        self.assertEqual(self.as_person(booking, self.head).method_hours, 8.8)
+
+    def test_the_task_and_the_sample_test_of_a_proposed_booking_show_its_steps_before_approval(self):
+        test, task, _booking = self.proposed()
+        expected = [(1, 15), (2, 480), (3, 30)]
+
+        for seen in self.seen(task, self.runner) + self.seen(test, self.tester):
+            self.assertEqual([(number, minutes) for number, minutes, _instruction, _note in seen], expected)
+
+    def test_a_booking_shows_the_steps_of_the_method_it_books(self):
+        test, task, booking = self.run_test()
+        self.env[MODEL_TESTING_METHOD_STEP].create(
+            {"method_id": self.stepless.id, "sequence": 1, "duration_minutes": 60, "instruction": "Run the ICP-MS."}
+        )
+        way = self.env[MODEL_PARAMETER_METHOD].create(
+            {
+                "parameter_id": self.parameter.id,
+                "method_id": self.stepless.id,
+                "department_id": self.department.id,
+            }
+        )
+
+        self.use(test, way)
+
+        self.assertEqual(booking.method_step_ids, self.steps.sorted("sequence"))
+        self.assertEqual(self.seen(task, self.runner), [[(1, 60, "Run the ICP-MS.", False)]])
+
     def test_every_way_of_testing_of_the_method_shows_the_same_steps(self):
         cadmium = self.create_parameter("Cadmium (Cd)", self.group)
         other_way = self.env[MODEL_PARAMETER_METHOD].create(
@@ -158,10 +204,12 @@ class TestMethodStepsInTesting(SchedulingCase):
 
         self.assertEqual(self.seen(task, self.runner) + self.seen(booking, self.runner), [[], []])
 
-    def test_a_test_without_a_way_of_testing_shows_no_steps(self):
-        task = self.testing_task(self.new_test(), self.runner)
+    def test_a_test_without_a_way_of_testing_or_a_booked_method_shows_no_steps(self):
+        (self.fast | self.slow).write({"status": "under_repair"})
+        test, task, booking = self.proposed()
 
-        self.assertEqual(self.seen(task, self.runner), [[]])
+        self.assertFalse(booking.method_id)
+        self.assertEqual(self.seen(task, self.runner) + self.seen(test, self.tester), [[], []])
 
     def test_other_tasks_show_no_steps(self):
         test, _task, _booking = self.run_test()
@@ -198,26 +246,6 @@ class TestMethodStepsInTesting(SchedulingCase):
         self.assertEqual([(step.sequence, step.instruction) for step in booking.method_step_ids], expected)
         for seen in self.seen(task, self.runner) + self.seen(booking, self.runner):
             self.assertEqual([(number, instruction) for number, _minutes, instruction, _note in seen], expected)
-
-    def test_switching_the_way_of_testing_shows_the_steps_of_the_new_method(self):
-        test, task, booking = self.run_test()
-        self.env[MODEL_TESTING_METHOD_STEP].create(
-            {"method_id": self.stepless.id, "sequence": 1, "duration_minutes": 60, "instruction": "Run the ICP-MS."}
-        )
-        way = self.env[MODEL_PARAMETER_METHOD].create(
-            {
-                "parameter_id": self.parameter.id,
-                "method_id": self.stepless.id,
-                "department_id": self.department.id,
-            }
-        )
-
-        self.use(test, way)
-
-        self.assertEqual(booking.method_step_ids, self.stepless.step_ids)
-        self.assertEqual(
-            self.seen(task, self.runner) + self.seen(booking, self.runner), [[(1, 60, "Run the ICP-MS.", False)]] * 2
-        )
 
     def test_no_one_changes_a_step_through_a_task_or_a_booking(self):
         _test, task, booking = self.run_test()

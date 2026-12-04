@@ -4,7 +4,7 @@ import { onPhone, signedInPhone } from "../../../support/mobile";
 import { callAs, callRefused, refAs } from "../../../support/odoo";
 import { handOver } from "../../../support/reception";
 import { step } from "../../../support/steps";
-import { STAFF, orderCollectionTask, orderRequest, receive, staffRequest, testingTasks } from "./setup";
+import { STAFF, draftRecord, orderCollectionTask, orderRequest, receive, staffRequest, testingTasks } from "./setup";
 
 const ADMIN = "demo.administrator";
 const ACTIONS = ".o_statusbar_buttons";
@@ -266,21 +266,30 @@ describe("WF-02 manual test cases", () => {
   it("MTC-WF02-029 refuses to receive a sample of a draft test request", () => {
     staffRequest({ confirm: false }).then((request) => {
       const [sample] = request.samples;
+      const message = `The samples of test request ${request.code} are received once it is confirmed.`;
       callAs(STAFF, "medilab.test.request", "read", [[request.id], ["status"]]).its("0.status").should("eq", "draft");
-      step("Staff open the sample of the draft request and fill its receipt");
+      step("Staff open the sample of the draft request: it says why it waits and offers no receipt");
       cy.signInAs("sample_delivery_staff");
       cy.openRecord(sample);
-      choose("physical_state", "Liquid");
-      cy.get(".o_field_widget[name=received_quantity] input").type("500 ml");
-      choose("condition", "Good");
-      step("Receiving is refused; the sample stays expected and no testing task is queued");
-      allowRefusals();
-      cy.intercept("POST", "**/web/dataset/call_button/medilab.sample/action_receive_entered*").as("receive");
-      cy.get(`${ACTIONS} button[name=action_receive_entered]:visible`).click();
-      cy.wait("@receive", { requestTimeout: 60000, responseTimeout: 120000 });
-      cy.readRecord(sample, ["status"]).its("status").should("eq", "expected");
+      cy.contains(".o_form_sheet .alert-warning", message).should("be.visible");
+      for (const action of ["action_receive_entered", "action_receive_more_entered"]) {
+        cy.get(`${ACTIONS} button[name=${action}]`).should("not.exist");
+      }
+      step("Receiving it anyway is refused; the sample stays expected and no testing task is queued");
+      callRefused("medilab.sample", "action_receive", [[sample.id], "500 ml", "good"]).should("eq", message);
+      cy.readRecord(sample, ["status", "received_at"]).should("deep.include", { status: "expected", received_at: false });
       testingTasks(sample).should("be.empty");
-      cy.get(".o_error_dialog").should("be.visible");
+
+      step("Its handover record says the customer signs once the request is confirmed and offers no signing");
+      draftRecord(request, sample).then((id) => {
+        const record = { model: "medilab.handover.record", id };
+        cy.openRecord(record);
+        cy.readRecord(record, ["code"]).then(({ code }) => {
+          const notice = `Handover record ${code} is signed once test request ${request.code} is confirmed.`;
+          cy.contains(".o_form_sheet .alert-warning", notice).should("be.visible");
+        });
+        cy.get(`${ACTIONS} button[name=action_open_customer_signing]`).should("not.exist");
+      });
     });
   });
 
