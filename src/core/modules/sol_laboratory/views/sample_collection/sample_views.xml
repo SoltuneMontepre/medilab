@@ -59,7 +59,7 @@
                         name="action_receive_entered"
                         type="object"
                         string="Put On Hold"
-                        class="btn-secondary"
+                        class="btn-primary"
                         invisible="status != 'expected' or condition != 'insufficient'"
                         groups="sol_laboratory.group_permission_sample_edit_all,sol_laboratory.group_permission_sample_handover_create_all"
                     />
@@ -72,12 +72,19 @@
                         groups="sol_laboratory.group_permission_sample_edit_all,sol_laboratory.group_permission_sample_handover_create_all"
                     />
                     <button
+                        name="%(action_report_sample_label)d"
+                        type="action"
+                        string="Print Label"
+                        class="btn-primary"
+                        invisible="not label_ready or label_printed_at or status != 'received'"
+                    />
+                    <button
                         name="%(action_medilab_department_handover)d"
                         type="action"
                         string="Hand Over"
                         class="btn-primary"
                         context="{'active_model': 'medilab.sample', 'active_ids': [id]}"
-                        invisible="not label_printed_at or status not in ('received', 'in_department', 'testing')"
+                        invisible="not label_printed_at or not awaiting_handover or status not in ('received', 'in_department', 'testing')"
                         groups="sol_laboratory.group_permission_sample_handover_create_all"
                     />
                     <button
@@ -95,6 +102,13 @@
                         class="btn-primary"
                         invisible="not returnable"
                         groups="sol_laboratory.group_permission_sample_return_create_all"
+                    />
+                    <button
+                        name="%(action_report_sample_label)d"
+                        type="action"
+                        string="Print Label"
+                        class="btn-secondary"
+                        invisible="not label_ready or not label_printed_at or status not in ('received', 'in_department', 'testing')"
                     />
                     <button
                         name="action_dispose"
@@ -119,6 +133,12 @@
                         Sample delivery staff are collecting this sample at the customer's site. Samples Arrived on its
                         collection task receives it with what the signed handover record holds.
                     </div>
+                    <div class="alert alert-info" role="status" invisible="not delivering_to">
+                        Waiting for <field name="delivering_to" class="d-inline" /> to receive the sample.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="status != 'received' or label_ready">
+                        The customer must sign the handover record for each sample before printing its label.
+                    </div>
                     <div class="alert alert-warning" role="alert" invisible="not regulation_notice">
                         <field name="regulation_notice" />
                     </div>
@@ -132,10 +152,11 @@
                             <field name="request_id" readonly="agreed_on_order" />
                             <field name="customer_sample_name" readonly="agreed_on_order" />
                             <field name="sample_type_id" readonly="agreed_on_order" />
-                            <field name="physical_state" />
+                            <field name="physical_state" required="status == 'expected'" />
                             <field
                                 name="regulation_id"
                                 readonly="agreed_on_order"
+                                invisible="agreed_on_order and not regulation_id"
                                 domain="[
                                     ('sample_type_ids', 'parent_of', sample_type_id),
                                     '|', ('valid_from', '=', False), ('valid_from', '&lt;=', context_today().strftime('%Y-%m-%d')),
@@ -161,14 +182,22 @@
                     <!-- Receipt is entered inline while reception works on the sample, then kept in its own page. -->
                     <group string="Receipt" invisible="status not in ('expected', 'on_hold')">
                         <group>
-                            <field name="received_quantity" />
-                            <field name="condition" readonly="status != 'expected'" />
-                            <field name="condition_note" readonly="status != 'expected'" />
-                            <field name="sample_form" />
-                            <field name="container_type" />
+                            <field
+                                name="received_quantity"
+                                required="status == 'expected'"
+                                placeholder="e.g. 2 bottles of 1 L"
+                            />
+                            <field name="condition" readonly="status != 'expected'" required="status == 'expected'" />
+                            <field
+                                name="condition_note"
+                                readonly="status != 'expected'"
+                                required="status == 'expected' and condition == 'unusable'"
+                                invisible="status == 'expected' and condition not in ('unusable', 'insufficient')"
+                            />
+                            <field name="sample_form" placeholder="e.g. whole bottle" />
+                            <field name="container_type" placeholder="e.g. 1 L glass bottle" />
                         </group>
-                        <group>
-                            <field name="received_by_id" />
+                        <group invisible="not recollection_requested_at">
                             <field name="recollection_requested_at" />
                             <field name="recollection_requested_by_id" />
                         </group>
@@ -228,14 +257,17 @@
                                 <group>
                                     <field name="received_quantity" readonly="1" />
                                     <field name="condition" readonly="1" />
-                                    <field name="condition_note" readonly="1" />
-                                    <field name="sample_form" />
-                                    <field name="container_type" />
+                                    <field name="condition_note" readonly="1" invisible="not condition_note" />
+                                    <field name="sample_form" invisible="not sample_form" />
+                                    <field name="container_type" invisible="not container_type" />
                                 </group>
                                 <group>
-                                    <field name="received_by_id" />
-                                    <field name="recollection_requested_at" />
-                                    <field name="recollection_requested_by_id" />
+                                    <field name="received_by_id" invisible="not received_by_id" />
+                                    <field name="recollection_requested_at" invisible="not recollection_requested_at" />
+                                    <field
+                                        name="recollection_requested_by_id"
+                                        invisible="not recollection_requested_by_id"
+                                    />
                                     <field
                                         name="retained_until"
                                         invisible="status in ('reported', 'retained', 'cancelled', 'disposed', 'returned')"

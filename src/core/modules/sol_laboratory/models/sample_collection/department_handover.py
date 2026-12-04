@@ -44,6 +44,10 @@ class DepartmentHandover(models.TransientModel, DepartmentHandoverBase):
         values = super().default_get(fields_list)
         if self.env.context.get("active_model") == MODEL_SAMPLE and "sample_ids" in fields_list:
             values["sample_ids"] = [fields.Command.set(self.env.context.get("active_ids") or [])]
+            if "department_id" in fields_list and not values.get("department_id"):
+                departments = self.new({"sample_ids": values["sample_ids"]}).department_ids
+                if len(departments) == 1:
+                    values["department_id"] = departments.id
         return values
 
     def action_confirm(self):

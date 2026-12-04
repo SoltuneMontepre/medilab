@@ -2,175 +2,260 @@
 <odoo>
     <!-- How and when the order's samples reach the laboratory, as the customer chose and Sales agreed. -->
     <template id="order_collection_summary" name="Order sample collection">
-        <div t-if="order.collection_method" class="d-flex gap-2">
-            <dt class="fw-normal text-muted">Sample collection</dt>
-            <dd class="mb-0"><span t-field="order.collection_method" /></dd>
-        </div>
-        <div t-if="order.collection_method == 'pickup' and order.collection_address" class="d-flex gap-2">
-            <dt class="fw-normal text-muted">Pickup address</dt>
-            <dd class="mb-0" t-out="order.collection_address" />
-        </div>
-        <div t-if="order.expected_collection_date" class="d-flex gap-2">
-            <dt class="fw-normal text-muted">Sample pickup</dt>
-            <dd class="mb-0" t-out="order.expected_collection_date" t-options="{'widget': 'date'}" />
-        </div>
-        <div t-if="order.collection_method and order.collection_time" class="d-flex gap-2">
-            <dt class="fw-normal text-muted">Collection time</dt>
-            <dd class="mb-0"><span t-field="order.collection_time" /></dd>
-        </div>
-        <div t-if="order.collection_note" class="d-flex gap-2">
-            <dt class="fw-normal text-muted">Collection note</dt>
-            <dd class="mb-0" t-out="order.collection_note" />
+        <div t-if="order.collection_method or order.expected_collection_date or order.collection_note" class="small mt-3 pt-3 border-top">
+            <div class="text-muted mb-1">Sample collection</div>
+            <div t-if="order.collection_method" class="fw-semibold mb-2"><span t-field="order.collection_method" /></div>
+            <dl t-if="order.expected_collection_date or (order.collection_method and order.collection_time)" class="mb-0 o_medilab_order_facts">
+                <div t-if="order.expected_collection_date" class="d-flex justify-content-between gap-2">
+                    <dt class="fw-normal text-muted">Sample pickup</dt>
+                    <dd class="mb-0 text-end" t-out="order.expected_collection_date" t-options="{'widget': 'date'}" />
+                </div>
+                <div t-if="order.collection_method and order.collection_time" class="d-flex justify-content-between gap-2">
+                    <dt class="fw-normal text-muted">Collection time</dt>
+                    <dd class="mb-0 text-end"><span t-field="order.collection_time" /></dd>
+                </div>
+            </dl>
+            <div t-if="order.collection_method == 'pickup' and order.collection_address" class="mt-2">
+                <div class="text-muted">Pickup address</div>
+                <div class="o_medilab_review_address text-break" t-out="order.collection_address" />
+            </div>
+            <div t-if="order.collection_note" class="mt-2">
+                <div class="text-muted">Collection note</div>
+                <div class="text-break" t-out="order.collection_note" />
+            </div>
         </div>
     </template>
+
     <!-- The amounts of a sent quotation: before VAT, the VAT and the total. -->
     <template id="quoted_totals" name="Quoted totals">
         <tr>
             <th t-att-colspan="colspan" class="fw-normal">Total excluding VAT</th>
-            <td class="text-end" t-out="order.amount_untaxed" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
+            <td class="text-end text-nowrap" t-out="order.amount_untaxed" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
         </tr>
         <tr>
             <th t-att-colspan="colspan" class="fw-normal">VAT</th>
-            <td class="text-end" t-out="order.amount_tax" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
+            <td class="text-end text-nowrap" t-out="order.amount_tax" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
         </tr>
         <tr>
             <th t-att-colspan="colspan">Total including VAT</th>
-            <th class="text-end" t-out="order.amount_total" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
+            <th class="text-end text-nowrap" t-out="order.amount_total" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
         </tr>
     </template>
+
     <template id="quotation_page" name="Quotation">
         <t t-call="portal.frontend_layout">
+            <t t-set="title" t-value="quotation.code" />
             <t t-set="statuses" t-value="dict(quotation._fields['status']._description_selection(quotation.env))" />
-            <div class="container py-4">
-                <p t-if="error" class="text-danger" t-out="error" />
-                <p><a t-att-href="'/orders/%s' % order.id">Back to the order</a></p>
-                <h1>Quotation <t t-out="quotation.code" /></h1>
+            <t t-set="quotation_classes" t-value="{'sent': 'text-bg-warning', 'accepted': 'text-bg-success', 'declined': 'text-bg-danger', 'expired': 'text-bg-danger', 'replaced': 'text-bg-light border'}" />
+            <t t-set="show_discount" t-value="any(lines.mapped('discount'))" />
+            <div class="container py-4 o_medilab_order_page">
+                <a t-att-href="'/orders/%s' % order.id" class="d-inline-flex align-items-center text-decoration-none small mb-2"><i class="oi me-1" data-icon="arrow_back" aria-hidden="true" />Back to the order</a>
+                <div t-if="error" class="alert alert-danger" role="alert" t-out="error" />
                 <div t-if="len(quotations) &gt; 1" class="alert alert-info" role="alert">
                     This is revision <t t-out="quotation.revision" />. Earlier revisions were replaced and no longer apply.
                 </div>
-                <p>Status: <t t-out="statuses[quotation.status]" /></p>
                 <div t-if="revising" class="alert alert-warning" role="alert">
                     This quotation is being revised. Its items are shown again when the new revision is sent.
                 </div>
-                <t t-if="advance and not revising" t-call="sol_commerce.payment_request_summary" />
-                <p t-if="legacy_invoice and not revising">
-                    <a t-if="legacy_invoice.amount_residual and quotation.status == 'sent'" class="btn btn-primary" t-att-href="legacy_invoice_url"><i class="oi me-1" data-icon="credit_card" aria-hidden="true" />Pay the advance</a>
-                </p>
-                <p t-if="quotation.status == 'sent' and order.payment_deadline and not advance and not legacy_invoice">Accept the quotation before <t t-out="order.payment_deadline" t-options="{'widget': 'datetime'}" />.</p>
-                <dl class="d-flex flex-wrap column-gap-4 row-gap-1 mb-3">
-                    <div t-if="order.requested_date" class="d-flex gap-2">
-                        <dt class="fw-normal text-muted">Requested date</dt>
-                        <dd class="mb-0" t-out="order.requested_date" t-options="{'widget': 'date'}" />
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <h1 class="mb-0">Quotation <t t-out="quotation.code" /></h1>
+                        <span t-attf-class="badge #{quotation_classes.get(quotation.status, 'text-bg-secondary')}"><span class="visually-hidden">Status: </span><t t-out="statuses[quotation.status]" /></span>
                     </div>
-                    <t t-call="sol_commerce.order_collection_summary" />
-                    <div t-if="order.priority_request" class="d-flex gap-2">
-                        <dt class="fw-normal text-muted">Priority</dt>
-                        <dd class="mb-0" t-out="dict(order._fields['priority_request']._description_selection(order.env))[order.priority_request]" />
+                    <div id="quotation_actions" class="d-flex flex-wrap align-items-center gap-2">
+                        <form t-if="quotation.status == 'sent' and not advance.amount and not legacy_invoice and not revising" t-att-action="'/orders/%s/quotation/accept' % order.id" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                            <input type="hidden" name="quotation_id" t-att-value="quotation.id" />
+                            <button type="submit" class="btn btn-success"><i class="oi me-1" data-icon="check" aria-hidden="true" />Accept quotation</button>
+                        </form>
+                        <a
+                            t-if="legacy_invoice and not revising and legacy_invoice.amount_residual and quotation.status == 'sent'"
+                            class="btn btn-primary"
+                            t-att-href="legacy_invoice_url"
+                        ><i class="oi me-1" data-icon="credit_card" aria-hidden="true" />Pay the advance</a>
+                        <a class="btn btn-secondary" t-att-href="'/orders/%s/quotation/%s/pdf' % (order.id, quotation.id)"><i class="oi me-1" data-icon="download" aria-hidden="true" />PDF</a>
                     </div>
-                    <div t-if="order.committed_date and not revising" class="d-flex gap-2">
-                        <dt class="fw-normal text-muted">Expected return date</dt>
-                        <dd class="mb-0" t-out="order.committed_date" t-options="{'widget': 'date'}" />
-                    </div>
-                    <div t-elif="order.turnaround_days" class="d-flex gap-2">
-                        <dt class="fw-normal text-muted">Results</dt>
-                        <dd class="mb-0">Within <t t-out="order.turnaround_days" /> working days of receiving the samples</dd>
-                    </div>
-                    <!-- When the rest is paid; the report is released once the order is paid in full. -->
-                    <div t-if="order.advance_mode != 'full'" class="d-flex gap-2">
-                        <dt class="fw-normal text-muted">Balance due</dt>
-                        <dd class="mb-0"><span t-field="order.balance_due" /></dd>
-                    </div>
-                </dl>
-                <t t-set="show_discount" t-value="any(lines.mapped('discount'))" />
-                <div class="table-responsive">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>Parameter</th>
-                                <th class="text-end">Price</th>
-                                <th class="text-end">Quantity</th>
-                                <th t-if="show_discount" class="text-end">Discount</th>
-                                <th class="text-end">Amount</th>
-                            </tr>
-                        </thead>
-                        <tbody t-if="not revising">
-                            <t t-foreach="lines" t-as="line">
-                                <tr>
-                                    <td t-out="line.product_id.display_name" />
-                                    <td class="text-end" t-out="line.price_unit" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
-                                    <td class="text-end" t-out="int(line.product_uom_qty)" />
-                                    <t t-set="discount_digits" t-value="0 if line.discount % 1 == 0 else 1 if line.discount * 10 % 1 == 0 else 2" />
-                                    <td t-if="show_discount" class="text-end"><t t-out="line.discount" t-options="{'widget': 'float', 'precision': discount_digits}" />%</td>
-                                    <td class="text-end" t-out="line.price_subtotal" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
-                                </tr>
-                                <tr t-foreach="line.linked_line_ids" t-as="part">
-                                    <td class="ps-4 text-muted" t-out="part.product_id.display_name" />
-                                    <td />
-                                    <td class="text-end text-muted" t-out="int(part.product_uom_qty)" />
-                                    <td t-if="show_discount" />
-                                    <td />
-                                </tr>
-                            </t>
-                            <tr t-foreach="order_wide_lines" t-as="line">
-                                <td t-att-colspan="4 if show_discount else 3" t-out="line.name" />
-                                <td class="text-end" t-out="line.price_subtotal" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
-                            </tr>
-                        </tbody>
-                        <tfoot>
-                            <t t-if="not revising" t-call="sol_commerce.quoted_totals">
-                                <t t-set="colspan" t-value="4 if show_discount else 3" />
-                            </t>
-                            <tr t-else="">
-                                <th t-att-colspan="4 if show_discount else 3">Total including VAT</th>
-                                <th class="text-end" t-out="quotation.amount_total" t-options="{'widget': 'monetary', 'display_currency': quotation.currency_id}" />
-                            </tr>
-                        </tfoot>
-                    </table>
                 </div>
-                <section t-if="not revising" class="mb-3">
-                    <h2 class="h4">Expected samples</h2>
-                    <t t-set="entries" t-value="quotation.sudo().sampling_ids._sampling_entries()" />
-                    <t t-call="sol_commerce.expected_sampling" />
-                </section>
-                <p t-if="quotation.decline_reason">Reason for declining: <t t-out="quotation.decline_reason" /></p>
-                <form t-if="quotation.status == 'sent' and not advance.amount and not legacy_invoice and not revising" t-att-action="'/orders/%s/quotation/accept' % order.id" method="post" class="mb-4">
-                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
-                    <input type="hidden" name="quotation_id" t-att-value="quotation.id" />
-                    <button type="submit" class="btn btn-success"><i class="oi me-1" data-icon="check" aria-hidden="true" />Accept quotation</button>
-                </form>
-                <t t-set="verifying" t-value="quotation.status == 'sent' and order.sudo()._pending_collections()" />
-                <p t-if="verifying" class="alert alert-info">We are verifying your payment.</p>
-                <form t-if="quotation.status == 'sent' and not verifying" t-att-action="'/orders/%s/quotation/decline' % order.id" method="post" class="mb-4">
-                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
-                    <input type="hidden" name="quotation_id" t-att-value="quotation.id" />
-                    <textarea name="reason" class="form-control mb-2" placeholder="Reason" required="required" />
-                    <button type="submit" class="btn btn-danger"><i class="oi me-1" data-icon="close" aria-hidden="true" />Decline quotation</button>
-                </form>
-                <h2>Revisions</h2>
-                <div class="table-responsive">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>Revision</th>
-                                <th>Number</th>
-                                <th>Status</th>
-                                <th>Sent</th>
-                                <th class="text-end">Total including VAT</th>
-                                <th />
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr t-foreach="quotations" t-as="revision">
-                                <td t-out="revision.revision" />
-                                <td t-out="revision.code" />
-                                <!-- A declined revision stays declined in the list after a later one replaces it. -->
-                                <td t-out="statuses['declined' if revision.decline_reason else revision.status]" />
-                                <td t-out="revision.sent_at" t-options="{'widget': 'datetime'}" />
-                                <td class="text-end" t-out="revision.amount_total" t-options="{'widget': 'monetary', 'display_currency': revision.currency_id}" />
-                                <td class="text-end"><a t-att-href="'/orders/%s/quotation/%s/pdf' % (order.id, revision.id)">PDF</a></td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <div class="row g-4 align-items-start">
+                    <div class="col-lg-8">
+                        <t t-if="advance and not revising" t-call="sol_commerce.payment_request_summary" />
+                        <div t-if="quotation.status == 'sent' and order.payment_deadline and not advance and not legacy_invoice" class="alert alert-info mb-4" role="status">
+                            Accept the quotation before <t t-out="order.payment_deadline" t-options="{'widget': 'datetime'}" />.
+                        </div>
+                        <section class="card mb-4" aria-labelledby="medilab_quotation_items_title">
+                            <div class="card-header bg-transparent">
+                                <h2 id="medilab_quotation_items_title" class="h5 mb-0">Order items</h2>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table align-middle mb-0 o_medilab_card_table">
+                                    <thead>
+                                        <tr>
+                                            <th>Parameter</th>
+                                            <th class="text-end text-nowrap">Price</th>
+                                            <th class="text-end text-nowrap">Quantity</th>
+                                            <th t-if="show_discount" class="text-end text-nowrap">Discount</th>
+                                            <th class="text-end text-nowrap">Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody t-if="not revising">
+                                        <t t-foreach="lines" t-as="line">
+                                            <tr>
+                                                <td class="fw-semibold" t-out="line.product_id.display_name" />
+                                                <td class="text-end text-nowrap" t-out="line.price_unit" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
+                                                <td class="text-end text-nowrap" t-out="int(line.product_uom_qty)" />
+                                                <t t-set="discount_digits" t-value="0 if line.discount % 1 == 0 else 1 if line.discount * 10 % 1 == 0 else 2" />
+                                                <td t-if="show_discount" class="text-end text-nowrap"><t t-out="line.discount" t-options="{'widget': 'float', 'precision': discount_digits}" />%</td>
+                                                <td class="text-end text-nowrap fw-semibold" t-out="line.price_subtotal" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
+                                            </tr>
+                                            <tr t-foreach="line.linked_line_ids" t-as="part">
+                                                <td class="ps-4 small text-muted" t-out="part.product_id.display_name" />
+                                                <td />
+                                                <td class="text-end text-nowrap small text-muted" t-out="int(part.product_uom_qty)" />
+                                                <td t-if="show_discount" />
+                                                <td />
+                                            </tr>
+                                        </t>
+                                        <tr t-foreach="order_wide_lines" t-as="line">
+                                            <td t-att-colspan="4 if show_discount else 3" t-out="line.name" />
+                                            <td class="text-end text-nowrap" t-out="line.price_subtotal" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <t t-if="not revising" t-call="sol_commerce.quoted_totals">
+                                            <t t-set="colspan" t-value="4 if show_discount else 3" />
+                                        </t>
+                                        <tr t-else="">
+                                            <th t-att-colspan="4 if show_discount else 3">Total including VAT</th>
+                                            <th class="text-end text-nowrap" t-out="quotation.amount_total" t-options="{'widget': 'monetary', 'display_currency': quotation.currency_id}" />
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </section>
+                        <section t-if="not revising" class="card mb-4" aria-labelledby="medilab_quotation_samples_title">
+                            <div class="card-header bg-transparent">
+                                <h2 id="medilab_quotation_samples_title" class="h5 mb-0">Expected samples</h2>
+                            </div>
+                            <div class="card-body">
+                                <t t-set="entries" t-value="quotation.sudo().sampling_ids._sampling_entries()" />
+                                <t t-call="sol_commerce.expected_sampling" />
+                            </div>
+                        </section>
+                        <div t-if="quotation.decline_reason" class="alert alert-danger mb-4" role="status">
+                            <p class="mb-0">Reason for declining: <t t-out="quotation.decline_reason" /></p>
+                        </div>
+                        <t t-set="verifying" t-value="quotation.status == 'sent' and order.sudo()._pending_collections()" />
+                        <div t-if="verifying" class="alert alert-info mb-4" role="status">We are verifying your payment.</div>
+                        <section t-if="quotation.status == 'sent' and not verifying" class="card mb-4" aria-labelledby="medilab_quotation_decline_title">
+                            <div class="card-header bg-transparent">
+                                <h2 id="medilab_quotation_decline_title" class="h5 mb-0">Decline quotation</h2>
+                            </div>
+                            <div class="card-body">
+                                <form t-att-action="'/orders/%s/quotation/decline' % order.id" method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                                    <input type="hidden" name="quotation_id" t-att-value="quotation.id" />
+                                    <div class="mb-3">
+                                        <label for="quotation_decline_reason" class="form-label small text-muted">Reason</label>
+                                        <textarea id="quotation_decline_reason" name="reason" class="form-control" rows="3" placeholder="Reason" required="required" />
+                                    </div>
+                                    <button type="submit" class="btn btn-danger"><i class="oi me-1" data-icon="close" aria-hidden="true" />Decline quotation</button>
+                                </form>
+                            </div>
+                        </section>
+                        <section class="card mb-4" aria-labelledby="medilab_quotation_revisions_title">
+                            <h2 id="medilab_quotation_revisions_title" class="card-header bg-transparent h5 mb-0">Revisions</h2>
+                            <div class="table-responsive">
+                                <table class="table align-middle mb-0 o_medilab_card_table">
+                                    <thead>
+                                        <tr>
+                                            <th>Revision</th>
+                                            <th>Number</th>
+                                            <th>Status</th>
+                                            <th>Sent</th>
+                                            <th class="text-end text-nowrap">Total including VAT</th>
+                                            <th />
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="quotations" t-as="revision">
+                                            <td class="text-nowrap" t-out="revision.revision" />
+                                            <td class="fw-semibold text-nowrap" t-out="revision.code" />
+                                            <!-- A declined revision stays declined in the list after a later one replaces it. -->
+                                            <td class="text-nowrap" t-out="statuses['declined' if revision.decline_reason else revision.status]" />
+                                            <td class="text-nowrap" t-out="revision.sent_at" t-options="{'widget': 'datetime'}" />
+                                            <td class="text-end text-nowrap" t-out="revision.amount_total" t-options="{'widget': 'monetary', 'display_currency': revision.currency_id}" />
+                                            <td class="text-end text-nowrap"><a class="btn btn-secondary btn-sm" t-att-href="'/orders/%s/quotation/%s/pdf' % (order.id, revision.id)"><i class="oi me-1" data-icon="download" aria-hidden="true" />PDF</a></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="o_medilab_order_sidebar">
+                            <div class="card">
+                                <div class="card-body">
+                                    <dl class="small mb-0 o_medilab_order_facts">
+                                        <div class="d-flex justify-content-between gap-2">
+                                            <dt class="fw-normal text-muted">Order</dt>
+                                            <dd class="mb-0 text-end fw-semibold" t-out="order.name" />
+                                        </div>
+                                        <div class="d-flex justify-content-between gap-2">
+                                            <dt class="fw-normal text-muted">Revision</dt>
+                                            <dd class="mb-0 text-end" t-out="quotation.revision" />
+                                        </div>
+                                        <div t-if="quotation.sent_at" class="d-flex justify-content-between gap-2">
+                                            <dt class="fw-normal text-muted">Sent</dt>
+                                            <dd class="mb-0 text-end" t-out="quotation.sent_at" t-options="{'widget': 'datetime'}" />
+                                        </div>
+                                        <div t-if="order.payment_deadline" class="d-flex justify-content-between gap-2">
+                                            <dt class="fw-normal text-muted">Quotation deadline</dt>
+                                            <dd class="mb-0 text-end" t-out="order.payment_deadline" t-options="{'widget': 'datetime'}" />
+                                        </div>
+                                        <div t-if="order.requested_date" class="d-flex justify-content-between gap-2">
+                                            <dt class="fw-normal text-muted">Requested date</dt>
+                                            <dd class="mb-0 text-end" t-out="order.requested_date" t-options="{'widget': 'date'}" />
+                                        </div>
+                                        <div t-if="order.priority_request" class="d-flex justify-content-between gap-2">
+                                            <dt class="fw-normal text-muted">Priority</dt>
+                                            <dd class="mb-0 text-end" t-out="dict(order._fields['priority_request']._description_selection(order.env))[order.priority_request]" />
+                                        </div>
+                                        <div t-if="order.committed_date and not revising" class="d-flex justify-content-between gap-2">
+                                            <dt class="fw-normal text-muted">Expected return date</dt>
+                                            <dd class="mb-0 text-end fw-semibold" t-out="order.committed_date" t-options="{'widget': 'date'}" />
+                                        </div>
+                                        <div t-elif="order.turnaround_days" class="d-flex justify-content-between gap-2">
+                                            <dt class="fw-normal text-muted">Results</dt>
+                                            <dd class="mb-0 text-end">Within <t t-out="order.turnaround_days" /> working days of receiving the samples</dd>
+                                        </div>
+                                        <!-- When the rest is paid; the report is released once the order is paid in full. -->
+                                        <div t-if="order.advance_mode != 'full'" class="d-flex justify-content-between gap-2">
+                                            <dt class="fw-normal text-muted">Balance due</dt>
+                                            <dd class="mb-0 text-end"><span t-field="order.balance_due" /></dd>
+                                        </div>
+                                        <div class="d-flex justify-content-between gap-2 pt-2 border-top">
+                                            <dt class="fw-semibold">Total including VAT</dt>
+                                            <dd class="mb-0 text-end fw-semibold text-nowrap" t-out="quotation.amount_total" t-options="{'widget': 'monetary', 'display_currency': quotation.currency_id}" />
+                                        </div>
+                                    </dl>
+                                    <t t-call="sol_commerce.order_collection_summary" />
+                                    <div t-if="order.user_id" class="small mt-3 pt-3 border-top">
+                                        <div class="text-muted mb-1">Your salesperson</div>
+                                        <div class="fw-semibold text-break" t-out="order.user_id.name" />
+                                        <div class="text-break" t-field="order.user_id.partner_id" t-options="{'widget': 'contact', 'fields': ['phone', 'email']}" />
+                                    </div>
+                                </div>
+                                <div class="list-group list-group-flush">
+                                    <t t-call="sol_commerce.portal_home_setting" url="'/orders/%s' % order.id" icon="'format_list_bulleted'">
+                                        Order <t t-out="order.name" />
+                                    </t>
+                                    <t t-call="sol_commerce.portal_home_setting" url="'/orders/%s/quotation/%s/pdf' % (order.id, quotation.id)" icon="'download'">
+                                        PDF
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </t>

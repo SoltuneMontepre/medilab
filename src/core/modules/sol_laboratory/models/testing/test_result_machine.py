@@ -123,6 +123,7 @@ class TestResultMachine(models.Model, TestResultMachineBase):
             .create(
                 {
                     "machine_id": machine.id,
+                    "method_id": link.method_id.id,
                     "sample_test_id": test.id,
                     "task_id": test._latest_testing_task().id,
                     "person_id": self.env[MODEL_PERSON]._current().id,

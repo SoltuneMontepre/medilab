@@ -160,7 +160,7 @@ class TestUnitWf06(HttpCase, SigningCase, ChangeRequestCase, AuditLookup):
             self.assertFalse(testing.assignee_id)
             self.assertEqual(testing.note, f"Report of {self.request.code} rejected: {REASON}")
         rejection = self.entries(report, "reject")
-        self.assertEqual((rejection.note, rejection.user_id), (f"Lab head: {REASON}", self.lab_head.user_id))
+        self.assertEqual((rejection.note, rejection.user_id), (f"Lab head, version {report.document_version}: {REASON}", self.lab_head.user_id))
 
     def test_signing_with_digital_signing_off_issues_the_reviewed_pdf_under_its_reserved_number(self):
         self.env["ir.config_parameter"].set_bool(DIGITAL_SIGNING_PARAMETER, False)

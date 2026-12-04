@@ -70,9 +70,9 @@ class TestRequest(models.Model, TestRequestBase):
         # True for an accepted priority request: the laboratory's check said it can meet the requested date, so the
         # request's tests are urgent.
         priority = fields.Boolean(string="Priority Order", compute="_compute_priority", store=True, readonly=True)
-        # Badge label showing whether the request is priority or standard.
+        # The priority mark shown in lists and the form header; a standard request has none.
         priority_badge = fields.Selection(
-            [("priority", "Priority"), ("standard", "Standard")],
+            [("priority", "Priority")],
             string="Priority",
             compute="_compute_priority_badge",
         )
@@ -121,6 +121,10 @@ class TestRequest(models.Model, TestRequestBase):
         order_number = fields.Char(readonly=True, copy=False, index="trigram")
         # Samples of the request.
         sample_ids = fields.One2many(MODEL_SAMPLE, "request_id", string="Samples")
+        # True once a sample of the request may have its label printed.
+        can_print_labels = fields.Boolean(compute="_compute_can_print_labels")
+        # Sample tests of the request's samples, without the cancelled ones.
+        test_ids = fields.Many2many(MODEL_SAMPLE_TEST, string="Tests", compute="_compute_test_ids")
         # Sample tests the laboratory cancelled with a reason; the report leaves them out.
         cancelled_test_ids = fields.Many2many(
             MODEL_SAMPLE_TEST, string="Cancelled Tests", compute="_compute_cancelled_test_ids"
@@ -138,6 +142,11 @@ class TestRequest(models.Model, TestRequestBase):
         )
 
     _code_unique = models.Constraint("UNIQUE(code)", "The code of a test request must be unique.")
+
+    @api.depends("sample_ids.test_ids.cancel_reason")
+    def _compute_test_ids(self):
+        for request in self:
+            request.test_ids = request.sample_ids.test_ids.filtered(lambda test: not test.cancel_reason)
 
     @api.depends("sample_ids.test_ids.cancel_reason")
     def _compute_cancelled_test_ids(self):
@@ -184,7 +193,20 @@ class TestRequest(models.Model, TestRequestBase):
     @api.depends("priority")
     def _compute_priority_badge(self):
         for request in self:
-            request.priority_badge = "priority" if request.priority else "standard"
+            request.priority_badge = "priority" if request.priority else False
+
+    @api.depends("sample_ids.label_ready")
+    def _compute_can_print_labels(self):
+        for request in self:
+            request.can_print_labels = any(request.sample_ids.mapped("label_ready"))
+
+    def action_open_results(self):
+        """The request's results, those awaiting approval first."""
+        self.ensure_one()
+        action = self.env["ir.actions.act_window"]._for_xml_id("sol_laboratory.action_medilab_test_result")
+        action["domain"] = [("sample_id.request_id", "=", self.id)]
+        action["context"] = {"search_default_awaiting_approval": 1}
+        return action
 
     def action_confirm(self):
         self._set_status("confirmed")

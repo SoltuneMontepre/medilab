@@ -44,19 +44,19 @@
                         context="{'default_change_request_id': id}"
                         invisible="not approval_can_reject"
                     />
-                    <button
-                        name="action_withdraw"
-                        type="object"
-                        string="Withdraw Signature"
-                        class="btn-secondary"
-                        invisible="not approval_can_withdraw"
-                    />
                     <button name="action_open_document" type="object" string="Open Document" />
                     <button
                         name="action_open_new_version"
                         type="object"
                         string="Open New Version"
                         invisible="not new_document_id"
+                    />
+                    <button
+                        name="action_withdraw"
+                        type="object"
+                        string="Withdraw Signature"
+                        class="btn-secondary"
+                        invisible="not approval_can_withdraw"
                     />
                     <field name="status" widget="statusbar" statusbar_visible="requested,approved,applied" />
                 </header>

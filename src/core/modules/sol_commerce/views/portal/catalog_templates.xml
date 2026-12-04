@@ -513,30 +513,39 @@
 
     <template id="order_list" name="Orders">
         <t t-call="portal.frontend_layout">
+            <t t-set="title">My orders</t>
             <div class="container py-4">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                     <h1 class="mb-0">My orders</h1>
-                    <a class="btn btn-secondary" href="/catalog"><i class="oi me-1" data-icon="science" aria-hidden="true" />Catalog</a>
+                    <a class="btn btn-primary" href="/catalog"><i class="oi me-1" data-icon="science" aria-hidden="true" />Catalog</a>
                 </div>
                 <div t-if="saved" class="alert alert-success" role="status">
                     Your draft is saved. It is listed here as Draft and stays in the cart until you submit it.
                 </div>
-                <form t-if="has_orders" method="get" action="/orders" class="row g-2 mb-3">
-                    <div class="col-md-3">
-                        <select name="status" class="form-select o_medilab_catalog_filter" aria-label="Status">
-                            <option value="">All statuses</option>
-                            <t t-foreach="statuses" t-as="status">
-                                <option t-att-value="status[0]" t-att-selected="status[0] == filters.get('status')" t-out="status[1]" />
-                            </t>
-                        </select>
+                <div t-if="has_orders" class="card mb-4">
+                    <div class="card-body">
+                        <form method="get" action="/orders" class="row g-2 align-items-center">
+                            <div class="col-md-3">
+                                <select name="status" class="form-select o_medilab_catalog_filter" aria-label="Status">
+                                    <option value="">All statuses</option>
+                                    <t t-foreach="statuses" t-as="status">
+                                        <option t-att-value="status[0]" t-att-selected="status[0] == filters.get('status')" t-out="status[1]" />
+                                    </t>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="oi" data-icon="search" aria-hidden="true" /></span>
+                                    <input type="search" name="search" class="form-control" placeholder="Order number, parameter or package" aria-label="Search" t-att-value="filters.get('search')" />
+                                </div>
+                            </div>
+                            <div class="col-md-3 d-flex gap-2">
+                                <button type="submit" class="btn btn-secondary flex-grow-1"><i class="oi me-1" data-icon="filter_alt" aria-hidden="true" />Filter</button>
+                                <a t-if="filters" href="/orders" class="btn btn-secondary text-nowrap"><i class="oi me-1" data-icon="close" aria-hidden="true" />Clear</a>
+                            </div>
+                        </form>
                     </div>
-                    <div class="col-md-5">
-                        <input type="search" name="search" class="form-control" placeholder="Order number, parameter or package" aria-label="Search" t-att-value="filters.get('search')" />
-                    </div>
-                    <div class="col-md-2">
-                        <button type="submit" class="btn btn-secondary"><i class="oi me-1" data-icon="filter_alt" aria-hidden="true" />Filter</button>
-                    </div>
-                </form>
+                </div>
                 <t t-call="sol_commerce.order_table" />
                 <div t-if="pager['page_count'] &gt; 1" class="mt-3">
                     <t t-call="portal.pager" />
@@ -547,133 +556,259 @@
 
     <template id="order_page" name="Order">
         <t t-call="portal.frontend_layout">
+            <t t-set="title" t-value="order.name" />
             <t t-set="verifying" t-value="order.sudo()._pending_collections()" />
             <t t-set="cancel_mode" t-value="not verifying and order.customer_cancel_mode()" />
             <t t-set="open_request" t-value="order.open_cancellation_request()" />
             <t t-set="quotation" t-value="order._latest_quotation()" />
-            <div class="container py-4">
-                <a t-att-href="orders_url" class="d-inline-block mb-2"><i class="oi me-1" data-icon="arrow_back" aria-hidden="true" />My orders</a>
-                <p t-if="error" class="text-danger" t-out="error" />
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <h1 class="mb-0" t-out="order.name" />
-                    <t t-call="sol_commerce.order_status" />
+            <t t-set="quoted" t-value="quotation and order.state != 'draft'" />
+            <t t-set="show_discount" t-value="quoted and any(lines.mapped('discount'))" />
+            <t t-set="committed" t-value="order.portal_return_date()" />
+            <t t-set="has_contact" t-value="order.partner_id and order.partner_id != order.customer_id" />
+            <t t-set="has_documents" t-value="quotation or invoices or reports" />
+            <div class="container py-4 o_medilab_order_page">
+                <a t-att-href="orders_url" class="d-inline-flex align-items-center text-decoration-none small mb-2"><i class="oi me-1" data-icon="arrow_back" aria-hidden="true" />My orders</a>
+                <div t-if="error" class="alert alert-danger" role="alert" t-out="error" />
+                <div t-if="order.reorder_note" class="alert alert-warning" role="status" t-out="order.reorder_note" />
+                <div t-if="verifying" class="alert alert-info" role="status">We are verifying your payment.</div>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <h1 class="mb-0" t-out="order.name" />
+                        <t t-call="sol_commerce.order_status" />
+                    </div>
+                    <div id="order_actions" class="d-flex flex-wrap align-items-center gap-2">
+                        <form t-if="order.sudo()._is_portal_draft()" t-att-action="url_for('/orders/%s/continue' % order.id)" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                            <button type="submit" class="btn btn-primary"><i class="oi me-1" data-icon="shopping_cart" aria-hidden="true" />Continue ordering</button>
+                        </form>
+                        <a
+                            t-if="quotation"
+                            t-attf-class="btn #{'btn-primary' if quotation.status == 'sent' else 'btn-secondary'}"
+                            t-att-href="'/orders/%s/quotation' % order.id"
+                        ><i class="oi me-1" data-icon="contract" aria-hidden="true" />View quotation</a>
+                        <form t-if="open_request" t-att-action="url_for('/orders/%s/cancellation/withdraw' % order.id)" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                            <button type="submit" class="btn btn-secondary"><i class="oi me-1" data-icon="undo" aria-hidden="true" />Withdraw request</button>
+                        </form>
+                        <form t-if="order.can_reorder()" t-att-action="url_for('/orders/%s/reorder' % order.id)" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                            <t t-call="sol_commerce.order_filter_inputs" />
+                            <button type="submit" class="btn btn-secondary"><i class="oi me-1" data-icon="repeat" aria-hidden="true" />Reorder</button>
+                        </form>
+                        <button t-if="cancel_mode == 'cancel'" type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#order_cancel_dialog"><i class="oi me-1" data-icon="cancel" aria-hidden="true" />Cancel</button>
+                        <button t-if="cancel_mode == 'request' and not open_request" type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#order_cancellation_dialog"><i class="oi me-1" data-icon="cancel" aria-hidden="true" />Request cancellation</button>
+                    </div>
                 </div>
-                <dl id="order_dates" class="d-flex flex-wrap column-gap-4 row-gap-1 mb-3">
-                    <div t-if="order.submitted_at" class="d-flex gap-2">
-                        <dt class="fw-normal text-muted">Submitted</dt>
-                        <dd class="mb-0" t-out="order.submitted_at" t-options="{'widget': 'datetime'}" />
-                    </div>
-                    <div t-else="" class="d-flex gap-2">
-                        <dt class="fw-normal text-muted">Created</dt>
-                        <dd class="mb-0" t-out="order.create_date" t-options="{'widget': 'datetime'}" />
-                    </div>
-                    <div t-if="quotation and order.payment_deadline" class="d-flex gap-2">
-                        <dt class="fw-normal text-muted">Quotation deadline</dt>
-                        <dd class="mb-0" t-out="order.payment_deadline" t-options="{'widget': 'datetime'}" />
-                    </div>
-                    <div t-if="order.requested_date" class="d-flex gap-2">
-                        <dt class="fw-normal text-muted">Requested date</dt>
-                        <dd class="mb-0" t-out="order.requested_date" t-options="{'widget': 'date'}" />
-                    </div>
-                    <div t-if="order.priority_request" class="d-flex gap-2">
-                        <dt class="fw-normal text-muted">Priority</dt>
-                        <dd class="mb-0" t-out="dict(order._fields['priority_request']._description_selection(order.env))[order.priority_request]" />
-                    </div>
-                    <t t-call="sol_commerce.order_collection_summary" />
-                    <t t-set="committed" t-value="order.portal_return_date()" />
-                    <div t-if="committed" class="d-flex gap-2">
-                        <dt class="fw-normal text-muted">Expected return date</dt>
-                        <dd class="mb-0" t-out="committed" t-options="{'widget': 'date'}" />
-                    </div>
-                    <div t-elif="order.turnaround_days" class="d-flex gap-2">
-                        <dt class="fw-normal text-muted">Results</dt>
-                        <dd class="mb-0">Within <t t-out="order.turnaround_days" /> working days of receiving the samples</dd>
-                    </div>
-                    <div t-if="quotation and order.advance_mode != 'full' and not order.on_credit" class="d-flex gap-2">
-                        <dt class="fw-normal text-muted">Balance due</dt>
-                        <dd class="mb-0"><span t-field="order.balance_due" /></dd>
-                    </div>
-                </dl>
-                <p t-if="quotation"><a t-att-href="'/orders/%s/quotation' % order.id">View quotation</a></p>
-                <t t-if="payment_request.kind == 'balance'" t-call="sol_commerce.payment_request_summary" />
-                <p t-if="order.reorder_note" t-out="order.reorder_note" />
-                <t t-set="quoted" t-value="quotation and order.state != 'draft'" />
-                <t t-set="show_discount" t-value="quoted and any(lines.mapped('discount'))" />
-                <div class="table-responsive">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>Item</th>
-                                <th class="text-end">Price</th>
-                                <th class="text-end">Quantity</th>
-                                <th t-if="show_discount" class="text-end">Discount</th>
-                                <th class="text-end">Amount</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <t t-foreach="lines" t-as="line">
-                                <tr>
-                                    <td>
-                                        <span t-out="line.product_id.display_name" />
-                                        <t t-set="tested" t-value="(line.linked_line_ids or line).sudo()" />
-                                        <div t-if="line.sample_type_id" class="small text-muted">
-                                            <t t-out="line.sample_type_id.name" />
-                                            <t t-foreach="tested.filtered('parameter_method_id')" t-as="part">
-                                                · <t t-out="part.parameter_method_id.display_name" />
+                <div class="row g-4 align-items-start">
+                    <div class="col-lg-8">
+                        <t t-if="payment_request.kind == 'balance'" t-call="sol_commerce.payment_request_summary" />
+                        <section class="card mb-4" aria-labelledby="medilab_order_items_title">
+                            <div class="card-header bg-transparent">
+                                <h2 id="medilab_order_items_title" class="h5 mb-0">Order items</h2>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table align-middle mb-0 o_medilab_card_table">
+                                    <thead>
+                                        <tr>
+                                            <th>Item</th>
+                                            <th class="text-end text-nowrap">Price</th>
+                                            <th class="text-end text-nowrap">Quantity</th>
+                                            <th t-if="show_discount" class="text-end text-nowrap">Discount</th>
+                                            <th class="text-end text-nowrap">Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="lines" t-as="line">
+                                            <tr>
+                                                <td>
+                                                    <div class="fw-semibold" t-out="line.product_id.display_name" />
+                                                    <t t-set="tested" t-value="(line.linked_line_ids or line).sudo()" />
+                                                    <div t-if="line.sample_type_id" class="small text-muted">
+                                                        <t t-out="line.sample_type_id.name" />
+                                                        <t t-foreach="tested.filtered('parameter_method_id')" t-as="part">
+                                                            · <t t-out="part.parameter_method_id.display_name" />
+                                                        </t>
+                                                    </div>
+                                                </td>
+                                                <td class="text-end text-nowrap" t-out="line.price_unit" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
+                                                <td class="text-end text-nowrap" t-out="int(line.product_uom_qty)" />
+                                                <td t-if="show_discount" class="text-end text-nowrap"><t t-out="line.discount" />%</td>
+                                                <td class="text-end text-nowrap fw-semibold" t-out="line.price_subtotal if quoted else line.price_unit * line.product_uom_qty" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
+                                            </tr>
+                                        </t>
+                                        <tr t-if="quoted" t-foreach="order.sudo()._discount_lines() | order.sudo()._priority_surcharge_lines()" t-as="line">
+                                            <td t-att-colspan="4 if show_discount else 3" t-out="line.name" />
+                                            <td class="text-end text-nowrap" t-out="line.price_subtotal" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <t t-if="quoted" t-call="sol_commerce.quoted_totals">
+                                            <t t-set="colspan" t-value="4 if show_discount else 3" />
+                                        </t>
+                                        <tr t-else="">
+                                            <th colspan="3">Total excluding VAT</th>
+                                            <th class="text-end text-nowrap" t-out="order.catalog_total" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </section>
+                        <section t-if="lines.filtered('sample_type_id')" class="card mb-4" aria-labelledby="medilab_order_samples_title">
+                            <div class="card-header bg-transparent">
+                                <h2 id="medilab_order_samples_title" class="h5 mb-0">Expected samples</h2>
+                            </div>
+                            <div class="card-body">
+                                <t t-set="entries" t-value="order.sudo()._expected_sampling()" />
+                                <t t-call="sol_commerce.expected_sampling" />
+                            </div>
+                        </section>
+                        <section t-if="requests" class="card mb-4" aria-labelledby="medilab_order_cancellations_title">
+                            <div class="card-header bg-transparent">
+                                <h2 id="medilab_order_cancellations_title" class="h5 mb-0">Cancellation requests</h2>
+                            </div>
+                            <t t-set="cancel_statuses" t-value="dict(requests._fields['status']._description_selection(requests.env))" />
+                            <t t-set="cancel_classes" t-value="{'requested': 'text-bg-warning', 'accepted': 'text-bg-success', 'declined': 'text-bg-danger', 'withdrawn': 'text-bg-light border'}" />
+                            <div class="list-group list-group-flush">
+                                <div t-foreach="requests" t-as="cancellation" class="list-group-item py-3">
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                        <span t-attf-class="badge #{cancel_classes.get(cancellation.status, 'text-bg-secondary')}" t-out="cancel_statuses.get(cancellation.status, cancellation.status)" />
+                                        <span t-if="cancellation.decided_at" class="small text-muted" t-out="cancellation.decided_at" t-options="{'widget': 'datetime'}" />
+                                        <span t-else="" class="small text-muted" t-out="cancellation.create_date" t-options="{'widget': 'datetime'}" />
+                                    </div>
+                                    <p class="mb-0" t-out="cancellation.reason" />
+                                    <div t-if="cancellation.reply" class="mt-2 pt-2 border-top small">
+                                        <div class="text-muted mb-1">Reply</div>
+                                        <p class="mb-0" t-out="cancellation.reply" />
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                        <section t-if="order.feedback_rating or order.can_give_feedback()" class="card mb-4" aria-labelledby="medilab_order_feedback_title">
+                            <div class="card-header bg-transparent">
+                                <h2 id="medilab_order_feedback_title" class="h5 mb-0">Feedback</h2>
+                            </div>
+                            <div class="card-body">
+                                <t t-if="order.feedback_rating">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="o_medilab_rating_stars" aria-hidden="true">
+                                            <t t-foreach="range(1, 6)" t-as="star">
+                                                <i t-attf-class="oi #{'o_medilab_rating_star_filled' if star &lt;= order.feedback_rating else 'o_medilab_rating_star_empty'}" data-icon="star" />
+                                            </t>
+                                        </span>
+                                        <span class="fw-semibold"><t t-out="order.feedback_rating" />/5</span>
+                                    </div>
+                                    <p t-if="order.feedback_comment" class="mt-2 mb-0" t-out="order.feedback_comment" />
+                                </t>
+                                <form t-if="order.can_give_feedback()" t-att-action="url_for('/orders/%s/feedback' % order.id)" method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                                    <fieldset class="mb-3">
+                                        <legend class="form-label small text-muted mb-2">Rating</legend>
+                                        <div class="d-flex flex-wrap gap-2">
+                                            <t t-foreach="range(1, 6)" t-as="star">
+                                                <label class="o_medilab_rating_choice" t-att-for="'rating-%s' % star">
+                                                    <input class="form-check-input mt-0" type="radio" name="rating" t-att-id="'rating-%s' % star" t-att-value="star" required="required" />
+                                                    <i class="oi o_medilab_rating_star_filled" data-icon="star" aria-hidden="true" />
+                                                    <span class="fw-semibold" t-out="star" />
+                                                </label>
                                             </t>
                                         </div>
-                                    </td>
-                                    <td class="text-end" t-out="line.price_unit" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
-                                    <td class="text-end" t-out="int(line.product_uom_qty)" />
-                                    <td t-if="show_discount" class="text-end"><t t-out="line.discount" />%</td>
-                                    <td class="text-end" t-out="line.price_subtotal if quoted else line.price_unit * line.product_uom_qty" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
-                                </tr>
-                            </t>
-                            <tr t-if="quoted" t-foreach="order.sudo()._discount_lines() | order.sudo()._priority_surcharge_lines()" t-as="line">
-                                <td t-att-colspan="4 if show_discount else 3" t-out="line.name" />
-                                <td class="text-end" t-out="line.price_subtotal" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
-                            </tr>
-                        </tbody>
-                        <tfoot>
-                            <t t-if="quoted" t-call="sol_commerce.quoted_totals">
-                                <t t-set="colspan" t-value="4 if show_discount else 3" />
-                            </t>
-                            <tr t-else="">
-                                <th colspan="3">Total excluding VAT</th>
-                                <th class="text-end" t-out="order.catalog_total" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
-                <section t-if="lines.filtered('sample_type_id')" class="mb-4">
-                    <h2 class="h4">Expected samples</h2>
-                    <t t-set="entries" t-value="order.sudo()._expected_sampling()" />
-                    <t t-call="sol_commerce.expected_sampling" />
-                </section>
-                <t t-foreach="requests" t-as="cancellation">
-                    <div class="border rounded p-3 mb-3">
-                        <p>Cancellation: <t t-out="cancellation.status" /></p>
-                        <p t-out="cancellation.reason" />
-                        <p t-if="cancellation.reply">Reply: <t t-out="cancellation.reply" /></p>
+                                    </fieldset>
+                                    <div class="mb-3">
+                                        <label for="order_feedback_comment" class="form-label small text-muted">Comment</label>
+                                        <textarea id="order_feedback_comment" name="comment" class="form-control" rows="3" placeholder="Comment" />
+                                    </div>
+                                    <button type="submit" class="btn btn-success"><i class="oi me-1" data-icon="send" aria-hidden="true" />Send feedback</button>
+                                </form>
+                            </div>
+                        </section>
                     </div>
-                </t>
-                <p t-if="verifying" class="alert alert-info">We are verifying your payment.</p>
-                <div id="order_actions" class="d-flex flex-wrap gap-2 mb-4">
-                    <form t-if="order.sudo()._is_portal_draft()" t-att-action="url_for('/orders/%s/continue' % order.id)" method="post">
-                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
-                        <button type="submit" class="btn btn-primary"><i class="oi me-1" data-icon="shopping_cart" aria-hidden="true" />Continue ordering</button>
-                    </form>
-                    <button t-if="cancel_mode == 'cancel'" type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#order_cancel_dialog"><i class="oi me-1" data-icon="cancel" aria-hidden="true" />Cancel</button>
-                    <button t-if="cancel_mode == 'request' and not open_request" type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#order_cancellation_dialog"><i class="oi me-1" data-icon="cancel" aria-hidden="true" />Request cancellation</button>
-                    <form t-if="open_request" t-att-action="url_for('/orders/%s/cancellation/withdraw' % order.id)" method="post">
-                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
-                        <button type="submit" class="btn btn-secondary"><i class="oi me-1" data-icon="undo" aria-hidden="true" />Withdraw request</button>
-                    </form>
-                    <form t-if="order.can_reorder()" t-att-action="url_for('/orders/%s/reorder' % order.id)" method="post">
-                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
-                        <t t-call="sol_commerce.order_filter_inputs" />
-                        <button type="submit" class="btn btn-secondary"><i class="oi me-1" data-icon="repeat" aria-hidden="true" />Reorder</button>
-                    </form>
+                    <div class="col-lg-4">
+                        <div class="o_medilab_order_sidebar">
+                            <div class="card mb-4">
+                                <div class="card-body">
+                                    <dl id="order_dates" class="small mb-0 o_medilab_order_facts">
+                                        <div t-if="order.submitted_at" class="d-flex justify-content-between gap-2">
+                                            <dt class="fw-normal text-muted">Submitted</dt>
+                                            <dd class="mb-0 text-end" t-out="order.submitted_at" t-options="{'widget': 'datetime'}" />
+                                        </div>
+                                        <div t-else="" class="d-flex justify-content-between gap-2">
+                                            <dt class="fw-normal text-muted">Created</dt>
+                                            <dd class="mb-0 text-end" t-out="order.create_date" t-options="{'widget': 'datetime'}" />
+                                        </div>
+                                        <div t-if="quotation and order.payment_deadline" class="d-flex justify-content-between gap-2">
+                                            <dt class="fw-normal text-muted">Quotation deadline</dt>
+                                            <dd class="mb-0 text-end" t-out="order.payment_deadline" t-options="{'widget': 'datetime'}" />
+                                        </div>
+                                        <div t-if="order.requested_date" class="d-flex justify-content-between gap-2">
+                                            <dt class="fw-normal text-muted">Requested date</dt>
+                                            <dd class="mb-0 text-end" t-out="order.requested_date" t-options="{'widget': 'date'}" />
+                                        </div>
+                                        <div t-if="order.priority_request" class="d-flex justify-content-between gap-2">
+                                            <dt class="fw-normal text-muted">Priority</dt>
+                                            <dd class="mb-0 text-end" t-out="dict(order._fields['priority_request']._description_selection(order.env))[order.priority_request]" />
+                                        </div>
+                                        <div t-if="committed" class="d-flex justify-content-between gap-2">
+                                            <dt class="fw-normal text-muted">Expected return date</dt>
+                                            <dd class="mb-0 text-end fw-semibold" t-out="committed" t-options="{'widget': 'date'}" />
+                                        </div>
+                                        <div t-elif="order.turnaround_days" class="d-flex justify-content-between gap-2">
+                                            <dt class="fw-normal text-muted">Results</dt>
+                                            <dd class="mb-0 text-end">Within <t t-out="order.turnaround_days" /> working days of receiving the samples</dd>
+                                        </div>
+                                        <div t-if="quotation and order.advance_mode != 'full' and not order.on_credit" class="d-flex justify-content-between gap-2">
+                                            <dt class="fw-normal text-muted">Balance due</dt>
+                                            <dd class="mb-0 text-end"><span t-field="order.balance_due" /></dd>
+                                        </div>
+                                    </dl>
+                                    <t t-call="sol_commerce.order_collection_summary" />
+                                    <div t-if="has_contact" class="small mt-3 pt-3 border-top">
+                                        <div class="text-muted mb-1">Contact</div>
+                                        <div class="fw-semibold text-break" t-out="order.partner_id.name" />
+                                        <div class="text-break" t-field="order.partner_id" t-options="{'widget': 'contact', 'fields': ['phone', 'email']}" />
+                                    </div>
+                                    <div t-if="order.user_id" class="small mt-3 pt-3 border-top">
+                                        <div class="text-muted mb-1">Your salesperson</div>
+                                        <div class="fw-semibold text-break" t-out="order.user_id.name" />
+                                        <div class="text-break" t-field="order.user_id.partner_id" t-options="{'widget': 'contact', 'fields': ['phone', 'email']}" />
+                                    </div>
+                                </div>
+                                <div t-if="has_documents" class="list-group list-group-flush">
+                                    <t t-if="quotation" t-call="sol_commerce.portal_home_setting" url="'/orders/%s/quotation' % order.id" icon="'contract'">
+                                        Quotation <t t-out="quotation.code" />
+                                    </t>
+                                    <t t-foreach="invoices" t-as="invoice" t-call="sol_commerce.portal_home_setting" url="'/my/invoices/%s' % invoice.id" icon="'receipt_long'">
+                                        Invoice <t t-out="invoice.name" />
+                                    </t>
+                                    <t t-foreach="reports" t-as="report" t-call="sol_commerce.portal_home_setting" url="'/my/test-reports/%s/download' % report.id" icon="'download'">
+                                        Test report <t t-out="report.code" />
+                                    </t>
+                                </div>
+                            </div>
+                            <section class="card" aria-labelledby="medilab_order_support_title">
+                                <div class="card-header bg-transparent">
+                                    <h2 id="medilab_order_support_title" class="h5 mb-0">Support</h2>
+                                </div>
+                                <t t-set="statuses" t-value="dict(support_requests._fields['status']._description_selection(support_requests.env))" />
+                                <div t-if="support_requests" class="list-group list-group-flush">
+                                    <a
+                                        t-foreach="support_requests"
+                                        t-as="support_request"
+                                        t-att-href="'/support/%s' % support_request.id"
+                                        class="list-group-item list-group-item-action d-flex align-items-start justify-content-between gap-2"
+                                    >
+                                        <div class="min-w-0">
+                                            <div class="fw-semibold small" t-out="support_request.code" />
+                                            <div class="small text-muted text-break" t-out="support_request.subject" />
+                                        </div>
+                                        <t t-call="sol_commerce.support_status" />
+                                    </a>
+                                </div>
+                                <div t-attf-class="#{'card-footer bg-transparent' if support_requests else 'card-body'}">
+                                    <a class="btn btn-secondary w-100" t-att-href="'/support/new?order_id=%s' % order.id"><i class="oi me-1" data-icon="support" aria-hidden="true" />Ask for help about this order</a>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
                 </div>
                 <div t-if="cancel_mode == 'cancel'" class="modal fade" id="order_cancel_dialog" tabindex="-1" aria-labelledby="order_cancel_title" aria-hidden="true">
                     <div class="modal-dialog">
@@ -713,33 +848,6 @@
                         </form>
                     </div>
                 </div>
-                <h2 class="mt-4">Support</h2>
-                <t t-set="statuses" t-value="dict(support_requests._fields['status']._description_selection(support_requests.env))" />
-                <ul t-if="support_requests">
-                    <li t-foreach="support_requests" t-as="support_request">
-                        <a t-att-href="'/support/%s' % support_request.id" t-out="support_request.code" />
-                        <t t-out="support_request.subject" /> <t t-call="sol_commerce.support_status" />
-                    </li>
-                </ul>
-                <p><a class="btn btn-secondary" t-att-href="'/support/new?order_id=%s' % order.id"><i class="oi me-1" data-icon="support" aria-hidden="true" />Ask for help about this order</a></p>
-                <h2 class="mt-4" t-if="order.feedback_rating or order.can_give_feedback()">Feedback</h2>
-                <div t-if="order.feedback_rating" class="border rounded p-3 mb-3">
-                    <p>Your rating: <t t-out="order.feedback_rating" />/5</p>
-                    <p t-if="order.feedback_comment" t-out="order.feedback_comment" />
-                </div>
-                <form t-if="order.can_give_feedback()" t-att-action="url_for('/orders/%s/feedback' % order.id)" method="post" class="mb-3">
-                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
-                    <div class="mb-2">
-                        <t t-foreach="range(1, 6)" t-as="star">
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="rating" t-att-id="'rating-%s' % star" t-att-value="star" required="required" />
-                                <label class="form-check-label" t-att-for="'rating-%s' % star" t-out="star" />
-                            </div>
-                        </t>
-                    </div>
-                    <textarea name="comment" class="form-control mb-2" placeholder="Comment" />
-                    <button type="submit" class="btn btn-success"><i class="oi me-1" data-icon="send" aria-hidden="true" />Send feedback</button>
-                </form>
             </div>
         </t>
     </template>
