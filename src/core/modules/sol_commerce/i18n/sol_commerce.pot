@@ -8481,3 +8481,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
 msgid "Collection note"
 msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/sale_order.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+msgid "We are verifying your payment."
+msgstr ""

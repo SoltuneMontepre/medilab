@@ -547,7 +547,8 @@
 
     <template id="order_page" name="Order">
         <t t-call="portal.frontend_layout">
-            <t t-set="cancel_mode" t-value="order.customer_cancel_mode()" />
+            <t t-set="verifying" t-value="order.sudo()._pending_collections()" />
+            <t t-set="cancel_mode" t-value="not verifying and order.customer_cancel_mode()" />
             <t t-set="open_request" t-value="order.open_cancellation_request()" />
             <t t-set="quotation" t-value="order._latest_quotation()" />
             <div class="container py-4">
@@ -645,6 +646,7 @@
                         <p t-if="cancellation.reply">Reply: <t t-out="cancellation.reply" /></p>
                     </div>
                 </t>
+                <p t-if="verifying" class="alert alert-info">We are verifying your payment.</p>
                 <div id="order_actions" class="d-flex flex-wrap gap-2 mb-4">
                     <form t-if="order.sudo()._is_portal_draft()" t-att-action="url_for('/orders/%s/continue' % order.id)" method="post">
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
