@@ -1597,7 +1597,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
-msgid "A handover record is signed only by the customer, on the mobile app."
+msgid "A handover record is signed only by having the customer sign it."
 msgstr ""
 
 #. module: sol_laboratory
@@ -19064,6 +19064,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_digital_signature__attachment_id
 msgid "Signed PDF"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__signed_browser
+msgid "Signed in Browser"
 msgstr ""
 
 #. module: sol_laboratory

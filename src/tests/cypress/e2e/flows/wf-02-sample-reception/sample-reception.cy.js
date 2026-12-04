@@ -1,7 +1,7 @@
 import { choose, newRecord, openMenu, openRow, openTab, pick, save, search } from "../../../support/form";
 import { MENU } from "../../../support/menus";
 import { confirmSigningOnPhone, onPhone, signedInPhone } from "../../../support/mobile";
-import { callAs, callRefused, refAs } from "../../../support/odoo";
+import { call, callAs, callRefused, refAs } from "../../../support/odoo";
 import { handOver, signShown } from "../../../support/reception";
 import { step } from "../../../support/steps";
 import { sentDispatch } from "../wf-05-outsourced-testing/setup";
@@ -564,6 +564,45 @@ describe("WF-02 feature acceptance criteria", () => {
           });
         }),
       );
+    });
+  });
+
+  it("TC-F16-02 stores the browser and its platform of a handover record signed on the web", () => {
+    staffRequest().then((request) => {
+      const [sample] = request.samples;
+      receive(sample);
+      draftRecord(request, sample).then((id) => {
+        cy.signInAs("sample_delivery_staff");
+        // Staff enter their signing code first, so the button opens the customer's signing screen.
+        cy.task("signingCode", { login: STAFF }, { log: false }).then((code) =>
+          call("medilab.signing.confirmation", "create", [{ code }]).then((step) => call("medilab.signing.confirmation", "action_confirm", [[step]])),
+        );
+        cy.openRecord({ model: "medilab.handover.record", id });
+        cy.get(".o_statusbar_buttons button[name=action_open_customer_signing]").click();
+        cy.get(".modal iframe")
+          .its("0.contentWindow")
+          .should((viewer) => expect(viewer.PDFViewerApplication?.pagesCount, "PDF pages").to.be.greaterThan(0))
+          .then((viewer) => {
+            const container = viewer.document.getElementById("viewerContainer");
+            container.scrollTop = container.scrollHeight;
+          });
+        cy.get(".modal .o_field_widget[name=signature] .o_signature").click();
+        cy.get(".modal:visible")
+          .last()
+          .within(() => {
+            cy.contains("button, a", "Load").click();
+            cy.get("input[type=file]").selectFile("cypress/fixtures/signature.png", { force: true });
+            cy.contains("button", "Adopt & Sign").click();
+          });
+        cy.get(".modal button[name=action_confirm]").click();
+        cy.get(".modal").should("not.exist");
+        cy.get(".o_field_widget[name=signed_browser]").invoke("text").should("match", /\S+ \S+ \(.+\)/);
+        cy.get(".o_field_widget[name=signed_device_id]").should("not.exist");
+        cy.readRecord({ model: "medilab.handover.record", id }, ["status", "signed_device_id"]).should((read) => {
+          expect(read.status, "status").to.equal("signed");
+          expect(read.signed_device_id, "phone").to.equal(false);
+        });
+      });
     });
   });
 

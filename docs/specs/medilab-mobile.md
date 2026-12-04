@@ -356,7 +356,7 @@ Like the Sync updates route, these two are plain `auth='none'` HTTP routes, outs
 - `medilab.test.result` has `created_by_device_id` and `idempotency_key` the same way, for a result entered on a phone, and `check_warning`, the warnings of the sanity check it was sent with.
 - `ir.attachment` has `created_by_device_id` and `idempotency_key` the same way, for a sample photo sent from a phone.
 - `medilab.handover.record.sample` has `physical_state`, the state staff see the sample in at the customer's site, which the arrival copies onto the sample.
-- `medilab.handover.record.signed_device_id` names the phone's `medilab.laboratory.device`, which is never deleted, rather than its token, which the cleanup job removes once it is off.
+- `medilab.handover.record.signed_device_id` names the phone's `medilab.laboratory.device`, which is never deleted, rather than its token, which the cleanup job removes once it is off. A record signed on the web has no phone; its `signed_browser` names the browser and its platform from the request's User-Agent, such as `Chrome 131.0.0.0 (Windows)`, and the record's `signed_device` in the API falls back to it.
 - `medilab.push.delivery` pushes either a notification or a message: `notification_id` or `message_id`, exactly one, each unique with the token.
 - `mail.message` has `posted_by_device_id` and `idempotency_key`, unique together where the key is set: the phone a message, a note or a support answer was posted from and the key of its request.
 - `discuss.channel` has `created_by_device_id` and `idempotency_key` the same way: the phone a group was created on and the key of its request.

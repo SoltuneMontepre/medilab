@@ -102,6 +102,7 @@ class TestMedilabMobileHandover(PhoneCalls, RequestCase):
         phone = self.phone_of(self.staff)
         self.assertEqual(self.record.status, "signed")
         self.assertEqual(self.record.signed_device_id, phone)
+        self.assertFalse(self.record.signed_browser)
         self.assertEqual(bytes(self.record.signature_attachment_id.raw), SIGNATURE)
         self.assertEqual((signed["status"], signed["signed_device"], signed["can_sign"]), ("signed", "Pixel 8", False))
         mail = self.env["mail.mail"].search([("model", "=", MODEL_HANDOVER_RECORD), ("res_id", "=", self.record.id)])

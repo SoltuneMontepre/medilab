@@ -2402,6 +2402,8 @@ model HandoverRecord {
   staff_signature_attachment_id Int?
   /// The phone the customer signed on.
   signed_device_id     Int?
+  /// The browser the customer signed in on the web, with its platform.
+  signed_browser       String?                @db.VarChar
   /// The record's PDF.
   attachment_id        Int?
   /// When the PDF was emailed to the customer.

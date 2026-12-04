@@ -13138,6 +13138,11 @@ msgid "Signed on Device"
 msgstr "Thiết bị ký"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__signed_browser
+msgid "Signed in Browser"
+msgstr "Trình duyệt ký"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__storage_location
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__storage_location
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__storage_location
@@ -14657,8 +14662,8 @@ msgstr "Không thể thay đổi tệp của tài liệu đã ký hoặc đã ph
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
-msgid "A handover record is signed only by the customer, on the mobile app."
-msgstr "Biên bản giao nhận mẫu chỉ được khách hàng ký trên ứng dụng di động."
+msgid "A handover record is signed only by having the customer sign it."
+msgstr "Biên bản giao nhận mẫu chỉ được ký bằng chữ ký của khách hàng."
 
 #. module: sol_laboratory
 #. odoo-python
