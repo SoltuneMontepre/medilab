@@ -77,10 +77,14 @@ class HandoverRecordSample(models.Model, HandoverRecordSampleBase):
     @api.depends("sample_id.expected_sampling_ids.group_number")
     def _compute_expected_count(self):
         for line in self:
-            sample = line.sample_id.sudo()
-            earlier = sample._signed_handover_lines().filtered(lambda other: other._signed_before(line))
-            expected = sample.expected_sampling_ids._expected_count()
-            line.expected_count = max(expected - sum(earlier.mapped("actual_count")), 0)
+            expected = line.sample_id.sudo().expected_sampling_ids._expected_count()
+            line.expected_count = max(expected - line._handed_over_before(), 0)
+
+    def _handed_over_before(self):
+        """Physical samples of the line's sample that records signed before the line's record handed over."""
+        self.ensure_one()
+        earlier = self.sample_id.sudo()._signed_handover_lines().filtered(lambda other: other._signed_before(self))
+        return sum(earlier.mapped("actual_count"))
 
     def _signed_before(self, line):
         """True when this signed line's record was signed before the line's record, or the line's is not signed yet."""
