@@ -107,15 +107,6 @@
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button
-                            name="action_open_booking"
-                            type="object"
-                            class="oe_stat_button"
-                            icon="fa-calendar"
-                            string="Booking"
-                            invisible="not booking_id"
-                            groups="sol_laboratory.group_permission_machine_booking_read_all,sol_laboratory.group_permission_machine_booking_read_own_department"
-                        />
-                        <button
                             name="action_open_request"
                             type="object"
                             class="oe_stat_button"
@@ -236,6 +227,10 @@
                             </div>
                             <field name="rejected_at" class="text-muted" />
                             <field name="rejection_reason" class="d-block" />
+                            <div class="d-flex flex-wrap align-items-baseline gap-1" invisible="not retest_assignee_id">
+                                <span>Retest assigned to</span>
+                                <field name="retest_assignee_id" class="fw-bold o_field_inline" options="{'no_open': True}" />
+                            </div>
                         </div>
                         <div class="o_test_result_conclusion" invisible="not regulation_id or not comparison_requested">
                             <label for="conclusion" />
@@ -293,9 +288,23 @@
                     <field name="approval_can_withdraw" invisible="1" />
                     <field name="can_assess_conclusion" invisible="1" />
                     <field name="can_book_machine" invisible="1" />
-                    <notebook groups="sol_laboratory.group_permission_signature_read_all" invisible="not id">
-                        <page string="Signatures" name="signatures">
+                    <notebook invisible="not id">
+                        <page string="Signatures" name="signatures" groups="sol_laboratory.group_permission_signature_read_all">
                             <field name="signature_ids" mode="list" />
+                        </page>
+                        <page string="Booking" name="booking" invisible="not booking_id">
+                            <group>
+                                <group>
+                                    <field name="booking_id" />
+                                    <field name="machine_id" />
+                                    <field name="booking_person_id" />
+                                </group>
+                                <group>
+                                    <field name="booking_starts_at" />
+                                    <field name="booking_ends_at" />
+                                    <field name="booking_status" />
+                                </group>
+                            </group>
                         </page>
                     </notebook>
                 </sheet>

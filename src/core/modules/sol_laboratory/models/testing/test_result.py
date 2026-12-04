@@ -21,6 +21,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PARAMETER_METHOD,
     MODEL_PARAMETER_METHOD_SAMPLE_TYPE,
     MODEL_PERMISSION_MIXIN,
+    MODEL_PERSON,
     MODEL_REGULATION,
     MODEL_SAMPLE_TEST,
     MODEL_SAMPLE_TYPE,
@@ -198,6 +199,14 @@ class TestResult(models.Model, TestResultBase):
             ondelete="restrict",
             index=True,
         )
+        # Who ran the booking.
+        booking_person_id = fields.Many2one(related="booking_id.person_id", string="Booked By")
+        # When the booking started.
+        booking_starts_at = fields.Datetime(related="booking_id.starts_at", string="Start")
+        # When the booking ended.
+        booking_ends_at = fields.Datetime(related="booking_id.ends_at", string="End")
+        # Where the booking is.
+        booking_status = fields.Selection(related="booking_id.status", string="Booking Status")
         # The machine the measurement ran on, taken from the booking the form is saved with; empty when outsourced.
         machine_id = fields.Many2one(
             MODEL_MACHINE, compute="_compute_measurement", store=True, readonly=True, ondelete="restrict"
@@ -236,6 +245,8 @@ class TestResult(models.Model, TestResultBase):
         can_retest = fields.Boolean(compute="_compute_can_retest")
         # The open testing task of a rejected result's sample test, which its head may give to another tester.
         retest_task_id = fields.Many2one(MODEL_TASK, compute="_compute_can_retest")
+        # The person the retest of a rejected result is assigned to.
+        retest_assignee_id = fields.Many2one(MODEL_PERSON, compute="_compute_can_retest", string="Retest Assigned To")
         # The test request of the result's sample.
         request_id = fields.Many2one(related="sample_test_id.sample_id.request_id", string="Test Request")
         # The latest report of the request.
@@ -529,6 +540,7 @@ class TestResult(models.Model, TestResultBase):
             result.can_retest = rejected and result.sample_test_id.can_enter_result
             task = rejected and result.sample_test_id.sudo()._testing_task()
             result.retest_task_id = task and task.can_edit and task
+            result.retest_assignee_id = task and task.assignee_id
 
     @api.depends("request_id.report_ids")
     def _compute_report_id(self):
@@ -543,11 +555,6 @@ class TestResult(models.Model, TestResultBase):
             "res_id": record.id,
             "views": [(False, "form")],
         }
-
-    def action_open_booking(self):
-        """The machine booking the measurement ran in."""
-        self.ensure_one()
-        return self._open_form(self.booking_id)
 
     def action_open_request(self):
         """The test request of the result."""

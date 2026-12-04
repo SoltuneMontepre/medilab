@@ -231,7 +231,7 @@ class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
             task, department_id=self.department.id, assignee_id=self.other_tester.id, reason="Cuong is on leave"
         ).action_confirm()
 
-        self.assertEqual(result["params"]["message"], f"1 tasks go to {self.other_tester.name}.")
+        self.assertEqual(result["params"]["message"], f"{task.display_name} goes to {self.other_tester.name}.")
         self.assertEqual(
             (task.status, task.assignee_id, task.assigned_by_id, task.reassign_reason),
             ("assigned", self.other_tester, self.head, "Cuong is on leave"),
