@@ -62,8 +62,8 @@ class HandoverRecordMobile(models.Model, HandoverRecordMobileBase):
         ]
 
     def _mobile_detail(self):
-        """The record with the samples it lists and what was handed over of each, the phone it was signed on and
-        whether the person may have the customer sign it now."""
+        """The record with the samples it lists and what was handed over of each, the phone or the browser it was signed
+        on and whether the person may have the customer sign it now."""
         self.ensure_one()
         customer_visible = self.env[MODEL_SAMPLE]._customer_visible()
         conditions = dict(self.sample_ids._fields["condition"]._description_selection(self.env))
@@ -73,7 +73,7 @@ class HandoverRecordMobile(models.Model, HandoverRecordMobileBase):
         return {
             **self._mobile_values()[0],
             "received_by": named.received_by_id.name or "",
-            "signed_device": named.signed_device_id.name or "",
+            "signed_device": named.signed_device_id.name or named.signed_browser or "",
             "samples": [line._mobile_values(customer_visible, conditions, states) for line in self.sample_ids],
             "can_record": self.status == "draft" and bool(self._filtered_access("write")),
             "can_sign": self.status == "draft"

@@ -65,7 +65,7 @@ Acceptance criteria:
 - Two collection appointments that leave less than the configured travel buffer are not offered as feasible.
 - One request can record several collections and their differences from expected samples.
 - Extra samples and excess material recorded at handover add no sample test.
-- Signing a handover record stores the customer's signature, the receiving staff member's signature, when and on which device it was signed, and emails the PDF to the customer.
+- Signing a handover record stores the customer's signature, the receiving staff member's signature, when it was signed and on which device: the phone on Medilab Mobile, or the browser and its platform on the web. It emails the PDF to the customer.
 - Starting a collection sets the expected samples of its request to collecting; a sample the customer brings to the laboratory is never collecting.
 - The test request a collection task opens offers the staff member who claimed it **Start collection**, the handover record and **Samples arrived**, and offers them to nobody else.
 - Marking a collection task done is refused while a sample a signed record lists in good condition is still collecting; a sample no signed record lists goes back to expected.

@@ -5119,7 +5119,7 @@ components:
           description: The sample delivery staff who take the samples.
           type: string
         signed_device:
-          description: The name of the phone the customer signed on; empty while the record is a draft.
+          description: The name of the phone the customer signed on, or the browser and its platform when they signed on the web; empty while the record is a draft.
           type: string
         samples:
           type: array

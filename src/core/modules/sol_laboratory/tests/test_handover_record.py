@@ -44,8 +44,9 @@ class TestHandoverRecord(RequestCase):
         self.assertEqual(self.record.status, "signed")
         self.assertEqual(bytes(self.record.signature_attachment_id.raw), b"signature-bytes")
         self.assertTrue(self.record.signed_at)
-        # Only Medilab Mobile's route records the phone a record was signed on.
+        # Signed outside a request and a phone, there is no device to record.
         self.assertFalse(self.record.signed_device_id)
+        self.assertFalse(self.record.signed_browser)
         self.assertTrue(self.record.attachment_id.raw)
         mail = self.env["mail.mail"].search([("model", "=", MODEL_HANDOVER_RECORD), ("res_id", "=", self.record.id)])
         self.assertEqual(mail.email_to, "reception@anphu.example")

@@ -52,7 +52,8 @@
                         </group>
                         <group>
                             <field name="signed_at" />
-                            <field name="signed_device_id" />
+                            <field name="signed_device_id" invisible="signed_browser" />
+                            <field name="signed_browser" invisible="not signed_browser" />
                             <field name="sent_at" />
                             <field name="signature_attachment_id" />
                             <field name="staff_signature_attachment_id" />
