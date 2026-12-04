@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 12:48+0000\n"
-"PO-Revision-Date: 2026-12-02 12:48+0000\n"
+"POT-Creation-Date: 2026-12-04 03:06+0000\n"
+"PO-Revision-Date: 2026-12-04 03:06+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -760,6 +760,11 @@ msgid "A locked day stays locked."
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__overrun_unestimated
+msgid "A machine is held past its time"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.constraint,message:sol_commerce.constraint_medilab_service_package_line_package_parameter_unique
 msgid "A package holds each parameter once; raise its quantity instead."
 msgstr ""
@@ -931,6 +936,13 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.constraint,message:sol_commerce.constraint_product_template_parameter_unique
 msgid "A test parameter has only one product, archived products included."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/test_request.py:0
+msgid ""
+"A test request comes from a confirmed order. Confirm the order to create it."
 msgstr ""
 
 #. module: sol_commerce
@@ -1289,7 +1301,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_collection__amount
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_request__amount
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_sampling__amount
-#: model_terms:ir.ui.view,arch_db:sol_commerce.expected_sampling
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "Amount"
@@ -6568,6 +6579,11 @@ msgid "Sample Volume"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.expected_sampling
+msgid "Sample amount"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
 msgid "Sample collection"
 msgstr ""
@@ -8455,15 +8471,4 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "working days of receiving the samples"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.expected_sampling
-msgid "Sample amount"
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/test_request.py:0
-msgid "A test request comes from a confirmed order. Confirm the order to create it."
 msgstr ""

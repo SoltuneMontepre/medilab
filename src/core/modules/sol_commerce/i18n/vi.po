@@ -8629,3 +8629,8 @@ msgstr "Lượng mẫu"
 #: code:addons/sol_commerce/models/orders/test_request.py:0
 msgid "A test request comes from a confirmed order. Confirm the order to create it."
 msgstr "Yêu cầu thử nghiệm được tạo từ đơn hàng đã xác nhận. Hãy xác nhận đơn hàng để tạo yêu cầu."
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__overrun_unestimated
+msgid "A machine is held past its time"
+msgstr "Một máy đang bị giữ quá giờ"

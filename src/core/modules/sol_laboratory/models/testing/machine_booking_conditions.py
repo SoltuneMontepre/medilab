@@ -76,7 +76,8 @@ class MachineBookingConditions(models.Model, MachineBookingConditionsBase):
                         )
                     )
                 if booking.status == "in_progress" and end <= now:
-                    warnings.append(booking._overrun_warning())
+                    if overrun := booking._overrun_warning():
+                        warnings.append(overrun)
                 elif booking.status == "scheduled" and end <= now:
                     warnings.append(
                         self.env._(
@@ -90,7 +91,7 @@ class MachineBookingConditions(models.Model, MachineBookingConditionsBase):
                 ):
                     warnings.append(
                         self.env._(
-                            "At risk: %(holder)s still holds %(machine)s past its end.",
+                            "At risk: %(holder)s is behind schedule on %(machine)s.",
                             holder=holders[:1].display_name,
                             machine=machine.display_name,
                         )

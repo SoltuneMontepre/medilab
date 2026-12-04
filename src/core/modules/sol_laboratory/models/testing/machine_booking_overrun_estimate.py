@@ -50,6 +50,11 @@ class MachineBookingOverrunEstimate(models.TransientModel, MachineBookingOverrun
             "target": "new",
         }
 
+    def action_cannot_estimate(self):
+        """Report, or as the head decide, that no one can tell yet when the measurement ends."""
+        self.cannot_estimate = True
+        return self.action_confirm()
+
     def action_confirm(self):
         self.ensure_one()
         if not self.cannot_estimate and not self.estimated_end:

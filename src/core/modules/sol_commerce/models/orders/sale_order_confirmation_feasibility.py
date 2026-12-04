@@ -15,6 +15,7 @@ from odoo.addons.sol_laboratory.constants.feasibility import (
     REASON_NO_EQUIPMENT,
     REASON_NOT_BEFORE_DATE,
     REASON_ORDER_INCOMPLETE,
+    REASON_OVERRUN_UNESTIMATED,
     REASON_SUBCONTRACTOR_UNAVAILABLE,
 )
 from odoo.addons.sol_laboratory.constants.models import (
@@ -36,6 +37,7 @@ REASON_GROUPS = [
     (REASON_DATE_PASSED, "The promised date has passed"),
     (REASON_ORDER_INCOMPLETE, "The order is incomplete"),
     (REASON_LAB_DATA_INCOMPLETE, "The laboratory's data is incomplete"),
+    (REASON_OVERRUN_UNESTIMATED, "A machine is held past its time"),
 ]
 # A subcontractor that expires or is archived after the quotation was sent warns, and never refuses, a confirmation.
 WARNING_ONLY_REASONS = (REASON_SUBCONTRACTOR_UNAVAILABLE,)

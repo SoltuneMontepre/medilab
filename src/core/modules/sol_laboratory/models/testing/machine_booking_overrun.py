@@ -84,36 +84,20 @@ class MachineBookingOverrun(models.Model, MachineBookingOverrunBase):
         return self.status == "in_progress" and bool(self.ends_at) and self.ends_at <= fields.Datetime.now()
 
     def _overrun_warning(self):
-        """What the form says of a measurement past its end: who acts next, and until when it holds its machine."""
+        """What happens next for a measurement past its end, or False once the head has approved when it ends."""
         self.ensure_one()
         booking = self.sudo()
-        machine = booking.machine_id.display_name
         if booking.overrun_state == "extended" and booking.estimated_end:
-            return self.env._(
-                "The measurement runs past its end. The head approved its estimated end; %s is planned free from then.",
-                machine,
-            )
+            return False
         if booking.overrun_state == "awaiting_review":
             if booking.estimated_end:
-                return self.env._(
-                    "The measurement runs past its end. The head reviews the end its tester estimated; until then, "
-                    "orders that need %s are not yet assessable.",
-                    machine,
-                )
+                return self.env._("Behind schedule. The new end time is waiting for the head of department's approval.")
             return self.env._(
-                "The measurement runs past its end and its tester cannot tell when it ends; the head reviews it."
+                "Behind schedule. The tester cannot estimate the end yet; waiting for the head of department."
             )
         if booking.overrun_state == "unknown":
-            return self.env._(
-                "The measurement runs past its end and no one can tell when it ends. %s stays held, and orders that "
-                "need it are not yet assessable.",
-                machine,
-            )
-        return self.env._(
-            "The measurement runs past its end and holds %s. Report when it ends, or enter its result or mark it "
-            "finished to free the machine.",
-            machine,
-        )
+            return self.env._("Behind schedule, with no estimated end time.")
+        return self.env._("Behind schedule. Report when the measurement will finish.")
 
     def _check_overrun(self):
         for booking in self:

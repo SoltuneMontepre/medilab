@@ -178,7 +178,7 @@ class TestMachineConditions(ResultCase):
             self.env[MODEL_SCHEDULED_JOB]._run_key(MACHINE_BOOKINGS_OVERRUN_JOB)
             self.assertFalse(self.recommend(self.add_test()))
             (booking | later).invalidate_recordset(["machine_warning"])
-            self.assertIn("runs past its end", booking.machine_warning or "")
+            self.assertIn("Behind schedule", booking.machine_warning or "")
             self.assertIn("At risk", later.machine_warning or "")
 
         message = (
