@@ -52,6 +52,10 @@ HORIZON_DAYS = 30
 SIMULATION_PRELOAD_CONTEXT = "_medilab_simulation_preload"
 
 
+# Until when a measurement past its end holds its machine when no estimate of its end is approved.
+HELD_INDEFINITELY = datetime.max
+
+
 def held_past_end(now):
     """The measurements whose end passed that still hold their machine. One of a cancelled test only keeps its place
     until its end."""
@@ -76,7 +80,7 @@ class SimulationPreload(NamedTuple):
 
     window: tuple[datetime, datetime]
     usable_until: dict[int, datetime]
-    held_machines: set[int]
+    held_machines: dict[int, datetime]
     closures: Any
     working: dict[int, list[tuple[datetime, datetime]]]
     busy: Any

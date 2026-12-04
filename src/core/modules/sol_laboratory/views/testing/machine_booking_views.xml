@@ -7,11 +7,12 @@
             <list
                 create="0"
                 decoration-muted="status in ('done', 'cancelled')"
-                decoration-danger="at_risk and status in ('proposed', 'scheduled')"
+                decoration-danger="(at_risk and status in ('proposed', 'scheduled')) or overrun_state in ('overdue', 'unknown')"
                 decoration-warning="is_missed"
             >
                 <field name="at_risk" column_invisible="1" />
                 <field name="is_missed" column_invisible="1" />
+                <field name="overrun_state" column_invisible="1" />
                 <field name="can_book" column_invisible="1" />
                 <field name="can_propose" column_invisible="1" />
                 <field name="display_name" string="Sample Test" />
@@ -50,7 +51,7 @@
                         name="action_approve"
                         type="object"
                         string="Approve"
-                        class="btn-primary"
+                        class="btn-success"
                         invisible="status != 'proposed' or not starts_at"
                         groups="sol_laboratory.group_permission_machine_booking_edit_all,sol_laboratory.group_permission_machine_booking_edit_own_department"
                     />
@@ -66,6 +67,29 @@
                         invisible="status != 'proposed' or not is_pinned"
                     />
                     <button name="action_reschedule" type="object" string="Reschedule" class="btn-secondary" invisible="not is_missed" />
+                    <field name="can_report_overrun" invisible="1" />
+                    <field name="can_review_overrun" invisible="1" />
+                    <button
+                        name="action_accept_overrun_estimate"
+                        type="object"
+                        string="Accept Estimate"
+                        class="btn-success"
+                        invisible="not can_review_overrun or overrun_state != 'awaiting_review' or not estimated_end"
+                    />
+                    <button
+                        name="action_report_overrun"
+                        type="object"
+                        string="Report Overrun"
+                        class="btn-secondary"
+                        invisible="not can_report_overrun or can_review_overrun"
+                    />
+                    <button
+                        name="action_report_overrun"
+                        type="object"
+                        string="Set Estimate"
+                        class="btn-secondary"
+                        invisible="not can_review_overrun"
+                    />
                     <button
                         name="action_cancel"
                         type="object"
@@ -79,13 +103,23 @@
                 <sheet>
                     <div class="oe_title">
                         <h1><field name="display_name" /></h1>
-                        <field name="priority" widget="badge" decoration-danger="priority == 'urgent'" decoration-warning="priority == 'due_soon'" />
-                        <field name="at_risk" invisible="1" />
-                        <span class="badge text-bg-danger ms-2" invisible="not at_risk">At Risk</span>
-                        <field name="is_pinned" invisible="1" />
-                        <span class="badge text-bg-info ms-2" invisible="not is_pinned">Pinned</span>
-                        <field name="is_missed" invisible="1" />
-                        <span class="badge text-bg-warning ms-2" invisible="not is_missed">Missed</span>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                            <field
+                                name="priority"
+                                widget="badge"
+                                invisible="priority == 'normal'"
+                                decoration-danger="priority == 'urgent'"
+                                decoration-warning="priority == 'due_soon'"
+                            />
+                            <field name="at_risk" invisible="1" />
+                            <span class="badge rounded-pill text-bg-danger" invisible="not at_risk">At Risk</span>
+                            <field name="is_pinned" invisible="1" />
+                            <span class="badge rounded-pill text-bg-info" invisible="not is_pinned">Pinned</span>
+                            <field name="is_missed" invisible="1" />
+                            <span class="badge rounded-pill text-bg-warning" invisible="not is_missed">Missed</span>
+                            <field name="overrun_state" invisible="1" />
+                            <span class="badge rounded-pill text-bg-danger" invisible="overrun_state not in ('overdue', 'unknown')">Overdue</span>
+                        </div>
                     </div>
                     <group>
                         <group>
@@ -105,6 +139,17 @@
                             <field name="ends_at" />
                             <field name="due_date" />
                         </group>
+                        <div name="overrun" colspan="2" class="o_machine_booking_overrun border-top pt-3 mt-1" invisible="not overrun_state">
+                            <span class="o_machine_booking_overdue d-none" invisible="overrun_state not in ('overdue', 'unknown')" />
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                <span class="fw-semibold">Overrun</span>
+                                <field name="overrun_state" widget="statusbar" statusbar_visible="overdue,awaiting_review,extended" class="w-auto" />
+                            </div>
+                            <group class="mt-2" invisible="not estimated_end and not overrun_note">
+                                <field name="estimated_end" string="Expected End" invisible="not estimated_end" />
+                                <field name="overrun_note" string="Note" invisible="not overrun_note" />
+                            </group>
+                        </div>
                     </group>
                     <notebook>
                         <page string="Method Steps" name="method_steps">

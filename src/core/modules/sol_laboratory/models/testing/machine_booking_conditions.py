@@ -8,6 +8,7 @@ from odoo.tools import format_date
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING, MODEL_RES_CONFIG_SETTINGS
 from odoo.addons.sol_laboratory.models.testing.machine_booking import (
+    HELD_INDEFINITELY,
     SIMULATION_PRELOAD_CONTEXT,
     SimulationPreload,
     held_past_end,
@@ -30,7 +31,7 @@ class MachineBookingConditions(models.Model, MachineBookingConditionsBase):
         # machine past its end; empty when nothing is due.
         machine_warning = fields.Text(compute="_compute_machine_warning")
 
-    @api.depends("machine_id", "starts_at", "ends_at", "status")
+    @api.depends("machine_id", "starts_at", "ends_at", "status", "overrun_state", "estimated_end")
     def _compute_machine_warning(self):
         settings = self.env[MODEL_RES_CONFIG_SETTINGS]
         windows = {
@@ -74,7 +75,10 @@ class MachineBookingConditions(models.Model, MachineBookingConditionsBase):
                             date=format_date(self.env, repair.service_date),
                         )
                     )
-                if booking.status in ("scheduled", "in_progress") and end <= now:
+                if booking.status == "in_progress" and end <= now:
+                    if overrun := booking._overrun_warning():
+                        warnings.append(overrun)
+                elif booking.status == "scheduled" and end <= now:
                     warnings.append(
                         self.env._(
                             "The booking's end has passed: enter its result or mark the measurement finished to free "
@@ -87,7 +91,7 @@ class MachineBookingConditions(models.Model, MachineBookingConditionsBase):
                 ):
                     warnings.append(
                         self.env._(
-                            "At risk: %(holder)s still holds %(machine)s past its end.",
+                            "At risk: %(holder)s is behind schedule on %(machine)s.",
                             holder=holders[:1].display_name,
                             machine=machine.display_name,
                         )
@@ -124,17 +128,19 @@ class MachineBookingConditions(models.Model, MachineBookingConditionsBase):
         return False
 
     @api.model
-    def _machine_held_before_slot(self, machine, now, ignore, preload: SimulationPreload | None):
-        """Whether an overdue measurement in progress currently holds the machine from new bookings."""
+    def _machine_held_until(self, machine, now, ignore, preload: SimulationPreload | None):
+        """Until when a measurement in progress past its end holds the machine from new bookings: its approved estimated
+        end, or HELD_INDEFINITELY; None when none holds it."""
         if preload is not None and not ignore:
-            return machine.id in preload.held_machines
-        return bool(
-            self.sudo().search_count(
+            return preload.held_machines.get(machine.id)
+        return (
+            self.sudo()
+            .search(
                 Domain("machine_id", "=", machine.id)
                 & held_past_end(now)
-                & Domain("id", "not in", ignore.ids if ignore else []),
-                limit=1,
+                & Domain("id", "not in", ignore.ids if ignore else [])
             )
+            ._held_until(now)
         )
 
     @api.model
@@ -161,9 +167,13 @@ class MachineBookingConditions(models.Model, MachineBookingConditionsBase):
             due = machine.sudo()._maintenance_due_end()
             if due and due <= now:
                 return None
-            # A measurement whose end passed holds its machine until its result is entered or it is marked finished.
-            if self._machine_held_before_slot(machine, now, ignore, preload):
+            # A measurement whose end passed holds its machine until its result is entered or it is marked finished, or
+            # until the end its head approved.
+            held_until = self._machine_held_until(machine, now, ignore, preload)
+            if held_until == HELD_INDEFINITELY:
                 return None
+            if held_until:
+                not_before = max(not_before or held_until, held_until)
         while True:
             start = super()._free_slot(
                 machine, length, person, not_after, not_before, ignore, working, rooms, way, sample, planned

@@ -1,0 +1,12 @@
+// A measurement past its end that no approved end covers is marked red.
+.o_form_view .o_form_sheet .o_machine_booking_overrun:has(.o_machine_booking_overdue) {
+    border-left: 4px solid $ml-danger;
+    border-radius: 0.25rem;
+    background-color: $ml-danger-soft;
+    padding-left: 0.75rem;
+    padding-bottom: 0.75rem;
+
+    > div > .fw-semibold {
+        color: $ml-danger;
+    }
+}

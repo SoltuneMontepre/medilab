@@ -170,7 +170,8 @@ class PlanRevision(models.Model, PlanRevisionBase):
     def action_approve(self):
         """The head of a department approves the moves of their department. The revision is applied once every move to
         approve is approved, by the head of each department. A revision that combines runs is worked out again
-        first; when the result changed, the new revision replaces it and nothing is approved."""
+        first, and any revision that fails the checks of applying it is worked out again then; when the result
+        changed, the new revision replaces it and nothing is approved or applied."""
         person = self.env[MODEL_PERSON]._current()
         # Heads of two departments may approve the last moves at once; writing the revision makes the later approval
         # fail on a concurrent update and run again, so that it sees the other's approval and applies the revision.
@@ -189,7 +190,7 @@ class PlanRevision(models.Model, PlanRevisionBase):
                 replaced = True
                 continue
             mine.sudo().write({"status": "approved", "approved_by_id": person.id})
-            revision._apply_when_approved()
+            replaced = revision._apply_when_approved() or replaced
         if replaced:
             return {
                 "type": "ir.actions.client",
@@ -197,7 +198,7 @@ class PlanRevision(models.Model, PlanRevisionBase):
                 "params": {
                     "type": "warning",
                     "message": self.env._(
-                        "The runs changed since the revision was proposed; it was worked out again for approval."
+                        "The plan changed since the revision was proposed; it was worked out again for approval."
                     ),
                     "next": {"type": "ir.actions.client", "tag": "soft_reload"},
                 },
@@ -245,16 +246,25 @@ class PlanRevision(models.Model, PlanRevisionBase):
 
     def _apply_when_approved(self):
         """Move the bookings when no move is left to approve; the moves held back or in conflict stay in the revision's
-        record, and the plan is recalculated around the new slots."""
+        record, and the plan is recalculated around the new slots. A revision that can no longer be applied is
+        replaced by the department's recalculation: True then; refused when the recalculation proposes it again."""
         self.ensure_one()
         revision = self.sudo()
         approved = revision.move_ids.filtered(lambda move: move.status == "approved")
         if not approved or revision.move_ids.filtered(lambda move: move.status == "proposed"):
-            return
-        approved._apply()
+            return False
+        try:
+            # The checks write nothing before they refuse.
+            approved._apply()
+        except UserError:
+            self.env[MODEL_MACHINE_BOOKING].sudo()._plan(revision.department_id)
+            if revision.status == "proposed":
+                raise
+            return True
         revision.status = "applied"
         self.env[MODEL_MACHINE_BOOKING].sudo()._plan(revision.department_id)
         if revision.kind == "combine":
             approved._notify_combined()
         else:
             approved._notify_moved()
+        return False
