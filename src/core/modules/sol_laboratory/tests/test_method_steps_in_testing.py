@@ -205,7 +205,7 @@ class TestMethodStepsInTesting(SchedulingCase):
         self.assertEqual(self.seen(task, self.runner) + self.seen(booking, self.runner), [[], []])
 
     def test_a_test_without_a_way_of_testing_or_a_booked_method_shows_no_steps(self):
-        (self.fast | self.slow).status = "under_repair"
+        (self.fast | self.slow).write({"status": "under_repair"})
         test, task, booking = self.proposed()
 
         self.assertFalse(booking.method_id)
