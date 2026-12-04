@@ -287,8 +287,13 @@ class TestOrderConfirmation(OrderCase):
         self.assertTrue(order.show_unpaid_warning)
         with self.assertRaisesRegex(UserError, "Verify the order's advance"):
             order.with_user(self.sales).action_start_sample_collection()
+        samples = order.test_request_id.sample_ids
         with self.assertRaisesRegex(UserError, "Verify the order's advance"):
-            order.test_request_id.sample_ids.action_receive(1, "unusable", "The bottle leaked")
+            samples.action_receive(1, "unusable", "The bottle leaked")
+        self.assertTrue(all(samples.mapped("receipt_notice")))
+        samples.write({"status": "on_hold"})
+        with self.assertRaisesRegex(UserError, "Verify the order's advance"):
+            samples.action_receive_more(1)
 
     def test_upgrading_backfills_eligible_legacy_credit_orders(self):
         self.allow_credit()

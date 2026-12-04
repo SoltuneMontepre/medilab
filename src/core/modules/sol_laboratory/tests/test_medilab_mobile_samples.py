@@ -44,6 +44,7 @@ class TestMedilabMobileSamples(LaboratoryApiCase, RequestCase):
         cls.offer(coliforms, cls.sample_type, way)
         cls.env[MODEL_SAMPLE_TEST].create({"sample_id": cls.sample.id, "parameter_id": coliforms.id})
         staff = cls.env.ref("sol_laboratory.person_administrator")
+        cls.request.action_confirm()
         cls.sample.with_user(staff.user_id).action_receive("2 bottles of 1 L", "good")
         cls.hand_over(cls.sample)
         cls.chemist = cls.department_person("Nguyen Van An", "an.scan", cls.department)

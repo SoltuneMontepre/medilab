@@ -4182,6 +4182,12 @@ msgstr "Biên bản giao nhận mẫu %s đã thay đổi sau khi cho khách hà
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+msgid "Handover record %s is signed once test request %s is confirmed."
+msgstr "Biên bản giao nhận mẫu %s chỉ được ký khi yêu cầu thử nghiệm %s đã được xác nhận."
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_preview.py:0
 msgid "Handover record %s is signed; open its PDF instead."
 msgstr "Biên bản giao nhận mẫu %s đã được ký; hãy mở tệp PDF của biên bản."
@@ -8223,6 +8229,11 @@ msgid "Reassign Reason"
 msgstr "Lý do giao lại"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__receipt_notice
+msgid "Receipt Notice"
+msgstr "Thông báo tiếp nhận"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__receipt_reminder_email
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__receipt_reminder_email
 msgid "Receipt Reminder"
@@ -8625,6 +8636,12 @@ msgid ""
 "The proposed slot of %s was taken meanwhile. Check the new proposed slot and"
 " approve it again."
 msgstr "Khung giờ đề xuất của %s vừa bị chiếm. Hãy kiểm tra khung giờ đề xuất mới và phê duyệt lại."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample.py:0
+msgid "The samples of test request %s are received once it is confirmed."
+msgstr "Mẫu của yêu cầu thử nghiệm %s chỉ được tiếp nhận khi yêu cầu đã được xác nhận."
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_arrival_form
@@ -17272,6 +17289,11 @@ msgstr "Vai Trò Có Hạn"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_person_form
 msgid "Roles Until a Date"
 msgstr "Vai Trò Có Hạn"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__signing_notice
+msgid "Signing Notice"
+msgstr "Thông báo ký"
 
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_signing_process

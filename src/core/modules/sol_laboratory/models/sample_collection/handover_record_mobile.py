@@ -43,7 +43,7 @@ class HandoverRecordMobile(models.Model, HandoverRecordMobileBase):
         sign: those whose detail offers signing."""
         person = self.env[MODEL_PERSON]._current()
         drafts = self.search([("status", "=", "draft"), ("sample_ids", "!=", False), ("received_by_id", "=", person.id)])
-        return drafts._filtered_access("write")
+        return drafts._filtered_access("write").filtered(lambda record: not record.signing_notice)
 
     def _mobile_values(self):
         """The records as Medilab Mobile lists them. The test request and the people are named as the web's list names
@@ -78,6 +78,7 @@ class HandoverRecordMobile(models.Model, HandoverRecordMobileBase):
             "can_record": self.status == "draft" and bool(self._filtered_access("write")),
             "can_sign": self.status == "draft"
             and bool(self.sample_ids)
+            and not self.signing_notice
             and bool(self._filtered_access("write"))
             and named.received_by_id == self.env[MODEL_PERSON]._current(),
         }
