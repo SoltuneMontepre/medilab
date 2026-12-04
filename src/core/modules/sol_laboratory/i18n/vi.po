@@ -5862,6 +5862,7 @@ msgstr "Kinh độ"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__machine_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 msgid "Machine"
 msgstr "Máy"
 
@@ -13253,6 +13254,7 @@ msgstr "Sửa lịch đặt máy của phòng ban mình"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__ends_at
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_ends_at
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 msgid "End"
 msgstr "Kết thúc"
 
@@ -22268,6 +22270,7 @@ msgstr "Ngày Hoàn Tất Khi Khách Đồng Ý"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_awaiting_list
 msgid "Moved From"
 msgstr "Dời Từ"
 
@@ -22283,12 +22286,15 @@ msgstr "Đề Xuất Chờ Duyệt"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_end
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_awaiting_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
 msgid "Proposed End"
 msgstr "Kết Thúc Đề Xuất"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_machine_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_awaiting_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
 msgid "Proposed Machine"
 msgstr "Máy Đề Xuất"
 
@@ -22301,6 +22307,11 @@ msgstr "Giờ Bắt Đầu Đề Xuất Trước Đó"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_run_size
 msgid "Proposed Run Size"
 msgstr "Số Mẫu Trong Lần Chạy Đề Xuất"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+msgid "Proposed Slot"
+msgstr "Khung Giờ Đề Xuất"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__proposed_start
@@ -22316,6 +22327,7 @@ msgstr "Lịch đề xuất đã dời"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 msgid "Proposed: it reserves nothing until the head approves it."
 msgstr "Đề xuất: chưa giữ chỗ cho đến khi trưởng bộ phận duyệt."
 
@@ -22331,6 +22343,9 @@ msgstr "Số Mẫu Trong Lần Chạy"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_awaiting_list
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_list
 msgid "Samples in the Run"
 msgstr "Số Mẫu Trong Lần Chạy"
 
@@ -22341,6 +22356,7 @@ msgstr "Kế hoạch đã dời lịch đề xuất của nhiệm vụ của b�
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 msgid "The plan moved this proposed slot; it started at"
 msgstr "Kế hoạch đã dời lịch đề xuất này; trước đó bắt đầu lúc"
 
