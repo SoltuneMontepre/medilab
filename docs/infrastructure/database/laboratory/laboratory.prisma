@@ -3030,7 +3030,7 @@ model Notification {
   portal_visible      Boolean        @default(false)
   /// When the recipient first opened the notification in the portal.
   portal_seen_at      DateTime?
-  /// When the recipient read the notification in the portal, by opening it or by marking all read from the bell; the bell counts it while this is empty.
+  /// When the recipient read the notification in the portal, by opening it or by marking all read from the bell; the bell counts it as unread while both this and portal_seen_at are empty.
   portal_read_at      DateTime?
   /// The message notified.
   message             Message        @relation(fields: [mail_message_id], references: [id], onDelete: Cascade)
