@@ -13,7 +13,7 @@ The lab head configures parameter authorizations, reviews laboratory-wide testin
 - **US-LH06** As a lab head, I want testing statistics for every department over a period, so that I can review the laboratory's workload and turnaround.
 - **US-LH07** As a lab head, I want to assign the tasks of any department to a person of that department, and reassign them with a reason, so that work is handed down when its head of department is away.
 - **US-LH08** As a lab head, I want to claim a waiting sample test of any department that I am authorized to test, and enter its result, so that I can take on testing work myself.
-- **US-LH09** As a lab head, I want to book, approve, move and cancel the machine bookings of any department, and approve its plan revisions, so that testing stays scheduled when its head of department is away.
+- **US-LH09** As a lab head, I want to book, approve, move and cancel the machine bookings of any department, and approve its plan revisions and the priority requests that move its work, so that testing stays scheduled when its head of department is away and no customer's date is put at risk unseen.
 - **US-LH10** As a lab head, I want one live board of the whole laboratory, with each department's load today, so that I see where the laboratory needs help.
 - **US-LH11** As a lab head, I want every machine's live status, the laboratory's workload on one timeline and each plan revision's moves before and after, so that I balance the machines and approve moves knowing what they change.
 
@@ -104,6 +104,7 @@ Acceptance criteria:
 | Assignment | The Lab Head assigns and reassigns the tasks of every department under the same rules as a [head of department](head-of-department.md#1-work-and-schedule-us-hd01-to-us-hd05-us-hd12-us-hd14-us-hd19-us-hd21): the assignee belongs to the task's department and is authorized for its parameter, and a move needs a reason. |
 | Claiming | The Lab Head claims the waiting testing task of any department's sample test whose parameter they are authorized to test, and enters its result as its tester. The result goes to the department's head for approval as any other. |
 | Bookings | The Lab Head books, approves, moves and cancels the bookings of every department, and approves or rejects the moves of its plan revisions, those that combine runs included, under the same rules as a head of department. A booking the Lab Head places or moves by hand is pinned. |
+| Priority requests | A priority request that moves other work or affects other customers, and one that cannot be met when Sales asks, waits under **Priority Reviews** with a task for the Lab Head. The review shows the impact, the departments it touches and each change: the order's own slots, and each test placed later with its machine and slot before and after, its internal due date and whether it stays in time, finishes late or is a scheduled booking that moves. The Lab Head approves it, or refuses it with a note to Sales. Approving checks the schedule again: when the impact or the changes differ, the review shows the new ones and waits. Approving moves nothing; Sales takes the final decision. Rules: [Priority requests](../../../specs/scheduling.md#priority-requests). |
 | Other work | The Lab Head takes every other action of a head of department in any department, under the same rules: approving or rejecting its results, changing a due date or priority, asking for a sample again, creating a sample's folders and assessing an interrupted result. A result the Lab Head entered still goes to the department's head for approval. |
 
 Acceptance criteria:
@@ -118,6 +119,10 @@ Acceptance criteria:
 - The Lab Head approves every move of a plan revision, whichever departments it affects.
 - The Lab Head approves or rejects a result of any department, but not a result they entered.
 - The Lab Head changes the due date or priority of a sample test of any department, asks for its sample again, creates its sample's folders and assesses its interrupted result.
+- A priority request that moves other work creates a review task for the Lab Head, which approving or refusing closes.
+- Refusing a priority request without a note to Sales is refused.
+- Approving a review whose schedule changed since it was checked shows the new changes and leaves it waiting.
+- Sales, testers and sample delivery staff cannot open a priority review.
 
 ### 6. Operations board (US-LH10)
 

@@ -6905,6 +6905,21 @@ msgid "Permission: laboratory.file.lock.read.all"
 msgstr "Quyền: laboratory.file.lock.read.all"
 
 #. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_priority_review_edit_all
+msgid "Permission: priority.review.edit.all"
+msgstr "Quyền: priority.review.edit.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_priority_review_move_read_all
+msgid "Permission: priority.review.move.read.all"
+msgstr "Quyền: priority.review.move.read.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_priority_review_read_all
+msgid "Permission: priority.review.read.all"
+msgstr "Quyền: priority.review.read.all"
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_letterhead
 msgid "Phone:"
 msgstr "Điện thoại:"
@@ -23690,6 +23705,7 @@ msgstr "<span class=\"badge rounded-pill text-bg-danger\" invisible=\"overrun_st
 #: code:addons/sol_laboratory/models/testing/machine_booking_overrun.py:0
 msgid "Behind schedule, with no estimated end time."
 msgstr "Trễ tiến độ, chưa có giờ kết thúc dự kiến."
+
 
 
 #. module: sol_laboratory

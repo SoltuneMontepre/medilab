@@ -249,6 +249,7 @@ from . import (
     test_plan_revision_approval,
     test_plan_revision_races,
     test_plan_revision_renew_races,
+    test_priority_impact,
     test_public_holidays,
     test_push_titles,
     test_quality_registration_expiry,
