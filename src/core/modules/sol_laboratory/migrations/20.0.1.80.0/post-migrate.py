@@ -2,6 +2,10 @@ from odoo.tools import SQL
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE, MODEL_TEST_REQUEST
 from odoo.addons.sol_laboratory.constants.tasks import FINAL_STATUSES, SAMPLE_COLLECTION_CODE
+from odoo.addons.sol_laboratory.services.translations import reload_vietnamese
+
+# Records whose Vietnamese changed: a collecting sample's banner points to Samples Arrived on its test request.
+CHANGED = [("ir.ui.view", "view_medilab_sample_form")]
 
 
 # A collection task finished while its signed samples were still on their way left them collecting for good. Its last
@@ -72,3 +76,4 @@ def migrate(cr, _version):
             sample=MODEL_SAMPLE,
         )
     )
+    reload_vietnamese(cr, "sol_laboratory", CHANGED)
