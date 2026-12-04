@@ -121,6 +121,39 @@
         <field name="enabled" eval="True" />
     </record>
 
+    <record id="event_subcontract_dispatch_sent" model="mail.message.subtype">
+        <field name="name">Dispatch sent</field>
+        <field name="description">The laboratory sent you a dispatch of sample tests</field>
+        <field name="code">subcontract_dispatch.sent</field>
+        <field name="res_model">medilab.subcontract.dispatch</field>
+        <field name="internal" eval="False" />
+        <field name="default" eval="False" />
+        <field name="mandatory" eval="False" />
+        <field name="enabled" eval="True" />
+    </record>
+
+    <record id="event_subcontract_dispatch_test_cancelled" model="mail.message.subtype">
+        <field name="name">Test cancelled</field>
+        <field name="description">The laboratory cancelled a sample test of a dispatch sent to you</field>
+        <field name="code">subcontract_dispatch.test_cancelled</field>
+        <field name="res_model">medilab.subcontract.dispatch</field>
+        <field name="internal" eval="False" />
+        <field name="default" eval="False" />
+        <field name="mandatory" eval="False" />
+        <field name="enabled" eval="True" />
+    </record>
+
+    <record id="event_subcontract_dispatch_overdue" model="mail.message.subtype">
+        <field name="name">Results overdue</field>
+        <field name="description">The results of a dispatch sent to you are past their expected date</field>
+        <field name="code">subcontract_dispatch.overdue</field>
+        <field name="res_model">medilab.subcontract.dispatch</field>
+        <field name="internal" eval="False" />
+        <field name="default" eval="False" />
+        <field name="mandatory" eval="False" />
+        <field name="enabled" eval="True" />
+    </record>
+
 
     <record id="event_handover_record_signed" model="mail.message.subtype">
         <field name="name">Handover record signed</field>

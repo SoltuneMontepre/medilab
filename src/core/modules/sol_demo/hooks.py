@@ -33,6 +33,7 @@ def seed_demo(env):
     from .demo_change_requests import seed_change_requests
     from .demo_cleanup import seed_cleanup
     from .demo_dispatch_delivery import seed_dispatch_delivery
+    from .demo_dispatch_notices import seed_dispatch_notices
     from .demo_dispatches import seed_agreed_outsourcing, seed_dispatches, seed_same_method_outsourcing
     from .demo_finance import seed_finance
     from .demo_laboratory_editing import seed_laboratory_editing
@@ -117,3 +118,4 @@ def seed_demo(env):
     seed_document_templates(env)
     close_signing_windows(env)
     seed_portal_bell(env)
+    seed_dispatch_notices(env)

@@ -36,6 +36,16 @@ EVENT_TEST_RESULT_INTERRUPTED = "test_result.interrupted"
 EVENT_MESSAGE_MENTION = "message.mention"
 EVENT_DISPATCH_RECEIVED = "subcontract_dispatch.received"
 EVENT_DISPATCH_DELIVERY_FAILED = "subcontract_dispatch.delivery_failed"
+EVENT_DISPATCH_SENT = "subcontract_dispatch.sent"
+EVENT_DISPATCH_TEST_CANCELLED = "subcontract_dispatch.test_cancelled"
+EVENT_DISPATCH_OVERDUE = "subcontract_dispatch.overdue"
+# The events that reach a subcontractor's people, in the order their preferences list them.
+SUBCONTRACTOR_EVENTS = (
+    EVENT_DISPATCH_SENT,
+    EVENT_DISPATCH_TEST_CANCELLED,
+    EVENT_DISPATCH_OVERDUE,
+    EVENT_TEST_RESULT_REJECTED,
+)
 # Brevo's create-webhook auth.type bearer. The token is compared, never stored.
 BREVO_WEBHOOK_TOKEN = "BREVO_WEBHOOK_TOKEN"
 BREVO_SMTP_HOST = "BREVO_SMTP_HOST"

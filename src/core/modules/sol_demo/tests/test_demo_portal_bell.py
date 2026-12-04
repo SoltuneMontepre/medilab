@@ -2,6 +2,7 @@ from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.sol_demo.demo_portal_bell import REJECTION_REASON, seed_portal_bell
 from odoo.addons.sol_laboratory.constants.models import MODEL_MAIL_NOTIFICATION
+from odoo.addons.sol_laboratory.constants.notifications import EVENT_TEST_RESULT_REJECTED
 from odoo.addons.sol_laboratory.constants.portal import DISPATCHES_PAGE, TEST_REPORTS_PAGE
 
 
@@ -38,9 +39,12 @@ class TestDemoPortalBell(TransactionCase):
     def test_the_subcontractor_has_one_unread_rejection_that_opens_its_dispatch(self):
         bell = self.bell("demo.subcontractor")
         dispatch = self.env.ref("sol_demo.demo_subcontract_dispatch_rejected_result")
+        rejection = bell["notices"].filtered(
+            lambda notice: notice.mail_message_id.subtype_id.code == EVENT_TEST_RESULT_REJECTED
+        )
 
-        self.assertEqual(bell["count"], 1)
-        self.assertEqual(bell["notices"][:1]._portal_document_url(), f"{DISPATCHES_PAGE}/{dispatch.id}")
+        self.assertTrue(rejection._portal_unread())
+        self.assertEqual(rejection._portal_document_url(), f"{DISPATCHES_PAGE}/{dispatch.id}")
         result = self.env.ref("sol_demo.demo_test_result_subcontractor_rejected")
         self.assertEqual(result._approval_rejection_reason(), REJECTION_REASON)
 

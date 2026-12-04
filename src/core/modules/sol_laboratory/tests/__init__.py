@@ -334,6 +334,8 @@ from . import (
     test_subcontract_dispatch,
     test_subcontract_dispatch_template,
     test_subcontractor,
+    test_subcontractor_notice_portal,
+    test_subcontractor_notices,
     test_subcontractor_selection,
     test_task_assignment_notice,
     test_task_claiming,
