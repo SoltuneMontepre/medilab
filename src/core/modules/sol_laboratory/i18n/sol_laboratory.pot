@@ -20308,7 +20308,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/plan_revision.py:0
 msgid ""
-"The runs changed since the revision was proposed; it was worked out again "
+"The plan changed since the revision was proposed; it was worked out again "
 "for approval."
 msgstr ""
 

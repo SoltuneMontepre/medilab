@@ -65,7 +65,7 @@ class TestPaymentRequestReviews(OrderCase):
         self.assertEqual(order.pending_amount, 0)
         self.assertEqual(order.payment_request_id.pending_amount, 0)
 
-        with self.assertRaisesRegex(UserError, "pending payment"):
+        with self.assertRaisesRegex(UserError, "verifying your payment"):
             order._latest_quotation().with_user(self.portal).sudo().action_decline("Changed our mind")
         with self.assertRaisesRegex(UserError, "pending payment"):
             order.with_user(self.sales).action_sales_cancel()

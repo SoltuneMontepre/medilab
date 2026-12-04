@@ -92,7 +92,8 @@ class MachineBookingRevision(models.Model, MachineBookingRevisionBase):
     def _place_by_priority(self, department, urgent, free):
         """Place the urgent bookings and the free scheduled ones one at a time in priority order, as the plan does. A
         scheduled booking stays in its slot while that is free, and otherwise takes the earliest slot of its method.
-        Returns the slot of every booking that is not where it was, None for one no slot fits; nothing is written."""
+        Returns the slot of every booking that is not where it was, one that keeps its start in an interval of another
+        length included, None for one no slot fits; nothing is written."""
         horizon = fields.Datetime.now() + timedelta(days=HORIZON_DAYS)
         planned = self.browse()
         slots = {}
@@ -118,7 +119,11 @@ class MachineBookingRevision(models.Model, MachineBookingRevisionBase):
             if slot:
                 way, machine, start, length = slot
                 planned |= self.new(booking._simulation_values(machine, way.method_id, start, start + length))
-                if scheduled and (machine, start) == (booking.machine_id, booking.starts_at):
+                if scheduled and (machine, start, start + length) == (
+                    booking.machine_id,
+                    booking.starts_at,
+                    booking.ends_at,
+                ):
                     continue
             slots[booking] = slot
         return slots
