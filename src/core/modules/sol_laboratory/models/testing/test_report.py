@@ -45,7 +45,9 @@ SIGNING_ACTION = "sign"
 # The statuses of a report the lab head can still sign.
 OPEN_STATUSES = ("draft", "signing")
 # The statuses of a report that was issued; its PDF never changes.
-ISSUED_STATUSES = ("issued", "replaced")
+ISSUED_STATUSES = ("issued", "delivered", "replaced")
+# The statuses of the issued report its customer currently has, sent to them or not.
+CURRENT_STATUSES = ("issued", "delivered")
 # Samples left off the report: they have no results to report.
 UNREPORTED_SAMPLE_STATUSES = ("cancelled", "rejected")
 
@@ -78,13 +80,15 @@ class TestReport(models.Model, TestReportBase):
         version = fields.Integer(required=True, default=1, readonly=True, copy=False)
         # The version this report replaces; empty for version 1.
         replaces_id = fields.Many2one(MODEL_TEST_REPORT, readonly=True, copy=False, ondelete="restrict")
-        # Where the report is in its signing: approved but waiting for its digitally signed PDF while pending.
+        # Where the report is in its signing and delivery: approved but waiting for its digitally signed PDF while
+        # pending, and sent to the customer once its delivery is recorded.
         status = fields.Selection(
             [
                 ("draft", "Draft"),
                 ("signing", "Signing"),
                 ("pending_signing", "Pending Digital Signing"),
                 ("issued", "Issued"),
+                ("delivered", "Sent to Customer"),
                 ("replaced", "Replaced"),
             ],
             required=True,
@@ -202,7 +206,7 @@ class TestReport(models.Model, TestReportBase):
             raise UserError(self.env._("Only a person can record a delivery."))
         reports = self.sudo()
         for report in reports:
-            if report.status != "issued" or report.delivered_at:
+            if report.status != "issued":
                 raise UserError(
                     self.env._("Only an issued report not delivered yet can be delivered: %s", report.display_name)
                 )
@@ -213,7 +217,8 @@ class TestReport(models.Model, TestReportBase):
             recipient = report.recipient_id
             if report.delivery_method == "email" and (not recipient.email or recipient.email_bounced):
                 raise UserError(self.env._("%s has no email address to send the report to.", recipient.display_name))
-        reports.write({"delivered_at": fields.Datetime.now(), "delivered_by_id": person.id})
+        reports.write({"status": "delivered", "delivered_at": fields.Datetime.now(), "delivered_by_id": person.id})
+        reports.request_id.filtered(lambda request: request.status == "reported")._set_status("delivered")
         for report in reports.filtered(lambda report: report.delivery_method == "email"):
             recipient = report.recipient_id
             self.env[MODEL_MAIL_MESSAGE].raise_event(
@@ -268,11 +273,13 @@ class TestReport(models.Model, TestReportBase):
         return "deliver"
 
     def _change_request_open(self):
-        # One replacement at a time: the issued report takes no new change request while its replacement is open.
-        return self.status == "issued" and not self.sudo().search_count([("replaces_id", "=", self.id)], limit=1)
+        # One replacement at a time: the current report takes no new change request while its replacement is open.
+        return self.status in CURRENT_STATUSES and not self.sudo().search_count(
+            [("replaces_id", "=", self.id)], limit=1
+        )
 
     def _new_version(self, change_request):
-        """Create the issued report's next version, a draft the lab head signs; the issued report stays issued, and
+        """Create the current report's next version, a draft the lab head signs; the current report stays as it is, and
         offered in the portal, until that version is issued."""
         self.ensure_one()
         report = self.sudo()
@@ -323,9 +330,10 @@ class TestReport(models.Model, TestReportBase):
 
     @api.model
     def _portal_domain(self, user):
-        """The issued reports of the portal user's customer; a replaced version is no longer offered."""
+        """The current reports of the portal user's customer, sent to them or not; a replaced version is no longer
+        offered."""
         customer = self.env[MODEL_CUSTOMER]._of_user(user)
-        return Domain("status", "=", "issued") & Domain("request_id.customer_id", "=", customer.id)
+        return Domain("status", "in", CURRENT_STATUSES) & Domain("request_id.customer_id", "=", customer.id)
 
     def _print_langs(self):
         return PRINT_LANGS[self.language or ""]

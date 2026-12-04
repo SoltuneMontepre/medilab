@@ -356,7 +356,8 @@ class TestUnitWf06(HttpCase, SigningCase, ChangeRequestCase, AuditLookup):
         (button,) = assert_instance(
             etree.fromstring(form["views"]["form"]["arch"]).xpath(".//button[@name='action_record_delivery']"), list
         )
-        self.assertIn("delivered_at", button.get("invisible", ""))
+        self.assertEqual(report.status, "delivered")
+        self.assertIn("status != 'issued'", button.get("invisible", ""))
 
     def test_the_lab_head_is_offered_no_delivery_and_cannot_record_one(self):
         self.recipient(email="lan.mai@anphu.example")

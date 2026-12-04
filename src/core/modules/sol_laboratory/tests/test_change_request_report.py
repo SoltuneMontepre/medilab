@@ -39,3 +39,31 @@ class TestChangeRequestReport(ChangeRequestCase):
         self.assertEqual(self.request.status, "reported")
         self.assertTrue(report.attachment_id)
         self.assertEqual(reports.search(reports._portal_domain(portal)), version)
+
+    def test_a_report_sent_to_the_customer_is_replaced_and_its_request_waits_for_the_replacement_to_be_sent(self):
+        portal = self.portal_user()
+        self.complete()
+        report = self.report()
+        self.sign(report)
+        self.as_person(report, self.courier).action_record_delivery()
+        delivered_at = report.delivered_at
+        request = self.raise_on(
+            report,
+            person=self.courier,
+            change="Reissue the report with the customer's new registered name.",
+            reason="The customer changed its business registration.",
+        )
+        self.sign(request)
+        version = self.env[MODEL_TEST_REPORT].browse(request.new_document_id)
+        reports = self.env[MODEL_TEST_REPORT]
+        self.assertEqual((report.status, self.request.status), ("delivered", "delivered"))
+        self.assertEqual(reports.search(reports._portal_domain(portal)), report)
+
+        self.sign(version)
+
+        self.assertEqual((version.status, report.status, report.delivered_at), ("issued", "replaced", delivered_at))
+        self.assertEqual(self.request.status, "reported")
+        self.assertIn(version, self.waiting_for("to_deliver"))
+        self.as_person(version, self.courier).action_record_delivery()
+        self.assertEqual((version.status, self.request.status), ("delivered", "delivered"))
+        self.assertEqual(reports.search(reports._portal_domain(portal)), version)

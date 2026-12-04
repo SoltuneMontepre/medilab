@@ -491,7 +491,7 @@ export interface HandoverRecordPage {
   next_after: number | null;
 }
 
-export type TestReportStatus = "draft" | "signing" | "pending_signing" | "issued" | "replaced";
+export type TestReportStatus = "draft" | "signing" | "pending_signing" | "issued" | "delivered" | "replaced";
 
 export type TestReportLanguage = "vi" | "en" | "bilingual";
 
@@ -576,6 +576,7 @@ export type TestRequestStatus =
   | "awaiting_approval"
   | "completed"
   | "reported"
+  | "delivered"
   | "cancelled";
 
 export interface TestRequestSampleTest {

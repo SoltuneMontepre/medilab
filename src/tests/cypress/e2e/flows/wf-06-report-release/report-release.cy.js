@@ -82,6 +82,25 @@ function replacementOf(report) {
   });
 }
 
+// The statusbar of the open form shows the status as current.
+const currentStatus = (label) => cy.get(".o_form_view .o_statusbar_status .o_arrow_button_current").should("contain.text", label);
+
+// The report's test request and the order it came from.
+const reportOrder = (report) =>
+  readAs(report, ["request_id"]).then(({ request_id: [requestId] }) =>
+    callAs(ADMIN, "sale.order", "search", [[["test_request_id", "=", requestId]]]).then(([orderId]) => ({
+      request: { model: "medilab.test.request", id: requestId },
+      order: { model: "sale.order", id: orderId },
+    })),
+  );
+
+// Sales open the order and read its Result badge.
+function expectOrderResult(order, label) {
+  cy.signInAs("head_of_sales");
+  cy.openRecord(order);
+  cy.get(".o_form_view .o_field_widget[name=result_status]").invoke("text").should("match", label);
+}
+
 // Sample delivery staff record the delivery of an issued report from the reports waiting for delivery.
 function deliverFromList(code) {
   cy.signInAs("sample_delivery_staff");
@@ -110,19 +129,20 @@ describe("WF-06 Report release", () => {
       refAs(ADMIN, "sol_demo.demo_res_partner_hoa").then((hoa) =>
         refAs(ADMIN, BY_EMAIL).then((report) =>
           readAs(report, ["status", "code", "attachment_id", "request_id", "delivered_by_id", "withheld_for_payment"]).then((issued) => {
-            step("The issued report has its number and PDF, and its test request is reported");
-            expect(issued.status).to.equal("issued");
+            step("The report e-mailed to the customer has its number and PDF, and it and its test request are sent to the customer");
+            expect(issued.status).to.equal("delivered");
             expect(issued.code).to.match(/^\d{5}\.\d{4}\/KQ-VTT$/);
             expect(issued.attachment_id[1]).to.equal(`${issued.code.replace("/", "-")}.pdf`);
             expect(issued.withheld_for_payment).to.equal(false);
-            readAs({ model: "medilab.test.request", id: issued.request_id[0] }, ["status"]).its("status").should("eq", "reported");
+            readAs({ model: "medilab.test.request", id: issued.request_id[0] }, ["status"]).its("status").should("eq", "delivered");
             callAs(ADMIN, "sale.order", "search_read", [[["test_request_id", "=", issued.request_id[0]]]], {
-              fields: ["amount_total", "payment_status", "order_status", "customer_status"],
+              fields: ["amount_total", "payment_status", "order_status", "customer_status", "result_status"],
             }).then(([order]) => {
               expect(order.amount_total).to.be.greaterThan(0);
               expect(order.payment_status).to.equal("paid");
               expect(order.order_status).to.equal("completed");
               expect(order.customer_status).to.equal("completed");
+              expect(order.result_status).to.equal("delivered");
               step("The customer is told of the issue, and staff deliver the PDF by e-mail");
               reportMessage(report, "issued", customer.id).its("0.subject").should("eq", issued.code);
               personNames("sol_demo.demo_person_sample_delivery_staff").then(([staff]) => expect(issued.delivered_by_id[1]).to.equal(staff));
@@ -160,22 +180,38 @@ describe("WF-06 Report release", () => {
         if (!read.delivered_at) deliverFromList(read.code);
       }),
     );
-    step("Staff record the delivery of a report handed over in person");
     refAs(ADMIN, REISSUED).then((report) =>
-      readAs(report, ["delivery_method", "delivered_at", "withheld_for_payment"]).then((read) => {
-        expect(read.delivery_method).to.equal("in_person");
-        expect(read.withheld_for_payment).to.equal(false);
-        if (read.delivered_at) return;
-        cy.signInAs("sample_delivery_staff");
-        cy.openRecord(report);
-        cy.get(`${ACTIONS} button[name=action_record_delivery]`).click();
-        cy.get(`${ACTIONS} button[name=action_record_delivery]`).should("not.exist");
-      }),
+      reportOrder(report).then(({ request, order }) =>
+        readAs(report, ["delivery_method", "delivered_at", "withheld_for_payment"]).then((read) => {
+          expect(read.delivery_method).to.equal("in_person");
+          expect(read.withheld_for_payment).to.equal(false);
+          if (!read.delivered_at) {
+            step("The issued report waits for delivery, and its order's Result reads Issued");
+            expectOrderResult(order, /^\s*(Issued|Đã phát hành)\s*$/);
+            step("Staff record the delivery of a report handed over in person");
+            cy.signInAs("sample_delivery_staff");
+            cy.openRecord(report);
+            currentStatus("Issued");
+            cy.get(`${ACTIONS} button[name=action_record_delivery]`).click();
+            cy.get(`${ACTIONS} button[name=action_record_delivery]`).should("not.exist");
+          }
+          step("The report and its test request are sent to the customer, and the order's Result reads Sent");
+          cy.signInAs("sample_delivery_staff");
+          cy.openRecord(report);
+          currentStatus("Sent to Customer");
+          cy.openRecord(request);
+          currentStatus("Sent to Customer");
+          expectOrderResult(order, /^\s*(Sent|Đã gửi)\s*$/);
+        }),
+      ),
     );
-    step("Both are delivered, and neither sent an e-mail");
+    step("Both are sent to the customer, and neither sent an e-mail");
     for (const xmlId of [BY_POST, REISSUED]) {
       refAs(ADMIN, xmlId).then((report) => {
-        readAs(report, ["delivered_at"]).its("delivered_at").should("be.a", "string");
+        readAs(report, ["status", "delivered_at"]).should(({ status, delivered_at }) => {
+          expect(status).to.equal("delivered");
+          expect(delivered_at).to.be.a("string");
+        });
         reportMessage(report, "delivered").should("be.empty");
       });
     }
@@ -269,17 +305,17 @@ describe("WF-06 Report release", () => {
       refAs(ADMIN, "sol_demo.demo_test_report_reissued").then((reissued) => {
         readAs(replaced, ["status"]).its("status").should("eq", "replaced");
         readAs(reissued, ["status", "replaces_id"]).should((read) => {
-          expect(read.status).to.equal("issued");
+          expect(read.status).to.be.oneOf(["issued", "delivered"]);
           expect(read.replaces_id[0]).to.equal(replaced.id);
         });
       }),
     );
-    step("A change request makes a draft replacement of an issued report");
+    step("A change request makes a draft replacement of a report sent to the customer");
     refAs(ADMIN, "sol_demo.demo_test_report_by_email").then((report) =>
       replacementOf(report).then((replacement) => {
         expect(replacement.status).to.equal("draft");
         readAs(report, ["status", "request_id"]).then((read) => {
-          expect(read.status).to.equal("issued");
+          expect(read.status).to.equal("delivered");
           cy.signInAs("lab_head");
           listRows("reports-to-sign").should("contain.text", read.request_id[1]);
         });
@@ -288,8 +324,8 @@ describe("WF-06 Report release", () => {
         callAs(LAB_HEAD, REPORT, "read", [[replacement.id], ["approval_can_sign"]])
           .its("0.approval_can_sign")
           .should("eq", true);
-        readAs(report, ["status"]).its("status").should("eq", "issued");
-        step("The customer still downloads the issued report, not the draft replacement");
+        readAs(report, ["status"]).its("status").should("eq", "delivered");
+        step("The customer still downloads the report sent to them, not the draft replacement");
         cy.signInAs("customer");
         cy.request(`/my/test-reports/${report.id}/download`).its("headers.content-type").should("contain", "application/pdf");
         cy.request({ url: `/my/test-reports/${replacement.id}/download`, failOnStatusCode: false })
@@ -442,7 +478,7 @@ describe("WF-06 feature acceptance criteria", () => {
         .its("status")
         .should("eq", 404);
       readAs(report, ["status", "attachment_id", "request_id"]).then((issued) => {
-        expect(issued.status).to.equal("issued");
+        expect(issued.status).to.equal("delivered");
         expect(issued.attachment_id[0]).to.be.a("number");
         return readAs({ model: "medilab.test.request", id: issued.request_id[0] }, ["customer_id"]).then(
           (request) =>

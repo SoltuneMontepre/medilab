@@ -17,7 +17,7 @@
                     widget="badge"
                     decoration-info="status == 'draft'"
                     decoration-warning="status in ('signing', 'pending_signing')"
-                    decoration-success="status == 'issued'"
+                    decoration-success="status in ('issued', 'delivered')"
                 />
             </list>
         </field>
@@ -70,7 +70,7 @@
                         type="object"
                         string="Record Delivery"
                         class="btn-primary"
-                        invisible="status != 'issued' or delivered_at"
+                        invisible="status != 'issued'"
                         groups="sol_laboratory.group_permission_test_report_deliver_all"
                     />
                     <button
@@ -115,7 +115,7 @@
                         type="action"
                         string="Request a Change"
                         context="{'default_document_model': 'medilab.test.report', 'default_document_id': id}"
-                        invisible="status != 'issued'"
+                        invisible="status not in ('issued', 'delivered')"
                         groups="sol_laboratory.group_permission_test_report_deliver_all"
                     />
                     <button
@@ -125,7 +125,7 @@
                         class="btn-secondary"
                         invisible="not approval_can_withdraw"
                     />
-                    <field name="status" widget="statusbar" statusbar_visible="draft,signing,issued" />
+                    <field name="status" widget="statusbar" statusbar_visible="draft,signing,issued,delivered" />
                 </header>
                 <div class="alert alert-info mb-0" role="status" invisible="not has_candidate or not candidate_current or status == 'pending_signing'">A prepared draft PDF waits for the lab head's review. It is not issued and not digitally signed.</div>
                 <div class="alert alert-info mb-0" role="status" invisible="has_candidate or not pdf_preparable">The report's PDF is being prepared. It appears here shortly, and the lab head reviews it before signing.</div>
@@ -163,7 +163,7 @@
                         <page
                             string="Samples"
                             name="samples"
-                            invisible="status != 'issued'"
+                            invisible="status not in ('issued', 'delivered')"
                             groups="sol_laboratory.group_permission_sample_return_create_all"
                         >
                             <field name="sample_ids" readonly="1">
@@ -262,6 +262,7 @@
                 <field name="request_id" />
                 <field name="customer_id" />
                 <filter name="issued" string="Issued" domain="[('status', '=', 'issued')]" />
+                <filter name="delivered" string="Sent" domain="[('status', '=', 'delivered')]" />
                 <group>
                     <filter name="group_status" string="Status" context="{'group_by': 'status'}" />
                     <filter name="group_delivery_method" string="Delivery Method" context="{'group_by': 'delivery_method'}" />
@@ -295,6 +296,6 @@
         <field name="group_ids" eval="[Command.set([ref('group_permission_test_report_deliver_all')])]" />
         <field name="view_mode">list,form</field>
         <field name="view_id" ref="view_medilab_test_report_delivery_list" />
-        <field name="domain">[('status', '=', 'issued'), ('delivered_at', '=', False), ('attachment_id', '!=', False)]</field>
+        <field name="domain">[('status', '=', 'issued'), ('attachment_id', '!=', False)]</field>
     </record>
 </odoo>

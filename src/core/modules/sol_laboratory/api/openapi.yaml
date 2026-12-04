@@ -5395,7 +5395,7 @@ components:
           description: Sent only from the app's confirmation step.
           const: true
     TestReportStatus:
-      enum: [draft, signing, pending_signing, issued, replaced]
+      enum: [draft, signing, pending_signing, issued, delivered, replaced]
     TestReportLanguage:
       enum: [vi, en, bilingual]
     TestReportSummary:
@@ -5703,7 +5703,7 @@ components:
           type: string
           maxLength: 2000
     TestRequestStatus:
-      enum: [draft, confirmed, sample_received, testing, awaiting_approval, completed, reported, cancelled]
+      enum: [draft, confirmed, sample_received, testing, awaiting_approval, completed, reported, delivered, cancelled]
     TestRequestSampleTest:
       type: object
       additionalProperties: false

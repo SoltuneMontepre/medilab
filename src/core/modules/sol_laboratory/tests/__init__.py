@@ -266,6 +266,7 @@ from . import (
     test_report_pdf_rendering,
     test_report_permission_migration,
     test_report_preparation,
+    test_report_sent_migration,
     test_report_signature_stamp,
     test_report_templates,
     test_report_verification,

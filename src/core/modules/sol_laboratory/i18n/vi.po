@@ -8820,7 +8820,7 @@ msgstr "Mẫu phiếu kết quả chỉ được chỉnh sửa trực tuyến."
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__status__reported
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_request__status__reported
 msgid "Reported"
-msgstr "Đã trả kết quả"
+msgstr "Đã phát hành phiếu"
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_laboratory_folder__category__report
@@ -8991,6 +8991,12 @@ msgstr "Tìm mẫu, chỉ tiêu, phương pháp, máy hoặc thử nghiệm viê
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "Search the board"
 msgstr "Tìm trên bảng"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_report__status__delivered
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_request__status__delivered
+msgid "Sent to Customer"
+msgstr "Đã gửi khách hàng"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -12333,6 +12339,7 @@ msgstr "Gửi trước"
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_push_delivery__status__sent
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_subcontract_dispatch__status__sent
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_search
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_search
 msgid "Sent"
 msgstr "Đã gửi"
 
