@@ -26,6 +26,22 @@
         </div>
     </template>
 
+    <!-- The amounts of a sent quotation: before VAT, the VAT and the total. -->
+    <template id="quoted_totals" name="Quoted totals">
+        <tr>
+            <th t-att-colspan="colspan" class="fw-normal">Total excluding VAT</th>
+            <td class="text-end text-nowrap" t-out="order.amount_untaxed" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
+        </tr>
+        <tr>
+            <th t-att-colspan="colspan" class="fw-normal">VAT</th>
+            <td class="text-end text-nowrap" t-out="order.amount_tax" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
+        </tr>
+        <tr>
+            <th t-att-colspan="colspan">Total including VAT</th>
+            <th class="text-end text-nowrap" t-out="order.amount_total" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
+        </tr>
+    </template>
+
     <template id="quotation_page" name="Quotation">
         <t t-call="portal.frontend_layout">
             <t t-set="title" t-value="quotation.code" />
@@ -105,7 +121,10 @@
                                         </tr>
                                     </tbody>
                                     <tfoot>
-                                        <tr>
+                                        <t t-if="not revising" t-call="sol_commerce.quoted_totals">
+                                            <t t-set="colspan" t-value="4 if show_discount else 3" />
+                                        </t>
+                                        <tr t-else="">
                                             <th t-att-colspan="4 if show_discount else 3">Total including VAT</th>
                                             <th class="text-end text-nowrap" t-out="quotation.amount_total" t-options="{'widget': 'monetary', 'display_currency': quotation.currency_id}" />
                                         </tr>
@@ -125,7 +144,9 @@
                         <div t-if="quotation.decline_reason" class="alert alert-danger mb-4" role="status">
                             <p class="mb-0">Reason for declining: <t t-out="quotation.decline_reason" /></p>
                         </div>
-                        <section t-if="quotation.status == 'sent'" class="card mb-4" aria-labelledby="medilab_quotation_decline_title">
+                        <t t-set="verifying" t-value="quotation.status == 'sent' and order.sudo()._pending_collections()" />
+                        <div t-if="verifying" class="alert alert-info mb-4" role="status">We are verifying your payment.</div>
+                        <section t-if="quotation.status == 'sent' and not verifying" class="card mb-4" aria-labelledby="medilab_quotation_decline_title">
                             <div class="card-header bg-transparent">
                                 <h2 id="medilab_quotation_decline_title" class="h5 mb-0">Decline quotation</h2>
                             </div>

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 12:48+0000\n"
-"PO-Revision-Date: 2026-12-02 12:48+0000\n"
+"POT-Creation-Date: 2026-12-04 03:29+0000\n"
+"PO-Revision-Date: 2026-12-04 03:29+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -51,6 +51,14 @@ msgstr ""
 msgid ""
 "%(booking)s on %(machine)s ended at %(end)s without its result or a finished"
 " measurement, so it still holds the machine."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_overrun.py:0
+msgid ""
+"%(booking)s on %(machine)s is expected to end at %(end)s. Review the "
+"estimate."
 msgstr ""
 
 #. module: sol_laboratory
@@ -488,6 +496,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_testing_once.py:0
+msgid "%s already has an open testing task."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/system/user_link.py:0
 msgid "%s already signs in as another user."
 msgstr ""
@@ -620,6 +634,12 @@ msgstr ""
 msgid ""
 "%s has no valid calibration until the end of the booking; record a "
 "calibration first."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
+msgid "%s has no way of testing yet, so it cannot be booked."
 msgstr ""
 
 #. module: sol_laboratory
@@ -995,22 +1015,34 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
 msgid ""
-"<span class=\"badge text-bg-danger ms-2\" invisible=\"not at_risk\">At "
-"Risk</span>"
+"<span class=\"badge rounded-pill text-bg-danger\" invisible=\"not "
+"at_risk\">At Risk</span>"
 msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
 msgid ""
-"<span class=\"badge text-bg-info ms-2\" invisible=\"not "
+"<span class=\"badge rounded-pill text-bg-danger\" invisible=\"overrun_state "
+"not in ('overdue', 'unknown')\">Overdue</span>"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+msgid ""
+"<span class=\"badge rounded-pill text-bg-info\" invisible=\"not "
 "is_pinned\">Pinned</span>"
 msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
 msgid ""
-"<span class=\"badge text-bg-warning ms-2\" invisible=\"not "
+"<span class=\"badge rounded-pill text-bg-warning\" invisible=\"not "
 "is_missed\">Missed</span>"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+msgid "<span class=\"fw-semibold\">Overrun</span>"
 msgstr ""
 
 #. module: sol_laboratory
@@ -1438,6 +1470,14 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_machine_method_capacity_positive
 msgid "A machine holds at least one sample."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"A machine the order needs is held by a measurement past its time, and the "
+"laboratory has not estimated when it ends. Ask the head of department."
 msgstr ""
 
 #. module: sol_laboratory
@@ -2043,6 +2083,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_device__api_key_id
 msgid "API Key"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+msgid "Accept Estimate"
 msgstr ""
 
 #. module: sol_laboratory
@@ -2769,6 +2814,11 @@ msgid "Approve Content Removal"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_overrun_estimate_form
+msgid "Approve Estimate"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_plan_revision_form
 msgid "Approve Moves"
 msgstr ""
@@ -3138,7 +3188,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_conditions.py:0
-msgid "At risk: %(holder)s still holds %(machine)s past its end."
+msgid "At risk: %(holder)s is behind schedule on %(machine)s."
 msgstr ""
 
 #. module: sol_laboratory
@@ -3400,6 +3450,11 @@ msgid "Awaiting Assessment"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine_booking__overrun_state__awaiting_review
+msgid "Awaiting Review"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_task_awaiting
 msgid "Awaiting Tasks"
 msgstr ""
@@ -3413,14 +3468,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/system/ir_mail_server.py:0
 msgid "BREVO_SMTP_PORT must be a port number."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/system/ir_mail_server.py:0
-msgid ""
-"Email not relayed through Brevo: a recipient is not in the allowed "
-"recipients. It went to the default mail server."
 msgstr ""
 
 #. module: sol_laboratory
@@ -3465,6 +3512,34 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_change__old_text
 msgid "Before"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_overrun.py:0
+msgid "Behind schedule, with no estimated end time."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_overrun.py:0
+msgid "Behind schedule. Report when the measurement will finish."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_overrun.py:0
+msgid ""
+"Behind schedule. The new end time is waiting for the head of department's "
+"approval."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_overrun.py:0
+msgid ""
+"Behind schedule. The tester cannot estimate the end yet; waiting for the "
+"head of department."
 msgstr ""
 
 #. module: sol_laboratory
@@ -3563,6 +3638,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__booking_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__booking_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__booking_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_id
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_testing_statistic__kind__booking
@@ -3806,8 +3882,23 @@ msgid "Can Report Failure"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__can_report_overrun
+msgid "Can Report Overrun"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__returnable
 msgid "Can Return"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__can_review
+msgid "Can Review"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__can_review_overrun
+msgid "Can Review Overrun"
 msgstr ""
 
 #. module: sol_laboratory
@@ -3871,6 +3962,14 @@ msgid "Cancel the booking instead of clearing its start."
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid ""
+"Cancel this booking? Its sample test goes back to the plan to be booked "
+"again."
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_form
 msgid ""
 "Cancel this dispatch? Its sample tests stay outsourced and can go in another"
@@ -3927,6 +4026,12 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_test_due_date_change__feasibility__infeasible
 msgid "Cannot Be Met"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__cannot_estimate
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_overrun_estimate_form
+msgid "Cannot Estimate"
 msgstr ""
 
 #. module: sol_laboratory
@@ -5210,6 +5315,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__create_uid
@@ -5322,6 +5428,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__create_date
@@ -6196,6 +6303,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_handover_record_signing_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_reject_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_book_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_overrun_estimate_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_arrival_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_scan_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_cancel_form
@@ -6360,6 +6468,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__display_name
@@ -7338,6 +7447,14 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/system/ir_mail_server.py:0
+msgid ""
+"Email not relayed through Brevo: a recipient is not in the allowed "
+"recipients. It went to the default mail server."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/notifications/mail_mail.py:0
 msgid "Email not sent because the recipient's address is bounced."
 msgstr ""
@@ -7681,6 +7798,17 @@ msgid "Errors"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_machine_booking_overrun_estimate
+msgid "Estimate a Measurement Overrun"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__estimated_end
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__estimated_end
+msgid "Estimated End"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__event_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_preference__event_id
 msgid "Event"
@@ -7747,6 +7875,12 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__expected_date
 msgid "Expected Date"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_overrun_estimate_form
+msgid "Expected End"
 msgstr ""
 
 #. module: sol_laboratory
@@ -7827,6 +7961,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_audit_report_form
 msgid "Export Spreadsheet"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine_booking__overrun_state__extended
+msgid "Extended"
 msgstr ""
 
 #. module: sol_laboratory
@@ -8296,6 +8435,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_overrun_estimate.py:0
+msgid "Give the estimated end, or say that it cannot be estimated."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:0
 msgid "Give the reason the delivery failed."
 msgstr ""
@@ -8757,6 +8902,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__id
@@ -9031,6 +9177,26 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_accreditation_certificate_import
 msgid "Import Scope Lines into an Accreditation Certificate"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_overrun_estimate_form
+msgid "In 1 day"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_overrun_estimate_form
+msgid "In 1 hour"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_overrun_estimate_form
+msgid "In 2 hours"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_overrun_estimate_form
+msgid "In 4 hours"
 msgstr ""
 
 #. module: sol_laboratory
@@ -9772,6 +9938,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__write_uid
@@ -9884,6 +10051,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__write_date
@@ -10522,6 +10690,11 @@ msgid "Mark Done"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_overrun_estimate_form
+msgid "Mark End Unknown"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_form
 msgid "Mark Received"
 msgstr ""
@@ -10546,6 +10719,12 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_sample_test_urgent_mark
 msgid "Mark the Test Urgent"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_overrun_estimate_form
+msgid ""
+"Mark the end unknown? The machine stays booked until someone sets an end."
 msgstr ""
 
 #. module: sol_laboratory
@@ -10583,6 +10762,7 @@ msgid "Maximum"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_overrun_estimate_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
 msgid "Measurement"
 msgstr ""
@@ -11227,6 +11407,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking.py:0
+msgid "No free time was found in the next %s days."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 msgid "No limit for this sample type"
 msgstr ""
@@ -11450,6 +11636,7 @@ msgstr ""
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: code:addons/sol_laboratory/models/system/audit_report.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_audit_entry__note
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__note
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__note
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__note
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__note
@@ -11458,6 +11645,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__note
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method_step__note
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Note"
@@ -11813,6 +12001,13 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_overrun.py:0
+msgid ""
+"Only a measurement in progress past its end has an overrun to estimate."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/system/job_item.py:0
 msgid "Only a pending or failed item can be cancelled."
 msgstr ""
@@ -12036,6 +12231,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_overrun.py:0
+msgid "Only an estimated end the tester reported can be accepted."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/sample.py:0
 msgid "Only an expected sample can be received."
 msgstr ""
@@ -12158,6 +12359,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_overrun.py:0
+msgid "Only the head of the booking reviews its overrun."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/sample_test_due_date.py:0
 msgid ""
 "Only the head of the department testing %s changes its due date, until its "
@@ -12248,6 +12455,12 @@ msgstr ""
 msgid ""
 "Only the tester of %s or the head of the department testing it marks it "
 "urgent, while it is open."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_overrun.py:0
+msgid "Only the tester or the head of the booking estimates its overrun."
 msgstr ""
 
 #. module: sol_laboratory
@@ -12417,6 +12630,7 @@ msgstr ""
 #: code:addons/sol_laboratory/controllers/dispatch_portal.py:0
 #: code:addons/sol_laboratory/models/system/overview.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic__overdue
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine_booking__overrun_state__overdue
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_testing_statistic__kind__overdue
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_home_dispatches
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_search
@@ -12427,6 +12641,16 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/tasks/dashboard/task_dashboard.js:0
 msgid "Overdue since %s"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__overrun_state
+msgid "Overrun"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__overrun_note
+msgid "Overrun Note"
 msgstr ""
 
 #. module: sol_laboratory
@@ -16417,6 +16641,14 @@ msgid "Report Number"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_overrun.py:0
+#: code:addons/sol_laboratory/models/testing/machine_booking_overrun_estimate.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+msgid "Report Overrun"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__report_recipient_id
 msgid "Report Recipient"
 msgstr ""
@@ -17639,6 +17871,14 @@ msgid "Service History"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_overrun.py:0
+#: code:addons/sol_laboratory/models/testing/machine_booking_overrun_estimate.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+msgid "Set Estimate"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_my_signature_form
 msgid "Set Up"
 msgstr ""
@@ -18363,6 +18603,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_certificate__subject
 msgid "Subject"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_overrun_estimate_form
+msgid "Submit Estimate"
 msgstr ""
 
 #. module: sol_laboratory
@@ -19271,6 +19516,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking.py:0
+msgid "The earliest free time is %s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/laboratory_files/laboratory_editing_session_callback.py:0
 msgid "The editing service could not save the document."
 msgstr ""
@@ -19318,6 +19569,12 @@ msgstr ""
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_person__legal_name
 msgid ""
 "The employee's official name as per government-issued or legal documents."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_overrun.py:0
+msgid "The estimated end must be later than now."
 msgstr ""
 
 #. module: sol_laboratory
@@ -19406,6 +19663,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_book_form
 msgid ""
 "The head of department approves the slot you propose before it is reserved."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_overrun_estimate_form
+msgid "The head of department approves your estimate."
 msgstr ""
 
 #. module: sol_laboratory
@@ -20053,7 +20315,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/plan_revision.py:0
 msgid ""
-"The runs changed since the revision was proposed; it was worked out again "
+"The plan changed since the revision was proposed; it was worked out again "
 "for approval."
 msgstr ""
 
@@ -20230,6 +20492,14 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_overrun.py:0
+msgid ""
+"The tester of %(booking)s on %(machine)s cannot estimate when it ends. "
+"Review the overrun."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task.py:0
 msgid "The type of a task and the document it opens cannot change."
 msgstr ""
@@ -20249,6 +20519,14 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_parameter_method_sample_type_way_sample_type_unique
 msgid "The way of testing already applies to this sample type."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
+msgid ""
+"The way of testing of %s has no duration, so it cannot be booked. Ask an "
+"administrator to give it one."
 msgstr ""
 
 #. module: sol_laboratory
@@ -21054,6 +21332,11 @@ msgid "Units"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine_booking__overrun_state__unknown
+msgid "Unknown"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_res_users_unlinked
 #: model:ir.ui.menu,name:sol_laboratory.menu_unlinked_users
 msgid "Unlinked Users"
@@ -21651,6 +21934,11 @@ msgid "Why the change is needed"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_overrun_estimate_form
+msgid "Why the measurement runs on"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_overtime_form
 msgid "Why the tester works outside normal hours"
 msgstr ""
@@ -22078,36 +22366,4 @@ msgstr ""
 #. module: sol_laboratory
 #: model:mail.template,subject:sol_laboratory.mail_template_task_reminder
 msgid "{{ object.name }}"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking.py:0
-msgid "The earliest free time is %s."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking.py:0
-msgid "No free time was found in the next %s days."
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
-msgid "Cancel this booking? Its sample test goes back to the plan to be booked again."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
-msgid ""
-"The way of testing of %s has no duration, so it cannot be booked. Ask an "
-"administrator to give it one."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
-msgid "%s has no way of testing yet, so it cannot be booked."
 msgstr ""

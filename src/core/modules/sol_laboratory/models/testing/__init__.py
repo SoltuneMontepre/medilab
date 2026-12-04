@@ -12,6 +12,8 @@ from . import (
     machine_booking_eligibility,
     machine_booking_interruptions,
     machine_booking_missed,
+    machine_booking_overrun,
+    machine_booking_overrun_estimate,
     machine_booking_overtime,
     machine_booking_placement,
     machine_booking_plan,

@@ -557,9 +557,12 @@
     <template id="order_page" name="Order">
         <t t-call="portal.frontend_layout">
             <t t-set="title" t-value="order.name" />
-            <t t-set="cancel_mode" t-value="order.customer_cancel_mode()" />
+            <t t-set="verifying" t-value="order.sudo()._pending_collections()" />
+            <t t-set="cancel_mode" t-value="not verifying and order.customer_cancel_mode()" />
             <t t-set="open_request" t-value="order.open_cancellation_request()" />
             <t t-set="quotation" t-value="order._latest_quotation()" />
+            <t t-set="quoted" t-value="quotation and order.state != 'draft'" />
+            <t t-set="show_discount" t-value="quoted and any(lines.mapped('discount'))" />
             <t t-set="committed" t-value="order.portal_return_date()" />
             <t t-set="has_contact" t-value="order.partner_id and order.partner_id != order.customer_id" />
             <t t-set="has_documents" t-value="quotation or invoices or reports" />
@@ -567,6 +570,7 @@
                 <a t-att-href="orders_url" class="d-inline-flex align-items-center text-decoration-none small mb-2"><i class="oi me-1" data-icon="arrow_back" aria-hidden="true" />My orders</a>
                 <div t-if="error" class="alert alert-danger" role="alert" t-out="error" />
                 <div t-if="order.reorder_note" class="alert alert-warning" role="status" t-out="order.reorder_note" />
+                <div t-if="verifying" class="alert alert-info" role="status">We are verifying your payment.</div>
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                     <div class="d-flex flex-wrap align-items-center gap-2">
                         <h1 class="mb-0" t-out="order.name" />
@@ -609,6 +613,7 @@
                                             <th>Item</th>
                                             <th class="text-end text-nowrap">Price</th>
                                             <th class="text-end text-nowrap">Quantity</th>
+                                            <th t-if="show_discount" class="text-end text-nowrap">Discount</th>
                                             <th class="text-end text-nowrap">Amount</th>
                                         </tr>
                                     </thead>
@@ -627,12 +632,20 @@
                                                 </td>
                                                 <td class="text-end text-nowrap" t-out="line.price_unit" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
                                                 <td class="text-end text-nowrap" t-out="int(line.product_uom_qty)" />
-                                                <td class="text-end text-nowrap fw-semibold" t-out="line.price_unit * line.product_uom_qty" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
+                                                <td t-if="show_discount" class="text-end text-nowrap"><t t-out="line.discount" />%</td>
+                                                <td class="text-end text-nowrap fw-semibold" t-out="line.price_subtotal if quoted else line.price_unit * line.product_uom_qty" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
                                             </tr>
                                         </t>
+                                        <tr t-if="quoted" t-foreach="order.sudo()._discount_lines() | order.sudo()._priority_surcharge_lines()" t-as="line">
+                                            <td t-att-colspan="4 if show_discount else 3" t-out="line.name" />
+                                            <td class="text-end text-nowrap" t-out="line.price_subtotal" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
+                                        </tr>
                                     </tbody>
                                     <tfoot>
-                                        <tr>
+                                        <t t-if="quoted" t-call="sol_commerce.quoted_totals">
+                                            <t t-set="colspan" t-value="4 if show_discount else 3" />
+                                        </t>
+                                        <tr t-else="">
                                             <th colspan="3">Total excluding VAT</th>
                                             <th class="text-end text-nowrap" t-out="order.catalog_total" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />
                                         </tr>

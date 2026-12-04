@@ -19,8 +19,11 @@ REASON_DATE_PASSED = "date_passed"
 REASON_ORDER_INCOMPLETE = "order_incomplete"
 # Not yet assessable: a way without a standard turnaround.
 REASON_LAB_DATA_INCOMPLETE = "lab_data_incomplete"
+# Not yet assessable: a measurement past its end holds a machine a test needs, and no estimate of when it ends is
+# approved.
+REASON_OVERRUN_UNESTIMATED = "overrun_unestimated"
 
 # The reasons of Can be performed, the first that applies given first.
 PERFORM_REASONS = (REASON_NO_EQUIPMENT, REASON_CANNOT_PERFORM_YET, REASON_SUBCONTRACTOR_UNAVAILABLE)
 # The reasons an order is not yet assessable, the first that applies given first.
-UNKNOWN_REASONS = (REASON_ORDER_INCOMPLETE, REASON_LAB_DATA_INCOMPLETE)
+UNKNOWN_REASONS = (REASON_ORDER_INCOMPLETE, REASON_LAB_DATA_INCOMPLETE, REASON_OVERRUN_UNESTIMATED)

@@ -24,7 +24,7 @@
                                 <li t-foreach="banks" t-as="bank" class="fw-semibold" t-out="bank.display_name" />
                             </ul>
                         </t>
-                        <p t-else="" class="mb-3">Ask your salesperson for the laboratory's bank account.</p>
+                        <p t-else="" class="mb-3">Ask your salesperson for our bank account.</p>
                         <button class="btn btn-primary" name="method" value="bank_transfer" type="submit"><i class="oi me-1" data-icon="check" aria-hidden="true" />I have transferred it</button>
                     </div>
                 </form>
@@ -58,7 +58,8 @@
                     <dt t-if="payment_request.deadline" class="col-7 fw-normal text-muted">Payment deadline</dt>
                     <dd t-if="payment_request.deadline" class="col-5 text-end"><span t-field="payment_request.deadline" /></dd>
                 </dl>
-                <form t-if="payment_request._takes_payments()" t-attf-action="/orders/#{order.id}/payment-requests/#{payment_request.id}/pay" method="post" class="mt-3 pt-3 border-top">
+                <p t-if="payment_request.pending_amount" class="alert alert-success mt-3 mb-0">We have received your payment.</p>
+                <form t-if="payment_request._takes_payments() and not payment_request.pending_amount" t-attf-action="/orders/#{order.id}/payment-requests/#{payment_request.id}/pay" method="post" class="mt-3 pt-3 border-top">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                     <p class="small text-muted mb-3">You pay the amount still needed. To pay in another way, talk to your salesperson first.</p>
                     <div class="d-flex flex-wrap gap-2">
@@ -66,16 +67,22 @@
                         <button class="btn btn-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#medilab_bank_transfer" aria-expanded="false" aria-controls="medilab_bank_transfer"><i class="oi me-1" data-icon="account_balance" aria-hidden="true" />Bank transfer</button>
                     </div>
                     <div class="collapse mt-3 pt-3 border-top" id="medilab_bank_transfer">
-                        <p t-foreach="payment_request.company_id.partner_id.bank_ids" t-as="bank" class="fw-semibold mb-2" t-out="bank.display_name" />
-                        <div class="mb-2">
-                            <label for="medilab_received_at" class="form-label">Receipt time (Vietnam)</label>
-                            <input id="medilab_received_at" class="form-control" type="datetime-local" name="received_at" />
+                        <t t-set="transfer" t-value="payment_request._transfer_details()" />
+                        <div t-if="transfer" class="d-flex flex-wrap gap-3 align-items-start mb-3">
+                            <img t-if="transfer['qr']" t-att-src="transfer['qr']" alt="VietQR" class="img-fluid" style="max-width: 180px;" />
+                            <dl class="mb-0">
+                                <dt class="fw-normal text-muted">Bank</dt>
+                                <dd t-out="transfer['bank']" />
+                                <dt class="fw-normal text-muted">Account number</dt>
+                                <dd class="fw-semibold" t-out="transfer['account']" />
+                                <dt class="fw-normal text-muted">Account holder</dt>
+                                <dd t-out="transfer['holder']" />
+                                <dt class="fw-normal text-muted">Transfer content</dt>
+                                <dd class="fw-semibold mb-0" t-out="transfer['content']" />
+                            </dl>
                         </div>
-                        <div class="mb-3">
-                            <label for="medilab_transfer_reference" class="form-label">Bank reference</label>
-                            <input id="medilab_transfer_reference" class="form-control" type="text" name="reference" />
-                        </div>
-                        <button class="btn btn-primary" name="method" value="bank_transfer" type="submit"><i class="oi me-1" data-icon="check" aria-hidden="true" />Report bank transfer</button>
+                        <p t-else="" class="text-muted">Ask your salesperson for our bank account.</p>
+                        <button class="btn btn-primary" name="method" value="bank_transfer" type="submit"><i class="oi me-1" data-icon="check" aria-hidden="true" />I have transferred it</button>
                     </div>
                 </form>
             </div>

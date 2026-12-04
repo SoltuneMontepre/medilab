@@ -32,6 +32,7 @@ access_medilab_task_moved_out,medilab.task moved out,medilab.task,base.group_use
 access_medilab_task_reassign_user,medilab.task.reassign user,medilab.task.reassign,base.group_user,crud,
 access_medilab_test_result_book_machine_user,medilab.test.result.book.machine user,medilab.test.result.book.machine,base.group_user,crud,
 access_medilab_machine_booking_book_user,medilab.machine.booking.book user,medilab.machine.booking.book,base.group_user,crud,
+access_medilab_machine_booking_overrun_estimate_user,medilab.machine.booking.overrun.estimate user,medilab.machine.booking.overrun.estimate,base.group_user,crud,
 access_medilab_test_result_reject_user,medilab.test.result.reject user,medilab.test.result.reject,base.group_user,crud,
 access_medilab_signing_confirmation_user,medilab.signing.confirmation user,medilab.signing.confirmation,base.group_user,crud,"[('create_uid', '=', user.id)]"
 access_medilab_my_signature_user,medilab.my.signature user,medilab.my.signature,base.group_user,crud,"[('create_uid', '=', user.id)]"

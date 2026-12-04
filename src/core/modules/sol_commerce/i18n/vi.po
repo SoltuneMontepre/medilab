@@ -1069,12 +1069,14 @@ msgstr "Tài khoản"
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/payment_collection.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Account holder"
 msgstr "Chủ tài khoản"
 
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/payment_collection.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Account number"
 msgstr "Số tài khoản"
 
@@ -1719,6 +1721,7 @@ msgstr "Yêu cầu thanh toán số dư không có thời hạn."
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/payment_collection.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Bank"
 msgstr "Ngân hàng"
 
@@ -2875,6 +2878,7 @@ msgstr "Bỏ qua"
 #. module: sol_commerce
 #: model:product.template,name:sol_commerce.product_quotation_discount_product_template
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 msgid "Discount"
 msgstr "Chiết khấu"
 
@@ -5979,11 +5983,6 @@ msgid "Receipt No."
 msgstr "Số phiếu thu"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
-msgid "Receipt time (Vietnam)"
-msgstr "Thời điểm nhận tiền (giờ Việt Nam)"
-
-#. module: sol_commerce
 #: model:ir.model,name:sol_commerce.model_medilab_receivable_report
 msgid "Receivables"
 msgstr "Công Nợ Phải Thu"
@@ -7777,11 +7776,13 @@ msgstr "Tổng tiền trên"
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_table
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quoted_totals
 msgid "Total excluding VAT"
 msgstr "Tổng chưa gồm thuế GTGT"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quoted_totals
 msgid "Total including VAT"
 msgstr "Tổng đã gồm thuế GTGT"
 
@@ -7806,6 +7807,7 @@ msgstr "Chuyển khoản"
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/payment_collection.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Transfer content"
 msgstr "Nội dung chuyển khoản"
 
@@ -8650,6 +8652,11 @@ msgid "A test request comes from a confirmed order. Confirm the order to create 
 msgstr "Yêu cầu thử nghiệm được tạo từ đơn hàng đã xác nhận. Hãy xác nhận đơn hàng để tạo yêu cầu."
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__confirmation_warning__overrun_unestimated
+msgid "A machine is held past its time"
+msgstr "Một máy đang bị giữ quá giờ"
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
 msgid "Collection time"
 msgstr "Thời gian lấy mẫu"
@@ -8658,3 +8665,42 @@ msgstr "Thời gian lấy mẫu"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_collection_summary
 msgid "Collection note"
 msgstr "Ghi chú lấy mẫu"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/sale_order.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
+msgid "We are verifying your payment."
+msgstr "Chúng tôi đang xác minh khoản thanh toán của bạn."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+msgid "We have received your payment."
+msgstr "Chúng tôi đã nhận được khoản thanh toán của bạn."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
+msgid "Ask your salesperson for our bank account."
+msgstr "Hỏi chuyên viên sales số tài khoản của chúng tôi."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+msgid "VietQR"
+msgstr "VietQR"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>I have "
+"transferred it"
+msgstr ""
+"<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>Tôi đã "
+"chuyển khoản"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quoted_totals
+msgid "VAT"
+msgstr "Thuế GTGT"
