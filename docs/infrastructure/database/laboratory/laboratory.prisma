@@ -1281,6 +1281,7 @@ model SampleTest {
   @@index([parameter_method_id])
   @@index([status])
   @@index([outsourcing_suggested])
+  @@index([tester_not_free])
   @@map("medilab_sample_test")
 }
 

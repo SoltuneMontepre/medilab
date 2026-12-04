@@ -49,7 +49,7 @@ class SampleTestPriority(models.Model, SampleTestPriorityBase):
         at_risk = fields.Boolean(string="At Risk", readonly=True, copy=False, index=True)
         # True when the plan finds no slot by the due date for the assignee of the testing task while another authorized
         # person of the department has one, so the head assigns another tester or plans OverTime instead of outsourcing.
-        tester_not_free = fields.Boolean(string="Tester Not Free", readonly=True, copy=False)
+        tester_not_free = fields.Boolean(string="Tester Not Free", readonly=True, copy=False, index=True)
         # The plan's priority class: urgent when marked urgent or its request is an accepted priority order, due soon when the due date is within the urgency
         # threshold, otherwise normal.
         priority = fields.Selection(
