@@ -121,8 +121,8 @@ class TestRequest(models.Model, TestRequestBase):
         order_number = fields.Char(readonly=True, copy=False, index="trigram")
         # Samples of the request.
         sample_ids = fields.One2many(MODEL_SAMPLE, "request_id", string="Samples")
-        # True once a sample of the request is received, so its label can be printed.
-        has_received_sample = fields.Boolean(compute="_compute_has_received_sample")
+        # True once a sample of the request may have its label printed.
+        can_print_labels = fields.Boolean(compute="_compute_can_print_labels")
         # Sample tests of the request's samples, without the cancelled ones.
         test_ids = fields.Many2many(MODEL_SAMPLE_TEST, string="Tests", compute="_compute_test_ids")
         # Sample tests the laboratory cancelled with a reason; the report leaves them out.
@@ -195,10 +195,10 @@ class TestRequest(models.Model, TestRequestBase):
         for request in self:
             request.priority_badge = "priority" if request.priority else False
 
-    @api.depends("sample_ids.received_at")
-    def _compute_has_received_sample(self):
+    @api.depends("sample_ids.label_ready")
+    def _compute_can_print_labels(self):
         for request in self:
-            request.has_received_sample = any(request.sample_ids.mapped("received_at"))
+            request.can_print_labels = any(request.sample_ids.mapped("label_ready"))
 
     def action_confirm(self):
         self._set_status("confirmed")

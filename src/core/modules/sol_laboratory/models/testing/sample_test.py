@@ -103,6 +103,8 @@ class SampleTest(models.Model, SampleTestBase):
         booking_ids = fields.One2many(MODEL_MACHINE_BOOKING, "sample_test_id", string="Bookings")
         # Results of the test, the latest entered first.
         result_ids = fields.One2many(MODEL_TEST_RESULT, "sample_test_id", string="Results")
+        # The way of testing chosen for it, or its sample type's default while none is chosen.
+        way_id = fields.Many2one(MODEL_PARAMETER_METHOD, string="Way of Testing", compute="_compute_way_id")
         # The latest result's value with its unit; empty before a result is entered.
         result_display = fields.Char(string="Result", compute="_compute_result_display")
         # Why the test was cancelled, such as the parameter cannot be tested on this sample.
@@ -280,6 +282,11 @@ class SampleTest(models.Model, SampleTestBase):
                         customer=customer.display_name,
                     )
                 )
+
+    @api.depends("parameter_method_id", "parameter_id", "sample_id.sample_type_id")
+    def _compute_way_id(self):
+        for test in self:
+            test.way_id = test.parameter_method_id or test.parameter_id._default_way(test.sudo().sample_id.sample_type_id)
 
     @api.depends("result_ids.value_display", "result_ids.is_replaced", "unit_id")
     def _compute_result_display(self):

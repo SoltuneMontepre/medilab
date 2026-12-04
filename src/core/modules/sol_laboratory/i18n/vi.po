@@ -10780,6 +10780,7 @@ msgstr "Đang chờ"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_outsource__parameter_method_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__parameter_method_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__way_id
 msgid "Way of Testing"
 msgstr "Cách Thử"
 
@@ -21446,6 +21447,7 @@ msgstr "Quyền: price.period.read.all"
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/sample.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 msgid "The customer must sign the handover record for each sample before printing its label."
 msgstr "Khách hàng phải ký biên bản giao nhận của mẫu trước khi in tem cho mẫu đó."
 
@@ -22797,6 +22799,36 @@ msgid "Awaiting Samples"
 msgstr "Chờ mẫu"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__has_received_sample
-msgid "Has Received Sample"
-msgstr "Đã nhận mẫu"
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_print_labels
+msgid "Can Print Labels"
+msgstr "Có thể in tem"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__label_ready
+msgid "Label Ready"
+msgstr "Sẵn sàng in tem"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "Print Label"
+msgstr "In tem"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "Waiting for"
+msgstr "Đang chờ"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "to receive the sample."
+msgstr "nhận mẫu."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__awaiting_handover
+msgid "Awaiting Handover"
+msgstr "Chờ bàn giao"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__delivering_to
+msgid "Delivering To"
+msgstr "Đang giao đến"

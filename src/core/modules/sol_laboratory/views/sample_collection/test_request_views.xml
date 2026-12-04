@@ -60,7 +60,7 @@
                         type="object"
                         string="Print Labels"
                         class="btn-secondary"
-                        invisible="not has_received_sample"
+                        invisible="not can_print_labels"
                     />
                     <button
                         name="action_cancel"
@@ -146,7 +146,7 @@
                                 <list>
                                     <field name="sample_id" string="Lab Code" />
                                     <field name="parameter_id" />
-                                    <field name="parameter_method_id" optional="show" />
+                                    <field name="way_id" optional="show" />
                                     <field name="due_date" />
                                     <field
                                         name="status"

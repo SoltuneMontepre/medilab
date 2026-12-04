@@ -72,12 +72,19 @@
                         groups="sol_laboratory.group_permission_sample_edit_all,sol_laboratory.group_permission_sample_handover_create_all"
                     />
                     <button
+                        name="%(action_report_sample_label)d"
+                        type="action"
+                        string="Print Label"
+                        class="btn-primary"
+                        invisible="not label_ready or label_printed_at or status != 'received'"
+                    />
+                    <button
                         name="%(action_medilab_department_handover)d"
                         type="action"
                         string="Hand Over"
                         class="btn-primary"
                         context="{'active_model': 'medilab.sample', 'active_ids': [id]}"
-                        invisible="not label_printed_at or status not in ('received', 'in_department', 'testing')"
+                        invisible="not label_printed_at or not awaiting_handover or status not in ('received', 'in_department', 'testing')"
                         groups="sol_laboratory.group_permission_sample_handover_create_all"
                     />
                     <button
@@ -95,6 +102,13 @@
                         class="btn-primary"
                         invisible="not returnable"
                         groups="sol_laboratory.group_permission_sample_return_create_all"
+                    />
+                    <button
+                        name="%(action_report_sample_label)d"
+                        type="action"
+                        string="Print Label"
+                        class="btn-secondary"
+                        invisible="not label_ready or not label_printed_at or status not in ('received', 'in_department', 'testing')"
                     />
                     <button
                         name="action_dispose"
@@ -118,6 +132,12 @@
                     <div class="alert alert-info" role="status" invisible="status != 'collecting'">
                         Sample delivery staff are collecting this sample at the customer's site. Samples Arrived on its
                         collection task receives it with what the signed handover record holds.
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="not delivering_to">
+                        Waiting for <field name="delivering_to" class="d-inline" /> to receive the sample.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="status != 'received' or label_ready">
+                        The customer must sign the handover record for each sample before printing its label.
                     </div>
                     <div class="alert alert-warning" role="alert" invisible="not regulation_notice">
                         <field name="regulation_notice" />
