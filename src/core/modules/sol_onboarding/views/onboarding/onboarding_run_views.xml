@@ -70,6 +70,7 @@
                             type="action"
                             icon="fact_check"
                             context="{'search_default_run_id': id, 'search_default_to_review': 0}"
+                            invisible="state == 'running'"
                             groups="sol_laboratory.group_permission_onboarding_staged_record_read_all"
                         >
                             <field name="staged_count" widget="statinfo" string="Staged Records" />
@@ -109,7 +110,7 @@
                     <notebook>
                         <page string="Result" name="result">
                             <field name="progress" widget="onboarding_run_progress" nolabel="1" />
-                            <group>
+                            <group invisible="state == 'running'">
                                 <field name="skipped_count" />
                             </group>
                         </page>
