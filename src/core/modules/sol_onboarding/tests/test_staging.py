@@ -179,6 +179,21 @@ class TestStaging(OnboardingCase):
 
         self.assertEqual(new_line.parameter_record_ids, new_parameter)
 
+    def test_a_superseded_parameter_passes_its_unchanged_lines_to_the_new_one(self):
+        line = self.scope_line("2 ~ 12")
+        linked = StagedValues(line.kind, line.key, line.values, line.lang, links=((KIND_TEST_PARAMETER, "ph"),))
+        old_line, old_parameter = self.stage(
+            linked, StagedValues(KIND_TEST_PARAMETER, "ph", {"name": "pH", "name_vi": "pH"}, "en_US")
+        )
+
+        [new_parameter] = self.stage(
+            linked, StagedValues(KIND_TEST_PARAMETER, "ph", {"name": "pH", "name_vi": "Độ pH"}, "en_US")
+        )
+
+        self.assertEqual((old_parameter.state, old_line.state), ("superseded", "to_review"))
+        self.assertEqual(old_line.parameter_record_ids, new_parameter)
+        self.assertEqual(old_line._live_parameter_records(), new_parameter)
+
     def test_unchanged_rows_stage_nothing(self):
         rows = (self.method("TCVN 1"), self.scope_line("2 ~ 12"))
         self.assertEqual(len(self.stage(*rows)), 2)

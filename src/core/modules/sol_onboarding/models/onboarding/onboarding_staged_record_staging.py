@@ -4,11 +4,13 @@ from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
 from odoo import models
+from odoo.fields import Command
 
 from odoo.addons.sol_onboarding.constants.models import MODEL_ONBOARDING_SECTOR, MODEL_ONBOARDING_STAGED_RECORD
 from odoo.addons.sol_onboarding.constants.onboarding import (
     ACTION_CREATE,
     KIND_SCOPE_LINE,
+    KIND_TEST_PARAMETER,
     STAGED_ACCEPTED,
     STAGED_KEPT,
     STAGED_SUPERSEDED,
@@ -35,8 +37,8 @@ class OnboardingStagedRecordStaging(models.Model, OnboardingStagedRecordStagingB
         """Stage the values read from the snapshot and return the records created.
 
         The same key and checksum as a kept record stages nothing; changed values stage a new record and supersede the
-        older ones still to review, whose children and scope line picks move to it. Runs as root, since the crawl job
-        does."""
+        older ones still to review, whose children, scope line picks and links from scope lines move to it. Runs as
+        root, since the crawl job does."""
         staged = self.sudo()
         sectors = {sector.code: sector for sector in self.env[MODEL_ONBOARDING_SECTOR].sudo().search([])}
         created = {}
@@ -74,6 +76,11 @@ class OnboardingStagedRecordStaging(models.Model, OnboardingStagedRecordStagingB
             superseded.child_ids.parent_id = record
             if item.kind == KIND_SCOPE_LINE and superseded:
                 staged._carry_scope_picks(superseded, record)
+            if item.kind == KIND_TEST_PARAMETER and superseded:
+                # The scope lines that name it, the unchanged ones included, name the record that supersedes it.
+                staged.search([("kind", "=", KIND_SCOPE_LINE), ("parameter_record_ids", "in", superseded.ids)]).write(
+                    {"parameter_record_ids": [*(Command.unlink(old.id) for old in superseded), Command.link(record.id)]}
+                )
             created[record] = item
         # Parents and links are resolved after the loop, since a page may list a record before the ones it names.
         for record, item in created.items():
