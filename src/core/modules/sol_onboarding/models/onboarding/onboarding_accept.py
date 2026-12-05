@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
+from odoo.tools import format_list
 
 from odoo.addons.sol_laboratory.constants.departments import DEPARTMENT_DOMAIN
 from odoo.addons.sol_laboratory.constants.models import (
@@ -22,10 +23,8 @@ class OnboardingAccept(models.TransientModel, OnboardingAcceptBase):
     _description = "Accept Staged Record"
 
     if not TYPE_CHECKING:
-        # The staged record to accept.
-        staged_record_id = fields.Many2one(
-            MODEL_ONBOARDING_STAGED_RECORD, string="Staged Record", required=True, ondelete="cascade"
-        )
+        # The staged records to accept.
+        staged_record_ids = fields.Many2many(MODEL_ONBOARDING_STAGED_RECORD, string="Staged Records", required=True)
         # Code of the testing field to create.
         code = fields.Char(string="Code")
         # Testing field of the testing method to create.
@@ -36,33 +35,34 @@ class OnboardingAccept(models.TransientModel, OnboardingAcceptBase):
         )
         # Department that tests the way of testing to create.
         department_id = fields.Many2one(MODEL_DEPARTMENT, string="Department", domain=DEPARTMENT_DOMAIN)
-        # True when the staged record, or a record it needs, misses the code.
+        # True when a staged record, or a record one needs, misses the code.
         code_needed = fields.Boolean(string="Code Needed", compute="_compute_needed")
-        # True when the staged record, or a record it needs, misses the testing field.
+        # True when a staged record, or a record one needs, misses the testing field.
         field_needed = fields.Boolean(string="Testing Field Needed", compute="_compute_needed")
-        # True when the staged record, or a record it needs, misses the main group.
+        # True when a staged record, or a record one needs, misses the main group.
         main_group_needed = fields.Boolean(string="Main Group Needed", compute="_compute_needed")
-        # True when the staged record, or a record it needs, misses the department.
+        # True when a staged record, or a record one needs, misses the department.
         department_needed = fields.Boolean(string="Department Needed", compute="_compute_needed")
-        # One "Value: record" line per value asked, naming the staged record that misses it.
+        # One "Value: records" line per value asked, naming the staged records that miss it.
         asked_for = fields.Text(string="Asked For", compute="_compute_needed")
 
-    @api.depends("staged_record_id")
+    @api.depends("staged_record_ids")
     def _compute_needed(self):
         for wizard in self:
-            missing = wizard.staged_record_id._missing_values() if wizard.staged_record_id else {}
+            missing = wizard.staged_record_ids._asked_values()
             wizard.code_needed = "code" in missing
             wizard.field_needed = "field_id" in missing
             wizard.main_group_needed = "main_group_id" in missing
             wizard.department_needed = "department_id" in missing
             wizard.asked_for = "\n".join(
-                f"{self._fields[key]._description_string(self.env)}: {record._describe()}"
-                for key, record in missing.items()
+                f"{self._fields[key]._description_string(self.env)}: "
+                f"{format_list(self.env, [record._describe() for record in records])}"
+                for key, records in missing.items()
             )
 
     def action_confirm(self):
-        """Write each value to the staged record that misses it, then accept the staged record."""
+        """Write each value to every staged record that misses it, then accept the staged records."""
         self.ensure_one()
-        for key, record in self.staged_record_id._missing_values().items():
-            record.write({key: self[key]})
-        return self.staged_record_id.action_accept()
+        for key, records in self.staged_record_ids._asked_values().items():
+            records.write({key: self[key]})
+        return self.staged_record_ids.action_accept()

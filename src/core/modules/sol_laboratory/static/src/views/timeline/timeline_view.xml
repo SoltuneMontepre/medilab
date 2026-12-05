@@ -67,8 +67,8 @@
                 </div>
                 <t t-foreach="this.model.data.rows" t-as="row" t-key="row.key">
                     <div class="o_timeline_row">
-                        <div class="o_timeline_label" t-att-title="row.label">
-                            <div class="text-truncate" t-out="row.label"/>
+                        <div class="o_timeline_label">
+                            <div t-out="row.label"/>
                             <div t-if="row.info and row.info.state_label" class="o_timeline_row_info d-flex flex-wrap align-items-center gap-1">
                                 <span class="badge" t-att-class="this.rowStateClass(row)" t-out="row.info.state_label"/>
                                 <small t-if="this.rowFreeLabel(row)" t-out="this.rowFreeLabel(row)"/>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="sol_onboarding.RunProgressField">
+        <div class="d-flex flex-wrap gap-5 mb-3">
+            <div t-foreach="this.counts" t-as="item" t-key="item.label" class="text-center">
+                <div class="fs-2 fw-bold" t-out="item.count"/>
+                <div class="text-muted" t-out="item.label"/>
+            </div>
+        </div>
+    </t>
+</templates>

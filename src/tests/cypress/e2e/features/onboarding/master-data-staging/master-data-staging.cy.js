@@ -30,7 +30,7 @@ describe("Onboarding", () => {
     cy.wait("@organisations").its("response.body.result.0.display_name").should("eq", ORGANISATION);
     cy.contains(".o-autocomplete--dropdown-item", ORGANISATION).click();
     cy.get("button[name=action_start]").click();
-    // Demo sources are turned off, so the run has nothing to fetch.
+    // The demo organisation's source is turned off, so the run has nothing to fetch.
     currentStatus().should("contain", "Done");
 
     cy.visit("/odoo/staged-records");
@@ -54,5 +54,15 @@ describe("Onboarding", () => {
     cy.contains(".o_data_row", "https://www.boa.gov.vn/vi/timkiem/tochuc/9901").click();
 
     cy.get(".o_field_widget[name=external_key]").should("have.text", CERTIFICATE);
+  });
+
+  it("TC-F176: a finished run without a scope file shows the scope file empty", () => {
+    cy.signInAs("administrator");
+    call("medilab.onboarding.run", "search", [[["state", "=", "done"]]], { limit: 1 }).then(([runId]) => {
+      cy.visit(`/odoo/onboarding-runs/${runId}`);
+    });
+    currentStatus().should("contain", "Done");
+
+    cy.get(".o_field_widget[name=scope_file]").should("have.text", "");
   });
 });

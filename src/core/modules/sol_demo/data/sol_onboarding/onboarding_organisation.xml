@@ -18,4 +18,13 @@
         <field name="url">https://www.boa.gov.vn/vi/timkiem/tochuc/9902</field>
         <field name="seen_at" eval="(DateTime.now() - timedelta(days=2)).strftime('%Y-%m-%d %H:%M:%S')" />
     </record>
+    <!-- The demo's real laboratory, keyed as the BoA refresh keys it; a database that refreshed BoA lists it already. -->
+    <record id="demo_onboarding_organisation_live" model="medilab.onboarding.organisation" forcecreate="False">
+        <field name="source_id" ref="sol_onboarding.onboarding_source_boa" />
+        <field name="external_key">phong-thi-nghiem-thuc-pham-cp-mien-nam-trung-tam-chan-doan-va-co-van-thu-y</field>
+        <field name="name">Phòng Thí Nghiệm Thực Phẩm C.P. Miền Nam – Trung Tâm Chẩn Đoán và Cố Vấn Thú Y (Công ty Cổ phần chăn nuôi C.P. Việt Nam)</field>
+        <field name="accreditation_code">VILAS 605</field>
+        <field name="url">https://www.boa.gov.vn/vi/phong-thi-nghiem-thuc-pham-cp-mien-nam-trung-tam-chan-doan-va-co-van-thu-y</field>
+        <field name="seen_at" eval="(DateTime.now() - timedelta(days=2)).strftime('%Y-%m-%d %H:%M:%S')" />
+    </record>
 </odoo>

@@ -163,14 +163,14 @@ describe("SF-09 Customer support and feedback", () => {
     cy.contains("main tr", "Đỗ Văn Tài").find(".badge").should("not.exist");
 
     cy.visit("/my/account");
-    cy.get("main img[alt=Logo]").should("not.exist");
+    cy.get("main .o_medilab_account_logo img").should("not.exist");
     cy.get("main form[action='/my/logo'] input[name=logo]").selectFile({
       contents: Cypress.Buffer.from(LOGO, "base64"),
       fileName: "logo.png",
       mimeType: "image/png",
     });
     cy.get("main form[action='/my/logo'] button[type=submit]").click();
-    cy.get("main img[alt=Logo]").should("be.visible");
+    cy.get("main .o_medilab_account_logo img").should("be.visible");
   });
 
   it("TC-SF09-A3 invites a customer to the portal and merges a duplicate profile", () => {

@@ -5,6 +5,7 @@ from . import (
     test_accreditation_import_concurrency,
     test_accreditation_job,
     test_accreditation_migration,
+    test_accreditation_scope_summary,
     test_accreditation_security,
     test_action_paths,
     test_administrator_person,

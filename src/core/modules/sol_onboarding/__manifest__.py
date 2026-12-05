@@ -27,8 +27,12 @@
         "views/onboarding/sample_type_views.xml",
         "views/onboarding/subcontractor_views.xml",
         "views/onboarding/test_parameter_views.xml",
+        "views/system/res_config_settings_views.xml",
         "views/system/menus.xml",
     ],
     "pre_init_hook": "pre_init_hook",
     "uninstall_hook": "uninstall_hook",
+    "assets": {
+        "web.assets_backend": ["sol_onboarding/static/src/**/*"],
+    },
 }

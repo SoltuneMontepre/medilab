@@ -92,6 +92,11 @@ class OnboardingStagedRecordReview(models.Model, OnboardingStagedRecordReviewBas
             "field_key": self.env._("Testing Field Key"),
             "parameter_key": self.env._("Parameter Key"),
             "method_key": self.env._("Method Key"),
+            "name_vi": self.env._("Vietnamese Name"),
+            "sample_type_key": self.env._("Sample Type Key"),
+            "test_vi": self.env._("Vietnamese Test Name"),
+            "test_name": self.env._("Test Name"),
+            "limit": self.env._("Limit"),
         }
 
     def _derive(self, key, values):

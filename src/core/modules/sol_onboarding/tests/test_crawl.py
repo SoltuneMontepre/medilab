@@ -21,7 +21,7 @@ ELSEWHERE = "https://other.example/food"
 ROBOTS = "https://lab.example/robots.txt"
 # The laboratory job logs an item that failed its last attempt.
 JOB_LOGGER = "odoo.addons.sol_laboratory.models.system.scheduled_job"
-RUN_REPORT = ["ended_at", "page_count", "skipped_count", "staged_count", "log"]
+RUN_REPORT = ["ended_at", "skipped_count", "staged_count", "log"]
 
 
 def page(*items, links=()):
@@ -81,8 +81,20 @@ class TestCrawl(OnboardingCase):
         second = self.crawl()
 
         self.assertEqual(first.staged_count, 3)
-        self.assertEqual((second.state, second.page_count, second.staged_count), ("done", 2, 0))
+        self.assertEqual((second.state, second.progress["pages"], second.staged_count), ("done", 2, 0))
         self.assertFalse(second.staged_record_ids)
+
+    def test_the_last_page_of_a_run_starts_the_job_again_to_end_the_run(self):
+        self.serve({FOOD: page(method("TCVN 1"), links=[SECOND]), SECOND: page(method("TCVN 2"))})
+        cron = self.env.ref("sol_onboarding.ir_cron_onboarding_crawl")
+        triggers = self.env["ir.cron.trigger"].sudo()
+        self.start()
+        started = triggers.search_count([("cron_id", "=", cron.id)])
+
+        self.job._run_batch()  # the first page queues the second
+        self.assertEqual(triggers.search_count([("cron_id", "=", cron.id)]), started)
+        self.job._run_batch()
+        self.assertEqual(triggers.search_count([("cron_id", "=", cron.id)]), started + 1)
 
     @mute_logger(JOB_LOGGER)
     def test_a_page_failing_every_attempt_fails_the_run_and_keeps_what_was_staged(self):
@@ -137,7 +149,7 @@ class TestCrawl(OnboardingCase):
         self.serve({FOOD: page(links=links), **{link: page() for link in links}})
         run = self.crawl()
 
-        self.assertEqual((len(run.snapshot_ids), run.page_count), (5, 5))
+        self.assertEqual((len(run.snapshot_ids), run.progress["pages"]), (5, 5))
         self.assertIn("4 pages not queued: page limit", (run.log or "").splitlines())
 
     def test_skipped_pages_are_counted_and_named(self):
@@ -151,7 +163,7 @@ class TestCrawl(OnboardingCase):
         )
         run = self.crawl()
 
-        self.assertEqual((run.state, run.page_count, run.skipped_count), ("done", 1, 3))
+        self.assertEqual((run.state, run.progress["pages"], run.skipped_count), ("done", 1, 3))
         self.assertEqual(
             (run.log or "").splitlines(),
             [
@@ -213,7 +225,7 @@ class TestCrawl(OnboardingCase):
         with patch.object(Fetcher, "fetch", fetch_then_cancel):
             self.run_until_settled(CRAWL_JOB)
 
-        self.assertEqual((run.state, run.page_count), ("cancelled", 0))
+        self.assertEqual(run.state, "cancelled")
         self.assertFalse(run.staged_record_ids)
         self.assertEqual(run._crawl_items().mapped("item_key"), [f"{run.id}:{FOOD}"])
 
@@ -226,7 +238,7 @@ class TestCrawl(OnboardingCase):
         )
         run = self.crawl()
 
-        self.assertEqual((run.page_count, run.skipped_count, run.staged_count), (2, 1, 4))
+        self.assertEqual((run.progress["pages"], run.skipped_count, run.staged_count), (2, 1, 4))
         self.assertEqual(
             (run.log or "").splitlines(),
             [
@@ -244,7 +256,7 @@ class TestCrawl(OnboardingCase):
             self.serve({FOOD: page(links=[scan]), scan: (200, "application/pdf", scanned.read(), {})})
         run = self.crawl()
 
-        self.assertEqual((run.page_count, run.skipped_count), (2, 1))
+        self.assertEqual((run.progress["pages"], run.skipped_count), (2, 1))
         self.assertIn(f"skipped {scan}: PDF without text", (run.log or "").splitlines())
 
     def test_a_busy_source_defers_the_page_without_an_attempt(self):

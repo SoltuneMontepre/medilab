@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_onboarding" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.sol_onboarding</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sol_laboratory.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='sol_laboratory']" position="inside">
+                <block title="Onboarding" name="onboarding_setting_container" groups="sol_laboratory.group_role_administrator">
+                    <setting id="onboarding_ai_api_key_setting">
+                        <field name="onboarding_ai_api_key" password="True" />
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

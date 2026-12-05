@@ -1,3 +1,4 @@
+from datetime import datetime
 from unittest.mock import patch
 
 from psycopg2 import IntegrityError
@@ -11,10 +12,12 @@ from odoo.addons.sol_onboarding.constants.models import (
     MODEL_ONBOARDING_ORGANISATION,
     MODEL_ONBOARDING_RUN,
     MODEL_ONBOARDING_SECTOR,
+    MODEL_ONBOARDING_SNAPSHOT,
     MODEL_ONBOARDING_SOURCE,
+    MODEL_ONBOARDING_STAGED_RECORD,
 )
-from odoo.addons.sol_onboarding.constants.onboarding import CRAWL_JOB
-from odoo.addons.sol_onboarding.services.adapters.base import OrganisationValues
+from odoo.addons.sol_onboarding.constants.onboarding import CRAWL_JOB, KIND_CERTIFICATE, KIND_TESTING_METHOD
+from odoo.addons.sol_onboarding.services.adapters.base import Fetched, OrganisationValues, StagedValues
 from odoo.addons.sol_onboarding.tests.onboarding_case import OnboardingCase
 
 ORGANISATION_PAGE = "https://lab.example/org/a"
@@ -117,6 +120,29 @@ class TestRuns(OnboardingCase):
         self.assertEqual(results, [True, True, False])
         self.assertTrue(run._queue_page(self.source, "https://lab.example/p0", None))
         self.assertEqual(len(self.items(run)), 2)
+
+    def test_progress_counts_while_running(self):
+        run = self.run_of(sector_ids=self.food)
+        run.action_start()
+        self.assertEqual(run.state, "running")
+        self.assertEqual(run.progress, {"pages": 0, "kinds": []})
+        snapshots = self.env[MODEL_ONBOARDING_SNAPSHOT]
+        pages = [
+            snapshots._keep(run, self.source, Fetched(f"https://lab.example/p{n}", "html", b"<p>A</p>", datetime.now()))
+            for n in range(2)
+        ]
+        # Methods first, so the kinds are listed in the selection's order, not the order they were staged.
+        methods = [
+            StagedValues(
+                KIND_TESTING_METHOD, f"TCVN {n}", {"code": f"TCVN {n}", "name": "pH", "field_key": "chem"}, "vi_VN"
+            )
+            for n in range(3)
+        ]
+        certificate = StagedValues(KIND_CERTIFICATE, "VILAS 999", {"code": "VILAS 999"}, "vi_VN")
+        self.env[MODEL_ONBOARDING_STAGED_RECORD]._stage(pages[0], methods)
+        self.env[MODEL_ONBOARDING_STAGED_RECORD]._stage(pages[1], [certificate])
+
+        self.assertEqual(run.progress, {"pages": 2, "kinds": [["Certificate", 1], ["Testing Method", 3]]})
 
     def test_the_starter_is_notified_when_the_run_ends(self):
         self.admin.notification_type = "inbox"

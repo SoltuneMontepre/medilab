@@ -169,7 +169,7 @@
                             <field name="next_available_at" />
                         </div>
                         <div t-if="record.next_booking_at?.raw_value" class="d-flex align-items-center gap-1 text-muted">
-                            <i class="oi" data-icon="event" aria-hidden="true" />
+                            <i class="oi" data-icon="calendar_today" aria-hidden="true" />
                             <span>Next run</span>
                             <field name="next_booking_at" />
                         </div>

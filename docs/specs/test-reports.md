@@ -14,6 +14,7 @@ Laboratory owns report templates and report preparation. ONLYOFFICE provides tem
 
 - Template administration is an assignable permission held by the administrator. Template versions have read, create, edit and archive permissions.
 - Nobody edits a report draft, and a report has no edit permission. Its read permission shows it, its sign permission lets the Lab Head, as its signer, prepare its PDF again and choose another available template version, and its deliver permission lets sample delivery staff record its delivery.
+- A sample's form opens the latest version of its request's report for people with the report read permission.
 - Enforce access when reading content, generating a PDF and signing. Folder membership alone grants no report or customer access.
 - Customers cannot download internal DOCX drafts or unissued PDFs. They download their issued PDF through the existing portal and delivery rules; it is digitally signed when digital signing is on.
 

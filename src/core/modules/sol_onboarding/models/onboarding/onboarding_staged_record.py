@@ -43,6 +43,7 @@ class OnboardingStagedRecord(models.Model, OnboardingStagedRecordBase):
                 ("sample_type", "Sample Type"),
                 ("test_parameter", "Test Parameter"),
                 ("parameter_method", "Way of Testing"),
+                ("scope_line", "Scope Line"),
             ],
             string="Kind",
             required=True,
