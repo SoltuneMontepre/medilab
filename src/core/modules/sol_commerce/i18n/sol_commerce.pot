@@ -193,6 +193,7 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_packages
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_parameters
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_products
 msgid "1 parameter"
 msgstr ""
 
@@ -242,6 +243,7 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_packages
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_parameters
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_products
 msgid "<i class=\"oi me-1\" data-icon=\"add_shopping_cart\" aria-hidden=\"true\"/>Add"
 msgstr ""
 
@@ -528,6 +530,7 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_packages
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_products
 msgid "<i class=\"oi me-1\" data-icon=\"tune\" aria-hidden=\"true\"/>Choose parameters"
 msgstr ""
 
@@ -2115,6 +2118,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_packages
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_parameters
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_products
 msgid "Choose the sample type"
 msgstr ""
 
@@ -3600,6 +3604,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_packages
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_parameters
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_products
 msgid "From"
 msgstr ""
 
@@ -6163,6 +6168,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_quantity
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_products
 msgid "Quantity"
 msgstr ""
 
@@ -7121,6 +7127,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_packages
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_parameters
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_products
 msgid "Sample type"
 msgstr ""
 
@@ -7393,6 +7400,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_packages
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_products
 msgid "Show all parameters"
 msgstr ""
 
@@ -9083,6 +9091,7 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_packages
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_parameters
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_products
 msgid "parameters"
 msgstr ""
 
