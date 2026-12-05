@@ -43,9 +43,10 @@ module "github_actions" {
       secrets   = ["DOPPLER_INFRA_TOKEN"]
     }
     database-reset = {
-      branch    = "main"
-      reviewers = var.ansible_apply_reviewers
-      secrets   = ["DOPPLER_INFRA_TOKEN"]
+      branch        = "main"
+      reviewers     = var.ansible_apply_reviewers
+      admins_bypass = true
+      secrets       = ["DOPPLER_INFRA_TOKEN"]
     }
     mobile-release = {
       tag     = "mobile-v*"
