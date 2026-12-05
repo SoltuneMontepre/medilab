@@ -10,16 +10,16 @@ describe("F-40 Subcontractor results", () => {
           step("The subcontractor sees only its own sent dispatches");
           cy.signInAs("subcontractor");
           cy.visit("/my/dispatches");
-          cy.contains("a", dispatch.code).should("be.visible");
-          cy.contains("a", other.dispatch.code).should("not.exist");
-          cy.contains("a", draft.dispatch.code).should("not.exist");
+          cy.contains("main table a", dispatch.code).should("be.visible");
+          cy.contains("main table a", other.dispatch.code).should("not.exist");
+          cy.contains("main table a", draft.dispatch.code).should("not.exist");
           cy.request(`/my/dispatches/${draft.dispatch.id}`).should((response) => {
             expect(response.redirects, "sent back to the dispatches").not.to.be.empty;
             expect(response.body).not.to.contain(draft.test.code);
           });
         });
         step("Its dispatch shows the tests, never the sample's customer");
-        cy.contains("a", dispatch.code).click();
+        cy.contains("main table a", dispatch.code).click();
         cy.contains("tr", test.code).should("contain", "Lead (Pb)");
         cy.get("main").should("not.contain", test.sampleName).and("not.contain", test.customerName);
         cy.request(`/my/dispatches/${other.dispatch.id}`).should((response) => {

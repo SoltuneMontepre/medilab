@@ -54,7 +54,8 @@ class TestReportBasis(models.Model, TestReportBasisBase):
                 report.basis_confirmed_at.replace(tzinfo=UTC).astimezone(zone).date()
             )
             report.basis_unconfirmed = report.status in OPEN_STATUSES and any(
-                not confirmed_on or regulation.valid_until >= confirmed_on for regulation in expired
+                not confirmed_on or (regulation.valid_until and regulation.valid_until >= confirmed_on)
+                for regulation in expired
             )
             report.basis_notice = report.basis_unconfirmed and report._basis_refusal()
 
@@ -80,7 +81,8 @@ class TestReportBasis(models.Model, TestReportBasisBase):
 
     def _basis_refusal(self):
         self.ensure_one()
+        codes = [code for code in self.sudo().expired_regulation_ids.mapped("code") if code]
         return self.env._(
             "%(regulations)s is no longer in force; the lab head confirms it as the comparison basis before signing.",
-            regulations=", ".join(self.sudo().expired_regulation_ids.mapped("code")),
+            regulations=", ".join(codes),
         )

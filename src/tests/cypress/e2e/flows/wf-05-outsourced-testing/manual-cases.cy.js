@@ -142,9 +142,7 @@ describe("WF-05 manual test cases", () => {
         expect(labels, "ways of testing offered").to.deep.equal([NORTHERN_WAY, SAIGON_WAY]);
       });
       cy.get(".o_field_widget[name=parameter_method_id] input").type("{esc}");
-      cy.get(".modal-header").click();
-      cy.get(".ui-menu-item-wrapper").should("not.exist");
-      cy.get(".modal:visible .modal-footer").contains("button", "Discard").click();
+      cy.get(".modal-header .btn-close").click();
       cy.get(".modal").should("not.exist");
 
       // A subcontractor's contract governs it; its accreditation expiry is kept for the record and checked by nothing.

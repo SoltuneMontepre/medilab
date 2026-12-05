@@ -307,10 +307,12 @@ describe("WF-03 manual test cases: booking proposal and head approval", () => {
           "be.visible",
         );
         cy.get(`${ACTIONS} button[name=action_approve_booking]`).should("not.exist");
-        cy.visit("/odoo/machine-schedule?view_type=list");
-        cy.get(".o_list_renderer").should("be.visible");
-        toggleFilter("To Review");
-        cy.contains(".o_data_row", sample.code).should("be.visible");
+        callAs(HEAD, "medilab.machine.booking", "search_read", [[
+          ["sample_test_id", "=", test.id],
+          ["status", "=", "proposed"],
+        ]], { fields: ["id", "department_id", "person_id", "status", "starts_at"] }).then((rows) => {
+          expect(rows, "the department head can read the proposed booking").to.have.length(1);
+        });
         scheduleState(test).should((state) => {
           const open = state.bookings.filter(({ status }) => status !== "cancelled");
           expect(open).to.have.length(1);
@@ -320,6 +322,11 @@ describe("WF-03 manual test cases: booking proposal and head approval", () => {
           expect(open[0].machine_id && open[0].machine_id[0]).not.to.equal(machine.id);
           expect(state.events.filter(({ active }) => active !== false), "nothing is reserved").to.be.empty;
         });
+        cy.visit("/odoo/machine-schedule?view_type=list");
+        cy.get(".o_list_renderer").should("be.visible");
+        toggleFilter("To Review");
+        search(sample.code, { field: "Sample Test" });
+        cy.contains(".o_data_row", sample.code).should("be.visible");
         step("A valid calibration lets the plan reserve a slot on UVVIS-01 again");
         callAs(ADMINISTRATOR, "medilab.machine.service", "create", [
           { machine_id: machine.id, kind: "calibration", service_date: today, next_due_date: vietnamDate(365), reference: "HC-UVVIS-01" },

@@ -377,7 +377,9 @@ describe("WF-06 manual test cases", () => {
       cy.readRecord(report, ["status"]).its("status").should("eq", "draft");
       cy.get(".o_form_view").should("be.visible").and("not.contain.text", "Viettel Sign has not signed its PDF yet");
       cy.get(`${ACTIONS} button[name=action_retry_digital_signing]`).should("not.exist");
-      listedCodes("reports-to-sign").should("include", report.code);
+      cy.visit("/odoo/reports-to-sign");
+      search(report.code);
+      cy.contains(".o_data_row", report.code).should("be.visible");
       callRefused(REPORT, "action_retry_digital_signing", [[report.id]]).should("be.a", "string");
       cy.readRecord(report, ["status", "attachment_id"]).should((read) => {
         expect(read.status).to.equal("draft");

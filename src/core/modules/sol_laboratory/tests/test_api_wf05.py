@@ -1,3 +1,4 @@
+from datetime import UTC, datetime, timedelta
 import re
 from freezegun import freeze_time
 
@@ -6,7 +7,6 @@ from odoo.tests import tagged
 
 from .dispatch_case import DispatchCase
 from .json_rpc_case import JsonRpcCase
-from .scheduling_case import MONDAY
 from .signing_ready import signing_code
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLE_TEST_OUTSOURCE,
@@ -65,8 +65,8 @@ class TestApiWf05(JsonRpcCase, DispatchCase):
         self.assertEqual(error, USER_ERROR)
         self.assertEqual(
             message,
-            f"{self.pair.display_name} is not a subcontracted way of testing Lead (Pb) whose subcontractor can be "
-            "chosen for it.",
+            f"{self.pair.display_name} is not a subcontracted way of testing "
+            f"{self.test.display_name} whose subcontractor can be chosen for it.",
         )
         self.assert_not_outsourced("assigned")
 
@@ -79,8 +79,11 @@ class TestApiWf05(JsonRpcCase, DispatchCase):
         self.assert_not_outsourced("assigned")
 
     def test_a_test_in_testing_is_not_outsourced_straight_away(self):
-        # The fixture's request is due in October 2026, so its booking is planned and started then.
-        with freeze_time(MONDAY):
+        now = datetime.now(UTC).replace(tzinfo=None)
+        days_to_monday = (7 - now.weekday()) % 7 + 7
+        start = (now + timedelta(days=days_to_monday)).replace(hour=8, minute=0, second=0, microsecond=0)
+        with freeze_time(start):
+            self.test.due_date = start + timedelta(days=7)
             booking = self.schedule(self.test, self.tester)
             self.as_person(booking, self.tester).action_start()
         self.test.outsourcing_suggested = False
@@ -90,7 +93,11 @@ class TestApiWf05(JsonRpcCase, DispatchCase):
 
         self.assertEqual(
             refused,
-            (USER_ERROR, "Only a waiting or assigned sample test can be outsourced straight away: Lead (Pb)"),
+            (
+                USER_ERROR,
+                "Only a waiting or assigned sample test can be outsourced straight away: "
+                f"{self.test.display_name}",
+            ),
         )
         self.assert_not_outsourced("testing")
 

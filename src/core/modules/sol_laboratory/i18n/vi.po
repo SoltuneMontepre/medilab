@@ -13785,6 +13785,10 @@ msgstr ""
 msgid "Tax code"
 msgstr "Mã số thuế"
 
+#: model:res.country,vat_label:base.vn
+msgid "Tax ID"
+msgstr "Mã số thuế"
+
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/master_data/customer.py:0

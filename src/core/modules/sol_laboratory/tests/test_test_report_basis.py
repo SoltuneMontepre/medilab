@@ -42,7 +42,7 @@ class TestTestReportBasis(ReportCase):
         self.assertEqual(report.basis_confirmed_by_id, self.lab_head)
         self.assertTrue(report.basis_confirmed_at)
         self.assertFalse(report.basis_unconfirmed)
-        self.available_template(report.language)
+        self.available_template(report.language or "en_US")
         self.prepare(report)
         self.sign(report)
         self.assertEqual(report.status, "issued")

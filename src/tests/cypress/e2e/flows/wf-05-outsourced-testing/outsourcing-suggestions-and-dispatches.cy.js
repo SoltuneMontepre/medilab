@@ -66,8 +66,8 @@ describe("F-38 Outsourcing suggestions, urgent outsourcing and dispatches", () =
 
   it("TC-F38-02 lets the head outsource a test accepted in-house to a subcontractor with the same method, without the customer", () => {
     clearDrafts();
-    assignedTest("lead", { days: 30, accepted: PARAMETERS.lead.sameMethod }).then((test) => {
-      // No in-house machine runs ICP-OES in time, so the scheduler suggests outsourcing it.
+    assignedTest("lead", { days: 1, accepted: PARAMETERS.lead.sameMethod }).then((test) => {
+      // The internal due date is already past, so the scheduler suggests outsourcing it.
       step("The head of department accepts the suggestion for a test the customer accepted in-house by ICP-OES");
       cy.signInAs("head_of_department");
       cy.readRecord(test, ["outsourcing_suggested"]).its("outsourcing_suggested").should("eq", true);
