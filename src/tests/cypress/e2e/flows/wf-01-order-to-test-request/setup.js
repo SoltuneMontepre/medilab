@@ -3,6 +3,7 @@ import { helper } from "../../../support/steps";
 
 const SALES = "demo.sales";
 const HEAD_OF_SALES = "demo.head_of_sales";
+const ACCOUNTANT = "demo.accountant";
 
 // Customers that sol_demo seeds, with the portal login of the contact who orders.
 export const CUSTOMERS = {
@@ -20,8 +21,12 @@ export const CUSTOMERS = {
 
 const STAGES = ["submitted", "claimed", "sent", "accepted", "confirmed", "paid"];
 
+// The next weekday in Vietnam, which the laboratory works, so no order warns of a pickup on a day off.
 export function pickupDay(locale = "en-CA") {
-  return new Date(Date.now() + 86400000).toLocaleDateString(locale, {
+  let day = new Date(Date.now() + 86400000);
+  const weekday = (date) => date.toLocaleDateString("en-US", { timeZone: "Asia/Ho_Chi_Minh", weekday: "short" });
+  while (["Sat", "Sun"].includes(weekday(day))) day = new Date(day.getTime() + 86400000);
+  return day.toLocaleDateString(locale, {
     timeZone: "Asia/Ho_Chi_Minh",
     year: "numeric",
     month: "2-digit",
@@ -36,10 +41,15 @@ export const SAMPLING_LINES = [
   ["sol_demo.demo_test_parameter_e_coli", 3],
 ];
 
-// The catalog product of a parameter that sol_demo seeds.
-export const parameterProduct = helper("parameterProduct", function parameterProduct(xmlId) {
-  return refAs(SALES, xmlId)
-    .then(({ id }) => callAs(SALES, "product.product", "search", [[["parameter_id", "=", id]]], { limit: 1 }))
+// A record given by its external ID or its id.
+function recordId(login, reference) {
+  return typeof reference === "number" ? cy.wrap(reference, { log: false }) : refAs(login, reference).then(({ id }) => id);
+}
+
+// The catalog product of a parameter, given by its external ID or its id.
+export const parameterProduct = helper("parameterProduct", function parameterProduct(parameter) {
+  return recordId(SALES, parameter)
+    .then((id) => callAs(SALES, "product.product", "search", [[["parameter_id", "=", id]]], { limit: 1 }))
     .then(([id]) => id);
 });
 
@@ -50,6 +60,20 @@ export function latestQuotation(orderId) {
     order: "revision desc",
     limit: 1,
   }).then(([quotation]) => quotation);
+}
+
+// The customer adds a catalog item to the cart. The card of an item that can be ordered on several sample types asks
+// which one it is ordered on.
+export function addToCart(name, sampleType) {
+  cy.contains(".card h3", name)
+    .then(($heading) => {
+      const $productForm = $heading.closest("form");
+      const $form = $productForm.length ? $productForm : $heading.closest(".card").find("form[action='/catalog/add']");
+      cy.wrap($form).should("have.length", 1).within(() => {
+        if (sampleType) cy.get("select[name=sample_type_id]").select(sampleType);
+        cy.get("button[type=submit]").click();
+      });
+    });
 }
 
 // The customer goes on from the cart to the order's details, keeping the date chosen in the cart.
@@ -202,6 +226,110 @@ export const orderAt = helper("orderAt", function orderAt(
   const step = (login, method, args = []) => cy.then(() => callAs(login, "sale.order", method, [[order.id], ...args]));
   queueOrderProgress(order, stage, { customer, advance, sample }, step);
   return cy.then(() => order);
+});
+
+// The order lines of the samples: each parameter once for each sample type, in the number of samples of the type tested
+// for it. An order tests a line on the first samples of its sample type, so those samples list their parameters from
+// most to fewest.
+function requestLines(samples) {
+  const lines = [];
+  for (const sampleType of new Set(samples.map((sample) => sample.sampleType))) {
+    const typed = samples.filter((sample) => sample.sampleType === sampleType).map((sample) => sample.tests.map((test) => test.parameter));
+    typed.slice(1).forEach((parameters, index) => {
+      const missing = parameters.filter((parameter) => !typed[index].includes(parameter));
+      if (missing.length) expect(missing, "parameters the sample before is not tested for").to.be.empty;
+    });
+    for (const { parameter, way } of samples.find((sample) => sample.sampleType === sampleType).tests) {
+      lines.push({ sampleType, parameter, way, quantity: typed.filter((parameters) => parameters.includes(parameter)).length });
+    }
+  }
+  return lines;
+}
+
+// A confirmed test request, made the way the product makes one: Sales takes the order at the counter, the customer pays
+// the whole quotation in cash, the accountant confirms the payment and Sales confirms the order, which leaves no payment
+// hold on its samples or its report. `customer` is the laboratory's customer. Each sample is
+// `{ name, sampleType, state, regulation, tests }` and each of its tests `{ parameter, way }`, each record by external ID
+// or id; the regulation may also be a `{ model, id }`, and `way` is the way of testing the customer accepts. `returnDate` is the
+// expected return date Sales then records with the customer's agreement. Yields the request as `{ model, id, order }`.
+export const confirmedRequest = helper("confirmedRequest", function confirmedRequest({ customer, samples, returnDate = false }) {
+  const ids = new Map();
+  const products = new Map();
+  const order = { model: "sale.order" };
+  const lines = requestLines(samples);
+  const regulation = (sample) => (sample.regulation?.model ? sample.regulation.id : ids.get(sample.regulation)) || false;
+  const references = samples.flatMap((sample) => [sample.sampleType, !sample.regulation?.model && sample.regulation]);
+  for (const reference of new Set([...references, ...lines.map((line) => line.way)].filter(Boolean))) {
+    recordId(SALES, reference).then((id) => ids.set(reference, id));
+  }
+  for (const parameter of new Set(lines.map((line) => line.parameter))) {
+    parameterProduct(parameter).then((id) => products.set(parameter, id));
+  }
+  recordId(SALES, customer)
+    .then((id) => callAs(SALES, "medilab.customer", "read", [[id], ["partner_id"]]))
+    .then(([read]) => (order.partnerId = read.partner_id[0]));
+  cy.then(() =>
+    callAs(
+      SALES,
+      "sale.order",
+      "create",
+      [
+        {
+          customer_id: order.partnerId,
+          partner_id: order.partnerId,
+          collection_method: "drop_off",
+          expected_collection_date: pickupDay(),
+          order_line: lines.map((line) => [
+            0,
+            0,
+            {
+              product_id: products.get(line.parameter),
+              product_uom_qty: line.quantity,
+              sample_type_id: ids.get(line.sampleType),
+              ...(line.way && { parameter_method_id: ids.get(line.way) }),
+            },
+          ]),
+        },
+      ],
+      { context: { medilab_sales_order: true } },
+    ),
+  ).then((id) => (order.id = id));
+  cy.then(() =>
+    callAs(SALES, "medilab.order.sample", "create", [
+      samples.map((sample, index) => ({
+        order_id: order.id,
+        customer_sample_name: sample.name,
+        sample_type_id: ids.get(sample.sampleType),
+        physical_state: sample.state || "liquid",
+        regulation_id: regulation(sample),
+        sequence: 10 * (index + 1),
+      })),
+    ]),
+  );
+  const onOrder = (login, method, args = []) => cy.then(() => callAs(login, "sale.order", method, [[order.id], ...args]));
+  onOrder(SALES, "write", [{ payment_method: "cash", advance_mode: "full" }]);
+  onOrder(SALES, "action_send_quotation");
+  cy.then(() => currentRequest(order)).then((asked) => {
+    callAs(SALES, "medilab.payment.collection", "create", [{ order_id: order.id, amount: asked.remaining_amount, method: "cash" }]).then((wizard) =>
+      callAs(SALES, "medilab.payment.collection", "action_record", [[wizard]]),
+    );
+    callAs(ACCOUNTANT, "account.payment", "search", [
+      [
+        ["payment_request_id", "=", asked.id],
+        ["state", "=", "draft"],
+      ],
+    ]).then((payments) => callAs(ACCOUNTANT, "account.payment", "action_post", [payments]));
+  });
+  onOrder(SALES, "action_confirm_order");
+  return onOrder(SALES, "read", [["test_request_id"]]).then(([read]) => {
+    const request = { model: "medilab.test.request", id: read.test_request_id[0], order };
+    if (returnDate) {
+      callAs(SALES, "medilab.committed.date.change", "create", [
+        { request_id: request.id, new_date: returnDate, confirmation: "The customer agreed the date with Sales at the counter." },
+      ]);
+    }
+    return cy.then(() => request);
+  });
 });
 
 export const REASON = "Giá xét nghiệm chì cao hơn báo giá năm trước.";

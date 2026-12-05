@@ -196,9 +196,8 @@ export function labHeadIssues(report) {
   cy.window().then((win) => cy.stub(win, "open").as("reviewPdf"));
   cy.get(`${ACTIONS} button[name=action_open_candidate]`).click();
   cy.get("@reviewPdf").should("have.been.called");
-  cy.signRecord();
-  cy.get(".modal:visible .modal-footer .btn-primary").click();
-  cy.get(`${ACTIONS} button[name=action_sign]`).should("not.exist");
+  cy.signRecord("action_request_sign", { confirm: true });
+  cy.get(`${ACTIONS} button[name=action_request_sign]`).should("not.exist");
   return cy.then(() => cy.wrap(prepared, { log: false }));
 }
 

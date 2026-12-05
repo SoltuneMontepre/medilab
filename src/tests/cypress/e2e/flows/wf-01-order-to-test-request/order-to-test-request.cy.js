@@ -6,6 +6,7 @@ import {
   CUSTOMERS,
   REASON,
   SAMPLING_LINES,
+  addToCart,
   clearCarts,
   continueToDetails,
   currentRequest,
@@ -36,10 +37,10 @@ describe("WF-01 Order to confirmed test request", () => {
     step("Customer fills a cart from the catalog");
     cy.signInAs("customer");
     cy.get(`${PORTAL_MENU} a[href='/catalog']`).click();
-    cy.contains(".card h3", "Lead (Pb)").closest(".card").find("button[type=submit]").click();
+    addToCart("Lead (Pb)", "Bottled water");
     cy.location("pathname").should("eq", "/cart");
-    step("Customer submits the order; sales and the laboratory choose the sample type and way of testing");
-    cy.get("select[name=sample_type_id]").should("not.exist");
+    step("Customer submits the order on the sample type chosen; Sales chooses the way of testing");
+    cy.contains(".o_medilab_samples_to_hand_over", "Bottled water").should("be.visible");
     cy.get("select[name=parameter_method_id]").should("not.exist");
     continueToDetails();
     cy.get("form[action='/cart/submit'] button[type=submit]").click();
@@ -61,16 +62,16 @@ describe("WF-01 Order to confirmed test request", () => {
         cy.contains(".o_data_row", submitted.name).find("button[name=action_claim]").click();
         cy.contains(".o_data_row", submitted.name).should("not.exist");
 
-        step("Sales opens the order and sets its sample type");
+        step("Sales opens the order, which keeps the sample type the customer chose");
         callAs("demo.sales", "sale.order", "write", [[order.id], { expected_collection_date: pickupDay() }]);
         refAs("demo.sales", "sol_demo.demo_sample_type_bottled_water").then((bottled) =>
-          callAs("demo.sales", "sale.order.line", "search", [
+          callAs("demo.sales", "sale.order.line", "search_read", [
             [
               ["order_id", "=", order.id],
               ["linked_line_id", "=", false],
               ["display_type", "=", false],
             ],
-          ]).then((ids) => callAs("demo.sales", "sale.order.line", "write", [ids, { sample_type_id: bottled.id }])),
+          ], { fields: ["sample_type_id"] }).should((lines) => expect(lines.map((line) => line.sample_type_id[0])).to.deep.equal([bottled.id])),
         );
         openMenu(MENU.sales, MENU.orders);
         openRow(submitted.name);
@@ -158,12 +159,15 @@ describe("WF-01 Order to confirmed test request", () => {
     const email = `visitor.${Date.now()}@example.com`;
     step("A visitor who is not signed in adds Lead (Pb) to a cart");
     becomeVisitor();
-    cy.contains(".card h3", "Lead (Pb)").closest(".card").find("button[type=submit]").click();
+    addToCart("Lead (Pb)", "Bottled water");
     step("The visitor gives a name and an e-mail address and submits the cart");
     continueToDetails();
+    cy.intercept("POST", "/cart/details/save").as("saveDetails");
     cy.get("form[action='/cart/submit'] input[name=name]").type("Lê Văn Khách");
     cy.get("form[action='/cart/submit'] input[name=email]").type(email);
     cy.get("label[for=collection_method_drop_off]").click();
+    // The page keeps the details a moment after the last change; the visitor submits once they are kept.
+    cy.wait("@saveDetails").its("response.statusCode").should("eq", 204);
     cy.get("form[action='/cart/submit'] button[type=submit]").click();
     cy.contains("h1", "Order submitted");
     step("The order waits unclaimed in the sales queue");

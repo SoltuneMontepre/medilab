@@ -1472,6 +1472,8 @@ model Person {
   delivered_reports TestReport[] @relation("ReportDeliverer")
   /// Reports whose delivery the person started.
   delivery_started_reports TestReport[] @relation("ReportDeliveryStarter")
+  /// Reports whose comparison basis the person confirmed.
+  basis_confirmed_reports TestReport[] @relation("ReportBasisConfirmer")
   /// Subcontract dispatches the person carried.
   carried_dispatches SubcontractDispatch[] @relation("DispatchCourier")
   /// Sample handovers the person received for their department.
@@ -2551,6 +2553,10 @@ model TestReport {
   pickup_at       DateTime?
   /// True once the customer and the laboratory were reminded of the pickup appointment, or were told of it too late for a reminder.
   pickup_reminded Boolean?
+  /// Person who confirmed that the results stay compared with the regulations the samples keep after they are no longer in force; empty until confirmed.
+  basis_confirmed_by_id Int?
+  /// When that comparison basis was confirmed; a regulation that expires after it needs a new confirmation before signing.
+  basis_confirmed_at DateTime?
   /// The test request reported.
   request         TestRequest @relation(fields: [request_id], references: [id], onDelete: Restrict)
   /// The version this report replaces.
@@ -2561,6 +2567,8 @@ model TestReport {
   delivered_by    Person?     @relation("ReportDeliverer", fields: [delivered_by_id], references: [id], onDelete: Restrict)
   /// Person who started the delivery.
   delivery_started_by Person? @relation("ReportDeliveryStarter", fields: [delivery_started_by_id], references: [id], onDelete: Restrict)
+  /// Person who confirmed the comparison basis.
+  basis_confirmed_by Person?  @relation("ReportBasisConfirmer", fields: [basis_confirmed_by_id], references: [id], onDelete: Restrict)
   /// The template version the report's draft is generated from.
   template_version_id Int?
   /// The working DOCX of the report; each generation and save is one of its versions.

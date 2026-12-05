@@ -51,6 +51,7 @@ from . import (
     sample_test_urgent_mark,
     scheduled_job,
     test_report,
+    test_report_basis,
     test_report_candidate,
     test_report_candidate_stamp,
     test_report_deliver,

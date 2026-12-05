@@ -27,9 +27,13 @@ describe("WF-01 quotation, revisions and templates (F-06, F-07)", () => {
     orderAt("claimed").then((order) => {
       cy.signInAs("sales");
       cy.openRecord(order);
-      cy.get(".o_field_widget[name=product_line_ids] .o_data_row td[name=discount]").first().click();
-      cy.get(".o_field_widget[name=product_line_ids] .o_selected_row .o_field_widget[name=discount] input").clear().type("10");
-      save();
+      // The lines show no discount column; the Discount dialog puts a percentage on every line.
+      cy.get(".o_field_widget[name=product_line_ids] .o_data_row td[name=discount]").should("not.exist");
+      cy.get("button[name=action_open_discount_wizard]:visible").click();
+      cy.get(".modal:visible .o_field_widget[name=discount_type] input[data-value=sol_discount]").check();
+      cy.get(".modal:visible .o_field_widget[name=discount_percentage] input").clear().type("10");
+      cy.get(".modal:visible button[name=action_apply_discount]").click();
+      cy.get(".modal").should("not.exist");
       cy.get(".o_field_widget[name=product_line_ids] .o_data_row").first().should("contain", "252.000");
 
       // Discarding the Discount dialog leaves the order as it was.

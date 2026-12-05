@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 04:05+0000\n"
-"PO-Revision-Date: 2026-12-05 04:05+0000\n"
+"POT-Creation-Date: 2026-12-05 14:07+0000\n"
+"PO-Revision-Date: 2026-12-05 14:07+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -333,6 +333,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/master_data/regulation.py:0
 msgid "%(regulation)s is not in force yet: it applies from %(day)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_basis.py:0
+msgid ""
+"%(regulations)s is no longer in force; the lab head confirms it as the "
+"comparison basis before signing."
 msgstr ""
 
 #. module: sol_laboratory
@@ -735,6 +743,12 @@ msgstr ""
 #: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
 #: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
 msgid "%s has no email address to send the report to."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_basis.py:0
+msgid "%s has no expired regulation waiting for confirmation."
 msgstr ""
 
 #. module: sol_laboratory
@@ -4003,6 +4017,26 @@ msgid "Base Version"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__basis_confirmed_at
+msgid "Basis Confirmed At"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__basis_confirmed_by_id
+msgid "Basis Confirmed By"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__basis_notice
+msgid "Basis Notice"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__basis_unconfirmed
+msgid "Basis Unconfirmed"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_scheduled_job__batch_size
 msgid "Batch Size"
 msgstr ""
@@ -5363,6 +5397,11 @@ msgid "Company name"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid "Comparison Basis"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__comparison_requested
 msgid "Comparison Requested"
 msgstr ""
@@ -5452,6 +5491,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_signing_confirmation_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Confirm"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid "Confirm Comparison Basis"
 msgstr ""
 
 #. module: sol_laboratory
@@ -7151,12 +7195,6 @@ msgid "Dispatches to Carry"
 msgstr ""
 
 #. module: sol_laboratory
-#: model:ir.actions.server,name:sol_laboratory.ir_cron_subcontract_dispatches_accreditation_lapsed_ir_actions_server
-#: model:medilab.scheduled.job,name:sol_laboratory.scheduled_job_subcontract_dispatches_accreditation_lapsed
-msgid "Dispatches whose subcontractor's accreditation lapsed"
-msgstr ""
-
-#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__display_certification_page
 msgid "Display Certification Page"
 msgstr ""
@@ -8837,6 +8875,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_lock_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_quality_registration_search
 msgid "Expired"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__expired_regulation_ids
+msgid "Expired Regulations"
 msgstr ""
 
 #. module: sol_laboratory
@@ -10660,6 +10703,13 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_due_date_change_form
 msgid "Keep at Risk"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid ""
+"Keep comparing the results with the regulations the samples keep, though "
+"they are no longer in force?"
 msgstr ""
 
 #. module: sol_laboratory
@@ -13397,6 +13447,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/system/job_item.py:0
 msgid "Only a pending or failed item can be cancelled."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_basis.py:0
+msgid "Only a person can confirm a comparison basis."
 msgstr ""
 
 #. module: sol_laboratory
@@ -20755,7 +20811,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__vat
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_request_party__vat
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__vat
-#: model:res.country,vat_label:base.vn
 msgid "Tax ID"
 msgstr ""
 

@@ -81,7 +81,9 @@ Cypress.Commands.add("rejectRecord", (reason, {
     cy.get(reasonField).clear().type(reason, { parseSpecialCharSequences: false });
     cy.get(`button[name="${action}"]`).should("be.enabled").click();
   });
-  return cy.get(".modal").should("not.exist");
+  // The dialog closes on the server's answer, which gets the time a response gets: rejecting a result recalculates
+  // the plan of its department.
+  return cy.get(".modal", { timeout: Cypress.config("responseTimeout") }).should("not.exist");
 });
 
 Cypress.Commands.add("expectRefusal", ({

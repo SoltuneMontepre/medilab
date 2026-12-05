@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
@@ -8,6 +8,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_DEPARTMENT,
     MODEL_MAIL_MESSAGE,
     MODEL_SUBCONTRACT_DISPATCH,
+    MODEL_TEST_REQUEST,
 )
 from odoo.addons.sol_laboratory.constants.notifications import (
     EVENT_DISPATCH_DELIVERY_FAILED,
@@ -51,7 +52,7 @@ class SubcontractDispatchDelivery(models.Model, SubcontractDispatchBase):
         """The sent date plus the longest turnaround of the dispatch's ways of testing; None when none has one."""
         self.ensure_one()
         days = [day or 0 for day in self.sudo().sample_test_ids.parameter_method_id.mapped("turnaround_days")]
-        return sent_date + timedelta(days=max(days)) if any(days) else None
+        return self.env[MODEL_TEST_REQUEST]._date_after_working_days(sent_date, max(days)) if any(days) else None
 
     def _check_contact_person(self):
         for dispatch in self:

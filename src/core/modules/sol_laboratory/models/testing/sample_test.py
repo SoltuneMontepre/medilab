@@ -49,6 +49,7 @@ class SampleTest(models.Model, SampleTestBase):
     _description = "Sample Test"
     _order = "sample_id, id"
     _rec_name = "parameter_id"
+    _rec_names_search = ("sample_id.code", "parameter_id")
     # A sample test is cancelled, never archived or deleted.
     _permission_actions = ("read", "create", "edit")
     # The Medilab Mobile screen that opens it.

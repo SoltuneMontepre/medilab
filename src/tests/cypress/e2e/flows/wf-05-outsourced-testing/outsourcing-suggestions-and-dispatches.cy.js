@@ -1,7 +1,7 @@
 import { save } from "../../../support/form";
 import { PORTAL_MENU } from "../../../support/menus";
 import { step } from "../../../support/steps";
-import { CUSTOMERS, clearCarts } from "../wf-01-order-to-test-request/setup";
+import { CUSTOMERS, addToCart, clearCarts } from "../wf-01-order-to-test-request/setup";
 import { call, callRefused, refAs } from "../../../support/odoo";
 import {
   ACTIONS,
@@ -66,8 +66,8 @@ describe("F-38 Outsourcing suggestions, urgent outsourcing and dispatches", () =
 
   it("TC-F38-02 lets the head outsource a test accepted in-house to a subcontractor with the same method, without the customer", () => {
     clearDrafts();
-    assignedTest("lead", { days: 30, accepted: PARAMETERS.lead.sameMethod }).then((test) => {
-      // No in-house machine runs ICP-OES in time, so the scheduler suggests outsourcing it.
+    assignedTest("lead", { days: 1, accepted: PARAMETERS.lead.sameMethod }).then((test) => {
+      // The internal due date is already past, so the scheduler suggests outsourcing it.
       step("The head of department accepts the suggestion for a test the customer accepted in-house by ICP-OES");
       cy.signInAs("head_of_department");
       cy.readRecord(test, ["outsourcing_suggested"]).its("outsourcing_suggested").should("eq", true);
@@ -98,7 +98,7 @@ describe("F-38 Outsourcing suggestions, urgent outsourcing and dispatches", () =
     step("The customer adds lead, which Chemistry and Phương Bắc both test by ICP-OES");
     cy.signInAs("customer");
     cy.get(`${PORTAL_MENU} a[href='/catalog']`).click();
-    cy.contains(".card h3", "Lead (Pb)").closest(".card").find("button[type=submit]").click();
+    addToCart("Lead (Pb)", "Bottled water");
     cy.location("pathname").should("eq", "/cart");
     step("The cart names no way of testing and no subcontractor");
     cy.get("select[name=parameter_method_id]").should("not.exist");

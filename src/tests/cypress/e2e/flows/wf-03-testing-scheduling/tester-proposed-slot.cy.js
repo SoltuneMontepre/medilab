@@ -1,7 +1,7 @@
 import { callAs } from "../../../support/odoo";
 import { search } from "../../../support/form";
 import { step } from "../../../support/steps";
-import { TESTER, assign, receivedSample, recommendation } from "./setup";
+import { TESTER, assign, openBooking, receivedSample, recommendation } from "./setup";
 
 const OTHER_DEPARTMENT = "demo.microbiology_tester";
 const SLOT_COLUMNS = ["proposed_start", "proposed_end", "proposed_machine_id", "proposed_run_size"];
@@ -9,6 +9,15 @@ const SLOT_COLUMNS = ["proposed_start", "proposed_end", "proposed_machine_id", "
 // The proposed slot of a testing task as the login reads it on the task.
 function taskSlot(task, login) {
   return callAs(login, "medilab.task", "read", [[task.id], SLOT_COLUMNS]).then(([read]) => read);
+}
+
+// The slot the plan worked out for the test's assignee, which it reserves at once.
+function reservedForTester(test) {
+  openBooking(test, TESTER).should((booking) => {
+    expect(booking.status, "the reserved slot").to.equal("scheduled");
+    expect(booking.person_id[1]).to.equal("Đặng Thị Lan");
+    expect(booking.starts_at).to.be.a("string");
+  });
 }
 
 // The task's row shows the whole proposed slot, each cell marked as proposed.
@@ -42,17 +51,17 @@ describe("Proposed slot for testers", () => {
       cy.visit("/odoo/awaiting-tasks");
       search(lead.task.name);
       showsProposedSlot(lead.task);
-      step("The tester claims the task and sees the slot worked out for them");
+      step("The tester claims the task, and the slot worked out for them is reserved");
       cy.contains(".o_data_row", lead.task.name).find("button[name=action_claim]").click();
       cy.contains(".o_data_row", lead.task.name).should("not.exist");
-      taskSlot(lead.task, TESTER).its("proposed_start").should("be.a", "string");
+      reservedForTester(lead);
     });
   });
 
-  it("TC-F60-01 shows the slot to the tester the head assigns, after the assignment", () => {
+  it("TC-F60-01 reserves the slot of the tester the head assigns, after the assignment", () => {
     receivedSample().then((sample) => {
       assign(sample);
-      recommendation(sample.tests[0], TESTER).its("recommended_start").should("be.a", "string");
+      reservedForTester(sample.tests[0]);
     });
   });
 
