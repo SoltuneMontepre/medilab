@@ -12,6 +12,7 @@ from odoo.addons.sol_commerce.constants.models import (
     MODEL_ORDER_SAMPLE,
     MODEL_QUOTATION,
     MODEL_SALE_ORDER,
+    MODEL_SALE_ORDER_LINE,
 )
 from odoo.addons.sol_commerce.constants.notifications import EVENT_ORDER_UPDATED
 from odoo.addons.sol_commerce.constants.orders import (
@@ -368,7 +369,7 @@ class SaleOrder(models.Model, SaleOrderBase):
             line.product_uom_qty += quantity
         else:
             line = (
-                self.env["sale.order.line"]
+                self.env[MODEL_SALE_ORDER_LINE]
                 .sudo()
                 .create({"order_id": self.id, "product_id": variant.id, "product_uom_qty": quantity})
             )
@@ -392,7 +393,7 @@ class SaleOrder(models.Model, SaleOrderBase):
             return False
         orderable = bool(sample_type) and sample_type in product._orderable_sample_types(self.partner_id)
         line = (
-            self.env["sale.order.line"]
+            self.env[MODEL_SALE_ORDER_LINE]
             .sudo()
             .create(
                 {"order_id": self.id, "product_id": product.product_variant_ids[:1].id, "product_uom_qty": quantity}
@@ -451,35 +452,11 @@ class SaleOrder(models.Model, SaleOrderBase):
         self.ensure_one()
         if not self.env.user.share:
             return
-        problems = []
-        for line in self.sudo()._catalog_lines():
-            package = line._package_of()
-            refusal = package._regulation_refusal() if package else False
-            if refusal:
-                problems.append(f"{line.product_id.display_name}: {refusal}")
-                continue
-            if package:
-                outside = line._package_parameter_ids() - package.line_ids.parameter_id
-                if outside:
-                    names = ", ".join(name or "" for name in outside.mapped("name"))
-                    problems.append(f"{line.product_id.display_name}: {names}")
-                    continue
-                if line.sample_type_id and line.sample_type_id not in package.sample_type_ids:
-                    problems.append(f"{line.product_id.display_name}: {line.sample_type_id.display_name}")
-                    continue
-            sample_type = line.sample_type_id
-            held = line._package_parameter_ids() if line.linked_line_ids else line._own_parameter()
-            blocked = held.filtered(
-                lambda parameter, sample_type=sample_type: (
-                    bool(parameter._order_refusal(sample_type) or not parameter._offered_ways(sample_type))
-                    if sample_type
-                    else not parameter._orderable_on_any()
-                )
-            )
-            if blocked:
-                problems.append(
-                    f"{line.product_id.display_name}: {', '.join(name or '' for name in blocked.mapped('name'))}"
-                )
+        problems = [
+            f"{line.product_id.display_name}: {problem}"
+            for line in self.sudo()._catalog_lines()
+            if (problem := self._customer_line_problem(line))
+        ]
         if problems:
             raise UserError(
                 self.env._(
@@ -488,6 +465,31 @@ class SaleOrder(models.Model, SaleOrderBase):
                     "\n".join(problems),
                 )
             )
+
+    @staticmethod
+    def _customer_line_problem(line):
+        """Why a customer can no longer order the cart line, as the package's refusal, the parameters or sample type
+        that stop it, or the tests that cannot be ordered online; False when it can be ordered."""
+        package = line._package_of()
+        if package:
+            refusal = package._regulation_refusal()
+            if refusal:
+                return refusal
+            outside = line._package_parameter_ids() - package.line_ids.parameter_id
+            if outside:
+                return ", ".join(name or "" for name in outside.mapped("name"))
+            if line.sample_type_id and line.sample_type_id not in package.sample_type_ids:
+                return line.sample_type_id.display_name
+        sample_type = line.sample_type_id
+        held = line._package_parameter_ids() if line.linked_line_ids else line._own_parameter()
+        blocked = held.filtered(
+            lambda parameter: (
+                bool(parameter._order_refusal(sample_type) or not parameter._offered_ways(sample_type))
+                if sample_type
+                else not parameter._orderable_on_any()
+            )
+        )
+        return ", ".join(name or "" for name in blocked.mapped("name")) if blocked else False
 
     def _attach_visitor(self, visitor):
         self.ensure_one()
@@ -602,7 +604,7 @@ class SaleOrder(models.Model, SaleOrderBase):
         if not self.can_reorder():
             raise UserError(self.env._("A draft is changed in the cart, not reordered."))
         omitted = []
-        kept = self.env["sale.order.line"]
+        kept = self.env[MODEL_SALE_ORDER_LINE]
         commands = []
         for line in self._catalog_lines():
             product = line.product_id.product_tmpl_id
