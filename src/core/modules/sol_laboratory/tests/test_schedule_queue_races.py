@@ -5,6 +5,7 @@ from unittest.mock import patch
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
+from .plan_proposals import PlanProposesOnly
 from .scheduling_concurrency_case import NAMES, RETRIED_CONFLICTS, SchedulingConcurrencyCase
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_CALENDAR_EVENT,
@@ -30,7 +31,7 @@ WRITE_STAMP = ("write_uid", "write_date")
 
 
 @tagged("post_install", "-at_install")
-class TestScheduleQueueRaces(SchedulingConcurrencyCase):
+class TestScheduleQueueRaces(PlanProposesOnly, SchedulingConcurrencyCase):
     """Two departments, each with its own tester, machine and room, schedule at once through their plans.
 
     A third department of the fixture holds a proposed booking that no machine can place. Each department's plan is

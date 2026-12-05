@@ -5,6 +5,7 @@ from freezegun import freeze_time
 from odoo.tests import tagged
 
 from .location_case import LocationCase
+from .plan_proposals import PlanProposesOnly
 from .scheduling_case import MONDAY, SchedulingCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_TASK, MODEL_TESTING_METHOD_STEP
 
@@ -13,7 +14,7 @@ RO_01 = "A-RO1 RO water sampling point 1"
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestLocationsInTesting(SchedulingCase, LocationCase):
+class TestLocationsInTesting(PlanProposesOnly, SchedulingCase, LocationCase):
     """The lead method's first step is done at the water point, and the sample was taken from A-RO1."""
 
     @classmethod

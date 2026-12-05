@@ -4,12 +4,13 @@ from itertools import pairwise
 from odoo import fields
 from odoo.tests import tagged
 
+from .plan_proposals import PlanProposesOnly
 from .scheduling_concurrency_case import SchedulingConcurrencyCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING, MODEL_SAMPLE_TEST, MODEL_TASK
 
 
 @tagged("post_install", "-at_install")
-class TestSchedulingConcurrency(SchedulingConcurrencyCase):
+class TestSchedulingConcurrency(PlanProposesOnly, SchedulingConcurrencyCase):
     def test_two_people_claiming_one_task_commit_one_assignee(self):
         task_id = self.task_ids[0]
         before = self.committed(self.graph)

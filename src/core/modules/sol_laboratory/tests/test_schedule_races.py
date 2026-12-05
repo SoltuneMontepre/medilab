@@ -1,5 +1,6 @@
 from odoo.tests import tagged
 
+from .plan_proposals import PlanProposesOnly
 from .schedule_race_case import ROOM_STEP, ScheduleRaceCase
 from .scheduling_committed_case import HEAD_PERMISSIONS
 from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING, MODEL_SAMPLE_TEST
@@ -8,7 +9,7 @@ CANCEL_PERMISSIONS = (*HEAD_PERMISSIONS, "sample_test_edit_all")
 
 
 @tagged("post_install", "-at_install")
-class TestScheduleRaces(ScheduleRaceCase):
+class TestScheduleRaces(PlanProposesOnly, ScheduleRaceCase):
     """A schedule racing another scheduling action, the other action's transaction overlapping the schedule's."""
 
     def test_two_tests_scheduled_at_once_take_the_two_slots_of_the_plan(self):

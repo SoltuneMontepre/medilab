@@ -5,6 +5,7 @@ from freezegun import freeze_time
 from odoo.tests import tagged
 
 from .location_case import LocationCase
+from .plan_proposals import PlanProposesOnly
 from .schedule_invariants_case import WEEKDAYS, ScheduleInvariantsCase
 from .scheduling_case import MONDAY
 from odoo.addons.sol_laboratory.constants.models import MODEL_TASK_REASSIGN, MODEL_TESTING_METHOD_STEP
@@ -15,7 +16,7 @@ AFTERNOON = MONDAY + timedelta(hours=5)
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestScheduleAssignmentRules(ScheduleInvariantsCase, LocationCase):
+class TestScheduleAssignmentRules(PlanProposesOnly, ScheduleInvariantsCase, LocationCase):
     def test_a_reassigned_booking_returns_to_the_plan_in_the_new_assignees_working_time_with_its_calendar_and_rooms(
         self,
     ):

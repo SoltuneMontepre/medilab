@@ -10,6 +10,7 @@ from odoo.modules.module import load_script
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
+from .plan_proposals import PlanProposesOnly
 from .result_case import ResultCase
 from .scheduling_case import MONDAY, calibrated
 from odoo.addons.sol_laboratory.constants.jobs import MACHINE_BOOKINGS_OVERRUN_JOB
@@ -29,7 +30,7 @@ OVERRUN_EVENT = "sol_laboratory.event_machine_booking_overrun"
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestMachineConditions(ResultCase):
+class TestMachineConditions(PlanProposesOnly, ResultCase):
     """The tester's lead test runs on AAS 1, 40 minutes a booking; AAS 2 is under repair."""
 
     @classmethod
@@ -166,7 +167,7 @@ class TestMachineConditions(ResultCase):
 
         self.assertEqual(booking.status, "in_progress")
 
-    def test_an_overrun_keeps_the_machine_and_notifies_the_tester_and_head_of_the_next_booking(self):
+    def test_an_overrun_frees_the_machine_and_notifies_the_tester_and_head_of_the_next_booking(self):
         self.department.manager_id = self.head.employee_id
         (self.tester | self.head).user_id.partner_id.email = "lab@anphu.example"
         booking = self.schedule(self.test, self.tester)
@@ -176,10 +177,10 @@ class TestMachineConditions(ResultCase):
         with freeze_time(MONDAY + timedelta(hours=1)):
             self.env[MODEL_SCHEDULED_JOB]._run_key(MACHINE_BOOKINGS_OVERRUN_JOB)
             self.env[MODEL_SCHEDULED_JOB]._run_key(MACHINE_BOOKINGS_OVERRUN_JOB)
-            self.assertFalse(self.recommend(self.add_test()))
+            self.assertEqual(self.recommend(self.add_test()), (self.fast, MONDAY + timedelta(hours=1)))
             (booking | later).invalidate_recordset(["machine_warning"])
-            self.assertIn("Behind schedule", booking.machine_warning or "")
-            self.assertIn("At risk", later.machine_warning or "")
+            self.assertIn("Past its end", booking.machine_warning or "")
+            self.assertFalse(later.machine_warning)
 
         message = (
             self.env["mail.message"]

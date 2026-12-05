@@ -3,13 +3,14 @@ from datetime import timedelta
 from odoo import fields
 from odoo.tests import tagged
 
+from .plan_proposals import PlanProposesOnly
 from .scheduling_committed_case import HEAD_PERMISSIONS
 from .scheduling_http_case import SchedulingHttpCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING, MODEL_SAMPLE_TEST, MODEL_TASK
 
 
 @tagged("post_install", "-at_install")
-class TestSchedulingHttp(SchedulingHttpCase):
+class TestSchedulingHttp(PlanProposesOnly, SchedulingHttpCase):
     def test_a_failed_schedule_batch_rolls_back_its_first_booking(self):
         self.committed(self.assign)
         self.committed(self.keep_foreign_queue)
@@ -55,11 +56,13 @@ class TestSchedulingHttp(SchedulingHttpCase):
         self.assertEqual(after["tasks"][1]["assignee_id"][0], self.person_ids[1])
         self.assertEqual(after["tasks"][1]["assigned_by_id"][0], self.person_ids[1])
         self.assertEqual(after["tests"][1]["status"], "assigned")
-        self.assertEqual((after["tasks"][0], after["tests"][0]), (before["tasks"][0], before["tests"][0]))
-        self.assertFalse(after["bookings"])
-        self.assertFalse(after["events"])
-        claims = [entry for entry in after["audit"] if entry not in before["audit"]]
-        self.assertEqual([(entry["document_id"], entry["action"]) for entry in claims], [(self.task_ids[1], "edit")])
+        # The claim plans the department, and the plan reserves both assigned tests' free slots by their due dates.
+        self.assert_consistent_booking(after, 0)
+        self.assert_consistent_booking(after, 1)
+        claims = [
+            entry for entry in after["audit"] if entry not in before["audit"] and entry["document_id"] in self.task_ids
+        ]
+        self.assertIn((self.task_ids[1], "edit"), [(entry["document_id"], entry["action"]) for entry in claims])
         self.committed(self.assert_committed_invariants)
 
     def test_scheduling_internals_are_refused_over_rpc_even_to_the_head_who_may_cancel_the_booking(self):
@@ -99,9 +102,10 @@ class TestSchedulingHttp(SchedulingHttpCase):
 
         self.assertNotIn("error", cancelled, cancelled)
         after = self.committed(self.graph)
-        [booking] = after["bookings"]
+        [booking] = [booking for booking in after["bookings"] if booking["id"] == booking_id]
         self.assertEqual(booking["status"], "cancelled")
-        self.assertFalse(after["events"])
+        # The plan reserves the tester's next free slot for the test.
+        self.assert_consistent_booking(after, 0)
         self.assertEqual(after["tasks"][0]["assignee_id"][0], self.person_ids[0])
         self.assertEqual((after["tasks"][1], after["tests"][1]), (before["tasks"][1], before["tests"][1]))
         self.committed(self.assert_committed_invariants)

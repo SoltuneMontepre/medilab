@@ -6,6 +6,7 @@ from odoo.exceptions import AccessError
 from odoo.fields import Command
 from odoo.tests import tagged
 
+from .plan_proposals import PlanProposesOnly
 from .result_case import ResultCase
 from .scheduling_case import MONDAY
 from odoo.addons.sol_laboratory.constants.models import (
@@ -19,7 +20,7 @@ HOUR = timedelta(hours=1)
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestMachineAvailability(ResultCase):
+class TestMachineAvailability(PlanProposesOnly, ResultCase):
     """The tester's lead test is booked on AAS 1 on Monday morning."""
 
     def setUp(self):
@@ -45,8 +46,11 @@ class TestMachineAvailability(ResultCase):
         self.assertEqual(self.fast.next_available_at, MONDAY + HOUR)
         self.assertIn("1/", self.fast.current_run_summary or "")
 
-    def test_a_booking_running_past_its_end_is_an_overrun(self):
+    def test_a_booking_running_past_its_end_is_an_overrun_once_its_tester_asks_to_keep_the_machine(self):
         self.run_now(self.booking, MONDAY - 2 * HOUR, MONDAY - HOUR)
+        self.assertEqual(self.state(self.fast), "available")
+
+        self.booking._set({"overrun_state": "awaiting_review", "estimated_end": MONDAY + HOUR})
 
         self.assertEqual(self.state(self.fast), "overrun")
         self.assertIn(self.fast, self.env[MODEL_MACHINE].search([("availability_state", "in", ["overrun"])]))

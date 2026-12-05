@@ -7,6 +7,7 @@ from odoo.fields import Command
 from odoo.tests import tagged
 
 from .assertions import assert_instance
+from .plan_proposals import PlanProposesOnly
 from .result_case import ResultCase
 from .scheduling_case import MONDAY, calibrated
 from odoo.addons.sol_laboratory.constants.jobs import MACHINE_BOOKINGS_OVERRUN_JOB
@@ -33,7 +34,7 @@ REASON = "The customer withdrew the parameter."
 # A booking at the start of the working day must not start at the frozen time, or nobody could join it.
 @freeze_time(MONDAY - timedelta(minutes=5))
 @tagged("post_install", "-at_install")
-class TestInterruptions(ResultCase):
+class TestInterruptions(PlanProposesOnly, ResultCase):
     """The tester's lead test runs on AAS 1 in 40 minutes or AAS 2 in 70; the head of department heads the
     department."""
 

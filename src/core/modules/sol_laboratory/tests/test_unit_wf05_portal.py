@@ -131,7 +131,7 @@ class TestUnitWf05Portal(HttpCase, DispatchCase):
 
         refused = self.post_result(dispatch, "4.7")
 
-        self.assert_refused(refused, dispatch, "The result of Lead (Pb) is already entered.")
+        self.assert_refused(refused, dispatch, f"The result of {self.test.display_name} is already entered.")
         self.assertEqual(self.results(), first)
         self.assertEqual(first.value, 4.6)
 

@@ -11,6 +11,7 @@ from odoo.tools import format_datetime
 
 from .location_case import LocationCase
 from .mobile_phones import push_token
+from .plan_proposals import PlanProposesOnly
 from .schedule_invariants_case import ScheduleInvariantsCase
 from .scheduling_case import MONDAY
 from odoo.addons.sol_laboratory.constants.models import (
@@ -56,7 +57,7 @@ def escaped(value):
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestUnitWf03(ScheduleInvariantsCase, LocationCase):
+class TestUnitWf03(PlanProposesOnly, ScheduleInvariantsCase, LocationCase):
     """One AAS machine runs lead in 40 minutes after a 20-minute weighing in a bookable room. The head of department
     assigns, approves and records OverTime; the tester keeps a phone for push notifications."""
 

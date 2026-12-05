@@ -6,6 +6,7 @@ from freezegun import freeze_time
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
+from .plan_proposals import PlanProposesOnly
 from .schedule_invariants_case import ScheduleInvariantsCase
 from .scheduling_case import MONDAY
 from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_RESULT
@@ -31,7 +32,7 @@ ALLOWED = {
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestScheduleStateMachine(ScheduleInvariantsCase):
+class TestScheduleStateMachine(PlanProposesOnly, ScheduleInvariantsCase):
     def statuses(self, test):
         self.env.invalidate_all()
         test = test.sudo()

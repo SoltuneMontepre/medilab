@@ -4,6 +4,7 @@ from freezegun import freeze_time
 
 from odoo.tests import tagged
 
+from .plan_proposals import PlanProposesOnly
 from .scheduling_case import MONDAY, SchedulingCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING, MODEL_MACHINE_METHOD
 
@@ -14,7 +15,7 @@ NINE = MONDAY + timedelta(hours=1)
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestJoiningRuns(SchedulingCase):
+class TestJoiningRuns(PlanProposesOnly, SchedulingCase):
     """AAS 1 takes two samples of lead in one run; a run of it is scheduled at 09:00 with one sample, for the head."""
 
     def setUp(self):
