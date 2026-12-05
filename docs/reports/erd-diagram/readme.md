@@ -1,58 +1,92 @@
 # Conceptual ERD
 
-The business concepts of the Laboratory and E-commerce modules and how they relate, drawn in Chen notation. The
+The business concepts of the Laboratory and E-commerce modules and how they relate, drawn in crow's foot notation. The
 [conceptual model](../../functional/conceptual-model.md), the [glossary](../../glossaries.md) and the actor features
 are the sources; the tables of this document are the model: [erd_diagram.py](erd_diagram.py) reads them and draws one
-overview and one diagram per area. The diagrams are drawn with PlantUML, not Mermaid, because Mermaid has no Chen
-notation and cannot lay out 53 entities readably.
+overview and one diagram per area. The diagrams are drawn for draw.io, not in Mermaid, because Mermaid cannot place 53
+entities on a grid.
 
 ![Conceptual ERD overview](conceptual.svg)
 
 ## Files
 
-- [conceptual.puml](conceptual.puml): the overview for Graphviz, with its entity positions in
-  [overview-layout.json](overview-layout.json)
-- [conceptual.drawio](conceptual.drawio): the overview for draw.io, converted from the Graphviz rendering with the same
-  positions; its lines stay attached to their shapes. Each `1` or `M` sits beside its line just outside the entity,
-  clear of every shape, label and other line, and nearer its own line than any other. It is regenerated with the
-  diagrams, so edits made in draw.io are overwritten
-- [conceptual.svg](conceptual.svg): the overview exported from conceptual.drawio by draw.io
-- `conceptual-<area>.puml` and `conceptual-<area>.svg`: one diagram per area, listed in [Diagrams](#diagrams).
-  PlantUML has no composite entity and draws one label per line, so the script adds the diamond of each composite
-  and both labels of its lines to the SVG
-- [conceptual-erd.pdf](conceptual-erd.pdf): the overview and the area diagrams, one page each at its SVG size, in the
-  order of [Diagrams](#diagrams), with one bookmark per page. It is printed from the SVGs with Chrome, not by the
-  script, so print it again after regenerating the diagrams
-- [erd_diagram.py](erd_diagram.py): reads the tables of this document and writes the diagrams
+- [conceptual.drawio](conceptual.drawio): every diagram, one page each: the overview, then the areas in the order of
+  [Diagrams](#diagrams). Its lines stay attached to their entities and its verbs to their lines. It is regenerated with
+  the diagrams, so edits made in draw.io are overwritten
+- [layout.json](layout.json): the grid column and row of every entity on each page
+- [conceptual.svg](conceptual.svg) and `conceptual-<area>.svg`: the overview and the area diagrams listed in
+  [Diagrams](#diagrams), exported from conceptual.drawio by draw.io
+- [conceptual-erd.pdf](conceptual-erd.pdf): the pages of conceptual.drawio, one PDF page each, exported by draw.io
+- [erd_diagram.py](erd_diagram.py): reads the tables of this document and writes the files above
 
-After changing a table, regenerate the diagrams. The overview keeps the saved positions; `--relayout` searches new
-positions when an entity is added or removed, which takes several minutes:
+After changing a table, regenerate the diagrams. Every page keeps its saved positions:
 
 ```bash
-python docs/reports/erd-diagram/erd_diagram.py --plantuml <plantuml.jar> --drawio <draw.io executable>
-uv run --no-project --with numpy --with networkx --with scipy python docs/reports/erd-diagram/erd_diagram.py --plantuml <plantuml.jar> --drawio <draw.io executable> --relayout
+uv run --no-project --with numpy python docs/reports/erd-diagram/erd_diagram.py --drawio <draw.io executable>
 ```
 
-PlantUML 1.2026.6 or later, Graphviz and draw.io desktop are required; on Windows the draw.io executable is
-`C:\Program Files\draw.io\draw.io.exe`. The script stops without writing when the tables are inconsistent, and prints
-the line crossings of the Graphviz rendering of the overview.
+When an entity is added or removed, or to find better positions, search them; both commands run on all but two
+processor cores and need networkx and scipy as well:
+
+```bash
+uv run --no-project --with numpy --with networkx --with scipy python docs/reports/erd-diagram/erd_diagram.py --drawio <draw.io executable> --relayout overview --seeds 16 --minutes 10
+uv run --no-project --with numpy --with networkx --with scipy python docs/reports/erd-diagram/erd_diagram.py --drawio <draw.io executable> --improve overview --minutes 10 --patience 6
+```
+
+- `--relayout` with page keys, or with none for every page, anneals each page from `--seeds` new starts and refines
+  each for `--minutes`. It keeps a page's saved positions unless a new start costs less. One overview round takes
+  about 15 minutes.
+- `--improve` refines the saved positions of the pages it names, in rounds of `--minutes`, each round on every core
+  from the best positions found so far. It stops when a page has the fewest crossings possible or has not improved
+  for `--patience` rounds in a row, which can take hours. Every improvement is written to layout.json and
+  conceptual.drawio at once, so the run can be stopped at any time and continued by running it again; the rounds
+  without progress are counted again from zero.
+- Set `OPENBLAS_NUM_THREADS=1` before a search: with one numpy thread per process the parallel runs do not run out of
+  memory.
+- Page keys are `overview` and the area keys: `catalog`, `resources`, `scheduling`, `testing`, `approval`, `sales`,
+  `finance`.
+
+draw.io desktop is required; on Windows its executable is `C:\Program Files\draw.io\draw.io.exe`. The script stops
+without writing when the tables are inconsistent, and prints for each page the pairs of lines that cross or touch,
+the pairs where one crosses the other within its crow's foot symbol, the pairs that run side by side one track apart,
+the lines that pass through a box, the most bends of a line and the verbs that overlap something, measured on the
+geometry it draws.
+
+The overview is routed by stricter rules than the area diagrams: no line crosses another within the two tracks, 28 px,
+out of a box, which hold the crow's foot symbol; parallel lines keep a free track between them; and a line takes a
+crossing rather than a detour longer than 20 tracks, 280 px. Its placement is searched for, in order, no line through
+a box, no crossing at a symbol, no lines side by side, the fewest crossings and the shortest lines.
 
 ## Reading the diagrams
 
-The symbols are those of the Chen column of the course slides *Chapter 4. High-Level Database Model*, which write
-many as `M`. The diagrams are black and white and carry no legend; this section is their key.
+The diagrams are black and white and carry no legend; this section is their key.
 
-- A rectangle is an entity: its English glossary name on top, its Vietnamese name below. A diamond is a relationship,
-  labelled with the verb of the conceptual model.
-- A double rectangle is a weak entity, identified only within the entity it belongs to. A double diamond is its
-  supporting relationship with that entity.
-- A diamond inside a rectangle is a composite entity, also called an associative entity: one for each combination of
-  the entities it links, drawn as an entity because the documents name it. Its box has the size of any entity, and its
-  diamond is faint so the name written over it stays readable. Each of its lines is one-to-many: `1` beside the entity
-  it links, `M` beside the composite.
-- `1` or `M` next to an entity is the largest number of that entity in the relationship, seen from one entity on the
-  other side. `M` on both sides is many-to-many. The smallest number, whether an entity must take part, is not drawn;
-  [Relationships](#relationships) gives it.
+- A rectangle is an entity: its English glossary name on top, its Vietnamese name below. The entities stand on a grid,
+  in rows and columns.
+- A line is a relationship, labelled with the verb of the conceptual model. The verb reads from `End 1` to `End 2` of
+  its row in [Relationships](#relationships); the line does not show the direction.
+- Every line runs horizontally or vertically and bends at a right angle at most twice. Lines never run on top of each
+  other; where two cross, they are two relationships and do not join. In the overview, no line crosses another next to
+  its symbol, and parallel lines keep a free track between them.
+- The symbol at each end of a line is the number of entities at that end for one entity at the other end. The mark
+  nearer the entity is the largest number, the mark nearer the middle of the line the smallest:
+
+  | Symbol | Number | In Relationships |
+  | --- | --- | --- |
+  | Two bars | Exactly one | `1` |
+  | Circle and bar | None or one | `0..1` |
+  | Circle and crow's foot | None, one or many | `0..*` |
+  | Bar and crow's foot | One or many | `1..*` |
+
+- A crow's foot at both ends is many-to-many. It is one line, without an entity between, unless the documents name
+  what links the two.
+- A composite entity is such a named link: an entity with one line to each entity it links. A composite has exactly
+  one of each, so that end has two bars. These lines carry no verb, because the name of the composite says what it
+  links.
+- A weak entity is drawn like any other entity; `Kind` in [Entities](#entities) tells the kinds apart.
+- A line that leaves an entity and returns to it relates the entity to another of the same kind, such as a Location
+  inside another.
+- Two parallel lines between the same two entities are two relationships.
 - A dashed rectangle is drawn elsewhere. In the overview, Signature and ChangeRequest are repeated as dashed copies
   next to the areas that use them, so their lines stay short; a copy is the same entity. In an area diagram, a dashed
   entity belongs to another area and is drawn only for its relationships with this one.
@@ -82,15 +116,16 @@ stops at the first that applies:
 
 [Not drawn](#not-drawn) lists the candidates that stop before step 7.
 
-Each entity then has one of three kinds. The weak entity follows the definition of slides 13 and 14 of the same
-course; the slides show only the symbol of the composite entity (slide 9), so its test below is this ERD's. `Identified
-by` in [Entities](#entities) names the entity a weak entity belongs to, or the entities a composite entity links.
+Each entity then has one of three kinds. Crow's foot notation draws all three the same way, so only
+[Entities](#entities) records the kind. The weak entity follows the definition of slides 13 and 14 of the course slides
+*Chapter 4. High-Level Database Model*; the test of the composite entity is this ERD's. `Identified by` in
+[Entities](#entities) names the entity a weak entity belongs to, or the entities a composite entity links.
 
-| Kind | Test | Drawn as |
-| --- | --- | --- |
-| Weak | Its key includes the key of the one entity it belongs to, plus a number or a choice of its own (slide 13). The supporting relationship gives each weak entity exactly one such entity (slide 14) | Double rectangle; the supporting relationship is a double diamond |
-| Composite | Identified by the two or three entities it links: one of it for each combination of them | Diamond inside a rectangle, the symbol of slide 9, joined to each entity it links by a one-to-many line |
-| Strong | Neither: it has a code or a record of its own | Rectangle |
+| Kind | Test |
+| --- | --- |
+| Weak | Its key includes the key of the one entity it belongs to, plus a number or a choice of its own (slide 13). The supporting relationship gives each weak entity exactly one such entity (slide 14) |
+| Composite | Identified by the two or three entities it links: one of it for each combination of them |
+| Strong | Neither: it has a code or a record of its own |
 
 ## Diagrams
 
@@ -98,19 +133,20 @@ The numbers in brackets are rows of [Relationships](#relationships).
 
 ### Overview
 
-[conceptual.svg](conceptual.svg): all 53 entities and 88 relationships, with 4 copies of Signature and 4 of
-ChangeRequest. Measured on the Graphviz rendering, 36 pairs of lines cross and no line passes through a box; every
-`1` and `M` is clear of shapes, labels and other lines. The line from MeasurementUnit to its diamond (90) touches the
-tip of the diamond of relationship 33. SaleOrder, SampleType, TestParameter and Sample are the most
-connected entities.
+[conceptual.svg](conceptual.svg): all 53 entities and 88 relationships as 95 lines, with 4 copies of Signature and 4
+of ChangeRequest. Measured on the drawn geometry, 33 pairs of lines cross, none within a crow's foot symbol, 2
+pairs run side by side one track apart, no line passes through a box or takes a detour longer than 280 px, and 3 verbs
+lie over another line. SaleOrder, SampleType, TestParameter and Sample are the most connected entities. Of the area
+diagrams only Catalog has a crossing, one, and 3 verbs over another line. The relationships of the overview and of
+Catalog cannot be drawn on a plane without a crossing.
 
 ### Catalog
 
 [conceptual-catalog.svg](conceptual-catalog.svg)
 
 - A ParameterMethod is a composite of one parameter and one method (3), and every parameter has at least one. It has
-  one performing party: a department (5) or a subcontractor (6). Chen notation cannot draw a link to one of two
-  entities, so the party stays outside the composite.
+  one performing party: a department (5) or a subcontractor (6). Crow's foot notation cannot draw a link to exactly one
+  of two entities, so both lines are optional.
 - The explicit applicability (7) carries the unit, LOD and LOQ, precision and default way per parameter and sample
   type; the glossary has no entry for it, so it stays a relationship. The SamplingRequirement (8) and the
   RegulationLimit (15) are composite entities: one per method and sample type, and one per regulation, parameter and
@@ -123,8 +159,6 @@ connected entities.
 - MeasurementUnit is linked only to SampleType, as the unit of the smallest amount of sample to collect (90). The
   result unit of a way on a sample type is an attribute of relationship 7, and a TestResult keeps a copy of it, so
   neither is drawn.
-- In conceptual-catalog.svg PlantUML draws three lines into the same point of SampleType, on top of each other for a
-  stretch; the `1` of the SamplingRequirement line sits beside that bundle.
 - Tax applies to the prices of TestParameter and ServicePackage (74, 75), drawn in Finance.
 
 ### Resources
@@ -145,8 +179,8 @@ connected entities.
 [conceptual-scheduling.svg](conceptual-scheduling.svg)
 
 - A TestResult measured in the laboratory belongs to exactly one MachineBooking (35). An outsourced one has no booking
-  and belongs to its SampleTest (24), which a SubcontractDispatch sends to the subcontractor (38). Chen notation cannot
-  draw that a result has a booking only when measured in the laboratory.
+  and belongs to its SampleTest (24), which a SubcontractDispatch sends to the subcontractor (38). The diagram cannot
+  show that a result has a booking only when measured in the laboratory.
 - A PlanRevision moves at least one booking and needs the head of each affected department (36, 37).
 - A SubcontractDispatch sends at least one SampleTest (38); a sample test can be in several dispatches, such as after a
   cancelled one.
@@ -261,7 +295,7 @@ connected entities.
 `Card 1` is the number of `End 1` entities for one entity at the other end, `Card 2` the number of `End 2` entities for
 one `End 1` entity: `1`, `0..1`, `0..*` or `1..*`. A relationship of three entities lists its second and third ends
 and their numbers joined by `+`. A relationship named after a composite entity is drawn as that entity, with a
-one-to-many line to each end: `1` at the end, and `M` at the composite when another end has many for that end. The
+line to each end: exactly one at the end, and at the composite as many as that end has of the other ends. The
 supporting relationship of a weak entity is the one with the entity in `Identified by`.
 
 | # | End 1 | Card 1 | Relationship | Card 2 | End 2 | Source |
