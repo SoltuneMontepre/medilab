@@ -172,7 +172,7 @@ class TestReportSending(models.Model, TestReportSendingBase):
 
     def _start_delivery(
         self,
-        method: str,
+        method: str | Literal[False],
         recipient,
         note: str | Literal[False] = False,
         pickup_at: datetime | Literal[False] = False,
@@ -195,9 +195,9 @@ class TestReportSending(models.Model, TestReportSendingBase):
             raise UserError(self.env._("%s has no email address to send the report to.", recipient.display_name))
         if method == "post" and not (note or "").strip():
             raise UserError(self.env._("Give the postal address the report is sent to."))
-        pickup_at = fields.Datetime.to_datetime(pickup_at) if method == "in_person" and pickup_at else False
+        appointment = fields.Datetime.to_datetime(pickup_at) if method == "in_person" and pickup_at else None
         now = fields.Datetime.now()
-        if pickup_at and pickup_at < now:
+        if appointment and appointment < now:
             raise UserError(self.env._("The pickup appointment is in the past."))
         report = self.sudo()
         report.request_id.write(
@@ -211,9 +211,10 @@ class TestReportSending(models.Model, TestReportSendingBase):
             {
                 "delivery_started_at": now,
                 "delivery_started_by_id": person.id,
-                "pickup_at": pickup_at,
+                "pickup_at": appointment or False,
                 # An appointment within the reminder's lead is told once, when the delivery starts.
-                "pickup_reminded": bool(pickup_at) and pickup_at - timedelta(hours=PICKUP_REMINDER_HOURS) <= now,
+                "pickup_reminded": appointment is not None
+                and appointment - timedelta(hours=PICKUP_REMINDER_HOURS) <= now,
             }
         )
         self.env[MODEL_TASK]._close_for_document(report, START_DELIVERY_ACTION)
