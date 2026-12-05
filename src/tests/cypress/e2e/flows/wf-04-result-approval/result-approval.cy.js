@@ -242,9 +242,9 @@ describe("WF-04 Result entry and approval", () => {
       cy.rejectRecord(CANCELLATION, { action: "action_cancel" });
       cy.get(".o_field_widget[name=cancel_reason]").should("contain", CANCELLATION);
       cy.readRecord(lead, ["status", "cancel_reason"]).should("deep.include", { status: "cancelled", cancel_reason: CANCELLATION });
-      step("Its task and booking are cancelled, and the sample completes");
+      step("Its task is cancelled, its started measurement keeps its place on the machine, and the sample completes");
       cy.readRecord(lead.task, ["status"]).its("status").should("eq", "cancelled");
-      cy.readRecord(lead.booking, ["status"]).its("status").should("eq", "cancelled");
+      cy.readRecord(lead.booking, ["status"]).its("status").should("eq", "in_progress");
       cy.readRecord(sample, ["status"]).its("status").should("eq", "completed");
       step("The report holds only the approved test");
       cy.readRecord(sample, ["request_id"]).then(({ request_id: [requestId] }) =>

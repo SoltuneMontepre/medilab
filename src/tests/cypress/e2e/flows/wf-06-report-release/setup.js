@@ -1,6 +1,7 @@
 import { callAs, refAs } from "../../../support/odoo";
 import { receiveInDepartments } from "../../../support/reception";
 import { helper } from "../../../support/steps";
+import { confirmedRequest } from "../wf-01-order-to-test-request/setup";
 
 export const STAFF = "demo.sample_delivery_staff";
 export const LAB_HEAD = "demo.lab_head";
@@ -43,10 +44,9 @@ export const assignToTester = helper("assignToTester", function assignToTester(t
     .then((wizard) => callAs(HEAD, "medilab.task.reassign", "action_confirm", [[wizard]], { context }));
 });
 
-// Confirms a test request, receives its samples and has the head of department give their testing tasks to the tester.
+// Receives the samples of a test request and has the head of department give their testing tasks to the tester.
 export const receiveRequest = helper("receiveRequest", function receiveRequest(requestId) {
   let tests;
-  callAs(STAFF, "medilab.test.request", "action_confirm", [[requestId]]);
   return callAs(STAFF, "medilab.test.request", "read", [[requestId], ["sample_ids"]])
     .then(([request]) => {
       callAs(STAFF, "medilab.sample", "action_receive", [request.sample_ids, "2 bottles", "good"]);
@@ -93,40 +93,26 @@ export const approveTests = helper("approveTests", function approveTests(testIds
 
 // A test request of Nước Uống Sạch whose results are all approved, with its draft report, as `{ request, report }`.
 // `samples` lists the parameters of each bottled water sample; `cancel` names parameters whose test the head of
-// department cancels instead; `values` sets fields of the request, such as its report language. MediLab then prepares
-// the report's PDF in the background; `reviewPdf` waits for it.
-export const draftReport = helper("draftReport", function draftReport({ samples = [[PARAMETERS.lead, PARAMETERS.cadmium]], cancel = [], ...values } = {}) {
+// department cancels instead. MediLab then prepares the report's PDF in the background; `reviewPdf` waits for it.
+export const draftReport = helper("draftReport", function draftReport({ samples = [[PARAMETERS.lead, PARAMETERS.cadmium]], cancel = [] } = {}) {
   let ids;
   let requestId;
   let tests;
-  return refs([
-    "sol_demo.demo_customer_nuoc_sach",
-    "sol_demo.demo_sample_type_bottled_water",
-    "sol_demo.demo_regulation_qcvn_6_1",
-    ...Object.values(PARAMETERS),
-  ])
+  return refs(Object.values(PARAMETERS))
     .then((found) => {
       ids = found;
-      return callAs(STAFF, "medilab.test.request", "create", [
-        {
-          customer_id: ids["sol_demo.demo_customer_nuoc_sach"],
-          sample_ids: samples.map((parameters, index) => [
-            0,
-            0,
-            {
-              customer_sample_name: `Nước đóng chai ${index + 1}`,
-              sample_type_id: ids["sol_demo.demo_sample_type_bottled_water"],
-              physical_state: "liquid",
-              regulation_id: ids["sol_demo.demo_regulation_qcvn_6_1"],
-              test_ids: parameters.map((xmlId) => [0, 0, { parameter_id: ids[xmlId] }]),
-            },
-          ]),
-          ...values,
-        },
-      ]);
+      return confirmedRequest({
+        customer: "sol_demo.demo_customer_nuoc_sach",
+        samples: samples.map((parameters, index) => ({
+          name: `Nước đóng chai ${index + 1}`,
+          sampleType: "sol_demo.demo_sample_type_bottled_water",
+          regulation: "sol_demo.demo_regulation_qcvn_6_1",
+          tests: parameters.map((parameter) => ({ parameter })),
+        })),
+      });
     })
-    .then((created) => {
-      requestId = created;
+    .then((request) => {
+      requestId = request.id;
       return receiveRequest(requestId);
     })
     .then((received) => {

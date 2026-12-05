@@ -4,10 +4,9 @@ import { step } from "../../../support/steps";
 import { callAs, callRefused, portalPostAs, refAs } from "../../../support/odoo";
 import { orderAt } from "../wf-01-order-to-test-request/setup";
 import { shownDate } from "../wf-05-outsourced-testing/setup";
-import { ADMIN, BY_EMAIL, BY_POST, HEAD, LAB_HEAD, REISSUED, REPORT, STAFF, assignToTester, draftReport, reportHtml, reviewPdf, testingTasks } from "./setup";
+import { ADMIN, BY_EMAIL, BY_POST, LAB_HEAD, REISSUED, REPORT, STAFF, approveTests, draftReport, receiveRequest, reportHtml, reviewPdf } from "./setup";
 
 const ACTIONS = ".o_form_view .o_statusbar_buttons";
-const TESTER = "demo.tester";
 const CANDIDATE = "medilab.test.report.candidate";
 const MENUS = {
   testReports: "sol_laboratory.menu_test_report",
@@ -161,28 +160,19 @@ function orderReport() {
   return orderAt("paid").then((order) =>
     callAs("demo.sales", "sale.order", "read", [[order.id], ["name", "test_request_id"]]).then(([read]) => {
       const request = { model: "medilab.test.request", id: read.test_request_id[0] };
-      return callAs(STAFF, "medilab.test.request", "read", [[request.id], ["status", "sample_ids", "code"]]).then(([found]) => {
-        if (found.status === "draft") callAs(STAFF, "medilab.test.request", "action_confirm", [[request.id]]);
-        callAs(STAFF, "medilab.sample", "action_receive", [found.sample_ids, "2 bottles", "good"]);
-        return callAs(STAFF, "medilab.sample", "read", [found.sample_ids, ["test_ids"]]).then((samples) => {
-          const tests = samples.flatMap((sample) => sample.test_ids);
-          testingTasks(tests).then(assignToTester);
-          for (const test of tests) {
-            callAs(TESTER, "medilab.test.result", "create", [{ sample_test_id: test, value: 0.004 }]).then((result) => {
-              callAs(TESTER, "medilab.test.result", "action_sign", [[result]]);
-              callAs(HEAD, "medilab.test.result", "action_sign", [[result]]);
-            });
-          }
-          return callAs(LAB_HEAD, REPORT, "search", [[["request_id", "=", request.id]]]).then(([id]) => {
+      return receiveRequest(request.id)
+        .then((tests) => approveTests(tests))
+        .then(() => callAs(STAFF, "medilab.test.request", "read", [[request.id], ["code"]]))
+        .then(([found]) =>
+          callAs(LAB_HEAD, REPORT, "search", [[["request_id", "=", request.id]]]).then(([id]) => {
             const report = { model: REPORT, id };
             return preparedNumber(report).then((number) => ({
               report: { ...report, code: number },
               request: { ...request, code: found.code },
               order: { model: "sale.order", id: order.id, name: read.name },
             }));
-          });
-        });
-      });
+          }),
+        );
     }),
   );
 }
@@ -550,12 +540,20 @@ describe("WF-06 manual test cases", () => {
         reportMessages(report, "issued").should((messages) => {
           expect(messages, "one notice").to.have.length(1);
         });
+        // A notice on both channels is one notification, shown in the portal, that carries its e-mail.
         callAs(ADMIN, "mail.notification", "search_read", [[["mail_message_id.notification_key", "=", `test_report:${report.id}:issued`]]], {
-          fields: ["res_partner_id", "notification_type"],
+          fields: ["res_partner_id", "mail_mail_id"],
         }).should((notifications) => {
-          expect(notifications.filter((row) => row.notification_type === "email" && row.res_partner_id[0] === hoa.id), "e-mail to Hoa").to.have.length(1);
+          expect(notifications, "notifications of the notice").to.have.length(1);
+          expect(notifications[0].res_partner_id[0], "its recipient").to.equal(hoa.id);
+          expect(notifications[0].mail_mail_id, "its e-mail").to.be.an("array");
         });
-        callAs(ADMIN, "res.partner", "read", [[hoa.id], ["email"]]).its("0.email").should("eq", "pham.thi.hoa@nuocuongsach.example");
+        callAs(ADMIN, "mail.mail", "search_read", [[["mail_message_id.notification_key", "=", `test_report:${report.id}:issued`]]], {
+          fields: ["email_to", "recipient_ids"],
+        }).should((mails) => {
+          expect(mails, "e-mails of the notice").to.have.length(1);
+          expect(mails[0]).to.deep.include({ email_to: "pham.thi.hoa@nuocuongsach.example", recipient_ids: [hoa.id] });
+        });
       });
     });
   });

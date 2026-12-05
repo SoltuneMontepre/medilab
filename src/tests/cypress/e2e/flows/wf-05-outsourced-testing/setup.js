@@ -1,6 +1,7 @@
 import { callAs, portalPostAs, refAs } from "../../../support/odoo";
 import { receiveInDepartments } from "../../../support/reception";
 import { helper } from "../../../support/steps";
+import { confirmedRequest } from "../wf-01-order-to-test-request/setup";
 
 const RECEPTION = "demo.sample_delivery_staff";
 const HEAD = "demo.head_of_department";
@@ -24,6 +25,7 @@ export const PARAMETERS = {
   chlorpyrifos: {
     parameter: "sol_demo.demo_test_parameter_chlorpyrifos",
     way: "sol_demo.demo_parameter_method_chlorpyrifos_ug",
+    sameMethod: "sol_demo.demo_parameter_method_chlorpyrifos_quechers",
     sampleType: "sol_demo.demo_sample_type_cabbage",
     state: "solid",
   },
@@ -95,42 +97,21 @@ export const clearDrafts = helper("clearDrafts", function clearDrafts(kind = "le
 // are promised `days` from today: with none, its due date has passed, so no machine can finish it and the scheduler
 // suggests outsourcing it. `sample` can give another sample type and physical state, and a regulation to compare the
 // sample with, as external IDs; the regulation can also be a `{ model, id }`. `accepted` is the external ID of the way of testing
-// the customer accepted on the quotation, which the test keeps to.
+// the customer accepted on the quotation, which the test keeps to; without it the customer accepts the catalog's default way.
 export const assignedTest = helper("assignedTest", function assignedTest(kind = "lead", { days = 0, sample = {}, accepted } = {}) {
   const { parameter, sampleType, state } = { ...PARAMETERS[kind], ...sample };
   const test = { model: "medilab.sample.test", kind };
-  const ids = { regulation: false, way: {} };
-  if (accepted) refAs(RECEPTION, accepted).then(({ id }) => (ids.way = { parameter_method_id: id, accepted_method_id: id }));
-  refAs(RECEPTION, "sol_demo.demo_customer_green_farm").then(({ id }) => (ids.customer = id));
-  refAs(RECEPTION, sampleType).then(({ id }) => (ids.sampleType = id));
-  refAs(RECEPTION, parameter).then(({ id }) => (ids.parameter = id));
-  if (typeof sample.regulation === "string") refAs(RECEPTION, sample.regulation).then(({ id }) => (ids.regulation = id));
-  else if (sample.regulation) ids.regulation = sample.regulation.id;
+  const ids = {};
   refAs(HEAD, "sol_demo.demo_person_tester").then(({ id }) => (ids.tester = id));
-  cy.then(() =>
-    callAs(RECEPTION, "medilab.test.request", "create", [
-      {
-        customer_id: ids.customer,
-        committed_date: inDays(days),
-        sample_ids: [
-          [
-            0,
-            0,
-            {
-              customer_sample_name: `Mẫu gửi thầu phụ ${Date.now()}`,
-              sample_type_id: ids.sampleType,
-              physical_state: state,
-              regulation_id: ids.regulation,
-              test_ids: [[0, 0, { parameter_id: ids.parameter, ...ids.way }]],
-            },
-          ],
-        ],
-      },
-    ]),
-  )
-    .then((requestId) => {
+  confirmedRequest({
+    customer: "sol_demo.demo_customer_green_farm",
+    samples: [
+      { name: `Mẫu gửi thầu phụ ${Date.now()}`, sampleType, state, regulation: sample.regulation, tests: [{ parameter, way: accepted }] },
+    ],
+    returnDate: inDays(days),
+  })
+    .then(({ id: requestId }) => {
       ids.request = requestId;
-      callAs(RECEPTION, "medilab.test.request", "action_confirm", [[requestId]]);
       return callAs(RECEPTION, "medilab.test.request", "read", [[requestId], ["customer_id"]]);
     })
     .then(([request]) => {
@@ -159,14 +140,69 @@ export const assignedTest = helper("assignedTest", function assignedTest(kind = 
   return cy.then(() => test);
 });
 
-// A sample test the scheduler suggests outsourcing; `sample` changes its sample as `assignedTest` takes it.
+// A sample test the scheduler suggests outsourcing, whose customer accepted the in-house way with the method of the
+// subcontractor's way; `sample` changes its sample as `assignedTest` takes it.
 export const suggestedTest = helper("suggestedTest", function suggestedTest(kind = "lead", sample = {}) {
-  return assignedTest(kind, { sample }).then((test) =>
+  return assignedTest(kind, { sample, accepted: PARAMETERS[kind].sameMethod }).then((test) =>
     callAs(HEAD, "medilab.sample.test", "read", [[test.id], ["outsourcing_suggested"]]).then(([read]) => {
       expect(read.outsourcing_suggested, "outsourcing suggested").to.be.true;
       return test;
     }),
   );
+});
+
+// The machines the scenarios put in use, which retireSpares takes out of use again.
+const spares = [];
+
+// The administrator retires the machines the scenario put in use, which returns their bookings to the plan.
+export function retireSpares() {
+  const ids = spares.splice(0);
+  return cy.then(() => ids.length && callAs(ADMINISTRATOR, "medilab.machine", "write", [ids, { status: "retired" }]));
+}
+
+// A second ICP-OES the administrator puts in use, calibrated and standing where sol_demo's only one stands. The name
+// carries the time, so a rerun on the same database starts from a machine of its own.
+const spareIcpOes = helper("spareIcpOes", function spareIcpOes() {
+  const stamp = Date.now();
+  let link;
+  return refAs(ADMINISTRATOR, "sol_demo.demo_testing_method_smeww_3120")
+    .then(({ id }) =>
+      callAs(ADMINISTRATOR, "medilab.machine.method", "search_read", [[["method_id", "=", id]]], {
+        fields: ["machine_id", "duration_minutes"],
+        limit: 1,
+      }).then(([read]) => (link = { ...read, method: id })),
+    )
+    .then(() => callAs(ADMINISTRATOR, "medilab.machine", "read", [[link.machine_id[0]], ["location_id"]]))
+    .then(([machine]) =>
+      callAs(ADMINISTRATOR, "medilab.machine", "create", [
+        {
+          code: `ICP-OES-${stamp}`,
+          name: `ICP-OES ${stamp}`,
+          location_id: machine.location_id[0],
+          service_ids: [[0, 0, { kind: "calibration", service_date: inDays(-30), next_due_date: inDays(300) }]],
+        },
+      ]),
+    )
+    .then((id) => {
+      spares.push(id);
+      return callAs(ADMINISTRATOR, "medilab.machine.method", "create", [
+        { machine_id: id, method_id: link.method, duration_minutes: link.duration_minutes },
+      ]);
+    });
+});
+
+// A lead test the scheduler does not suggest outsourcing, whose customer accepted the in-house way with the method of
+// Phương Bắc's way, ICP-OES. A measurement past its end holds sol_demo's only ICP-OES, so the administrator first puts
+// a second one in use; `retireSpares` takes it out of use after the test.
+export const unsuggestedTest = helper("unsuggestedTest", function unsuggestedTest() {
+  return spareIcpOes()
+    .then(() => assignedTest("lead", { days: 30, accepted: PARAMETERS.lead.sameMethod }))
+    .then((test) =>
+      callAs(HEAD, "medilab.sample.test", "read", [[test.id], ["outsourcing_suggested"]]).then(([read]) => {
+        expect(read.outsourcing_suggested, "outsourcing suggested").to.be.false;
+        return test;
+      }),
+    );
 });
 
 // The outsource dialog of a sample test as the head of department fills it, through the parameter's subcontracted

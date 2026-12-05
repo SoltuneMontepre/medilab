@@ -362,6 +362,41 @@ describe("WF-03 baseline assignment and scheduling", () => {
     });
   });
 
+  it("TC-F23-01 assigns all of a sample's testing tasks in the department to one person, who is told of each", () => {
+    receivedSample([PARAMETERS.lead, PARAMETERS.ph, PARAMETERS.coliforms]).then((sample) => {
+      const [lead, ph, coliforms] = sample.tests;
+      step("The head of department assigns the sample from one of its tasks in the department queue");
+      cy.signInAs("head_of_department");
+      openMenu(MENU.tasks, MENU.departmentQueue);
+      search(sample.code, { grouped: true });
+      cy.contains(".o_data_row", lead.task.name).find("button[name=action_assign_sample]").click();
+      // The dialog takes the sample's tasks of Chemistry, not the one Microbiology tests.
+      cy.get(".modal .o_field_widget[name=task_ids] .o_tag").should("have.length", 2);
+      pick("assignee_id", "Đặng Thị Lan");
+      cy.get(".modal button[name=action_confirm]").click();
+      cy.get(".modal").should("not.exist");
+
+      step("Both Chemistry tasks are the tester's, and the Microbiology task still waits in its queue");
+      refAs(HEAD, PEOPLE.tester).then((person) =>
+        testingTasks(sample).should((tasks) => {
+          expect(tasks).to.have.length(3);
+          for (const test of [lead, ph]) {
+            const task = tasks.find(({ id }) => id === test.task.id);
+            expect(task.status, task.name).to.equal("assigned");
+            expect(task.assignee_id[0], task.name).to.equal(person.id);
+          }
+          expect(tasks.find(({ id }) => id === coliforms.task.id)).to.include({ status: "open", assignee_id: false });
+        }),
+      );
+
+      step("The tester is told of each task assigned, and nobody of the task left waiting");
+      partnerOf(TESTER).then((tester) =>
+        [lead, ph].forEach((test) => notices(ASSIGNED, test.task).should(({ partners }) => expect(partners).to.deep.equal([tester]))),
+      );
+      notices(ASSIGNED, coliforms.task).should(({ messages }) => expect(messages).to.be.empty);
+    });
+  });
+
   it("TC-F23-03 rejects a claim from a stale list without changing the winner", () => {
     receivedSample().then(({ tests: [lead] }) => {
       cy.signInAs("chemistry_tester");
@@ -567,6 +602,38 @@ describe("WF-03 feature acceptance criteria", () => {
         starts_at: booking.starts_at,
         ends_at: booking.ends_at,
         status: "scheduled",
+      });
+    });
+  });
+
+  it("TC-F25-01 shows a booking on the person's calendar, the machine's schedule and the to-do list", () => {
+    assignedNitrite().then(({ sample, test }) => {
+      awayFromQuarterHour();
+      book(test).then((booking) => {
+        const event = `${booking.machine_id[1]}: ${booking.display_name}`;
+        step("The tester finds the booking on their calendar, at its time");
+        cy.signInAs("tester");
+        openMenu(MENU.calendar);
+        cy.get(".o_switch_view.o_list").click();
+        search(sample.code, { facet: false });
+        cy.contains(".o_data_row", event).should("be.visible");
+        partnerOf(TESTER).then((tester) =>
+          call("calendar.event", "read", [[booking.calendar_event_id[0]], ["name", "start", "stop", "partner_ids"]])
+            .its("0")
+            .should("deep.include", { name: event, start: booking.starts_at, stop: booking.ends_at, partner_ids: [tester] }),
+        );
+
+        step("The booking is on the machine's schedule");
+        openMenu(MENU.laboratory, MENU.schedule, MENU.machineSchedule);
+        cy.get(".o_switch_view.o_list").click();
+        search(booking.machine_id[1], { field: "Machine" });
+        cy.contains(".o_data_row", booking.display_name).should("contain", booking.machine_id[1]).and("be.visible");
+
+        step("The tester's to-do list shows the testing task, planned at the booking's time");
+        openMenu(MENU.tasks, MENU.myTasks);
+        search(test.task.name);
+        cy.contains(".o_data_row", test.task.name).should("be.visible");
+        cy.readRecord(test.task, ["planned_start", "planned_end"]).should("include", { planned_start: booking.starts_at, planned_end: booking.ends_at });
       });
     });
   });

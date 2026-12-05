@@ -300,6 +300,15 @@ class TestUnitWf06(HttpCase, SigningCase, ChangeRequestCase, AuditLookup):
         self.assert_rejection_refused(lead, lead, REASON, self.lab_head, UNAPPROVED_REFUSAL)
         self.assertEqual(len(self.entries(report, "reject")), 1)
 
+    def test_a_report_the_lab_head_rejected_prints_no_signer(self):
+        lead = self.complete()
+        report = self.report()
+        self.prepare(report)
+
+        self.reject(report, lead)
+
+        self.assertEqual(report._print_signers(), [])
+
     def test_delivering_by_email_records_the_delivery_and_emails_the_pdf_in_the_recipients_language(self):
         recipient = self.recipient(email="lan.mai@anphu.example", lang="vi_VN")
         report = self.issue()
