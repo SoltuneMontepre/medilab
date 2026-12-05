@@ -1,3 +1,4 @@
+from collections import defaultdict
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
@@ -103,6 +104,28 @@ class OnboardingRun(models.Model, OnboardingRunBase):
         staged_record_ids = fields.One2many(MODEL_ONBOARDING_STAGED_RECORD, "run_id", string="Staged Records")
         # One line per page: fetched, skipped with its reason, or failed with its error.
         log = fields.Text(string="Collection Log", copy=False)
+        # The pages fetched and the records staged so far per kind, as {"pages": 2, "kinds": [["Certificate", 1], ...]};
+        # kinds follow the staged record's kind order and leave out the ones with no record.
+        progress = fields.Json(string="Progress", compute="_compute_progress")
+
+    @api.depends("snapshot_ids", "staged_record_ids.kind")
+    def _compute_progress(self):
+        ids = self.filtered("id").ids
+        staged = self.env[MODEL_ONBOARDING_STAGED_RECORD].sudo()
+        snapshots = self.env[MODEL_ONBOARDING_SNAPSHOT].sudo()
+        pages = {
+            run.id: count for run, count in snapshots._read_group([("run_id", "in", ids)], ["run_id"], ["__count"])
+        }
+        counts = defaultdict(dict)
+        for run, kind, count in staged._read_group([("run_id", "in", ids)], ["run_id", "kind"], ["__count"]):
+            counts[run.id][kind] = count
+        labels = staged._fields["kind"]._description_selection(self.env)
+        for run in self:
+            kinds = counts[run.id]
+            run.progress = {
+                "pages": pages.get(run.id, 0),
+                "kinds": [[label, kinds[kind]] for kind, label in labels if kind in kinds],
+            }
 
     @api.model_create_multi
     def create(self, vals_list):

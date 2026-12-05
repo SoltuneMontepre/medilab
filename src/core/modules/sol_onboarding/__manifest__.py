@@ -32,4 +32,7 @@
     ],
     "pre_init_hook": "pre_init_hook",
     "uninstall_hook": "uninstall_hook",
+    "assets": {
+        "web.assets_backend": ["sol_onboarding/static/src/**/*"],
+    },
 }

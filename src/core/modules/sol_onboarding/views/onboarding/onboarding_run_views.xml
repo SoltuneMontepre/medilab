@@ -61,7 +61,7 @@
                     <field name="organisations_notice" />
                 </div>
                 <div class="alert alert-info mb-0" role="status" invisible="state != 'running'">
-                    The run works in the background. You are notified when it ends; reload to see how far it is.
+                    The run works in the background; its counts rise under Result. You are notified when it ends.
                 </div>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
@@ -108,10 +108,9 @@
                     </group>
                     <notebook>
                         <page string="Result" name="result">
+                            <field name="progress" widget="onboarding_run_progress" nolabel="1" />
                             <group>
-                                <field name="page_count" />
                                 <field name="skipped_count" />
-                                <field name="staged_count" />
                             </group>
                         </page>
                         <page string="Log" name="log">
