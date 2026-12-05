@@ -22,7 +22,7 @@ How the `sol_demo` module seeds data for demos and browser checks.
 
 ## Laboratory catalog
 
-Use 20 to 30 factual scope lines from VILAS 677 across Sinh and Hóa, a three-level sample-type example and at least one sample test outside the accreditation scope. Keep standard codes, analytes and LOQs; do not bundle the source PDF or real contact details.
+Use 20 to 30 factual scope lines from VILAS 677 across Sinh and Hóa, a three-level sample-type example and at least one sample test outside the accreditation scope. Keep standard codes, analytes and LOQs; do not bundle VILAS 677's source PDF or its real contact details.
 
 - A scope line keeps the method, analytes and materials of its VILAS 677 row, so a way of testing is accredited only on those materials. Two lines differ from their row: lead and cadmium by SMEWW 3113B and pH by TCVN 6492 also cover bottled water, the sample type of most demo flows.
 - A way of testing a sample type uses the method the scope lists for that material: SMEWW methods for water, AOAC 999.11 and the H-coded methods for food. Its LOQ is the scope's; its LOD is one third of the LOQ, because the scope states none.
