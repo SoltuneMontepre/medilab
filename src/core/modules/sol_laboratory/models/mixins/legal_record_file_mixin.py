@@ -12,6 +12,9 @@ if TYPE_CHECKING:
 else:
     LegalRecordFileMixinBase = object
 
+# Context key under which the mixin writes the checksum it computed; any other checksum a caller sends is ignored.
+CHECKSUM_CONTEXT = "medilab_document_checksum"
+
 
 # Keeps the PDF of a legal record, such as a regulation, and says when it is missing.
 class LegalRecordFileMixin(models.AbstractModel, LegalRecordFileMixinBase):
@@ -41,11 +44,14 @@ class LegalRecordFileMixin(models.AbstractModel, LegalRecordFileMixinBase):
 
     @api.model_create_multi
     def create(self, vals_list):
+        vals_list = [_without_checksum(vals) for vals in vals_list]
         records = super().create(vals_list)
         records.filtered("document_file")._note_document_checksum()
         return records
 
     def write(self, vals):
+        if not self.env.context.get(CHECKSUM_CONTEXT):
+            vals = _without_checksum(vals)
         result = super().write(vals)
         if "document_file" in vals:
             self._note_document_checksum()
@@ -57,7 +63,11 @@ class LegalRecordFileMixin(models.AbstractModel, LegalRecordFileMixinBase):
         for record in self:
             checksum = record.document_file.checksum if record.document_file else False
             if record.document_checksum != checksum:
-                record.sudo().write({"document_checksum": checksum})
+                record.sudo().with_context(**{CHECKSUM_CONTEXT: True}).write({"document_checksum": checksum})
+
+
+def _without_checksum(vals: dict) -> dict:
+    return {key: value for key, value in vals.items() if key != "document_checksum"}
 
 
 def _is_pdf(content: bytes) -> bool:

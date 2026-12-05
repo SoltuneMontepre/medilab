@@ -76,6 +76,7 @@ class TestOrderPackage(OrderCase):
 
         alone = draft._catalog_lines().filtered(lambda item: item.product_id.product_tmpl_id == arsenic)
         self.assertEqual(arsenic._orderable_sample_types(draft.partner_id), self.sample_type)
+        self.assertEqual(len(alone), 1)
         self.assertFalse(alone.sample_type_id)
 
     def held_outside(self):

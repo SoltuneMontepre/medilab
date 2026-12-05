@@ -382,16 +382,15 @@ class SaleOrder(models.Model, SaleOrderBase):
         return self
 
     def _add_detached_parameter(self, product, quantity: float, sample_type):
-        """Order a parameter that left a package as a line of its own on the sample type it was ordered on; when it
+        """Order a parameter that left a package as a new line of its own, never merged into another line, so its tests
+        stay on the samples they were on, on the sample type it was ordered on; when it
         can no longer be ordered there, as a new line without one for Sales to choose, never given or merged into
         another sample type. Returns whether the parameter was ordered."""
         self.ensure_one()
         product = product.sudo()
         if not product.sale_ok or not product._customer_can_order():
             return False
-        if sample_type and sample_type in product._orderable_sample_types(self.partner_id):
-            self.add_catalog_product(product, quantity, sample_type=sample_type)
-            return True
+        orderable = bool(sample_type) and sample_type in product._orderable_sample_types(self.partner_id)
         line = (
             self.env["sale.order.line"]
             .sudo()
@@ -399,7 +398,9 @@ class SaleOrder(models.Model, SaleOrderBase):
                 {"order_id": self.id, "product_id": product.product_variant_ids[:1].id, "product_uom_qty": quantity}
             )
         )
-        if not sample_type:
+        if orderable:
+            line.sample_type_id = sample_type
+        elif not sample_type:
             line._preselect_sample_type()
         self._catalog_lines()._lock_catalog_price()
         return True
@@ -422,10 +423,12 @@ class SaleOrder(models.Model, SaleOrderBase):
             raise UserError(self.env._("A catalog line needs a quantity of at least 1."))
         package._check_chosen_parameters(parameters)
         line = line.sudo()
-        line._detach_outside_parameters()
-        line._set_package_parameters(parameters.sudo())
-        line.product_uom_qty = quantity
-        self._catalog_lines()._lock_catalog_price()
+        # A refusal at any step leaves the cart as it was, so a retry cannot detach a parameter twice.
+        with self.env.cr.savepoint():
+            line._detach_outside_parameters()
+            line._set_package_parameters(parameters.sudo())
+            line.product_uom_qty = quantity
+            self._catalog_lines()._lock_catalog_price()
         return self
 
     def action_submit(self, visitor=None):
@@ -455,6 +458,15 @@ class SaleOrder(models.Model, SaleOrderBase):
             if refusal:
                 problems.append(f"{line.product_id.display_name}: {refusal}")
                 continue
+            if package:
+                outside = line._package_parameter_ids() - package.line_ids.parameter_id
+                if outside:
+                    names = ", ".join(name or "" for name in outside.mapped("name"))
+                    problems.append(f"{line.product_id.display_name}: {names}")
+                    continue
+                if line.sample_type_id and line.sample_type_id not in package.sample_type_ids:
+                    problems.append(f"{line.product_id.display_name}: {line.sample_type_id.display_name}")
+                    continue
             sample_type = line.sample_type_id
             held = line._package_parameter_ids() if line.linked_line_ids else line._own_parameter()
             blocked = held.filtered(
@@ -734,8 +746,9 @@ class SaleOrder(models.Model, SaleOrderBase):
         """The one regulation the packages among the lines tested on the sample at the position follow, when it can be
         chosen today for the sample type; none otherwise, so Sales chooses."""
         tested = lines.filtered(lambda line: int(line.product_uom_qty) >= position)
-        regulation = tested.product_id.product_tmpl_id.sudo().service_package_id.regulation_id
-        if len(regulation) != 1:
+        packages = tested.product_id.product_tmpl_id.sudo().service_package_id
+        regulation = packages.regulation_id
+        if len(regulation) != 1 or not all(packages.mapped("regulation_id")):
             return regulation.browse()
         try:
             regulation._check_selectable(sample_type)
