@@ -1,1 +1,1 @@
-from . import scheduled_job
+from . import res_config_settings, scheduled_job

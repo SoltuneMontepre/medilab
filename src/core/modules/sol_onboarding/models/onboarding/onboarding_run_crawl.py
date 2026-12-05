@@ -74,10 +74,14 @@ class OnboardingRunCrawl(models.Model, OnboardingRunCrawlBase):
         self.invalidate_recordset(["state"])
         if self.state != RUN_RUNNING:
             return
-        self.env[MODEL_ONBOARDING_STAGED_RECORD]._stage(snapshot, parsed.records)
+        staged = self.env[MODEL_ONBOARDING_STAGED_RECORD]._stage(snapshot, parsed.records)
+        # What the log reports of the page beyond its fetch: the AI's refining of the scope lines it just staged.
+        notes = staged._refine_with_ai()
         dropped = sum(not self._queue_page(source, link, payload["sector"]) for link in parsed.links)
         if dropped:
-            item.payload = {**payload, "dropped": dropped}
+            notes["dropped"] = dropped
+        if notes:
+            item.payload = {**payload, **notes}
 
     @api.model
     def _finish_settled(self):
@@ -104,6 +108,10 @@ class OnboardingRunCrawl(models.Model, OnboardingRunCrawlBase):
                 lines.append(self.env._("read the uploaded file %s", address))
             elif item.status == ITEM_DONE:
                 lines.append(self.env._("fetched %s", address))
+            if "ai_lines" in payload:
+                lines.append(self.env._("AI suggestions: %s scope lines", payload["ai_lines"]))
+            if "ai_unavailable" in payload:
+                lines.append(self.env._("AI suggestions unavailable: %s", payload["ai_unavailable"]))
             if dropped := payload.get("dropped"):
                 lines.append(self.env._("%s pages not queued: page limit", dropped))
         kinds = Counter(run.staged_record_ids.mapped("kind"))

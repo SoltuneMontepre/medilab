@@ -9,6 +9,7 @@ The administrator fills the Laboratory master data from trusted public sources: 
 - **US-AD34** As an administrator, I want to review the collected records, edit them, and accept or reject them, so that only checked data becomes master data.
 - **US-AD37** As an administrator, I want to upload the laboratory's list of accredited tests and have it staged and checked against what the source publishes, so that the accreditation scope can also come from the laboratory's own document.
 - **US-AD38** As an administrator, I want a subcontractor's accreditation number checked against the organisations the sources list, so that a mistyped or unknown number is noticed when it is entered.
+- **US-AD41** As an administrator, I want the rows of a list of accredited tests staged as scope lines with suggested parameters, so that I complete them and accept them into the laboratory's certificate instead of typing each scope line.
 - **US-AD35** As an administrator, I want to see each collection run with what it fetched and staged, and where each accepted record came from, so that collected master data can be traced to its source.
 
 ## II. Feature details
@@ -118,6 +119,33 @@ Acceptance criteria:
 - A subcontractor with the number `vilas 9950` shows the name of the listed organisation `VILAS 9950`.
 - A subcontractor with a number no listed organisation has shows that it is not listed, and saves.
 - A subcontractor without a number shows nothing about the list.
+
+### 4. Completing and accepting scope lines (US-AD41)
+
+| Rule                 | Description |
+| -------------------- | ----------- |
+| Scope lines          | A run stages each row of a list of accredited tests as one scope line per method of the row, under the staged certificate, with its material, its test name in both languages and its limit as the list gives them. The material is staged as a sample type with both names. A line a later list gives with the same values is not staged again. |
+| Suggested parameters | Each line comes with suggested parameters, one per analyte or property its row measures, each with an English and a Vietnamese name, and shows where they come from, **Rules** or **AI**. The rules always run, from the test name and the limit. A suggested parameter the catalog lacks is staged as a test parameter with both names. |
+| AI                   | When Settings holds an Anthropic API key, a run also has Claude refine the suggestions of the lines it stages: bilingual names, a row that names several analytes split, a name from the catalog used when it means the same. What Claude names for a line replaces the rules' suggestion and marks the line **AI**; a line Claude gives nothing for keeps the rules' suggestion. |
+| Key                  | The key is set in the Onboarding block of Settings, which only administrators see. Without a key nothing is sent and the run is as it is with the rules alone. |
+| What is sent         | Only the public rows of the list, as the test name in both languages, the limit and the rules' suggestion, with the English names of the catalog's test parameters. Nothing about the laboratory's customers, documents or people. |
+| AI unavailable       | A network error, a timeout, a refusal or an answer that cannot be read leaves the rules' suggestions, and the run's log says `AI suggestions unavailable` with a short reason, never the key. The run ends as it would have. |
+| Unchanged lists      | A list collected again with unchanged rows stages nothing and sends nothing to Claude; a row that changed is staged again and sent again. |
+| Completing           | The administrator confirms, changes or removes the suggested parameters and picks the sample types of a line, for one line or for many selected lines at once. A line is complete with at least one parameter and at least one sample type, the one of its material counted. |
+| Accepting            | Accepting a complete line accepts what it needs first, its certificate, its method and its material's sample type, then adds the scope line to the certificate by the rules of the [Catalog](../../laboratory_module/features/admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28). A line the certificate already has with the same method, parameters and sample types is linked and not added again. Accepting an incomplete line is refused with a message naming what is missing, and it stays to review. |
+| Nothing automatic    | Suggestions from Claude included, no scope line, parameter or sample type becomes master data without an administrator accepting it. |
+
+Acceptance criteria:
+
+- A row of the list with two method codes stages two scope lines that name the same suggested parameters.
+- With no key set, a run stages lines whose suggestions are marked Rules, and sends nothing to Claude.
+- With a key set, the lines Claude named are marked AI and show its parameters, and the lines it left out stay marked Rules.
+- A suggested parameter shows Rules or AI in the list of staged records.
+- When Claude times out or refuses, the lines keep the rules' suggestions, the run ends done, and its log has one line naming the reason and not the key.
+- The same list collected again stages nothing and sends nothing to Claude.
+- Selecting 10 lines and picking a parameter on them sets it on all 10.
+- A line without a parameter or without a sample type is refused when accepted, with a message naming what is missing.
+- A scope line is accepted with its parameters only when the administrator accepts it, whoever suggested them.
 
 ## III. Related documents
 

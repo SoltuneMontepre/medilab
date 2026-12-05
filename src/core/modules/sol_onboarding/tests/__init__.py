@@ -10,6 +10,7 @@ from . import (
     test_matching,
     test_organisations,
     test_origin,
+    test_parameter_ai,
     test_parameter_rules,
     test_parsing,
     test_review,

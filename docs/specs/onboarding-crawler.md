@@ -1,6 +1,6 @@
 # Onboarding crawler
 
-Stories: US-AD32, US-AD33, US-AD34, US-AD35, US-AD37, US-AD38
+Stories: US-AD32, US-AD33, US-AD34, US-AD35, US-AD37, US-AD38, US-AD41
 
 ## Goal
 
@@ -67,7 +67,7 @@ The `fda_bam` adapter reads one page, the chapter index, for food and for cosmet
 
 ### Fetching
 
-The fetcher is the only code that makes outbound requests. It uses `requests`, which Odoo already depends on.
+The fetcher is the only code that makes requests to sources; the AI call in [AI suggestions](#ai-suggestions) is the only other outbound request. The fetcher uses `requests`, which Odoo already depends on.
 
 - It fetches only `https` addresses on the source's host, verifies the certificate, follows no redirect by itself, and checks a redirect's target against the host before fetching it.
 - It reads `robots.txt` of the host once per run and skips a disallowed path. A `robots.txt` that redirects off the host or more than five times disallows every path for the run; one that answers `4xx` or cannot be used, such as one that is not plain text, allows every path.
@@ -100,6 +100,16 @@ A run can carry the laboratory's list of accredited tests as a file. The `boa` a
 - The certificate is staged from the file only when the file gives its code and its end of validity, with the same values as the organisation's page: code, issuing body `BoA`, no start of validity and the end of validity after `đến ngày`. The methods name it as their certificate.
 - A file counts as a fetched page in the run's counts, and the run's log names it as read. When no listed organisation has its number, the log says the file was not checked against a source.
 
+### AI suggestions
+
+When Settings holds an Anthropic API key, the handler refines the parameters of the scope lines it has just staged, once per page, right after staging them. Without a key it sends nothing and logs nothing. A line a list gives again with unchanged values is not staged, so it is neither refined nor sent again.
+
+- **The key.** An administrator enters it in the Onboarding block of the Laboratory settings, which only administrators see; it is the system parameter `sol_onboarding.anthropic_api_key`, so nothing comes from the environment or the image, since the modules ship on the Odoo marketplace. It is read for the call and goes nowhere else: not into a log, an audit entry, a snapshot, a staged record, a run's log or a message, and an error of the request is kept as its class name only.
+- **What is sent.** One request carries at most 40 rows and the catalog, the English names of at most 500 test parameters. A row is the Vietnamese and English test name and the limit of the list, the parameters the rules suggested for it, and a key, that of one of its lines; the lines of a row with several methods are one row. Nothing else leaves the system: no organisation, certificate, document or person.
+- **The call.** `POST https://api.anthropic.com/v1/messages` through `requests`, with the model `claude-opus-5-5`, a 60 second timeout and a JSON schema for the answer: for each row its key and its parameters, each with an English and a Vietnamese name. The system prompt asks for one parameter per analyte or property, splitting a row that names several, a name of the catalog when one means the same, the rules' suggestion when it is right, and only the rows it was given. A refusal, an error status, an answer that is not that JSON or a request that fails raises `AiUnavailable`, which no caller lets end a run.
+- **What it changes.** For each row the answer names with at least one parameter, its lines take those parameters and the origin `AI`. Each is a staged test parameter keyed by its English name in lower case: one the rules staged from the same page under that key takes the names and the origin of the answer, and one staged by an earlier page or run is linked as it is. A row the answer omits or gives no parameter, and a key the request did not carry, change nothing.
+- **When it fails.** The lines keep the rules' suggestions, those of rows already refined stay refined, and no later batch of the page is sent. The run does not fail: its log has the line `AI suggestions unavailable: <reason>` for the page, the reason a short phrase such as `Timeout`, `HTTP 401` or `refused`, and otherwise `AI suggestions: <n> scope lines`.
+
 ### Staging
 
 The key of a staged record is its adapter's key for it at the source, such as a method's standard code within a certificate. A checksum of its values tells whether the source changed it:
@@ -126,7 +136,7 @@ Laboratory does not know about Onboarding. The module adds the origin to the for
 
 ### Network
 
-The cluster lets Odoo reach the hosts of the turned-on sources over HTTPS. No other outbound access is added for the module.
+The cluster lets Odoo reach the hosts of the turned-on sources over HTTPS, and `api.anthropic.com` over HTTPS when an administrator has set an Anthropic API key. No other outbound access is added for the module.
 
 ## Related documents
 
