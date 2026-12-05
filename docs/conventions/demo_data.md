@@ -33,7 +33,7 @@ Sample-type roots cover food, health supplements (TPBVSK), food additives, anima
 
 ## Onboarding
 
-The demo laboratory is a real one, VILAS 605, the food laboratory of C.P. Việt Nam: an administrator picks it by its accreditation number and collects its list from BoA, whose refresh updates the same organisation. Its list of accredited tests ships as `static/demo/vilas_605_scope.pdf`, BoA's PDF with the laboratory manager's name, telephone and email, the author and the signature removed; uploaded as a run's scope file, it stages the same records without reaching BoA. The made-up organisations, numbered from VILAS 9901 under a turned-off source, keep the offline examples.
+The demo laboratory is a real one, VILAS 605, the food laboratory of C.P. Việt Nam: an administrator picks it by its accreditation number and collects its list from BoA, whose refresh updates the same organisation. Its list of accredited tests ships as `static/demo/vilas_605_scope.pdf`, BoA's PDF with the laboratory manager's name, telephone and email, its metadata, and its digital signatures with their signers' names, emails and certificates removed; uploaded as a run's scope file, it stages the same records without reaching BoA. The made-up organisations, numbered from VILAS 9901 under a turned-off source, keep the offline examples.
 
 ## Related documents
 
