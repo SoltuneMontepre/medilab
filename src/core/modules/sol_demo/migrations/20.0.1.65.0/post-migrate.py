@@ -18,17 +18,15 @@ PACKAGE_REGULATIONS = {
     "demo_service_package_bottled_water_microbiology": "demo_regulation_qcvn_6_1",
     "demo_service_package_heavy_metals_water": "demo_regulation_qcvn_01_1",
 }
-# The demo legal records that keep a PDF, by model.
-LEGAL_RECORDS = {
-    MODEL_REGULATION: (
-        "demo_regulation_qcvn_6_1",
-        "demo_regulation_qcvn_8_2",
-        "demo_regulation_qcvn_01_1",
-        "demo_regulation_qcvn_08",
-    ),
-    MODEL_QUALITY_REGISTRATION: ("demo_quality_registration_valid", "demo_quality_registration_expired"),
-    MODEL_ACCREDITATION_CERTIFICATE: ("demo_accreditation_certificate_valid", "demo_accreditation_certificate_expired"),
-}
+# The demo regulations, quality registrations and accreditation certificates that keep a PDF.
+REGULATIONS = (
+    "demo_regulation_qcvn_6_1",
+    "demo_regulation_qcvn_8_2",
+    "demo_regulation_qcvn_01_1",
+    "demo_regulation_qcvn_08",
+)
+QUALITY_REGISTRATIONS = ("demo_quality_registration_valid", "demo_quality_registration_expired")
+CERTIFICATES = ("demo_accreditation_certificate_valid", "demo_accreditation_certificate_expired")
 
 
 def migrate(cr, _version):
@@ -45,9 +43,13 @@ def migrate(cr, _version):
                 package.regulation_id = regulation
         except ValidationError:
             package.invalidate_recordset(["regulation_id"])
-    for model, record_ids in LEGAL_RECORDS.items():
+    for model, record_ids in (
+        (env[MODEL_REGULATION], REGULATIONS),
+        (env[MODEL_QUALITY_REGISTRATION], QUALITY_REGISTRATIONS),
+        (env[MODEL_ACCREDITATION_CERTIFICATE], CERTIFICATES),
+    ):
         for record_id in record_ids:
-            record = reference_as(env[model], f"sol_demo.{record_id}", raise_if_not_found=False)
+            record = reference_as(model, f"sol_demo.{record_id}", raise_if_not_found=False)
             if record and record.document_missing:
                 with file_open(f"sol_demo/static/legal_records/{record_id}.pdf", "rb") as file:
                     name = f"{record_id.removeprefix('demo_')}.pdf"

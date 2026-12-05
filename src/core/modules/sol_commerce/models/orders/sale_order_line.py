@@ -402,7 +402,7 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
                     "%(package)s holds parameters that can no longer be ordered with it: %(parameters)s. Remove the "
                     "package from the cart and add it again.",
                     package=self.product_id.display_name,
-                    parameters=", ".join(blocked.mapped("display_name")),
+                    parameters=", ".join(name or "" for name in blocked.mapped("display_name")),
                 )
             )
         for part in outside:
