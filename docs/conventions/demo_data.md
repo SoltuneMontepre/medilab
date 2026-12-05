@@ -26,7 +26,7 @@ Use 20 to 30 factual scope lines from VILAS 677 across Sinh and Hóa, a three-le
 
 - A scope line keeps the method, analytes and materials of its VILAS 677 row, so a way of testing is accredited only on those materials. Two lines differ from their row: lead and cadmium by SMEWW 3113B and pH by TCVN 6492 also cover bottled water, the sample type of most demo flows.
 - A way of testing a sample type uses the method the scope lists for that material: SMEWW methods for water, AOAC 999.11 and the H-coded methods for food. Its LOQ is the scope's; its LOD is one third of the LOQ, because the scope states none.
-- Ways outside the scope are chlorpyrifos by EN 15662, in-house and subcontracted, pH of veterinary drugs by the Vietnamese Pharmacopoeia, and arsenic and lead by SMEWW 3120.
+- Ways outside the scope are chlorpyrifos by EN 15662, in-house and subcontracted, pH of veterinary drugs by the Vietnamese Pharmacopoeia, and arsenic and lead by SMEWW 3120. Arsenic in domestic water is subcontracted by SMEWW 3120, so the domestic water heavy metals package, which follows QCVN 01-1:2018/BYT, can be ordered whole.
 - A regulation limit is the value its regulation prints. A limit that cannot be read from the regulation's text is not seeded. The result without a limit is arsenic on cabbage, on which QCVN 8-2:2011/BYT sets none.
 
 Sample-type roots cover food, health supplements (TPBVSK), food additives, animal feed, water, cosmetics, food-contact packaging and veterinary drugs. These are sample types, not a separate product-group entity, and the model has no fixed tree depth. Bottled water is under Water › Drinking water. Testing fields use the VILAS names Sinh, Hóa and Dược; Dược and veterinary drugs have no scope line.

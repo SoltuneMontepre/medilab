@@ -66,12 +66,19 @@ Ordering packages follows [Sales order and customer order](../../../business/sal
 
 | Rule          | Description                                                                                                                       |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Regulation    | A package follows exactly one regulation. Saving is refused while a parameter of the package has no limit in that regulation, or while no sample type has both a limit and a way of testing for every parameter; the message names the parameters. The package form offers only parameters the regulation limits. |
+| Sample types  | A package is ordered on the sample types on which its regulation limits every one of its parameters, such as bottled drinking water for QCVN 6-1:2010/BYT. The types come from the limit rows, not from the broader types the regulation names. The catalog's sample type filter finds a package by these types. |
+| In force      | A package whose regulation is archived, not yet in force or no longer in force leaves the catalog and cannot be added to a new order until it follows a regulation in force. The package list marks it and its form says why. Sent quotations and accepted orders keep the package. |
 | Content       | A package holds parameters from any groups, each with a quantity of at least one.                                                 |
 | Price         | A package has no price of its own: it costs the sum of its parameters' prices in force on the day times their quantities, excluding VAT. It has one tax. A package with a parameter that has no price today is not sold. |
 | Archiving and deleting | Follows [Archiving and deleting](../../../business/archiving-and-deleting.md). A package's lines are deleted with it. |
 
 Acceptance criteria:
 
+- A package cannot be saved without a regulation.
+- Adding Aldrin to a package that follows QCVN 6-1:2010/BYT, which sets no limit for it, is refused with a message naming Aldrin.
+- A package of Lead, Cadmium and Arsenic that follows QCVN 8-2:2011/BYT is ordered on bottled drinking water only, as the regulation sets no arsenic limit on cabbage.
+- A package whose regulation's last valid day has passed is not in the catalog, and its form says the regulation is no longer in force.
 - A package cannot hold the same parameter on two lines; the quantity is raised instead.
 - Changing a parameter's price changes the price of every package containing it on the same day.
 - A package that nothing refers to can be deleted, together with its lines.

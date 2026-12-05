@@ -3,7 +3,7 @@ from datetime import timedelta
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Command
 from odoo.tools import email_normalize, format_list
 
@@ -12,6 +12,7 @@ from odoo.addons.sol_commerce.constants.models import (
     MODEL_ORDER_SAMPLE,
     MODEL_QUOTATION,
     MODEL_SALE_ORDER,
+    MODEL_SALE_ORDER_LINE,
 )
 from odoo.addons.sol_commerce.constants.notifications import EVENT_ORDER_UPDATED
 from odoo.addons.sol_commerce.constants.orders import (
@@ -342,6 +343,9 @@ class SaleOrder(models.Model, SaleOrderBase):
             raise UserError(self.env._("This item is not in the catalog."))
         if not product._customer_can_order():
             raise UserError(self.env._("This item is not in the catalog."))
+        refusal = product.service_package_id._regulation_refusal() if product.service_package_id else False
+        if refusal:
+            raise UserError(refusal)
         if quantity < 1:
             raise UserError(self.env._("A catalog line needs a quantity of at least 1."))
         variant = product.product_variant_ids[:1]
@@ -365,7 +369,7 @@ class SaleOrder(models.Model, SaleOrderBase):
             line.product_uom_qty += quantity
         else:
             line = (
-                self.env["sale.order.line"]
+                self.env[MODEL_SALE_ORDER_LINE]
                 .sudo()
                 .create({"order_id": self.id, "product_id": variant.id, "product_uom_qty": quantity})
             )
@@ -377,6 +381,30 @@ class SaleOrder(models.Model, SaleOrderBase):
                 line._set_package_parameters(parameters.sudo())
         self._catalog_lines()._lock_catalog_price()
         return self
+
+    def _add_detached_parameter(self, product, quantity: float, sample_type):
+        """Order a parameter that left a package as a new line of its own, never merged into another line, so its tests
+        stay on the samples they were on, on the sample type it was ordered on; when it
+        can no longer be ordered there, as a new line without one for Sales to choose, never given or merged into
+        another sample type. Returns whether the parameter was ordered."""
+        self.ensure_one()
+        product = product.sudo()
+        if not product.sale_ok or not product._customer_can_order():
+            return False
+        orderable = bool(sample_type) and sample_type in product._orderable_sample_types(self.partner_id)
+        line = (
+            self.env[MODEL_SALE_ORDER_LINE]
+            .sudo()
+            .create(
+                {"order_id": self.id, "product_id": product.product_variant_ids[:1].id, "product_uom_qty": quantity}
+            )
+        )
+        if orderable:
+            line.sample_type_id = sample_type
+        elif not sample_type:
+            line._preselect_sample_type()
+        self._catalog_lines()._lock_catalog_price()
+        return True
 
     def _is_portal_draft(self):
         """Whether the order is a cart the customer has not submitted yet."""
@@ -396,9 +424,12 @@ class SaleOrder(models.Model, SaleOrderBase):
             raise UserError(self.env._("A catalog line needs a quantity of at least 1."))
         package._check_chosen_parameters(parameters)
         line = line.sudo()
-        line._set_package_parameters(parameters.sudo())
-        line.product_uom_qty = quantity
-        self._catalog_lines()._lock_catalog_price()
+        # A refusal at any step leaves the cart as it was, so a retry cannot detach a parameter twice.
+        with self.env.cr.savepoint():
+            line._detach_outside_parameters()
+            line._set_package_parameters(parameters.sudo())
+            line.product_uom_qty = quantity
+            self._catalog_lines()._lock_catalog_price()
         return self
 
     def action_submit(self, visitor=None):
@@ -421,21 +452,11 @@ class SaleOrder(models.Model, SaleOrderBase):
         self.ensure_one()
         if not self.env.user.share:
             return
-        problems = []
-        for line in self.sudo()._catalog_lines():
-            sample_type = line.sample_type_id
-            held = line._package_parameter_ids() if line.linked_line_ids else line._own_parameter()
-            blocked = held.filtered(
-                lambda parameter, sample_type=sample_type: (
-                    bool(parameter._order_refusal(sample_type) or not parameter._offered_ways(sample_type))
-                    if sample_type
-                    else not parameter._orderable_on_any()
-                )
-            )
-            if blocked:
-                problems.append(
-                    f"{line.product_id.display_name}: {', '.join(name or '' for name in blocked.mapped('name'))}"
-                )
+        problems = [
+            f"{line.product_id.display_name}: {problem}"
+            for line in self.sudo()._catalog_lines()
+            if (problem := self._customer_line_problem(line))
+        ]
         if problems:
             raise UserError(
                 self.env._(
@@ -444,6 +465,31 @@ class SaleOrder(models.Model, SaleOrderBase):
                     "\n".join(problems),
                 )
             )
+
+    @staticmethod
+    def _customer_line_problem(line):
+        """Why a customer can no longer order the cart line, as the package's refusal, the parameters or sample type
+        that stop it, or the tests that cannot be ordered online; False when it can be ordered."""
+        package = line._package_of()
+        if package:
+            refusal = package._regulation_refusal()
+            if refusal:
+                return refusal
+            outside = line._package_parameter_ids() - package.line_ids.parameter_id
+            if outside:
+                return ", ".join(name or "" for name in outside.mapped("name"))
+            if line.sample_type_id and line.sample_type_id not in package.sample_type_ids:
+                return line.sample_type_id.display_name
+        sample_type = line.sample_type_id
+        held = line._package_parameter_ids() if line.linked_line_ids else line._own_parameter()
+        blocked = held.filtered(
+            lambda parameter: (
+                bool(parameter._order_refusal(sample_type) or not parameter._offered_ways(sample_type))
+                if sample_type
+                else not parameter._orderable_on_any()
+            )
+        )
+        return ", ".join(name or "" for name in blocked.mapped("name")) if blocked else False
 
     def _attach_visitor(self, visitor):
         self.ensure_one()
@@ -558,7 +604,7 @@ class SaleOrder(models.Model, SaleOrderBase):
         if not self.can_reorder():
             raise UserError(self.env._("A draft is changed in the cart, not reordered."))
         omitted = []
-        kept = self.env["sale.order.line"]
+        kept = self.env[MODEL_SALE_ORDER_LINE]
         commands = []
         for line in self._catalog_lines():
             product = line.product_id.product_tmpl_id
@@ -580,7 +626,8 @@ class SaleOrder(models.Model, SaleOrderBase):
             }
         )
         for original, line in zip(kept, draft._catalog_lines(), strict=True):
-            line._repeat(original)
+            omitted += line._repeat(original)
+        draft.reorder_note = self._reorder_note(omitted)
         return draft
 
     def _reorder_note(self, omitted):
@@ -697,10 +744,25 @@ class SaleOrder(models.Model, SaleOrderBase):
         # The latest payment deadline the order allows; False when only the configured days limit it.
         return False
 
+    def _package_regulation(self, lines, position, sample_type):
+        """The one regulation the packages among the lines tested on the sample at the position follow, when it can be
+        chosen today for the sample type; none otherwise, so Sales chooses."""
+        tested = lines.filtered(lambda line: int(line.product_uom_qty) >= position)
+        packages = tested.product_id.product_tmpl_id.sudo().service_package_id
+        regulation = packages.regulation_id
+        if len(regulation) != 1 or any(not package.regulation_id for package in packages):
+            return regulation.browse()
+        try:
+            regulation._check_selectable(sample_type)
+        except ValidationError:
+            return regulation.browse()
+        return regulation
+
     def _assign_samples(self):
         """Give the order as many samples of each sample type as the largest quantity ordered on it, each named after
         the type until Sales names it, and put each line on the first one; a sample's physical state is recorded at
-        handover. Samples beyond that number, or of a sample type no line has any more, are removed."""
+        handover. A new sample takes the regulation of the packages tested on it when they follow one regulation that
+        can be chosen today. Samples beyond that number, or of a sample type no line has any more, are removed."""
         self.ensure_one()
         lines = self._catalog_lines().filtered("sample_type_id")
         samples = self.env[MODEL_ORDER_SAMPLE].sudo()
@@ -721,6 +783,7 @@ class SaleOrder(models.Model, SaleOrderBase):
                         ),
                         "sample_type_id": sample_type.id,
                         "sequence": 10 * number,
+                        "regulation_id": self._package_regulation(typed, number, sample_type).id,
                     }
                 )
             first = existing[:1]

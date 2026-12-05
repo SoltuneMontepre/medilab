@@ -145,7 +145,7 @@ The script stops without writing when the tables are inconsistent, feature and d
 ### F-04 Portal cart, drafts and reorder
 
 - TC-F04-01 Main: A visitor fills a cart without signing in and submits it with their details.
-- TC-F04-02 Rule: A package is ordered whole; reordering creates a draft at current prices and leaves the original unchanged.
+- TC-F04-02 Rule: A package is ordered with the parameters the customer kept, never with a parameter outside it; reordering creates a draft at current prices and leaves the original unchanged.
 - TC-F04-03 Exception: Submitting without an e-mail address is refused.
 
 ### F-05 Order claiming and orders on behalf

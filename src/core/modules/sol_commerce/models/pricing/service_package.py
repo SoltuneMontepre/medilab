@@ -1,8 +1,9 @@
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
+from odoo.tools import format_date, format_list
 
 from odoo.addons.sol_commerce.constants.models import (
     MODEL_PRODUCT_TEMPLATE,
@@ -11,7 +12,15 @@ from odoo.addons.sol_commerce.constants.models import (
     MODEL_TAX,
     MODEL_VND_MIXIN,
 )
-from odoo.addons.sol_laboratory.constants.models import MODEL_ARCHIVE_MIXIN, MODEL_AUDIT_MIXIN, MODEL_PERMISSION_MIXIN
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_ARCHIVE_MIXIN,
+    MODEL_AUDIT_MIXIN,
+    MODEL_PERMISSION_MIXIN,
+    MODEL_REGULATION,
+    MODEL_SAMPLE,
+    MODEL_SAMPLE_TYPE,
+    MODEL_TEST_PARAMETER,
+)
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_service_package as ServicePackageBase
@@ -33,6 +42,24 @@ class ServicePackage(models.Model, ServicePackageBase):
         code = fields.Char(required=True, copy=False, index="trigram")
         # Package name in each language.
         name = fields.Char(required=True, translate=True, index="trigram")
+        # The regulation the package follows: it holds only parameters the regulation limits, and its samples are
+        # compared with it.
+        regulation_id = fields.Many2one(MODEL_REGULATION, required=True, ondelete="restrict", index=True)
+        # The sample types on which the regulation limits every parameter of the package; the package is ordered on
+        # these.
+        sample_type_ids = fields.Many2many(
+            MODEL_SAMPLE_TYPE,
+            "medilab_service_package_sample_type_rel",
+            "package_id",
+            "sample_type_id",
+            string="Sample Types",
+            compute="_compute_sample_type_ids",
+            store=True,
+        )
+        # The parameters the regulation limits, which the package can hold.
+        limited_parameter_ids = fields.Many2many(MODEL_TEST_PARAMETER, compute="_compute_limited_parameter_ids")
+        # Why the package is not sold because of its regulation; empty while the regulation is in force.
+        regulation_notice = fields.Char(compute="_compute_regulation_notice")
         # The sum of the parameters' prices in force today times their quantities, excluding VAT.
         list_price = fields.Monetary(string="Price Today", compute="_compute_list_price", store=True)
         # The tax added to the price on quotations and invoices.
@@ -52,6 +79,93 @@ class ServicePackage(models.Model, ServicePackageBase):
             package.list_price = sum(
                 line.quantity * line.parameter_id.price_ids[:1].list_price for line in package.line_ids
             )
+
+    @api.depends(
+        "regulation_id.limit_ids.parameter_id", "regulation_id.limit_ids.sample_type_id", "line_ids.parameter_id"
+    )
+    def _compute_sample_type_ids(self):
+        for package in self:
+            parameters = package.line_ids.parameter_id
+            limits = package.regulation_id.limit_ids
+            package.sample_type_ids = limits.sample_type_id.filtered(
+                lambda sample_type, parameters=parameters, limits=limits: bool(
+                    parameters
+                    and parameters <= limits.filtered(lambda limit: limit.sample_type_id == sample_type).parameter_id
+                )
+            )
+
+    @api.depends("regulation_id.limit_ids.parameter_id")
+    def _compute_limited_parameter_ids(self):
+        for package in self:
+            package.limited_parameter_ids = package.regulation_id.limit_ids.parameter_id
+
+    @api.depends("regulation_id.active", "regulation_id.valid_from", "regulation_id.valid_until")
+    def _compute_regulation_notice(self):
+        for package in self:
+            package.regulation_notice = package._regulation_refusal()
+
+    def _regulation_refusal(self):
+        """Why the package's regulation keeps it out of the catalog today, or False while the regulation is in force."""
+        self.ensure_one()
+        regulation = self.regulation_id
+        if not regulation:
+            return self.env._("The package follows no regulation, so it is not sold until it has one.")
+        today = self.env[MODEL_SAMPLE]._company_today()
+        if not regulation.active:
+            return self.env._("%s is archived, so the package is not sold.", regulation.code)
+        if regulation.valid_from and regulation.valid_from > today:
+            return self.env._(
+                "%(regulation)s is not in force yet: it applies from %(day)s. The package is not sold until then.",
+                regulation=regulation.code,
+                day=format_date(self.env, regulation.valid_from),
+            )
+        if regulation._expired(today):
+            return self.env._(
+                "%(regulation)s is no longer in force: its last valid day was %(day)s. The package is not sold until "
+                "it follows a regulation in force.",
+                regulation=regulation.code,
+                day=format_date(self.env, regulation.valid_until),
+            )
+        return False
+
+    @api.constrains("regulation_id", "line_ids")
+    def _check_regulation_limits(self):
+        """Refuse a package holding a parameter its regulation does not limit, or one no sample type of the regulation
+        can be ordered on."""
+        for package in self:
+            parameters = package.line_ids.parameter_id
+            if not parameters:
+                continue
+            unlimited = parameters - package.regulation_id.limit_ids.parameter_id
+            if unlimited:
+                raise ValidationError(
+                    self.env._(
+                        "%(regulation)s sets no limit for these parameters, so the package cannot hold them: "
+                        "%(parameters)s",
+                        regulation=package.regulation_id.code,
+                        parameters=format_list(self.env, unlimited.mapped("display_name")),
+                    )
+                )
+            if not package.sample_type_ids:
+                raise ValidationError(
+                    self.env._(
+                        "%s limits these parameters on different sample types, so no sample type covers the whole "
+                        "package.",
+                        package.regulation_id.code,
+                    )
+                )
+            if not any(
+                all(sample_type in parameter.sample_type_ids for parameter in parameters)
+                for sample_type in package.sample_type_ids
+            ):
+                raise ValidationError(
+                    self.env._(
+                        "The laboratory has no way of testing every parameter of the package on a sample type of "
+                        "%(regulation)s (%(sample_types)s).",
+                        regulation=package.regulation_id.code,
+                        sample_types=format_list(self.env, package.sample_type_ids.mapped("display_name")),
+                    )
+                )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -85,10 +199,20 @@ class ServicePackage(models.Model, ServicePackageBase):
         )
 
     def _check_chosen_parameters(self, parameters):
-        """Refuse a choice of parameters for the package that is empty or holds a parameter not for sale."""
+        """Refuse a choice of parameters for the package that is empty, or holds a parameter outside the package or not
+        for sale."""
         self.ensure_one()
         if not parameters:
             raise UserError(self.env._("A package keeps at least one parameter."))
+        outside = parameters - self.line_ids.parameter_id
+        if outside:
+            raise UserError(
+                self.env._(
+                    "These parameters are not in %(package)s; order them on their own: %(parameters)s",
+                    package=self.display_name,
+                    parameters=format_list(self.env, outside.mapped("display_name")),
+                )
+            )
         sold = (
             self.env[MODEL_PRODUCT_TEMPLATE]
             .sudo()

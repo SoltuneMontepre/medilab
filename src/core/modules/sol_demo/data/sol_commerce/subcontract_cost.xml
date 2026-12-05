@@ -4,6 +4,10 @@
         <field name="parameter_method_id" ref="demo_parameter_method_lead_subcontracted" />
         <field name="cost">180000</field>
     </record>
+    <record id="demo_subcontract_cost_arsenic" model="medilab.subcontract.cost">
+        <field name="parameter_method_id" ref="demo_parameter_method_arsenic_subcontracted" />
+        <field name="cost">200000</field>
+    </record>
     <record id="demo_subcontract_cost_chlorpyrifos" model="medilab.subcontract.cost">
         <field name="parameter_method_id" ref="demo_parameter_method_chlorpyrifos_ug" />
         <field name="cost">450000</field>
