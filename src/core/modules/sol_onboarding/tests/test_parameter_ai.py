@@ -1,6 +1,7 @@
 import json
 from datetime import datetime
 from types import SimpleNamespace
+from typing import cast
 from unittest.mock import patch
 
 import requests
@@ -369,7 +370,7 @@ class TestParameterAi(OnboardingCase):
             run = self.collect()
 
         lines = run.staged_record_ids.filtered(lambda record: record.kind == "scope_line")
-        rows = {(dict(line.source_values or {})["test_vi"], line.line_test_name, line.line_limit) for line in lines}
+        rows = {(cast("dict", line.source_values)["test_vi"], line.line_test_name, line.line_limit) for line in lines}
         sent = self.sent_rows(post)
         self.assertGreater(post.call_count, 1)
         self.assertLessEqual(max(len(self.rows_of(call.kwargs)) for call in post.call_args_list), 5)
