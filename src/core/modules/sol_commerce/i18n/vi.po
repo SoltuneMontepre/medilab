@@ -9445,3 +9445,9 @@ msgstr "Chỉ tiêu khác xin đặt riêng từ danh mục."
 #: code:addons/sol_commerce/models/pricing/service_package.py:0
 msgid "The package follows no regulation, so it is not sold until it has one."
 msgstr "Gói chưa theo quy chuẩn nào nên chưa được bán cho đến khi có quy chuẩn."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_line.py:0
+msgid "%(package)s holds parameters that can no longer be ordered with it: %(parameters)s. Remove the package from the cart and add it again."
+msgstr "%(package)s có các chỉ tiêu không còn đặt được cùng gói: %(parameters)s. Hãy xóa gói khỏi giỏ hàng rồi thêm lại."

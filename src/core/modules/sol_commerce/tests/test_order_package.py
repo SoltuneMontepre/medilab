@@ -78,6 +78,43 @@ class TestOrderPackage(OrderCase):
         self.assertEqual(arsenic._orderable_sample_types(draft.partner_id), self.sample_type)
         self.assertFalse(alone.sample_type_id)
 
+    def held_outside(self):
+        """A cart whose package line, saved before packages held only their own parameters, also holds Arsenic."""
+        order = self.cart()
+        order.add_catalog_product(self.package_product, 1)
+        line = self.package_line(order)
+        line.sample_type_id = self.sample_type
+        line._set_package_parameters(self.parameter | self.other | self.arsenic)
+        return order, line
+
+    def test_saving_a_package_keeps_a_parameter_held_outside_it_as_its_own_line(self):
+        order, line = self.held_outside()
+
+        order.change_catalog_package(line, 1, self.parameter | self.other)
+
+        alone = order._catalog_lines().filtered(
+            lambda item: item.product_id.product_tmpl_id.parameter_id == self.arsenic
+        )
+        self.assertEqual(alone.sample_type_id, self.sample_type)
+        self.assertEqual(line._package_parameter_ids(), self.parameter | self.other)
+
+    def test_saving_a_package_is_refused_when_a_parameter_held_outside_it_cannot_be_kept(self):
+        arsenic = self.env[MODEL_PRODUCT_TEMPLATE].search([("parameter_id", "=", self.arsenic.id)])
+        cabbage = self.env[MODEL_SAMPLE_TYPE].create({"name": "Cabbage", "code": "LM-HELD"})
+        for case in ("not for sale", "not on its sample type"):
+            with self.subTest(case), self.env.cr.savepoint(flush=False) as savepoint:
+                order, line = self.held_outside()
+                if case == "not for sale":
+                    arsenic.sale_ok = False
+                else:
+                    line.sample_type_id = cabbage
+
+                with self.assertRaisesRegex(UserError, "Arsenic"):
+                    order.change_catalog_package(line, 1, self.parameter | self.other)
+
+                self.assertIn(self.arsenic, line._package_parameter_ids())
+                savepoint.rollback()
+
     def test_reordering_names_a_package_parameter_it_cannot_order_again(self):
         original = self.make_order([(self.package_product, 1)], status="submitted")
         line = self.package_line(original)
