@@ -127,8 +127,8 @@ class OnboardingStagedRecordMatching(models.Model, OnboardingStagedRecordMatchin
 
     def _find_match(self):
         """The model, id and whether the match is a suggestion; an id of 0 is no match. A sample type or test parameter
-        matches the record with the same name apart from case and spaces; otherwise a name suggests the most similar
-        record."""
+        matches the record with the same name apart from case and spaces, a testing field the record with the very
+        same name; otherwise a name suggests the most similar record."""
         self.ensure_one()
         values = self._effective_values()
         model = KIND_MODELS[self._kind()]
@@ -153,7 +153,7 @@ class OnboardingStagedRecordMatching(models.Model, OnboardingStagedRecordMatchin
         same_sql = (
             SQL(r"lower(btrim(regexp_replace(%s, '\s+', ' ', 'g'))) = %s", name_sql, normalize_name(name))
             if self.kind in FOLDED_NAME_KINDS
-            else SQL("FALSE")
+            else SQL("%s = %s", name_sql, name)
         )
         query = SQL(
             "SELECT id, %(same)s AS same FROM %(table)s WHERE similarity(%(name)s, %(value)s) >= %(threshold)s "

@@ -96,6 +96,12 @@ class TestMatching(OnboardingCase):
         other = self.stage(KIND_SAMPLE_TYPE, name="Không khí xung quanh")
         self.assertEqual((other.record_id, other.match_suggested, other.action), (0, False, "create"))
 
+    def test_a_testing_field_with_the_very_same_name_matches(self):
+        field = self.env[MODEL_TESTING_FIELD].create({"code": "ZZSAMENAME", "name": "Same Name Field"})
+        staged = self.stage(KIND_TESTING_FIELD, name="Same Name Field")
+
+        self.assertEqual((staged.record_id, staged.match_suggested, staged.action), (field.id, False, "link"))
+
     def test_a_match_with_other_values_proposes_an_update(self):
         method = self.lab_method(code="TCVN 9878:2011")
         staged = self.stage(KIND_TESTING_METHOD, code="TCVN 9878:2011", name="A new title", field_key="other")
