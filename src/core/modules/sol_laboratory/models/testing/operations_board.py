@@ -178,7 +178,7 @@ class OperationsBoard(models.AbstractModel, OperationsBoardBase):
         for test in tests:
             booking = test.booking_ids.filtered(lambda item: item.status in OPEN_BOOKING_STATUSES)[:1]
             latest = test.result_ids.sorted("id")[-1:]
-            mine = self.env[MODEL_SAMPLE_TEST].browse(test.id)
+            mine = self.env[MODEL_SAMPLE_TEST].browse(test.ids)
             rows.append(
                 {
                     "id": test.id,

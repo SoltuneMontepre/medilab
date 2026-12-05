@@ -49,7 +49,9 @@ class SampleTestRoute(models.TransientModel, SampleTestRouteBase):
                 .sudo()
                 .search([("parameter_id", "=", test.parameter_id.id), ("department_id", "!=", False)])
             )
-            route.available_method_ids = ways.filtered(lambda way: way._applicability(test.sample_id.sample_type_id))
+            route.available_method_ids = ways.filtered(
+                lambda way: bool(way._applicability(test.sample_id.sample_type_id))
+            )
 
     @api.model
     def _check_routing(self):

@@ -16,6 +16,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PLAN_REVISION,
 )
 from odoo.addons.sol_laboratory.models.testing.machine_booking import SLOT_MINUTES, _round_up, _slot_length
+from odoo.addons.sol_laboratory.services.type_values import value_as
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_machine_booking_push as MachineBookingPushBase
@@ -116,10 +117,11 @@ class MachineBookingPush(models.TransientModel, MachineBookingPushBase):
             length = wizard._urgent_length(booking, machine)
             if not length:
                 continue
-            start = _round_up(wizard.starts_at)
-            overlapping = wizard._day_bookings().filtered(lambda item: item.starts_at < start + length)
+            until = _round_up(value_as(wizard.starts_at, datetime)) + length
+            overlapping = wizard._day_bookings().filtered(lambda item: value_as(item.starts_at, datetime) < until)
             if overlapping:
-                needed = (start + length - min(overlapping.mapped("starts_at"))).total_seconds() / 60
+                first = min(value_as(item.starts_at, datetime) for item in overlapping)
+                needed = (until - first).total_seconds() / 60
                 wizard.shift_minutes = math.ceil(needed / SLOT_MINUTES) * SLOT_MINUTES
 
     @api.depends("booking_id", "machine_id", "starts_at", "shift_minutes")
@@ -180,7 +182,8 @@ class MachineBookingPush(models.TransientModel, MachineBookingPushBase):
         pushed = self._day_bookings()
         moves, problems, planned = [], [], bookings.browse()
         for booking in pushed:
-            new_start, new_end = booking.starts_at + shift, booking.ends_at + shift
+            new_start = value_as(booking.starts_at, datetime) + shift
+            new_end = value_as(booking.ends_at, datetime) + shift
             booking_way = booking._proposed_way()
             due = booking.sample_test_id.due_date
             if booking.is_pinned:
@@ -286,7 +289,7 @@ class MachineBookingPush(models.TransientModel, MachineBookingPushBase):
                 ],
             }
         )
-        mine = self.env[MODEL_PLAN_REVISION].browse(revision.id)
+        mine = self.env[MODEL_PLAN_REVISION].browse(revision.ids)
         if mine.move_ids._of_my_departments().filtered(lambda move: move.status == "proposed"):
             mine.action_approve()
         if revision.status == "proposed":

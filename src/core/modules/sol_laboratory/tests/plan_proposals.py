@@ -1,5 +1,7 @@
 from unittest.mock import patch
 
+from odoo.tests.common import BaseCase
+
 from odoo.addons.sol_laboratory.models.testing.machine_booking_plan import MachineBookingPlan
 
 
@@ -7,7 +9,7 @@ def _reserve_nothing(self, bookings):
     return self.browse()
 
 
-class PlanProposesOnly:
+class PlanProposesOnly(BaseCase):
     """The plan proposes the slots it finds and reserves none, so the head's approval of each proposal is tested."""
 
     @classmethod

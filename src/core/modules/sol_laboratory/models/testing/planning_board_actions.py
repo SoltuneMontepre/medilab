@@ -77,7 +77,7 @@ class PlanningBoardActions(models.AbstractModel, PlanningBoardActionsBase):
         return booking
 
     @api.model
-    def action_book_slot(self, booking_id, machine_id=False, person_id=False, start=False):
+    def action_book_slot(self, booking_id, machine_id=None, person_id=None, start=None):
         """Open Book Machine on the proposed booking with the machine, tester and start dropped on the board."""
         booking = self._planned_booking(booking_id)
         if booking.status != "proposed":
@@ -111,7 +111,7 @@ class PlanningBoardActions(models.AbstractModel, PlanningBoardActionsBase):
             context["default_person_id"] = booking.held_person_id.id
         if start:
             context["default_starts_at"] = start
-        action = self.env[MODEL_MACHINE_BOOKING].browse(booking.id).action_book()
+        action = self.env[MODEL_MACHINE_BOOKING].browse(booking.ids).action_book()
         action["context"] = {**action["context"], **context}
         action["views"] = [(False, "form")]
         return action
@@ -129,7 +129,7 @@ class PlanningBoardActions(models.AbstractModel, PlanningBoardActionsBase):
         )
         if way not in self._ways_out(test.sudo(), booking):
             raise UserError(self.env._("This way out is not open for %s any more.", test.display_name))
-        mine = self.env[MODEL_MACHINE_BOOKING].browse(booking.id)
+        mine = self.env[MODEL_MACHINE_BOOKING].browse(booking.ids)
         if way == "keep":
             return {**mine.action_report_overrun(), "views": [(False, "form")]}
         if way == "reschedule":

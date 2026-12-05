@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from freezegun import freeze_time
 
@@ -8,6 +8,7 @@ from odoo.tests import tagged
 from .cross_department_case import CrossDepartmentCase
 from .scheduling_case import MONDAY, SchedulingCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING_PUSH, MODEL_PLAN_REVISION
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 
 @freeze_time(MONDAY)
@@ -29,7 +30,7 @@ class TestBookingPush(SchedulingCase):
         self.testing_task(self.second, self.other_tester)
         self.first_booking = self.live(self.test)
         self.second_booking = self.live(self.second)
-        self.start = self.first_booking.starts_at
+        self.start = assert_instance(self.first_booking.starts_at, datetime)
         self.urgent = self.new_test(due_date=self.start + timedelta(minutes=50))
         self.urgent.sudo().write({"marked_urgent": True, "urgent_reason": "Outbreak"})
         self.testing_task(self.urgent, self.head)
@@ -51,7 +52,8 @@ class TestBookingPush(SchedulingCase):
         dialog = self.dialog()
         self.assertEqual(dialog.shift_minutes, 45)
         self.assertTrue(dialog.feasible)
-        first_end, second_start = self.first_booking.ends_at, self.second_booking.starts_at
+        first_end = assert_instance(self.first_booking.ends_at, datetime)
+        second_start = assert_instance(self.second_booking.starts_at, datetime)
 
         dialog.action_request()
 
@@ -64,11 +66,11 @@ class TestBookingPush(SchedulingCase):
         self.assertEqual(revision.status, "applied")
 
     def test_a_push_back_that_would_make_a_booking_late_asks_nothing(self):
-        self.second.due_date = self.second_booking.ends_at + timedelta(minutes=10)
+        self.second.due_date = assert_instance(self.second_booking.ends_at, datetime) + timedelta(minutes=10)
         dialog = self.dialog()
 
         self.assertFalse(dialog.feasible)
-        self.assertIn(self.second_booking.display_name, dialog.preview)
+        self.assertIn(self.second_booking.display_name, assert_instance(dialog.preview, str))
         with self.assertRaises(UserError):
             dialog.action_request()
         self.assertFalse(self.env[MODEL_PLAN_REVISION].search([("kind", "=", "push_back")]))
@@ -77,7 +79,7 @@ class TestBookingPush(SchedulingCase):
         dialog = self.dialog(shift_minutes=15)
 
         self.assertFalse(dialog.feasible)
-        self.assertIn(self.live(self.urgent).display_name, dialog.preview)
+        self.assertIn(self.live(self.urgent).display_name, assert_instance(dialog.preview, str))
 
     def test_only_urgent_work_pushes_back_the_day(self):
         self.urgent.sudo().marked_urgent = False
@@ -108,7 +110,8 @@ class TestBookingPushAcrossDepartments(CrossDepartmentCase):
     def test_the_other_head_allows_the_push_back_before_anything_moves(self):
         self.testing_task(self.test, self.tester)
         first = self.live(self.test)
-        start = first.starts_at
+        start = assert_instance(first.starts_at, datetime)
+        first_end = assert_instance(first.ends_at, datetime)
         other = self.new_test(way=self.microbiology_way)
         self.authorize(self.microbiology_head, self.parameter)
         self.testing_task(other, self.microbiology_head, department=self.microbiology)
@@ -118,11 +121,11 @@ class TestBookingPushAcrossDepartments(CrossDepartmentCase):
                 "status": "scheduled",
                 "machine_id": self.fast.id,
                 "method_id": first.method_id.id,
-                "starts_at": first.ends_at,
-                "ends_at": first.ends_at + (first.ends_at - first.starts_at),
+                "starts_at": first_end,
+                "ends_at": first_end + (first_end - start),
             }
         )
-        their_start = theirs.starts_at
+        their_start = assert_instance(theirs.starts_at, datetime)
         urgent = self.new_test(due_date=start + timedelta(minutes=50))
         urgent.sudo().write({"marked_urgent": True, "urgent_reason": "Outbreak"})
         self.testing_task(urgent, self.head)

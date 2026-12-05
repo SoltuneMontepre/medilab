@@ -17,6 +17,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLE_TYPE,
     MODEL_SUBCONTRACTOR,
 )
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 LATER = MONDAY + timedelta(hours=2)
 
@@ -179,7 +180,7 @@ class TestPlanningBoard(SchedulingCase):
         self.env.cr.execute("UPDATE medilab_sample_test SET accepted_method_id = NULL WHERE id = %s", [test.id])
         test.invalidate_recordset(["accepted_method_id"])
 
-        rows = self.board(lab_head).get_planning_data()["unrouted"]
+        rows = assert_instance(self.board(lab_head).get_planning_data()["unrouted"], list)
 
         self.assertIn(test.id, [row["id"] for row in rows])
         route = (
@@ -206,7 +207,7 @@ class TestPlanningBoard(SchedulingCase):
         self.assertIn(row["attention"], ("no_slot", "tester_not_free"))
         self.assertIn("due_date", row["ways_out"])
         self.assertIn("book", row["ways_out"])
-        action = self.board(self.head).action_way_out(test.id, "due_date")
+        action = assert_instance(self.board(self.head).action_way_out(test.id, "due_date"), dict)
         self.assertEqual(action["context"]["default_sample_test_id"], test.id)
 
     def test_a_way_out_the_head_may_not_take_is_refused(self):

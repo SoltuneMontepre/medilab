@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
@@ -20,6 +20,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TASK,
 )
 from odoo.addons.sol_laboratory.constants.tasks import FINAL_STATUSES
+from odoo.addons.sol_laboratory.services.type_values import value_as
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_planning_board as PlanningBoardBase
@@ -53,7 +54,7 @@ class PlanningBoard(models.AbstractModel, PlanningBoardBase):
             return {"allowed": False}
         department = self._planning_department(department_id, departments)
         today = self.env[MODEL_SAMPLE]._company_today()
-        first = fields.Date.to_date(start) if start else today
+        first = value_as(fields.Date.to_date(start), date) if start else today
         first = min(max(first, today - timedelta(days=HISTORY_DAYS)), today + timedelta(days=HORIZON_DAYS - 1))
         days = max(1, min(int(days or 1), HORIZON_DAYS))
         window_start = self.env[MODEL_SAMPLE]._company_datetime(first, 0)
@@ -134,7 +135,7 @@ class PlanningBoard(models.AbstractModel, PlanningBoardBase):
         )
         rows = []
         for revision in revisions:
-            mine = self.env[MODEL_PLAN_REVISION].browse(revision.id).move_ids._of_my_departments()
+            mine = self.env[MODEL_PLAN_REVISION].browse(revision.ids).move_ids._of_my_departments()
             rows.append(
                 {
                     "id": revision.id,
@@ -159,7 +160,7 @@ class PlanningBoard(models.AbstractModel, PlanningBoardBase):
     def _planning_department(self, department_id, departments=None):
         departments = self._planning_departments() if departments is None else departments
         if department_id:
-            department = departments.filtered(lambda item: item.id == int(department_id))
+            department = departments.filtered(lambda item: bool(item.id == int(department_id)))
             if not department:
                 raise AccessError(self.env._("You do not plan this department."))
             return department

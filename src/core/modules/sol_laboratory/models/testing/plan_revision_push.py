@@ -41,7 +41,7 @@ class PlanRevisionPush(models.Model, PlanRevisionPushBase):
     def _after_moves(self):
         """Once the day is pushed back, the urgent booking takes the slot it made free and is reserved."""
         super()._after_moves()
-        for revision in self.sudo().filtered(lambda item: item.kind == "push_back" and item.urgent_booking_id):
+        for revision in self.sudo().filtered(lambda item: item.kind == "push_back" and bool(item.urgent_booking_id)):
             booking = revision.urgent_booking_id
             booking._propose(revision.urgent_starts_at, revision.urgent_machine_id)
             booking.action_approve()

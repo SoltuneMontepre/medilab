@@ -1,12 +1,9 @@
-from datetime import UTC, timedelta
+from datetime import timedelta
 from typing import TYPE_CHECKING
-
-import pytz
-from babel.dates import format_date, format_time
 
 from odoo import api, fields, models
 from odoo.fields import Domain
-from odoo.tools.misc import babel_locale_parse
+from odoo.tools import format_datetime
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE,
@@ -87,11 +84,7 @@ class MachineBookingBookPreview(models.TransientModel, MachineBookingBookBase):
             return ""
         if booking.status != "scheduled":
             return self.env._("Needs your head's approval.")
-        moment = booking.starts_at.replace(tzinfo=UTC).astimezone(pytz.timezone(self.env.company.tz or "UTC"))
-        locale = babel_locale_parse(self.env.lang or "en_US")
-        kept = locale.datetime_formats["medium"].format(
-            format_time(moment, "short", locale=locale), format_date(moment, "medium", locale=locale)
-        )
+        kept = format_datetime(self.env, booking.starts_at, tz=self.env.company.tz or "UTC", dt_format="short")
         return self.env._("Needs your head's approval. You keep %s until then.", kept)
 
     def _incomplete_message(self, person, start, length, way):
