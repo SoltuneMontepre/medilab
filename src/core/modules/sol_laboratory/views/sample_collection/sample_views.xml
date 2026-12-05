@@ -52,6 +52,7 @@
                         type="object"
                         string="Reject"
                         class="btn-danger"
+                        confirm="Reject this unusable sample and cancel its tests? This cannot be undone."
                         invisible="receipt_notice or status != 'expected' or condition != 'unusable'"
                         groups="sol_laboratory.group_permission_sample_edit_all,sol_laboratory.group_permission_sample_handover_create_all"
                     />
@@ -68,6 +69,7 @@
                         type="object"
                         string="Receive More"
                         class="btn-primary"
+                        confirm="Confirm that sufficient sample has been received?"
                         invisible="receipt_notice or status != 'on_hold'"
                         groups="sol_laboratory.group_permission_sample_edit_all,sol_laboratory.group_permission_sample_handover_create_all"
                     />
@@ -156,7 +158,8 @@
                     <group>
                         <group>
                             <field name="agreed_on_order" invisible="1" />
-                            <field name="request_id" readonly="agreed_on_order" />
+                            <field name="request_id" readonly="agreed_on_order" groups="sol_laboratory.group_permission_test_request_read_all" />
+                            <field name="request_id" readonly="1" options="{'no_open': True}" groups="!sol_laboratory.group_permission_test_request_read_all" />
                             <field name="customer_sample_name" readonly="agreed_on_order" />
                             <field name="sample_type_id" readonly="agreed_on_order" />
                             <field name="physical_state" required="status == 'expected'" />
@@ -201,12 +204,12 @@
                                 required="status == 'expected' and condition == 'unusable'"
                                 invisible="status == 'expected' and condition not in ('unusable', 'insufficient')"
                             />
+                        </group>
+                        <group>
                             <field name="sample_form" placeholder="e.g. whole bottle" />
                             <field name="container_type" placeholder="e.g. 1 L glass bottle" />
-                        </group>
-                        <group invisible="not recollection_requested_at">
-                            <field name="recollection_requested_at" />
-                            <field name="recollection_requested_by_id" />
+                            <field name="recollection_requested_at" invisible="not recollection_requested_at" />
+                            <field name="recollection_requested_by_id" invisible="not recollection_requested_at" />
                         </group>
                     </group>
                     <group
@@ -391,7 +394,7 @@
                                         <div class="text-muted">
                                             <field name="action" />
                                             ·
-                                            <field name="document_model" />
+                                            <field name="document_name" />
                                         </div>
                                         <field name="change_ids" widget="many2many_tags" />
                                         <field name="note" class="text-muted" />

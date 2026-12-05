@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools import human_size
 
 from odoo.addons.sol_laboratory.constants.laboratory_files import (
     CONFLICT,
@@ -89,6 +90,8 @@ class LaboratoryFileVersion(models.Model, LaboratoryFileVersionBase):
         )
         # Size of the content in bytes, as the server computed it.
         size = BigInteger(required=True, readonly=True)
+        # Human-readable size of the content, such as "5.16 Kb".
+        size_display = fields.Char(string="Size", compute="_compute_size_display")
         # SHA-256 of the content, in hexadecimal, as the server computed it.
         sha256 = fields.Char(string="SHA-256", required=True, readonly=True)
         # The verified content the version holds; retention removal clears it without removing the version history.
@@ -111,6 +114,11 @@ class LaboratoryFileVersion(models.Model, LaboratoryFileVersionBase):
         "CHECK(sha256 ~ '^[0-9a-f]{64}$')", "A version's SHA-256 is 64 lowercase hexadecimal digits."
     )
     _size_positive = models.Constraint("CHECK(size >= 0)", "A version's size cannot be negative.")
+
+    @api.depends("size")
+    def _compute_size_display(self):
+        for version in self:
+            version.size_display = human_size(version.size) if version.size is not False else False
 
     @api.depends("file_id.path", "number")
     def _compute_display_name(self):

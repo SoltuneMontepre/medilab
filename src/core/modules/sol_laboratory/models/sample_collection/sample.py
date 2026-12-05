@@ -408,6 +408,9 @@ class Sample(models.Model, SampleBase):
             lambda sample: sample.status in ("received", "in_department", "testing", "awaiting_approval", "completed")
         ):
             tests = sample.test_ids.filtered(lambda test: test.status != "cancelled")
+            if sample.test_ids and not tests:
+                sample.status = "cancelled"
+                continue
             status = _progress(tests.mapped("status"), "result_entered", "approved")
             if status and status != sample.status:
                 sample.status = status
@@ -489,6 +492,8 @@ class Sample(models.Model, SampleBase):
             self._record_receipt()
         elif condition == "insufficient":
             self._tell_department_heads()
+        elif condition == "unusable":
+            self.sudo().test_ids._cancel()
 
     def _record_receipt(self):
         """Record who received the samples and when, the first time they arrive in good condition; their requests and
@@ -519,7 +524,7 @@ class Sample(models.Model, SampleBase):
             raise UserError(self.env._("Only a sample on hold can receive more sample."))
         if not quantity:
             raise UserError(self.env._("Enter the amount received."))
-        vals = {"status": "received", "received_quantity": quantity}
+        vals = {"status": "received", "received_quantity": quantity, "condition": "good", "condition_note": False}
         if storage_location is not None:
             vals["storage_location"] = storage_location
         self._write_receipt(vals)

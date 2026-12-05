@@ -470,6 +470,12 @@
     @include ml-input-box;
   }
 
+  select.form-select,
+  .o_field_widget select.o_input {
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
   .oe_title {
     .o_input,
     input,
@@ -939,6 +945,10 @@
     }
 
     .o_statusbar_secondary_actions {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.375rem;
       padding-left: 0.75rem;
       margin-left: 0.25rem;
       border-left: 1px solid $ml-border;
@@ -947,6 +957,10 @@
         padding-left: 0;
         margin-left: 0;
         border-left: none;
+      }
+
+      &:not(:has(.btn:not(.o_invisible_modifier))) {
+        display: none;
       }
     }
 
@@ -1480,6 +1494,7 @@
   flex: 1 1 auto !important;
   min-width: 0;
   max-width: 40rem;
+  overflow: hidden;
 }
 
 .o_control_panel .o_searchview,

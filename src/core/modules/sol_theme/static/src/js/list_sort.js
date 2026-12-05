@@ -3,6 +3,7 @@ import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { _t } from "@web/core/l10n/translation";
 import { evaluateBooleanExpr } from "@web/core/py_js/py";
+import { registry } from "@web/core/registry";
 import { patch } from "@web/core/utils/patch";
 import { ListController } from "@web/views/list/list_controller";
 
@@ -186,10 +187,32 @@ export class ListSortMenu extends Component {
     }
 }
 
-ListController.components = {
-    ...ListController.components,
-    ListSortMenu,
-};
+function registerListSortComponent(controller) {
+    if (controller?.components && !controller.components.ListSortMenu) {
+        controller.components = {
+            ...controller.components,
+            ListSortMenu,
+        };
+    }
+}
+
+registerListSortComponent(ListController);
+
+const viewRegistry = registry.category("views");
+for (const [, view] of viewRegistry.getEntries()) {
+    if (view?.Controller?.prototype instanceof ListController || view?.Controller === ListController) {
+        registerListSortComponent(view.Controller);
+    }
+}
+viewRegistry.addEventListener("UPDATE", ({ detail }) => {
+    const controller = detail?.value?.Controller;
+    if (
+        detail?.operation === "add" &&
+        (controller?.prototype instanceof ListController || controller === ListController)
+    ) {
+        registerListSortComponent(controller);
+    }
+});
 
 patch(ListController.prototype, {
     get modelParams() {

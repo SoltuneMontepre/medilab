@@ -52,73 +52,82 @@
                 <header>
                     <field name="can_book" invisible="1" />
                     <field name="can_propose" invisible="1" />
-                    <button name="action_start" type="object" string="Start" class="btn-primary" invisible="status != 'scheduled'" />
-                    <button name="action_done" type="object" string="Done" class="btn-primary" invisible="status != 'in_progress'" />
-                    <button
-                        name="action_book"
-                        type="object"
-                        string="Book Machine"
-                        invisible="status not in ('proposed', 'scheduled') or not (can_book or can_propose)"
-                    />
-                    <button
-                        name="action_return_to_plan"
-                        type="object"
-                        string="Return to Plan"
-                        class="btn-secondary"
-                        invisible="status != 'proposed' or not is_pinned"
-                    />
-                    <button name="action_reschedule" type="object" string="Reschedule" class="btn-secondary" invisible="not is_missed" />
                     <field name="can_report_overrun" invisible="1" />
                     <field name="can_review_overrun" invisible="1" />
-                    <button
-                        name="action_accept_overrun_estimate"
-                        type="object"
-                        string="Accept Estimate"
-                        class="btn-success"
-                        invisible="not can_review_overrun or overrun_state != 'awaiting_review' or not estimated_end"
-                    />
-                    <button
-                        name="action_report_overrun"
-                        type="object"
-                        string="Report Overrun"
-                        class="btn-secondary"
-                        invisible="not can_report_overrun or can_review_overrun"
-                    />
-                    <button
-                        name="action_report_overrun"
-                        type="object"
-                        string="Set Estimate"
-                        class="btn-secondary"
-                        invisible="not can_review_overrun"
-                    />
-                    <button
-                        name="action_cancel"
-                        type="object"
-                        string="Cancel Booking"
-                        class="btn-danger"
-                        confirm="Cancel this booking? Its sample test goes back to the plan to be booked again."
-                        invisible="status != 'scheduled'"
-                    />
                     <field name="has_move_request" invisible="1" />
-                    <button
-                        name="action_approve_move"
-                        type="object"
-                        string="Approve Move"
-                        class="btn-primary"
-                        invisible="not has_move_request or not can_book"
-                    />
-                    <button
-                        name="action_refuse_move"
-                        type="object"
-                        string="Refuse Move"
-                        invisible="not has_move_request or not can_book"
-                    />
-                    <button
-                        name="action_refuse_move"
-                        type="object"
-                        string="Take Back Move"
-                        invisible="not has_move_request or not can_propose"
-                    />
+                    <button name="action_start" type="object" string="Start" class="btn-primary" invisible="status != 'scheduled'" />
+                    <button name="action_done" type="object" string="Done" class="btn-primary" invisible="status != 'in_progress'" />
+                    <div class="o_statusbar_secondary_actions">
+                        <button
+                            name="action_book"
+                            type="object"
+                            string="Book Machine"
+                            invisible="status not in ('proposed', 'scheduled') or not (can_book or can_propose)"
+                        />
+                        <button
+                            name="action_return_to_plan"
+                            type="object"
+                            string="Return to Plan"
+                            class="btn-secondary"
+                            invisible="status != 'proposed' or not is_pinned"
+                        />
+                        <button name="action_reschedule" type="object" string="Reschedule" class="btn-secondary" invisible="not is_missed" />
+                        <button
+                            name="action_cancel"
+                            type="object"
+                            string="Cancel Booking"
+                            class="btn-danger"
+                            confirm="Cancel this booking? Its sample test goes back to the plan to be booked again."
+                            invisible="status != 'scheduled'"
+                        />
+                    </div>
+                    <div class="o_statusbar_secondary_actions">
+                        <button
+                            name="action_approve_move"
+                            type="object"
+                            string="Approve Move"
+                            class="btn-success"
+                            invisible="not has_move_request or not can_book"
+                        />
+                        <button
+                            name="action_refuse_move"
+                            type="object"
+                            string="Refuse Move"
+                            class="btn-danger"
+                            confirm="Refuse this move request and keep the current booking slot?"
+                            invisible="not has_move_request or not can_book"
+                        />
+                        <button
+                            name="action_refuse_move"
+                            type="object"
+                            string="Take Back Move"
+                            class="btn-secondary"
+                            invisible="not has_move_request or not can_propose"
+                        />
+                    </div>
+                    <div class="o_statusbar_secondary_actions">
+                        <button
+                            name="action_accept_overrun_estimate"
+                            type="object"
+                            string="Accept Estimate"
+                            class="btn-success"
+                            invisible="not can_review_overrun or overrun_state != 'awaiting_review' or not estimated_end"
+                        />
+                        <button
+                            name="action_report_overrun"
+                            type="object"
+                            string="Report Overrun"
+                            class="btn-secondary"
+                            invisible="not can_report_overrun or can_review_overrun"
+                        />
+                        <button
+                            name="action_report_overrun"
+                            type="object"
+                            string="Set Estimate"
+                            class="btn-secondary"
+                            invisible="not can_review_overrun"
+                        />
+                    </div>
                     <field name="status" widget="statusbar" statusbar_visible="proposed,scheduled,in_progress,done" />
                 </header>
                 <sheet>
