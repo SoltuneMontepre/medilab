@@ -55,6 +55,16 @@ class TestLegalRecordFile(TransactionCase):
                 ):
                     record.document_file = BinaryBytes(content)
 
+    def test_a_checksum_a_caller_sends_is_ignored(self):
+        record = self.records[0]
+        record.write({"document_file": BinaryBytes(_pdf("Issued")), "document_filename": "document.pdf"})
+        checksum = record.document_checksum
+
+        record.write({"document_checksum": "incorrect"})
+        record.with_context(medilab_document_checksum=True).write({"document_checksum": "incorrect"})
+
+        self.assertEqual(record.document_checksum, checksum)
+
     def test_replacing_the_pdf_under_the_same_name_is_noted_in_the_history(self):
         for record in self.records:
             with self.subTest(record._name):
