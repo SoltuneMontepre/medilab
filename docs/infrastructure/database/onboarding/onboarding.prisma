@@ -101,8 +101,6 @@ model OnboardingRun {
   started_at      DateTime?                @db.Timestamp(6)
   /// Time the run ended.
   ended_at        DateTime?                @db.Timestamp(6)
-  /// Pages the run fetched.
-  page_count      Int                      @default(0)
   /// Pages the run skipped, for robots.txt, another host, not HTTPS, too many redirects, a refused content type or size, a PDF without text, or the source turned off; pages over the page limit are logged, not counted.
   skipped_count   Int                      @default(0)
   /// Records the run staged.

@@ -91,8 +91,6 @@ class OnboardingRun(models.Model, OnboardingRunBase):
         started_at = fields.Datetime(string="Started At", copy=False)
         # Time the run ended.
         ended_at = fields.Datetime(string="Ended At", copy=False)
-        # Pages the run fetched.
-        page_count = fields.Integer(string="Pages Fetched", default=0, copy=False)
         # Pages the run skipped, for robots.txt, another host, not HTTPS, too many redirects, a refused content type or size, a
         # PDF without text, or the source turned off; pages over the page limit are logged, not counted.
         skipped_count = fields.Integer(string="Pages Skipped", default=0, copy=False)

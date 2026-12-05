@@ -180,7 +180,6 @@ class OnboardingRunCrawl(models.Model, OnboardingRunCrawlBase):
                 )
             )
         return {
-            "page_count": len(run.snapshot_ids),
             "skipped_count": len(items.filtered(lambda item: "skipped" in _payload(item))),
             "staged_count": len(run.staged_record_ids),
             "log": "\n".join(lines),

@@ -793,7 +793,6 @@ msgstr "Bản lưu trang"
 #. module: sol_onboarding
 #. odoo-javascript
 #: code:addons/sol_onboarding/static/src/run_progress/run_progress.js:0
-#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_run__page_count
 msgid "Pages Fetched"
 msgstr "Trang đã lấy"
 

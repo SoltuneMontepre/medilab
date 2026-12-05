@@ -7,7 +7,6 @@
         <field name="requested_by_id" ref="demo_res_users_administrator" />
         <field name="started_at" eval="(DateTime.now() - timedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="ended_at" eval="(DateTime.now() - timedelta(days=5, minutes=-4)).strftime('%Y-%m-%d %H:%M:%S')" />
-        <field name="page_count">3</field>
         <field name="skipped_count">1</field>
         <field name="staged_count">21</field>
         <field name="log">fetched https://www.boa.gov.vn/vi/timkiem/tochuc/9901
@@ -27,7 +26,6 @@ Way of Testing: 3</field>
         <field name="requested_by_id" ref="demo_res_users_administrator" />
         <field name="started_at" eval="(DateTime.now() - timedelta(days=6)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="ended_at" eval="(DateTime.now() - timedelta(days=6, minutes=-40)).strftime('%Y-%m-%d %H:%M:%S')" />
-        <field name="page_count">1</field>
         <field name="skipped_count">0</field>
         <field name="staged_count">6</field>
         <field name="log">fetched https://www.boa.gov.vn/vi/timkiem/tochuc/9901
@@ -45,7 +43,6 @@ Way of Testing: 1</field>
         <field name="requested_by_id" ref="demo_res_users_administrator" />
         <field name="started_at" eval="(DateTime.now() - timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="ended_at" eval="(DateTime.now() - timedelta(days=1, minutes=-2)).strftime('%Y-%m-%d %H:%M:%S')" />
-        <field name="page_count">1</field>
         <field name="skipped_count">0</field>
         <field name="staged_count">4</field>
         <field name="log">fetched https://www.boa.gov.vn/en/search/scope/cosmetics
