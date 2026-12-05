@@ -50,10 +50,13 @@ class AiUnavailable(Exception):
     """The AI gave no usable answer; the message says why in a few words and never holds the key."""
 
 
-def refine_parameters(api_key: str, rows: list[dict], catalog: list[str]) -> dict[str, list[ParameterName]]:
+def refine_parameters(
+    api_key: str, rows: list[dict], catalog: list[str], timeout: float = AI_TIMEOUT_SECONDS
+) -> dict[str, list[ParameterName]]:
     """The parameters Claude names for each row, by its key. A row is {"key", "test_vi", "test_en", "limit", "rules"},
     its rules the {"name_en", "name_vi"} they suggest; the catalog is the English names of the test parameters that
-    exist. Raises AiUnavailable on any failure."""
+    exist. Connecting and waiting for the answer take at most timeout seconds each. Raises AiUnavailable on any
+    failure."""
     body = {
         "model": AI_MODEL,
         "max_tokens": AI_MAX_TOKENS,
@@ -71,7 +74,7 @@ def refine_parameters(api_key: str, rows: list[dict], catalog: list[str]) -> dic
         "content-type": "application/json",
     }
     try:
-        response = requests.post(AI_URL, headers=headers, json=body, timeout=AI_TIMEOUT_SECONDS)
+        response = requests.post(AI_URL, headers=headers, json=body, timeout=timeout)
     except (requests.RequestException, UnicodeError) as error:
         # A request error can carry the headers, so only its class is kept.
         raise AiUnavailable(type(error).__name__) from None

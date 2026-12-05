@@ -13,6 +13,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_ENTRY,
     MODEL_PARAMETER_GROUP,
     MODEL_RES_CONFIG_SETTINGS,
+    MODEL_SCHEDULED_JOB,
     MODEL_TEST_PARAMETER,
 )
 from odoo.addons.sol_onboarding.constants.models import (
@@ -173,6 +174,11 @@ class TestParameterAi(OnboardingCase):
         links = tuple((KIND_TEST_PARAMETER, name) for name in parameters)
         return StagedValues(KIND_SCOPE_LINE, key, values, "en_US", links=links, suggested_by="rules" if links else None)
 
+    def refine(self, created):
+        """Refine the scope lines among the records as the AI's item of their page does, and return its notes."""
+        lines = created._ai_lines()
+        return lines._apply_ai(*lines._ask_ai())
+
     def lab_parameter(self, name):
         group = self.env[MODEL_PARAMETER_GROUP].create({"name": f"{name} group"})
         return self.env[MODEL_TEST_PARAMETER].create({"name": name, "group_ids": group.ids, "main_group_id": group.id})
@@ -234,6 +240,50 @@ class TestParameterAi(OnboardingCase):
         self.assertIn(row["key"], lines.mapped("external_key"))
         self.assertEqual(row["rules"], named(("Freezing point", "Nhiệt độ kết tinh")))
 
+    def test_the_page_is_staged_before_the_ai_refines_it_in_an_item_of_its_own(self):
+        self.set_key()
+        post = self.answering(
+            lambda row: named(("Freezing point", "Điểm kết tinh")) if row["test_en"] == FREEZING else None
+        )
+        job = self.env[MODEL_SCHEDULED_JOB]._by_key(CRAWL_JOB)
+        file = BinaryBytes(recorded(FILE), filename=FILE)
+        run = self.env[MODEL_ONBOARDING_RUN].with_user(self.admin).create({"scope_file": file, "scope_filename": FILE})
+        run.action_start()
+        run = run.sudo()
+
+        job._run_batch()
+
+        # The file's item staged its lines and queued the AI's; the AI is not asked in the batch that staged them.
+        post.assert_not_called()
+        [snapshot] = run.snapshot_ids
+        ai_item = run._crawl_items().filtered(lambda item: item.item_key == f"{run.id}:ai:{snapshot.id}")
+        self.assertEqual((ai_item.status, ai_item.payload), ("pending", {"ai": snapshot.id}))
+        self.assertEqual(run.state, "running")
+        self.assertEqual({line.suggested_by for line in self.lines(run, FREEZING)}, {"rules"})
+
+        self.run_until_settled(CRAWL_JOB)
+
+        self.assertEqual((ai_item.status, run.state), ("done", "done"))
+        self.assertTrue(post.called)
+        self.assertEqual({line.suggested_by for line in self.lines(run, FREEZING)}, {"ai"})
+        self.assertIn("AI suggestions: 2 scope lines", run.log)
+        self.assertNotIn(f"fetched ai:{snapshot.id}", run.log)
+
+    def test_a_run_cancelled_before_the_ai_answers_sends_nothing(self):
+        self.set_key()
+        post = self.post_with(AssertionError("a cancelled run sends nothing"))
+        file = BinaryBytes(recorded(FILE), filename=FILE)
+        run = self.env[MODEL_ONBOARDING_RUN].with_user(self.admin).create({"scope_file": file, "scope_filename": FILE})
+        run.action_start()
+        self.env[MODEL_SCHEDULED_JOB]._by_key(CRAWL_JOB)._run_batch()
+
+        run.action_cancel()
+        self.run_until_settled(CRAWL_JOB)
+
+        post.assert_not_called()
+        self.assertEqual(run.sudo()._crawl_items().mapped("status"), ["done", "cancelled"])
+        self.assert_rules_kept(run.sudo())
+
     def test_no_key_no_call(self):
         post = self.post_with(AssertionError("no key, no call"))
         self.assertFalse(self.env["ir.config_parameter"].sudo().get_str(AI_KEY_PARAMETER))
@@ -243,6 +293,7 @@ class TestParameterAi(OnboardingCase):
         post.assert_not_called()
         self.assert_rules_kept(run)
         self.assertNotIn("AI suggestions", run.log or "")
+        self.assertNotIn(":ai:", " ".join(run._crawl_items().mapped("item_key")))
 
     def test_timeout_keeps_the_rules(self):
         self.set_key()
@@ -354,7 +405,7 @@ class TestParameterAi(OnboardingCase):
         post = self.answering(lambda _row: named(("Gamma", "Gam")))
 
         created = self.stage(self.line("K1", "Test one", "2", "alpha"), self.line("K3", "Test three", "", "alpha"))
-        notes = created._refine_with_ai()
+        notes = self.refine(created)
 
         [carrying] = created.filtered(lambda record: record.external_key == "K1")
         self.assertEqual(old.state, "superseded")
@@ -393,7 +444,7 @@ class TestParameterAi(OnboardingCase):
         )
         self.answering(lambda row: named(("Gamma", "Gam")) if row["key"] in ("K1", "K2") else None)
 
-        created._refine_with_ai()
+        self.refine(created)
 
         solo, shared = (created.filtered(lambda record: record.external_key == key) for key in ("solo", "shared"))
         self.assertEqual((solo.state, solo.reject_reason), ("rejected", REPLACED))
@@ -410,7 +461,7 @@ class TestParameterAi(OnboardingCase):
         staged.write({"record_model": False, "record_id": 0})
         self.answering(lambda _row: named(("ZYXWV PARAMETER", "Thông số")))
 
-        created._refine_with_ai()
+        self.refine(created)
 
         self.assertEqual((staged.suggested_by, staged.state), ("ai", "to_review"))
         self.assertEqual(staged.source_values, {"name": "ZYXWV PARAMETER", "name_vi": "Thông số"})
@@ -427,7 +478,7 @@ class TestParameterAi(OnboardingCase):
         first, second = created.filtered(lambda record: record.kind == "scope_line").sorted("external_key")
         self.answering(lambda row: named(("Alpha", "Anpha")) if row["key"] == "K1" else None)
 
-        created._refine_with_ai()
+        self.refine(created)
 
         self.assertEqual(
             (rules.source_values, rules.suggested_by, rules.state),
@@ -455,8 +506,9 @@ class TestParameterAi(OnboardingCase):
         with patch(BATCH_ROWS, 2), patch(CLOCK, side_effect=lambda: now[0]):
             run = self.collect()
 
-        # The first batch starts at once, the second at 50 s, and the third finds 100 s of the 90 s spent.
-        self.assertEqual(post.call_count, 2)
+        # The first batch starts at once, the second at 50 s with 40 s left to wait, and the third finds 100 s of the
+        # 90 s spent.
+        self.assertEqual([call.kwargs["timeout"] for call in post.call_args_list], [60, 40])
         sent = {row["test_en"] for row in self.sent_rows(post)}
         lines = run.staged_record_ids.filtered(lambda record: record.kind == "scope_line")
         self.assertEqual({line.suggested_by for line in lines if line.line_test_name in sent}, {"ai"})

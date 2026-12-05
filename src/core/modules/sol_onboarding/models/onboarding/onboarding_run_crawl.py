@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 
 from odoo import api, models
 
+from odoo.addons.sol_laboratory.constants.models import MODEL_SCHEDULED_JOB
 from odoo.addons.sol_onboarding.constants.models import (
     MODEL_ONBOARDING_RUN,
     MODEL_ONBOARDING_SNAPSHOT,
@@ -10,12 +11,15 @@ from odoo.addons.sol_onboarding.constants.models import (
     MODEL_ONBOARDING_STAGED_RECORD,
 )
 from odoo.addons.sol_onboarding.constants.onboarding import (
+    CRAWL_JOB,
     ITEM_DONE,
     ITEM_FAILED,
     ITEMS_OPEN,
+    KIND_SCOPE_LINE,
     RUN_DONE,
     RUN_FAILED,
     RUN_RUNNING,
+    STAGED_TO_REVIEW,
 )
 from odoo.addons.sol_onboarding.services.adapters.base import Parsed
 from odoo.addons.sol_onboarding.services.adapters.registry import adapter_for
@@ -82,13 +86,45 @@ class OnboardingRunCrawl(models.Model, OnboardingRunCrawlBase):
         if self.state != RUN_RUNNING:
             return
         staged = self.env[MODEL_ONBOARDING_STAGED_RECORD]._stage(snapshot, parsed.records)
-        # What the log reports of the page beyond its fetch: the AI's refining of the scope lines it just staged.
-        notes = staged._refine_with_ai()
+        if staged._ai_lines() and staged._ai_key():
+            # Claude refines the scope lines in an item of its own, so the page's records are committed first and no
+            # lock is held while it answers.
+            self.env[MODEL_SCHEDULED_JOB].queue(
+                CRAWL_JOB, f"{self.id}:ai:{snapshot.id}", document=self, payload={"ai": snapshot.id}
+            )
         dropped = sum(not self._queue_page(source, link, payload["sector"]) for link in parsed.links)
         if dropped:
-            notes["dropped"] = dropped
-        if notes:
-            item.payload = {**payload, **notes}
+            item.payload = {**payload, "dropped": dropped}
+
+    def _refine_page(self, item):
+        """Have Claude refine the scope lines still to review that a page of the run staged. The calls hold no lock;
+        the run's row is locked only to apply the answers, so a cancel meanwhile is seen and nothing is applied."""
+        self.invalidate_recordset(["state"])
+        if not self or self.state != RUN_RUNNING:
+            return
+        lines = (
+            self.env[MODEL_ONBOARDING_STAGED_RECORD]
+            .sudo()
+            .search(
+                [
+                    ("snapshot_id", "=", item.payload["ai"]),
+                    ("kind", "=", KIND_SCOPE_LINE),
+                    ("state", "=", STAGED_TO_REVIEW),
+                ],
+                order="id",
+            )
+            ._ai_lines()
+        )
+        if not lines or not lines._ai_key():
+            return
+        answers, reason = lines._ask_ai()
+        # As for a page: a cancel committed during the calls makes the lock raise, and the retry sees it.
+        self.lock_for_update(allow_referencing=True)
+        self.invalidate_recordset(["state"])
+        if self.state != RUN_RUNNING:
+            return
+        if notes := lines._apply_ai(answers, reason):
+            item.payload = {**item.payload, **notes}
 
     @api.model
     def _finish_settled(self):
@@ -124,7 +160,7 @@ class OnboardingRunCrawl(models.Model, OnboardingRunCrawlBase):
                 lines.append(self.env._("skipped %(address)s: %(reason)s", address=address, reason=payload["skipped"]))
             elif item.status == ITEM_DONE and payload.get("upload"):
                 lines.append(self.env._("read the uploaded file %s", address))
-            elif item.status == ITEM_DONE:
+            elif item.status == ITEM_DONE and "ai" not in payload:
                 lines.append(self.env._("fetched %s", address))
             if "ai_lines" in payload:
                 lines.append(self.env._("AI suggestions: %s scope lines", payload["ai_lines"]))

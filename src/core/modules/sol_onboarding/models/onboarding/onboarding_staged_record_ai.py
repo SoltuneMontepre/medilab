@@ -2,7 +2,7 @@ import logging
 from time import monotonic
 from typing import TYPE_CHECKING
 
-from odoo import models
+from odoo import api, models
 from odoo.fields import Command
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_RES_CONFIG_SETTINGS, MODEL_TEST_PARAMETER
@@ -12,6 +12,7 @@ from odoo.addons.sol_onboarding.constants.onboarding import (
     AI_BATCH_ROWS,
     AI_CATALOG_SIZE,
     AI_PAGE_SECONDS,
+    AI_TIMEOUT_SECONDS,
     KIND_SCOPE_LINE,
     KIND_TEST_PARAMETER,
     STAGED_ACCEPTED,
@@ -40,37 +41,45 @@ LIVE_STATES = (STAGED_TO_REVIEW, STAGED_ACCEPTED)
 class OnboardingStagedRecordAi(models.Model, OnboardingStagedRecordAiBase):
     _inherit = MODEL_ONBOARDING_STAGED_RECORD
 
-    def _refine_with_ai(self) -> dict:
-        """Have Claude refine the parameters of the scope lines among these records, when Settings holds a key, and
-        return what the run's log says of it: the lines refined and, when the AI stopped, why. A line the AI gives no
-        parameters for keeps the rules' ones, and so do the lines of every batch it was not asked for or whose answer
-        could not be used."""
-        lines = self._ai_lines()
-        if not lines:
-            return {}
-        api_key = (self.env[MODEL_RES_CONFIG_SETTINGS]._get_parameter("onboarding_ai_api_key") or "").strip()
-        if not api_key:
-            return {}
-        rows = lines._ai_rows()
+    @api.model
+    def _ai_key(self) -> str:
+        """The Anthropic API key Settings holds, empty when none is set."""
+        return (self.env[MODEL_RES_CONFIG_SETTINGS]._get_parameter("onboarding_ai_api_key") or "").strip()
+
+    def _ask_ai(self) -> tuple[list, str]:
+        """Ask Claude about the rows of these scope lines, batch by batch, and return its answers, each as (batch, the
+        parameters it names by row key), with why it stopped, empty when it answered every batch. The calls take at most
+        the time the AI gets for a page, each waiting only what is left of it, and hold no lock."""
+        api_key = self._ai_key()
+        rows = self._ai_rows()
         english = self.env[MODEL_TEST_PARAMETER].sudo().with_context(lang="en_US")
         catalog = english.search([], order="name", limit=AI_CATALOG_SIZE).mapped("name")
-        # The page's job holds the run's row lock meanwhile, so the AI gets a limited time for a page.
         deadline = monotonic() + AI_PAGE_SECONDS
-        refined, reason = 0, ""
+        answers = []
         for start in range(0, len(rows), AI_BATCH_ROWS):
-            if start and monotonic() >= deadline:
-                reason = "time limit"
-                break
+            remaining = deadline - monotonic()
+            if remaining <= 0:
+                return answers, "time limit"
             batch = rows[start : start + AI_BATCH_ROWS]
             try:
-                answered = refine_parameters(api_key, [row for row, _group in batch], catalog)
+                answered = refine_parameters(
+                    api_key, [row for row, _group in batch], catalog, timeout=min(AI_TIMEOUT_SECONDS, remaining)
+                )
             except AiUnavailable as error:
-                reason = str(error)
-                break
+                return answers, str(error)
+            answers.append((batch, answered))
+        return answers, ""
+
+    def _apply_ai(self, answers: list, reason: str) -> dict:
+        """Apply the answers _ask_ai gave for these scope lines and return what the run's log says of it: the lines
+        refined and, when the AI stopped, why. A line the AI gives no parameters for keeps the rules' ones, and so do the
+        lines of every batch it was not asked for or whose answer could not be used."""
+        refined = 0
+        for batch, answered in answers:
             try:
                 # A batch whose answer cannot be applied is undone as a whole, so its lines keep the rules' ones.
                 with self.env.cr.savepoint():
-                    refined += lines._apply_ai_answer(batch, answered)
+                    refined += self._apply_ai_answer(batch, answered)
             except Exception as error:  # the answer is untrusted text; whatever it breaks must not end the run
                 _logger.warning("The AI's suggestions could not be applied: %s", type(error).__name__, exc_info=True)
                 reason = "answer not applied"
@@ -128,7 +137,7 @@ class OnboardingStagedRecordAi(models.Model, OnboardingStagedRecordAiBase):
         refined. The parameters the rules staged for those lines that no line names any more are rejected, so that
         accepting every staged record does not put them into Laboratory."""
         named = [(group, answered[row["key"]]) for row, group in batch if answered.get(row["key"])]
-        refined = self.browse().concat(*(group for group, _names in named))
+        refined = self.browse().concat(group for group, _names in named)
         replaced = refined.parameter_record_ids.filtered(
             lambda parameter: (
                 parameter.suggested_by == SUGGESTED_RULES

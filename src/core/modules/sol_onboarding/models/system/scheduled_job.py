@@ -102,9 +102,13 @@ class ScheduledJob(models.Model, ScheduledJobBase):
 
     def _handle_onboarding_crawl(self, item):
         run = item._document().exists()
+        # Skipped reasons are kept in the language of the run's log.
+        localised = run.with_context(lang=run.requested_by_id.lang)
         try:
-            # Skipped reasons are kept in the language of the run's log.
-            return self._handle_page(item, run.with_context(lang=run.requested_by_id.lang)._crawl_page)
+            # An item of the AI's refining makes no request to a source.
+            if item.payload.get("ai"):
+                return localised._refine_page(item)
+            return self._handle_page(item, localised._crawl_page)
         finally:
             # A run ends when the job's next pass starts; the run's last page starts one now rather than in a minute.
             if not (run._crawl_items() - item).filtered(lambda other: other.status in ITEMS_OPEN):
