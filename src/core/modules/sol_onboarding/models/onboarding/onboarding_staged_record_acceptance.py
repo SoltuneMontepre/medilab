@@ -26,6 +26,7 @@ from odoo.addons.sol_onboarding.constants.onboarding import (
     KIND_TESTING_METHOD,
     STAGED_ACCEPTED,
     STAGED_TO_REVIEW,
+    WITHOUT_LINES,
 )
 from odoo.addons.sol_onboarding.constants.xml_ids import ACCEPT_ACTION
 from odoo.addons.sol_onboarding.models.onboarding.onboarding_staged_record_matching import (
@@ -129,15 +130,23 @@ class OnboardingStagedRecordAcceptance(models.Model, OnboardingStagedRecordAccep
     def _accept_each(self):
         """Accept each record in a savepoint with the records it needs, so a refusal leaves it and them to review and
         keeps the others. The scope lines of a certificate among them are left to the certificate, which accepts its
-        complete lines and keeps the others to review. A line whose certificate, accepted first, was refused in this
-        request is refused with the certificate's message, without accepting it again. Returns the refused records,
-        each with its error."""
+        complete lines and keeps the others to review. Lines without their certificate accept it first, with its
+        methods and none of its other lines; when it is refused, they are refused with its message, without accepting
+        it again. Returns the refused records, each with its error."""
         refused = self.browse()
         to_review = self.filtered(lambda record: record.state == STAGED_TO_REVIEW)
         covered = to_review.filtered(lambda record: record.kind == KIND_CERTIFICATE).child_ids.filtered(
             lambda child: child.kind == KIND_SCOPE_LINE
         )
         refused_certificates = {}
+        # The certificate of selected lines that is not selected itself is accepted first, without its other lines, so
+        # a line refused for its own reason does not undo it for the lines after it.
+        lines = (to_review - covered).filtered(
+            lambda record: record.kind == KIND_SCOPE_LINE and record.scope_line_complete
+        )
+        for certificate in lines.parent_id.filtered(lambda parent: parent.state == STAGED_TO_REVIEW) - self:
+            if not certificate.with_context(**{WITHOUT_LINES: True})._accept_in_savepoint():
+                refused_certificates[certificate] = certificate.error
         # Certificates go first, so the methods of their scope are accepted with them.
         for record in (self - covered).sorted(lambda record: record.kind != KIND_CERTIFICATE):
             # Accepted already, as a record that one before it needs.
@@ -148,8 +157,6 @@ class OnboardingStagedRecordAcceptance(models.Model, OnboardingStagedRecordAccep
                 record.error = refused_certificates[certificate]
             elif record._accept_in_savepoint():
                 continue
-            elif certificate and certificate.state == STAGED_TO_REVIEW and record.scope_line_complete:
-                refused_certificates[certificate] = record.error
             refused |= record
         return refused
 
@@ -206,6 +213,8 @@ class OnboardingStagedRecordAcceptance(models.Model, OnboardingStagedRecordAccep
             )
         record = self._accept_certificate(model) if self.kind == KIND_CERTIFICATE else self._laboratory_record(model)
         self._mark_accepted(record)
+        if self.env.context.get(WITHOUT_LINES):
+            return
         # Accepted after the certificate, which each line needs; a refused line stays to review with its error.
         for line in self._complete_scope_lines():
             line._accept_in_savepoint()

@@ -110,17 +110,13 @@ class OnboardingStagedRecordScopeLine(models.Model, OnboardingStagedRecordScopeL
         )
 
     def _accept_scope_line(self, model):
-        """Accept a complete scope line. A certificate still to review is accepted first, which accepts the line with
-        its other complete lines or keeps its error. Otherwise a line whose needs have matches to confirm is refused;
-        its method, sample type and parameters still to review are accepted, a confirmed update excepted, whose matched
-        record is used unchanged; then the line is created on the certificate, or the line the certificate already has
-        with the same method, parameters and sample types is linked."""
+        """Accept a complete scope line of an accepted certificate. A line whose needs have matches to confirm is
+        refused; its method, sample type and parameters still to review are accepted, a confirmed update excepted, whose
+        matched record is used unchanged; then the line is created on the certificate, or the line the certificate
+        already has with the same method, parameters and sample types is linked."""
         if not self.scope_line_complete:
             raise UserError(self.env._("%s needs at least one parameter and one sample type.", self._describe()))
         certificate = self.parent_id
-        if certificate.state == STAGED_TO_REVIEW:
-            certificate._accept_one()
-            return
         if certificate.state != STAGED_ACCEPTED:
             self._refuse_need(model._fields["certificate_id"])
         method, sample_type, parameters = self._line_needs()

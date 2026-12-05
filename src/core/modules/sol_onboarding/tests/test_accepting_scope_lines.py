@@ -305,6 +305,42 @@ class TestAcceptingScopeLines(OnboardingCase):
         self.assertEqual(lines.mapped("error"), [message] * 3)
         self.assertEqual((certificate | lines).mapped("state"), ["to_review"] * 4)
 
+    def test_selected_lines_accept_their_certificate_without_its_other_lines(self):
+        certificate, lines = self.stage(ROWS[:3])
+        selected = lines[0] | lines[2]
+        accepts = self.count_certificate_accepts()
+
+        action = selected.with_user(self.admin).action_accept()
+        result = self.wizard(action, field_id=self.field.id, main_group_id=self.group.id).action_confirm()
+
+        self.assertEqual(
+            (result["params"]["type"], result["params"]["message"]), ("success", "Staged records accepted: 2.")
+        )
+        self.assertEqual(accepts.call_count, 1)
+        self.assertEqual(
+            (certificate.state, lines.mapped("state")), ("accepted", ["accepted", "to_review", "accepted"])
+        )
+        scope = self.lab_certificate(certificate).scope_line_ids
+        self.assertEqual(scope.method_id.mapped("code"), ["ZZ 9821-1", "ZZ 9821-3"])
+        # The methods of the certificate's scope are accepted with it, the one of the line left out included.
+        methods = certificate.child_ids.filtered(lambda child: child.kind == KIND_TESTING_METHOD)
+        self.assertEqual(methods.mapped("state"), ["accepted"] * 3)
+        self.assertFalse(self.env[MODEL_TEST_PARAMETER].search([("name", "=", "Density")]))
+
+    def test_a_line_refused_for_its_own_reason_leaves_the_others_selected_accepted(self):
+        deleted = self.lab_parameter("Freezing point")
+        certificate, lines = self.stage(ROWS[:3])
+        deleted.unlink()
+
+        action = lines.with_user(self.admin).action_accept()
+        result = self.wizard(action, field_id=self.field.id, main_group_id=self.group.id).action_confirm()
+
+        self.assertEqual(self.env[MODEL_ONBOARDING_STAGED_RECORD].search(result["domain"]), lines[0])
+        self.assertEqual(lines[0].error, "The matched record no longer exists. Set the match again.")
+        self.assertEqual(
+            (certificate.state, lines.mapped("state")), ("accepted", ["to_review", "accepted", "accepted"])
+        )
+
     def test_bilingual_names(self):
         certificate, lines = self.stage(ROWS[:1])
 

@@ -116,6 +116,9 @@ STAGED_SUPERSEDED = "superseded"
 # States of a key that stop an unchanged record from being staged again.
 STAGED_KEPT = (STAGED_TO_REVIEW, STAGED_ACCEPTED, STAGED_REJECTED)
 
+# Context key that accepts a certificate with the methods of its scope and without its scope lines.
+WITHOUT_LINES = "onboarding_without_lines"
+
 ACTION_CREATE = "create"
 ACTION_LINK = "link"
 ACTION_UPDATE = "update"
