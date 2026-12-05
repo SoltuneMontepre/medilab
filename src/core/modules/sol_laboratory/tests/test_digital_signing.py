@@ -178,7 +178,7 @@ class TestDigitalSigning(SigningCase):
         self.assertEqual(report.attachment_id, self.digital_signature(report).attachment_id)
         self.assertFalse(report.digital_signing_pending)
         self.assertEqual(len(self.issued_messages(report)), 1)
-        self.assertIn(report, self.waiting_for("to_deliver"))
+        self.assertEqual(report.delivery_stage, "waiting")
 
     def test_a_signature_the_certificate_does_not_verify_is_not_stored(self):
         self.viettel.signing_key, _der = self_signed("Someone Else", 365)

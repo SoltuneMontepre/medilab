@@ -6,6 +6,7 @@ from odoo.tools import html2plaintext
 
 from odoo.addons.sol_commerce.constants.models import MODEL_NOTIFICATION_CONTACT, MODEL_SALE_ORDER
 from odoo.addons.sol_commerce.constants.notifications import EVENT_RESULT_RELEASED
+from odoo.addons.sol_commerce.tests.report_delivery_case import start_as_sales
 from odoo.addons.sol_laboratory.constants.models import MODEL_NOTIFICATION_PREFERENCE
 from odoo.addons.sol_laboratory.constants.notifications import CHANNEL_EMAIL, CHANNEL_POPUP
 from odoo.addons.sol_laboratory.constants.settings import DIGITAL_SIGNING_PARAMETER
@@ -61,7 +62,12 @@ class TestUnitWf06(HttpCase, ReportCase):
         return self.report()
 
     def deliver(self, report):
-        self.as_person(report, self.courier).action_record_delivery("Mai Thi Lan")
+        """Sales start the delivery the way the request says, and the courier records one not sent by e-mail; return
+        the salesperson."""
+        sales = start_as_sales(self, report)
+        if report.sudo().status == "issued":
+            self.as_person(report, self.courier).action_record_delivery("Mai Thi Lan")
+        return sales
 
     def delivery_messages(self, report):
         return self.env["mail.message"].search(
@@ -105,10 +111,10 @@ class TestUnitWf06(HttpCase, ReportCase):
         report = self.issue()
         self.assertNotEqual(self.order.payment_status, "paid")
 
-        self.deliver(report)
+        sales = self.deliver(report)
 
         self.assertTrue(report.delivered_at)
-        self.assertEqual(report.delivered_by_id, self.courier)
+        self.assertEqual(report.delivered_by_id, sales)
         self.assertNotIn(report, self.waiting_for("to_deliver"))
         message = self.delivery_messages(report)
         self.assertEqual(html2plaintext(message.body), f"Test report {report.code} is attached.")

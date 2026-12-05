@@ -41,7 +41,7 @@ class TestTestReportPortal(HttpCase, ReportCase):
         self.sign()
         report = self.report()
 
-        report.with_user(self.courier.user_id).action_record_delivery("Mai Thi Lan")
+        self.deliver_report(report)
         self.authenticate("hoa.portal", "hoa.portal")
         self.assertIn(report.code, self.url_open("/my/test-reports").text)
         response = self.download(report)

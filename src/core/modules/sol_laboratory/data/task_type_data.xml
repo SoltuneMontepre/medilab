@@ -40,4 +40,24 @@
         <field name="action">sign</field>
         <field name="deadline_hours">24</field>
     </record>
+    <record id="task_type_report_delivery" model="medilab.task.type">
+        <field name="code">report_delivery</field>
+        <field name="name">Report delivery</field>
+        <field name="trigger">report_issued</field>
+        <field name="route">role</field>
+        <field name="role_id" ref="role_administrator" />
+        <field name="document_model">medilab.test.report</field>
+        <field name="action">start_delivery</field>
+        <field name="deadline_hours">24</field>
+    </record>
+    <record id="task_type_report_posting" model="medilab.task.type">
+        <field name="code">report_posting</field>
+        <field name="name">Report posting</field>
+        <field name="trigger">report_post_started</field>
+        <field name="route">role</field>
+        <field name="role_id" ref="role_administrator" />
+        <field name="document_model">medilab.test.report</field>
+        <field name="action">post</field>
+        <field name="deadline_hours">24</field>
+    </record>
 </odoo>

@@ -57,6 +57,7 @@ def seed_demo(env):
     from .demo_portal_bell import seed_portal_bell
     from .demo_priority_reviews import seed_priority_reviews
     from .demo_quotations import seed_dates, seed_quotations, seed_request_details, seed_sampling, seed_selected_ways
+    from .demo_report_delivery import seed_report_deliveries
     from .demo_report_templates import seed_document_templates, seed_report_templates
     from .demo_reports import seed_reports
     from .demo_results import seed_assessments, seed_results, seed_warned_result
@@ -85,6 +86,7 @@ def seed_demo(env):
     seed_statistics(env)
     seed_report_templates(env)
     seed_reports(env)
+    seed_report_deliveries(env)
     seed_payment_requests(env)
     seed_change_requests(env)
     seed_signing(env)

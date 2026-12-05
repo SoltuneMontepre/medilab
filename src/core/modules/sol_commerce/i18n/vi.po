@@ -71,6 +71,7 @@ msgstr "%(parameter)s chưa có giá vào ngày %(date)s."
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/test_report.py:0
+#: code:addons/sol_commerce/models/orders/test_report_delivery.py:0
 msgid "%(report)s is sent once order %(order)s is paid in full."
 msgstr "%(report)s chỉ được gửi khi đơn hàng %(order)s đã được thanh toán đủ."
 
@@ -4197,6 +4198,8 @@ msgstr "Cập nhật lần cuối vào"
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_receivable_report__timing__late
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_delivery_late
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_report_delivery_search
 msgid "Late"
 msgstr "Trễ hạn"
 
@@ -4428,6 +4431,7 @@ msgstr "Tài khoản của tôi"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_navigation
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_report_delivery_search
 msgid "My orders"
 msgstr "Đơn hàng của tôi"
 
@@ -6507,6 +6511,7 @@ msgstr "Đơn hàng gần đây"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_recipient
 msgid "Recipient"
 msgstr "Người nhận"
 
@@ -6949,6 +6954,7 @@ msgstr "Thuế bán hàng cùng thuế suất"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_saleorder_document_customer_logo
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_order_feedback_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_search
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_report_delivery_search
 msgid "Salesperson"
 msgstr "Nhân viên kinh doanh"
 
@@ -7192,6 +7198,7 @@ msgstr "Gửi báo giá trước khi in."
 #: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_quotation__status__sent
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__result_status__delivered
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__report_delivery_stage__sent
 msgid "Sent"
 msgstr "Đã gửi"
 
@@ -9064,11 +9071,13 @@ msgstr "Song ngữ"
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__delivery_method__email
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__report_delivery_method__email
 msgid "By Email"
 msgstr "Qua email"
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__delivery_method__post
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__report_delivery_method__post
 msgid "By Post"
 msgstr "Qua bưu điện"
 
@@ -9102,6 +9111,7 @@ msgstr "Tiếng Anh"
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__delivery_method__in_person
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__report_delivery_method__in_person
 msgid "In Person"
 msgstr "Trực tiếp"
 
@@ -9167,6 +9177,7 @@ msgstr "Trên phiếu kết quả"
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__delivery_method__other
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__report_delivery_method__other
 msgid "Other"
 msgstr "Khác"
 
@@ -9451,3 +9462,110 @@ msgstr "Gói chưa theo quy chuẩn nào nên chưa được bán cho đến khi
 #: code:addons/sol_commerce/models/orders/sale_order_line.py:0
 msgid "%(package)s holds parameters that can no longer be ordered with it: %(parameters)s. Remove the package from the cart and add it again."
 msgstr "%(package)s có các chỉ tiêu không còn đặt được cùng gói: %(parameters)s. Hãy xóa gói khỏi giỏ hàng rồi thêm lại."
+
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__can_start_report_delivery
+msgid "Can Start Report Delivery"
+msgstr "Được bắt đầu giao phiếu"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_waiting_days
+msgid "Days Waiting"
+msgstr "Số ngày chờ"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_delivered_at
+msgid "Delivered At"
+msgstr "Thời điểm giao"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_delivered_by
+msgid "Delivered By"
+msgstr "Người giao"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_delivery_method
+msgid "Delivery Method"
+msgstr "Cách gửi phiếu kết quả"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_test_report__delivery_stage
+msgid "Delivery Stage"
+msgstr "Tình trạng giao phiếu"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_delivery_stage
+msgid "Delivery"
+msgstr "Giao phiếu"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_test_report__delivery_stage__held
+msgid "Held for Payment"
+msgstr "Chờ thanh toán đủ"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__report_delivery_stage__held
+msgid "Held for payment"
+msgstr "Chờ thanh toán đủ"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_issued_at
+msgid "Issued At"
+msgstr "Thời điểm phát hành"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_report_delivery.py:0
+msgid "Order %s has no issued report to deliver."
+msgstr "Đơn hàng %s chưa có phiếu kết quả đã phát hành để giao."
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_pickup_at
+msgid "Pickup Appointment"
+msgstr "Lịch hẹn nhận phiếu"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__report_delivery_stage__posting
+msgid "Posting"
+msgstr "Đang gửi bưu điện"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_code
+msgid "Report"
+msgstr "Phiếu kết quả"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Report Delivery Status"
+msgstr "Tình trạng giao phiếu"
+
+#. module: sol_commerce
+#: model:ir.actions.act_window,name:sol_commerce.action_medilab_sale_order_report_delivery
+#: model:ir.ui.menu,name:sol_commerce.menu_sale_order_report_delivery
+msgid "Reports to deliver"
+msgstr "Phiếu chờ giao"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_report_delivery_list
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Start report delivery"
+msgstr "Bắt đầu giao phiếu"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_delivery_started_at
+msgid "Started At"
+msgstr "Thời điểm bắt đầu giao"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_delivery_started_by
+msgid "Started By"
+msgstr "Người bắt đầu giao"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__report_delivery_stage__waiting
+msgid "Waiting for Sales"
+msgstr "Chờ kinh doanh"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__report_delivery_stage__pickup
+msgid "Waiting for pickup"
+msgstr "Chờ khách nhận"

@@ -1646,11 +1646,13 @@ msgstr "Bên mua"
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_request__delivery_method__email
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_report_delivery_start__delivery_method__email
 msgid "By Email"
 msgstr "Qua email"
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_request__delivery_method__post
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_report_delivery_start__delivery_method__post
 msgid "By Post"
 msgstr "Qua bưu điện"
 
@@ -2501,6 +2503,7 @@ msgstr "Tạo từ máy tính"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__create_uid
 msgid "Created by"
 msgstr "Người tạo"
 
@@ -2617,6 +2620,7 @@ msgstr "Người tạo"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__create_date
 msgid "Created on"
 msgstr "Ngày tạo"
 
@@ -2695,6 +2699,7 @@ msgstr "Phiên bản hiện hành"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__customer_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__customer_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__customer_id
 msgid "Customer"
 msgstr "Khách Hàng"
 
@@ -3139,6 +3144,7 @@ msgstr "Cấp dưới trực tiếp"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_reject_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_period_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_user_link_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_delivery_start_form
 msgid "Discard"
 msgstr "Hủy"
 
@@ -3336,6 +3342,7 @@ msgstr "Hiển thị báo cáo PDF mẫu hóa đơn"
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
 
@@ -4745,6 +4752,7 @@ msgstr "Hr trạng thái hiện diện"
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__id
 msgid "ID"
 msgstr "ID"
 
@@ -4931,6 +4939,7 @@ msgstr "Trong hàng đợi của tôi"
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_request__delivery_method__in_person
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_report_delivery_start__delivery_method__in_person
 msgid "In Person"
 msgstr "Trực tiếp"
 
@@ -5591,6 +5600,7 @@ msgstr "Hoạt động gần nhất"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__write_uid
 msgid "Last Updated by"
 msgstr "Cập nhật lần cuối bởi"
 
@@ -5707,6 +5717,7 @@ msgstr "Cập nhật lần cuối bởi"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__write_date
 msgid "Last Updated on"
 msgstr "Cập nhật lần cuối vào"
 
@@ -8883,6 +8894,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__report_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__report_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__report_id
 msgid "Report"
 msgstr "Phiếu kết quả"
 
@@ -12489,6 +12501,7 @@ msgstr "Gửi trước"
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_subcontract_dispatch__status__sent
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_search
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_report__delivery_stage__sent
 msgid "Sent"
 msgstr "Đã gửi"
 
@@ -14299,6 +14312,7 @@ msgstr "Đánh dấu đã nhận"
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__delivery_method
 msgid "Method"
 msgstr "Phương pháp"
 
@@ -14490,6 +14504,7 @@ msgstr "hoặc dạng chữ, ví dụ Không phát hiện"
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
 msgid "%s has no email address to send the report to."
 msgstr "%s không có địa chỉ email để gửi phiếu kết quả."
 
@@ -14634,6 +14649,7 @@ msgstr "Chỉ nhân sự mới ghi nhận được việc giao phiếu."
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
 msgid "Only an issued report not delivered yet can be delivered: %s"
 msgstr "Chỉ giao được phiếu kết quả đã phát hành và chưa giao: %s"
 
@@ -14666,6 +14682,7 @@ msgstr "Xem phiếu kết quả"
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__recipient_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__recipient_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__recipient_id
 msgid "Recipient"
 msgstr "Người nhận"
 
@@ -14708,6 +14725,7 @@ msgstr "Ngày báo cáo"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_test_reports
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__report_code
 msgid "Report Number"
 msgstr "Số phiếu"
 
@@ -25560,3 +25578,327 @@ msgstr "Hồ sơ này chưa có file PDF. Phòng thí nghiệm không được h
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__document_checksum
 msgid "Document Checksum"
 msgstr "Mã kiểm tra văn bản"
+
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "%(customer)s collects report %(report)s at the laboratory on %(time)s."
+msgstr "%(customer)s nhận phiếu %(report)s tại phòng thí nghiệm lúc %(time)s."
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_test_report_pickup_expected
+msgid ""
+"A customer collects a test report at the laboratory at an appointment, with "
+"a reminder before it"
+msgstr ""
+"Khách hàng nhận phiếu kết quả tại phòng thí nghiệm theo lịch hẹn, có nhắc "
+"trước giờ hẹn"
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_test_report_to_deliver
+msgid "A test report is issued and its delivery waits for you to start it"
+msgstr "Phiếu kết quả đã phát hành và chờ bạn bắt đầu giao"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,help:sol_laboratory.field_res_config_settings__report_delivery_late_days
+msgid ""
+"An issued report not yet sent to the customer after this many days is "
+"flagged late."
+msgstr ""
+"Phiếu đã phát hành mà chưa gửi khách hàng sau số ngày này bị đánh dấu trễ."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__can_record_delivery
+msgid "Can Record Delivery"
+msgstr "Được ghi nhận giao phiếu"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__can_start_delivery
+msgid "Can Start Delivery"
+msgstr "Được bắt đầu giao phiếu"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "Choose who receives the report."
+msgstr "Hãy chọn người nhận phiếu."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__posting_by_id
+msgid "Claimed By"
+msgstr "Người nhận việc"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__waiting_days
+msgid "Days Waiting"
+msgstr "Số ngày chờ"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "Deliver the report by e-mail, in person or by post."
+msgstr "Hãy giao phiếu qua email, trực tiếp hoặc qua bưu điện."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_search
+msgid "Delivery Not Started"
+msgstr "Chưa bắt đầu giao"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__delivery_stage
+msgid "Delivery Stage"
+msgstr "Tình trạng giao phiếu"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__delivery_started_at
+msgid "Delivery Started At"
+msgstr "Thời điểm bắt đầu giao"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "Give the postal address the report is sent to."
+msgstr "Hãy nhập địa chỉ bưu điện nhận phiếu."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__delivery_late
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_search
+msgid "Late"
+msgstr "Trễ hạn"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_report__delivery_stage__waiting
+msgid "Not Started"
+msgstr "Chưa bắt đầu"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "Only a person can start a delivery."
+msgstr "Chỉ nhân sự mới bắt đầu giao phiếu được."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid ""
+"Only the staff member who claimed the posting task of %s records its "
+"delivery."
+msgstr "Chỉ nhân viên đã nhận việc gửi phiếu %s mới ghi nhận giao phiếu."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "Phone: %s"
+msgstr "Điện thoại: %s"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__pickup_at
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__pickup_at
+msgid "Pickup Appointment"
+msgstr "Lịch hẹn nhận phiếu"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__pickup_reminded
+msgid "Pickup Reminded"
+msgstr "Đã nhắc lịch hẹn"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__postal_address
+msgid "Postal Address"
+msgstr "Địa chỉ bưu điện"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "Postal address: %s"
+msgstr "Địa chỉ bưu điện: %s"
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_report__delivery_stage__posting
+msgid "Posting"
+msgstr "Đang gửi bưu điện"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "Recipient: %s"
+msgstr "Người nhận: %s"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid ""
+"Reminder: %(customer)s collects report %(report)s at the laboratory on "
+"%(time)s."
+msgstr ""
+"Nhắc lịch: %(customer)s nhận phiếu %(report)s tại phòng thí nghiệm lúc "
+"%(time)s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid ""
+"Reminder: report %(report)s waits for you at the laboratory on %(time)s."
+msgstr ""
+"Nhắc lịch: phiếu %(report)s chờ quý khách nhận tại phòng thí nghiệm lúc "
+"%(time)s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "Report %(report)s is ready to collect at the laboratory on %(time)s."
+msgstr ""
+"Phiếu %(report)s đã sẵn sàng để quý khách nhận tại phòng thí nghiệm lúc "
+"%(time)s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "Report %(report)s of %(customer)s is issued. Start its delivery."
+msgstr ""
+"Phiếu %(report)s của %(customer)s đã phát hành. Hãy bắt đầu giao phiếu."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_delivery_start.py:0
+msgid "Report %s is e-mailed to its recipient and marked sent."
+msgstr "Phiếu %s đã được gửi email cho người nhận và đánh dấu đã gửi."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "Report %s is ready to collect at the laboratory."
+msgstr "Phiếu %s đã sẵn sàng để quý khách nhận tại phòng thí nghiệm."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_delivery_start.py:0
+msgid "Report %s waits for the customer to collect it at the laboratory."
+msgstr "Phiếu %s chờ khách hàng đến nhận tại phòng thí nghiệm."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_res_config_settings__report_delivery_late_days
+msgid "Report Delivery Late After (days)"
+msgstr "Giao phiếu trễ sau (ngày)"
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_report_delivery
+msgid "Report delivery"
+msgstr "Giao phiếu kết quả"
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_test_report_pickup_expected
+msgid "Report pickup expected"
+msgstr "Khách hẹn nhận phiếu"
+
+#. module: sol_laboratory
+#: model:ir.actions.server,name:sol_laboratory.ir_cron_test_report_pickup_reminder_ir_actions_server
+#: model:medilab.scheduled.job,name:sol_laboratory.scheduled_job_test_report_pickup_reminder
+msgid "Report pickup reminders"
+msgstr "Nhắc lịch nhận phiếu"
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_report_posting
+msgid "Report posting"
+msgstr "Gửi phiếu qua bưu điện"
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_test_report_pickup
+msgid "Report ready to collect"
+msgstr "Phiếu sẵn sàng để nhận"
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_test_report_to_deliver
+msgid "Report to deliver"
+msgstr "Phiếu cần giao"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_delivery_start_form
+msgid ""
+"Sample delivery staff get a posting task; the staff member who claims it "
+"posts the report and records when it was sent."
+msgstr ""
+"Nhân viên giao nhận mẫu nhận một nhiệm vụ gửi phiếu; người nhận việc gửi "
+"phiếu qua bưu điện và ghi nhận thời điểm gửi."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_delivery_start_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid "Start Delivery"
+msgstr "Bắt đầu giao"
+
+#. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_test_report_delivery_start
+#: model:ir.model,name:sol_laboratory.model_medilab_test_report_delivery_start
+msgid "Start Report Delivery"
+msgstr "Bắt đầu giao phiếu"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__delivery_started_by_id
+msgid "Started By"
+msgstr "Người bắt đầu"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_delivery_start_form
+msgid ""
+"The customer collects the report at the laboratory. An appointment notifies "
+"the customer and the laboratory and reminds them 24 hours before it; without"
+" one, nobody is reminded."
+msgstr ""
+"Khách hàng nhận phiếu tại phòng thí nghiệm. Khi có lịch hẹn, khách hàng và "
+"phòng thí nghiệm được báo và được nhắc trước giờ hẹn 24 giờ; không có lịch "
+"hẹn thì không ai được nhắc."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "The delivery of %s is already started."
+msgstr "Phiếu %s đã được bắt đầu giao."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "The delivery of %s is not started yet."
+msgstr "Phiếu %s chưa được bắt đầu giao."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_delivery_start_form
+msgid ""
+"The issued PDF is e-mailed to the recipient now and the report is marked "
+"sent to the customer."
+msgstr ""
+"Tệp PDF đã phát hành được gửi email cho người nhận ngay và phiếu được đánh "
+"dấu đã gửi khách hàng."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "The pickup appointment is in the past."
+msgstr "Lịch hẹn nhận phiếu đã qua."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_delivery_start.py:0
+msgid ""
+"The posting task of report %s waits in the queue of sample delivery staff."
+msgstr ""
+"Nhiệm vụ gửi phiếu %s đang chờ trong hàng đợi của nhân viên giao nhận mẫu."
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_report__delivery_stage__pickup
+msgid "Waiting for Pickup"
+msgstr "Chờ khách nhận"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "You cannot start the delivery of %s."
+msgstr "Bạn không thể bắt đầu giao phiếu %s."
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_test_report_pickup
+msgid ""
+"Your test report waits for you at the laboratory, with a reminder before the"
+" pickup appointment"
+msgstr ""
+"Phiếu kết quả chờ quý khách nhận tại phòng thí nghiệm, có nhắc trước lịch "
+"hẹn"

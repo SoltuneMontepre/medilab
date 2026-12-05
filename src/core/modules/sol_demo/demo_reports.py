@@ -1,5 +1,6 @@
 import logging
-from datetime import timedelta
+from datetime import datetime, timedelta
+from typing import Literal
 
 from odoo import fields
 
@@ -17,8 +18,8 @@ _logger = logging.getLogger(__name__)
 def seed_reports(env):
     """Test reports of Nước Uống Sạch, whose portal user downloads the issued ones: a draft whose prepared PDF waits
     for the lab head beside a cancelled test and a result the head of department entered and approved, a rejected one
-    with a result sent back, issued ones in Vietnamese, English and both, numbered in last month and this one, sent to
-    the customer by e-mail and twice in person, and one whose PDF the digital signing demo signs, or fails to sign, at
+    with a result sent back, issued ones in Vietnamese, English and both, numbered in last month and this one, which Sales
+    sent to the customer by e-mail and twice in person, and one whose PDF the digital signing demo signs, or fails to sign, at
     issue. Without the demo templates the reports wait for their PDF."""
     if env.ref("sol_demo.demo_test_report_draft", raise_if_not_found=False):
         return
@@ -67,8 +68,12 @@ def seed_reports(env):
             prepare_report(env, reports[name])
         for name in ("by_email", "in_person", "handed_over"):
             reports[name].with_user(lab_head).action_sign()
+        # Sales e-mails one report and agrees two in-person pickups, which sample delivery staff record.
+        start_delivery(env, reports["by_email"], "email", env.ref("sol_demo.demo_res_partner_hoa"))
+        customer = env.ref("sol_demo.demo_customer_nuoc_sach").partner_id
         staff = env.ref("sol_demo.demo_res_users_sample_delivery_staff")
-        for name in ("by_email", "in_person", "handed_over"):
+        for name in ("in_person", "handed_over"):
+            start_delivery(env, reports[name], "in_person", customer)
             reports[name].with_user(staff).action_record_delivery(HANDED_TO)
     else:
         _logger.warning("The demo report templates are missing: the demo reports wait for their PDF, unissued.")
@@ -79,6 +84,20 @@ def seed_reports(env):
     env["ir.model.data"]._update_xmlids(
         [{"xml_id": f"sol_demo.{xml_id}", "record": record, "noupdate": True} for xml_id, record in records.items()]
     )
+
+
+def start_delivery(
+    env,
+    report,
+    method: str,
+    recipient,
+    note: str | Literal[False] = False,
+    pickup_at: datetime | Literal[False] = False,
+):
+    """Sales starts the delivery, as on the order. A report seeded before its order exists is started with full
+    rights."""
+    sales = env.ref("sol_demo.demo_res_users_sales")
+    report.with_user(sales).sudo()._start_delivery(method, recipient, note=note, pickup_at=pickup_at)
 
 
 def _completed_request(env, samples, cancelled=(), by_head=(), **values):

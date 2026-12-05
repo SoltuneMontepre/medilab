@@ -1470,6 +1470,8 @@ model Person {
   sample_returns   SampleReturn[] @relation("SampleReturner")
   /// Report deliveries the person recorded.
   delivered_reports TestReport[] @relation("ReportDeliverer")
+  /// Reports whose delivery the person started.
+  delivery_started_reports TestReport[] @relation("ReportDeliveryStarter")
   /// Subcontract dispatches the person carried.
   carried_dispatches SubcontractDispatch[] @relation("DispatchCourier")
   /// Sample handovers the person received for their department.
@@ -2541,6 +2543,14 @@ model TestReport {
   delivered_by_id Int?
   /// Who received the report handed over, or the addressee of one posted; empty for an e-mailed report.
   received_by_name String?   @db.VarChar
+  /// When Sales started the delivery of the issued report; empty while it waits for Sales.
+  delivery_started_at DateTime?
+  /// Person who started the delivery.
+  delivery_started_by_id Int?
+  /// When the customer agreed to collect the report at the laboratory; empty for a pickup without an appointment.
+  pickup_at       DateTime?
+  /// True once the customer and the laboratory were reminded of the pickup appointment, or were told of it too late for a reminder.
+  pickup_reminded Boolean?
   /// The test request reported.
   request         TestRequest @relation(fields: [request_id], references: [id], onDelete: Restrict)
   /// The version this report replaces.
@@ -2549,6 +2559,8 @@ model TestReport {
   replaced_by     TestReport? @relation("ReportVersions")
   /// Person who recorded the delivery.
   delivered_by    Person?     @relation("ReportDeliverer", fields: [delivered_by_id], references: [id], onDelete: Restrict)
+  /// Person who started the delivery.
+  delivery_started_by Person? @relation("ReportDeliveryStarter", fields: [delivery_started_by_id], references: [id], onDelete: Restrict)
   /// The template version the report's draft is generated from.
   template_version_id Int?
   /// The working DOCX of the report; each generation and save is one of its versions.
