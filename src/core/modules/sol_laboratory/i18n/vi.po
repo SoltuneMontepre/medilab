@@ -13785,10 +13785,6 @@ msgstr ""
 msgid "Tax code"
 msgstr "Mã số thuế"
 
-#: model:res.country,vat_label:base.vn
-msgid "Tax ID"
-msgstr "Mã số thuế"
-
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/master_data/customer.py:0
@@ -25600,39 +25596,6 @@ msgstr "Ghi Nhận Giao Phiếu Kết Quả"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
 msgid "Revoke Delivery"
 msgstr "Hủy ghi nhận giao phiếu"
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__expired_regulation_ids
-msgid "Expired Regulations"
-msgstr "Quy chuẩn hết hiệu lực"
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__basis_unconfirmed
-msgid "Basis Unconfirmed"
-msgstr "Chưa xác nhận cơ sở so sánh"
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__basis_notice
-msgid "Basis Notice"
-msgstr "Thông báo cơ sở so sánh"
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__basis_confirmed_by_id
-msgid "Basis Confirmed By"
-msgstr "Người xác nhận cơ sở so sánh"
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__basis_confirmed_at
-msgid "Basis Confirmed At"
-msgstr "Thời điểm xác nhận cơ sở so sánh"
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
-msgid "Confirm Comparison Basis"
-msgstr "Xác nhận cơ sở so sánh"
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
-msgid "Comparison Basis"
-msgstr "Cơ sở so sánh"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
@@ -26015,6 +25978,54 @@ msgid ""
 msgstr ""
 "Phiếu kết quả chờ quý khách nhận tại phòng thí nghiệm, có nhắc trước lịch "
 "hẹn"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_kanban
+msgid ""
+"<i class=\"oi\" data-icon=\"event\" aria-hidden=\"true\"/>\n"
+"                            <span>Next run</span>"
+msgstr ""
+"<i class=\"oi\" data-icon=\"event\" aria-hidden=\"true\"/>\n"
+"                            <span>Lượt chạy tiếp theo</span>"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__expired_regulation_ids
+msgid "Expired Regulations"
+msgstr "Quy chuẩn hết hiệu lực"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__basis_unconfirmed
+msgid "Basis Unconfirmed"
+msgstr "Chưa xác nhận cơ sở so sánh"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__basis_notice
+msgid "Basis Notice"
+msgstr "Thông báo cơ sở so sánh"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__basis_confirmed_by_id
+msgid "Basis Confirmed By"
+msgstr "Người xác nhận cơ sở so sánh"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__basis_confirmed_at
+msgid "Basis Confirmed At"
+msgstr "Thời điểm xác nhận cơ sở so sánh"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid "Confirm Comparison Basis"
+msgstr "Xác nhận cơ sở so sánh"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid "Comparison Basis"
+msgstr "Cơ sở so sánh"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid ""
 "Keep comparing the results with the regulations the samples keep, though "
 "they are no longer in force?"
 msgstr ""

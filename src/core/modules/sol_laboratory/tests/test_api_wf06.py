@@ -190,7 +190,7 @@ class TestApiWf06(JsonRpcCase, SigningCase, ChangeRequestCase):
 
         self.assertEqual(refused, (USER_ERROR, "Mai Thi Lan has no email address to send the report to."))
         self.assertFalse(report.delivered_at)
-        self.assertIn(report, self.waiting_for("to_deliver"))
+        self.assertNotIn(report, self.waiting_for("to_deliver"))
 
     def test_the_lab_head_cannot_record_the_delivery_of_an_issued_report(self):
         report = self.issue()

@@ -66,10 +66,13 @@ export function latestQuotation(orderId) {
 // which one it is ordered on.
 export function addToCart(name, sampleType) {
   cy.contains(".card h3", name)
-    .closest(".card")
-    .within(() => {
-      if (sampleType) cy.get("select[name=sample_type_id]").select(sampleType);
-      cy.get("button[type=submit]").click();
+    .then(($heading) => {
+      const $productForm = $heading.closest("form");
+      const $form = $productForm.length ? $productForm : $heading.closest(".card").find("form[action='/catalog/add']");
+      cy.wrap($form).should("have.length", 1).within(() => {
+        if (sampleType) cy.get("select[name=sample_type_id]").select(sampleType);
+        cy.get("button[type=submit]").click();
+      });
     });
 }
 

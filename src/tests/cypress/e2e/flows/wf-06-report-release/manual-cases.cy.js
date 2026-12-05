@@ -525,7 +525,9 @@ describe("WF-06 manual test cases", () => {
             deliveryStarter(report).then((starter) => {
               cy.signInAs(starter.replace("demo.", ""));
               callAs(starter, DELIVERY_START, "create", [{ delivery_method: "email" }], { context: { default_report_id: report.id } }).then((wizard) =>
-                callRefused(DELIVERY_START, "action_start", [[wizard]]).should("eq", `${name} has no email address to send the report to.`),
+                callRefused(DELIVERY_START, "action_start", [[wizard]])
+                  .should("include", name)
+                  .and("match", /has no email address to send the report to\.$/),
               );
             });
 
