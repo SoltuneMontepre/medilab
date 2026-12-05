@@ -16,6 +16,7 @@ The lab head configures parameter authorizations, reviews laboratory-wide testin
 - **US-LH09** As a lab head, I want to book, approve, move and cancel the machine bookings of any department, and approve its plan revisions and the priority requests that move its work, so that testing stays scheduled when its head of department is away and no customer's date is put at risk unseen.
 - **US-LH10** As a lab head, I want one live board of the whole laboratory, with each department's load today, so that I see where the laboratory needs help.
 - **US-LH11** As a lab head, I want every machine's live status, the laboratory's workload on one timeline and each plan revision's moves before and after, so that I balance the machines and approve moves knowing what they change.
+- **US-LH12** As a lab head, I want to plan any department's queue on its planning board, and route a test no department tests, so that its work is assigned and scheduled when its head of department is away and no test waits unseen.
 
 ## II. Feature details
 
@@ -113,7 +114,7 @@ Acceptance criteria:
 - Assigning a person of another department is refused.
 - Sample tests of every department that the Lab Head is authorized to test show under To Claim, and the Lab Head claims them for themself.
 - A sample test whose parameter the Lab Head is not authorized for is not offered to them.
-- The Lab Head approves a feasible proposed booking of any department, which reserves it and notifies its tester.
+- The Lab Head approves a slot a tester of any department picked by hand, which reserves it and notifies its tester, and allows a push-back for any department.
 - The Lab Head books a queued testing task of any department for an authorized tester of that department with Book Machine.
 - A testing task of any department whose tester proposed a slot waits in the Lab Head's department queue for approval.
 - The Lab Head approves every move of a plan revision, whichever departments it affects.
@@ -153,6 +154,20 @@ Acceptance criteria:
 - A machine whose measurement runs past its end shows as past its end on Machine Status and on the Lab Workload.
 - The Lab Workload by machine lists a machine with no booking in the period.
 - A plan revision whose moves would pass their due date shows them held back and at risk on its diff.
+
+### 8. Planning board (US-LH12)
+
+Follows [Planning board](../../../specs/scheduling.md#planning-board) and the head of department's [Planning board](head-of-department.md#9-planning-board-us-hd24).
+
+| Rule | Description |
+| --- | --- |
+| Any department | The Lab Head chooses the department to plan and has every action of its head there. |
+| No department | Tests whose parameter has no way of testing in any department for the sample's type are listed on the board; the Lab Head routes each by choosing an in-house way. |
+
+Acceptance criteria:
+
+- Choosing another department shows its queue, machines and testers only.
+- A routed test goes to the department of the chosen way and is queued there once that department receives the sample; a head of department cannot route a test.
 
 ## III. Related documents
 

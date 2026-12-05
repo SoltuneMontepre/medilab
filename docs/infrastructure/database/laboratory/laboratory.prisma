@@ -746,7 +746,9 @@ model Machine {
   /// Testing methods the machine runs, with the duration and capacity of each.
   methods               MachineMethod[]
   /// Bookings of the machine.
-  bookings              MachineBooking[]
+  bookings              MachineBooking[] @relation("BookingMachine")
+  /// Bookings whose tester asks to move them to this machine.
+  requested_bookings    MachineBooking[] @relation("BookingRequestedMachine")
   /// Plan revision moves that move a booking to the machine.
   revision_moves        PlanRevisionMove[] @relation("MoveMachine")
   /// Plan revision moves that move a booking off the machine.
@@ -1444,6 +1446,8 @@ model Person {
   bookings      MachineBooking[] @relation("BookingTester")
   /// Proposed bookings of unassigned tasks whose plan holds the person's time.
   held_bookings MachineBooking[] @relation("BookingHeldTester")
+  /// Machine bookings the person reserved.
+  reserved_bookings MachineBooking[] @relation("BookingBookedBy")
   /// Samples the person received.
   received_samples Sample[]       @relation("SampleReceiver")
   /// Samples the person asked to be collected again.
@@ -2160,12 +2164,20 @@ model MachineBooking {
   estimated_end    DateTime?
   /// Why the measurement runs on, or what the head found.
   overrun_note     String?
+  /// The person who reserved the booking; empty when the plan reserved it.
+  booked_by_id     Int?
+  /// When the booking was reserved.
+  reserved_at      DateTime?
+  /// Start of the slot the tester asks to move the reserved booking to; empty when nothing is asked.
+  requested_start  DateTime?
+  /// Machine of that slot.
+  requested_machine_id Int?
   /// The calendar event showing a scheduled booking on the person's schedule, with its reminder; empty while the booking is proposed.
   calendar_event_id Int?     @unique
   /// The calendar event of the booking.
   calendar_event   CalendarEvent? @relation("BookingEvent", fields: [calendar_event_id], references: [id], onDelete: SetNull)
   /// The machine booked.
-  machine          Machine?   @relation(fields: [machine_id], references: [id], onDelete: Restrict)
+  machine          Machine?   @relation("BookingMachine", fields: [machine_id], references: [id], onDelete: Restrict)
   /// The sample test booked.
   sample_test      SampleTest @relation(fields: [sample_test_id], references: [id], onDelete: Restrict)
   /// The testing method of the sample test's way.
@@ -2178,6 +2190,10 @@ model MachineBooking {
   person           Person?    @relation("BookingTester", fields: [person_id], references: [id], onDelete: Restrict)
   /// Tester whose time the plan holds for the booking.
   held_person      Person?    @relation("BookingHeldTester", fields: [held_person_id], references: [id], onDelete: SetNull)
+  /// The person who reserved the booking.
+  booked_by        Person?    @relation("BookingBookedBy", fields: [booked_by_id], references: [id], onDelete: SetNull)
+  /// Machine the tester asks to move the booking to.
+  requested_machine Machine?  @relation("BookingRequestedMachine", fields: [requested_machine_id], references: [id], onDelete: SetNull)
   /// Calendar events booking the locations of the method's steps for this booking.
   room_events      CalendarEvent[] @relation("BookingRoomEvents")
   /// Results measured in the booking.

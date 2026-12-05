@@ -3760,12 +3760,6 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_overrun.py:0
-msgid "Behind schedule. Report when the measurement will finish."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking_overrun.py:0
 msgid ""
 "Behind schedule. The new end time is waiting for the head of department's "
 "approval."
@@ -23700,6 +23694,27 @@ msgstr ""
 #: model:ir.actions.server,name:sol_laboratory.ir_cron_subcontract_dispatches_overdue_ir_actions_server
 #: model:medilab.scheduled.job,name:sol_laboratory.scheduled_job_subcontract_dispatches_overdue
 msgid "Overdue subcontractor results"
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
+msgid "%(machine)s is not linked to %(method)s, the method of %(booking)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "%(method)s · %(samples)s/%(capacity)s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "%s (held by the plan)"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "%s bookings"
 msgstr ""
 
 #. module: sol_laboratory
@@ -23708,6 +23723,258 @@ msgstr ""
 msgid ""
 "Dispatch %(dispatch)s with 1 sample test is on its way to you. Its results "
 "are expected by %(date)s."
+#: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
+msgid "%s is already scheduled; it moves through a plan revision."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "%s, suggested by the plan"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Assign and book"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+msgid "At risk or past its end"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Book another machine or tester"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Change due date"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Customer date"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+msgid "Dismiss"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+msgid "Drag onto the timeline"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Due today %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Ends after its due date"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Its start was missed"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Its tester is not free in time; another tester is"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Joins the run: %(samples)s of %(capacity)s samples"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Machine already booked"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Machine held by a measurement past its end"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Machine in maintenance"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Mark urgent"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "No free slot finishes it by its due date"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "No slot before its due date"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+msgid "Nobody in the department is authorized for a parameter."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Not authorized for this parameter"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Not linked to this method"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Not planned yet"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+msgid "Only the first 200 tests are listed."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Past its due date"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Pinned: %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Plan OverTime"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Plan: %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Planned to finish after its due date"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.actions.client,name:sol_laboratory.action_medilab_planning_board
+#: model:ir.model,name:sol_laboratory.model_medilab_planning_board
+#: model:ir.ui.menu,name:sol_laboratory.menu_planning_board
+#: model:ir.ui.menu,name:sol_laboratory.menu_task_planning_board
+msgid "Planning Board"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+msgid "Planning board"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+msgid "Proposed by the plan"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Return to plan"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Running past its end"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+msgid "Sample, parameter, machine or tester"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Scheduled: %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+msgid "Search the queue"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Slot"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Tester already booked"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+msgid "The department keeps no machine."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+msgid "The department's queue is empty."
 msgstr ""
 
 #. module: sol_laboratory
@@ -23716,6 +23983,8 @@ msgstr ""
 msgid ""
 "Dispatch %(dispatch)s with %(count)s sample tests is on its way to you. Its "
 "results are expected by %(date)s."
+#: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
+msgid "This booking is not in a department you plan."
 msgstr ""
 
 #. module: sol_laboratory
@@ -23724,6 +23993,8 @@ msgstr ""
 msgid ""
 "The laboratory cancelled %(parameter)s of sample %(sample)s in dispatch "
 "%(dispatch)s. Do not test it or enter its result."
+#: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
+msgid "This test is not in a department you plan."
 msgstr ""
 
 #. module: sol_laboratory
@@ -23804,4 +24075,535 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
 msgid "<i class=\"oi me-1\" data-icon=\"save\" aria-hidden=\"true\"/>Save"
+#: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
+msgid "This way out is not open for %s any more."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "To approve: %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Waiting for its sample"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Was"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/planning_board.py:0
+msgid "You do not plan this department."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Suggested: %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_push.py:0
+msgid "%(booking)s has no room at %(time)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_push.py:0
+msgid "%(booking)s still has no room at %(time)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_push.py:0
+msgid "%s is not linked to the urgent test's method."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_push.py:0
+msgid "%s is pinned where it is."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_push.py:0
+msgid "%s would end after its due date."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+msgid "Allow"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+msgid "Ask the Lab Head."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_push_form
+msgid "Ask to Push Back"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_push.py:0
+msgid "Assign %s to a tester first."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__feasible
+msgid "Feasible"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_push.py:0
+msgid ""
+"Fits urgent %(booking)s in at %(time)s on %(machine)s by pushing back the "
+"rest of the day by %(minutes)s minutes."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Keep the machine until…"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Kept until %(end)s · %(label)s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Kept until it ends · %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_push.py:0
+msgid "Nothing moves."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_push.py:0
+msgid "Only urgent work pushes back the day."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Other department, kept past its end"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Past its end since %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_overrun.py:0
+msgid ""
+"Past its end, so the machine is free again. Report when the measurement will"
+" finish to keep the machine."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_plan_revision__kind__push_back
+msgid "Push Back"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__shift_minutes
+msgid "Push Back (minutes)"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
+#: model:ir.model,name:sol_laboratory.model_medilab_machine_booking_push
+msgid "Push Back the Day"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Push back the day"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+#: model:mail.message.subtype,name:sol_laboratory.event_plan_revision_push_back
+msgid "Push-back requested"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+msgid "Refuse"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__shift_minutes
+msgid "Shift Minutes"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/plan_revision_push.py:0
+msgid ""
+"Urgent %(booking)s asks to push back %(count)s bookings on %(machine)s by "
+"%(minutes)s minutes."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__urgent_booking_id
+msgid "Urgent Booking"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__urgent_machine_id
+msgid "Urgent Machine"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__urgent_starts_at
+msgid "Urgent Start"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_push_form
+msgid "Urgent Test"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_plan_revision_push_back
+msgid "Urgent work asks to push back your department's bookings on a machine"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
+msgid ""
+"%(person)s asks for %(booking)s at %(start)s, which needs your approval."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_route.py:0
+msgid "%s already has a department."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "%s results overdue"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_proposed
+msgid ""
+"A tester of your department asks for a booking slot that needs your approval"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Approve request"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Assign %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+msgid "Assign suggested ("
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+msgid "Assign suggested testers"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Booked by"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Booked by %s"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__test_booking_ids
+msgid "Booking Attempts"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "Continue result"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "Draft result not sent yet"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "Draft, not sent yet"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Due tomorrow %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "Enter result"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
+msgid "In the same run"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
+msgid "It has a tester now."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
+msgid "It is not in this department."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
+msgid "Its suggestion changed; check it again."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_machine_booking_proposed
+msgid "Machine booking requested"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+msgid "No department"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
+msgid "Only a booking that has not started takes a slot of your choice."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_route.py:0
+msgid "Only the Lab Head routes a test."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__reserved_at
+msgid "Reserved At"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+msgid "Result rejected: %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
+#: model:ir.model,name:sol_laboratory.model_medilab_sample_test_route
+msgid "Route Test"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+msgid "The plan"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "To book"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Waiting for the sample"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+msgid "assigned."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "the plan"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
+msgid "%s has no move waiting."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+msgid "Approve Move"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Approve move"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+msgid "Asks to Move To"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Asks to move to %s"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__available_method_ids
+msgid "Available Method"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__has_move_request
+msgid "Has Move Request"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_machine_booking_move_decided
+msgid "Machine booking move decided"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
+msgid "Moving %s is approved."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
+msgid "Moving %s is refused; it stays where it was."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
+msgid "Needs your head's approval."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
+msgid "Needs your head's approval. You keep %s until then."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+msgid "On"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
+msgid "Only the head of the department approves a move."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
+msgid "Only the tester or the head of the department decides this move."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+msgid "Refuse Move"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Refuse move"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__requested_machine_id
+msgid "Requested Machine"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__requested_start
+msgid "Requested Start"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+msgid "Take Back Move"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_move_decided
+msgid "Your head approved or refused moving your booking"
 msgstr ""

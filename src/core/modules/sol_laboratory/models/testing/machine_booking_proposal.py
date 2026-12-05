@@ -20,7 +20,7 @@ else:
     MachineBookingProposalBase = object
 
 
-# Lịch Đặt Máy: the tester puts their proposed booking in a slot and on a machine of their choice for the head to approve.
+# Lịch Đặt Máy: its tester or a head books a booking in a slot and on a machine of their choice.
 class MachineBookingProposal(models.Model, MachineBookingProposalBase):
     _inherit = MODEL_MACHINE_BOOKING
 
@@ -47,18 +47,48 @@ class MachineBookingProposal(models.Model, MachineBookingProposalBase):
         return rights
 
     def action_book(self):
-        """Open the dialog that places the proposed booking: the head schedules it, its tester proposes it."""
+        """Open the dialog that books the booking in a slot of the user's choice: a proposed one, or a scheduled one that
+        has not started, which its tester or a head books again."""
         self.ensure_one()
-        if self.status != "proposed":
-            raise UserError(self.env._("Only a proposed booking takes a slot of your choice."))
+        self._check_bookable_again()
         return {
             "type": "ir.actions.act_window",
-            "name": self.env._("Book Machine") if self.can_book else self.env._("Propose Booking"),
+            "name": self.env._("Book Machine"),
             "res_model": MODEL_MACHINE_BOOKING_BOOK,
             "view_mode": "form",
+            "views": [(False, "form")],
             "target": "new",
             "context": {"default_booking_id": self.id},
         }
+
+    def _check_bookable_again(self):
+        self.ensure_one()
+        if self.status not in ("proposed", "scheduled"):
+            raise UserError(self.env._("Only a booking that has not started takes a slot of your choice."))
+
+    def _book(self, start, machine):
+        """Book the booking at start on the machine for its tester at once: a free slot by the due date needs nobody's
+        approval. Its tester books their own; a head books, or books again, any of the department's, which overrides
+        the tester's slot. A scheduled booking that has not started is booked again; its tester keeps it where it is while
+        a move only the head may reserve waits. When a tester's slot cannot be reserved by itself, such as one ending
+        after the due date, it stays a request the head decides, who is told."""
+        self.ensure_one()
+        self._check_adjustable()
+        self._check_bookable_again()
+        if self.status == "scheduled" and not self.can_book:
+            self._move_reserved(start, machine)
+            return
+        if self.status == "scheduled":
+            self._set({"status": "proposed", "requested_start": False, "requested_machine_id": False})
+        self._propose(start, machine)
+        if self.can_book:
+            self.action_approve()
+            return
+        try:
+            with self.env.cr.savepoint():
+                self.sudo().with_context(booked_by=self.env[MODEL_PERSON]._current().id).action_approve()
+        except UserError:
+            self._notify_proposed()
 
     def _propose(self, start, machine):
         """Put the proposed booking at start on the machine, linked to its testing method, where its tester, the machine
@@ -117,13 +147,14 @@ class MachineBookingProposal(models.Model, MachineBookingProposalBase):
         )
         self._set({"machine_id": machine.id, "starts_at": start, "ends_at": start + length, "is_pinned": True})
         self._plan(department)
-        if not self.env.su and not self.can_book:
-            self._notify_proposed()
 
-    def _notify_proposed(self):
-        """Tell the head of the booking's department that its tester proposed a slot for approval."""
+    def _notify_proposed(self, start=None, machine=None):
+        """Tell the head of the booking's department that its tester asks for a slot that needs approval: the booking's
+        own, or the one a reserved booking asks to move to."""
         self.ensure_one()
         booking = self.sudo()
+        start = start or booking.starts_at
+        machine = machine or booking.machine_id
         head = booking.department_id.manager_id.user_id
         if not head or head == self.env.user:
             return
@@ -131,12 +162,12 @@ class MachineBookingProposal(models.Model, MachineBookingProposalBase):
         self.env[MODEL_MAIL_MESSAGE].raise_event(
             EVENT_MACHINE_BOOKING_PROPOSED,
             booking,
-            f"machine_booking:{booking.id}:{booking.starts_at}:{booking.machine_id.id}:proposed",
+            f"machine_booking:{booking.id}:{start}:{machine.id}:proposed",
             self.env._(
-                "%(person)s proposes %(booking)s at %(start)s for your approval.",
+                "%(person)s asks for %(booking)s at %(start)s, which needs your approval.",
                 person=booking.person_id.name,
                 booking=booking.display_name,
-                start=format_datetime(self.env, booking.starts_at, tz=zone),
+                start=format_datetime(self.env, start, tz=zone),
             ),
             subject=booking.display_name,
             partners=head.partner_id,

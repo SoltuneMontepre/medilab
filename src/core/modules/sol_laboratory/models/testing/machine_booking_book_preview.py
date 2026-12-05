@@ -1,8 +1,12 @@
-from datetime import timedelta
+from datetime import UTC, timedelta
 from typing import TYPE_CHECKING
+
+import pytz
+from babel.dates import format_date, format_time
 
 from odoo import api, fields, models
 from odoo.fields import Domain
+from odoo.tools.misc import babel_locale_parse
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE,
@@ -74,7 +78,21 @@ class MachineBookingBookPreview(models.TransientModel, MachineBookingBookBase):
             "machine": machine.display_name or "",
             "person": person.display_name or "",
             "lanes": self._preview_lanes(booking, machine, person, window_start, window_end),
+            "approval": self._approval_note(booking, verdict),
         }
+
+    def _approval_note(self, booking, verdict):
+        """For a tester, that a slot ending after the due date waits for the head, and keeps their reserved slot."""
+        if verdict != VERDICT_LATE or self.env[MODEL_MACHINE_BOOKING].browse(booking.id).can_book:
+            return ""
+        if booking.status != "scheduled":
+            return self.env._("Needs your head's approval.")
+        moment = booking.starts_at.replace(tzinfo=UTC).astimezone(pytz.timezone(self.env.company.tz or "UTC"))
+        locale = babel_locale_parse(self.env.lang or "en_US")
+        kept = locale.datetime_formats["medium"].format(
+            format_time(moment, "short", locale=locale), format_date(moment, "medium", locale=locale)
+        )
+        return self.env._("Needs your head's approval. You keep %s until then.", kept)
 
     def _incomplete_message(self, person, start, length, way):
         if not way:

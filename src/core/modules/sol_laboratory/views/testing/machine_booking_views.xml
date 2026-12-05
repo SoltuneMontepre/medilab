@@ -33,8 +33,13 @@
                     decoration-success="status == 'done'"
                     decoration-danger="status == 'cancelled'"
                 />
-                <button name="action_book" type="object" string="Book Machine" class="btn-sm" invisible="status != 'proposed' or not can_book" />
-                <button name="action_book" type="object" string="Propose Booking" class="btn-sm" invisible="status != 'proposed' or not can_propose" />
+                <button
+                    name="action_book"
+                    type="object"
+                    string="Book Machine"
+                    class="btn-sm"
+                    invisible="status not in ('proposed', 'scheduled') or not (can_book or can_propose)"
+                />
             </list>
         </field>
     </record>
@@ -47,18 +52,14 @@
                 <header>
                     <field name="can_book" invisible="1" />
                     <field name="can_propose" invisible="1" />
-                    <button
-                        name="action_approve"
-                        type="object"
-                        string="Approve"
-                        class="btn-success"
-                        invisible="status != 'proposed' or not starts_at"
-                        groups="sol_laboratory.group_permission_machine_booking_edit_all,sol_laboratory.group_permission_machine_booking_edit_own_department"
-                    />
                     <button name="action_start" type="object" string="Start" class="btn-primary" invisible="status != 'scheduled'" />
                     <button name="action_done" type="object" string="Done" class="btn-primary" invisible="status != 'in_progress'" />
-                    <button name="action_book" type="object" string="Book Machine" invisible="status != 'proposed' or not can_book" />
-                    <button name="action_book" type="object" string="Propose Booking" invisible="status != 'proposed' or not can_propose" />
+                    <button
+                        name="action_book"
+                        type="object"
+                        string="Book Machine"
+                        invisible="status not in ('proposed', 'scheduled') or not (can_book or can_propose)"
+                    />
                     <button
                         name="action_return_to_plan"
                         type="object"
@@ -98,6 +99,26 @@
                         confirm="Cancel this booking? Its sample test goes back to the plan to be booked again."
                         invisible="status != 'scheduled'"
                     />
+                    <field name="has_move_request" invisible="1" />
+                    <button
+                        name="action_approve_move"
+                        type="object"
+                        string="Approve Move"
+                        class="btn-primary"
+                        invisible="not has_move_request or not can_book"
+                    />
+                    <button
+                        name="action_refuse_move"
+                        type="object"
+                        string="Refuse Move"
+                        invisible="not has_move_request or not can_book"
+                    />
+                    <button
+                        name="action_refuse_move"
+                        type="object"
+                        string="Take Back Move"
+                        invisible="not has_move_request or not can_propose"
+                    />
                     <field name="status" widget="statusbar" statusbar_visible="proposed,scheduled,in_progress,done" />
                 </header>
                 <sheet>
@@ -132,12 +153,15 @@
                             />
                             <field name="method_id" />
                             <field name="person_id" />
+                            <field name="booked_by_id" placeholder="The plan" />
                             <field name="task_id" />
                         </group>
                         <group>
                             <field name="starts_at" readonly="status not in ('proposed', 'scheduled')" />
                             <field name="ends_at" />
                             <field name="due_date" />
+                            <field name="requested_start" string="Asks to Move To" invisible="not has_move_request" />
+                            <field name="requested_machine_id" string="On" invisible="not has_move_request" />
                         </group>
                         <div name="overrun" colspan="2" class="o_machine_booking_overrun border-top pt-3 mt-1" invisible="not overrun_state">
                             <span class="o_machine_booking_overdue d-none" invisible="overrun_state not in ('overdue', 'unknown')" />
@@ -163,6 +187,17 @@
                                     <field name="instruction" />
                                     <field name="location_id" />
                                     <field name="note" />
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Results" name="results" invisible="not result_ids" groups="sol_laboratory.group_permission_test_result_read_all">
+                            <field name="result_ids" readonly="1">
+                                <list create="0" delete="0" edit="0" decoration-muted="is_replaced">
+                                    <field name="entered_at" />
+                                    <field name="value_display" />
+                                    <field name="conclusion" />
+                                    <field name="status" widget="badge" />
+                                    <field name="is_replaced" column_invisible="1" />
                                 </list>
                             </field>
                         </page>
@@ -248,7 +283,11 @@
                 <filter name="pinned" string="Pinned" domain="[('is_pinned', '=', True)]" />
                 <filter name="missed" string="Missed" domain="[('is_missed', '=', True)]" />
                 <separator />
-                <filter name="to_approve" string="To Approve" domain="[('status', '=', 'proposed'), ('starts_at', '!=', False), ('person_id', '!=', False)]" />
+                <filter
+                    name="to_approve"
+                    string="To Approve"
+                    domain="['|', '&amp;', '&amp;', ('status', '=', 'proposed'), ('starts_at', '!=', False), ('person_id', '!=', False), '&amp;', ('status', '=', 'scheduled'), ('requested_start', '!=', False)]"
+                />
                 <filter name="to_review" string="To Review" domain="[('status', '=', 'proposed'), ('starts_at', '=', False)]" />
                 <group>
                     <filter name="group_machine" string="Machine" context="{'group_by': 'machine_id'}" />

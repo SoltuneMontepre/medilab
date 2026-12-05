@@ -113,8 +113,12 @@ class SchedulingCase(RequestCase, PeopleCase):
 
     @classmethod
     def schedule(cls, test, person):
-        """The head of the person's department approves the booking the plan proposes for the test, as superuser for a
-        person of another department; yields the test's bookings."""
-        approver = cls.head.user_id if person.department_id == cls.head.department_id else None
-        (test.with_user(approver) if approver else test).action_approve_booking()
+        """The test's booking for the person: the slot the plan reserved, or the one it proposes approved by the head of
+        the person's department, as superuser for a person of another department; yields the test's bookings."""
+        reserved = test.booking_ids.filtered(
+            lambda booking: booking.status == "scheduled" and booking.person_id == person
+        )
+        if not reserved:
+            approver = cls.head.user_id if person.department_id == cls.head.department_id else None
+            (test.with_user(approver) if approver else test).action_approve_booking()
         return test.booking_ids.filtered(lambda booking: booking.status != "cancelled")

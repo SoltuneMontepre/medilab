@@ -1,6 +1,6 @@
 # Feature list and Demo scenarios
 
-The features of MediLab, F-01 to F-61, and the 26 demo scenarios, DS-01a to DS-06c, integrated in one document with two-way links. A feature is one capability of the system, built and tested as one piece; its three acceptance criteria are its test cases: Main is `TC-Fnn-01`, Rule is `TC-Fnn-02` and Exception is `TC-Fnn-03`. A demo scenario is an end-to-end or exception walkthrough of a core workflow from section 6 of the [Review 2 commitment (BM04) v1.1](../BM04_hoang/SWP490_GFA26SE153_R2_Commitment_v1.1.pdf).
+The features of MediLab, F-01 to F-62, and the 26 demo scenarios, DS-01a to DS-06c, integrated in one document with two-way links. A feature is one capability of the system, built and tested as one piece; its three acceptance criteria are its test cases: Main is `TC-Fnn-01`, Rule is `TC-Fnn-02` and Exception is `TC-Fnn-03`. A demo scenario is an end-to-end or exception walkthrough of a core workflow from section 6 of the [Review 2 commitment (BM04) v1.1](../BM04_hoang/SWP490_GFA26SE153_R2_Commitment_v1.1.pdf).
 
 The mandatory features are the 25 of section 3 of BM04 v1.1. Their name, actor, criteria, workflow and owner are the text of that section.
 
@@ -89,6 +89,7 @@ The script stops without writing when the tables are inconsistent, feature and d
 | [F-59](#f-59-order-feasibility-answers)                                 | Order feasibility answers                                  | Sales, Administrator                      | SF-07      | No        |                     |                                                                                                                                      |
 | [F-60](#f-60-proposed-slot-for-testers)                                 | Proposed slot for testers                                  | Tester                                    | WF-03      | No        |                     |                                                                                                                                      |
 | [F-61](#f-61-combined-machine-runs)                                     | Combined machine runs                                      | Head of department, Lab head              | SF-10      | No        |                     |                                                                                                                                      |
+| [F-62](#f-62-planning-board)                                            | Planning board                                             | Head of department, Lab head              | WF-03      | No        |                     |                                                                                                                                      |
 
 ## Demo scenarios
 
@@ -265,7 +266,7 @@ The script stops without writing when the tables are inconsistent, feature and d
 
 ### F-24 Booking proposal and head approval
 
-- TC-F24-01 Main: The system proposes a booking of the agreed way on the fit machine that finishes soonest before the due date; when it is feasible, the head approves it, the tester is notified, and the tester, required locations and machine are reserved together.
+- TC-F24-01 Main: The system proposes a booking of the agreed way on the fit machine that finishes soonest before the due date; when it is feasible and the task has a tester, the tester, required locations and machine are reserved together at once and the tester is notified.
 - TC-F24-02 Rule: A booking takes the run time rounded up to 15-minute slots; urgent tests first, then first in first out.
 - TC-F24-03 Exception: Bookings of one machine never overlap; with no feasible booking the head reviews other dates, planned OverTime or outsourcing.
 - TC-F24-04 Main: The head books a queued testing task for an authorized tester on a chosen machine and start, which assigns the task and schedules the booking; a tester proposes a slot instead, which notifies the head.
@@ -492,6 +493,12 @@ The script stops without writing when the tables are inconsistent, feature and d
 - TC-F61-01 Main: Two runs of one method that fit in one are proposed as one; the head approves it and one run remains.
 - TC-F61-02 Rule: A combination never moves a pinned booking, never exceeds a capacity and never moves a test past its internal due date.
 - TC-F61-03 Exception: A booking that moved or a destination no longer free refuses the whole revision; after a combination is applied, none is proposed.
+
+### F-62 Planning board
+
+- TC-F62-01 Main: The head drags the most urgent queued test onto a linked machine, books it for the suggested tester in Book Machine, then assigns the other suggested testers from the preview; their slots show as scheduled.
+- TC-F62-02 Rule: The queue follows the plan's order: pinned, then urgent, due soon and normal, then the earlier expected return date; a machine not linked to the test's method refuses the drop.
+- TC-F62-03 Exception: A test without a slot before its due date is listed as needing attention with its ways out; a test whose suggestion changed after the preview is skipped with why and the rest are assigned.
 
 ## Related documents
 

@@ -9,9 +9,6 @@
                 <field name="authorized_person_ids" invisible="1" />
                 <field name="available_machine_ids" invisible="1" />
                 <field name="reason_required" invisible="1" />
-                <div class="alert alert-info" role="status" invisible="can_book">
-                    The head of department approves the slot you propose before it is reserved.
-                </div>
                 <group>
                     <field name="booking_id" readonly="1" string="Sample Test" />
                     <field
@@ -32,8 +29,7 @@
                 </group>
                 <widget name="booking_preview" />
                 <footer>
-                    <button name="action_confirm" type="object" string="Book" class="btn-primary" invisible="not can_book" />
-                    <button name="action_confirm" type="object" string="Propose" class="btn-primary" invisible="can_book" />
+                    <button name="action_confirm" type="object" string="Book" class="btn-primary" />
                     <button special="cancel" string="Discard" />
                 </footer>
             </form>

@@ -1,5 +1,5 @@
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
@@ -170,10 +170,16 @@ class MachineAvailability(models.Model, MachineBase):
         elif self._usable_until() <= now:
             state, free_at = STATE_CALIBRATION, None
         elif running:
+            # A measurement past its end holds the machine only while its tester or head asked for more time.
+            running = running.filtered(
+                lambda booking: not (booking.ends_at and booking.ends_at <= now) or booking._holds_until(now)
+            )
+        if state == STATE_AVAILABLE and running:
             past_end = running.filtered(lambda booking: booking.ends_at and booking.ends_at <= now)
             if past_end:
                 state = STATE_OVERRUN
-                free_at = max(past_end.mapped("estimated_end")) if all(past_end.mapped("estimated_end")) else None
+                held = past_end._held_until(now)
+                free_at = None if held == datetime.max else held
             else:
                 state, free_at = STATE_BUSY, max(running.mapped("ends_at"))
         scheduled = bookings.filtered(lambda booking: booking.status == "scheduled" and booking.starts_at)
