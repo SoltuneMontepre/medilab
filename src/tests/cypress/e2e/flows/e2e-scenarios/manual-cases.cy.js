@@ -174,7 +174,8 @@ describe("Cross-workflow end-to-end scenarios", () => {
             cy.signInAs("sample_delivery_staff");
             cy.visit("/odoo/reports-to-deliver");
             search(code);
-            cy.contains(".o_data_row", code).find("button[name=action_record_delivery]").click();
+            cy.contains(".o_data_row", code).find("button[name=action_open_delivery]").click();
+            cy.get(".modal button[name=action_confirm]").click();
             cy.contains(".o_data_row", code).should("not.exist");
           });
 
@@ -249,8 +250,10 @@ describe("Cross-workflow end-to-end scenarios", () => {
           step("Sample delivery staff record the delivery in person");
           cy.signInAs("sample_delivery_staff");
           cy.openRecord(report);
-          cy.get(`${ACTIONS} button[name=action_record_delivery]`).click();
-          cy.get(`${ACTIONS} button[name=action_record_delivery]`).should("not.exist");
+          cy.get(`${ACTIONS} button[name=action_open_delivery]`).click();
+          cy.get(".modal [name=received_by_name] input").clear().type("Trần Văn Bình");
+          cy.get(".modal button[name=action_confirm]").click();
+          cy.get(`${ACTIONS} button[name=action_open_delivery]`).should("not.exist");
           readAs(report, ["delivered_at"]).its("delivered_at").should("be.a", "string");
           reportMessages(report, "delivered").its("messages").should("be.empty");
         });

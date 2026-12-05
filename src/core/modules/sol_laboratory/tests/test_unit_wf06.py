@@ -56,7 +56,7 @@ class TestUnitWf06(HttpCase, SigningCase, ChangeRequestCase, AuditLookup):
         self.as_person(report, person or self.lab_head).action_reject(reason, results)
 
     def deliver(self, report, person=None):
-        self.as_person(report, person or self.courier).action_record_delivery()
+        self.as_person(report, person or self.courier).action_record_delivery("Mai Thi Lan")
 
     def download(self, report):
         return self.url_open(f"/my/test-reports/{report.id}/download")
@@ -354,7 +354,7 @@ class TestUnitWf06(HttpCase, SigningCase, ChangeRequestCase, AuditLookup):
         self.assertEqual(len(self.delivery_messages(report)), 1)
         form = self.as_person(self.env[MODEL_TEST_REPORT], self.courier).get_views([(False, "form")])
         (button,) = assert_instance(
-            etree.fromstring(form["views"]["form"]["arch"]).xpath(".//button[@name='action_record_delivery']"), list
+            etree.fromstring(form["views"]["form"]["arch"]).xpath(".//button[@name='action_open_delivery']"), list
         )
         self.assertEqual(report.status, "delivered")
         self.assertIn("status != 'issued'", button.get("invisible", ""))
@@ -373,7 +373,7 @@ class TestUnitWf06(HttpCase, SigningCase, ChangeRequestCase, AuditLookup):
         self.assertIn(self.env.ref("sol_laboratory.menu_test_report_to_sign").id, menus)
         self.assertNotIn(self.env.ref("sol_laboratory.menu_test_report_to_deliver").id, menus)
         form = self.as_person(self.env[MODEL_TEST_REPORT], self.lab_head).get_views([(False, "form")])
-        self.assertNotIn("action_record_delivery", form["views"]["form"]["arch"])
+        self.assertNotIn("action_open_delivery", form["views"]["form"]["arch"])
 
     def test_a_replaced_report_is_neither_listed_nor_downloaded_on_the_portal(self):
         report = self.issue()

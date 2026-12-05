@@ -45,7 +45,7 @@ class TestChangeRequestReport(ChangeRequestCase):
         self.complete()
         report = self.report()
         self.sign(report)
-        self.as_person(report, self.courier).action_record_delivery()
+        self.as_person(report, self.courier).action_record_delivery("Mai Thi Lan")
         delivered_at = report.delivered_at
         request = self.raise_on(
             report,
@@ -64,6 +64,6 @@ class TestChangeRequestReport(ChangeRequestCase):
         self.assertEqual((version.status, report.status, report.delivered_at), ("issued", "replaced", delivered_at))
         self.assertEqual(self.request.status, "reported")
         self.assertIn(version, self.waiting_for("to_deliver"))
-        self.as_person(version, self.courier).action_record_delivery()
+        self.as_person(version, self.courier).action_record_delivery("Mai Thi Lan")
         self.assertEqual((version.status, self.request.status), ("delivered", "delivered"))
         self.assertEqual(reports.search(reports._portal_domain(portal)), version)

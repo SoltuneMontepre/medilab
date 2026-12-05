@@ -37,7 +37,7 @@
                 <field name="delivery_note" />
                 <field name="recipient_id" />
                 <field name="issued_at" />
-                <button name="action_record_delivery" type="object" string="Record Delivery" class="btn-primary" />
+                <button name="action_open_delivery" type="object" string="Record Delivery" class="btn-primary" />
             </list>
         </field>
     </record>
@@ -66,7 +66,7 @@
                         invisible="not approval_can_reject"
                     />
                     <button
-                        name="action_record_delivery"
+                        name="action_open_delivery"
                         type="object"
                         string="Record Delivery"
                         class="btn-primary"
@@ -125,6 +125,14 @@
                         class="btn-secondary"
                         invisible="not approval_can_withdraw"
                     />
+                    <button
+                        name="action_revoke_delivery"
+                        type="object"
+                        string="Revoke Delivery"
+                        class="btn-secondary"
+                        confirm="Revoke the delivery you recorded? The report goes back to Issued and waits for delivery again, and its test request goes back to Reported."
+                        invisible="not delivery_revocable"
+                    />
                     <field name="status" widget="statusbar" statusbar_visible="draft,signing,issued,delivered" />
                 </header>
                 <div class="alert alert-info mb-0" role="status" invisible="not has_candidate or not candidate_current or status == 'pending_signing'">A prepared draft PDF waits for the lab head's review. It is not issued and not digitally signed.</div>
@@ -156,6 +164,7 @@
                             <field name="delivery_note" invisible="not delivery_note" />
                             <field name="recipient_id" />
                             <field name="delivered_at" invisible="not delivered_at" />
+                            <field name="received_by_name" invisible="not received_by_name" />
                             <field name="delivered_by_id" invisible="not delivered_by_id" />
                         </group>
                     </group>
@@ -248,6 +257,7 @@
                     <field name="approval_can_reject" invisible="1" />
                     <field name="approval_can_withdraw" invisible="1" />
                     <field name="digital_signing_pending" invisible="1" />
+                    <field name="delivery_revocable" invisible="1" />
                 </sheet>
             </form>
         </field>

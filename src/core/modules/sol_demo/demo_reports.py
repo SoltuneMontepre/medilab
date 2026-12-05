@@ -8,6 +8,8 @@ from .demo_results import _enter, _received_request, _test
 from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_REPORT
 
 REJECTION = "Lead in sample 1 reads above last month's blank; check the digestion blank and measure again."
+# Who took the reports handed over in person.
+HANDED_TO = "Phạm Thị Hoa"
 
 _logger = logging.getLogger(__name__)
 
@@ -67,7 +69,7 @@ def seed_reports(env):
             reports[name].with_user(lab_head).action_sign()
         staff = env.ref("sol_demo.demo_res_users_sample_delivery_staff")
         for name in ("by_email", "in_person", "handed_over"):
-            reports[name].with_user(staff).action_record_delivery()
+            reports[name].with_user(staff).action_record_delivery(HANDED_TO)
     else:
         _logger.warning("The demo report templates are missing: the demo reports wait for their PDF, unissued.")
 

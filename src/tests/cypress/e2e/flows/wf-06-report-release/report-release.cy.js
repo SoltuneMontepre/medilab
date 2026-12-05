@@ -1,7 +1,7 @@
 import { step } from "../../../support/steps";
 import { callAs, callRefused, refAs } from "../../../support/odoo";
 import { search } from "../../../support/form";
-import { ADMIN, BY_EMAIL, BY_POST, HEAD, LAB_HEAD, PARAMETERS, REISSUED, REPORT, STAFF, assignToTester, draftReport, personNames, reportHtml, reviewPdf, testingTasks } from "./setup";
+import { ADMIN, BY_EMAIL, BY_POST, HANDED_OVER, HEAD, LAB_HEAD, PARAMETERS, REISSUED, REPORT, STAFF, assignToTester, draftReport, personNames, reportHtml, reviewPdf, testingTasks } from "./setup";
 
 const ACTIONS = ".o_form_view .o_statusbar_buttons";
 let stalePartnerForCleanup;
@@ -101,13 +101,27 @@ function expectOrderResult(order, label) {
   cy.get(".o_form_view .o_field_widget[name=result_status]").invoke("text").should("match", label);
 }
 
-// Sample delivery staff record the delivery of an issued report from the reports waiting for delivery.
+// Sample delivery staff record the delivery of an issued report from the reports waiting for delivery: the
+// confirmation names the contact who receives it, and confirming takes the report off the list.
 function deliverFromList(code) {
   cy.signInAs("sample_delivery_staff");
   cy.visit("/odoo/reports-to-deliver");
   search(code);
-  cy.contains(".o_data_row", code).find("button[name=action_record_delivery]").click();
+  cy.contains(".o_data_row", code).find("button[name=action_open_delivery]").click();
+  cy.get(".modal [name=received_by_name] input").invoke("val").should("not.be.empty");
+  cy.get(".modal button[name=action_confirm]").click();
+  cy.get(".modal").should("not.exist");
   cy.contains(".o_data_row", code).should("not.exist");
+}
+
+// Staff confirm the delivery of the open report, handed over to the receiver.
+function confirmDelivery(receiver) {
+  cy.get(`${ACTIONS} button[name=action_open_delivery]`).click();
+  cy.get(".modal .alert-info").should("be.visible");
+  cy.get(".modal [name=received_by_name] input").clear().type(receiver);
+  cy.get(".modal [name=delivered_at] .o_input").invoke("text").should("not.be.empty");
+  cy.get(".modal button[name=action_confirm]").click();
+  cy.get(".modal").should("not.exist");
 }
 
 // The head of department gives the result sent back to the tester, who signs it again, and approves it, as in WF-04.
@@ -192,8 +206,8 @@ describe("WF-06 Report release", () => {
             cy.signInAs("sample_delivery_staff");
             cy.openRecord(report);
             currentStatus("Issued");
-            cy.get(`${ACTIONS} button[name=action_record_delivery]`).click();
-            cy.get(`${ACTIONS} button[name=action_record_delivery]`).should("not.exist");
+            confirmDelivery("Trần Văn Bình");
+            cy.get(`${ACTIONS} button[name=action_open_delivery]`).should("not.exist");
           }
           step("The report and its test request are sent to the customer, and the order's Result reads Sent");
           cy.signInAs("sample_delivery_staff");
@@ -274,7 +288,7 @@ describe("WF-06 Report release", () => {
           step("A report waiting for its digital signature cannot be delivered");
           cy.signInAs("sample_delivery_staff");
           listRows("reports-to-deliver").should("not.contain.text", read.code);
-          callRefused(REPORT, "action_record_delivery", [[report.id]]).should("be.a", "string");
+          callRefused(REPORT, "action_open_delivery", [[report.id]]).should("be.a", "string");
           step("The customer cannot download it");
           cy.signInAs("customer");
           cy.request({ url: `/my/test-reports/${report.id}/download`, failOnStatusCode: false })
@@ -455,14 +469,59 @@ describe("WF-06 feature acceptance criteria", () => {
     });
   });
 
+  it("TC-F45-04 confirms who received a report, and lets only the person who recorded its delivery revoke it", () => {
+    refAs(ADMIN, HANDED_OVER).then((report) =>
+      readAs(report, ["code", "status", "delivery_method"]).then((read) => {
+        expect(read.delivery_method).to.equal("in_person");
+        // The demo report is delivered by sample delivery staff; a run stopped after revoking it leaves it issued.
+        if (read.status === "issued") {
+          cy.signInAs("sample_delivery_staff");
+          cy.openRecord(report);
+          confirmDelivery("Phạm Thị Hoa");
+        }
+        readAs(report, ["status", "delivered_by_id"]).then(({ status, delivered_by_id }) => {
+          expect(status).to.equal("delivered");
+          personNames("sol_demo.demo_person_sample_delivery_staff").then(([staff]) => expect(delivered_by_id[1]).to.equal(staff));
+        });
+
+        step("Someone else who may deliver reports is offered no revoke, and is refused it");
+        cy.signInAs("administrator");
+        cy.openRecord(report);
+        currentStatus("Sent to Customer");
+        cy.get(`${ACTIONS} button[name=action_revoke_delivery]`).should("not.exist");
+        callRefused(REPORT, "action_revoke_delivery", [[report.id]]).should("contain", "Only the person who recorded the delivery");
+
+        step("The staff member who recorded the delivery revokes it, and the report waits for delivery again");
+        cy.signInAs("sample_delivery_staff");
+        cy.openRecord(report);
+        cy.get(`${ACTIONS} button[name=action_revoke_delivery]`).click();
+        cy.get(".modal-footer .btn-primary").click();
+        currentStatus("Issued");
+        readAs(report, ["delivered_at", "received_by_name"]).should("include", { delivered_at: false, received_by_name: false });
+        listRows("reports-to-deliver").should("contain.text", read.code);
+
+        step("They record it again, naming who received it");
+        cy.openRecord(report);
+        confirmDelivery("Phạm Thị Hoa");
+        currentStatus("Sent to Customer");
+        cy.get(".o_form_view .o_field_widget[name=received_by_name]").should("contain.text", "Phạm Thị Hoa");
+        readAs(report, ["received_by_name", "delivered_at"]).should(({ received_by_name, delivered_at }) => {
+          expect(received_by_name).to.equal("Phạm Thị Hoa");
+          expect(delivered_at).to.be.a("string");
+        });
+      }),
+    );
+  });
+
   it("TC-F45-03 refuses to deliver an unissued report, and lets a customer download only their own reports", () => {
     draftReport().then(({ report }) => {
       // Preparing the PDF holds the report, so delivering it before then is refused as busy.
       reviewPdf(report);
       cy.signInAs("sample_delivery_staff");
       cy.openRecord(report);
-      cy.get(`${ACTIONS} button[name=action_record_delivery]`).should("not.exist");
-      callRefused(REPORT, "action_record_delivery", [[report.id]]).should("contain", "Only an issued report");
+      cy.get(`${ACTIONS} button[name=action_open_delivery]`).should("not.exist");
+      callRefused(REPORT, "action_open_delivery", [[report.id]]).should("contain", "Only an issued report");
+      callRefused(REPORT, "action_record_delivery", [[report.id], "Trần Văn Bình"]).should("contain", "Only an issued report");
       readAs(report, ["status", "delivered_at"]).should((read) => {
         expect(read.status).to.equal("draft");
         expect(read.delivered_at).to.equal(false);

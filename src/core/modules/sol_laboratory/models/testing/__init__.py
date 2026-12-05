@@ -53,6 +53,8 @@ from . import (
     test_report,
     test_report_candidate,
     test_report_candidate_stamp,
+    test_report_deliver,
+    test_report_delivery,
     test_report_document,
     test_report_draft,
     test_report_issue,
