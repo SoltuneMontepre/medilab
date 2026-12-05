@@ -119,4 +119,4 @@ class TestServicePackage(PricingCase):
 
         self.assertFalse(product.sale_ok)
         self.assertFalse(product._orderable_sample_types())
-        self.assertIn("no longer in force", package.regulation_notice)
+        self.assertIn("no longer in force", package.regulation_notice or "")

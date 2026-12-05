@@ -8,9 +8,6 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 07:56+0000\n"
 "PO-Revision-Date: 2026-12-04 07:56+0000\n"
-
-"POT-Creation-Date: 2026-12-04 14:01+0000\n"
-"PO-Revision-Date: 2026-12-04 14:01+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -64,30 +61,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/pricing/parameter_price.py:0
 msgid "%(parameter)s has no price on %(date)s."
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/pricing/service_package.py:0
-msgid ""
-"%(regulation)s is no longer in force: its last valid day was %(day)s. The "
-"package is not sold until it follows a regulation in force."
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/pricing/service_package.py:0
-msgid ""
-"%(regulation)s is not in force yet: it applies from %(day)s. The package is "
-"not sold until then."
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/pricing/service_package.py:0
-msgid ""
-"%(regulation)s sets no limit for these parameters, so the package cannot "
-"hold them: %(parameters)s"
 msgstr ""
 
 #. module: sol_commerce
@@ -168,12 +141,6 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
-#: code:addons/sol_commerce/models/pricing/service_package.py:0
-msgid "%s is archived, so the package is not sold."
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
 #: code:addons/sol_commerce/models/support/support_request.py:0
 #: code:addons/sol_commerce/models/support/support_request_mobile.py:0
 msgid "%s is closed."
@@ -205,14 +172,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/pricing/subcontract_cost.py:0
 msgid "%s is tested in-house, so it has no subcontract cost."
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/pricing/service_package.py:0
-msgid ""
-"%s limits these parameters on different sample types, so no sample type "
-"covers the whole package."
 msgstr ""
 
 #. module: sol_commerce
@@ -4245,11 +4204,6 @@ msgid "Left to pay"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_service_package__limited_parameter_ids
-msgid "Limited Parameter"
-msgstr ""
-
-#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__line_ids
 msgid "Lines"
 msgstr ""
@@ -5154,11 +5108,6 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model,name:sol_commerce.model_medilab_order_template_line
 msgid "Order Template Line"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
-msgid "Order any other parameter on its own from the catalog."
 msgstr ""
 
 #. module: sol_commerce
@@ -7130,11 +7079,6 @@ msgid "Sample Type"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_service_package__sample_type_ids
-msgid "Sample Types"
-msgstr ""
-
-#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__expected_sample_summary
 msgid "Sample Volume"
 msgstr ""
@@ -8038,14 +7982,6 @@ msgid ""
 msgstr ""
 
 #. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/pricing/service_package.py:0
-msgid ""
-"The laboratory has no way of testing every parameter of the package on a "
-"sample type of %(regulation)s (%(sample_types)s)."
-msgstr ""
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_list
 msgid ""
 "The laboratory reaches the default contact about your orders unless you "
@@ -8329,14 +8265,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/pricing/service_package.py:0
 msgid "These parameters are not for sale today: %s"
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/pricing/service_package.py:0
-msgid ""
-"These parameters are not in %(package)s; order them on their own: "
-"%(parameters)s"
 msgstr ""
 
 #. module: sol_commerce
@@ -9153,24 +9081,9 @@ msgid "no sample type"
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_products
-
-#. odoo-python
-#: code:addons/sol_commerce/models/orders/sale_order_return_timeline.py:0
-msgid "on the laboratory's schedule"
-msgstr ""
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_packages
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_parameters
 msgid "parameters"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
-msgid ""
-"parameters chosen. Untick a parameter you do not need; the price is the sum "
-"of the parameters."
 msgstr ""
 
 #. module: sol_commerce
@@ -9208,3 +9121,84 @@ msgstr ""
 msgid "working days of receiving the samples"
 msgstr ""
 
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/pricing/service_package.py:0
+msgid ""
+"%(regulation)s is no longer in force: its last valid day was %(day)s. The "
+"package is not sold until it follows a regulation in force."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/pricing/service_package.py:0
+msgid ""
+"%(regulation)s is not in force yet: it applies from %(day)s. The package is "
+"not sold until then."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/pricing/service_package.py:0
+msgid ""
+"%(regulation)s sets no limit for these parameters, so the package cannot "
+"hold them: %(parameters)s"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/pricing/service_package.py:0
+msgid "%s is archived, so the package is not sold."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/pricing/service_package.py:0
+msgid ""
+"%s limits these parameters on different sample types, so no sample type "
+"covers the whole package."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_service_package__limited_parameter_ids
+msgid "Limited Parameter"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
+msgid "Order any other parameter on its own from the catalog."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_service_package__sample_type_ids
+msgid "Sample Types"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/pricing/service_package.py:0
+msgid ""
+"The laboratory has no way of testing every parameter of the package on a "
+"sample type of %(regulation)s (%(sample_types)s)."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/pricing/service_package.py:0
+msgid ""
+"These parameters are not in %(package)s; order them on their own: "
+"%(parameters)s"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
+msgid ""
+"parameters chosen. Untick a parameter you do not need; the price is the sum "
+"of the parameters."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/pricing/service_package.py:0
+msgid "The package follows no regulation, so it is not sold until it has one."
+msgstr ""

@@ -343,11 +343,14 @@ msgid "<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>Accept quo
 msgstr "<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>Chấp nhận báo giá"
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
 msgid ""
 "<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>I have "
 "transferred it"
-msgstr "<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>Tôi đã chuyển khoản"
+msgstr ""
+"<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>Tôi đã "
+"chuyển khoản"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
@@ -9357,16 +9360,6 @@ msgid "VietQR"
 msgstr "VietQR"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
-msgid ""
-"<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>I have "
-"transferred it"
-msgstr ""
-"<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>Tôi đã "
-"chuyển khoản"
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quoted_totals
 msgid "VAT"
 msgstr "Thuế GTGT"
@@ -9446,3 +9439,9 @@ msgstr "chỉ tiêu đã chọn. Bỏ chọn chỉ tiêu bạn không cần; gi�
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
 msgid "Order any other parameter on its own from the catalog."
 msgstr "Chỉ tiêu khác xin đặt riêng từ danh mục."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/pricing/service_package.py:0
+msgid "The package follows no regulation, so it is not sold until it has one."
+msgstr "Gói chưa theo quy chuẩn nào nên chưa được bán cho đến khi có quy chuẩn."

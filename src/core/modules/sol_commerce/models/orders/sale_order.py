@@ -342,6 +342,9 @@ class SaleOrder(models.Model, SaleOrderBase):
             raise UserError(self.env._("This item is not in the catalog."))
         if not product._customer_can_order():
             raise UserError(self.env._("This item is not in the catalog."))
+        refusal = product.service_package_id._regulation_refusal() if product.service_package_id else False
+        if refusal:
+            raise UserError(refusal)
         if quantity < 1:
             raise UserError(self.env._("A catalog line needs a quantity of at least 1."))
         variant = product.product_variant_ids[:1]
@@ -378,6 +381,27 @@ class SaleOrder(models.Model, SaleOrderBase):
         self._catalog_lines()._lock_catalog_price()
         return self
 
+    def _add_detached_parameter(self, product, quantity: float, sample_type):
+        """Order a parameter that left a package as a line of its own on the sample type it was ordered on; when it
+        can no longer be ordered there, as a new line without one, never merged into a line of another sample
+        type."""
+        self.ensure_one()
+        product = product.sudo()
+        if not product.sale_ok or not product._customer_can_order():
+            return
+        if sample_type and sample_type in product._orderable_sample_types(self.partner_id):
+            self.add_catalog_product(product, quantity, sample_type=sample_type)
+            return
+        line = (
+            self.env["sale.order.line"]
+            .sudo()
+            .create(
+                {"order_id": self.id, "product_id": product.product_variant_ids[:1].id, "product_uom_qty": quantity}
+            )
+        )
+        line._preselect_sample_type()
+        self._catalog_lines()._lock_catalog_price()
+
     def _is_portal_draft(self):
         """Whether the order is a cart the customer has not submitted yet."""
         self.ensure_one()
@@ -396,6 +420,7 @@ class SaleOrder(models.Model, SaleOrderBase):
             raise UserError(self.env._("A catalog line needs a quantity of at least 1."))
         package._check_chosen_parameters(parameters)
         line = line.sudo()
+        line._detach_outside_parameters()
         line._set_package_parameters(parameters.sudo())
         line.product_uom_qty = quantity
         self._catalog_lines()._lock_catalog_price()
@@ -423,6 +448,11 @@ class SaleOrder(models.Model, SaleOrderBase):
             return
         problems = []
         for line in self.sudo()._catalog_lines():
+            package = line._package_of()
+            refusal = package._regulation_refusal() if package else False
+            if refusal:
+                problems.append(f"{line.product_id.display_name}: {refusal}")
+                continue
             sample_type = line.sample_type_id
             held = line._package_parameter_ids() if line.linked_line_ids else line._own_parameter()
             blocked = held.filtered(

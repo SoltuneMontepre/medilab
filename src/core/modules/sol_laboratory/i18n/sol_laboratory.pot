@@ -6,14 +6,6 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 13:40+0000
-"
-"PO-Revision-Date: 2026-12-04 13:40+0000
-"
-
-"POT-Creation-Date: 2026-12-04 13:35+0000\n"
-"PO-Revision-Date: 2026-12-04 13:35+0000\n"
-
 "POT-Creation-Date: 2026-12-05 04:05+0000\n"
 "PO-Revision-Date: 2026-12-05 04:05+0000\n"
 "Last-Translator: \n"
@@ -4097,8 +4089,6 @@ msgid "Booked %s"
 msgstr ""
 
 #. module: sol_laboratory
-
-
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__booked_by_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_person_id
 msgid "Booked By"
@@ -6481,7 +6471,6 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
-
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_deadline_calendar
 msgid "Deadlines"
 msgstr ""
@@ -7199,7 +7188,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__display_name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__display_name
@@ -7207,7 +7195,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_my_signature__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_preference__display_name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_operations_board__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overview__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_authorization__display_name
@@ -7219,7 +7206,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__display_name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_planning_board__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_push_delivery__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_quality_registration__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__display_name
@@ -7238,7 +7224,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_cancel__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_due_date_change__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_outsource__display_name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_urgent_mark__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_type__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_requirement__display_name
@@ -7283,6 +7268,10 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_operations_board__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_planning_board__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -7344,14 +7333,6 @@ msgid "Document"
 msgstr ""
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__document_filename
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_legal_record_file_mixin__document_filename
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_quality_registration__document_filename
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__document_filename
-msgid "Document File Name"
-msgstr ""
-
-#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signature__document_hash
 msgid "Document Hash"
 msgstr ""
@@ -7383,14 +7364,6 @@ msgstr ""
 #: model:ir.ui.menu,name:sol_laboratory.menu_document_lock
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.res_config_settings_view_form_audit
 msgid "Document Locks"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__document_missing
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_legal_record_file_mixin__document_missing
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_quality_registration__document_missing
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__document_missing
-msgid "Document Missing"
 msgstr ""
 
 #. module: sol_laboratory
@@ -8372,7 +8345,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_ends_at
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
-
 msgid "End"
 msgstr ""
 
@@ -9818,7 +9790,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__id
@@ -9826,7 +9797,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_my_signature__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_preference__id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_operations_board__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overview__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_authorization__id
@@ -9838,7 +9808,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_planning_board__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_push_delivery__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_quality_registration__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__id
@@ -9857,7 +9826,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_cancel__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_due_date_change__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_outsource__id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_urgent_mark__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_type__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_requirement__id
@@ -9902,6 +9870,10 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_operations_board__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_planning_board__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__id
 msgid "ID"
 msgstr ""
 
@@ -11187,11 +11159,6 @@ msgid "Legal Name"
 msgstr ""
 
 #. module: sol_laboratory
-#: model:ir.model,name:sol_laboratory.model_medilab_legal_record_file_mixin
-msgid "Legal Record File"
-msgstr ""
-
-#. module: sol_laboratory
 #: model:ir.ui.menu,name:sol_laboratory.menu_master_data_legal
 msgid "Legal Records Catalog"
 msgstr ""
@@ -12126,11 +12093,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.js:0
 msgid "Misses the due date"
-
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_quality_registration_search
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_regulation_search
-msgid "Missing File"
 msgstr ""
 
 #. module: sol_laboratory
@@ -13996,8 +13958,6 @@ msgid "Outside working hours"
 msgstr ""
 
 #. module: sol_laboratory
-
-
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
@@ -18493,17 +18453,16 @@ msgid "Restored From"
 msgstr ""
 
 #. module: sol_laboratory
-#. odoo-javascript
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__result_display
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__value_display
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__result_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__result_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 msgid "Result"
 msgstr ""
 
@@ -20255,22 +20214,18 @@ msgid "Stamped SHA-256"
 msgstr ""
 
 #. module: sol_laboratory
-
-
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/tasks/dashboard/task_dashboard.js:0
-
-#. odoo-javascript
-#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_location_unavailability__starts_at
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__starts_at
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__starts_at
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__starts_at
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__starts_at
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_starts_at
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__starts_at
 msgid "Start"
 msgstr ""
 
@@ -20793,9 +20748,9 @@ msgstr ""
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.actions.report,name:sol_laboratory.action_report_test_report
 #: model:ir.model,name:sol_laboratory.model_medilab_test_report
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__test_report_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__report_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__test_report_id
 msgid "Test Report"
 msgstr ""
 
@@ -20830,13 +20785,13 @@ msgstr ""
 #: model:ir.model,name:sol_laboratory.model_medilab_test_request
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__request_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__request_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__test_request_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__request_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__request_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_test_reports
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__test_request_id
 msgid "Test Request"
 msgstr ""
 
@@ -20945,7 +20900,6 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__status__testing
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_test__status__testing
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_request__status__testing
@@ -21455,12 +21409,6 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/mixins/legal_record_file_mixin.py:0
-msgid "The document of %s must be a PDF file."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
 #: code:addons/sol_laboratory/models/system/permission.py:0
 msgid ""
 "The document type, action and scope of %s cannot change; create another "
@@ -21477,15 +21425,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/mixins/approval_mixin.py:0
 msgid "The document was rejected; withdraw the rejection first."
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_form
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_quality_registration_form
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_regulation_form
-msgid ""
-"The document's PDF is missing. The laboratory may not work under a document "
-"it cannot show: upload the file."
 msgstr ""
 
 #. module: sol_laboratory
@@ -22396,7 +22335,6 @@ msgstr ""
 msgid ""
 "The sample joins the run already booked at that time: %(samples)s of "
 "%(capacity)s places taken."
-
 msgstr ""
 
 #. module: sol_laboratory
@@ -24136,9 +24074,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__parameter_method_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__way_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_outsource__parameter_method_id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__parameter_method_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__parameter_method_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__parameter_method_id
 msgid "Way of Testing"
 msgstr ""
 
@@ -24711,11 +24649,6 @@ msgid "or a text, such as Not detected"
 msgstr ""
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
-msgid "to receive the sample."
-msgstr ""
-
-#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "running)"
@@ -24743,6 +24676,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "to do"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "to receive the sample."
 msgstr ""
 
 #. module: sol_laboratory
@@ -24774,3 +24712,53 @@ msgstr ""
 msgid "— Use this time"
 msgstr ""
 
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__document_filename
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_legal_record_file_mixin__document_filename
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_quality_registration__document_filename
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__document_filename
+msgid "Document File Name"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__document_missing
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_legal_record_file_mixin__document_missing
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_quality_registration__document_missing
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__document_missing
+msgid "Document Missing"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_legal_record_file_mixin
+msgid "Legal Record File"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_search
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_quality_registration_search
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_regulation_search
+msgid "Missing File"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/mixins/legal_record_file_mixin.py:0
+msgid "The document of %s must be a PDF file."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_quality_registration_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_regulation_form
+msgid ""
+"The document's PDF is missing. The laboratory may not work under a document "
+"it cannot show: upload the file."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__document_checksum
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_legal_record_file_mixin__document_checksum
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_quality_registration__document_checksum
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__document_checksum
+msgid "Document Checksum"
+msgstr ""

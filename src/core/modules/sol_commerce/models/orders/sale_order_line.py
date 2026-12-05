@@ -363,17 +363,26 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
             products = original.linked_line_ids.product_id.product_tmpl_id.filtered("sale_ok")
             own = line._package_of().line_ids.parameter_id
             kept = products.parameter_id & own
+            order, quantity = line.order_id, line.product_uom_qty
             if kept:
                 line._set_package_parameters(kept)
+            else:
+                line.unlink()
             for product in products.filtered(lambda product: product.parameter_id not in own):
-                if not product._customer_can_order():
-                    continue
-                choices = product._orderable_sample_types(line.order_id.partner_id)
-                line.order_id.add_catalog_product(
-                    product,
-                    line.product_uom_qty,
-                    sample_type=line.sample_type_id if line.sample_type_id in choices else None,
-                )
+                order._add_detached_parameter(product, quantity, original.sample_type_id)
+
+    def _detach_outside_parameters(self):
+        """Give each parameter the package line holds outside its package a line of its own on the line's sample
+        type, as a package holds only its own parameters."""
+        self.ensure_one()
+        package = self._package_of()
+        outside = self.linked_line_ids.filtered(
+            lambda part: part.product_id.product_tmpl_id.sudo().parameter_id not in package.line_ids.parameter_id
+        )
+        for part in outside:
+            self.order_id._add_detached_parameter(
+                part.product_id.product_tmpl_id, self.product_uom_qty, self.sample_type_id
+            )
 
     def _check_ways_can_be_sent(self):
         """Refuse sending while a parameter has no way of testing or its way can no longer be offered."""

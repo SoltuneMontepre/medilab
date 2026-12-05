@@ -109,7 +109,7 @@ class ServicePackage(models.Model, ServicePackageBase):
         self.ensure_one()
         regulation = self.regulation_id
         if not regulation:
-            return False
+            return self.env._("The package follows no regulation, so it is not sold until it has one.")
         today = self.env[MODEL_SAMPLE]._company_today()
         if not regulation.active:
             return self.env._("%s is archived, so the package is not sold.", regulation.code)
