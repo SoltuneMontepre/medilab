@@ -206,7 +206,7 @@ class Catalog(http.Controller):
             return request.redirect(CART_PATH)
         visitor = self._keep_details(order, values)
         try:
-            order._check_portal_collection()
+            order._check_portal_collection(values)
             order.action_submit(visitor)
         except UserError as error:
             return redirect_with_error(DETAILS_PATH, error)
