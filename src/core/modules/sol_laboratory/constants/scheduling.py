@@ -5,3 +5,6 @@ CALENDAR_SYNC_TOKEN = object()
 # The scheduler has already checked the slot before writing its times.
 SCHEDULING_CONTEXT = "medilab_scheduling"
 SCHEDULING_TOKEN = object()
+# The caller plans the department once its testing tasks are all created.
+PLAN_DEFERRED_CONTEXT = "medilab_plan_deferred"
+PLAN_DEFERRED_TOKEN = object()
