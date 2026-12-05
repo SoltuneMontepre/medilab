@@ -43,6 +43,16 @@
                     </group>
                     <notebook>
                         <page string="Scope" name="scope">
+                            <group name="scope_summary">
+                                <group>
+                                    <field name="scope_line_count" />
+                                    <field name="scope_method_count" />
+                                </group>
+                                <group>
+                                    <field name="scope_parameter_count" />
+                                    <field name="scope_sample_type_count" />
+                                </group>
+                            </group>
                             <field name="scope_line_ids">
                                 <list editable="bottom" decoration-warning="to_confirm">
                                     <field name="method_id" />
