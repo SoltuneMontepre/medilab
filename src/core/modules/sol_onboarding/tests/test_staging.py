@@ -4,12 +4,17 @@ from datetime import datetime
 from odoo.exceptions import AccessError
 from odoo.tests import new_test_user, tagged
 
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_PARAMETER_GROUP,
+    MODEL_SAMPLE_TYPE,
+    MODEL_TEST_PARAMETER,
+)
 from odoo.addons.sol_onboarding.constants.models import (
     MODEL_ONBOARDING_RUN,
     MODEL_ONBOARDING_SNAPSHOT,
     MODEL_ONBOARDING_STAGED_RECORD,
 )
-from odoo.addons.sol_onboarding.constants.onboarding import KIND_CERTIFICATE, KIND_TESTING_METHOD
+from odoo.addons.sol_onboarding.constants.onboarding import KIND_CERTIFICATE, KIND_SCOPE_LINE, KIND_TESTING_METHOD
 from odoo.addons.sol_onboarding.constants.xml_ids import SOURCES_GROUP
 from odoo.addons.sol_onboarding.services.adapters.base import Fetched, StagedValues
 from odoo.addons.sol_onboarding.tests.onboarding_case import OnboardingCase
@@ -116,6 +121,38 @@ class TestStaging(OnboardingCase):
         child = self.stage(self.method("TCVN 1", parent=(KIND_CERTIFICATE, "VILAS 404")))
 
         self.assertFalse(child.parent_id)
+
+    def scope_line(self, limit):
+        values = {
+            "method_key": "TCVN 1",
+            "sample_type_key": "water",
+            "test_vi": "Xác định pH",
+            "test_name": "Determination of pH",
+            "limit": limit,
+        }
+        return StagedValues(KIND_SCOPE_LINE, "TCVN 1: Water: Determination of pH", values, "en_US")
+
+    def test_changed_limit_supersedes_and_keeps_picks(self):
+        group = self.env[MODEL_PARAMETER_GROUP].create({"name": "Staging group"})
+        parameter = self.env[MODEL_TEST_PARAMETER].create(
+            {"name": "Staging pH", "group_ids": [group.id], "main_group_id": group.id}
+        )
+        old = self.stage(self.scope_line("2 ~ 12"))
+        old.extra_parameter_ids = parameter
+
+        new = self.stage(self.scope_line("0 ~ 14"))
+
+        self.assertEqual((old.state, new.state), ("superseded", "to_review"))
+        self.assertEqual(new.extra_parameter_ids, parameter)
+        # Its material's sample type is not staged, so it needs a sample type picked.
+        self.assertFalse(new.scope_line_complete)
+        new.extra_sample_type_ids = self.env[MODEL_SAMPLE_TYPE].create({"name": "Staging water"})
+        self.assertTrue(new.scope_line_complete)
+
+    def test_unchanged_rows_stage_nothing(self):
+        rows = (self.method("TCVN 1"), self.scope_line("2 ~ 12"))
+        self.assertEqual(len(self.stage(*rows)), 2)
+        self.assertFalse(self.stage(*rows))
 
     def test_each_staged_record_shows_its_page_address_and_time(self):
         record = self.stage(self.method("TCVN 1"))

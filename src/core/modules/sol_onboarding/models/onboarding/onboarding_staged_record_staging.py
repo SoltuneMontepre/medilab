@@ -8,6 +8,7 @@ from odoo import models
 from odoo.addons.sol_onboarding.constants.models import MODEL_ONBOARDING_SECTOR, MODEL_ONBOARDING_STAGED_RECORD
 from odoo.addons.sol_onboarding.constants.onboarding import (
     ACTION_CREATE,
+    KIND_SCOPE_LINE,
     STAGED_ACCEPTED,
     STAGED_KEPT,
     STAGED_SUPERSEDED,
@@ -34,7 +35,8 @@ class OnboardingStagedRecordStaging(models.Model, OnboardingStagedRecordStagingB
         """Stage the values read from the snapshot and return the records created.
 
         The same key and checksum as a kept record stages nothing; changed values stage a new record and supersede the
-        older ones still to review, whose children move to it. Runs as root, since the crawl job does."""
+        older ones still to review, whose children and scope line picks move to it. Runs as root, since the crawl job
+        does."""
         staged = self.sudo()
         sectors = {sector.code: sector for sector in self.env[MODEL_ONBOARDING_SECTOR].sudo().search([])}
         created = {}
@@ -63,17 +65,22 @@ class OnboardingStagedRecordStaging(models.Model, OnboardingStagedRecordStagingB
                     "lang": item.lang,
                     "sector_id": sectors[item.sector].id if item.sector else False,
                     "action": ACTION_CREATE,
+                    "suggested_by": item.suggested_by or False,
                 }
             )
             superseded = existing.filtered(lambda old: old.state == STAGED_TO_REVIEW)
             superseded.state = STAGED_SUPERSEDED
             # Its children, the unchanged ones included, belong to the record that supersedes it.
             superseded.child_ids.parent_id = record
-            created[record] = item.parent
-        # Parents are resolved after the loop, since a page may list a child before its parent.
-        for record, parent in created.items():
-            if parent:
-                record.parent_id = record._find_parent(*parent)
+            if item.kind == KIND_SCOPE_LINE and superseded:
+                staged._carry_scope_picks(superseded, record)
+            created[record] = item
+        # Parents and links are resolved after the loop, since a page may list a record before the ones it names.
+        for record, item in created.items():
+            if item.parent:
+                record.parent_id = record._find_parent(*item.parent)
+            for kind, key in item.links:
+                record.parameter_record_ids |= record._find_parent(kind, key)
         created_records = staged.browse([record.id for record in created])
         created_records._match()
         return created_records

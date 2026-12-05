@@ -4,7 +4,13 @@ from datetime import datetime
 from itertools import pairwise, takewhile
 from urllib.parse import urljoin, urlsplit
 
-from odoo.addons.sol_onboarding.constants.onboarding import KIND_CERTIFICATE, KIND_TESTING_FIELD, KIND_TESTING_METHOD
+from odoo.addons.sol_onboarding.constants.onboarding import (
+    KIND_CERTIFICATE,
+    KIND_SAMPLE_TYPE,
+    KIND_SCOPE_LINE,
+    KIND_TESTING_FIELD,
+    KIND_TESTING_METHOD,
+)
 from odoo.addons.sol_onboarding.services.adapters.base import (
     Adapter,
     Fetched,
@@ -14,6 +20,7 @@ from odoo.addons.sol_onboarding.services.adapters.base import (
 )
 from odoo.addons.sol_onboarding.services.adapters.registry import register
 from odoo.addons.sol_onboarding.services.parsing import ENGLISH_START, clean_text, html_tree, pdf_text
+from odoo.addons.sol_onboarding.services.scope_table import ScopeRow, read_scope_rows
 
 ISSUING_BODY = "BoA"
 CODE_LABEL = "Mã số công nhận"
@@ -49,18 +56,18 @@ class BoaAdapter(Adapter):
 
     def parse(self, document: Fetched, sector: str | None) -> Parsed:
         if document.content_type == "pdf":
-            return Parsed(self._annex(pdf_text(document.body)))
+            return Parsed(self._annex(document.body))
         tree = html_tree(document.body)
         if urlsplit(document.url).path == urlsplit(self.source.start_url).path:
             return self._organisation_list(tree, document.url)
         return self._organisation_page(tree, document.url)
 
     def uploaded_scope(self, body: bytes) -> tuple[StagedValues, ...]:
-        """The certificate, testing fields and methods of an uploaded list of accredited tests. The certificate is
-        staged only when the file gives its code and its end of validity, with the values the organisation's page
-        gives, so the same certificate is staged once."""
+        """What an uploaded list of accredited tests stages, as a fetched one does, and its certificate. The
+        certificate is staged only when the file gives its code and its end of validity, with the values the
+        organisation's page gives, so the same certificate is staged once."""
         text = unicodedata.normalize("NFC", pdf_text(body))
-        records = self._annex(text)
+        records = self._annex(body)
         code, until = CERTIFICATE_CODE.search(text), VALID_UNTIL.search(text)
         valid_until = _iso_date(until.group(1)) if until else ""
         if not (records and code and valid_until):
@@ -114,13 +121,54 @@ class BoaAdapter(Adapter):
         # In English, since Laboratory's import writes the names of the scope's methods in the certificate's language.
         return Parsed((StagedValues(KIND_CERTIFICATE, code, values, "en_US"),), links=links)
 
-    def _annex(self, text: str) -> tuple[StagedValues, ...]:
-        """The testing fields and methods of a list of accredited tests, fields first; nothing for any other text."""
+    def _annex(self, body: bytes) -> tuple[StagedValues, ...]:
+        """What a list of accredited tests stages: read as a table when it has drawn cell borders, else as text.
+        Nothing for any other PDF."""
+        text = unicodedata.normalize("NFC", pdf_text(body))
+        if ANNEX_TITLE not in text:
+            return ()
+        rows = read_scope_rows(body)
+        return self._annex_rows(text, rows) if rows else self._annex_text(text)
+
+    def _annex_rows(self, text: str, rows: list[ScopeRow]) -> tuple[StagedValues, ...]:
+        """The testing fields, methods, sample types and scope lines of the rows of a list, in that order. A row stages
+        one scope line per method code, keyed without the row number, so a list that renumbers stages nothing again."""
+        certificate_code = _certificate_code(text)
+        parent = (KIND_CERTIFICATE, certificate_code) if certificate_code else None
+        testing_fields, methods, sample_types, lines = {}, {}, {}, {}
+        for row in rows:
+            if row.field_vi:
+                values = {"code": "", "name": row.field_en}
+                testing_fields.setdefault(row.field_vi, StagedValues(KIND_TESTING_FIELD, row.field_vi, values, "en_US"))
+            sample_type_key = row.material_en.lower()
+            if sample_type_key:
+                values = {"name": row.material_en, "name_vi": row.material_vi}
+                sample_types.setdefault(
+                    sample_type_key, StagedValues(KIND_SAMPLE_TYPE, sample_type_key, values, "en_US")
+                )
+            for match in METHOD_CODE.finditer(row.methods):
+                code = _code(match)
+                method_key = f"{certificate_code}: {code}" if certificate_code else code
+                values = {"code": code, "name": row.test_en or code, "field_key": row.field_vi}
+                methods.setdefault(code, StagedValues(KIND_TESTING_METHOD, method_key, values, "en_US", parent=parent))
+                key = f"{method_key}: {row.material_en}: {row.test_en}"
+                values = {
+                    "method_key": method_key,
+                    "sample_type_key": sample_type_key,
+                    "test_vi": row.test_vi,
+                    "test_name": row.test_en,
+                    "limit": row.limit,
+                }
+                lines.setdefault(key, StagedValues(KIND_SCOPE_LINE, key, values, "en_US", parent=parent))
+        return (*testing_fields.values(), *methods.values(), *sample_types.values(), *lines.values())
+
+    def _annex_text(self, text: str) -> tuple[StagedValues, ...]:
+        """The testing fields and methods of a list of accredited tests read as text, fields first; nothing for any
+        other text."""
         text = unicodedata.normalize("NFC", text)
         if ANNEX_TITLE not in text:
             return ()
-        certificate = CERTIFICATE_CODE.search(text)
-        certificate_code = clean_text(certificate.group(1)) if certificate else ""
+        certificate_code = _certificate_code(text)
         parent = (KIND_CERTIFICATE, certificate_code) if certificate_code else None
         headers = [
             (match.start(), clean_text(match.group(1)), clean_text(match.group(2))) for match in FIELD.finditer(text)
@@ -144,6 +192,11 @@ class BoaAdapter(Adapter):
 
 def _text(row, class_name: str) -> str:
     return clean_text(" ".join(element.text_content() for element in row.find_class(class_name)))
+
+
+def _certificate_code(text: str) -> str:
+    certificate = CERTIFICATE_CODE.search(text)
+    return clean_text(certificate.group(1)) if certificate else ""
 
 
 def _iso_date(value: str) -> str:

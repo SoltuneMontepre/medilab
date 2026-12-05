@@ -53,9 +53,10 @@ A staged record is one of these kinds. Accepting it follows the rules of the Lab
 | Accreditation certificate | An accreditation certificate with its number, issuing body and validity dates; accepting it adds the methods of its scope to the catalog, not to its scope lines |
 | Testing field             | A testing field, such as Chemistry or Microbiology                                            |
 | Testing method            | A testing method with its standard code and title                                             |
-| Sample type               | A sample type, such as the material or product a test is done on                              |
+| Sample type               | A sample type, such as a material the list of accredited tests names, with its English and Vietnamese names |
 | Test parameter            | A test parameter                                                                              |
 | Way of testing            | A parameter and method pair of a staged or existing parameter and method                     |
+| Scope line                | One row and method of the list of accredited tests, under its certificate, with its material, test name and limit; the administrator picks its parameters and sample types, and it is complete with at least one of each |
 
 ## Related documents
 

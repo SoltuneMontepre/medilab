@@ -14,6 +14,7 @@ from . import (
     onboarding_staged_record_acceptance,
     onboarding_staged_record_matching,
     onboarding_staged_record_review,
+    onboarding_staged_record_scope_line,
     onboarding_staged_record_staging,
     sample_type,
     subcontractor,
