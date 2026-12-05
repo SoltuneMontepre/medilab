@@ -1,14 +1,23 @@
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 from odoo.fields import Command
 
-from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE_TYPE, MODEL_TEST_PARAMETER
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_ACCREDITATION_CERTIFICATE,
+    MODEL_SAMPLE_TYPE,
+    MODEL_TEST_PARAMETER,
+    MODEL_TESTING_METHOD,
+)
 from odoo.addons.sol_onboarding.constants.models import MODEL_ONBOARDING_STAGED_RECORD
 from odoo.addons.sol_onboarding.constants.onboarding import (
+    ACTION_UPDATE,
     KIND_SAMPLE_TYPE,
     KIND_SCOPE_LINE,
     KIND_TEST_PARAMETER,
+    STAGED_ACCEPTED,
+    STAGED_TO_REVIEW,
     SUGGESTED_AI,
     SUGGESTED_RULES,
 )
@@ -54,7 +63,7 @@ class OnboardingStagedRecordScopeLine(models.Model, OnboardingStagedRecordScopeL
         # True when a scope line has a parameter and a sample type, the one of its material counted.
         scope_line_complete = fields.Boolean(string="Complete", compute="_compute_scope_line")
 
-    @api.depends("kind", "source_values", "edited_values", *SCOPE_PICKS)
+    @api.depends("kind", "source_values", "edited_values", "parameter_record_ids.state", *SCOPE_PICKS)
     def _compute_scope_line(self):
         for record in self:
             values = record._effective_values() if record.kind == KIND_SCOPE_LINE else {}
@@ -67,9 +76,61 @@ class OnboardingStagedRecordScopeLine(models.Model, OnboardingStagedRecordScopeL
             record.line_limit = values.get("limit") or ""
             record.scope_line_complete = bool(
                 values
-                and (record.parameter_record_ids or record.extra_parameter_ids)
+                and (record._live_parameter_records() or record.extra_parameter_ids)
                 and (sample_type or record.extra_sample_type_ids)
             )
+
+    def _live_parameter_records(self):
+        """The staged parameters of a scope line that are to review or accepted; a rejected suggestion does not count."""
+        return self.parameter_record_ids.filtered(lambda record: record.state in (STAGED_TO_REVIEW, STAGED_ACCEPTED))
+
+    def _complete_scope_lines(self):
+        """The complete scope lines of a staged certificate that are to review, in the order they were staged."""
+        return self.child_ids.filtered(
+            lambda child: (
+                child.kind == KIND_SCOPE_LINE and child.state == STAGED_TO_REVIEW and child.scope_line_complete
+            )
+        ).sorted("id")
+
+    def _accept_scope_line(self, model):
+        """Accept a complete scope line. A certificate still to review is accepted first, which accepts the line with
+        its other complete lines. Otherwise the line's method, sample type and parameters still to review are accepted,
+        a method to update excepted, whose matched method is used unchanged; then the line is created on the
+        certificate, or the line the certificate already has with the same method, parameters and sample types is
+        linked."""
+        if not self.scope_line_complete:
+            raise UserError(self.env._("%s needs at least one parameter and one sample type.", self._describe()))
+        certificate = self.parent_id
+        if certificate.state == STAGED_TO_REVIEW:
+            certificate._accept_one()
+            return
+        if certificate.state != STAGED_ACCEPTED:
+            self._refuse_need(model._fields["certificate_id"])
+        needs = self._needs()
+        method = needs.get("method_id", self.browse())
+        if not method:
+            self._refuse_need(model._fields["method_id"])
+        sample_type = needs.get("sample_type_id", self.browse())
+        parameters = self._live_parameter_records()
+        for need in method | sample_type | parameters:
+            if need.state == STAGED_TO_REVIEW and need.action != ACTION_UPDATE:
+                need._accept_one()
+        parameter_ids = self.env[MODEL_TEST_PARAMETER].browse(parameters.mapped("record_id")) | self.extra_parameter_ids
+        sample_type_ids = self.env[MODEL_SAMPLE_TYPE].browse(sample_type.record_id) | self.extra_sample_type_ids
+        lab_certificate = self.env[MODEL_ACCREDITATION_CERTIFICATE].browse(certificate.record_id)
+        lab_method = self.env[MODEL_TESTING_METHOD].browse(method.record_id)
+        existing = model.search(
+            [("certificate_id", "=", lab_certificate.id), ("method_id", "=", lab_method.id)]
+        ).filtered(lambda line: line.parameter_ids == parameter_ids and line.sample_type_ids == sample_type_ids)
+        line = existing[:1] or model.create(
+            {
+                "certificate_id": lab_certificate.id,
+                "method_id": lab_method.id,
+                "parameter_ids": [Command.set(parameter_ids.ids)],
+                "sample_type_ids": [Command.set(sample_type_ids.ids)],
+            }
+        )
+        self._mark_accepted(line)
 
     @api.model
     def _carry_scope_picks(self, old, new):

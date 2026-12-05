@@ -49,6 +49,11 @@ def normalize_code(value: str) -> str:
     return "".join(unicodedata.normalize("NFKC", clean_text(value)).split()).lower()
 
 
+# Folds case and runs of spaces, so names written the same apart from them are one name.
+def normalize_name(value: str) -> str:
+    return " ".join(value.split()).lower()
+
+
 def is_iso_date(value: str) -> bool:
     try:
         fields.Date.to_date(value)
@@ -58,9 +63,11 @@ def is_iso_date(value: str) -> bool:
 
 
 def _same_value(key: str, current: str, wanted: str) -> bool:
-    """Whether a compared value of the matched record is the staged one; codes are compared normalized."""
+    """Whether a compared value of the matched record is the staged one; codes and names are compared normalized."""
     if key == "code":
         return normalize_code(current) == normalize_code(wanted)
+    if key == "name":
+        return normalize_name(current) == normalize_name(wanted)
     return current == wanted
 
 
@@ -116,7 +123,8 @@ class OnboardingStagedRecordMatching(models.Model, OnboardingStagedRecordMatchin
             )
 
     def _find_match(self):
-        """The model, id and whether the match is a suggestion; an id of 0 is no match."""
+        """The model, id and whether the match is a suggestion; an id of 0 is no match. A name matches the record with
+        the same name apart from case and spaces, else it suggests the most similar one."""
         self.ensure_one()
         values = self._effective_values()
         model = KIND_MODELS[self._kind()]
@@ -139,15 +147,17 @@ class OnboardingStagedRecordMatching(models.Model, OnboardingStagedRecordMatchin
             return model, 0, False
         name_sql = SQL("COALESCE(name->>%s, name->>'en_US')", self.lang)
         query = SQL(
-            "SELECT id FROM %(table)s WHERE similarity(%(name)s, %(value)s) >= %(threshold)s "
-            "ORDER BY similarity(%(name)s, %(value)s) DESC, id LIMIT 1",
+            r"SELECT id, lower(btrim(regexp_replace(%(name)s, '\s+', ' ', 'g'))) = %(normalized)s AS same "
+            "FROM %(table)s WHERE similarity(%(name)s, %(value)s) >= %(threshold)s "
+            "ORDER BY same DESC, similarity(%(name)s, %(value)s) DESC, id LIMIT 1",
             table=SQL.identifier(table),
             name=name_sql,
             value=name,
+            normalized=normalize_name(name),
             threshold=NAME_MATCH_THRESHOLD,
         )
         found = self.env.execute_query(query)
-        return model, found[0][0] if found else 0, bool(found)
+        return model, found[0][0] if found else 0, bool(found) and not found[0][1]
 
     def _find_pair(self, values):
         """The active pair of the matched parameter and method, else 0."""

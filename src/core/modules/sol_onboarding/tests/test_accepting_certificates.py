@@ -17,7 +17,6 @@ from odoo.addons.sol_onboarding.constants.models import (
 from odoo.addons.sol_onboarding.constants.onboarding import (
     KIND_CERTIFICATE,
     KIND_SAMPLE_TYPE,
-    KIND_SCOPE_LINE,
     KIND_TEST_PARAMETER,
     KIND_TESTING_FIELD,
     KIND_TESTING_METHOD,
@@ -183,15 +182,10 @@ class TestAcceptingCertificates(OnboardingCase):
         )
         sample = self.stage(self.item(KIND_SAMPLE_TYPE, "Certificate sample xyz"))
 
-        refused = (certificate | sample).with_user(self.admin).action_accept()
-
-        self.assertEqual(refused["domain"], [("id", "in", certificate.ids)])
-        self.assertEqual(certificate.error, f"Certificate {CERTIFICATE_CODE} needs these values first: Testing Field.")
-        self.assertEqual((certificate | first | second).mapped("state"), ["to_review"] * 3)
-
-        action = certificate.with_user(self.admin).action_accept()
+        action = (certificate | sample).with_user(self.admin).action_accept()
 
         self.assertEqual(action["res_model"], MODEL_ONBOARDING_ACCEPT)
+        self.assertEqual((certificate | first | second | sample).mapped("state"), ["to_review"] * 4)
         wizard = (
             self.env[MODEL_ONBOARDING_ACCEPT]
             .with_user(self.admin)
@@ -201,7 +195,7 @@ class TestAcceptingCertificates(OnboardingCase):
         self.assertTrue(wizard.field_needed)
         self.assertEqual(wizard.asked_for, f"Testing Field: Certificate {CERTIFICATE_CODE}")
         self.assertEqual(wizard.action_confirm()["tag"], "display_notification")
-        self.assertEqual((certificate | first | second).mapped("state"), ["accepted"] * 3)
+        self.assertEqual((certificate | first | second | sample).mapped("state"), ["accepted"] * 4)
         self.assertFalse(certificate.error)
         created = self.env[MODEL_TESTING_METHOD].browse([record.record_id for record in first | second])
         self.assertEqual(created.mapped("code"), ["TCVN 9879:2012", "TCVN 9880:2012"])
@@ -309,19 +303,6 @@ class TestAcceptingCertificates(OnboardingCase):
         self.assertEqual((first | second).mapped("state"), ["accepted"] * 2)
         self.assertEqual((first | second).mapped("record_id"), [method.id] * 2)
         self.assertEqual(self.env[MODEL_TESTING_METHOD].search_count([("code", "ilike", "9902")]), 1)
-
-    def test_a_scope_line_is_refused_and_its_certificate_accepted(self):
-        values = {"method_key": "", "sample_type_key": "", "test_vi": "", "test_name": "pH", "limit": ""}
-        line = StagedValues(KIND_SCOPE_LINE, "pH", values, "en_US", parent=(KIND_CERTIFICATE, CERTIFICATE_CODE))
-        certificate, scope_line = self.stage(self.certificate(), line)
-
-        action = (certificate | scope_line).with_user(self.admin).action_accept()
-
-        self.assertEqual((certificate.state, scope_line.state), ("accepted", "to_review"))
-        self.assertEqual(action["domain"], [("id", "in", scope_line.ids)])
-        self.assertEqual(scope_line.error, "Scope lines cannot be accepted yet.")
-        scope_line.with_user(self.admin).action_accept()
-        self.assertEqual(scope_line.state, "to_review")
 
     def test_accepting_twenty_with_two_refused_accepts_eighteen_and_lists_two(self):
         group = self.env[MODEL_PARAMETER_GROUP].create({"name": "Batch group"})

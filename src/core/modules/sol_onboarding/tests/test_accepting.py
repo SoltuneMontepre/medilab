@@ -119,12 +119,11 @@ class TestAccepting(OnboardingCase):
         pair, parameter, method, field = self.way_of_testing()
         sample = self.stage(KIND_SAMPLE_TYPE, name="Accepted with the pair xyz")
 
-        refused = (pair | sample).with_user(self.admin).action_accept()
+        action = (pair | sample).with_user(self.admin).action_accept()
 
-        self.assertEqual(refused["domain"], [("id", "in", pair.ids)])
-        self.assertEqual(pair.error, "Test Parameter Accepted parameter xyz needs these values first: Main Group.")
-        self.assertEqual((pair | parameter | method | field).mapped("state"), ["to_review"] * 4)
-        self.assertEqual(sample.state, "accepted")
+        wizard = self.wizard(action)
+        self.assertEqual((wizard.department_needed, wizard.main_group_needed), (True, True))
+        self.assertEqual((pair | parameter | method | field | sample).mapped("state"), ["to_review"] * 5)
 
         parameter.main_group_id = self.group
         action = pair.with_user(self.admin).action_accept()
@@ -250,14 +249,14 @@ class TestAccepting(OnboardingCase):
 
     def test_an_unconfirmed_name_match_is_refused(self):
         sample = self.env[MODEL_SAMPLE_TYPE].create({"name": "Accepting Match Sample"})
-        staged = self.stage(KIND_SAMPLE_TYPE, name="accepting match sample")
+        staged = self.stage(KIND_SAMPLE_TYPE, name="accepting match sample xyz")
         self.assertTrue(staged.match_suggested)
 
         staged.with_user(self.admin).action_accept()
 
         self.assertEqual(
             (staged.state, staged.error),
-            ("to_review", "Confirm or clear the suggested match of Sample Type accepting match sample first."),
+            ("to_review", "Confirm or clear the suggested match of Sample Type accepting match sample xyz first."),
         )
         staged.with_user(self.admin).action_confirm_match()
         staged.with_user(self.admin).action_accept()
@@ -265,7 +264,7 @@ class TestAccepting(OnboardingCase):
 
     def test_a_suggested_match_of_a_needed_record_names_it(self):
         self.env[MODEL_TEST_PARAMETER].create(
-            {"name": "Accepted Parameter XYZ", "group_ids": [self.group.id], "main_group_id": self.group.id}
+            {"name": "Accepted Parameter XYZ 2", "group_ids": [self.group.id], "main_group_id": self.group.id}
         )
         pair, parameter, _method, _field = self.way_of_testing()
         self.assertTrue(parameter.match_suggested)

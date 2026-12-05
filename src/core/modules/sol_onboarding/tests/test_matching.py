@@ -79,11 +79,13 @@ class TestMatching(OnboardingCase):
 
     def test_names_match_as_a_suggestion(self):
         sample = self.env[MODEL_SAMPLE_TYPE].create({"name": "Nước Biển Ven Bờ"})
-        staged = self.stage(KIND_SAMPLE_TYPE, name="nước biển ven bờ")
+        staged = self.stage(KIND_SAMPLE_TYPE, name="nước biển ven bờ biển")
 
         self.assertEqual(
             (staged.record_model, staged.record_id, staged.match_suggested), (MODEL_SAMPLE_TYPE, sample.id, True)
         )
+        same = self.stage(KIND_SAMPLE_TYPE, name="nước biển  ven bờ ")
+        self.assertEqual((same.record_id, same.match_suggested, same.action), (sample.id, False, "link"))
         other = self.stage(KIND_SAMPLE_TYPE, name="Không khí xung quanh")
         self.assertEqual((other.record_id, other.match_suggested, other.action), (0, False, "create"))
 

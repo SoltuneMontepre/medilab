@@ -48,7 +48,12 @@ LABORATORY_KEYS = {
     KIND_PARAMETER_METHOD: ("department_id",),
 }
 # The Laboratory field each need key fills with the record its staged record became.
-NEED_FIELDS = {"field_key": "field_id", "parameter_key": "parameter_id", "method_key": "method_id"}
+NEED_FIELDS = {
+    "field_key": "field_id",
+    "parameter_key": "parameter_id",
+    "method_key": "method_id",
+    "sample_type_key": "sample_type_id",
+}
 
 
 # Bản Ghi Chờ Duyệt: accepting turns it into Laboratory master data.
@@ -56,12 +61,13 @@ class OnboardingStagedRecordAcceptance(models.Model, OnboardingStagedRecordAccep
     _inherit = MODEL_ONBOARDING_STAGED_RECORD
 
     def action_accept(self):
-        """Accept the records, or ask for the values one record misses. The result lists the refused records."""
+        """Accept the records, or ask once for each value they miss. The result lists the refused records, else tells
+        how many scope lines of the accepted certificates stay to review."""
         self._check_permission("edit")
         updates = self._match_again()
-        if len(self) == 1 and not updates and self._missing_values():
+        if not updates and self._missing_values():
             action = self.env["ir.actions.act_window"]._for_xml_id(ACCEPT_ACTION)
-            action["context"] = {"default_staged_record_id": self.id}
+            action["context"] = {"default_staged_record_ids": [Command.set(self.ids)]}
             return action
         refused = updates | (self - updates)._accept_each()
         if refused:
@@ -72,12 +78,20 @@ class OnboardingStagedRecordAcceptance(models.Model, OnboardingStagedRecordAccep
                 "views": [(False, "list"), (False, "form")],
                 "domain": [("id", "in", refused.ids)],
             }
+        staying = self.filtered(lambda record: record.kind == KIND_CERTIFICATE).child_ids.filtered(
+            lambda child: child.kind == KIND_SCOPE_LINE and child.state == STAGED_TO_REVIEW
+        )
+        message = self.env._("Staged records accepted: %s.", len(self))
+        if staying:
+            message = self.env._(
+                "%(count)s scope lines stay to review: each needs a parameter and a sample type.", count=len(staying)
+            )
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
-                "type": "success",
-                "message": self.env._("Staged records accepted: %s.", len(self)),
+                "type": "warning" if staying else "success",
+                "message": message,
                 "next": {"type": "ir.actions.act_window_close"},
             },
         }
@@ -138,9 +152,10 @@ class OnboardingStagedRecordAcceptance(models.Model, OnboardingStagedRecordAccep
             raise UserError(self.env._("Only staged records to review can be accepted."))
         if self.match_suggested:
             raise UserError(self.env._("Confirm or clear the suggested match of %s first.", self._describe()))
-        if self.kind == KIND_SCOPE_LINE:
-            raise UserError(self.env._("Scope lines cannot be accepted yet."))
         model = dynamic_model(self.env, KIND_MODELS[self._kind()])
+        if self.kind == KIND_SCOPE_LINE:
+            self._accept_scope_line(model)
+            return
         for field, need in self._needs().items():
             if need.state == STAGED_TO_REVIEW:
                 need._accept_one()
@@ -157,6 +172,10 @@ class OnboardingStagedRecordAcceptance(models.Model, OnboardingStagedRecordAccep
             )
         record = self._accept_certificate(model) if self.kind == KIND_CERTIFICATE else self._laboratory_record(model)
         self._mark_accepted(record)
+        # Accepted after the certificate, which each line needs.
+        for line in self._complete_scope_lines():
+            if line.state == STAGED_TO_REVIEW:
+                line._accept_one()
 
     def _mark_accepted(self, record):
         self.write(
@@ -183,7 +202,6 @@ class OnboardingStagedRecordAcceptance(models.Model, OnboardingStagedRecordAccep
     def _accept_certificate(self, model):
         """Create, link or update the certificate and accept the to-review methods of its scope into the catalog:
         a matched method, or one with the same code, is kept unchanged and a new one is created in its testing field.
-        The certificate gets no scope lines; the administrator adds them with their parameters and sample types.
         Methods whose codes differ only in case, spaces and compatibility forms make one method, under a matched
         method's own code. A method to update stays to review, so its changes are accepted on their own."""
         certificate = self._laboratory_record(model)
@@ -253,8 +271,12 @@ class OnboardingStagedRecordAcceptance(models.Model, OnboardingStagedRecordAccep
         if self.action == ACTION_CREATE:
             values = self._laboratory_values()
             if values.get("name"):
-                # As a create in the staged language stores it: in that language and as the source text.
-                values["name"] = {"en_US": values["name"], self.lang: values["name"]}
+                # As a create in the staged language stores it: in that language and as the source text, with the
+                # Vietnamese name a sample type or test parameter is staged with.
+                names = {"en_US": values["name"], self.lang: values["name"]}
+                if name_vi := self._effective_values().get("name_vi"):
+                    names["vi_VN"] = name_vi
+                values["name"] = names
             return model.create(values)
         record = self._matched_record().with_env(model.env)
         if not record:
@@ -293,20 +315,34 @@ class OnboardingStagedRecordAcceptance(models.Model, OnboardingStagedRecordAccep
         return [key for key in ASKED_KEYS.get(self._kind(), ()) if not self[key] and not needs.get(key)]
 
     def _missing_values(self) -> dict:
-        """The asked keys that the record, or a to-review record it needs at any depth, has no value for, each with
-        the staged record that misses it; a certificate's methods to create or link count their needs. No two records
-        of one chain ask the same key. A scope line asks nothing, since accepting it is refused."""
+        """The asked keys that the to-review records, or the to-review records they need at any depth, have no value
+        for, each with every staged record that misses it. The methods and scope lines of a certificate among them
+        count through the certificate, which gives its methods their testing field."""
+        to_review = self.filtered(lambda record: record.state == STAGED_TO_REVIEW)
+        covered = to_review.filtered(lambda record: record.kind == KIND_CERTIFICATE).child_ids
+        missing = defaultdict(self.browse)
+        for record in to_review - covered:
+            for key in record._own_missing_values():
+                missing[key] |= record
+            for key, records in record._needed_records()._missing_values().items():
+                missing[key] |= records
+        return dict(missing)
+
+    def _needed_records(self):
+        """The staged records accepting the record accepts first: what it needs; for a certificate, what the methods
+        of its scope to create or link need and the parameters of its complete scope lines; for a complete scope line,
+        its certificate and parameters too. An incomplete scope line needs nothing, since accepting it is refused."""
         self.ensure_one()
-        if self.kind == KIND_SCOPE_LINE:
-            return {}
-        missing = dict.fromkeys(self._own_missing_values(), self)
-        needs = list(self._needs().values())
+        if self.kind == KIND_SCOPE_LINE and not self.scope_line_complete:
+            return self.browse()
+        needs = self.browse().union(*self._needs().values())
         for method in self._scope_methods().filtered(lambda method: method.action != ACTION_UPDATE):
-            needs += method._needs().values()
-        for need in needs:
-            if need.state == STAGED_TO_REVIEW:
-                missing.update(need._missing_values())
-        return missing
+            needs |= self.browse().union(*method._needs().values())
+        if self.kind == KIND_SCOPE_LINE:
+            needs |= self.parent_id | self._live_parameter_records()
+        for line in self._complete_scope_lines():
+            needs |= line._live_parameter_records()
+        return needs
 
     def _describe(self) -> str:
         """The kind and the value of the record, such as "Test Parameter pH"."""
