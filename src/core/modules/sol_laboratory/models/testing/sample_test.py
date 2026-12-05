@@ -175,13 +175,15 @@ class SampleTest(models.Model, SampleTestBase):
 
     _quantity_positive = models.Constraint("CHECK(quantity >= 1)", "A parameter is tested at least once on a sample.")
 
-    @api.depends("parameter_id")
+    @api.depends("parameter_id", "sample_id.code")
     @api.depends_context("lang")
     def _compute_display_name(self):
-        # Named after its parameter in each reader's language, so a notice written for several readers names it in
-        # each one's own.
+        # Named after its sample's lab code and its parameter in each reader's language, so a notice written for
+        # several readers names it in each one's own and says which sample it is.
         for test in self:
-            test.display_name = test.parameter_id.display_name
+            code = test.sudo().sample_id.code
+            parameter = test.parameter_id.display_name
+            test.display_name = f"{code} · {parameter}" if code else parameter
 
     @api.model_create_multi
     def create(self, vals_list):

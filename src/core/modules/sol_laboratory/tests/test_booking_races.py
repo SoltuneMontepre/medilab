@@ -1,12 +1,13 @@
 from odoo.tests import tagged
 
+from .plan_proposals import PlanProposesOnly
 from .schedule_race_case import ScheduleRaceCase
 from .scheduling_committed_case import HEAD_PERMISSIONS
 from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE_TEST
 
 
 @tagged("post_install", "-at_install")
-class TestBookingRaces(ScheduleRaceCase):
+class TestBookingRaces(PlanProposesOnly, ScheduleRaceCase):
     """The tester starting their scheduled booking while it is cancelled: by the tester, or with the whole test by the
     head. Only a scheduled booking starts and only a queued or scheduled one is cancelled, while cancelling a test
     cancels its running booking too."""

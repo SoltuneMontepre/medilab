@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
 from odoo.fields import Domain
+from odoo.tools import format_datetime
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE,
@@ -74,7 +75,17 @@ class MachineBookingBookPreview(models.TransientModel, MachineBookingBookBase):
             "machine": machine.display_name or "",
             "person": person.display_name or "",
             "lanes": self._preview_lanes(booking, machine, person, window_start, window_end),
+            "approval": self._approval_note(booking, verdict),
         }
+
+    def _approval_note(self, booking, verdict):
+        """For a tester, that a slot ending after the due date waits for the head, and keeps their reserved slot."""
+        if verdict != VERDICT_LATE or self.env[MODEL_MACHINE_BOOKING].browse(booking.id).can_book:
+            return ""
+        if booking.status != "scheduled":
+            return self.env._("Needs your head's approval.")
+        kept = format_datetime(self.env, booking.starts_at, tz=self.env.company.tz or "UTC", dt_format="short")
+        return self.env._("Needs your head's approval. You keep %s until then.", kept)
 
     def _incomplete_message(self, person, start, length, way):
         if not way:

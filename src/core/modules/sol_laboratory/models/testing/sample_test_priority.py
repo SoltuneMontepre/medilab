@@ -187,17 +187,21 @@ class SampleTestPriority(models.Model, SampleTestPriorityBase):
         each test that was not at risk yet."""
         new = self.sudo().filtered(lambda test: not test.at_risk)
         new.at_risk = True
-        stamp = fields.Datetime.to_string(fields.Datetime.now())
         for test in new:
+            # Once for each due date: a risk that clears and comes back for the same date tells nobody again.
+            due = fields.Datetime.to_string(test.due_date) if test.due_date else "none"
+            partners = test._risk_partners() - self.env.user.partner_id
+            if not partners:
+                continue
             self.env[MODEL_MAIL_MESSAGE].raise_event(
                 EVENT_SAMPLE_TEST_AT_RISK,
                 test,
-                f"sample_test:{test.id}:at_risk:{stamp}",
+                f"sample_test:{test.id}:at_risk:{due}",
                 lambda env, test=test: env._(
                     "%s is at risk of missing its internal due date.", test.with_env(env).display_name
                 ),
                 subject=test.sample_id.code,
-                partners=test._risk_partners(),
+                partners=partners,
             )
 
     def _risk_partners(self):

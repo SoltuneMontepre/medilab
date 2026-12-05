@@ -17,6 +17,9 @@
                         <t t-out="this.earliestLabel"/> — Use this time
                     </button>
                 </div>
+                <div t-if="this.preview.approval" class="alert alert-warning py-2 mb-2" role="status">
+                    <i class="oi me-1" data-icon="schedule" aria-hidden="true"/><t t-out="this.preview.approval"/>
+                </div>
                 <t t-if="this.hasStrip">
                     <div class="o_booking_preview_meta d-flex flex-wrap gap-3">
                         <span><i class="oi me-1" data-icon="event" aria-hidden="true"/><t t-out="this.slotLabel"/></span>

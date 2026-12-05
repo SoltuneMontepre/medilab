@@ -7,6 +7,7 @@ from odoo.exceptions import AccessError
 from odoo.fields import Command
 from odoo.tests import tagged
 
+from .plan_proposals import PlanProposesOnly
 from .scheduling_case import MONDAY, SchedulingCase
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_LOCATION,
@@ -23,7 +24,7 @@ from odoo.addons.sol_laboratory.services.record_id import persisted_id
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestMethodStepsInTesting(SchedulingCase):
+class TestMethodStepsInTesting(PlanProposesOnly, SchedulingCase):
     """A person who runs a test without reading sample tests, on a method with three steps entered out of order."""
 
     @classmethod

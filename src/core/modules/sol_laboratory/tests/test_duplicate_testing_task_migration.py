@@ -5,6 +5,7 @@ from freezegun import freeze_time
 from odoo.modules.module import load_script
 from odoo.tests import tagged
 
+from .plan_proposals import PlanProposesOnly
 from .scheduling_case import MONDAY, SchedulingCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_TASK
 from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_RECEIVED_TRIGGER, TESTING_ACTION
@@ -14,7 +15,7 @@ POST_MIGRATE = Path(__file__).resolve().parents[1] / "migrations" / "20.0.1.79.0
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestDuplicateTestingTaskMigration(SchedulingCase):
+class TestDuplicateTestingTaskMigration(PlanProposesOnly, SchedulingCase):
     """Before a sample test was kept to one open testing task, demo data gave the lead test a second one, and two
     testers claimed one each."""
 

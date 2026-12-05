@@ -13,7 +13,8 @@ VIETNAMESE = "vi_VN"
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
 class TestSampleTestDisplayName(SchedulingCase):
-    """A sample test is named after its parameter in the reader's language, and so is the notice that it is at risk."""
+    """A sample test is named after its sample's code and its parameter in the reader's language, and so is the notice
+    that it is at risk."""
 
     @classmethod
     def setUpClass(cls):
@@ -24,12 +25,14 @@ class TestSampleTestDisplayName(SchedulingCase):
     def test_a_test_is_named_after_its_parameter_in_each_language(self):
         english = self.test.with_context(lang="en_US")
         vietnamese = self.test.with_context(lang=VIETNAMESE)
+        code = self.test.sample_id.code
 
-        self.assertEqual(english.display_name, english.parameter_id.display_name)
-        self.assertEqual(vietnamese.display_name, "Chì (Pb)")
+        self.assertEqual(english.display_name, f"{code} · {english.parameter_id.display_name}")
+        self.assertEqual(vietnamese.display_name, f"{code} · Chì (Pb)")
         self.assertNotEqual(english.display_name, vietnamese.display_name)
 
     def test_the_at_risk_notice_names_the_test_in_each_readers_language(self):
+        self.testing_task(self.test, self.tester)
         messages = self.env[MODEL_MAIL_MESSAGE]
         with patch.object(type(messages), "raise_event", autospec=True) as told:
             self.test._flag_at_risk()

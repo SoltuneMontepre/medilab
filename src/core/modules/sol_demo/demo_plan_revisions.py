@@ -162,8 +162,10 @@ def _seed_scenario(env, number, parameter_name, method_code, method_name, tester
     names_z, names_y, names_x = samples
     z_test = _received_test(env, parameter, names_z, tester, today + timedelta(days=10))
     y_test = _received_test(env, parameter, names_y, tester, today + timedelta(days=10))
+    # The plan reserves a free slot by the due date by itself; the head approves only what it left proposed.
     for test in (z_test, y_test):
-        test.with_user(head).action_approve_booking()
+        if not test.booking_ids.filtered(lambda booking: booking.status == "scheduled"):
+            test.with_user(head).action_approve_booking()
     y = y_test.booking_ids.filtered(lambda booking: booking.status == "scheduled")
     if pinned:
         z = z_test.booking_ids.filtered(lambda booking: booking.status == "scheduled")

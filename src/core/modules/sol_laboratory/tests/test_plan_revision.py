@@ -6,6 +6,7 @@ from odoo.exceptions import UserError
 from odoo.tests import tagged
 
 from .assertions import assert_instance
+from .plan_proposals import PlanProposesOnly
 from .plan_revision_case import (
     AFTERNOON,
     EVENING,
@@ -21,7 +22,7 @@ from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING, M
 
 @freeze_time(TUESDAY)
 @tagged("post_install", "-at_install")
-class TestPlanRevision(PlanRevisionCase):
+class TestPlanRevision(PlanProposesOnly, PlanRevisionCase):
     """The GC-01 example of the scheduling spec: urgent X needs the slots of Z and Y."""
 
     def notices(self, booking):

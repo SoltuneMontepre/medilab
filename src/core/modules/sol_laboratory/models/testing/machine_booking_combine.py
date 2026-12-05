@@ -86,10 +86,15 @@ class MachineBookingCombine(models.Model, MachineBookingCombineBase):
     @api.model
     def _propose_combined_runs(self, department):
         """Propose the department's revision that combines runs, or drop an open one that no longer holds. Nothing is
-        combined while a revision for urgent work is open."""
+        combined while a revision for urgent work or a push-back is open."""
         revisions = self.env[MODEL_PLAN_REVISION].sudo()
         urgent = revisions.search_count(
-            [("department_id", "=", department.id), ("status", "=", "proposed"), ("kind", "=", "urgent")], limit=1
+            [
+                ("department_id", "=", department.id),
+                ("status", "=", "proposed"),
+                ("kind", "in", ("urgent", "push_back")),
+            ],
+            limit=1,
         )
         if urgent:
             return

@@ -9,6 +9,7 @@ from odoo.tests import tagged
 
 from .cross_department_case import CrossDepartmentCase
 from .location_case import LocationCase
+from .plan_proposals import PlanProposesOnly
 from .schedule_invariants_case import WEEKDAYS
 from .scheduling_case import MONDAY, calibrated
 from odoo.addons.sol_laboratory.constants.models import (
@@ -30,7 +31,7 @@ BOOKING_FIELDS = ["machine_id", "person_id", "starts_at", "ends_at", "calendar_e
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestScheduleRecommendation(CrossDepartmentCase, LocationCase):
+class TestScheduleRecommendation(PlanProposesOnly, CrossDepartmentCase, LocationCase):
     def test_the_machine_that_finishes_first_wins_over_the_one_that_starts_first(self):
         (self.fast | self.slow).write({"status": "under_repair"})
         long_run, short_run = self.env[MODEL_MACHINE].create(

@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 from odoo.tests import tagged
 
+from .plan_proposals import PlanProposesOnly
 from .scheduling_concurrency_case import SchedulingConcurrencyCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING, MODEL_SAMPLE_TEST, MODEL_TASK
 
@@ -10,7 +11,7 @@ _logger = logging.getLogger(__name__)
 
 
 @tagged("post_install", "-at_install")
-class TestScheduleTransactions(SchedulingConcurrencyCase):
+class TestScheduleTransactions(PlanProposesOnly, SchedulingConcurrencyCase):
     """A schedule request that fails while it synchronizes the booking's calendar and room events commits nothing of
     itself, and the next schedule of the test succeeds."""
 

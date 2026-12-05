@@ -127,7 +127,7 @@
                             <t t-if="test.bookedAt">
                                 <t t-out="this.dayTime(test.bookedAt)"/><t t-if="test.machine"> · <t t-out="test.machine"/></t>
                             </t>
-                            <t t-else="">Not booked yet</t>
+                            <t t-else="" t-out="this.testNote(test)"/>
                             <t t-if="!this.personal and test.person"> · <t t-out="test.person"/></t>
                             <t t-if="this.data.scope === 'lab' and test.department"> · <t t-out="test.department"/></t>
                         </span>
@@ -187,6 +187,13 @@
                     <p t-foreach="detail.downtimes" t-as="downtime" t-key="downtime.key" class="o_ops_line">
                         <strong t-out="downtime.time"/> <span t-out="downtime.name"/>
                     </p>
+                </section>
+                <section t-if="detail.mates.length">
+                    <h3>In the same run</h3>
+                    <button t-foreach="detail.mates" t-as="item" t-key="item.id" type="button" class="o_ops_line o_ops_line_button" t-on-click="() => this.select('booking', item.id)">
+                        <span class="text-truncate" t-out="item.title"/>
+                        <small t-if="item.person" t-out="item.person"/>
+                    </button>
                 </section>
                 <section t-if="detail.coming.length">
                     <h3><t t-if="this.personal">Your runs on it</t><t t-else="">Coming runs</t></h3>

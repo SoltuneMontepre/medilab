@@ -5,6 +5,7 @@ from freezegun import freeze_time
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
+from .plan_proposals import PlanProposesOnly
 from .scheduling_case import MONDAY, SchedulingCase, calibrated
 from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE, MODEL_MACHINE_BOOKING
 
@@ -13,7 +14,7 @@ LATER = MONDAY + timedelta(hours=2)
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestBookingProposal(SchedulingCase):
+class TestBookingProposal(PlanProposesOnly, SchedulingCase):
     """The tester puts the booking the plan proposes for their task in a slot and on a machine of their choice, which
     the head of department approves."""
 

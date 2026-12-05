@@ -6,6 +6,7 @@ from odoo.exceptions import UserError
 from odoo.tests import tagged
 
 from .location_case import LocationCase
+from .plan_proposals import PlanProposesOnly
 from .scheduling_case import MONDAY, SchedulingCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_CALENDAR_EVENT, MODEL_TESTING_METHOD_STEP
 
@@ -14,7 +15,7 @@ SLOT = timedelta(minutes=15)
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestStepRoomBookings(SchedulingCase, LocationCase):
+class TestStepRoomBookings(PlanProposesOnly, SchedulingCase, LocationCase):
     """The method weighs in a bookable preparation room, rinses at a sampling point and digests in the room again."""
 
     @classmethod
