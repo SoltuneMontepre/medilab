@@ -13,7 +13,7 @@ from odoo.addons.sol_onboarding.services.adapters.base import (
     StagedValues,
 )
 from odoo.addons.sol_onboarding.services.adapters.registry import register
-from odoo.addons.sol_onboarding.services.parsing import clean_text, html_tree, pdf_text
+from odoo.addons.sol_onboarding.services.parsing import ENGLISH_START, clean_text, html_tree, pdf_text
 
 ISSUING_BODY = "BoA"
 CODE_LABEL = "Mã số công nhận"
@@ -34,9 +34,6 @@ ROW = re.compile(r"^\s*(\d{1,3})\.(?=\s|$)", re.M)
 FIELD = re.compile(r"Lĩnh vực thử nghiệm\s*:\s*(\S.*)\n\s*Field of testing\s*:\s*(\S.*)")
 CERTIFICATE_CODE = re.compile(r"Code\s*:\s*([A-Z][A-Z ]*\d+)")
 VALID_UNTIL = re.compile(r"đến ngày\s+(\d{2}/\d{2}/\d{4})")
-ENGLISH_START = re.compile(
-    r"\b(Determination|Measur\w*|Test\w*|Analysis|Detection|Enumeration|Identification|Quantification|Calculation)\b"
-)
 # A word that starts with a number, such as a limit of quantitation, ends a method's title.
 TITLE_END = re.compile(r"\(?\d")
 

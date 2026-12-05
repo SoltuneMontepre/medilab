@@ -1,12 +1,42 @@
+from io import BytesIO
+
+from reportlab.lib.pagesizes import A4
+from reportlab.pdfgen import canvas
+
 from odoo.tests import BaseCase, tagged
 from odoo.tools import file_open
 
 from odoo.addons.sol_onboarding.services.scope_table import read_scope_rows
 
+BORDERS = (60, 100, 220, 400, 470, 560)
+HEADING = ("No.", "Materials", "The Name of specific tests", "Limit", "Test methods")
+
 
 def _read(path: str) -> bytes:
     with file_open(f"sol_onboarding/tests/pages/{path}", "rb") as pdf:
         return pdf.read()
+
+
+# A bordered list in English, one page per (field heading or None, rows), each page's table under its own heading row.
+def _list_pdf(pages) -> bytes:
+    out = BytesIO()
+    pdf = canvas.Canvas(out, pagesize=A4)
+    for field, rows in pages:
+        if field:
+            pdf.drawString(BORDERS[0], 780, f"Field of testing: {field}")
+        top = 760
+        for cells in (HEADING, *rows):
+            bottom = top - 30
+            for y in (top, bottom):
+                pdf.line(BORDERS[0], y, BORDERS[-1], y)
+            for x in BORDERS:
+                pdf.line(x, top, x, bottom)
+            for x, text in zip(BORDERS, cells, strict=False):
+                pdf.drawString(x + 4, bottom + 10, text)
+            top = bottom
+        pdf.showPage()
+    pdf.save()
+    return out.getvalue()
 
 
 @tagged("post_install", "-at_install")
@@ -53,10 +83,51 @@ class TestScopeTable(BaseCase):
             self.rows[22].test_en, "Determination of Hydrocarbon Types Fluorescent Indicator Adsorption method"
         )
 
+    def test_an_english_test_name_starts_the_english_text(self):
+        self.assertEqual(self.rows[18].test_vi, "Xác định hàm lượng lưu huỳnh Mercaptan")
+        self.assertEqual(self.rows[18].test_en, "Determination of Sulfur Mercaptan content")
+
     def test_a_limit_per_analyte_is_kept_whole(self):
-        for analyte in ("Aromatics", "Olefins", "Saturates"):
-            with self.subTest(analyte=analyte):
-                self.assertIn(analyte, self.rows[22].limit)
+        self.assertEqual(
+            self.rows[22].limit, "Aromatics: (5 ~ 99) % vol; Olefins: (0,3 ~ 55) % vol; Saturates: (1 ~ 95) % vol;"
+        )
+
+    def test_a_range_keeps_its_sign(self):
+        self.assertEqual(self.rows[31].limit, "0 ~ 8,0")
+
+    def test_material_continues_across_a_page_break(self):
+        rows = read_scope_rows(
+            _list_pdf(
+                [
+                    ("Chemical", [("1.", "Water", "Determination of pH", "", "ISO 10523")]),
+                    (None, [("2.", "", "Determination of nitrate", "", "ISO 7890-3")]),
+                ]
+            )
+        )
+        self.assertEqual(
+            [(row.number, row.material_en, row.field_en) for row in rows],
+            [
+                (1, "Water", "Chemical"),
+                (2, "Water", "Chemical"),
+            ],
+        )
+
+    def test_a_field_heading_ends_the_material(self):
+        rows = read_scope_rows(
+            _list_pdf(
+                [
+                    ("Chemical", [("1.", "Water", "Determination of pH", "", "ISO 10523")]),
+                    ("Biological", [("2.", "", "Enumeration of coliforms", "", "ISO 9308-1")]),
+                ]
+            )
+        )
+        self.assertEqual(
+            [(row.number, row.material_en, row.field_en) for row in rows],
+            [
+                (1, "Water", "Chemical"),
+                (2, "", "Biological"),
+            ],
+        )
 
     def test_no_table_gives_no_rows(self):
         for body in (_read("boa/decision.pdf"), _read("scanned.pdf"), b"not a pdf"):

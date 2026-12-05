@@ -8,7 +8,7 @@ from itertools import pairwise
 from pdfminer.high_level import extract_pages
 from pdfminer.layout import LTLine, LTRect, LTTextLine
 
-from odoo.addons.sol_onboarding.services.parsing import clean_text
+from odoo.addons.sol_onboarding.services.parsing import ENGLISH_START, clean_text
 
 # Borders closer than this, in points, are one border: a cell border is often drawn as a thin rectangle.
 SNAP = 2
@@ -21,7 +21,10 @@ HEADINGS = {
 }
 FIELD_VI = re.compile(r"Lĩnh vực thử nghiệm\s*:\s*(\S.*)")
 FIELD_EN = re.compile(r"Field of testing\s*:\s*(\S.*)")
-VIETNAMESE = re.compile(r"[À-ỹĐđ]")
+# Latin letters only Vietnamese uses, composed (NFC).
+VIETNAMESE = re.compile(r"[ÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝàáâãèéêìíòóôõùúýĂăĐđĨĩŨũƠơƯưẠ-ỹ]")
+# Symbol-font characters that a PDF maps to the private use area, such as U+F07E for the range sign ~.
+SYMBOL_FONT = {code: code - 0xF000 for code in range(0xF020, 0xF100)}
 NUMBER = re.compile(r"\d+")
 
 
@@ -54,10 +57,10 @@ def _rows(pages):
         table = _table(lines, horizontals, verticals)
         events = [*_fields(lines), *((top, "row", cells) for top, cells in table)]
         for _y, kind, value in sorted(events, key=lambda event: -event[0]):
-            if kind == "vi":
-                field = (value, field[1])
-            elif kind == "en":
-                field = (field[0], value)
+            if kind in ("vi", "en"):
+                # A field heading ends the material above it.
+                field = (value, field[1]) if kind == "vi" else (field[0], value)
+                material = ("", "")
             else:
                 number, cells = value
                 # A lone number in a material cell is a leftover mark of the source, such as a revision number.
@@ -105,7 +108,7 @@ def _snap(values):
 
 def _text(lines) -> list[str]:
     ordered = sorted(lines, key=lambda line: (-line.y1, line.x0))
-    return [text for text in (clean_text(line.get_text()) for line in ordered) if text]
+    return [text for text in (clean_text(line.get_text().translate(SYMBOL_FONT)) for line in ordered) if text]
 
 
 # Each numbered row of the page's table as (top, (number, {column: lines of its cell})); a cell spans every row
@@ -164,9 +167,13 @@ def _fields(lines):
                 yield y, kind, found.group(1)
 
 
-# A cell's Vietnamese and English text: English starts at the first line without Vietnamese letters after one with
-# them, unless it starts in lower case and so continues a Vietnamese line; or else at " / ".
+# A cell's Vietnamese and English text: after a line with Vietnamese letters, English starts at the first line that
+# opens like an English test name, or else at the first line without Vietnamese letters, unless it starts in lower
+# case and so continues a Vietnamese line; or else at " / ".
 def _split(lines: list[str]) -> tuple[str, str]:
+    for index in range(1, len(lines)):
+        if ENGLISH_START.match(lines[index]) and any(VIETNAMESE.search(line) for line in lines[:index]):
+            return " ".join(lines[:index]), " ".join(lines[index:])
     vietnamese = False
     for index, line in enumerate(lines):
         if vietnamese and not VIETNAMESE.search(line) and not line[0].islower():
