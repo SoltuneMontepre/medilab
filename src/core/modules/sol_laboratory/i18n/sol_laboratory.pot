@@ -1549,6 +1549,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "A delivery is recorded once it happened, not ahead of time."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/sample_handover.py:0
 msgid "A department records receiving a sample by scanning its label."
 msgstr ""
@@ -4468,6 +4474,11 @@ msgid "Can Review Overrun"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__can_revoke_delivery
+msgid "Can Revoke Delivery"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__can_start
 msgid "Can Start"
 msgstr ""
@@ -6016,6 +6027,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -6131,6 +6143,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery__create_date
 msgid "Created on"
 msgstr ""
 
@@ -6741,6 +6754,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__delivered_at
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery__delivered_at
 msgid "Delivered At"
 msgstr ""
 
@@ -6780,6 +6794,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__delivery_method
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__delivery_method
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_search
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery__delivery_method
 msgid "Delivery Method"
 msgstr ""
 
@@ -7006,6 +7021,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_reject_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_period_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_user_link_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_delivery_form
 msgid "Discard"
 msgstr ""
 
@@ -7271,6 +7287,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -9265,6 +9282,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid "Give a delivery time after %s was issued."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/system/permission.py:0
 msgid ""
 "Give a permission to roles from the role, and to people from the person."
@@ -9868,6 +9891,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery__id
 msgid "ID"
 msgstr ""
 
@@ -10986,6 +11010,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -11101,6 +11126,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -12947,6 +12973,11 @@ msgid "Nothing to show: you can read none of the documents counted here."
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery__notice
+msgid "Notice"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_mail_mail__notice_reply_to
 msgid "Notice Reply To"
 msgstr ""
@@ -13719,6 +13750,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/system/person_signature.py:0
 msgid "Only the person themselves signs and sets up their signature."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+msgid ""
+"Only the person who recorded the delivery of %s in person or by post revokes"
+" it, before the report is replaced."
 msgstr ""
 
 #. module: sol_laboratory
@@ -17696,6 +17735,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__received_by_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__received_by_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__received_by
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery__received_by
 msgid "Received By"
 msgstr ""
 
@@ -17782,8 +17823,11 @@ msgid "Reconcile the laboratory files bucket"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_delivery_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_delivery_form
 msgid "Record Delivery"
 msgstr ""
 
@@ -17801,6 +17845,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_return_form
 msgid "Record Return"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_test_report_delivery
+msgid "Record a Report Delivery"
 msgstr ""
 
 #. module: sol_laboratory
@@ -17841,6 +17890,22 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 msgid "Recorded On"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
+msgid ""
+"Recording the delivery emails the PDF of %(report)s to %(recipient)s and "
+"marks it sent to the customer."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
+msgid ""
+"Recording the delivery marks %(report)s sent to the customer. You can revoke"
+" it until the report is replaced."
 msgstr ""
 
 #. module: sol_laboratory
@@ -18195,6 +18260,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__report_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__report_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery__report_id
 msgid "Report"
 msgstr ""
 
@@ -18772,8 +18838,18 @@ msgid "Revoke"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid "Revoke Delivery"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:medilab.permission,name:sol_laboratory.permission_laboratory_device_edit_all
 msgid "Revoke computers signed in to laboratory folders"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid "Revoke the recorded delivery? The report waits for delivery again."
 msgstr ""
 
 #. module: sol_laboratory
@@ -19465,6 +19541,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/master_data/testing_method_step.py:0
 msgid "Say what to do in the step."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
+msgid "Say who received the report."
 msgstr ""
 
 #. module: sol_laboratory

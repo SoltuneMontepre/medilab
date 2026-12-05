@@ -2527,6 +2527,8 @@ model TestReport {
   delivered_at    DateTime?
   /// Person who recorded the delivery.
   delivered_by_id Int?
+  /// Who received the report handed over in person or sent by post.
+  received_by     String?
   /// The test request reported.
   request         TestRequest @relation(fields: [request_id], references: [id], onDelete: Restrict)
   /// The version this report replaces.

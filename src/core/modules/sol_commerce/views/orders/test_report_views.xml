@@ -6,7 +6,7 @@
         <field name="model">medilab.test.report</field>
         <field name="inherit_id" ref="sol_laboratory.view_medilab_test_report_form" />
         <field name="arch" type="xml">
-            <xpath expr="//header/button[@name='action_record_delivery']" position="attributes">
+            <xpath expr="//header/button[@name='action_open_delivery']" position="attributes">
                 <attribute name="invisible">status != 'issued' or withheld_for_payment</attribute>
             </xpath>
             <xpath expr="//sheet" position="before">

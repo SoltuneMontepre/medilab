@@ -1,7 +1,7 @@
 import { step } from "../../../support/steps";
 import { callAs, callRefused, refAs } from "../../../support/odoo";
 import { search } from "../../../support/form";
-import { ADMIN, BY_EMAIL, BY_POST, HEAD, LAB_HEAD, PARAMETERS, REISSUED, REPORT, STAFF, assignToTester, draftReport, personNames, reportHtml, reviewPdf, testingTasks } from "./setup";
+import { ADMIN, BY_EMAIL, BY_POST, HEAD, LAB_HEAD, PARAMETERS, REISSUED, REPORT, STAFF, assignToTester, confirmDelivery, draftReport, personNames, reportHtml, reviewPdf, testingTasks } from "./setup";
 
 const ACTIONS = ".o_form_view .o_statusbar_buttons";
 let stalePartnerForCleanup;
@@ -106,7 +106,8 @@ function deliverFromList(code) {
   cy.signInAs("sample_delivery_staff");
   cy.visit("/odoo/reports-to-deliver");
   search(code);
-  cy.contains(".o_data_row", code).find("button[name=action_record_delivery]").click();
+  cy.contains(".o_data_row", code).find("button[name=action_open_delivery]").click();
+  confirmDelivery();
   cy.contains(".o_data_row", code).should("not.exist");
 }
 
@@ -192,8 +193,9 @@ describe("WF-06 Report release", () => {
             cy.signInAs("sample_delivery_staff");
             cy.openRecord(report);
             currentStatus("Issued");
-            cy.get(`${ACTIONS} button[name=action_record_delivery]`).click();
-            cy.get(`${ACTIONS} button[name=action_record_delivery]`).should("not.exist");
+            cy.get(`${ACTIONS} button[name=action_open_delivery]`).click();
+            confirmDelivery();
+            cy.get(`${ACTIONS} button[name=action_open_delivery]`).should("not.exist");
           }
           step("The report and its test request are sent to the customer, and the order's Result reads Sent");
           cy.signInAs("sample_delivery_staff");
@@ -461,7 +463,7 @@ describe("WF-06 feature acceptance criteria", () => {
       reviewPdf(report);
       cy.signInAs("sample_delivery_staff");
       cy.openRecord(report);
-      cy.get(`${ACTIONS} button[name=action_record_delivery]`).should("not.exist");
+      cy.get(`${ACTIONS} button[name=action_open_delivery]`).should("not.exist");
       callRefused(REPORT, "action_record_delivery", [[report.id]]).should("contain", "Only an issued report");
       readAs(report, ["status", "delivered_at"]).should((read) => {
         expect(read.status).to.equal("draft");

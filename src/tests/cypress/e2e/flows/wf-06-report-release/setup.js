@@ -155,6 +155,18 @@ export const BY_EMAIL = "sol_demo.demo_test_report_by_email";
 export const BY_POST = "sol_demo.demo_test_report_by_post";
 export const REISSUED = "sol_demo.demo_test_report_reissued";
 
+// Record Delivery opens a confirmation of what recording does; a report handed over in person or posted also takes who
+// received it.
+export const confirmDelivery = helper("confirmDelivery", function confirmDelivery(receivedBy = "Nguyễn Văn Nhận") {
+  cy.get(".modal .o_field_widget[name=notice]").should("be.visible");
+  cy.get(".modal").then(($modal) => {
+    const input = $modal.find(".o_field_widget[name=received_by] input:visible");
+    if (input.length) cy.wrap(input).type(receivedBy);
+  });
+  cy.get(".modal button[name=action_confirm]").click();
+  cy.get(".modal").should("not.exist");
+});
+
 // The PDF MediLab prepared for the review of a draft report, once its job has run. The job runs every minute and is
 // woken when a report is drafted; it holds the report while it prepares the PDF.
 export const reviewPdf = helper("reviewPdf", function reviewPdf(report) {

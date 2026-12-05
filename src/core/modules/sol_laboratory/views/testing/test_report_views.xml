@@ -37,7 +37,7 @@
                 <field name="delivery_note" />
                 <field name="recipient_id" />
                 <field name="issued_at" />
-                <button name="action_record_delivery" type="object" string="Record Delivery" class="btn-primary" />
+                <button name="action_open_delivery" type="object" string="Record Delivery" class="btn-primary" />
             </list>
         </field>
     </record>
@@ -66,12 +66,20 @@
                         invisible="not approval_can_reject"
                     />
                     <button
-                        name="action_record_delivery"
+                        name="action_open_delivery"
                         type="object"
                         string="Record Delivery"
                         class="btn-primary"
                         invisible="status != 'issued'"
                         groups="sol_laboratory.group_permission_test_report_deliver_all"
+                    />
+                    <field name="can_revoke_delivery" invisible="1" />
+                    <button
+                        name="action_revoke_delivery"
+                        type="object"
+                        string="Revoke Delivery"
+                        confirm="Revoke the recorded delivery? The report waits for delivery again."
+                        invisible="not can_revoke_delivery"
                     />
                     <button
                         name="action_retry_digital_signing"
@@ -157,6 +165,7 @@
                             <field name="recipient_id" />
                             <field name="delivered_at" invisible="not delivered_at" />
                             <field name="delivered_by_id" invisible="not delivered_by_id" />
+                            <field name="received_by" invisible="not received_by" />
                         </group>
                     </group>
                     <notebook>

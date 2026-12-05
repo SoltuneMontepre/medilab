@@ -147,6 +147,7 @@
         "views/testing/report_template_views.xml",
         "views/testing/test_report_report.xml",
         "views/testing/test_report_template_change_views.xml",
+        "views/testing/test_report_delivery_views.xml",
         "views/testing/test_report_reject_views.xml",
         "views/testing/test_report_views.xml",
         "views/testing/test_report_portal_templates.xml",

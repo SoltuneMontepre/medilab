@@ -130,19 +130,21 @@ Follows [Reports and change requests](../overview.md#reports-and-change-requests
 | Rule     | Description                                                                                                         |
 | -------- | ------------------------------------------------------------------------------------------------------------------- |
 | Waiting  | Issued reports not yet sent are listed with their delivery method, note and the contact who receives them. A report pending digital signing remains unissued and enters this list only after its signed PDF is stored and the report is issued. |
-| Delivery | Sample delivery staff deliver the report as the test request says. They hand a report over in person or by post and then record when it was delivered; for a report sent by email, recording the delivery has the system email it to its recipient. They are recorded as who delivered it. |
+| Delivery | Sample delivery staff deliver the report as the test request says. **Record Delivery** opens a confirmation that states what recording does before anything is saved. For a report handed over in person, sent by post or delivered another way, staff enter who received it and when it was delivered, from its issue until now; for a report sent by email, recording the delivery has the system email it to its recipient. They are recorded as who delivered it. |
 | Sent | Recording the delivery, by any method, sets the report and its test request to **Sent to Customer** (Đã gửi khách hàng) and takes the report off the waiting list. A request whose report is issued and not yet sent shows **Reported** (Đã phát hành phiếu). The customer downloading the report in the portal does not mark it sent. Nobody can undo the sent state; the audit trail keeps who recorded it and when. |
 | Replacement | A replacement report is delivered through its own recording. Issuing it marks the earlier report replaced, sent or not, and returns the request to Reported until the replacement is sent. The replaced report keeps when and by whom it was delivered. |
 
 Acceptance criteria:
 
 - Issuance makes the stored report PDF available in the list waiting for delivery, until its delivery is recorded. A digital-signing failure leaves the report outside that list.
-- Recording a delivery stores when and by whom.
+- Recording a delivery stores when and by whom; one in person, by post or another way also stores who received the report.
+- Record Delivery saves nothing until its confirmation is confirmed; the confirmation refuses a delivery in person, by post or another way without who received the report, or with a time before the report was issued or in the future.
 - A report not yet issued cannot be delivered.
 - Recording the delivery of a report sent by email e-mails its issued PDF to its recipient; recording one handed over in person or sent by post sends no email.
 - Recording a delivery needs the permission to deliver reports; a person without it cannot.
 - Recording a delivery in person, by post, by email or another way sets the report and its test request to Sent to Customer, and the report leaves the list waiting for delivery.
-- A report already sent cannot be delivered again, and nobody can set it back to Issued.
+- A report already sent cannot be delivered again.
+- The person who recorded a delivery in person, by post or another way can revoke it until the report is replaced: the report and its test request go back to Issued and Reported, and the report waits for delivery again. A delivery by email, whose email is sent, and a delivery someone else recorded cannot be revoked.
 - Downloading the report in the customer portal leaves it Issued.
 - Issuing a replacement for a sent report sets the old report to Replaced, keeping its delivery time, and the request back to Reported until the replacement's delivery is recorded.
 - A sent report stays downloadable in the customer portal and its verification page shows it as issued.

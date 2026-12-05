@@ -20,6 +20,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SIGNATURE,
     MODEL_TASK,
     MODEL_TEST_REPORT,
+    MODEL_TEST_REPORT_DELIVERY,
     MODEL_TEST_REQUEST,
     MODEL_TEST_RESULT,
 )
@@ -118,6 +119,10 @@ class TestReport(models.Model, TestReportBase):
         delivered_by_id = fields.Many2one(
             MODEL_PERSON, string="Delivered By", readonly=True, copy=False, ondelete="restrict"
         )
+        # Who received the report handed over in person or sent by post.
+        received_by = fields.Char(string="Received By", readonly=True, copy=False)
+        # True when the current person recorded the delivery in person or by post and may still revoke it.
+        can_revoke_delivery = fields.Boolean(compute="_compute_can_revoke_delivery")
         # Samples of the request, whose untested material the customer may take back when collecting the report.
         sample_ids = fields.One2many(
             related="request_id.sample_ids", string="Samples", groups="sol_laboratory.group_permission_sample_read_all"
@@ -195,16 +200,62 @@ class TestReport(models.Model, TestReportBase):
         )
         return result
 
-    def action_record_delivery(self):
+    @api.depends_context("uid")
+    @api.depends("status", "delivered_by_id", "delivery_method")
+    def _compute_can_revoke_delivery(self):
+        person = self.env[MODEL_PERSON]._current()
+        for report in self:
+            report.can_revoke_delivery = bool(
+                person
+                and report.status == "delivered"
+                and report.delivery_method != "email"
+                and report.delivered_by_id == person
+            )
+
+    def action_open_delivery(self):
+        """Open the confirmation that records the report's delivery."""
+        self.ensure_one()
+        self._check_permission("deliver")
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Record Delivery"),
+            "res_model": MODEL_TEST_REPORT_DELIVERY,
+            "views": [(False, "form")],
+            "target": "new",
+            "context": {"default_report_id": self.id},
+        }
+
+    def action_record_delivery(self, received_by=False, delivered_at=False):
+        """Record the delivery: who received a report handed over in person or posted, and when; now by default."""
         self._check_permission("deliver")
         # Sending the report by email is a long operation; a second click is refused while it runs.
         with self.env[MODEL_DOCUMENT_LOCK]._operation(self):
-            self._record_delivery()
+            self._record_delivery(received_by, delivered_at)
 
-    def _record_delivery(self):
+    def action_revoke_delivery(self):
+        """The person who recorded a delivery in person or by post revokes it; the report waits for delivery again."""
+        self._check_permission("deliver")
+        for report in self:
+            if not report.can_revoke_delivery:
+                raise UserError(
+                    self.env._(
+                        "Only the person who recorded the delivery of %s in person or by post revokes it, before the "
+                        "report is replaced.",
+                        report.code,
+                    )
+                )
+        reports = self.sudo()
+        reports.write({"status": "issued", "delivered_at": False, "delivered_by_id": False, "received_by": False})
+        reports.request_id.filtered(lambda request: request.status == "delivered")._set_status("reported")
+
+    def _record_delivery(self, received_by=False, delivered_at=False):
         person = self.env[MODEL_PERSON]._current()
         if not person:
             raise UserError(self.env._("Only a person can record a delivery."))
+        now = fields.Datetime.now()
+        delivered_at = fields.Datetime.to_datetime(delivered_at) or now
+        if delivered_at > now:
+            raise UserError(self.env._("A delivery is recorded once it happened, not ahead of time."))
         reports = self.sudo()
         for report in reports:
             if report.status != "issued":
@@ -218,7 +269,16 @@ class TestReport(models.Model, TestReportBase):
             recipient = report.recipient_id
             if report.delivery_method == "email" and (not recipient.email or recipient.email_bounced):
                 raise UserError(self.env._("%s has no email address to send the report to.", recipient.display_name))
-        reports.write({"status": "delivered", "delivered_at": fields.Datetime.now(), "delivered_by_id": person.id})
+            if report.issued_at and delivered_at < report.issued_at:
+                raise UserError(self.env._("Give a delivery time after %s was issued.", report.code))
+        reports.write(
+            {
+                "status": "delivered",
+                "delivered_at": delivered_at,
+                "delivered_by_id": person.id,
+                "received_by": (received_by or "").strip() or False,
+            }
+        )
         reports.request_id.filtered(lambda request: request.status == "reported")._set_status("delivered")
         for report in reports.filtered(lambda report: report.delivery_method == "email"):
             recipient = report.recipient_id
