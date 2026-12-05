@@ -31,6 +31,10 @@ Use 20 to 30 factual scope lines from VILAS 677 across Sinh and Hóa, a three-le
 
 Sample-type roots cover food, health supplements (TPBVSK), food additives, animal feed, water, cosmetics, food-contact packaging and veterinary drugs. These are sample types, not a separate product-group entity, and the model has no fixed tree depth. Bottled water is under Water › Drinking water. Testing fields use the VILAS names Sinh, Hóa and Dược; Dược and veterinary drugs have no scope line.
 
+## Onboarding
+
+The demo laboratory is a real one, VILAS 605, the food laboratory of C.P. Việt Nam: an administrator picks it by its accreditation number and collects its list from BoA, whose refresh updates the same organisation. Its list of accredited tests, as BoA publishes it, ships as `static/demo/vilas_605_scope.pdf`; uploaded as a run's scope file, it stages the same records without reaching BoA. The made-up organisations, numbered from VILAS 9901 under a turned-off source, keep the offline examples.
+
 ## Related documents
 
 - [Module structure](module_structure.md)

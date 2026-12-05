@@ -85,11 +85,18 @@ class OnboardingRunCrawl(models.Model, OnboardingRunCrawlBase):
 
     @api.model
     def _finish_settled(self):
-        """End every running run with no page left to handle: failed when a page failed, done otherwise."""
+        """End every running run with no page left to handle: failed when a page failed, done otherwise. A run whose
+        scope file was read is done when only the source's pages failed: the source only checks the file."""
         for run in self.search([("state", "=", RUN_RUNNING)]):
-            statuses = set(run._crawl_items().mapped("status"))
-            if not statuses & set(ITEMS_OPEN):
-                run._finish(RUN_FAILED if ITEM_FAILED in statuses else RUN_DONE)
+            items = run._crawl_items()
+            if set(items.mapped("status")) & set(ITEMS_OPEN):
+                continue
+            failed = items.filtered(lambda item: item.status == ITEM_FAILED and not run._checks_scope_file(item))
+            run._finish(RUN_FAILED if failed else RUN_DONE)
+
+    def _checks_scope_file(self, item) -> bool:
+        """Whether the item is a page of the source fetched to check the run's scope file against."""
+        return bool(self.scope_file) and not _payload(item).get("upload")
 
     def _report(self):
         """The counts and the log of the run, from its items and what it kept, in the context's language."""
@@ -100,7 +107,13 @@ class OnboardingRunCrawl(models.Model, OnboardingRunCrawlBase):
         for item in items:
             address = (item.item_key or "").partition(":")[2]
             payload = _payload(item)
-            if item.status == ITEM_FAILED:
+            if item.status == ITEM_FAILED and run._checks_scope_file(item):
+                lines.append(
+                    self.env._(
+                        "%s: the source could not be reached; the scope file was not checked against it.", address
+                    )
+                )
+            elif item.status == ITEM_FAILED:
                 lines.append(self.env._("failed %(address)s: %(error)s", address=address, error=_error(item)))
             elif "skipped" in payload:
                 lines.append(self.env._("skipped %(address)s: %(reason)s", address=address, reason=payload["skipped"]))

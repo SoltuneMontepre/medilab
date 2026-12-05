@@ -155,10 +155,11 @@ class OnboardingRun(models.Model, OnboardingRunBase):
             run.write({"state": RUN_RUNNING, "started_at": fields.Datetime.now(), "requested_by_id": self.env.user.id})
             # The index refuses a second running run that slipped past the check above.
             run.flush_recordset()
-            for source in sources:
-                run._queue_first_pages(source)
+            # The file goes first, so its records are staged without waiting on the source.
             if run.scope_file:
                 run._queue_scope_file()
+            for source in sources:
+                run._queue_first_pages(source)
             if not run._crawl_items():
                 run._finish(RUN_DONE)
         self.env.ref("sol_onboarding.ir_cron_onboarding_crawl").sudo()._trigger()

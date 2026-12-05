@@ -29,6 +29,12 @@ msgid "%s pages not queued: page limit"
 msgstr "%s trang không được lấy: đạt giới hạn số trang"
 
 #. module: sol_onboarding
+#. odoo-python
+#: code:addons/sol_onboarding/models/onboarding/onboarding_run_crawl.py:0
+msgid "%s: the source could not be reached; the scope file was not checked against it."
+msgstr "%s: không truy cập được nguồn; tệp danh mục chưa được đối chiếu với nguồn."
+
+#. module: sol_onboarding
 #: model:ir.model.constraint,message:sol_onboarding.constraint_medilab_onboarding_run_name_unique
 msgid "A collection run reference is used once."
 msgstr "Mã tham chiếu của lượt thu thập chỉ được dùng một lần."

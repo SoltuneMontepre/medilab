@@ -84,6 +84,18 @@ class TestCrawl(OnboardingCase):
         self.assertEqual((second.state, second.page_count, second.staged_count), ("done", 2, 0))
         self.assertFalse(second.staged_record_ids)
 
+    def test_the_last_page_of_a_run_starts_the_job_again_to_end_the_run(self):
+        self.serve({FOOD: page(method("TCVN 1"), links=[SECOND]), SECOND: page(method("TCVN 2"))})
+        cron = self.env.ref("sol_onboarding.ir_cron_onboarding_crawl")
+        triggers = self.env["ir.cron.trigger"].sudo()
+        self.start()
+        started = triggers.search_count([("cron_id", "=", cron.id)])
+
+        self.job._run_batch()  # the first page queues the second
+        self.assertEqual(triggers.search_count([("cron_id", "=", cron.id)]), started)
+        self.job._run_batch()
+        self.assertEqual(triggers.search_count([("cron_id", "=", cron.id)]), started + 1)
+
     @mute_logger(JOB_LOGGER)
     def test_a_page_failing_every_attempt_fails_the_run_and_keeps_what_was_staged(self):
         self.job.retry_delay_minutes = 0
