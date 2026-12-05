@@ -154,7 +154,7 @@
                                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                                     <input type="hidden" name="quotation_id" t-att-value="quotation.id" />
                                     <div class="mb-3">
-                                        <label for="quotation_decline_reason" class="form-label small text-muted">Reason</label><span class="text-danger ms-1">*</span>
+                                        <label for="quotation_decline_reason" class="form-label small text-muted">Reason</label><span class="text-danger ms-1" t-translation="off">*</span>
                                         <textarea id="quotation_decline_reason" name="reason" class="form-control" rows="3" placeholder="Reason" required="required" />
                                     </div>
                                     <button type="submit" class="btn btn-danger"><i class="oi me-1" data-icon="close" aria-hidden="true" />Decline quotation</button>

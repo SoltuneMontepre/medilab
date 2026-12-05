@@ -9336,3 +9336,8 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__report_delivery_stage__pickup
 msgid "Waiting for pickup"
 msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
+msgid "Your payment has been submitted and is awaiting verification."
+msgstr ""
