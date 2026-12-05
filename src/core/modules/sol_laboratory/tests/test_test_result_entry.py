@@ -3,6 +3,7 @@ from freezegun import freeze_time
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
+from .plan_proposals import PlanProposesOnly
 from .result_case import ResultCase
 from .scheduling_case import MONDAY
 from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE_TEST, MODEL_SAMPLE_TYPE
@@ -10,7 +11,7 @@ from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE_TEST, MODEL
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestTestResultEntry(ResultCase):
+class TestTestResultEntry(PlanProposesOnly, ResultCase):
     def test_a_booked_result_takes_the_booking_machine_and_start_and_can_correct_the_start(self):
         booking = self.schedule(self.test, self.tester)
 

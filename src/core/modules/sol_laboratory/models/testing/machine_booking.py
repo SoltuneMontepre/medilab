@@ -44,23 +44,37 @@ SHARING_STATUSES = (*ACTIVE_STATUSES, "done")
 OPEN_STATUSES = ("proposed", *ACTIVE_STATUSES)
 # Fields only the scheduler writes, so a reservation never changes its test, tester or pin without the head's approval.
 SCHEDULER_FIELDS = frozenset(
-    {"sample_test_id", "method_id", "task_id", "person_id", "held_person_id", "previous_start", "is_pinned"}
+    {
+        "sample_test_id",
+        "method_id",
+        "task_id",
+        "person_id",
+        "held_person_id",
+        "previous_start",
+        "is_pinned",
+        "booked_by_id",
+        "reserved_at",
+    }
 )
 # ponytail: a test without a due date is fitted within this many days; give it a due date to plan further ahead.
 HORIZON_DAYS = 30
 SIMULATION_PRELOAD_CONTEXT = "_medilab_simulation_preload"
 
 
-# Until when a measurement past its end holds its machine when no estimate of its end is approved.
+# Until when a measurement past its end holds its machine when its tester or head asked for it without an end.
 HELD_INDEFINITELY = datetime.max
+# The overrun states in which someone asked for the machine past the measurement's end: its tester reported it, or its
+# head approved an end or found none. Without them the machine is free again at the end of the booking.
+HOLDING_OVERRUN_STATES = ("awaiting_review", "extended", "unknown")
 
 
 def held_past_end(now):
-    """The measurements whose end passed that still hold their machine. One of a cancelled test only keeps its place
-    until its end."""
+    """The measurements whose end passed that still hold their machine because their tester or head asked for it. One
+    of a cancelled test only keeps its place until its end."""
     return (
         Domain("status", "=", "in_progress")
         & Domain("ends_at", "<=", now)
+        & Domain("overrun_state", "in", HOLDING_OVERRUN_STATES)
         & Domain("sample_test_id.status", "!=", "cancelled")
     )
 

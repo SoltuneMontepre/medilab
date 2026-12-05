@@ -4,13 +4,14 @@ from odoo.exceptions import UserError
 from odoo.tests import tagged
 from odoo.tools import SQL
 
+from .plan_proposals import PlanProposesOnly
 from .plan_revision_case import AFTERNOON, TUESDAY, WEDNESDAY, PlanRevisionCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_PARAMETER_AUTHORIZATION
 
 
 @freeze_time(TUESDAY)
 @tagged("post_install", "-at_install")
-class TestRevisionApplyChecks(PlanRevisionCase):
+class TestRevisionApplyChecks(PlanProposesOnly, PlanRevisionCase):
     """With the tester's OverTime on Wednesday evening, urgent X's revision moves Z and Y later the same day."""
 
     def setUp(self):

@@ -224,7 +224,7 @@ export class OperationsBoard extends Component {
     const tests = this.data.tests;
     const counts = [
       ["running", "info", "play_circle", bookings.filter((booking) => booking.status === "in_progress").length, (count) => _t("%s running", count)],
-      ["overrun", "danger", "timer_off", bookings.filter((booking) => booking.overrun).length, (count) => _t("%s past their end", count)],
+      ["overrun", "danger", "timer_off", bookings.filter((booking) => booking.overrun).length, (count) => _t("%s results overdue", count)],
       ["missed", "warning", "event_busy", bookings.filter((booking) => booking.missed).length, (count) => _t("%s missed starts", count)],
       ["late", "danger", "warning", tests.filter((test) => test.dueAt && test.dueAt < now).length, (count) => _t("%s past due", count)],
       ["risk", "warning", "report", tests.filter((test) => test.at_risk).length, (count) => _t("%s at risk", count)],
@@ -316,13 +316,23 @@ export class OperationsBoard extends Component {
           id: test.id,
           time: "",
           title: `${test.code} · ${test.parameter}`,
-          detail: test.bookedAt ? _t("Booked %s", this.dayTime(test.bookedAt)) : _t("Not booked yet"),
+          detail: this.testNote(test),
           tone: test.dueAt < now ? "danger" : "warning",
           label: test.dueAt < now ? _t("Past due") : _t("Due %s", test.dueAt.toFormat("HH:mm")),
         });
       }
     }
     return items;
+  }
+
+  testNote(test) {
+    if (test.result_status === "rejected") {
+      return _t("Result rejected: %s", test.rejection_reason);
+    }
+    if (test.result_status === "none") {
+      return _t("Draft result not sent yet");
+    }
+    return test.bookedAt ? _t("Booked %s", this.dayTime(test.bookedAt)) : _t("Not booked yet");
   }
 
   get tests() {
@@ -485,8 +495,9 @@ export class OperationsBoard extends Component {
     const days = RANGE_DAYS[this.state.range];
     const start = this.rangeStart;
     const end = start.plus({ days });
-    // A measurement past its end holds the machine until its expected end, or until now while that is not known.
-    const until = (booking) => (booking.overrun ? DateTime.max(booking.endAt, booking.expectedAt || this.state.now) : booking.endAt);
+    // A measurement past its end that its tester or head asked to keep holds the machine until its expected end, or
+    // until now while that is not known.
+    const until = (booking) => (booking.holds ? DateTime.max(booking.endAt, booking.expectedAt || this.state.now) : booking.endAt);
     const bookings = this.data.timeline.filter(
       (booking) => booking.startAt && booking.endAt && until(booking) > start && booking.startAt < end && this.bookingMatches(booking)
     );
@@ -567,7 +578,10 @@ export class OperationsBoard extends Component {
         bars: bars.map((bar) => this.overviewBar(bar)),
       };
     });
-    const nowLeft = this.state.now > start && this.state.now < end ? position(this.state.now) : null;
+    // The now line shows only within the hours drawn, not pinned to an edge before or after them.
+    const nowHour = hoursOf(this.state.now);
+    const nowShown = this.state.now > start && this.state.now < end && nowHour >= first && nowHour <= last;
+    const nowLeft = nowShown ? position(this.state.now) : null;
     return { rows, ticks, dayHeads: days > 1 ? dayHeads : [], now: nowLeft };
   }
 
@@ -715,6 +729,10 @@ export class OperationsBoard extends Component {
     const state = this.bookingState(booking);
     const statuses = { proposed: _t("Waiting for approval"), scheduled: _t("Scheduled"), in_progress: _t("Running") };
     const method = this.data.methods.find((item) => item.id === booking.method_id);
+    // The other bookings sharing its run: the same machine, method and interval.
+    const mates = this.data.timeline.filter(
+      (item) => item.own && item.id !== booking.id && item.machine_id === booking.machine_id && item.method_id === booking.method_id && item.start === booking.start && item.end === booking.end
+    );
     return {
       eyebrow: _t("Booking"),
       title: booking.code,
@@ -728,6 +746,7 @@ export class OperationsBoard extends Component {
         { key: "place", label: _t("Place"), value: booking.location },
         { key: "method", label: _t("Method"), value: booking.method },
         { key: "tester", label: _t("Tester"), value: booking.person },
+        { key: "booked_by", label: _t("Booked by"), value: booking.booked_by || _t("The plan") },
         !this.personal && { key: "department", label: _t("Department"), value: booking.department },
         { key: "due", label: _t("Due"), value: booking.dueAt ? this.dayTime(booking.dueAt) : "" },
         { key: "status", label: _t("Status"), value: statuses[booking.status] },
@@ -737,20 +756,36 @@ export class OperationsBoard extends Component {
       runs: [],
       downtimes: [],
       coming: [],
+      mates: mates.map((item) => ({ id: item.id, title: `${item.code} · ${item.parameter}`, person: item.person })),
       actions: [
-        { key: "booking", label: _t("Open booking"), primary: true, run: () => this.openRecord(BOOKING_MODEL, booking.id) },
+        booking.can_start && { key: "start", label: _t("Start"), primary: true, run: () => this.run(BOOKING_MODEL, "action_start", booking.id) },
+        booking.can_enter_result && { key: "result", label: _t("Enter result"), primary: !booking.can_start, run: () => this.run(TEST_MODEL, "action_enter_result", booking.test_id) },
+        booking.can_book && { key: "book", label: _t("Book Machine"), run: () => this.run(BOOKING_MODEL, "action_book", booking.id) },
+        { key: "booking", label: _t("Open booking"), run: () => this.openRecord(BOOKING_MODEL, booking.id) },
         { key: "test", label: _t("Open test"), run: () => this.openRecord(TEST_MODEL, booking.test_id) },
-      ],
+      ].filter(Boolean),
     };
+  }
+
+  // Runs a record's action from the board, opening what it returns, and reads the board again after.
+  async run(model, method, id) {
+    const action = await this.orm.call(model, method, [[id]]);
+    if (action && typeof action === "object") {
+      await this.action.doAction(action, { onClose: () => this.load() });
+    } else {
+      await this.load();
+    }
   }
 
   testDetail(test) {
     const due = this.dueLabel(test);
     const statuses = { waiting: _t("Waiting"), assigned: _t("Assigned"), testing: _t("Testing") };
-    const actions = [{ key: "test", label: _t("Open test"), primary: true, run: () => this.openRecord(TEST_MODEL, test.id) }];
-    if (test.booking_id) {
-      actions.push({ key: "booking", label: _t("Open booking"), run: () => this.openRecord(BOOKING_MODEL, test.booking_id) });
-    }
+    const actions = [
+      test.can_enter_result && { key: "result", label: test.result_status === "none" ? _t("Continue result") : _t("Enter result"), primary: true, run: () => this.run(TEST_MODEL, "action_enter_result", test.id) },
+      test.can_book && { key: "book", label: _t("Book Machine"), primary: !test.can_enter_result, run: () => this.run(BOOKING_MODEL, "action_book", test.booking_id) },
+      { key: "test", label: _t("Open test"), run: () => this.openRecord(TEST_MODEL, test.id) },
+      test.booking_id && { key: "booking", label: _t("Open booking"), run: () => this.openRecord(BOOKING_MODEL, test.booking_id) },
+    ].filter(Boolean);
     return {
       eyebrow: _t("Test"),
       title: test.code,
@@ -760,6 +795,8 @@ export class OperationsBoard extends Component {
       facts: [
         { key: "due", label: _t("Due"), value: test.dueAt ? this.dayTime(test.dueAt) : _t("No due date") },
         { key: "reason", label: _t("Why urgent"), value: test.urgent_reason },
+        { key: "rejected", label: _t("Rejected"), value: test.rejection_reason },
+        { key: "draft", label: _t("Result"), value: test.result_status === "none" ? _t("Draft, not sent yet") : "" },
         { key: "booked", label: _t("Booked"), value: test.bookedAt ? this.span(test.bookedAt, test.bookedUntil) : _t("Not booked yet") },
         { key: "machine", label: _t("Machine"), value: test.machine },
         { key: "method", label: _t("Method"), value: test.method },
@@ -772,6 +809,7 @@ export class OperationsBoard extends Component {
       runs: [],
       downtimes: [],
       coming: [],
+      mates: [],
       actions,
     };
   }
@@ -810,6 +848,7 @@ export class OperationsBoard extends Component {
         person: this.personal ? "" : booking.person,
       })),
       warnings: machine.warnings,
+      mates: [],
       steps: [],
       actions: [{ key: "schedule", label: _t("Machine schedule"), primary: true, run: () => this.openSchedule() }],
     };

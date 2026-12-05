@@ -5,6 +5,7 @@ from freezegun import freeze_time
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
+from .plan_proposals import PlanProposesOnly
 from .schedule_invariants_case import ScheduleInvariantsCase
 from .scheduling_case import MONDAY
 from odoo.addons.sol_laboratory.constants.models import (
@@ -22,7 +23,7 @@ REASON = "The customer will collect the report on Monday."
 
 @freeze_time(NOW)
 @tagged("post_install", "-at_install")
-class TestDueDateCheck(ScheduleInvariantsCase):
+class TestDueDateCheck(PlanProposesOnly, ScheduleInvariantsCase):
     """One AAS machine runs lead in 45 minutes. Its scheduled bookings and the tester's days decide which due dates the
     head of Analytical chemistry can set."""
 

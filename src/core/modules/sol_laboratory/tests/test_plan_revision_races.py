@@ -4,13 +4,14 @@ from odoo.tests import tagged
 from odoo.tools import SQL
 
 from .cross_department_race_case import CrossDepartmentRaceCase
+from .plan_proposals import PlanProposesOnly
 from odoo.addons.sol_laboratory.constants.models import MODEL_DEPARTMENT, MODEL_MACHINE_BOOKING, MODEL_PLAN_REVISION
 
 REVISION_PERMISSIONS = ("plan_revision_read_all", "plan_revision_move_read_all")
 
 
 @tagged("post_install", "-at_install")
-class TestPlanRevisionRaces(CrossDepartmentRaceCase):
+class TestPlanRevisionRaces(PlanProposesOnly, CrossDepartmentRaceCase):
     """A revision moves the shared tester's scheduled booking of each department a day later; each department's head
     approves the move of their department at the same time as the other."""
 

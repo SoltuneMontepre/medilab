@@ -8,7 +8,7 @@ The core flows WF-01 to WF-06 carry a test request from order to report. The sup
 | ----- | -------------------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------- |
 | WF-01 | Order to confirmed test request        | Customer, Sales, Accountant, Head of Sales                    | F-04, F-05, F-06, F-07, F-09, F-10                         |
 | WF-02 | Sample reception and handover          | Customer, Sample delivery staff, Head of department           | F-15, F-16, F-17, F-18                                     |
-| WF-03 | Testing assignment and scheduling      | Head of department, Lab head, Tester                          | F-23, F-24, F-25, F-26, F-60                               |
+| WF-03 | Testing assignment and scheduling      | Head of department, Lab head, Tester                          | F-23, F-24, F-25, F-26, F-60, F-62                         |
 | WF-04 | Result entry and approval              | Tester, Head of department                                    | F-30, F-32, F-34, F-35, F-36, F-53, F-54, F-55, F-56, F-57 |
 | WF-05 | Outsourced testing                     | Head of department, Sample delivery staff, Subcontractor      | F-38, F-39, F-40                                           |
 | WF-06 | Report signing, release and delivery   | Lab head, Head of department, Sample delivery staff, Customer | F-43, F-45, F-47, F-49                                     |
@@ -132,19 +132,21 @@ flowchart TD
 ## WF-03 Testing assignment and scheduling
 
 - **Trigger:** a testing task enters the queue of its department.
-- **Result:** the test is assigned to an authorized person and booked in its agreed way once the head approves the booking, reserving required locations and a fit machine only when needed.
-- **Stories:** US-HD01, US-HD02, US-HD03, US-HD05, US-HD19, US-HD21, US-LH07, US-LH08, US-LH09, US-T01, US-T02, US-T04, US-T21, US-T31.
-- **Features:** [F-23](../reports/feature-list/readme.md#f-23-task-assignment-and-claiming), [F-24](../reports/feature-list/readme.md#f-24-booking-proposal-and-head-approval), [F-25](../reports/feature-list/readme.md#f-25-schedules-and-reminders), [F-26](../reports/feature-list/readme.md#f-26-room-booking-with-the-machine), [F-60](../reports/feature-list/readme.md#f-60-proposed-slot-for-testers).
+- **Result:** the test is assigned to an authorized person and booked in its agreed way, reserving required locations and a fit machine only when needed.
+- **Stories:** US-HD01, US-HD02, US-HD03, US-HD05, US-HD19, US-HD21, US-HD24, US-LH07, US-LH08, US-LH09, US-LH12, US-T01, US-T02, US-T04, US-T21, US-T31.
+- **Features:** [F-23](../reports/feature-list/readme.md#f-23-task-assignment-and-claiming), [F-24](../reports/feature-list/readme.md#f-24-booking-proposal-and-head-approval), [F-25](../reports/feature-list/readme.md#f-25-schedules-and-reminders), [F-26](../reports/feature-list/readme.md#f-26-room-booking-with-the-machine), [F-60](../reports/feature-list/readme.md#f-60-proposed-slot-for-testers), [F-62](../reports/feature-list/readme.md#f-62-planning-board).
 - **States:** sample test waiting → assigned → testing; booking proposed → scheduled → in progress → done, with machine reservations only when needed.
 - **Starts from:** received samples with selected ways and department tasks, authorized people and available required resources.
-- **Main path:** The head assigns an authorized tester, who is notified, or that tester claims the task; the department's plan proposes a booking of the agreed way in priority order; when it is feasible before the due date, the head approves it, the tester is notified, and it receives a reminder. Lab Head's person-to-parameter authorization has no validity dates.
+- **Main path:** The head assigns an authorized tester, who is notified, or that tester claims the task; the department's plan places a booking of the agreed way in priority order; when it is feasible before the due date, it is reserved at once, the tester is notified, and it receives a reminder. A tester or head who books a free slot reserves it at once, and everyone sees who booked it. A head approves only exceptions: a slot a tester asked for and could not reserve, a plan revision and a push-back. The head plans on the department's planning board, where the queue stands in priority order beside the machines and testers and a test is booked by dragging it to a slot. Lab Head's person-to-parameter authorization has no validity dates.
 - **Alternative paths:**
   - WF-03-A1: A tester claims an unassigned task of their department instead of waiting to be assigned.
   - WF-03-A2: A booking reserves its tester and required rooms, plus a machine only if needed. Bookings whose ways use the same method share a machine for exactly the same interval, within the capacity of the machine-and-method link. A no-machine way supplies its own duration and capacity, default capacity 1.
   - WF-03-A3: The head records planned OverTime for a tester and an outside-hours interval with a reason, without a prerequisite HR overtime shift; the tester can then be booked in that interval.
 - **Exceptions:**
-  - WF-03-E1: The assigned tester cannot do the work; the head moves the task to another person of the department with a reason, approves the proposed booking, and the new tester is notified. A testing task stays in the department of its way of testing.
-  - WF-03-E2: No feasible slot for the agreed way meets the due date; the head reviews viable resources and date options. SF-07 handles the expected return date, and WF-05 handles outsourcing to a subcontractor with the same method.
+  - WF-03-E1: The assigned tester cannot do the work; the head moves the task to another person of the department with a reason; the plan reserves the new tester's slot, and the new tester is notified. A testing task stays in the department of its way of testing.
+  - WF-03-E2: No feasible slot for the agreed way meets the due date; the head reviews viable resources and date options, which the planning board lists beside the test: another machine or tester, planned OverTime, marking it urgent, a changed internal due date or outsourcing.
+  - WF-03-E3: Urgent work finds no earlier slot; the head pushes back the rest of a machine's day by some minutes, and the head of each department whose bookings move allows it. SF-07 handles the expected return date, and WF-05 handles outsourcing to a subcontractor with the same method.
+  - WF-03-E4: A test's parameter has no way of testing in any department for its sample's type, so no department queues it; the Lab Head routes it to an in-house way on the planning board.
 - **Acceptance criteria:** See [Tester](laboratory_module/features/tester.md), [Head of department](laboratory_module/features/head-of-department.md) and [SH-10](shared.md#sh-10-tasks-and-to-do-list). A second tester claiming the same task is told it is already claimed. Claiming another department's task or a parameter the tester is not authorized for is refused. Moving a task without a reason is refused. A schedule never silently changes the accepted way. Bookings share a machine only for the same method and interval, within its capacity. A sample test whose sample its department has not received cannot be booked.
 - **Paths in other flows:** WF-05 for outsourcing; SF-05 for machine disruption; SF-07 for result dates and internal due-date changes; SF-10 for urgency, moving or cancelling bookings, reminders and plan revisions.
 
@@ -152,26 +154,25 @@ flowchart TD
 flowchart TD
     subgraph lane8 ["Head of department"]
         h1[Assign an authorized person]
-        approve{Approve the proposed booking?}
+        h4[Allow the push-back of the day]
         h2[Review risk and feasible alternatives]
         h3[Record planned OverTime with a reason]
     end
     subgraph lane9 ["Tester"]
         t1[Claim an authorized department task]
         t2[View the proposed booking for the agreed way]
-        t4[Receive booking approval notification]
+        t4[Receive booking notification]
     end
     queue([Department queue]) --> h1 --> notify[Notify the assigned tester] --> t2
     queue --> t1 --> t2
     t2 --> feasible{Feasible booking before the due date?}
-    feasible -->|yes| approve
+    feasible -->|yes| reserve[Reserve tester, required locations and machine if needed together] --> t4
     feasible -->|no| h2
-    approve -->|yes| t4 --> reserve[Reserve tester, required locations and machine if needed together]
-    approve -->|no| h2
     h2 --> h3 --> t2
+    h2 -->|urgent| h4 --> reserve
     h2 --> dates([SF-07 agrees a feasible customer date])
     h2 --> outsource([WF-05 outsources to a subcontractor with the same method])
-    reserve --> remind[Remind the tester before the booking starts] --> wf04([WF-04 Result entry and approval])
+    t4 --> remind[Remind the tester before the booking starts] --> wf04([WF-04 Result entry and approval])
 ```
 
 ## WF-04 Result entry and approval

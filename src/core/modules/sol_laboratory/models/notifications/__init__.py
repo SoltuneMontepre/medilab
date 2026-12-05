@@ -7,6 +7,7 @@ from . import (
     mail_notification_portal,
     notification_event_recipient,
     notification_preference,
+    notification_preference_portal,
     push_delivery,
     res_partner,
     res_users,

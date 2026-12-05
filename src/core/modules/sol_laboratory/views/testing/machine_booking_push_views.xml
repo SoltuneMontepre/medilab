@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_machine_booking_push_form" model="ir.ui.view">
+        <field name="name">medilab.machine.booking.push.form</field>
+        <field name="model">medilab.machine.booking.push</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="available_machine_ids" invisible="1" />
+                <field name="feasible" invisible="1" />
+                <group>
+                    <field name="booking_id" readonly="1" string="Urgent Test" />
+                    <field name="machine_id" options="{'no_create': True}" />
+                    <field name="starts_at" />
+                    <field name="shift_minutes" />
+                </group>
+                <field
+                    name="preview"
+                    readonly="1"
+                    nolabel="1"
+                    decoration-danger="not feasible"
+                    class="o_plan_push_preview"
+                />
+                <footer>
+                    <button
+                        name="action_request"
+                        type="object"
+                        string="Ask to Push Back"
+                        class="btn-primary"
+                        invisible="not feasible"
+                    />
+                    <button special="cancel" string="Discard" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
