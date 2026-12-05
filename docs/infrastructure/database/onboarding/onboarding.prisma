@@ -177,7 +177,7 @@ model OnboardingSnapshot {
 model OnboardingStagedRecord {
   /// Row identifier.
   id               Int                      @id @default(autoincrement())
-  /// Kind: certificate, testing_field, testing_method, sample_type, test_parameter or parameter_method.
+  /// Kind: certificate, testing_field, testing_method, sample_type, test_parameter, parameter_method or scope_line. A scope line is one row and method of a list of accredited tests, whose parent is its certificate.
   kind             String                   @db.VarChar
   /// The source the record comes from.
   source_id        Int
@@ -217,6 +217,8 @@ model OnboardingStagedRecord {
   reviewed_by_id   Int?
   /// Time it was accepted or rejected.
   reviewed_at      DateTime?                @db.Timestamp(6)
+  /// Where the suggested parameters of a scope line come from: rules or ai; empty on other kinds.
+  suggested_by     String?                  @db.VarChar
   /// The source.
   source           OnboardingSource         @relation(fields: [source_id], references: [id], onDelete: Restrict)
   /// The run.
@@ -231,11 +233,87 @@ model OnboardingStagedRecord {
   children         OnboardingStagedRecord[] @relation("StagedRecordParent")
   /// The user who reviewed it.
   reviewed_by      User?                    @relation("StagedRecordReviewer", fields: [reviewed_by_id], references: [id], onDelete: Restrict)
+  /// Staged test parameters a scope line covers, as suggested or picked.
+  suggested_parameters OnboardingStagedRecordParameter[] @relation("ScopeLineParameters")
+  /// Scope lines that cover it, when it is a staged test parameter.
+  covering_scope_lines OnboardingStagedRecordParameter[] @relation("CoveringParameterRecord")
+  /// Laboratory test parameters the administrator picks for a scope line.
+  extra_parameters OnboardingStagedRecordTestParameter[]
+  /// Laboratory sample types the administrator picks for a scope line, besides the one of its material.
+  extra_sample_types OnboardingStagedRecordSampleType[]
 
   @@index([source_id, kind, external_key])
   @@index([state])
   @@index([record_model, record_id])
   @@map("medilab_onboarding_staged_record")
+}
+
+/// Links a scope line to the staged test parameters it covers.
+model OnboardingStagedRecordParameter {
+  /// The scope line.
+  scope_line_id       Int
+  /// A staged test parameter it covers.
+  parameter_record_id Int
+  /// The scope line.
+  scope_line          OnboardingStagedRecord @relation("ScopeLineParameters", fields: [scope_line_id], references: [id], onDelete: Cascade)
+  /// The staged test parameter.
+  parameter_record    OnboardingStagedRecord @relation("CoveringParameterRecord", fields: [parameter_record_id], references: [id], onDelete: Cascade)
+
+  @@id([scope_line_id, parameter_record_id])
+  @@index([parameter_record_id])
+  @@map("medilab_onboarding_staged_record_parameter_rel")
+}
+
+/// Links a scope line to the Laboratory test parameters the administrator picked for it.
+model OnboardingStagedRecordTestParameter {
+  /// The scope line.
+  medilab_onboarding_staged_record_id Int
+  /// A test parameter picked for it.
+  medilab_test_parameter_id           Int
+  /// The scope line.
+  staged_record                       OnboardingStagedRecord @relation(fields: [medilab_onboarding_staged_record_id], references: [id], onDelete: Cascade)
+  /// The test parameter.
+  test_parameter                      TestParameter          @relation(fields: [medilab_test_parameter_id], references: [id], onDelete: Cascade)
+
+  @@id([medilab_onboarding_staged_record_id, medilab_test_parameter_id])
+  @@index([medilab_test_parameter_id])
+  @@map("medilab_onboarding_staged_record_medilab_test_parameter_rel")
+}
+
+/// Links a scope line to the Laboratory sample types the administrator picked for it.
+model OnboardingStagedRecordSampleType {
+  /// The scope line.
+  medilab_onboarding_staged_record_id Int
+  /// A sample type picked for it.
+  medilab_sample_type_id              Int
+  /// The scope line.
+  staged_record                       OnboardingStagedRecord @relation(fields: [medilab_onboarding_staged_record_id], references: [id], onDelete: Cascade)
+  /// The sample type.
+  sample_type                         SampleType             @relation(fields: [medilab_sample_type_id], references: [id], onDelete: Cascade)
+
+  @@id([medilab_onboarding_staged_record_id, medilab_sample_type_id])
+  @@index([medilab_sample_type_id])
+  @@map("medilab_onboarding_staged_record_medilab_sample_type_rel")
+}
+
+/// Laboratory's test parameter, shown with the columns this module uses.
+model TestParameter {
+  /// Row identifier.
+  id                  Int                                   @id @default(autoincrement())
+  /// Scope lines it was picked for.
+  onboarding_picks    OnboardingStagedRecordTestParameter[]
+
+  @@map("medilab_test_parameter")
+}
+
+/// Laboratory's sample type, shown with the columns this module uses.
+model SampleType {
+  /// Row identifier.
+  id               Int                                @id @default(autoincrement())
+  /// Scope lines it was picked for.
+  onboarding_picks OnboardingStagedRecordSampleType[]
+
+  @@map("medilab_sample_type")
 }
 
 /// Odoo's user table, shown with the columns this module uses.

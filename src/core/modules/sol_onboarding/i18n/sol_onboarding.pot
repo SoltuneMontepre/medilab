@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-22 00:20+0000\n"
-"PO-Revision-Date: 2026-10-22 00:20+0000\n"
+"POT-Creation-Date: 2026-12-05 09:03+0000\n"
+"PO-Revision-Date: 2026-12-05 09:03+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -23,14 +23,40 @@ msgstr ""
 
 #. module: sol_onboarding
 #. odoo-python
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_acceptance.py:0
+msgid "%s have suggested matches to confirm or clear"
+msgstr ""
+
+#. module: sol_onboarding
+#. odoo-python
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_acceptance.py:0
+msgid "%s need a parameter and a sample type"
+msgstr ""
+
+#. module: sol_onboarding
+#. odoo-python
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_scope_line.py:0
+msgid "%s needs at least one parameter and one sample type."
+msgstr ""
+
+#. module: sol_onboarding
+#. odoo-python
 #: code:addons/sol_onboarding/models/onboarding/onboarding_run_crawl.py:0
 msgid "%s pages not queued: page limit"
 msgstr ""
 
 #. module: sol_onboarding
 #. odoo-python
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_acceptance.py:0
+msgid "%s were refused, each with its message"
+msgstr ""
+
+#. module: sol_onboarding
+#. odoo-python
 #: code:addons/sol_onboarding/models/onboarding/onboarding_run_crawl.py:0
-msgid "%s: the source could not be reached; the scope file was not checked against it."
+msgid ""
+"%s: the source could not be reached; the scope file was not checked against "
+"it."
 msgstr ""
 
 #. module: sol_onboarding
@@ -59,9 +85,27 @@ msgid "A source lists an organisation once."
 msgstr ""
 
 #. module: sol_onboarding
+#: model:ir.model.fields.selection,name:sol_onboarding.selection__medilab_onboarding_staged_record__suggested_by__ai
+msgid "AI"
+msgstr ""
+
+#. module: sol_onboarding
+#. odoo-python
+#: code:addons/sol_onboarding/models/onboarding/onboarding_run_crawl.py:0
+msgid "AI suggestions unavailable: %s"
+msgstr ""
+
+#. module: sol_onboarding
+#. odoo-python
+#: code:addons/sol_onboarding/models/onboarding/onboarding_run_crawl.py:0
+msgid "AI suggestions: %s scope lines"
+msgstr ""
+
+#. module: sol_onboarding
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_accept_form
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_list
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_list
 msgid "Accept"
 msgstr ""
 
@@ -131,6 +175,11 @@ msgstr ""
 #: code:addons/sol_onboarding/models/onboarding/onboarding_run.py:0
 #: model:ir.model.constraint,message:sol_onboarding.constraint_medilab_onboarding_run_one_running
 msgid "Another collection run is running; start this one when it ends."
+msgstr ""
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_res_config_settings__onboarding_ai_api_key
+msgid "Anthropic API Key"
 msgstr ""
 
 #. module: sol_onboarding
@@ -235,6 +284,24 @@ msgid "Collection run ended"
 msgstr ""
 
 #. module: sol_onboarding
+#: model:ir.model.fields,help:sol_onboarding.field_res_config_settings__onboarding_ai_api_key
+msgid ""
+"Collection runs send the rows of a list of accredited tests to Claude, which"
+" refines the parameters the rules suggest for them. Leave it empty to use "
+"the rules only."
+msgstr ""
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__scope_line_complete
+msgid "Complete"
+msgstr ""
+
+#. module: sol_onboarding
+#: model:ir.model,name:sol_onboarding.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: sol_onboarding
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
 msgid "Confirm match"
 msgstr ""
@@ -243,6 +310,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_acceptance.py:0
 msgid "Confirm or clear the suggested match of %s first."
+msgstr ""
+
+#. module: sol_onboarding
+#. odoo-python
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_scope_line.py:0
+msgid "Confirm or clear the suggested matches of %s first."
 msgstr ""
 
 #. module: sol_onboarding
@@ -313,6 +386,7 @@ msgid "Department Needed"
 msgstr ""
 
 #. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_ir_config_parameter__display_name
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_accreditation_certificate__display_name
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_accept__display_name
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_organisation__display_name
@@ -329,6 +403,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_test_parameter__display_name
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_testing_field__display_name
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_testing_method__display_name
+#: model:ir.model.fields,field_description:sol_onboarding.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -410,6 +485,7 @@ msgid "Host"
 msgstr ""
 
 #. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_ir_config_parameter__id
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_accreditation_certificate__id
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_accept__id
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_organisation__id
@@ -426,6 +502,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_test_parameter__id
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_testing_field__id
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_testing_method__id
+#: model:ir.model.fields,field_description:sol_onboarding.field_res_config_settings__id
 msgid "ID"
 msgstr ""
 
@@ -485,6 +562,13 @@ msgid "Last Updated on"
 msgstr ""
 
 #. module: sol_onboarding
+#. odoo-python
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_review.py:0
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__line_limit
+msgid "Limit"
+msgstr ""
+
+#. module: sol_onboarding
 #: model:ir.model.fields.selection,name:sol_onboarding.selection__medilab_onboarding_staged_record__action__link
 msgid "Link"
 msgstr ""
@@ -520,8 +604,18 @@ msgid "Match"
 msgstr ""
 
 #. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__line_material
+msgid "Material"
+msgstr ""
+
+#. module: sol_onboarding
 #: model:ir.module.module,shortdesc:base.module_sol_onboarding
 msgid "Medilab - Onboarding"
+msgstr ""
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__line_method
+msgid "Method"
 msgstr ""
 
 #. module: sol_onboarding
@@ -562,6 +656,7 @@ msgstr ""
 
 #. module: sol_onboarding
 #: model:ir.ui.menu,name:sol_onboarding.menu_master_data_onboarding
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.res_config_settings_view_form_onboarding
 msgid "Onboarding"
 msgstr ""
 
@@ -692,6 +787,8 @@ msgid "Page Snapshot"
 msgstr ""
 
 #. module: sol_onboarding
+#. odoo-javascript
+#: code:addons/sol_onboarding/static/src/run_progress/run_progress.js:0
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_run__page_count
 msgid "Pages Fetched"
 msgstr ""
@@ -708,6 +805,11 @@ msgid "Parameter Key"
 msgstr ""
 
 #. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__extra_parameter_ids
+msgid "Parameters"
+msgstr ""
+
+#. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__parent_id
 msgid "Parent"
 msgstr ""
@@ -715,6 +817,11 @@ msgstr ""
 #. module: sol_onboarding
 #: model:medilab.onboarding.sector,name:sol_onboarding.sector_pharmaceuticals
 msgid "Pharmaceuticals"
+msgstr ""
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_run__progress
+msgid "Progress"
 msgstr ""
 
 #. module: sol_onboarding
@@ -767,6 +874,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_reject_form
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_list
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_list
 msgid "Reject"
 msgstr ""
 
@@ -794,6 +902,12 @@ msgid "Reopen"
 msgstr ""
 
 #. module: sol_onboarding
+#. odoo-python
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_ai.py:0
+msgid "Replaced by the AI's suggestion."
+msgstr ""
+
+#. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_run__requested_by_id
 msgid "Requested By"
 msgstr ""
@@ -811,6 +925,11 @@ msgstr ""
 #. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__reviewed_by_id
 msgid "Reviewed By"
+msgstr ""
+
+#. module: sol_onboarding
+#: model:ir.model.fields.selection,name:sol_onboarding.selection__medilab_onboarding_staged_record__suggested_by__rules
+msgid "Rules"
 msgstr ""
 
 #. module: sol_onboarding
@@ -833,6 +952,17 @@ msgid "Sample Type"
 msgstr ""
 
 #. module: sol_onboarding
+#. odoo-python
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_review.py:0
+msgid "Sample Type Key"
+msgstr ""
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__extra_sample_type_ids
+msgid "Sample Types"
+msgstr ""
+
+#. module: sol_onboarding
 #: model:ir.model,name:sol_onboarding.model_medilab_scheduled_job
 msgid "Scheduled Job"
 msgstr ""
@@ -845,6 +975,30 @@ msgstr ""
 #. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_run__scope_filename
 msgid "Scope File Name"
+msgstr ""
+
+#. module: sol_onboarding
+#: model:ir.model.fields.selection,name:sol_onboarding.selection__medilab_onboarding_staged_record__kind__scope_line
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
+msgid "Scope Line"
+msgstr ""
+
+#. module: sol_onboarding
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_search
+msgid "Scope Lines"
+msgstr ""
+
+#. module: sol_onboarding
+#. odoo-python
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_scope_line.py:0
+msgid "Scope Lines of %s"
+msgstr ""
+
+#. module: sol_onboarding
+#. odoo-python
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_acceptance.py:0
+msgid "Scope lines stay to review: %s."
 msgstr ""
 
 #. module: sol_onboarding
@@ -896,12 +1050,12 @@ msgstr ""
 
 #. module: sol_onboarding
 #: model:ir.model,name:sol_onboarding.model_medilab_onboarding_staged_record
-#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_accept__staged_record_id
 msgid "Staged Record"
 msgstr ""
 
 #. module: sol_onboarding
 #: model:ir.actions.act_window,name:sol_onboarding.action_medilab_onboarding_staged_record
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_accept__staged_record_ids
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_reject__staged_record_ids
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_run__staged_record_ids
 #: model:ir.ui.menu,name:sol_onboarding.menu_onboarding_staged_record
@@ -948,8 +1102,18 @@ msgid "Suggested"
 msgstr ""
 
 #. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__suggested_by
+msgid "Suggested By"
+msgstr ""
+
+#. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__match_suggested
 msgid "Suggested Match"
+msgstr ""
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__parameter_record_ids
+msgid "Suggested Parameters"
 msgstr ""
 
 #. module: sol_onboarding
@@ -959,8 +1123,20 @@ msgid "Superseded"
 msgstr ""
 
 #. module: sol_onboarding
+#: model:ir.model,name:sol_onboarding.model_ir_config_parameter
+msgid "System Parameter"
+msgstr ""
+
+#. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_organisation__tax_id
 msgid "Tax ID"
+msgstr ""
+
+#. module: sol_onboarding
+#. odoo-python
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_review.py:0
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__line_test_name
+msgid "Test Name"
 msgstr ""
 
 #. module: sol_onboarding
@@ -1034,8 +1210,8 @@ msgstr ""
 #. module: sol_onboarding
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_run_form
 msgid ""
-"The run works in the background. You are notified when it ends; reload to "
-"see how far it is."
+"The run works in the background; its counts rise under Result. You are "
+"notified when it ends."
 msgstr ""
 
 #. module: sol_onboarding
@@ -1107,6 +1283,18 @@ msgstr ""
 #. module: sol_onboarding
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
 msgid "Values"
+msgstr ""
+
+#. module: sol_onboarding
+#. odoo-python
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_review.py:0
+msgid "Vietnamese Name"
+msgstr ""
+
+#. module: sol_onboarding
+#. odoo-python
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_review.py:0
+msgid "Vietnamese Test Name"
 msgstr ""
 
 #. module: sol_onboarding
