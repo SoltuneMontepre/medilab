@@ -416,13 +416,9 @@ msgstr "<i class=\"oi me-1\" data-icon=\"credit_card\" aria-hidden=\"true\"/>Pay
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_list
+#: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
 msgid "<i class=\"oi me-1\" data-icon=\"delete\" aria-hidden=\"true\"/>Remove"
 msgstr "<i class=\"oi me-1\" data-icon=\"delete\" aria-hidden=\"true\"/>Xóa"
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
-msgid "<i class=\"oi me-1\" data-icon=\"delete\" aria-hidden=\"true\"/>Remove the logo"
-msgstr "<i class=\"oi me-1\" data-icon=\"delete\" aria-hidden=\"true\"/>Xóa logo"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_action
@@ -638,20 +634,6 @@ msgid ""
 msgstr ""
 "<i class=\"oi text-success\" data-icon=\"check_circle\" aria-"
 "hidden=\"true\"/>Không có việc gì cần bạn xử lý."
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
-msgid "<i class=\"oi\" data-icon=\"schedule\" title=\"Waiting\" aria-hidden=\"true\"/>"
-msgstr "<i class=\"oi\" data-icon=\"schedule\" title=\"Đang chờ\" aria-hidden=\"true\"/>"
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
-msgid ""
-"<small class=\"form-text text-muted d-block mb-2\">PNG or JPEG, up to 2 "
-"MB.</small>"
-msgstr ""
-"<small class=\"form-text text-muted d-block mb-2\">PNG hoặc JPEG, tối đa 2 "
-"MB.</small>"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.signup_customer_fields
@@ -5302,6 +5284,11 @@ msgid "PDF"
 msgstr "PDF"
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
+msgid "PNG or JPEG, up to 2 MB."
+msgstr "PNG hoặc JPEG, tối đa 2 MB."
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_service_package_line__package_id
 msgid "Package"
 msgstr "Gói Dịch Vụ"
@@ -7104,6 +7091,7 @@ msgid "Samples: %s"
 msgstr "Mẫu: %s"
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_address_footer
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_approval_thresholds_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_template_save_form
 msgid "Save"
@@ -7522,7 +7510,6 @@ msgid "Tax Totals"
 msgstr "Tổng Thuế"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
 #: model_terms:ir.ui.view,arch_db:sol_commerce.signup_customer_fields
 msgid "Tax code"
 msgstr "Mã số thuế"

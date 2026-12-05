@@ -89,7 +89,7 @@ class OnboardingRunScopeFile(models.Model, OnboardingRunScopeFileBase):
             )
 
     def _queue_scope_file(self):
-        """Queue the scope file as a page of the run, after the first pages of its organisation."""
+        """Queue the scope file as a page of the run."""
         self.env[MODEL_SCHEDULED_JOB].queue(
             CRAWL_JOB,
             f"{self.id}:{self.scope_filename or 'scope.pdf'}",

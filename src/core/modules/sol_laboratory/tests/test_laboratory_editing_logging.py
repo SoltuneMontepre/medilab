@@ -192,6 +192,19 @@ class TestLaboratoryEditingLogging(TransactionCase):
         self.assertTrue(EditingCallbackFilter().filter(record))
         self.assertEqual(record.getMessage(), "GET /web/health")
 
+    def test_test_failures_keep_their_diagnostics(self):
+        failure = "x" * editing_callback_logging.MAX_LOG_TEXT_LENGTH + " progress 100%ab " + CALLBACK_PREFIX + "test"
+        for name, kept in (
+            ("odoo.addons.sol_laboratory.tests.test_audit_report", True),
+            ("odoo.addons.sol_laboratory.models.laboratory_files.laboratory_content", False),
+            ("odoo.addons.sol_laboratory.testsuite", False),
+        ):
+            with self.subTest(logger=name):
+                record = logging.makeLogRecord({"name": name, "msg": "%s: %s\n%s", "args": ("FAIL", "test", failure)})
+                with patch.object(editing_callback_logging, "request", None):
+                    self.assertTrue(EditingCallbackFilter().filter(record))
+                self.assertEqual(failure in record.getMessage(), kept)
+
     def test_encoded_callback_paths_are_redacted_after_the_request_context_is_gone(self):
         line = "POST " + CALLBACK_PREFIX.replace("/", "%2F") + "secret-capability HTTP/1.1"
         record = logging.makeLogRecord({"msg": line, "args": (), "http_request_line": line})

@@ -52,6 +52,53 @@
         </field>
     </record>
 
+    <record id="view_medilab_onboarding_staged_record_scope_line_list" model="ir.ui.view">
+        <field name="name">medilab.onboarding.staged.record.scope.line.list</field>
+        <field name="model">medilab.onboarding.staged.record</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <list duplicate="0" create="0" delete="0" multi_edit="1">
+                <header>
+                    <button
+                        name="action_accept"
+                        type="object"
+                        string="Accept"
+                        groups="sol_laboratory.group_permission_onboarding_staged_record_edit_all"
+                    />
+                    <button
+                        name="%(action_medilab_onboarding_reject)d"
+                        type="action"
+                        string="Reject"
+                        groups="sol_laboratory.group_permission_onboarding_staged_record_edit_all"
+                    />
+                </header>
+                <field name="line_method" />
+                <field name="line_material" />
+                <field name="line_test_name" />
+                <field name="line_limit" />
+                <field
+                    name="parameter_record_ids"
+                    widget="many2many_tags"
+                    readonly="state != 'to_review'"
+                    options="{'no_create': True}"
+                />
+                <field name="extra_parameter_ids" widget="many2many_tags" readonly="state != 'to_review'" />
+                <field name="extra_sample_type_ids" widget="many2many_tags" readonly="state != 'to_review'" />
+                <field name="suggested_by" readonly="1" />
+                <field name="scope_line_complete" />
+                <field
+                    name="state"
+                    widget="badge"
+                    decoration-info="state == 'to_review'"
+                    decoration-success="state == 'accepted'"
+                    decoration-danger="state == 'rejected'"
+                    decoration-muted="state == 'superseded'"
+                />
+                <field name="error" optional="hide" />
+            </list>
+        </field>
+    </record>
+
     <record id="view_medilab_onboarding_staged_record_form" model="ir.ui.view">
         <field name="name">medilab.onboarding.staged.record.form</field>
         <field name="model">medilab.onboarding.staged.record</field>
@@ -83,6 +130,15 @@
                     <field name="state" widget="statusbar" statusbar_visible="to_review,accepted" />
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box" invisible="kind != 'certificate'">
+                        <button
+                            name="action_open_scope_lines"
+                            type="object"
+                            string="Scope Lines"
+                            class="oe_stat_button"
+                            icon="list"
+                        />
+                    </div>
                     <group>
                         <group>
                             <field name="kind" readonly="1" />
@@ -135,6 +191,22 @@
                             <field name="source_summary" readonly="1" />
                         </group>
                     </group>
+                    <group string="Scope Line" invisible="kind != 'scope_line'">
+                        <group>
+                            <field
+                                name="parameter_record_ids"
+                                widget="many2many_tags"
+                                readonly="state != 'to_review'"
+                                options="{'no_create': True}"
+                            />
+                            <field name="extra_parameter_ids" widget="many2many_tags" readonly="state != 'to_review'" />
+                            <field name="extra_sample_type_ids" widget="many2many_tags" readonly="state != 'to_review'" />
+                        </group>
+                        <group>
+                            <field name="suggested_by" readonly="1" />
+                            <field name="scope_line_complete" />
+                        </group>
+                    </group>
                     <group string="Changes" invisible="action != 'update'">
                         <field name="changes" nolabel="1" colspan="2" readonly="1" />
                     </group>
@@ -170,6 +242,8 @@
                 <filter name="accepted" string="Accepted" domain="[('state', '=', 'accepted')]" />
                 <filter name="rejected" string="Rejected" domain="[('state', '=', 'rejected')]" />
                 <filter name="superseded" string="Superseded" domain="[('state', '=', 'superseded')]" />
+                <separator />
+                <filter name="scope_lines" string="Scope Lines" domain="[('kind', '=', 'scope_line')]" />
                 <group>
                     <filter name="group_kind" string="Kind" context="{'group_by': 'kind'}" />
                     <filter name="group_action" string="Action" context="{'group_by': 'action'}" />

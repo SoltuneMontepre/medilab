@@ -149,6 +149,17 @@
                     <div class="alert alert-warning" role="alert" invisible="not regulation_notice">
                         <field name="regulation_notice" />
                     </div>
+                    <div class="oe_button_box" name="button_box">
+                        <button
+                            name="action_open_report"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="description"
+                            string="Test Report"
+                            invisible="not report_id"
+                            groups="sol_laboratory.group_permission_test_report_read_all"
+                        />
+                    </div>
                     <div class="oe_title">
                         <label for="code" />
                         <h1><field name="code" required="0" placeholder="Given when the sample is saved" /></h1>

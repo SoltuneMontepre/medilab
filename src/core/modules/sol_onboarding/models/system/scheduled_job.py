@@ -103,7 +103,16 @@ class ScheduledJob(models.Model, ScheduledJobBase):
     def _handle_onboarding_crawl(self, item):
         run = item._document().exists()
         # Skipped reasons are kept in the language of the run's log.
-        return self._handle_page(item, run.with_context(lang=run.requested_by_id.lang)._crawl_page)
+        localised = run.with_context(lang=run.requested_by_id.lang)
+        try:
+            # An item of the AI's refining makes no request to a source.
+            if item.payload.get("ai"):
+                return localised._refine_page(item)
+            return self._handle_page(item, localised._crawl_page)
+        finally:
+            # A run ends when the job's next pass starts; the run's last page starts one now rather than in a minute.
+            if not (run._crawl_items() - item).filtered(lambda other: other.status in ITEMS_OPEN):
+                self.env.ref("sol_onboarding.ir_cron_onboarding_crawl").sudo()._trigger()
 
     def _handle_page(self, item, read_page):
         """Run read_page(item), which fetches and reads one page: a busy source defers the item, a skipped page keeps
@@ -111,7 +120,9 @@ class ScheduledJob(models.Model, ScheduledJobBase):
         its other pages to the first retry of the page that failed, without spending their attempts."""
         source_id = item.payload["source_id"]
         now = fields.Datetime.now()
-        if (unavailable_until := UNAVAILABLE.get(source_id)) and unavailable_until > now:
+        # An uploaded file makes no request, so it waits on no source.
+        uploaded = item.payload.get("upload")
+        if not uploaded and (unavailable_until := UNAVAILABLE.get(source_id)) and unavailable_until > now:
             return unavailable_until
         try:
             read_page(item)

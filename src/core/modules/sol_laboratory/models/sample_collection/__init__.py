@@ -25,6 +25,7 @@ from . import (
     sample_return,
     sample_returns,
     sample_scan,
+    sample_test_report,
     scheduled_job,
     subcontract_dispatch,
     subcontract_dispatch_delivery,

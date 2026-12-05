@@ -126,7 +126,7 @@ class TestReview(OnboardingCase):
 
     def test_the_match_is_confirmed_or_set_by_hand(self):
         sample = self.env[MODEL_SAMPLE_TYPE].create({"name": "Review Match Sample"})
-        staged = self.sample("review match sample")
+        staged = self.sample("review match sample xyz")
         self.assertTrue(staged.match_suggested)
 
         staged.with_user(self.admin).action_confirm_match()

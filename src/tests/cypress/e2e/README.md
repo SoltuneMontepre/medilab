@@ -33,6 +33,7 @@ src/tests/
         laboratory/backup-signers/
         laboratory/overtime/
         onboarding/master-data-staging/
+        onboarding/live-demo/
         inventory/solution-preparation/
         theme/chatter-resize/
         theme/navbar-more-menu/
@@ -137,6 +138,7 @@ Not covered because the feature is not built: a notice to the tester and head wh
 | See that a regulation's covered sample type has no limit of its own, add its row from the catalog and save a limit; a duplicate limit and an expired regulation are refused. | [#410](https://github.com/SoltuneMontepre/medilab/issues/410) | `features/catalog/regulation-limits/` | `regulation-limits.cy.js` |
 | Import scope lines into a certificate with their parameters and sample types; a sample test is accredited only when one line covers its method, parameter and sample type or an ancestor, and never when subcontracted. | [#412](https://github.com/SoltuneMontepre/medilab/issues/412) | `features/laboratory/accreditation-scope/` | `accreditation-scope.cy.js` |
 | Pick an organisation, start a run, review staged records and accept a certificate with its methods. | [#176](https://github.com/SoltuneMontepre/medilab/issues/176) | `features/onboarding/master-data-staging/` | `master-data-staging.cy.js` |
+| Pick the demo laboratory, upload its list, see its scope lines with suggested parameters, accept every staged record and count the certificate's scope lines. | [#176](https://github.com/SoltuneMontepre/medilab/issues/176) | `features/onboarding/live-demo/` | `live-demo.cy.js` |
 | Prepare a solution from scanned bottles; verify the resulting stock movements and container. | [#181](https://github.com/SoltuneMontepre/medilab/issues/181) | `features/inventory/solution-preparation/` | `solution-preparation.cy.js` |
 | Resize and collapse the chatter that sits beside a form, keep its width and state, and open it ready to send a message without moving the focus. | [#282](https://github.com/SoltuneMontepre/medilab/issues/282) | `features/theme/chatter-resize/` | `chatter-resize.cy.js` |
 | Move the menu bar sections that do not fit a narrow window into the More menu, in every app. | [#393](https://github.com/SoltuneMontepre/medilab/issues/393) | `features/theme/navbar-more-menu/` | `navbar-more-menu.cy.js` |
