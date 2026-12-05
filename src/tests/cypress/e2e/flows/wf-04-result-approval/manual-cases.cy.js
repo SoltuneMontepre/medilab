@@ -97,38 +97,28 @@ describe("WF-04 manual test cases: testing method steps", () => {
 });
 
 describe("WF-04 manual test cases: regulations and limits", () => {
-  it("MTC-WF04-010 asks for confirmation before a changed regulation refreshes the limits of the draft results", () => {
-    const fields = ["regulation_id", "limit_max", "limit_decimals", "conclusion", "value", "parameter_method_id", "lod", "loq"];
-    // The lead limit on bottled water of QCVN 8-2:2011/BYT, the regulation the head changes to.
-    const ids = {};
-    refAs(ADMINISTRATOR, "sol_demo.demo_regulation_limit_qcvn_8_2_lead_bottled_water").then(({ id }) => (ids.limit = id));
+  it("MTC-WF04-010 keeps the regulation the customer agreed on the order, and the limits of the draft results with it", () => {
+    const fields = ["regulation_id", "limit_max", "limit_decimals", "conclusion", "value", "parameter_method_id", "lod", "loq", "write_date"];
     assignedSample({ regulation: QCVN_6_1 }).then((sample) =>
       enteredResult(sample.test, { value: 0.004, conclusion: "pass" }).then((result) =>
         callAs(ADMINISTRATOR, "medilab.test.result", "read", [[result.id], fields]).then(([before]) => {
           expect(before.conclusion, "the draft result's conclusion").to.equal("pass");
-          step("The head of department changes the sample's regulation to QCVN 8-2:2011/BYT");
+          step("The head of department finds the sample's regulation read-only");
           cy.signInAs("head_of_department");
           cy.openRecord(sample);
-          pick("regulation_id", "QCVN 8-2:2011/BYT");
-          cy.get(".o_form_button_save").click();
-          step("The head confirms the change when asked");
-          cy.get(".modal:visible").should("have.length", 1);
-          cy.get(".modal:visible .modal-footer .btn-primary").click();
-          cy.get(".o_form_button_save").should("not.be.visible");
-          step("The draft result takes the new regulation's limit and loses its conclusion");
+          cy.get(".o_field_widget[name=regulation_id]").should("contain", "QCVN 6-1:2010/BYT").find("input").should("not.exist");
+          step("The server refuses a change of the regulation, which a revised quotation makes");
           refAs(HEAD, "sol_demo.demo_regulation_qcvn_8_2").then((regulation) =>
-            callAs(ADMINISTRATOR, "medilab.regulation.limit", "read", [[ids.limit], ["max_value", "decimals"]]).then(([limit]) =>
-              callAs(ADMINISTRATOR, "medilab.test.result", "read", [[result.id], fields]).should(([after]) => {
-                expect(after.regulation_id[0]).to.equal(regulation.id);
-                expect(after.limit_max).to.equal(limit.max_value);
-                expect(after.limit_decimals).to.equal(limit.decimals);
-                expect(after.conclusion).to.equal(false);
-                expect(Cypress._.pick(after, ["value", "parameter_method_id", "lod", "loq"])).to.deep.equal(
-                  Cypress._.pick(before, ["value", "parameter_method_id", "lod", "loq"]),
-                );
-              }),
-            ),
+            cy
+              .signInAs("administrator")
+              .then(() =>
+                callRefused("medilab.sample", "write", [[sample.id], { regulation_id: regulation.id }]).should(
+                  "eq",
+                  "The customer agreed this sample's type, regulation and tests on the order; change them with a revised quotation.",
+                ),
+              ),
           );
+          callAs(ADMINISTRATOR, "medilab.test.result", "read", [[result.id], fields]).should(([after]) => expect(after).to.deep.equal(before));
         }),
       ),
     );

@@ -361,6 +361,7 @@ from . import (
     test_task_types,
     test_teams,
     test_test_report_assessment,
+    test_test_report_basis,
     test_test_report_delivery,
     test_test_report_delivery_revoke,
     test_test_report_drafting,

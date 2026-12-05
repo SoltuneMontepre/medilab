@@ -1,5 +1,6 @@
 import { callAs, refAs } from "../../../../support/odoo";
 import { handOver } from "../../../../support/reception";
+import { confirmedRequest } from "../../../flows/wf-01-order-to-test-request/setup";
 import { calendarSlots } from "./calendar";
 
 export const ADMIN = "demo.administrator";
@@ -33,13 +34,32 @@ function workingSlots(fixture) {
         ["date_from", "<=", odooTime(Date.parse(`${until}T00:00:00Z`) + 2 * 86400000)],
         ["date_to", ">=", odooTime(Date.parse(`${from}T00:00:00Z`) - 86400000)],
       ]], { fields: ["date_from", "date_to"] })
-        .then((leaves) => (fixture.slots = calendarSlots(attendances, leaves, resource.tz))),
+        // The plan reserves the tester's other assigned tests, so a slot also avoids their open bookings, with an hour
+        // before each for the fixture's room step and machine run.
+        .then((leaves) => callAs(ADMIN, "medilab.machine.booking", "search_read", [[
+          ["person_id", "=", fixture.tester],
+          ["status", "in", OPEN],
+          ["starts_at", "<=", `${until} 23:59:59`],
+          ["ends_at", ">=", `${from} 00:00:00`],
+        ]], { fields: ["starts_at", "ends_at"] }).then((bookings) => {
+          const busy = bookings.map((booking) => ({
+            date_from: odooTime(milliseconds(booking.starts_at) - 3600000),
+            date_to: booking.ends_at,
+          }));
+          fixture.slots = calendarSlots(attendances, [...leaves, ...busy], resource.tz);
+        })),
     );
   });
 }
 
 function create(login, model, values) {
   return callAs(login, model, "create", [values]);
+}
+
+function openBookings(test) {
+  return callAs(ADMIN, "medilab.machine.booking", "search_read", [
+    [["sample_test_id", "=", test], ["status", "in", OPEN]],
+  ], { fields: ["status", "calendar_event_id", "room_event_ids"] });
 }
 
 // Each test owns its catalog and resources; no seeded booking or shared machine is moved to force availability.
@@ -53,6 +73,7 @@ export function schedulingFixture(count = 2, register = () => {}, capacity = 1) 
     group: "sol_demo.demo_parameter_group_heavy_metals",
     field: "sol_demo.demo_testing_field_chemistry",
     unit: "sol_demo.demo_measurement_unit_mg_l",
+    millilitre: "sol_demo.demo_measurement_unit_ml",
     tester: "sol_demo.demo_person_tester",
     head: "sol_demo.demo_person_head_of_department",
   };
@@ -69,17 +90,29 @@ export function schedulingFixture(count = 2, register = () => {}, capacity = 1) 
     name: `Copper measurement ${fixture.tag}`,
     field_id: fixture.field,
     step_ids: [[0, 0, { sequence: 1, duration_minutes: 15, instruction: "Prepare the copper standard.", location_id: fixture.room }]],
+    // An order expects the samples its methods state a sampling requirement for.
+    sampling_requirement_ids: [[0, 0, {
+      sample_type_id: fixture.sampleType,
+      amount: 500,
+      unit_id: fixture.millilitre,
+      container_type: "Plastic bottle",
+      preservation: "Chilled at 2–8 °C",
+    }]],
   })).then((id) => (fixture.method = id));
   cy.then(() => create(ADMIN, "medilab.test.parameter", {
     name: `Copper (Cu) ${fixture.tag}`,
     main_group_id: fixture.group,
     group_ids: [[6, 0, [fixture.group]]],
   })).then((id) => (fixture.parameter = id));
+  cy.then(() => refAs(ADMIN, "sol_demo.demo_tax_vat10")).then(({ id }) =>
+    create(ADMIN, "medilab.parameter.price", { parameter_id: fixture.parameter, list_price: 100000, tax_id: id }),
+  );
   cy.then(() => create(ADMIN, "medilab.parameter.authorization", { person_id: fixture.tester, parameter_id: fixture.parameter }));
   cy.then(() => create(ADMIN, "medilab.parameter.method", {
     parameter_id: fixture.parameter,
     method_id: fixture.method,
     department_id: fixture.department,
+    turnaround_days: 5,
     applicability_ids: [[0, 0, { sample_type_id: fixture.sampleType, unit_id: fixture.unit, is_default: true }]],
   })).then((id) => (fixture.way = id));
   cy.then(() => create(ADMIN, "medilab.machine", {
@@ -94,19 +127,13 @@ export function schedulingFixture(count = 2, register = () => {}, capacity = 1) 
     }]],
   })).then((id) => (fixture.machine = id));
   for (let index = 0; index < count; index += 1) {
-    cy.then(() => create(RECEPTION, "medilab.test.request", {
-      customer_id: fixture.customer,
-      committed_date: odooTime(Date.now() + 30 * 86400000).slice(0, 10),
-      sample_ids: [[0, 0, {
-        customer_sample_name: `Nước uống ${fixture.tag}-${index}`,
-        sample_type_id: fixture.sampleType,
-        physical_state: "liquid",
-        test_ids: [[0, 0, { parameter_id: fixture.parameter }]],
-      }]],
-    })).then((request) => {
-      callAs(RECEPTION, "medilab.test.request", "action_confirm", [[request]]);
-      return callAs(RECEPTION, "medilab.sample", "search_read", [[["request_id", "=", request]]], { fields: ["code", "test_ids"] });
-    }).then(([sample]) => {
+    cy.then(() => confirmedRequest({
+      customer: fixture.customer,
+      samples: [{ name: `Nước uống ${fixture.tag}-${index}`, sampleType: fixture.sampleType, tests: [{ parameter: fixture.parameter }] }],
+      returnDate: odooTime(Date.now() + 30 * 86400000).slice(0, 10),
+    })).then((request) =>
+      callAs(RECEPTION, "medilab.sample", "search_read", [[["request_id", "=", request.id]]], { fields: ["code", "test_ids"] }),
+    ).then(([sample]) => {
       fixture.tests.push(sample.test_ids[0]);
       callAs(RECEPTION, "medilab.sample", "action_receive", [[sample.id], "1 chai", "good"]);
       handOver(sample);
@@ -119,10 +146,11 @@ export function schedulingFixture(count = 2, register = () => {}, capacity = 1) 
       const context = { active_ids: [task.id] };
       return create(HEAD, "medilab.task.reassign", { task_ids: [[6, 0, [task.id]]], assignee_id: fixture.tester, department_id: fixture.department })
         .then((wizard) => callAs(HEAD, "medilab.task.reassign", "action_confirm", [[wizard]], { context }));
-    }).then(() => callAs(HEAD, "medilab.sample.test", "action_approve_booking", [[fixture.tests[index]]]))
-      .then(() => callAs(ADMIN, "medilab.machine.booking", "search_read", [
-        [["sample_test_id", "=", fixture.tests[index]], ["status", "in", OPEN]],
-      ], { fields: ["calendar_event_id", "room_event_ids"] }))
+    }).then(() => openBookings(fixture.tests[index]))
+      // The plan reserves a feasible slot of a test with its tester without the head's approval.
+      .then((bookings) => bookings.some((booking) => booking.status === "proposed")
+        && callAs(HEAD, "medilab.sample.test", "action_approve_booking", [[fixture.tests[index]]]))
+      .then(() => openBookings(fixture.tests[index]))
       .then((bookings) => {
         expect(bookings, "one active booking per test").to.have.length(1);
         const [booking] = bookings;

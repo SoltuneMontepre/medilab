@@ -71,6 +71,16 @@ export function inDays(days) {
   return new Date(Date.UTC(Number(today.year), Number(today.month) - 1, Number(today.day) + days)).toISOString().slice(0, 10);
 }
 
+export function workingDaysAfter(date, days) {
+  const day = new Date(`${date}T00:00:00Z`);
+  let left = days;
+  while (left > 0) {
+    day.setUTCDate(day.getUTCDate() + 1);
+    if (![0, 6].includes(day.getUTCDay())) left -= 1;
+  }
+  return day.toISOString().slice(0, 10);
+}
+
 // The subcontractor of a parameter's subcontracted way of testing, as the head of department reads it.
 function subcontractorOf(kind) {
   return refAs(HEAD, PARAMETERS[kind].way)

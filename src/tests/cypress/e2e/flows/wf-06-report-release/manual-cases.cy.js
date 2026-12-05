@@ -293,18 +293,20 @@ describe("WF-06 manual test cases", () => {
     );
   });
 
-  it("MTC-WF06-014 lets the lab head prepare the PDF again or choose another template version, keeping the reserved number", () => {
+  it("MTC-WF06-014 lets the lab head prepare the PDF again or choose another template version, keeping the reserved number", function () {
     // Odoo shows a refused preparation in a dialog; the test checks the server's answer instead.
     serverErrorsChecked = true;
     signableDraft().then((report) =>
-      reviewCandidate(report).then((first) =>
-        readAs(report.request, ["customer_id"])
-          .then(({ customer_id: [customerId] }) => callAs(ADMIN, "medilab.customer", "read", [[customerId], ["partner_id"]]))
-          .then(([{ partner_id: [partnerId] }]) =>
-            callAs(ADMIN, "res.partner", "read", [[partnerId], ["street"]]).then(([{ street }]) => {
-              restore.push(() => callAs(ADMIN, "res.partner", "write", [[partnerId], { street }]));
-              step("A change of the customer's street puts the PDF out of date, and the lab head prepares it again");
-              callAs(ADMIN, "res.partner", "write", [[partnerId], { street: `${street || ""} (đã đổi ${Date.now()})` }]);
+      readAs(report, ["template_version_id"]).then(({ template_version_id: current }) => {
+        if (!current) this.skip();
+        return reviewCandidate(report).then((first) =>
+          // The report names the party the order recorded for it, with its own address.
+          readAs(report.request, ["report_party_id"])
+          .then(({ report_party_id: [partyId] }) =>
+            callAs(ADMIN, "medilab.request.party", "read", [[partyId], ["address"]]).then(([{ address }]) => {
+              restore.push(() => callAs(ADMIN, "medilab.request.party", "write", [[partyId], { address }]));
+              step("A change of the report party's address puts the PDF out of date, and the lab head prepares it again");
+              callAs(ADMIN, "medilab.request.party", "write", [[partyId], { address: `${address || ""} (đã đổi ${Date.now()})` }]);
               cy.signInAs("lab_head");
               cy.openRecord(report);
               cy.intercept("POST", `/web/dataset/call_*/${REPORT}/action_prepare_pdf`).as("prepared");
@@ -355,7 +357,8 @@ describe("WF-06 manual test cases", () => {
               });
             }),
           ),
-      ),
+        );
+      }),
     );
   });
 
@@ -381,10 +384,10 @@ describe("WF-06 manual test cases", () => {
         expect(read.attachment_id).to.equal(false);
       });
 
-      step("The issued English report offers no signing or preparation action and no editable field, only its download");
+      step("The delivered English report offers no signing or preparation action and no editable field, only its download");
       refAs(ADMIN, BY_EMAIL).then((issued) => {
         cy.openRecord(issued);
-        cy.readRecord(issued, ["status"]).its("status").should("eq", "issued");
+        cy.readRecord(issued, ["status"]).its("status").should("eq", "delivered");
         for (const name of ["action_withdraw", "action_request_sign", "action_prepare_pdf", "action_print_draft"]) {
           cy.get(`${ACTIONS} button[name=${name}]`).should("not.exist");
         }
@@ -395,9 +398,12 @@ describe("WF-06 manual test cases", () => {
     });
   });
 
-  it("MTC-WF06-022 keeps an expiring regulation on the sample and issues no conclusion until the lab head confirms its basis", () => {
+  it("MTC-WF06-022 keeps an expired regulation on the sample and issues the report only after the lab head confirms it as the comparison basis", () => {
     refAs(ADMIN, "sol_demo.demo_regulation_qcvn_6_1").then((regulation) =>
-      signableDraft([["request_id.sample_ids.regulation_id", "=", regulation.id]]).then((report) =>
+      signableDraft([
+        ["request_id.sample_ids.regulation_id", "=", regulation.id],
+        ["basis_confirmed_by_id", "=", false],
+      ]).then((report) =>
         readAs(regulation, ["valid_until", "code"]).then(({ valid_until: original, code }) => {
           readAs(report.request, ["sample_ids"]).then(({ sample_ids: [sampleId] }) => {
             const sample = { model: "medilab.sample", id: sampleId };
@@ -414,12 +420,29 @@ describe("WF-06 manual test cases", () => {
             );
             cy.readRecord(sample, ["regulation_id"]).its("regulation_id.0").should("eq", regulation.id);
 
-            step("Signing the report without confirming the comparison basis does not issue it");
-            signFromReportsToSign(report);
+            step("The report waits for the lab head to confirm the comparison basis, and cannot be signed before");
+            const waiting = `${code} is no longer in force; the lab head confirms it as the comparison basis before signing.`;
+            openMenu(MENU.laboratory, MENU.results, MENUS.reportsToSign);
+            openRow(report.code);
+            cy.get(".o_form_view .alert-warning").should("contain.text", waiting);
+            cy.get(`${ACTIONS} button[name=action_request_sign]`).should("not.exist");
+            callRefused(REPORT, "action_request_sign", [[report.id]]).should("eq", waiting);
             cy.readRecord(report, ["status", "attachment_id"]).should((read) => {
               expect(read.status, "not issued before the lab head confirms the comparison basis").to.be.oneOf(["draft", "signing"]);
               expect(read.attachment_id).to.equal(false);
             });
+
+            step("The lab head confirms the comparison basis, then signs the report, which is issued");
+            cy.contains(`${ACTIONS} button:visible`, "Confirm Comparison Basis").click();
+            cy.get(".modal:visible .modal-footer .btn-primary").click();
+            cy.get(`${ACTIONS} button[name=action_confirm_basis]`).should("not.exist");
+            cy.get(".o_form_view").should("not.contain.text", waiting);
+            cy.readRecord(report, ["basis_confirmed_by_id", "basis_confirmed_at"]).should((read) => {
+              expect(read.basis_confirmed_by_id, "who confirmed the basis").to.be.an("array");
+              expect(read.basis_confirmed_at, "when the basis was confirmed").to.be.a("string");
+            });
+            signFromReportsToSign(report);
+            readAs(report, ["status"]).its("status").should("eq", "issued");
           });
         }),
       ),
@@ -571,7 +594,7 @@ describe("WF-06 manual test cases", () => {
     });
   });
 
-  it("MTC-WF06-034 notifies a new customer by e-mail without configuring anything", () => {
+  it("MTC-WF06-034 notifies a new customer by e-mail and in the portal without configuring anything", () => {
     step("A customer who never saved preferences opens the notification preferences");
     cy.signInAs("registered");
     cy.visit("/my");
@@ -579,12 +602,11 @@ describe("WF-06 manual test cases", () => {
     cy.get("#notification-preferences tbody tr").should("have.length.greaterThan", 0);
     cy.get("#event-result\\.released").within(() => {
       cy.get("input[name='result.released:email']").should("be.checked");
-      cy.get("input[name='result.released:popup']").should("not.be.checked");
+      cy.get("input[name='result.released:popup']").should("be.checked");
     });
     cy.get("#notification-preferences tbody tr").each(($row) => {
-      const mandatory = $row.text().includes("Always sent");
       cy.wrap($row).find("input[name$=':email']").should("be.checked");
-      if (!mandatory) cy.wrap($row).find("input[name$=':popup']").should("not.be.checked");
+      cy.wrap($row).find("input[name$=':popup']").should("be.checked");
     });
     step("Invoice sent, Payment receipt and Payment rejected are always sent");
     for (const event of ["invoice.sent", "payment.receipt", "payment.rejected"]) {

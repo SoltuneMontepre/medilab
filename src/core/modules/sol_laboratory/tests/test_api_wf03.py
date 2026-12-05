@@ -6,6 +6,7 @@ from odoo import fields
 from odoo.tests import new_test_user, tagged
 
 from .json_rpc_case import JsonRpcCase
+from .plan_proposals import PlanProposesOnly
 from .schedule_invariants_case import ScheduleInvariantsCase
 from .scheduling_case import MONDAY
 from odoo.addons.sol_laboratory.constants.models import (
@@ -26,7 +27,7 @@ EVENT_FIELDS = ["code", "mandatory", "enabled", "write_date"]
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestApiWf03(JsonRpcCase, ScheduleInvariantsCase):
+class TestApiWf03(PlanProposesOnly, JsonRpcCase, ScheduleInvariantsCase):
     """WF-03 API cases: testing tasks and bookings called over HTTP as each role. One AAS machine runs lead in 40
     minutes."""
 
@@ -34,6 +35,12 @@ class TestApiWf03(JsonRpcCase, ScheduleInvariantsCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.slow.status = "under_repair"
+        # HTTP requests commit between tests, so allocate a sample test to each case.
+        cls.test_fixtures = [cls.new_test() for _ in range(20)]
+
+    def setUp(self):
+        super().setUp()
+        self.test = type(self).test_fixtures.pop(0)
 
     def state(self, tests, task):
         """The scheduling state of the tests and the task's assignment, read from the database."""

@@ -81,7 +81,7 @@ function scanLabel(code, open = () => cy.visit("/odoo/action-sol_laboratory.acti
 // A department's receipt of a sample, once its label has been scanned; the scan opens again for the next label.
 function scanned(code, open) {
   scanLabel(code, open);
-  cy.contains(".o_notification", code).should("be.visible");
+  cy.get(".modal .o_field_widget[name=code] input").should("have.value", "");
 }
 
 describe("WF-02 Sample reception and handover", () => {
@@ -604,10 +604,14 @@ describe("WF-02 feature acceptance criteria", () => {
         cy.get(".o_statusbar_buttons button[name=action_open_customer_signing]").click();
         cy.get(".modal iframe")
           .its("0.contentWindow")
-          .should((viewer) => expect(viewer.PDFViewerApplication?.pagesCount, "PDF pages").to.be.greaterThan(0))
+          .should((viewer) => {
+            expect(viewer.PDFViewerApplication?.pagesCount, "PDF pages").to.be.greaterThan(0);
+            expect(viewer.document.querySelector(".pdfViewer .page canvas")?.width, "rendered PDF page").to.be.greaterThan(0);
+          })
           .then((viewer) => {
             const container = viewer.document.getElementById("viewerContainer");
             container.scrollTop = container.scrollHeight;
+            container.dispatchEvent(new viewer.Event("scroll", { bubbles: true }));
           });
         cy.get(".modal .o_field_widget[name=signature] .o_signature").click();
         cy.get(".modal:visible")

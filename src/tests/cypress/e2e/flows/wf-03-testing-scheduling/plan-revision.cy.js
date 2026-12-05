@@ -21,10 +21,11 @@ function approveThroughScreen() {
   cy.get(".o_statusbar_buttons button[name=action_approve]").should("be.visible").and("be.enabled").click();
   cy.wait("@approvedRevision").its("response.body.error").should("not.exist");
   cy.get(".o_statusbar_buttons button[name=action_approve]").should("not.exist");
-  cy.get(".o_statusbar_status .o_arrow_button_current").should("contain.text", "Applied");
+  return cy.get(".o_statusbar_status .o_arrow_button_current").should("contain.text", "Applied");
 }
 
-// Z moved to Y's interval, Y to the OverTime after it, and X took Z's interval; nobody passes the due date.
+// Z moved to Y's interval, Y to the OverTime after it, and X, which has its tester, is reserved in Z's interval; nobody
+// passes the due date.
 function expectMovedForUrgentWork(scenario) {
   const { x, y, z, zBooking, yBooking, due } = scenario;
   currentBooking(z).should((booking) => {
@@ -38,7 +39,7 @@ function expectMovedForUrgentWork(scenario) {
     expect(milliseconds(booking.ends_at)).to.be.at.most(due);
   });
   currentBooking(x).should((booking) => {
-    expect(booking.status).to.equal("proposed");
+    expect(booking.status).to.equal("scheduled");
     expect(booking.starts_at).to.equal(zBooking.starts_at);
   });
 }
@@ -48,7 +49,7 @@ describe("SF-10 the head approves a plan revision", () => {
     urgentNeedsScheduledSlots({ roomForTheMoves: true }).then((scenario) => {
       // The OverTime the head recorded gives the moved bookings a place before their due date.
       recordOvertime(scenario.made, milliseconds(scenario.yBooking.ends_at));
-      openRevision().then((revision) => {
+      openRevision(scenario).then((revision) => {
         movesOf(revision).then((moves) => {
           const ours = moves.filter(({ booking_id: [id] }) => [scenario.zBooking.id, scenario.yBooking.id].includes(id));
           expect(ours.map(({ status }) => status)).to.deep.equal(["proposed", "proposed"]);
@@ -63,27 +64,32 @@ describe("SF-10 the head approves a plan revision", () => {
   });
 
   it("TC-SF10-E2 holds back a move that would pass its due date until the head frees capacity with OverTime", () => {
-    urgentNeedsScheduledSlots().then((scenario) => {
-      // Both moves would pass the due date, so both bookings keep their slots and the revision only lists the moves.
-      openRevision().then((revision) => {
+    return urgentNeedsScheduledSlots().then((scenario) =>
+      openRevision(scenario)
+        .then((revision) => {
+          // Both moves would pass the due date, so both bookings keep their slots and the revision only lists the moves.
         cy.signInAs("head_of_department");
         cy.visit(`/odoo/plan-revisions/${revision.id}`);
-        rowsOfScenario(scenario).should("have.length", 2).each(($row) => expect($row.text()).to.contain("Held Back"));
-        cy.get(".o_schedule_diff").should("contain", "2 held back").and("contain", "2 deadlines at risk");
-      });
-      currentBooking(scenario.z).its("starts_at").should("equal", scenario.zBooking.starts_at);
-      currentBooking(scenario.y).its("starts_at").should("equal", scenario.yBooking.starts_at);
-
-      // Freeing capacity needs no customer: with OverTime, and the same dates, the recalculated revision can be approved.
-      const due = milliseconds(scenario.yBooking.ends_at) + RUN;
-      [scenario.z, scenario.y, scenario.x].forEach((test) => dueAt(test, due));
-      recordOvertime(scenario.made, milliseconds(scenario.yBooking.ends_at));
-      openRevision().then((revision) => {
-        cy.visit(`/odoo/plan-revisions/${revision.id}`);
-        rowsOfScenario(scenario).should("have.length", 2).each(($row) => expect($row.text()).to.contain("Proposed"));
-        approveThroughScreen();
-      });
-      expectMovedForUrgentWork({ ...scenario, due });
-    });
+          rowsOfScenario(scenario).should("have.length", 2).each(($row) => expect($row.text()).to.contain("Held Back"));
+          return cy.get(".o_schedule_diff").should("contain", "2 held back").and("contain", "2 deadlines at risk");
+        })
+        .then(() => currentBooking(scenario.z).its("starts_at").should("equal", scenario.zBooking.starts_at))
+        .then(() => currentBooking(scenario.y).its("starts_at").should("equal", scenario.yBooking.starts_at))
+        .then(() => {
+          // Freeing capacity lets the scheduled tests move within their new deadlines while X still needs Z's slot.
+          const due = milliseconds(scenario.yBooking.ends_at) + RUN;
+          scenario.due = due;
+          return recordOvertime(scenario.made, milliseconds(scenario.yBooking.ends_at))
+            .then(() => dueAt(scenario.z, due))
+            .then(() => dueAt(scenario.y, due));
+        })
+        .then(() => openRevision(scenario))
+        .then((revision) => {
+          cy.visit(`/odoo/plan-revisions/${revision.id}`);
+          rowsOfScenario(scenario).should("have.length", 2).each(($row) => expect($row.text()).to.contain("Proposed"));
+          return approveThroughScreen();
+        })
+        .then(() => expectMovedForUrgentWork(scenario)),
+    );
   });
 });

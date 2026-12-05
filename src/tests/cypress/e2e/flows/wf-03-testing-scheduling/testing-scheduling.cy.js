@@ -14,7 +14,6 @@ import {
   TESTER,
   WATERS,
   assign,
-  approveThroughScreen,
   assignedNitrite,
   awayFromQuarterHour,
   book,
@@ -38,6 +37,15 @@ import {
 } from "./setup";
 
 const ASSIGNED = "sol_laboratory.event_task_assigned";
+
+// Nitrite tests of two domestic water samples received one after the other, assigned to the tester in one dialog.
+function nitritesAssignedTogether(first, second) {
+  return receivedSample([PARAMETERS.nitrite], { water: WATERS.domestic, ...first }).then((earlier) =>
+    receivedSample([PARAMETERS.nitrite], { water: WATERS.domestic, ...second }).then((later) =>
+      assign({ tests: [...earlier.tests, ...later.tests] }).then(() => [earlier.tests[0], later.tests[0]]),
+    ),
+  );
+}
 const APPROVED = "sol_laboratory.event_machine_booking_approved";
 const REMINDER = "task.reminder";
 const REASON = "Lý Văn Hùng is available for this analysis.";
@@ -47,18 +55,54 @@ const TASK_FIELDS = ["status", "assignee_id", "assigned_by_id", "department_id",
 const readTask = (task) => () => callAs(ADMINISTRATOR, "medilab.task", "read", [[task.id], TASK_FIELDS]).then(([read]) => read);
 
 const time = (value) => new Date(`${value}Z`).getTime();
-let originalNoMachineWay;
 
-beforeEach(() => {
-  originalNoMachineWay = undefined;
-  resetFixtures();
-});
-afterEach(() => {
-  const restore = originalNoMachineWay
-    ? callAs(ADMINISTRATOR, "medilab.parameter.method", "write", [[originalNoMachineWay.id], originalNoMachineWay.values])
-    : cy.wrap(null);
-  return restore.then(releaseFixtures);
-});
+beforeEach(resetFixtures);
+afterEach(releaseFixtures);
+
+// A heavy metal tested by Chemistry on bottled water in a way of 7 minutes whose method needs no machine, which the
+// tester may test. Yields the parameter's id and its way's id.
+function noMachineParameter() {
+  const stamp = Date.now();
+  const ids = {};
+  const refs = {
+    department: "sol_demo.demo_hr_department_chemistry",
+    field: "sol_demo.demo_testing_field_chemistry",
+    group: "sol_demo.demo_parameter_group_heavy_metals",
+    water: "sol_demo.demo_sample_type_bottled_water",
+    unit: "sol_demo.demo_measurement_unit_mg_l",
+    millilitre: "sol_demo.demo_measurement_unit_ml",
+    tax: "sol_demo.demo_tax_vat10",
+    tester: PEOPLE.tester,
+  };
+  Object.entries(refs).forEach(([key, xmlId]) => refAs(ADMINISTRATOR, xmlId).then(({ id }) => (ids[key] = id)));
+  cy.then(() =>
+    callAs(ADMINISTRATOR, "medilab.testing.method", "create", [{
+      code: `NM-${stamp}`,
+      name: `Bench titration ${stamp}`,
+      field_id: ids.field,
+      // An order expects the samples its methods state a sampling requirement for.
+      sampling_requirement_ids: [[0, 0, {
+        sample_type_id: ids.water, amount: 100, unit_id: ids.millilitre, container_type: "Plastic bottle", preservation: "Chilled at 2–8 °C",
+      }]],
+    }]),
+  ).then((method) => (ids.method = method));
+  cy.then(() =>
+    callAs(ADMINISTRATOR, "medilab.test.parameter", "create", [{ name: `Titrated metal ${stamp}`, group_ids: [[6, 0, [ids.group]]], main_group_id: ids.group }]),
+  ).then((parameter) => {
+    ids.parameter = parameter;
+    callAs(ADMINISTRATOR, "medilab.parameter.price", "create", [{ parameter_id: parameter, list_price: 100000, tax_id: ids.tax }]);
+    callAs(ADMINISTRATOR, "medilab.parameter.authorization", "create", [{ person_id: ids.tester, parameter_id: parameter }]);
+    return callAs(ADMINISTRATOR, "medilab.parameter.method", "create", [{
+      parameter_id: parameter,
+      method_id: ids.method,
+      department_id: ids.department,
+      turnaround_days: 3,
+      duration_minutes: 7,
+      applicability_ids: [[0, 0, { sample_type_id: ids.water, unit_id: ids.unit, is_default: true }]],
+    }]);
+  }).then((way) => (ids.way = way));
+  return cy.then(() => ({ parameter: ids.parameter, way: ids.way, method: `NM-${stamp}` }));
+}
 
 function openTask(task) {
   cy.openRecord({ model: "medilab.task", id: task.id });
@@ -71,7 +115,7 @@ function openAssign() {
 }
 
 describe("WF-03 baseline assignment and scheduling", () => {
-  it("TC-WF03-M partial lets the head of department assign a sample, then approve the recommended machine and slot the tester sees", () => {
+  it("TC-WF03-M partial lets the head of department assign a sample, which reserves the machine and slot the tester sees", () => {
     receivedSample([PARAMETERS.nitrite, PARAMETERS.ph], { water: WATERS.domestic }).then((sample) => {
       const [nitrite] = sample.tests;
       step("The head of department finds the sample's tasks in the department queue");
@@ -102,60 +146,45 @@ describe("WF-03 baseline assignment and scheduling", () => {
         ),
       );
 
-      step("The tester opens the task from My Tasks");
-      cy.signInAs("tester");
-      awayFromQuarterHour();
-      openMenu(MENU.tasks, MENU.myTasks);
-      search(nitrite.task.name);
-      cy.contains(".o_data_row", nitrite.task.name).click();
-      cy.get(".o_form_view").should("be.visible");
-      step("The tester sees the recommended machine and slot without reserving it");
-      cy.get(".o_field_widget[name=recommended_machine_id]").should("be.visible");
-      // The tester reads the proposed slot but cannot reserve it, and it reserves nothing.
-      cy.get(".o_statusbar_buttons button[name=action_approve_booking]").should("not.exist");
-      openBooking(nitrite).should((proposed) => {
-        expect(proposed.status).to.equal("proposed");
-        expect(proposed.calendar_event_id).to.equal(false);
-      });
-      recommendation(nitrite).then((recommended) => {
-        cy.get(".o_field_widget[name=recommended_machine_id]").should("contain", recommended.recommended_machine_id[1]);
-        step("The head of department approves the recommended machine and slot");
-        cy.signInAs("head_of_department");
-        cy.openRecord(nitrite);
-        approveThroughScreen();
-        cy.signInAs("tester");
-        openBooking(nitrite).then((booking) => {
-          expect(booking.status).to.equal("scheduled");
-          expect(booking.machine_id[0]).to.equal(recommended.recommended_machine_id[0]);
-          expect(booking.starts_at).to.equal(recommended.recommended_start);
-          expect(booking.ends_at).to.equal(recommended.recommended_end);
-          partnerOf(TESTER).then((tester) =>
-            notices(APPROVED, booking).should(({ partners }) => expect(partners).to.deep.equal([tester])),
-          );
+      step("The plan reserves the slot it found for the tester, who is told of it");
+      openBooking(nitrite).then((booking) => {
+        expect(booking.status).to.equal("scheduled");
+        expect(booking.person_id[1]).to.equal("Đặng Thị Lan");
+        expect(booking.machine_id).to.be.an("array");
+        partnerOf(TESTER).then((tester) =>
+          notices(APPROVED, booking).should(({ partners }) => expect(partners).to.deep.equal([tester])),
+        );
 
-          step("The booking shows in the machine schedule and in the tester's calendar");
-          openMenu(MENU.laboratory, MENU.schedule, MENU.machineSchedule);
-          cy.get(".o_switch_view.o_list").click();
-          search(booking.machine_id[1], { field: "Machine" });
-          cy.contains(".o_data_row", booking.display_name).should("contain", booking.machine_id[1]).and("be.visible");
-          call("calendar.event", "read", [[booking.calendar_event_id[0]], ["start", "stop", "partner_ids", "alarm_ids"]]).then(([event]) => {
-            expect(event.start).to.equal(booking.starts_at);
-            expect(event.stop).to.equal(booking.ends_at);
-            call("res.users", "search_read", [[["login", "=", TESTER]]], { fields: ["partner_id"] }).then(([user]) => {
-              expect(event.partner_ids).to.include(user.partner_id[0]);
-            });
-            // The reminder job reminds of the booking; Odoo's own alarm would remind twice.
-            expect(event.alarm_ids).to.be.empty;
+        step("The tester opens the task from My Tasks, which needs no approval");
+        cy.signInAs("tester");
+        openMenu(MENU.tasks, MENU.myTasks);
+        search(nitrite.task.name);
+        cy.contains(".o_data_row", nitrite.task.name).click();
+        cy.get(".o_form_view").should("be.visible");
+        cy.get(".o_statusbar_buttons button[name=action_approve_booking]").should("not.exist");
+
+        step("The booking shows in the machine schedule and in the tester's calendar");
+        openMenu(MENU.laboratory, MENU.schedule, MENU.machineSchedule);
+        cy.get(".o_switch_view.o_list").click();
+        search(booking.machine_id[1], { field: "Machine" });
+        cy.contains(".o_data_row", booking.display_name).should("contain", booking.machine_id[1]).and("be.visible");
+        call("calendar.event", "read", [[booking.calendar_event_id[0]], ["start", "stop", "partner_ids", "alarm_ids"]]).then(([event]) => {
+          expect(event.start).to.equal(booking.starts_at);
+          expect(event.stop).to.equal(booking.ends_at);
+          call("res.users", "search_read", [[["login", "=", TESTER]]], { fields: ["partner_id"] }).then(([user]) => {
+            expect(event.partner_ids).to.include(user.partner_id[0]);
           });
-          cy.readRecord(nitrite.task, ["planned_start", "planned_end"]).should((task) => {
-            expect(task.planned_start).to.equal(booking.starts_at);
-            expect(task.planned_end).to.equal(booking.ends_at);
-          });
-          openMenu(MENU.calendar);
-          cy.get(".o_switch_view.o_list").click();
-          search(sample.code, { facet: false });
-          cy.contains(".o_data_row", `${booking.machine_id[1]}: ${booking.display_name}`).should("be.visible");
+          // The reminder job reminds of the booking; Odoo's own alarm would remind twice.
+          expect(event.alarm_ids).to.be.empty;
         });
+        cy.readRecord(nitrite.task, ["planned_start", "planned_end"]).should((task) => {
+          expect(task.planned_start).to.equal(booking.starts_at);
+          expect(task.planned_end).to.equal(booking.ends_at);
+        });
+        openMenu(MENU.calendar);
+        cy.get(".o_switch_view.o_list").click();
+        search(sample.code, { facet: false });
+        cy.contains(".o_data_row", `${booking.machine_id[1]}: ${booking.display_name}`).should("be.visible");
       });
     });
   });
@@ -196,22 +225,21 @@ describe("WF-03 baseline assignment and scheduling", () => {
         expect(read.assignee_id[1]).to.equal("Lý Văn Hùng");
         expect(read.reassign_reason).to.equal(REASON);
       });
-      // The booking returns to the plan, which proposes a slot in the new assignee's working time; the head approves
-      // it, and the new assignee is told of the task and of the booking.
-      step("The booking goes back to the plan, and the head approves the proposed slot");
+      // The booking returns to the plan, which reserves a slot in the new assignee's working time, and the new assignee
+      // is told of the task and of the booking.
+      step("The booking goes back to the plan, which reserves a slot for the new assignee");
       openBooking(test, HEAD).should((moved) => {
         expect(moved.person_id[1]).to.equal("Lý Văn Hùng");
-        expect(moved.status).to.equal("proposed");
-        expect(moved.calendar_event_id).to.equal(false);
+        expect(moved.status).to.equal("scheduled");
       });
-      callAs(HEAD, "medilab.machine.booking", "action_approve", [[booking.id]]);
-      openBooking(test, HEAD).should("have.property", "status", "scheduled");
-      partnerOf(OTHER_TESTER).then((newTester) => {
-        notices(ASSIGNED, task).should(({ partners }) => expect(partners).to.include(newTester));
-        notices(APPROVED, booking).should(({ partners }) => expect(partners).to.include(newTester));
-      });
+      openBooking(test, HEAD).then((reserved) =>
+        partnerOf(OTHER_TESTER).then((newTester) => {
+          notices(ASSIGNED, task).should(({ partners }) => expect(partners).to.include(newTester));
+          notices(APPROVED, reserved).should(({ partners }) => expect(partners).to.include(newTester));
+        }),
+      );
       scheduleState(test).then((state) => {
-        const moved = state.bookings.find(({ id }) => id === booking.id);
+        const moved = state.bookings.find(({ status }) => status === "scheduled");
         expect(state.tasks[0].planned_start).to.equal(moved.starts_at);
         expect(state.tasks[0].planned_end).to.equal(moved.ends_at);
         const event = state.events.find(({ id }) => id === moved.calendar_event_id[0]);
@@ -247,21 +275,17 @@ describe("WF-03 baseline assignment and scheduling", () => {
           scheduleState(test).should("deep.equal", before);
           expect(before.tasks[0].department_id[1]).to.equal("Chemistry");
           expect(before.tasks[0].assignee_id[1]).to.equal("Lý Văn Hùng");
-          expect(before.bookings.find(({ id: bookingId }) => bookingId === booking.id).status).to.equal("scheduled");
+          expect(before.bookings.filter(({ status }) => status === "scheduled")).to.have.length(1);
         }),
       );
     });
   });
 
-  it("TC-SF10-A2 partial lets the tester cancel a booking, and its slot goes back to the queue", () => {
+  it("TC-SF10-A2 partial lets the tester cancel a booking, and its test goes back to the plan", () => {
     cancelledThroughScreen("tester").then(({ test, booking, eventIds }) => {
       cy.readRecord(booking, ["status", "calendar_event_id"]).should((read) => {
         expect(read.status).to.equal("cancelled");
         expect(read.calendar_event_id).to.equal(false);
-      });
-      cy.readRecord({ model: "medilab.task", id: booking.task_id[0] }, ["planned_start", "planned_end"]).should((task) => {
-        expect(task.planned_start).to.equal(false);
-        expect(task.planned_end).to.equal(false);
       });
       eventsGone(eventIds);
       cy.readRecord(test, ["status"]).its("status").should("eq", "assigned");
@@ -269,26 +293,25 @@ describe("WF-03 baseline assignment and scheduling", () => {
         callRefused("medilab.machine.booking", "action_cancel", [[booking.id]]).should("eq", "Only a scheduled booking can be cancelled.");
         scheduleState(test).should("deep.equal", before);
       });
-      // The freed slot is offered again, so the test is recommended a slot that ends no later, which the head approves.
-      cy.signInAs("head_of_department");
-      cy.openRecord(test);
-      cy.get(".o_statusbar_buttons button[name=action_approve_booking]").should("be.visible");
-      recommendation(test).its("recommended_end").should("be.a", "string").then(time).should("be.at.most", time(booking.ends_at));
-      approveThroughScreen();
+      // The freed slot is free again, so the plan reserves the assigned test a slot that ends no later.
       openBooking(test).should((replacement) => {
         expect(replacement.id).not.to.equal(booking.id);
         expect(replacement.status).to.equal("scheduled");
         expect(replacement.room_event_ids).to.have.length(1);
+        expect(time(replacement.ends_at)).to.be.at.most(time(booking.ends_at));
       });
+      openBooking(test).then((replacement) =>
+        cy.readRecord({ model: "medilab.task", id: booking.task_id[0] }, ["planned_start", "planned_end"]).should((task) => {
+          expect(task.planned_start).to.equal(replacement.starts_at);
+          expect(task.planned_end).to.equal(replacement.ends_at);
+        }),
+      );
     });
   });
 
-  it("TC-WF03-A2 partial creates a machine and step-room booking when the head approves it and keeps them together", () => {
+  it("TC-WF03-A2 partial creates a machine and step-room booking when the plan reserves it and keeps them together", () => {
+    step("The head of department assigns a test with a step in a bookable room, whose slot the plan reserves");
     assignedNitrite().then(({ sample, test }) => {
-      step("The head of department approves a test with a step in a bookable room");
-      cy.signInAs("head_of_department");
-      cy.openRecord(test);
-      approveThroughScreen();
       cy.signInAs("tester");
       openBooking(test).then((booking) => {
         step("The machine booking holds its room booking, on the tester's calendar");
@@ -336,30 +359,22 @@ describe("WF-03 baseline assignment and scheduling", () => {
 
   // Generated by Cypress Author on 2026-11-20.
   it("TC-WF03-A2 partial books a no-machine way for its rounded duration with default capacity", () => {
-    refAs(ADMINISTRATOR, "sol_demo.demo_parameter_method_ph_water").then(({ id }) =>
-      callAs(ADMINISTRATOR, "medilab.parameter.method", "read", [[id], ["duration_minutes", "capacity"]]).then(([way]) => {
-        originalNoMachineWay = { id, values: { duration_minutes: way.duration_minutes } };
-        callAs(ADMINISTRATOR, "medilab.parameter.method", "write", [[id], { duration_minutes: 7 }]);
+    noMachineParameter().then(({ parameter, way, method }) =>
+      receivedSample([parameter]).then(({ tests: [test] }) => {
+        assign({ tests: [test] });
+        openBooking(test).should((booking) => {
+          expect(booking.status).to.equal("scheduled");
+          expect(booking.machine_id).to.equal(false);
+          expect(booking.method_id[1]).to.equal(method);
+          expect(booking.calendar_event_id).to.be.an("array");
+          expect(booking.room_event_ids).to.be.empty;
+          expect(time(booking.ends_at) - time(booking.starts_at)).to.equal(15 * 60000);
+        });
+        callAs(ADMINISTRATOR, "medilab.parameter.method", "read", [[way], ["capacity"]]).should(([read]) => {
+          expect(read.capacity).to.equal(1);
+        });
       }),
     );
-    receivedSample([PARAMETERS.ph]).then(({ tests: [ph] }) => {
-      assign({ tests: [ph] });
-      awayFromQuarterHour();
-      cy.signInAs("head_of_department");
-      cy.openRecord(ph);
-      approveThroughScreen();
-      openBooking(ph).should((booking) => {
-        expect(booking.status).to.equal("scheduled");
-        expect(booking.machine_id).to.equal(false);
-        expect(booking.method_id[1]).to.equal("TCVN 6492:2011 (ISO 10523:2008)");
-        expect(booking.calendar_event_id).to.be.an("array");
-        expect(booking.room_event_ids).to.be.empty;
-        expect(time(booking.ends_at) - time(booking.starts_at)).to.equal(15 * 60000);
-      });
-      callAs(ADMINISTRATOR, "medilab.parameter.method", "read", [[originalNoMachineWay.id], ["capacity"]]).should(([way]) => {
-        expect(way.capacity).to.equal(1);
-      });
-    });
   });
 
   it("TC-F23-01 assigns all of a sample's testing tasks in the department to one person, who is told of each", () => {
@@ -472,14 +487,13 @@ describe("WF-03 baseline assignment and scheduling", () => {
       scheduleState(lead).should((after) => {
         expect(after.tasks[0].assignee_id[1]).to.equal("Lý Văn Hùng");
         expect(after.tasks[0].reassign_reason).to.equal(REASON);
-        expect(after.bookings[0].person_id[1]).to.equal("Lý Văn Hùng");
-        expect(after.bookings[0].status).to.equal("proposed");
-        expect(after.events).to.be.empty;
+        // The plan reserves the new assignee's slot with its machine and room events.
+        const open = after.bookings.filter(({ status }) => status !== "cancelled");
+        expect(open).to.have.length(1);
+        expect(open[0].person_id[1]).to.equal("Lý Văn Hùng");
+        expect(open[0].status).to.equal("scheduled");
+        expect(after.events.filter(({ active }) => active)).to.have.length(2);
       });
-      scheduleState(lead).then((proposed) =>
-        callAs(HEAD, "medilab.machine.booking", "action_approve", [[proposed.bookings[0].id]]),
-      );
-      scheduleState(lead).should((accepted) => expect(accepted.events).to.have.length(2));
     });
   });
 });
@@ -552,28 +566,25 @@ describe("WF-03 feature acceptance criteria", () => {
 
   it("TC-F24-02 the department plan places due-soon work before other work, then earlier arrivals first", () => {
     saveSettings({ urgency_hours: 12 * 24 });
-    assignedNitrite({ days: 60 }).then(({ test: ordinary }) =>
-      assignedNitrite({ days: 12 }).then(({ test: dueSoon }) => {
-        openBooking(dueSoon).then((first) =>
-          openBooking(ordinary).then((second) => {
-            expect([first.status, second.status]).to.deep.equal(["proposed", "proposed"]);
-            expect(first.machine_id).to.deep.equal(second.machine_id);
-            expect(time(first.ends_at)).to.be.at.most(time(second.starts_at));
-            expect(time(first.ends_at) - time(first.starts_at)).to.equal(60 * 60000);
-          }),
-        );
-      }),
+    // Both tests are assigned together, so one plan places them in its order.
+    nitritesAssignedTogether({ days: 60 }, { days: 12 }).then(([ordinary, dueSoon]) =>
+      openBooking(dueSoon).then((first) =>
+        openBooking(ordinary).then((second) => {
+          expect([first.status, second.status]).to.deep.equal(["scheduled", "scheduled"]);
+          expect(first.machine_id).to.deep.equal(second.machine_id);
+          expect(time(first.ends_at)).to.be.at.most(time(second.starts_at));
+          expect(time(first.ends_at) - time(first.starts_at)).to.equal(60 * 60000);
+        }),
+      ),
     );
-    assignedNitrite({ days: 60 }).then(({ test: older }) =>
-      assignedNitrite({ days: 60 }).then(({ test: newer }) => {
-        openBooking(older).then((first) =>
-          openBooking(newer).then((second) => {
-            expect(first.machine_id).to.deep.equal(second.machine_id);
-            expect(time(first.ends_at)).to.be.at.most(time(second.starts_at));
-            expect(time(second.ends_at) - time(second.starts_at)).to.equal(60 * 60000);
-          }),
-        );
-      }),
+    nitritesAssignedTogether({ days: 60 }, { days: 60 }).then(([older, newer]) =>
+      openBooking(older).then((first) =>
+        openBooking(newer).then((second) => {
+          expect(first.machine_id).to.deep.equal(second.machine_id);
+          expect(time(first.ends_at)).to.be.at.most(time(second.starts_at));
+          expect(time(second.ends_at) - time(second.starts_at)).to.equal(60 * 60000);
+        }),
+      ),
     );
     bookedLead().then(({ booking }) =>
       callAs(ADMINISTRATOR, "medilab.machine.method", "search_read", [[
@@ -592,9 +603,10 @@ describe("WF-03 feature acceptance criteria", () => {
       cy.signInAs("tester");
       const test = { id: booking.sample_test_id[0] };
       scheduleState(test).then((before) => {
+        const refusal = `${booking.machine_id[1]} is not free for ${booking.display_name} at that time.`;
         callRefused("medilab.machine.booking", "write", [[booking.id], { starts_at: taken.starts_at }]).should(
-          "eq",
-          `${booking.machine_id[1]} is not free for ${booking.display_name} at that time.`,
+          "match",
+          new RegExp(`^${Cypress._.escapeRegExp(refusal)} The earliest free time is .+\\.$`),
         );
         scheduleState(test).should("deep.equal", before);
       });
@@ -615,6 +627,7 @@ describe("WF-03 feature acceptance criteria", () => {
         cy.signInAs("tester");
         openMenu(MENU.calendar);
         cy.get(".o_switch_view.o_list").click();
+        cy.location("search").should("contain", "view_type=list");
         search(sample.code, { facet: false });
         cy.contains(".o_data_row", event).should("be.visible");
         partnerOf(TESTER).then((tester) =>
@@ -626,6 +639,7 @@ describe("WF-03 feature acceptance criteria", () => {
         step("The booking is on the machine's schedule");
         openMenu(MENU.laboratory, MENU.schedule, MENU.machineSchedule);
         cy.get(".o_switch_view.o_list").click();
+        cy.location("search").should("contain", "view_type=list");
         search(booking.machine_id[1], { field: "Machine" });
         cy.contains(".o_data_row", booking.display_name).should("contain", booking.machine_id[1]).and("be.visible");
 

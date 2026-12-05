@@ -87,15 +87,17 @@ export const testingTasks = helper("testingTasks", function testingTasks(sample)
 });
 
 // A sample of the water, bottled by default, received in good condition, whose tests, in the order of the parameters,
-// wait as testing tasks in the queues of their departments. Its results are promised `days` from today, so its tests
-// are due that many days less the safety margin.
+// wait as testing tasks in the queues of their departments. Each parameter is given by its external ID or its id. Its
+// results are promised `days` from today, so its tests are due that many days less the safety margin.
 export const receivedSample = helper("receivedSample", function receivedSample(
   parameters = [PARAMETERS.lead],
   { days = 30, water = WATERS.bottled } = {},
 ) {
   const sample = { model: "medilab.sample" };
   const parameterIds = [];
-  parameters.forEach((parameter) => refAs(RECEPTION, parameter).then(({ id }) => parameterIds.push(id)));
+  parameters.forEach((parameter) =>
+    typeof parameter === "number" ? parameterIds.push(parameter) : refAs(RECEPTION, parameter).then(({ id }) => parameterIds.push(id)),
+  );
   confirmedRequest({
     customer: "sol_demo.demo_customer_green_farm",
     samples: [{ name: `${water.name} ${Date.now()}`, sampleType: water.sampleType, tests: parameters.map((parameter) => ({ parameter })) }],
@@ -193,6 +195,7 @@ export function cancelledThroughScreen(role) {
       cy.visit(`/odoo/machine-schedule/${booking.id}`);
       cy.intercept("POST", "**/medilab.machine.booking/action_cancel").as("cancelledThroughScreen");
       cy.get(".o_statusbar_buttons button[name=action_cancel]").click();
+      cy.contains(".modal:visible", "Cancel this booking?").find(".modal-footer .btn-primary").click();
       cy.wait("@cancelledThroughScreen").its("response.body.error").should("not.exist");
       cy.get(".o_statusbar_buttons button[name=action_cancel]").should("not.exist");
       return cy.then(() => ({ test, booking, eventIds }));

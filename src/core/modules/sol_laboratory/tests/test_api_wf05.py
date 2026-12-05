@@ -1,6 +1,4 @@
 import re
-from datetime import timedelta
-
 from freezegun import freeze_time
 
 from odoo import fields
@@ -15,6 +13,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SIGNING_CONFIRMATION,
     MODEL_SUBCONTRACT_DISPATCH,
     MODEL_SUBCONTRACT_DISPATCH_HANDOVER,
+    MODEL_TEST_REQUEST,
     MODEL_TEST_RESULT,
     MODEL_TEST_RESULT_REJECT,
 )
@@ -108,7 +107,10 @@ class TestApiWf05(JsonRpcCase, DispatchCase):
         # The courier hands the dispatch over on their own day.
         self.assertEqual(dispatch.sent_date, fields.Date.context_today(dispatch.with_user(self.courier.user_id)))
         self.assertEqual(dispatch.courier_id, self.courier)
-        self.assertEqual(dispatch.expected_date, dispatch.sent_date + timedelta(days=TURNAROUND_DAYS))
+        self.assertEqual(
+            dispatch.expected_date,
+            self.env[MODEL_TEST_REQUEST]._date_after_working_days(dispatch.sent_date, TURNAROUND_DAYS),
+        )
 
     def test_the_head_cancels_a_draft_dispatch_and_its_test_stays_outsourced(self):
         dispatch = self.outsource()

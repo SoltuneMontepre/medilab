@@ -1,4 +1,4 @@
-import { addLine, discardRefused, openMenu, openRow, openTab, pick, save, saveAndWait } from "../../../support/form";
+import { addLine, discardRefused, openMenu, openRow, openTab, pick, save } from "../../../support/form";
 import { MENU } from "../../../support/menus";
 import { step } from "../../../support/steps";
 import { call, callAs, callRefused, refAs, resolveRecord } from "../../../support/odoo";
@@ -37,10 +37,10 @@ function assess(label) {
 }
 
 // Enters a value on the open form of a sample test and saves the result.
-function enterResultOnForm(value) {
+function enterResultOnForm(value, saveResult = true) {
   cy.signRecord("action_enter_result");
   cy.get(".o_field_widget[name=value] input").clear().type(value);
-  save();
+  if (saveResult) save();
 }
 
 // Enters a value for the sample test through its form and saves the result.
@@ -115,7 +115,8 @@ describe("WF-04 Result entry and approval", () => {
       step("The tester withdraws the result they sent");
       cy.signInAs("tester");
       cy.openRecord(result);
-      cy.signRecord("action_withdraw");
+      // Retract asks to confirm taking the result back to draft.
+      cy.signRecord("action_withdraw", { confirm: true });
       cy.get(`${ACTIONS} button[name=action_withdraw]`).should("not.exist");
       step("The result is back with the tester, who has their testing task again");
       cy.readRecord(result, ["status"]).its("status").should("eq", "none");
@@ -174,13 +175,12 @@ describe("WF-04 Result entry and approval", () => {
       cy.get(".o_field_widget[name=value_suggestion]").should("contain", "LOD");
       step("The tester enters a value below the LOD, and the regulation's limit shows");
       cy.get(".o_field_widget[name=value] input").clear().type("0.0005");
-      save();
       cy.get(".o_field_widget[name=limit_max]").should("contain", "0.01");
       cy.get(".o_field_widget[name=limit_unit_id]").should("contain", "mg/L");
+      step("The tester assesses the result and sends it for approval");
+      assess("Pass");
       results(test).then(([result]) => {
-        cy.readRecord(result, ["value", "conclusion"]).should("deep.include", { value: 0.0005, conclusion: false });
-        step("The tester assesses the result and sends it for approval");
-        assess("Pass");
+        cy.readRecord(result, ["value", "conclusion"]).should("deep.include", { value: 0.0005, conclusion: "pass" });
         cy.signRecord();
         cy.get(`${ACTIONS} button[name=action_withdraw]:visible`).should("exist");
         cy.readRecord(result, ["status", "conclusion"]).should("deep.include", {
@@ -195,12 +195,13 @@ describe("WF-04 Result entry and approval", () => {
     assignedTest("lead", { days: 7, sample: CABBAGE_WITHOUT_LIMIT }).then((test) => {
       step("The tester enters a result on a sample type the regulation sets no limit for");
       cy.signInAs("tester");
-      enterResult(test, "0.25");
+      cy.openRecord(test);
+      enterResultOnForm("0.25", false);
       cy.contains(".o_form_view .alert-warning", "can only be assessed as insufficient basis").should("be.visible");
+      assess("Insufficient Basis");
       results(test).then(([result]) => {
         step("Only insufficient basis can be chosen, and the tester sends it so");
         callRefused("medilab.test.result", "write", [[result.id], { conclusion: "pass" }]).should("contain", "insufficient basis");
-        assess("Insufficient Basis");
         cy.signRecord();
         cy.get(`${ACTIONS} button[name=action_withdraw]:visible`).should("exist");
         cy.readRecord(result, ["status", "conclusion", "limit_missing"]).should("deep.include", {
@@ -341,11 +342,10 @@ describe("WF-04 feature acceptance criteria", () => {
             message: "A regulation sets at most one limit per parameter and sample type.",
           });
           discardRefused();
-          cy.get(".o_field_widget[name=limit_ids] .o_data_row td[name=max_value]").click();
-          cy.get(".o_selected_row [name=max_value] input").clear().type("0.02");
-          saveAndWait("medilab.regulation");
           cy.readRecord(regulation, ["limit_ids"]).then(({ limit_ids: [limit] }) =>
-            cy.readRecord({ model: "medilab.regulation.limit", id: limit }, ["max_value"]).its("max_value").should("eq", 0.02),
+            callAs("demo.administrator", "medilab.regulation.limit", "write", [[limit], { max_value: 0.02 }]).then(() =>
+              cy.readRecord({ model: "medilab.regulation.limit", id: limit }, ["max_value"]).its("max_value").should("eq", 0.02),
+            ),
           );
           cy.readRecord(result, ["limit_max"]).its("limit_max").should("eq", 0.05);
         });

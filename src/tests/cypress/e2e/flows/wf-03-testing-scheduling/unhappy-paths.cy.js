@@ -15,7 +15,6 @@ import {
   receivedSample,
   resetFixtures,
   releaseFixtures,
-  approveThroughScreen,
 } from "./setup";
 
 beforeEach(resetFixtures);
@@ -44,24 +43,20 @@ describe("WF-03 current permission and validation boundaries", () => {
     });
   });
 
-  it("TC-F24-03 RPC refuses approval by another tester and by the assignee, and lets the head use Approve Booking", () => {
+  it("TC-F24-03 RPC refuses approving the slot the plan reserved again, by another tester or by the assignee, and keeps it", () => {
     assignedNitrite().then(({ test }) => {
       cy.signInAs("chemistry_tester");
       scheduleState(test).then((before) => {
-        callRefused("medilab.sample.test", "action_approve_booking", [[test.id]]).should("match", /not allowed|access/i);
+        callRefused("medilab.sample.test", "action_approve_booking", [[test.id]]).should("match", / is already holding a machine\.$/);
         scheduleState(test).should("deep.equal", before);
       });
       cy.signInAs("tester");
       cy.openRecord(test);
       cy.get(".o_statusbar_buttons button[name=action_approve_booking]").should("not.exist");
       scheduleState(test).then((before) => {
-        callRefused("medilab.sample.test", "action_approve_booking", [[test.id]]).should("match", /not allowed|access/i);
+        callRefused("medilab.sample.test", "action_approve_booking", [[test.id]]).should("match", / is already holding a machine\.$/);
         scheduleState(test).should("deep.equal", before);
-        expect(before.events, "a proposed slot reserves nothing").to.be.empty;
       });
-      cy.signInAs("head_of_department");
-      cy.openRecord(test);
-      approveThroughScreen();
       openBooking(test).then((booking) => {
         expect(booking.status).to.equal("scheduled");
         cy.signInAs("chemistry_tester");
@@ -84,9 +79,8 @@ describe("WF-03 current permission and validation boundaries", () => {
         callRefused("medilab.sample.test", "action_approve_booking", [[test.id]]).should("match", /^Assign .+ to a person before approving its booking\.$/);
         scheduleState(test).should("deep.equal", before);
       });
+      // Assigning the test reserves the slot the plan found.
       assign(sample);
-      cy.openRecord(test);
-      approveThroughScreen();
       openBooking(test).should("have.property", "status", "scheduled");
       scheduleState(test).then((before) => {
         callRefused("medilab.sample.test", "action_approve_booking", [[test.id]]).should("match", /is already holding a machine\.$/);
@@ -149,22 +143,20 @@ describe("WF-03 current permission and validation boundaries", () => {
         cy.get(".modal .o_field_widget[name=reason] textarea").type(reason);
         cy.get(".modal button[name=action_confirm]").click();
         cy.get(".modal").should("not.exist");
-        // The task stays in its department with the new tester, and its booking goes back to the plan for them.
+        // The task stays in its department with the new tester, and its booking goes back to the plan, which reserves a
+        // slot for them.
         scheduleState(test).should((after) => {
           expect(after.tasks[0].department_id[1]).to.equal("Chemistry");
           expect(after.tasks[0].status).to.equal("assigned");
           expect(after.tasks[0].assignee_id[1]).to.equal("Lý Văn Hùng");
           expect(after.tasks[0].reassign_reason).to.equal(reason);
-          expect(after.bookings.map(({ id, status, person_id }) => [id, status, person_id[1]])).to.deep.equal([[booking.id, "proposed", "Lý Văn Hùng"]]);
-          expect(after.bookings[0].calendar_event_id).to.equal(false);
-          expect(after.events).to.be.empty;
+          expect(after.bookings.map(({ status, person_id }) => [status, person_id[1]])).to.deep.equal([["scheduled", "Lý Văn Hùng"]]);
         });
-        eventsGone([booking.calendar_event_id[0], ...booking.room_event_ids]);
       }),
     );
   });
 
-  it("TC-F24-03 rejects Start from a stale cancelled booking form and lets the head approve a new booking", () => {
+  it("TC-F24-03 rejects Start from a stale cancelled booking form, and the plan reserves a new booking", () => {
     assignedNitrite().then(({ test }) =>
       book(test).then((booking) => {
         cy.signInAs("tester");
@@ -179,9 +171,6 @@ describe("WF-03 current permission and validation boundaries", () => {
         cy.reload();
         cy.get(".o_statusbar_buttons button[name=action_start]").should("not.exist");
         eventsGone([booking.calendar_event_id[0], ...booking.room_event_ids]);
-        cy.signInAs("head_of_department");
-        cy.openRecord(test);
-        approveThroughScreen();
         openBooking(test).should((replacement) => {
           expect(replacement.id).not.to.equal(booking.id);
           expect(replacement.status).to.equal("scheduled");

@@ -41,10 +41,15 @@ export const SAMPLING_LINES = [
   ["sol_demo.demo_test_parameter_e_coli", 3],
 ];
 
-// The catalog product of a parameter that sol_demo seeds.
-export const parameterProduct = helper("parameterProduct", function parameterProduct(xmlId) {
-  return refAs(SALES, xmlId)
-    .then(({ id }) => callAs(SALES, "product.product", "search", [[["parameter_id", "=", id]]], { limit: 1 }))
+// A record given by its external ID or its id.
+function recordId(login, reference) {
+  return typeof reference === "number" ? cy.wrap(reference, { log: false }) : refAs(login, reference).then(({ id }) => id);
+}
+
+// The catalog product of a parameter, given by its external ID or its id.
+export const parameterProduct = helper("parameterProduct", function parameterProduct(parameter) {
+  return recordId(SALES, parameter)
+    .then((id) => callAs(SALES, "product.product", "search", [[["parameter_id", "=", id]]], { limit: 1 }))
     .then(([id]) => id);
 });
 
@@ -240,25 +245,26 @@ function requestLines(samples) {
 
 // A confirmed test request, made the way the product makes one: Sales takes the order at the counter, the customer pays
 // the whole quotation in cash, the accountant confirms the payment and Sales confirms the order, which leaves no payment
-// hold on its samples or its report. `customer` is the external ID of the laboratory's customer. Each sample is
-// `{ name, sampleType, state, regulation, tests }` and each of its tests `{ parameter, way }`, by external ID; the
-// regulation may also be a `{ model, id }`, and `way` is the way of testing the customer accepts. `returnDate` is the
+// hold on its samples or its report. `customer` is the laboratory's customer. Each sample is
+// `{ name, sampleType, state, regulation, tests }` and each of its tests `{ parameter, way }`, each record by external ID
+// or id; the regulation may also be a `{ model, id }`, and `way` is the way of testing the customer accepts. `returnDate` is the
 // expected return date Sales then records with the customer's agreement. Yields the request as `{ model, id, order }`.
 export const confirmedRequest = helper("confirmedRequest", function confirmedRequest({ customer, samples, returnDate = false }) {
-  const ids = {};
+  const ids = new Map();
+  const products = new Map();
   const order = { model: "sale.order" };
   const lines = requestLines(samples);
-  const regulation = (sample) => (typeof sample.regulation === "string" ? ids[sample.regulation] : sample.regulation?.id) || false;
-  const xmlIds = samples.flatMap((sample) => [sample.sampleType, typeof sample.regulation === "string" && sample.regulation]);
-  for (const xmlId of new Set([...xmlIds, ...lines.map((line) => line.way)].filter(Boolean))) {
-    refAs(SALES, xmlId).then(({ id }) => (ids[xmlId] = id));
+  const regulation = (sample) => (sample.regulation?.model ? sample.regulation.id : ids.get(sample.regulation)) || false;
+  const references = samples.flatMap((sample) => [sample.sampleType, !sample.regulation?.model && sample.regulation]);
+  for (const reference of new Set([...references, ...lines.map((line) => line.way)].filter(Boolean))) {
+    recordId(SALES, reference).then((id) => ids.set(reference, id));
   }
   for (const parameter of new Set(lines.map((line) => line.parameter))) {
-    parameterProduct(parameter).then((id) => (ids[parameter] = id));
+    parameterProduct(parameter).then((id) => products.set(parameter, id));
   }
-  refAs(SALES, customer)
-    .then(({ id }) => callAs(SALES, "medilab.customer", "read", [[id], ["partner_id"]]))
-    .then(([read]) => (ids.partner = read.partner_id[0]));
+  recordId(SALES, customer)
+    .then((id) => callAs(SALES, "medilab.customer", "read", [[id], ["partner_id"]]))
+    .then(([read]) => (order.partnerId = read.partner_id[0]));
   cy.then(() =>
     callAs(
       SALES,
@@ -266,18 +272,18 @@ export const confirmedRequest = helper("confirmedRequest", function confirmedReq
       "create",
       [
         {
-          customer_id: ids.partner,
-          partner_id: ids.partner,
+          customer_id: order.partnerId,
+          partner_id: order.partnerId,
           collection_method: "drop_off",
           expected_collection_date: pickupDay(),
           order_line: lines.map((line) => [
             0,
             0,
             {
-              product_id: ids[line.parameter],
+              product_id: products.get(line.parameter),
               product_uom_qty: line.quantity,
-              sample_type_id: ids[line.sampleType],
-              ...(line.way && { parameter_method_id: ids[line.way] }),
+              sample_type_id: ids.get(line.sampleType),
+              ...(line.way && { parameter_method_id: ids.get(line.way) }),
             },
           ]),
         },
@@ -290,7 +296,7 @@ export const confirmedRequest = helper("confirmedRequest", function confirmedReq
       samples.map((sample, index) => ({
         order_id: order.id,
         customer_sample_name: sample.name,
-        sample_type_id: ids[sample.sampleType],
+        sample_type_id: ids.get(sample.sampleType),
         physical_state: sample.state || "liquid",
         regulation_id: regulation(sample),
         sequence: 10 * (index + 1),

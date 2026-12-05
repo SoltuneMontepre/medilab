@@ -51,7 +51,7 @@ class TestDispatchDelivery(DispatchCase):
         dispatch.action_send()
 
         self.assertEqual(str(dispatch.sent_date), "2026-10-12")
-        self.assertEqual(str(dispatch.expected_date), "2026-10-18")
+        self.assertEqual(str(dispatch.expected_date), "2026-10-20")
 
     def test_an_entered_expected_date_is_kept(self):
         dispatch = self.draft()
@@ -77,7 +77,7 @@ class TestDispatchDelivery(DispatchCase):
         self.assertEqual(dispatch.status, "sent")
         self.assertEqual(dispatch.courier_id, self.courier)
         self.assertEqual(dispatch.tracking_number, "VTP 8402 1157 2210")
-        self.assertEqual(str(dispatch.expected_date), "2026-10-18")
+        self.assertEqual(str(dispatch.expected_date), "2026-10-20")
         with self.assertRaises(UserError):
             self.as_person(self.env[MODEL_SUBCONTRACT_DISPATCH_HANDOVER], self.head).create(
                 {"dispatch_id": dispatch.id}

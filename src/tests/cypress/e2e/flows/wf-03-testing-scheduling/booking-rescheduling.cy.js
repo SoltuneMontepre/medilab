@@ -12,11 +12,12 @@ beforeEach(() => {
 });
 afterEach(releaseFixtures);
 
-// Two tests booked one after the other on the machine; the second's booking is cancelled, which leaves its slot free.
+// Two tests booked one after the other on the machine; the second test is cancelled, which leaves its slot free. A
+// cancelled booking alone would go back to the plan, which reserves its slot again.
 function bookingWithFreeSlot() {
   awayFromQuarterHour();
   return bookedOnOneMachine().then(([booking, later]) => {
-    callAs(TESTER, "medilab.machine.booking", "action_cancel", [[later.id]]);
+    callAs(HEAD, "medilab.sample.test", "action_cancel", [[later.sample_test_id[0]], "The customer withdrew this sample."]);
     return cy.then(() => ({ booking, slot: later.starts_at, test: { model: "medilab.sample.test", id: booking.sample_test_id[0] } }));
   });
 }
@@ -87,24 +88,24 @@ describe("SF-10 the head moves and cancels a department booking", () => {
     });
   });
 
-  it("TC-SF10-A2 partial lets the head cancel a booking, which leaves the sample test assigned and open to scheduling", () => {
+  it("TC-SF10-A2 partial lets the head cancel a booking, which returns the sample test, still assigned, to the plan", () => {
     cancelledThroughScreen("head_of_department").then(({ test, booking, eventIds }) => {
       scheduleState([test]).should((after) => {
         const cancelled = after.bookings.find((row) => row.id === booking.id);
         expect(cancelled.status).to.equal("cancelled");
         expect(cancelled.calendar_event_id).to.equal(false);
         expect(cancelled.room_event_ids).to.be.empty;
-        // The cancelled slot goes back to the department's plan, which proposes another and reserves nothing.
-        expect(after.bookings.filter((row) => row.id !== booking.id).map((row) => row.status)).to.deep.equal(["proposed"]);
-        expect(after.tasks[0].planned_start).to.equal(false);
-        expect(after.tasks[0].planned_end).to.equal(false);
+        // The department's plan books the assigned test again and reserves the slot it found.
+        const replacements = after.bookings.filter((row) => row.id !== booking.id);
+        expect(replacements.map((row) => row.status)).to.deep.equal(["scheduled"]);
+        expect(after.tasks[0].planned_start).to.equal(replacements[0].starts_at);
+        expect(after.tasks[0].planned_end).to.equal(replacements[0].ends_at);
         expect(after.tasks[0].status).to.equal("assigned");
         expect(after.tests[0].status).to.equal("assigned");
-        expect(after.events).to.be.empty;
       });
       eventsGone(eventIds);
       cy.openRecord(test);
-      cy.get(".o_statusbar_buttons button[name=action_approve_booking]").should("be.visible");
+      cy.get(".o_statusbar_buttons button[name=action_approve_booking]").should("not.exist");
     });
   });
 

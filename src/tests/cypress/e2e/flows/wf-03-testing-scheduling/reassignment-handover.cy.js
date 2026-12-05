@@ -1,9 +1,8 @@
 import { step } from "../../../support/steps";
 import { search } from "../../../support/form";
-import { callAs } from "../../../support/odoo";
 import { reassign } from "./screens";
 import { scheduleState } from "./state";
-import { HEAD, PEOPLE, assignedNitrite, awayFromQuarterHour, book, releaseFixtures, resetFixtures } from "./setup";
+import { PEOPLE, assignedNitrite, awayFromQuarterHour, book, releaseFixtures, resetFixtures } from "./setup";
 
 const REASON = "Lý Văn Hùng is available for this analysis.";
 
@@ -23,16 +22,10 @@ describe("WF-03 the receiving side of a reassignment", () => {
       step("The test is booked, and the head moves its task to another tester");
       book(test).then((booking) => {
         reassign(test.task, PEOPLE.chemistryTester, REASON);
-        // The booking returns to the plan for the new assignee, and the head approves its new slot.
+        // The booking returns to the plan, which reserves a slot for the new assignee.
         scheduleState([test]).should((state) => {
           expect(state.tasks[0].assignee_id[1]).to.equal("Lý Văn Hùng");
           expect(state.tasks[0].reassign_reason).to.equal(REASON);
-          expect(state.bookings).to.have.length(1);
-          expect(state.bookings[0].status).to.equal("proposed");
-          expect(state.bookings[0].person_id[1]).to.equal("Lý Văn Hùng");
-        });
-        callAs(HEAD, "medilab.machine.booking", "action_approve", [[booking.id]]);
-        scheduleState([test]).should((state) => {
           expect(state.bookings.map((row) => [row.status, row.person_id[1]])).to.deep.equal([["scheduled", "Lý Văn Hùng"]]);
         });
 

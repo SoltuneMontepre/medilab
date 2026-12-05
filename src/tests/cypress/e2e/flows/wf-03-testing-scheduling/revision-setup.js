@@ -1,5 +1,6 @@
 import { callAs, refAs } from "../../../support/odoo";
 import { receiveInDepartments } from "../../../support/reception";
+import { confirmedRequest } from "../wf-01-order-to-test-request/setup";
 import { ADMINISTRATOR, HEAD, awayFromQuarterHour, ownTests, testingTasks } from "./setup";
 
 const RECEPTION = "demo.sample_delivery_staff";
@@ -39,6 +40,7 @@ function gasChromatograph(stamp) {
   refAs(ADMINISTRATOR, "sol_demo.demo_parameter_group_organophosphates").then(({ id }) => (made.groupId = id));
   refAs(ADMINISTRATOR, "sol_demo.demo_sample_type_cabbage").then(({ id }) => (made.typeId = id));
   refAs(ADMINISTRATOR, "sol_demo.demo_measurement_unit_mg_kg").then(({ id }) => (made.unitId = id));
+  refAs(ADMINISTRATOR, "sol_demo.demo_measurement_unit_g").then(({ id }) => (made.gramId = id));
   refAs(ADMINISTRATOR, "sol_demo.demo_customer_green_farm").then(({ id }) => (made.customerId = id));
   refAs(ADMINISTRATOR, "sol_demo.demo_location_chemistry_bench_3").then(({ id }) => (made.locationId = id));
   cy.then(() =>
@@ -54,7 +56,15 @@ function gasChromatograph(stamp) {
     .then((id) => {
       made.machineId = id;
       return callAs(ADMINISTRATOR, "medilab.testing.method", "create", [
-        { code: `LAB-GC-${stamp}`, name: `Diazinon residues by gas chromatography ${stamp}`, field_id: made.fieldId },
+        {
+          code: `LAB-GC-${stamp}`,
+          name: `Diazinon residues by gas chromatography ${stamp}`,
+          field_id: made.fieldId,
+          // An order expects the samples its methods state a sampling requirement for.
+          sampling_requirement_ids: [
+            [0, 0, { sample_type_id: made.typeId, amount: 500, unit_id: made.gramId, container_type: "PE bag", preservation: "Chilled at 2–8 °C" }],
+          ],
+        },
       ]);
     })
     .then((id) => {
@@ -66,8 +76,11 @@ function gasChromatograph(stamp) {
     .then((id) => {
       made.parameterId = id;
       made.parameterName = `Diazinon ${stamp}`;
+      refAs(ADMINISTRATOR, "sol_demo.demo_tax_vat10").then((tax) =>
+        callAs(ADMINISTRATOR, "medilab.parameter.price", "create", [{ parameter_id: id, list_price: 450000, tax_id: tax.id }]),
+      );
       return callAs(ADMINISTRATOR, "medilab.parameter.method", "create", [
-        { parameter_id: id, method_id: made.methodId, department_id: made.departmentId },
+        { parameter_id: id, method_id: made.methodId, department_id: made.departmentId, turnaround_days: 3 },
       ]);
     })
     .then((id) => {
@@ -85,22 +98,15 @@ function gasChromatograph(stamp) {
   return cy.then(() => made);
 }
 
-// A cabbage sample tested for the parameter, received by Chemistry, with its testing task assigned to the tester.
-function receivedTest(made, name) {
+// A cabbage sample tested for the parameter and received by Chemistry.
+function receivedTest(made, name, { assigned = true } = {}) {
   let test;
-  return callAs(RECEPTION, "medilab.test.request", "create", [
-    {
-      customer_id: made.customerId,
-      committed_date: inDays(10),
-      sample_ids: [
-        [0, 0, { customer_sample_name: name, sample_type_id: made.typeId, physical_state: "solid", test_ids: [[0, 0, { parameter_id: made.parameterId }]] }],
-      ],
-    },
-  ])
-    .then((requestId) => {
-      callAs(RECEPTION, "medilab.test.request", "action_confirm", [[requestId]]);
-      return callAs(RECEPTION, "medilab.sample", "search_read", [[["request_id", "=", requestId]]], { fields: ["code", "test_ids"] });
-    })
+  return confirmedRequest({
+    customer: made.customerId,
+    samples: [{ name, sampleType: made.typeId, state: "solid", tests: [{ parameter: made.parameterId }] }],
+    returnDate: inDays(10),
+  })
+    .then((request) => callAs(RECEPTION, "medilab.sample", "search_read", [[["request_id", "=", request.id]]], { fields: ["code", "test_ids"] }))
     .then(([read]) => {
       callAs(RECEPTION, "medilab.sample", "action_receive", [[read.id], "1 kg", "good"]);
       receiveInDepartments({ id: read.id, code: read.code });
@@ -108,8 +114,10 @@ function receivedTest(made, name) {
       return testingTasks({ tests: [test] });
     })
     .then(([task]) => {
+      test.task = task;
       ownTests([test.id]);
       fixture.testIds.push(test.id);
+      if (!assigned) return null;
       const context = { active_ids: [task.id] };
       return callAs(HEAD, "medilab.task.reassign", "create", [{ assignee_id: made.testerId }], { context }).then((wizard) =>
         callAs(HEAD, "medilab.task.reassign", "action_confirm", [[wizard]], { context }),
@@ -119,10 +127,19 @@ function receivedTest(made, name) {
 }
 
 // The head of department sets the internal due date of the test, as the Change Due Date dialog does.
-export function dueAt(test, dueDate) {
+export function dueAt(test, dueDate, { keepAtRisk = false } = {}) {
   return callAs(HEAD, "medilab.sample.test.due.date.change", "create", [
     { sample_test_id: test.id, due_date: odooTime(dueDate), reason: "The customer confirmed the date it needs the results." },
-  ]).then((wizard) => callAs(HEAD, "medilab.sample.test.due.date.change", "action_change", [[wizard]]));
+  ]).then((wizard) =>
+    callAs(HEAD, "medilab.sample.test.due.date.change", keepAtRisk ? "action_keep_at_risk" : "action_change", [[wizard]]),
+  );
+}
+
+// The head approves the test's proposal; the plan reserves a feasible slot of a test with its tester without approval.
+export function approveProposal(test) {
+  return currentBooking(test).then((booking) =>
+    booking?.status === "proposed" ? callAs(HEAD, "medilab.sample.test", "action_approve_booking", [[test.id]]) : null,
+  );
 }
 
 // The booking the head approved for the test.
@@ -158,29 +175,67 @@ export function urgentNeedsScheduledSlots({ roomForTheMoves = false } = {}) {
   cy.then(() => receivedTest(scenario.made, `Cải bắp Z ${stamp}`)).then((test) => (scenario.z = test));
   cy.then(() => receivedTest(scenario.made, `Cải bắp Y ${stamp}`)).then((test) => (scenario.y = test));
   cy.then(() => {
-    callAs(HEAD, "medilab.sample.test", "action_approve_booking", [[scenario.z.id]]);
-    callAs(HEAD, "medilab.sample.test", "action_approve_booking", [[scenario.y.id]]);
+    approveProposal(scenario.z);
+    approveProposal(scenario.y);
     return scheduledBooking(scenario.z);
   }).then((booking) => (scenario.zBooking = booking));
   cy.then(() => scheduledBooking(scenario.y)).then((booking) => (scenario.yBooking = booking));
   cy.then(() => {
     scenario.due = milliseconds(scenario.yBooking.ends_at) + (roomForTheMoves ? RUN : 0);
-    return receivedTest(scenario.made, `Cải bắp X ${stamp}`);
+    scenario.zDue = roomForTheMoves ? scenario.due : milliseconds(scenario.yBooking.starts_at);
+    scenario.yDue = roomForTheMoves ? scenario.due : milliseconds(scenario.yBooking.ends_at);
+    scenario.xDue = milliseconds(scenario.yBooking.ends_at);
+    return receivedTest(scenario.made, "Cải bắp X " + stamp, { assigned: false });
   }).then((test) => (scenario.x = test));
   cy.then(() => {
-    [scenario.z, scenario.y, scenario.x].forEach((test) => dueAt(test, scenario.due));
+    const keepAtRisk = !roomForTheMoves;
+    dueAt(scenario.z, scenario.zDue, { keepAtRisk });
+    dueAt(scenario.y, scenario.yDue, { keepAtRisk });
+    dueAt(scenario.x, scenario.xDue, { keepAtRisk });
     return callAs(HEAD, "medilab.sample.test.urgent.mark", "create", [
       { sample_test_id: scenario.x.id, reason: "The customer needs it to clear a shipment." },
     ]);
-  }).then((wizard) => callAs(HEAD, "medilab.sample.test.urgent.mark", "action_mark", [[wizard]]));
+  }).then((wizard) =>
+    callAs(HEAD, "medilab.sample.test.urgent.mark", "action_mark", [[wizard]]).then(() => {
+      const context = { active_ids: [scenario.x.task.id] };
+      return callAs(HEAD, "medilab.task.reassign", "create", [{ assignee_id: scenario.made.testerId }], { context })
+        .then((reassign) => callAs(HEAD, "medilab.task.reassign", "action_confirm", [[reassign]], { context }))
+        .then(() => testingTasks({ tests: [scenario.x] }))
+        .then(([task]) => {
+          scenario.x.task = task;
+          expect(task.assignee_id[0], "urgent test assigned to its authorized tester").to.equal(scenario.made.testerId);
+          return callAs(HEAD, "medilab.sample.test", "read", [[scenario.x.id], ["priority", "marked_urgent", "due_date"]]);
+        })
+        .then(([test]) => {
+          expect(test.marked_urgent, "new test marked urgent").to.equal(true);
+          expect(test.priority, "new test plan priority").to.equal("urgent");
+          return currentBooking(scenario.x);
+        })
+        .then((booking) => {
+          expect(booking, "urgent test has an open machine booking").to.exist;
+          expect(booking.status, "urgent test is waiting for a slot before plan revision").to.equal("proposed");
+          scenario.x.booking = booking;
+        });
+    }),
+  );
   return cy.then(() => scenario);
 }
 
-// The proposed plan revision of Chemistry.
-export function openRevision() {
+// The proposed plan revision that moves bookings from the scenario.
+export function openRevision(scenario) {
+  const testIds = [scenario.z.id, scenario.y.id];
   return callAs(HEAD, "medilab.plan.revision", "search_read", [[["status", "=", "proposed"]]], {
     fields: ["status", "reason", "move_ids"],
-  }).then(([revision]) => revision);
+  }).then((revisions) => {
+    const moveIds = revisions.flatMap(({ move_ids }) => move_ids);
+    return callAs(HEAD, "medilab.plan.revision.move", "read", [moveIds, ["booking_id", "sample_test_id"]]).then((moves) => {
+      const revision = revisions.find(({ move_ids }) =>
+        moves.some(({ id, sample_test_id: [testId] }) => move_ids.includes(id) && testIds.includes(testId)),
+      );
+      expect(revision, "the proposed revision moves the scenario's scheduled tests").to.exist;
+      return revision;
+    });
+  });
 }
 
 // The moves of a revision, with the booking and state of each.
