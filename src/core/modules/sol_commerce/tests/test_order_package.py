@@ -101,13 +101,17 @@ class TestOrderPackage(OrderCase):
     def test_saving_a_package_is_refused_when_a_parameter_held_outside_it_cannot_be_kept(self):
         arsenic = self.env[MODEL_PRODUCT_TEMPLATE].search([("parameter_id", "=", self.arsenic.id)])
         cabbage = self.env[MODEL_SAMPLE_TYPE].create({"name": "Cabbage", "code": "LM-HELD"})
-        for case in ("not for sale", "not on its sample type"):
+        for case in ("not for sale", "not on its sample type", "tested twice per package"):
             with self.subTest(case), self.env.cr.savepoint(flush=False) as savepoint:
                 order, line = self.held_outside()
                 if case == "not for sale":
                     arsenic.sale_ok = False
-                else:
+                elif case == "not on its sample type":
                     line.sample_type_id = cabbage
+                else:
+                    line.linked_line_ids.filtered(
+                        lambda part: part.product_id.product_tmpl_id == arsenic
+                    ).product_uom_qty = 2 * line.product_uom_qty
 
                 with self.assertRaisesRegex(UserError, "Arsenic"):
                     order.change_catalog_package(line, 1, self.parameter | self.other)

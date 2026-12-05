@@ -380,20 +380,22 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
     def _detach_outside_parameters(self):
         """Give each parameter the package line holds outside its package a line of its own on the line's sample
         type, as a package holds only its own parameters. Nothing changes when one of them can no longer be ordered
-        on that sample type, so a parameter is never dropped or moved to another sample type silently."""
+        on that sample type, or is tested more than once per package, which a line of its own cannot keep, so a
+        parameter is never dropped, moved to another sample type or tested fewer times silently."""
         self.ensure_one()
         package = self._package_of()
         outside = self.linked_line_ids.filtered(
             lambda part: part.product_id.product_tmpl_id.sudo().parameter_id not in package.line_ids.parameter_id
         )
         partner = self.order_id.partner_id
-        blocked = outside.product_id.product_tmpl_id.sudo().filtered(
-            lambda product: (
-                not product.sale_ok
-                or not product._customer_can_order()
-                or self.sample_type_id not in product._orderable_sample_types(partner)
+        blocked = outside.filtered(
+            lambda part: (
+                part.product_uom_qty > self.product_uom_qty
+                or not part.product_id.product_tmpl_id.sudo().sale_ok
+                or not part.product_id.product_tmpl_id.sudo()._customer_can_order()
+                or self.sample_type_id not in part.product_id.product_tmpl_id.sudo()._orderable_sample_types(partner)
             )
-        )
+        ).product_id.product_tmpl_id
         if blocked:
             raise UserError(
                 self.env._(
