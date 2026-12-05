@@ -271,3 +271,33 @@ msgstr ""
 #: code:addons/sol_theme/static/src/js/odoo_translations.js:0
 msgid "You will not receive any notifications"
 msgstr ""
+
+#. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/js/list_sort.js:0
+msgid "Default order"
+msgstr ""
+
+#. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/js/list_sort.js:0
+msgid "Recently updated"
+msgstr ""
+
+#. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/js/list_sort.js:0
+msgid "Newest created"
+msgstr ""
+
+#. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/js/list_sort.js:0
+msgid "Sort"
+msgstr ""
+
+#. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/xml/list_sort.xml:0
+msgid "Sort records"
+msgstr ""

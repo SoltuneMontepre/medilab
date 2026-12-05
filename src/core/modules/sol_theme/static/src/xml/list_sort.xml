@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="sol_theme.ListSortMenu">
+        <Dropdown t-if="this.hasOptions" menuClass="'o_ml_list_sort_menu'">
+            <button
+                type="button"
+                class="btn btn-secondary o_ml_list_sort_toggle d-print-none"
+                aria-label="Sort records"
+                t-att-title="this.activeLabel"
+            >
+                <i class="oi" data-icon="swap_vert" aria-hidden="true"/>
+                <span class="o_ml_list_sort_label" t-out="this.activeLabel"/>
+                <i
+                    t-if="this.activeDirectionIcon"
+                    class="oi o_ml_list_sort_dir"
+                    t-att-data-icon="this.activeDirectionIcon"
+                    aria-hidden="true"
+                />
+            </button>
+            <t t-set-slot="content">
+                <DropdownItem
+                    t-foreach="this.presets"
+                    t-as="item"
+                    t-key="item.key"
+                    class="{ 'o_ml_list_sort_item': true, 'selected': this.isItemActive(item) }"
+                    attrs="{ 'data-sort-key': item.key }"
+                    onSelected="() => this.selectItem(item)"
+                >
+                    <span class="o_ml_list_sort_item_label" t-out="item.label"/>
+                    <i
+                        t-if="this.getItemIcon(item)"
+                        class="oi o_ml_list_sort_item_icon"
+                        t-att-data-icon="this.getItemIcon(item)"
+                        aria-hidden="true"
+                    />
+                </DropdownItem>
+                <div
+                    t-if="this.presets.length and this.columnOptions.length"
+                    role="separator"
+                    class="dropdown-divider"
+                />
+                <DropdownItem
+                    t-foreach="this.columnOptions"
+                    t-as="item"
+                    t-key="item.key"
+                    class="{ 'o_ml_list_sort_item': true, 'selected': this.isItemActive(item) }"
+                    attrs="{ 'data-sort-key': item.key }"
+                    onSelected="() => this.selectItem(item)"
+                >
+                    <span class="o_ml_list_sort_item_label" t-out="item.label"/>
+                    <i
+                        t-if="this.getItemIcon(item)"
+                        class="oi o_ml_list_sort_item_icon"
+                        t-att-data-icon="this.getItemIcon(item)"
+                        aria-hidden="true"
+                    />
+                </DropdownItem>
+            </t>
+        </Dropdown>
+    </t>
+
+    <t t-name="sol_theme.ListSortNavigation" t-inherit="web.ListView" t-inherit-mode="extension">
+        <xpath expr="//t[@t-set-slot='control-panel-navigation-additional']/t[1]" position="before">
+            <ListSortMenu
+                t-if="!this.hasSelectedRecords and this.model.isReady()"
+                orderBy="this.model.root.orderBy"
+                fields="this.props.fields"
+                columns="this.archInfo.columns"
+                context="this.props.context"
+                originalDefaultOrder="this.archInfo.defaultOrder"
+                onApplyOrder.bind="this.applyListSort"
+            />
+        </xpath>
+    </t>
+</templates>
