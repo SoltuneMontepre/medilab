@@ -748,7 +748,7 @@ class SaleOrder(models.Model, SaleOrderBase):
         tested = lines.filtered(lambda line: int(line.product_uom_qty) >= position)
         packages = tested.product_id.product_tmpl_id.sudo().service_package_id
         regulation = packages.regulation_id
-        if len(regulation) != 1 or not all(packages.mapped("regulation_id")):
+        if len(regulation) != 1 or any(not package.regulation_id for package in packages):
             return regulation.browse()
         try:
             regulation._check_selectable(sample_type)

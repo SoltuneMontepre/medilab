@@ -28,7 +28,7 @@ def migrate(cr, _version):
                              SELECT 1
                                FROM medilab_service_package_line line
                               WHERE line.package_id = package.id
-                                AND NOT EXISTS (
+                                AND (NOT EXISTS (
                                     SELECT 1
                                       FROM medilab_regulation_limit regulation_limit
                                      WHERE regulation_limit.regulation_id = regulation.id
@@ -42,7 +42,7 @@ def migrate(cr, _version):
                                      WHERE way.active
                                        AND applicability.parameter_id = line.parameter_id
                                        AND applicability.sample_type_id = sample_type.id
-                                )
+                                ))
                        )
                   )
                 ORDER BY regulation.code

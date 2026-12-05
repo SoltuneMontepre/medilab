@@ -1,4 +1,5 @@
 from odoo.exceptions import UserError
+from odoo.fields import Command
 from odoo.tests import tagged
 
 from .order_case import OrderCase
@@ -143,6 +144,20 @@ class TestOrderPackage(OrderCase):
         order._assign_samples()
 
         self.assertEqual(order.sample_ids.regulation_id, self.package.regulation_id)
+
+    def test_a_sample_shared_with_a_package_without_a_regulation_takes_none(self):
+        unregulated = self.create_package((self.parameter, 1), code="PKG-NONE", sample_type=self.sample_type)
+        # Only a package an upgrade could not give a regulation has none, as the field is required.
+        self.env.cr.execute("UPDATE medilab_service_package SET regulation_id = NULL WHERE id = %s", [unregulated.id])
+        unregulated.invalidate_recordset(["regulation_id"])
+        product = self.env[MODEL_PRODUCT_TEMPLATE].search([("service_package_id", "=", unregulated.id)])
+        order = self.make_order([(self.package_product, 1)])
+        order.order_line = [Command.create({"product_id": product.product_variant_ids.id, "product_uom_qty": 1})]
+        order._catalog_lines().sample_type_id = self.sample_type
+
+        order._assign_samples()
+
+        self.assertFalse(order.sample_ids.regulation_id)
 
     def test_a_package_keeps_at_least_one_parameter(self):
         order = self.cart()

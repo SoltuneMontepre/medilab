@@ -64,6 +64,10 @@ class TestLegalRecordFile(TransactionCase):
         record.with_context(medilab_document_checksum=True).write({"document_checksum": "incorrect"})
 
         self.assertEqual(record.document_checksum, checksum)
+        created = record.with_context(default_document_checksum="incorrect").create(
+            {"code": "QCVN TEST-DEFAULT", "name": "Defaulted checksum"}
+        )
+        self.assertFalse(created.document_checksum)
 
     def test_replacing_the_pdf_under_the_same_name_is_noted_in_the_history(self):
         for record in self.records:

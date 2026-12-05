@@ -43,7 +43,8 @@ class LegalRecordFileMixin(models.AbstractModel, LegalRecordFileMixinBase):
     def create(self, vals_list):
         vals_list = [_without_checksum(vals) for vals in vals_list]
         records = super().create(vals_list)
-        records.filtered("document_file")._note_document_checksum()
+        # Also clears a checksum a context default gave a record saved without its file.
+        records._note_document_checksum()
         return records
 
     def write(self, vals):
