@@ -811,7 +811,8 @@ def page_xml(key, title, nodes, lines, positions, np):
         waypoints = "".join(f'<mxPoint x="{x}" y="{y}"/>' for x, y in path[1:-1])
         cells.append(f'<mxCell id="{identifier}" style="startArrow={MARKERS[line["card_a"]]};'
                      f'endArrow={MARKERS[line["card_b"]]};startFill=0;endFill=0;startSize=10;endSize=10;html=1;'
-                     f'rounded=0;strokeColor={LINE};{anchors}" edge="1" parent="1" source={quoteattr(line["a"])} '
+                     f'rounded=0;strokeColor={LINE};jumpStyle=arc;jumpSize=6;{anchors}" edge="1" '
+                     f'parent="1" source={quoteattr(line["a"])} '
                      f'target={quoteattr(line["b"])}><mxGeometry relative="1" as="geometry">'
                      + (f'<Array as="points">{waypoints}</Array>' if waypoints else "") + '</mxGeometry></mxCell>')
         if i in labels:

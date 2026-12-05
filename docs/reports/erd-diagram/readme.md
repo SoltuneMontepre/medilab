@@ -66,8 +66,8 @@ The diagrams are black and white and carry no legend; this section is their key.
 - A line is a relationship, labelled with the verb of the conceptual model. The verb reads from `End 1` to `End 2` of
   its row in [Relationships](#relationships); the line does not show the direction.
 - Every line runs horizontally or vertically and bends at a right angle at most twice. Lines never run on top of each
-  other; where two cross, they are two relationships and do not join. In the overview, no line crosses another next to
-  its symbol, and parallel lines keep a free track between them.
+  other; where two cross, an arc marks that they are two relationships and do not join. In the overview, no line crosses
+  another next to its symbol, and parallel lines keep a free track between them.
 - The symbol at each end of a line is the number of entities at that end for one entity at the other end. The mark
   nearer the entity is the largest number, the mark nearer the middle of the line the smallest:
 
