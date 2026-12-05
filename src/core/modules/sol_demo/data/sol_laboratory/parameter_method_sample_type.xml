@@ -582,6 +582,19 @@
         <field name="is_default" eval="True" />
     </record>
     <record
+        id="demo_parameter_method_sample_type_arsenic_subcontracted_domestic_water"
+        model="medilab.parameter.method.sample.type"
+    >
+        <field name="parameter_id" ref="demo_test_parameter_arsenic" />
+        <field name="parameter_method_id" ref="demo_parameter_method_arsenic_subcontracted" />
+        <field name="sample_type_id" ref="demo_sample_type_domestic_water" />
+        <field name="unit_id" ref="demo_measurement_unit_ug_l" />
+        <field name="lod">1</field>
+        <field name="loq">3</field>
+        <field name="result_decimals">1</field>
+        <field name="is_default" eval="True" />
+    </record>
+    <record
         id="demo_parameter_method_sample_type_arsenic_icpoes_food_cabbage"
         model="medilab.parameter.method.sample.type"
     >

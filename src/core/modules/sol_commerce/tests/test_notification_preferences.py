@@ -33,9 +33,9 @@ class TestNotificationPreferences(InvoicingCase):
     def channels(self, partner, event):
         return self.env["mail.message"]._channels_for(partner, event)
 
-    def test_a_new_customer_is_notified_by_email_without_configuring_anything(self):
+    def test_a_new_customer_is_notified_by_email_and_in_the_portal_without_configuring_anything(self):
         for event in (self.updated, self.released):
-            self.assertEqual(self.channels(self.hoa, event), {CHANNEL_EMAIL})
+            self.assertEqual(self.channels(self.hoa, event), {CHANNEL_EMAIL, CHANNEL_POPUP})
 
     def test_a_changed_preference_applies_to_the_next_notification_only(self):
         order = self.order.sudo()

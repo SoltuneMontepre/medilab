@@ -37,6 +37,7 @@ REQUEST_STATUS_TO_CUSTOMER = {
     "awaiting_approval": STATUS_TESTING,
     "completed": STATUS_TESTING,
     "reported": STATUS_COMPLETED,
+    "delivered": STATUS_COMPLETED,
     "cancelled": STATUS_CANCELLED,
 }
 

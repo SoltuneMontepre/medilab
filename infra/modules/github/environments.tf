@@ -9,7 +9,7 @@ resource "github_repository_environment" "this" {
 
   repository          = var.repository_name
   environment         = each.key
-  can_admins_bypass   = false
+  can_admins_bypass   = each.value.admins_bypass
   prevent_self_review = false
 
   dynamic "reviewers" {

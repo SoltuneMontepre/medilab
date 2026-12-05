@@ -32,7 +32,8 @@ class ProductTemplate(models.Model, ProductTemplateBase):
         parameter_id = fields.Many2one(MODEL_TEST_PARAMETER, ondelete="restrict", index=True)
         # The service package this product sells; empty for a parameter.
         service_package_id = fields.Many2one(MODEL_SERVICE_PACKAGE, ondelete="restrict", index=True)
-        # The sample types every parameter the product sells can be ordered on.
+        # The sample types the product can be ordered on: those a parameter has a way of testing for, or those a
+        # package's regulation limits every one of its parameters on.
         orderable_sample_type_ids = fields.Many2many(
             MODEL_SAMPLE_TYPE,
             string="Orderable Sample Types",
@@ -53,14 +54,20 @@ class ProductTemplate(models.Model, ProductTemplateBase):
 
     def _sold_parameters(self):
         """The parameter a parameter product sells, or the parameters a package product includes; none without a
-        product. A customer is sold only the parameters of a package they can order."""
+        product. A customer is sold only the parameters of a package they can order on one of its sample types."""
         if not self:
             return self.env[MODEL_TEST_PARAMETER]
         self.ensure_one()
         template = self.sudo()
+        package = template.service_package_id
         if template.parameter_id or not self.env.user.share:
-            return template.parameter_id or template.service_package_id.line_ids.parameter_id
-        return template.service_package_id.line_ids.parameter_id.filtered(lambda parameter: parameter._orderable_on_any())
+            return template.parameter_id or package.line_ids.parameter_id
+        return package.line_ids.parameter_id.filtered(
+            lambda parameter: any(
+                not parameter._order_refusal(sample_type) and parameter._offered_ways(sample_type)
+                for sample_type in package.sample_type_ids
+            )
+        )
 
     def _customer_can_order(self):
         """Whether the current user may order the product: Sales always, a customer when it can be ordered on a sample
@@ -69,14 +76,17 @@ class ProductTemplate(models.Model, ProductTemplateBase):
         return not self.env.user.share or bool(self._orderable_sample_types())
 
     def _orderable_sample_types(self, partner=None):
-        """The sample types every parameter the product sells can be ordered on, with a way of testing offered to the
-        partner."""
+        """The sample types the product can be ordered on, with a way of testing offered to the partner for every
+        parameter it sells: a parameter's own sample types, or for a package those its regulation limits every one of
+        its parameters on, and none while that regulation is not in force."""
         parameters = self._sold_parameters()
         if not parameters:
             return self.env[MODEL_SAMPLE_TYPE]
-        candidates = parameters[0].sample_type_ids
-        for parameter in parameters[1:]:
-            candidates &= parameter.sample_type_ids
+        package = self.sudo().service_package_id
+        if package:
+            candidates = package.sample_type_ids.browse() if package._regulation_refusal() else package.sample_type_ids
+        else:
+            candidates = parameters.sample_type_ids
         return candidates.filtered(
             lambda sample_type: (
                 not any(
@@ -86,7 +96,11 @@ class ProductTemplate(models.Model, ProductTemplateBase):
             )
         ).sorted("name")
 
-    @api.depends("parameter_id.sample_type_ids", "service_package_id.line_ids.parameter_id.sample_type_ids")
+    @api.depends(
+        "parameter_id.sample_type_ids",
+        "service_package_id.sample_type_ids",
+        "service_package_id.line_ids.parameter_id.sample_type_ids",
+    )
     def _compute_orderable_sample_type_ids(self):
         for template in self:
             template.orderable_sample_type_ids = template._orderable_sample_types()
@@ -100,7 +114,7 @@ class ProductTemplate(models.Model, ProductTemplateBase):
             .sudo()
             .search(
                 Domain("parameter_id.sample_type_ids", "in", wanted.ids)
-                | Domain("service_package_id.line_ids.parameter_id.sample_type_ids", "in", wanted.ids)
+                | Domain("service_package_id.sample_type_ids", "in", wanted.ids)
             )
         )
         orderable = candidates.filtered(lambda template: bool(template._orderable_sample_types() & wanted))
@@ -145,8 +159,13 @@ class ProductTemplate(models.Model, ProductTemplateBase):
         )
 
     def _sync_package_product(self, package):
-        """Keep the package's product aligned with the package price."""
-        offered = package.active and package._is_priced_on(fields.Date.context_today(self))
+        """Keep the package's product aligned with the package price; a package is sold only while its regulation is in
+        force."""
+        offered = (
+            package.active
+            and package._is_priced_on(fields.Date.context_today(self))
+            and not package._regulation_refusal()
+        )
         self._sync_catalog_product(package, "service_package_id", package.name, package.list_price, offered)
 
     def _sync_catalog_product(self, owner, field_name, name, list_price, offered):
@@ -200,7 +219,7 @@ class ProductTemplate(models.Model, ProductTemplateBase):
             domain &= Domain("list_price", "<=", float(price_max))
         if sample_type:
             domain &= Domain("parameter_id.sample_type_ids", "child_of", sample_type.id) | Domain(
-                "service_package_id.line_ids.parameter_id.sample_type_ids", "child_of", sample_type.id
+                "service_package_id.sample_type_ids", "child_of", sample_type.id
             )
         if group:
             domain &= Domain("parameter_id.group_ids", "child_of", group.id) | Domain(
@@ -210,7 +229,7 @@ class ProductTemplate(models.Model, ProductTemplateBase):
 
     def _catalog_offer(self):
         """What the catalog shows of the product: its name and today's price, the day the price next changes and the
-        price from then, and for a package its parameters; for a parameter its sample types. A customer sees only the
+        price from then, and for a package its parameters and its regulation; for a parameter its sample types. A customer sees only the
         parameters of a package they can order, priced as their sum, and the sample types they can order it on."""
         self.ensure_one()
         today = fields.Date.context_today(self)
@@ -230,33 +249,19 @@ class ProductTemplate(models.Model, ProductTemplateBase):
         if lines != package.line_ids:
             price = sum(line.parameter_id.price_ids[:1].list_price * line.quantity for line in lines)
             upcoming = upcoming.browse()
-        sample_types = self._orderable_sample_types() if self.env.user.share else self.parameter_id.sample_type_ids
+        if self.env.user.share or package:
+            sample_types = self._orderable_sample_types()
+        else:
+            sample_types = self.parameter_id.sample_type_ids
         return {
             "name": (package or self.parameter_id).name,
             "price": price,
             "next_date": upcoming.valid_from,
             "next_price": priced._price_on(upcoming.valid_from) if upcoming else 0,
             "lines": lines,
-            "sample_types": ", ".join(name or "" for name in sample_types.mapped("name")) if not package else "",
+            "regulation": package.regulation_id.code,
+            "sample_types": ", ".join(name or "" for name in sample_types.mapped("name")),
         }
-
-    def _package_extras(self):
-        """The parameter products on sale that can be added to the package, by name: those that can be ordered on a
-        sample type every parameter of the package can be ordered on."""
-        self.ensure_one()
-        extras = self.sudo().search(
-            Domain("sale_ok", "=", True)
-            & Domain("parameter_id", "!=", False)
-            & Domain("parameter_id", "not in", self.service_package_id.line_ids.parameter_id.ids),
-            order="name",
-        )
-        shared = self._orderable_sample_types()
-        return extras.filtered(
-            lambda extra: any(
-                not extra.parameter_id._order_refusal(sample_type) and extra.parameter_id._offered_ways(sample_type)
-                for sample_type in shared
-            )
-        )
 
     @api.model
     def catalog_filters(self):

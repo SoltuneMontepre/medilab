@@ -30,4 +30,30 @@ describe("F-40 Subcontractor results", () => {
       }),
     );
   });
+
+  it("TC-F40-04 tells the subcontractor's person in the bell that a dispatch is sent, and opens the dispatch", () => {
+    sentDispatch().then(({ test, dispatch }) => {
+      const title = `Dispatch sent – ${dispatch.code}`;
+
+      step("The subcontractor's person finds the sent dispatch in the portal bell");
+      cy.signInAs("subcontractor");
+      cy.visit("/my");
+      cy.get(".o_medilab_notification_bell .o_medilab_notification_count").should("be.visible");
+      cy.get(".o_medilab_notification_bell > a").click();
+      cy.contains(".o_medilab_notification_menu a", title).should("be.visible").click();
+
+      step("The notice opens the dispatch's page");
+      cy.location("pathname").should("eq", `/my/dispatches/${dispatch.id}`);
+      cy.contains("tr", test.code).should("contain", "Lead (Pb)");
+
+      step("The notice names the dispatch and its tests, never the sample's customer");
+      cy.visit("/my/notifications");
+      cy.contains("#portal-notifications a", title).click();
+      cy.get("#notification-body")
+        .should("contain", dispatch.code)
+        .and("contain", "1 sample test")
+        .and("not.contain", test.customerName)
+        .and("not.contain", test.sampleName);
+    });
+  });
 });

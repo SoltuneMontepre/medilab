@@ -1,4 +1,4 @@
-// The package page counts the chosen parameters and totals their prices as the customer ticks, adds or changes the
+// The package page counts the chosen parameters and totals their prices as the customer ticks or changes the
 // quantity, so the price is shown before the package goes into the cart.
 import { showAmount } from "@sol_commerce/orders/money";
 
@@ -13,25 +13,6 @@ function refresh(page) {
     }
 }
 
-function addParameter(page) {
-    const select = page.querySelector(".o_medilab_package_extra");
-    const option = select.selectedOptions[0];
-    if (!option?.value) {
-        return;
-    }
-    const row = page.querySelector(".o_medilab_package_row_template").content.firstElementChild.cloneNode(true);
-    const input = row.querySelector("input");
-    input.value = option.value;
-    input.dataset.price = option.dataset.price;
-    input.setAttribute("aria-label", option.textContent);
-    row.querySelector(".o_medilab_package_name").textContent = option.textContent;
-    showAmount(row.querySelector(".o_medilab_package_price"), Number(option.dataset.price));
-    page.querySelector(".o_medilab_package_parts").append(row);
-    option.remove();
-    select.value = "";
-    refresh(page);
-}
-
 function start() {
     const page = document.querySelector(".o_medilab_package_page");
     if (!page) {
@@ -39,7 +20,6 @@ function start() {
     }
     page.addEventListener("change", () => refresh(page));
     page.addEventListener("input", () => refresh(page));
-    page.querySelector(".o_medilab_package_add")?.addEventListener("click", () => addParameter(page));
     refresh(page);
 }
 

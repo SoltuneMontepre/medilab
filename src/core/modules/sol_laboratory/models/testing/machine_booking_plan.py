@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING
 
 from odoo import api, models
+from odoo.exceptions import UserError
 from odoo.fields import Domain
 
 from odoo.addons.sol_laboratory.constants.models import (
@@ -86,6 +87,8 @@ class MachineBookingPlan(models.Model, MachineBookingPlanBase):
                     ("id", "not in", not_free.ids),
                 ]
             ).tester_not_free = False
+            reserved = self._reserve_planned(ordered)
+            moved -= reserved
             tests |= (
                 self.sudo()
                 .search([("department_id", "=", department.id), ("status", "in", ACTIVE_STATUSES)])
@@ -96,6 +99,21 @@ class MachineBookingPlan(models.Model, MachineBookingPlanBase):
             self._revise(department)
             self._queue_combining(department)
         tests._refresh_risk()
+
+    @api.model
+    def _reserve_planned(self, bookings):
+        """Reserve the slots the plan found for tests that have their tester: a free slot by the due date needs no head's
+        approval. Each is reserved on its own, so one that cannot be leaves the others reserved and stays proposed.
+        Returns the bookings reserved."""
+        reserved = self.browse()
+        for booking in bookings.filtered(lambda item: item.person_id and item.starts_at and not item.is_pinned):
+            try:
+                with self.env.cr.savepoint():
+                    booking.sudo().with_context(planned_reservation=True).action_approve()
+            except UserError:
+                continue
+            reserved |= booking
+        return reserved
 
     @api.model
     def _flag_no_slot(self, test, person, department, found):

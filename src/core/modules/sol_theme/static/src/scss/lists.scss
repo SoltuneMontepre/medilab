@@ -503,3 +503,57 @@
         background: transparent !important;
     }
 }
+
+.o_ml_list_sort_toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    max-width: 14rem;
+    white-space: nowrap;
+
+    .o_ml_list_sort_label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .o_ml_list_sort_dir {
+        font-size: 0.9em;
+        opacity: 0.8;
+    }
+}
+
+.o_ml_list_sort_menu {
+    min-width: 13rem;
+    max-height: 22rem;
+    overflow-y: auto;
+
+    .o_ml_list_sort_item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+
+        &.selected {
+            background-color: $ml-primary-light;
+            color: $ml-primary-dark;
+            font-weight: 600;
+        }
+    }
+
+    .o_ml_list_sort_item_label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .o_ml_list_sort_item_icon {
+        flex-shrink: 0;
+        font-size: 0.95em;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .o_ml_list_sort_toggle {
+        max-width: 10rem;
+    }
+}

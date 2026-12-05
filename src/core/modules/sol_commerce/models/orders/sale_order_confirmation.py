@@ -96,7 +96,8 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
                 ("in_progress", "Processing"),
                 ("payment_hold", "Waiting for full payment"),
                 ("ready", "Ready"),
-                ("reported", "Sent"),
+                ("reported", "Issued"),
+                ("delivered", "Sent"),
             ],
             string="Result",
             compute="_compute_show_unpaid_warning",
@@ -225,8 +226,8 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
         """Where the confirmed order's test result stands, from its test request; `hold` is its collection hold."""
         self.ensure_one()
         test_status = self.sudo().test_request_id.status
-        if test_status == "reported":
-            return "reported"
+        if test_status in ("reported", "delivered"):
+            return test_status
         if test_status == "completed":
             return "payment_hold" if self._withholds_report() else "ready"
         if test_status in ("testing", "awaiting_approval"):
@@ -235,13 +236,18 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
             return "samples_received"
         return "collection_hold" if hold else "awaiting_samples"
 
-    @api.depends("test_request_id.status", "test_request_id.sample_ids.status")
+    # A sample handed over short waits for another collection of the rest.
+    @api.depends(
+        "test_request_id.status", "test_request_id.sample_ids.status", "test_request_id.sample_ids.missing_count"
+    )
     def _compute_expects_samples(self):
         for order in self:
             request = order.test_request_id
             order.expects_samples = bool(request) and (
                 request.status in AWAITING_SAMPLE_STATUSES
-                or any(sample.status in ("expected", "collecting") for sample in request.sample_ids)
+                or any(
+                    sample.status in ("expected", "collecting") or sample.missing_count for sample in request.sample_ids
+                )
             )
 
     def _can_collect_samples(self):

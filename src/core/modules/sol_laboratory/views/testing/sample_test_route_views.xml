@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_sample_test_route_form" model="ir.ui.view">
+        <field name="name">medilab.sample.test.route.form</field>
+        <field name="model">medilab.sample.test.route</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="test_id" />
+                    <field name="parameter_id" invisible="1" />
+                    <field name="parameter_method_id" options="{'no_create': True}" />
+                    <field name="department_id" invisible="not department_id" />
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Route" class="btn-primary" />
+                    <button special="cancel" string="Discard" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

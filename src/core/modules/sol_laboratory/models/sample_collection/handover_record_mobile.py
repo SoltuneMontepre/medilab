@@ -13,6 +13,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERSON,
     MODEL_SAMPLE,
 )
+from odoo.addons.sol_laboratory.models.sample_collection.sample_handover_shortfall import AWAITING_HANDOVER_STATUSES
 from odoo.addons.sol_laboratory.services.laboratory_api import api_datetime
 from odoo.addons.sol_laboratory.services.laboratory_file_error import LaboratoryFileError
 from odoo.addons.sol_laboratory.services.mobile_documents import not_found
@@ -62,8 +63,8 @@ class HandoverRecordMobile(models.Model, HandoverRecordMobileBase):
         ]
 
     def _mobile_detail(self):
-        """The record with the samples it lists and what was handed over of each, the phone it was signed on and
-        whether the person may have the customer sign it now."""
+        """The record with the samples it lists and what was handed over of each, the phone or the browser it was signed
+        on and whether the person may have the customer sign it now."""
         self.ensure_one()
         customer_visible = self.env[MODEL_SAMPLE]._customer_visible()
         conditions = dict(self.sample_ids._fields["condition"]._description_selection(self.env))
@@ -73,7 +74,7 @@ class HandoverRecordMobile(models.Model, HandoverRecordMobileBase):
         return {
             **self._mobile_values()[0],
             "received_by": named.received_by_id.name or "",
-            "signed_device": named.signed_device_id.name or "",
+            "signed_device": named.signed_device_id.name or named.signed_browser or "",
             "samples": [line._mobile_values(customer_visible, conditions, states) for line in self.sample_ids],
             "can_record": self.status == "draft" and bool(self._filtered_access("write")),
             "can_sign": self.status == "draft"
@@ -101,7 +102,7 @@ class HandoverRecordMobile(models.Model, HandoverRecordMobileBase):
         sample = self.env[MODEL_SAMPLE].sudo().browse(sample_id).exists()
         if not sample or sample.request_id != self.sudo().request_id:
             raise not_found(self.env)
-        if sample.status not in ("expected", "collecting"):
+        if not (sample.status in AWAITING_HANDOVER_STATUSES or sample.missing_count):
             raise UserError(self.env._("%s is no longer waiting to be handed over.", sample.code))
         condition = values["condition"]
         if condition != "good" and not (values.get("condition_note") or "").strip():

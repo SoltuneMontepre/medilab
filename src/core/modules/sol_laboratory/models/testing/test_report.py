@@ -10,11 +10,9 @@ from odoo.addons.sol_laboratory.constants.jobs import TEST_REPORT_PREPARE_JOB
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_CUSTOMER,
     MODEL_DIGITAL_SIGNING_MIXIN,
-    MODEL_DOCUMENT_LOCK,
     MODEL_LOCK_MIXIN,
     MODEL_MAIL_MESSAGE,
     MODEL_PERMISSION_MIXIN,
-    MODEL_PERSON,
     MODEL_QUALITY_REGISTRATION,
     MODEL_SCHEDULED_JOB,
     MODEL_SIGNATURE,
@@ -23,7 +21,8 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_REQUEST,
     MODEL_TEST_RESULT,
 )
-from odoo.addons.sol_laboratory.constants.notifications import EVENT_TEST_REPORT_DELIVERED, EVENT_TEST_REPORT_ISSUED
+from odoo.addons.sol_laboratory.constants.notifications import EVENT_TEST_REPORT_ISSUED
+from odoo.addons.sol_laboratory.constants.portal import TEST_REPORTS_PAGE
 from odoo.addons.sol_laboratory.constants.report_templates import (
     CANDIDATE_PRINT_CONTEXT,
     REPORT_NUMBER_LABEL,
@@ -45,7 +44,9 @@ SIGNING_ACTION = "sign"
 # The statuses of a report the lab head can still sign.
 OPEN_STATUSES = ("draft", "signing")
 # The statuses of a report that was issued; its PDF never changes.
-ISSUED_STATUSES = ("issued", "replaced")
+ISSUED_STATUSES = ("issued", "delivered", "replaced")
+# The statuses of the issued report its customer currently has, sent to them or not.
+CURRENT_STATUSES = ("issued", "delivered")
 # Samples left off the report: they have no results to report.
 UNREPORTED_SAMPLE_STATUSES = ("cancelled", "rejected")
 
@@ -78,13 +79,15 @@ class TestReport(models.Model, TestReportBase):
         version = fields.Integer(required=True, default=1, readonly=True, copy=False)
         # The version this report replaces; empty for version 1.
         replaces_id = fields.Many2one(MODEL_TEST_REPORT, readonly=True, copy=False, ondelete="restrict")
-        # Where the report is in its signing: approved but waiting for its digitally signed PDF while pending.
+        # Where the report is in its signing and delivery: approved but waiting for its digitally signed PDF while
+        # pending, and sent to the customer once its delivery is recorded.
         status = fields.Selection(
             [
                 ("draft", "Draft"),
                 ("signing", "Signing"),
                 ("pending_signing", "Pending Digital Signing"),
                 ("issued", "Issued"),
+                ("delivered", "Sent to Customer"),
                 ("replaced", "Replaced"),
             ],
             required=True,
@@ -107,12 +110,6 @@ class TestReport(models.Model, TestReportBase):
         delivery_note = fields.Text(related="request_id.delivery_note")
         # The contact who receives the report: the request's recipient, or else the customer.
         recipient_id = fields.Many2one("res.partner", string="Recipient", compute="_compute_recipient_id")
-        # When the report was delivered to the customer.
-        delivered_at = fields.Datetime(readonly=True, copy=False)
-        # Person who recorded the delivery.
-        delivered_by_id = fields.Many2one(
-            MODEL_PERSON, string="Delivered By", readonly=True, copy=False, ondelete="restrict"
-        )
         # Samples of the request, whose untested material the customer may take back when collecting the report.
         sample_ids = fields.One2many(
             related="request_id.sample_ids", string="Samples", groups="sol_laboratory.group_permission_sample_read_all"
@@ -190,42 +187,6 @@ class TestReport(models.Model, TestReportBase):
         )
         return result
 
-    def action_record_delivery(self):
-        self._check_permission("deliver")
-        # Sending the report by email is a long operation; a second click is refused while it runs.
-        with self.env[MODEL_DOCUMENT_LOCK]._operation(self):
-            self._record_delivery()
-
-    def _record_delivery(self):
-        person = self.env[MODEL_PERSON]._current()
-        if not person:
-            raise UserError(self.env._("Only a person can record a delivery."))
-        reports = self.sudo()
-        for report in reports:
-            if report.status != "issued" or report.delivered_at:
-                raise UserError(
-                    self.env._("Only an issued report not delivered yet can be delivered: %s", report.display_name)
-                )
-            if not report.attachment_id:
-                raise UserError(
-                    self.env._("The PDF of %s waits for its digital signature; deliver it once signed.", report.code)
-                )
-            recipient = report.recipient_id
-            if report.delivery_method == "email" and (not recipient.email or recipient.email_bounced):
-                raise UserError(self.env._("%s has no email address to send the report to.", recipient.display_name))
-        reports.write({"delivered_at": fields.Datetime.now(), "delivered_by_id": person.id})
-        for report in reports.filtered(lambda report: report.delivery_method == "email"):
-            recipient = report.recipient_id
-            self.env[MODEL_MAIL_MESSAGE].raise_event(
-                EVENT_TEST_REPORT_DELIVERED,
-                report,
-                f"test_report:{report.id}:delivered",
-                lambda env, report=report: env._("Test report %s is attached.", report.code),
-                subject=report.code,
-                partners=recipient,
-                attachments=report.attachment_id,
-            )
-
     def action_download(self):
         self.ensure_one()
         return {
@@ -268,11 +229,13 @@ class TestReport(models.Model, TestReportBase):
         return "deliver"
 
     def _change_request_open(self):
-        # One replacement at a time: the issued report takes no new change request while its replacement is open.
-        return self.status == "issued" and not self.sudo().search_count([("replaces_id", "=", self.id)], limit=1)
+        # One replacement at a time: the current report takes no new change request while its replacement is open.
+        return self.status in CURRENT_STATUSES and not self.sudo().search_count(
+            [("replaces_id", "=", self.id)], limit=1
+        )
 
     def _new_version(self, change_request):
-        """Create the issued report's next version, a draft the lab head signs; the issued report stays issued, and
+        """Create the current report's next version, a draft the lab head signs; the current report stays as it is, and
         offered in the portal, until that version is issued."""
         self.ensure_one()
         report = self.sudo()
@@ -323,9 +286,14 @@ class TestReport(models.Model, TestReportBase):
 
     @api.model
     def _portal_domain(self, user):
-        """The issued reports of the portal user's customer; a replaced version is no longer offered."""
+        """The current reports of the portal user's customer, sent to them or not; a replaced version is no longer
+        offered."""
         customer = self.env[MODEL_CUSTOMER]._of_user(user)
-        return Domain("status", "=", "issued") & Domain("request_id.customer_id", "=", customer.id)
+        return Domain("status", "in", CURRENT_STATUSES) & Domain("request_id.customer_id", "=", customer.id)
+
+    def _portal_notice_url(self):
+        """A notice about a report opens the customer's test reports, where it is downloaded."""
+        return TEST_REPORTS_PAGE
 
     def _print_langs(self):
         return PRINT_LANGS[self.language or ""]

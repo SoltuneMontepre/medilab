@@ -238,9 +238,21 @@ describe("WF-05 Outsourced testing", () => {
       cy.readRecord(result, ["status"]).its("status").should("eq", "rejected");
       cy.readRecord(test, ["status"]).its("status").should("eq", "outsourced");
 
+      step("The subcontractor chooses the rejection in the bell, which opens its dispatch");
+      callAs(ADMINISTRATOR, "mail.notification", "search_read", [[["mail_message_id.notification_key", "=", `test_result:${result.id}:rejected`]]], {
+        fields: ["id"],
+      }).then(([notice]) => {
+        cy.signInAs("subcontractor");
+        cy.visit("/my");
+        cy.get(".o_medilab_notification_bell > a").click();
+        cy.get(`#bell-notification-${notice.id}`).should("have.class", "fw-semibold").click();
+        cy.location("pathname").should("eq", `/my/dispatches/${dispatch.id}`);
+        cy.get(".o_medilab_notification_bell > a").click();
+        cy.get(`#bell-notification-${notice.id}`).should("not.have.class", "fw-semibold");
+        cy.get(".o_medilab_notification_bell > a").click();
+      });
+
       step("The subcontractor sees the rejection and enters a new result");
-      cy.signInAs("subcontractor");
-      cy.visit(`/my/dispatches/${dispatch.id}`);
       cy.contains("tr", test.code).should("contain", "Rejected: 4.2").and("contain", reason);
       cy.contains("tr", test.code).within(() => {
         cy.get("input[name=value]").type("4.4");

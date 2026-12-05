@@ -52,17 +52,9 @@ class TestPortalAmounts(PortalCase):
     def test_the_package_page_gives_its_script_amounts_in_the_server_format(self):
         tree = self.tree(f"/catalog/packages/{self.package_product.id}")
 
-        for path in (
-            "//*[contains(@class, 'o_medilab_package_total')]",
-            (
-                "//template[contains(@class, 'o_medilab_package_row_template')]"
-                "//td[contains(@class, 'o_medilab_package_price')]"
-            ),
-        ):
-            with self.subTest(path=path):
-                (amount,) = self.find(tree, path)
-                self.assertTrue(self.find(amount, ".//span[@class='oe_currency_value']"))
-                self.assertIn(self.env.company.currency_id.symbol, amount.text_content())
+        (amount,) = self.find(tree, "//*[contains(@class, 'o_medilab_package_total')]")
+        self.assertTrue(self.find(amount, ".//span[@class='oe_currency_value']"))
+        self.assertIn(self.env.company.currency_id.symbol, amount.text_content())
 
     def test_the_quotation_page(self):
         order = self.sent_order()

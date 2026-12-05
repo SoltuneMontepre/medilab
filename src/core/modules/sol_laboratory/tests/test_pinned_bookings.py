@@ -5,12 +5,13 @@ from freezegun import freeze_time
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
+from .plan_proposals import PlanProposesOnly
 from .plan_revision_case import AFTERNOON, EVENING, RUN, THURSDAY, TUESDAY, WEDNESDAY, PlanRevisionCase
 
 
 @freeze_time(TUESDAY)
 @tagged("post_install", "-at_install")
-class TestPinnedBookings(PlanRevisionCase):
+class TestPinnedBookings(PlanProposesOnly, PlanRevisionCase):
     """A booking the head moves by hand is pinned, so a plan revision never moves it."""
 
     def test_a_booking_is_pinned_when_the_head_moves_it_and_not_when_its_tester_does(self):

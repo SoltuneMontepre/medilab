@@ -647,9 +647,9 @@ sequenceDiagram
     D-->>-M: Confirm issued
     M-->>-C: Notify report issued
     S->>+M: Record physical or email delivery
-    M->>+D: Save delivery timestamp
+    M->>+D: Save delivery timestamp and mark report Sent to Customer
     D-->>-M: Confirm saved
-    M-->>-S: Close delivery task
+    M-->>-S: Show report sent to customer
     C->>+M: Download signed PKQ report
     M->>+D: Verify order paid in full or allow_credit
     D-->>-M: Return payment clearance
@@ -903,7 +903,7 @@ sequenceDiagram
     S->>+M: Send dispatch with courier or tracking number
     M->>+D: Mark Sent with sent_date and expected_date
     D-->>-M: Confirm sent
-    M-->>-Sub: Show dispatch on /my/dispatches without customer name
+    M-->>-Sub: Notify dispatch sent and show it on /my/dispatches without customer name
     Sub->>+M: Confirm receipt of samples
     M->>+D: Save dispatch as Received
     D-->>-M: Confirm received

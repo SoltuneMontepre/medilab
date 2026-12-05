@@ -4,6 +4,7 @@ from freezegun import freeze_time
 
 from odoo.tests import tagged
 
+from .plan_proposals import PlanProposesOnly
 from .scheduling_case import MONDAY, SchedulingCase
 from odoo.addons.sol_laboratory.constants.feasibility import (
     IMPACT_INFEASIBLE,
@@ -20,7 +21,7 @@ RUN = timedelta(minutes=45)
 
 @freeze_time(MONDAY - timedelta(hours=1))
 @tagged("post_install", "-at_install")
-class TestPriorityImpact(SchedulingCase):
+class TestPriorityImpact(PlanProposesOnly, SchedulingCase):
     """One AAS machine runs lead in 40 minutes, so a priority order and the plan's tests queue on it from Monday 08:00."""
 
     @classmethod
@@ -75,7 +76,10 @@ class TestPriorityImpact(SchedulingCase):
         runs = self.runs()
 
         self.assertFalse(runs["ahead_rows"])
-        self.assertEqual([(row["booking"], row["kind"]) for row in assert_instance(runs["lifted_rows"], list)], [(booking, "commitment")])
+        self.assertEqual(
+            [(row["booking"], row["kind"]) for row in assert_instance(runs["lifted_rows"], list)],
+            [(booking, "commitment")],
+        )
         self.assertEqual(booking.status, "scheduled")
         self.assertEqual(self.env[MODEL_MACHINE_BOOKING].search_count([("status", "=", "proposed")]), 0)
 

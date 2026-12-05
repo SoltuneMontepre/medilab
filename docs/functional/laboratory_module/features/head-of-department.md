@@ -13,11 +13,12 @@ The head of department runs the testing work of one department: they assign its 
 - **US-HD05** As a head of department, I want to see the scheduler's outsourcing suggestions for tests that cannot finish in time in-house, so that they still meet their due date.
 - **US-HD12** As a head of department, I want urgent work to get the earliest feasible slot through a plan revision I approve for my department, moving bookings that have not started out of its way, so that a sample needed right away is tested right away.
 - **US-HD14** As a head of department, I want to see my department's tests at risk of missing their due date, so that I can move work, free capacity or outsource in time.
-- **US-HD19** As a head of department, I want to approve a feasible proposed booking of my department, so that it is reserved before its due date.
+- **US-HD19** As a head of department, I want feasible bookings of my department reserved without my approval, and to approve only a slot a tester picked by hand, so that work is booked without waiting for me.
 - **US-HD20** As a head of department, I want the plan to measure tests of one method together and to propose combining runs for me to approve, so that machines run fewer times without missing a due date.
 - **US-HD21** As a head of department, I want to book a testing task's machine slot for a tester from the department queue or the machine schedule, so that the work is assigned and reserved in one step.
 - **US-HD22** As a head of department, I want one live board of my department: the machines, their bookings and state, the tests most at risk and the work waiting for my approval, so that I see where to act.
 - **US-HD23** As a head of department, I want my department's workload on one timeline, each plan revision's moves before and after, and to see whether a slot is free while I book it, so that I place and approve work without trial and error.
+- **US-HD24** As a head of department, I want to plan my department's queue on a board, in priority order beside the machines' and testers' timelines, booking a test by dragging it to a slot, assigning the suggested testers at once after a preview and seeing the ways out for a test that cannot finish in time, so that I assign and schedule the work in one place.
 
 ### Samples and results
 
@@ -56,7 +57,7 @@ Follows [Testing work and scheduling](../overview.md#testing-work-and-scheduling
 | Queue | Testing tasks queue by department. The head assigns them or an authorized tester claims them; team membership does not create a separate testing queue. A testing task whose tester proposed a slot waits in the queue of the head and the Lab Head until one of them books it or returns it to the plan. |
 | Assignment | The head assigns a sample's department tasks or one task to a person authorized by the Lab Head for each parameter. The department's plan proposes a booking for the agreed way. Reassignment to another person requires a reason, which the new tester's notice gives and the sample test's form shows. A testing task stays in the department of its way of testing; the assign dialog shows only that department. Another task moved to another department also requires a reason, and a head who moves one still reads it, but no longer changes it, so its form stays open, read-only. |
 | Adjusting | The head moves or cancels not-started bookings of the department. Changes synchronize its tester, machine when needed and required location reservations; cancelling asks for confirmation first and returns its sample test to the plan without cancelling it. A booking the head places or moves by hand is pinned: plan revisions do not move it and report a conflict instead. |
-| Booking approval | The department's plan proposes a booking for each assigned or claimed task. When it is feasible before the due date, the head approves it; approving reserves its tester, machine when needed and required locations together and notifies the tester. The Lab Head may approve it too. A slot its tester proposed stays pinned for the head's approval; the head may instead return it to the plan, which places it again. Neither the tester nor the head reserves a proposed booking without this approval. A tester's proposed slot sends the head the `machine_booking.proposed` notification. |
+| Booking approval | The department's plan places a booking for each assigned or claimed task. When it is feasible before the due date, it is reserved at once: its tester, machine when needed and required locations together, and the tester is notified. A slot its tester proposed by hand stays pinned for the head's approval, or the Lab Head's; the head may instead return it to the plan, which places it again. A tester's proposed slot sends the head the `machine_booking.proposed` notification. |
 | Booking for a tester | Book Machine, on a testing task in the department queue, on the task's form and on a proposed booking in the machine schedule, opens a dialog with the plan's tester, machine and start. The head chooses an authorized tester of the department, a machine linked to the booking's testing method and a start; a tester other than the task's assignee needs a reason. Booking assigns the task to the tester, places the booking there and approves it, or does nothing when the slot is not free. It is offered once the department has received the sample. |
 | Marking urgent      | The head can mark any test of the department urgent, stating why, or remove the mark, as the tester does ([US-T19](tester.md#1-planning-us-t01-to-us-t04-us-t19-to-us-t21-us-t31)). |
 | Outsourcing | The scheduler suggests viable subcontracted ways with the same parameter and method when in-house resources cannot meet the due date. When only the assigned tester is not free before it, the test says so instead, for the head to assign another tester or plan OverTime. The head reviews them; outsourcing is internal and needs no customer agreement. |
@@ -72,14 +73,14 @@ Acceptance criteria:
 
 - A testing task in the department queue disappears from the queue once assigned, and appears in the assignee's to-do list.
 - Assigning a sample assigns all of its testing tasks in the department to the chosen person, who is notified.
-- A proposed booking reserves nothing until the head approves it; approving it notifies its tester.
+- Assigning a test whose plan slot is free by its due date reserves it at once and notifies its tester.
 - Book Machine on a queued testing task assigns it to the chosen tester and schedules its booking on the chosen machine and start, notifying the tester; a taken slot or a machine not linked to the method is refused and changes nothing.
 - Booking a task for a tester other than its assignee without a reason is refused.
 - A tester proposing a slot notifies the head of the department.
 - A testing task whose tester proposed a slot shows in the department queue of the head and the Lab Head, and leaves it once the booking is approved or returned to the plan; other testers do not see it there.
 - An infeasible proposed booking cannot be approved: it stays proposed for the head's review, with its sample test flagged at risk.
 - Approving the expected end of a measurement past its end lets the plan place work on its machine from that end; marking it unknown keeps the machine held, and an order that needs it answers In time as not yet assessable.
-- A tester cannot approve their own booking, and nobody but the head or the Lab Head reserves a proposed booking.
+- A tester cannot approve a slot they picked by hand; only the head or the Lab Head does.
 - Reassigning a task to another person or department without a reason is refused; the reason is kept on the task.
 - Moving a testing task out of the department of its way of testing is refused, in the assign dialog, on the phone and by any other write.
 - A head of department sees the bookings of their department's people and machines, not those of other departments.
@@ -150,7 +151,7 @@ Follows [Testing work and scheduling](../overview.md#testing-work-and-scheduling
 | Rule        | Description                                                                                                                 |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Accept | Accept an outsourcing suggestion for a subcontracted way with the test's parameter and method; the customer is neither told nor asked. The head then puts its sample tests in the subcontractor's draft dispatch. |
-| Dispatch | A dispatch holds one subcontractor, sending and due dates, the sample tests sent, the subcontractor's report, and sample delivery staff or a delivery service and tracking number. The way's turnaround includes transport and processing. When the dispatch is carried, the system records the date sent, who took it and the expected date, the date sent plus the way's turnaround. Sample delivery staff who hand it to a delivery service record the service and its tracking number. A printed dispatch shows its code, the subcontractor, the sending and expected dates and the carrier, and for each sample test the lab code, sample type, parameter, method and due date, never the customer, the order or prices. The head attaches the subcontractor's report to the sent or received dispatch. |
+| Dispatch | A dispatch holds one subcontractor, sending and due dates, the sample tests sent, the subcontractor's report, and sample delivery staff or a delivery service and tracking number. The way's turnaround includes transport and processing. When the dispatch is carried, the system records the date sent, who took it and the expected date, the date sent plus the way's turnaround, and notifies the subcontractor's people ([Subcontractor](subcontractor.md#2-notifications-us-sub03)). Sample delivery staff who hand it to a delivery service record the service and its tracking number. A printed dispatch shows its code, the subcontractor, the sending and expected dates and the carrier, and for each sample test the lab code, sample type, parameter, method and due date, never the customer, the order or prices. The head attaches the subcontractor's report to the sent or received dispatch. |
 | Subcontractor | The head outsources to a subcontractor in use under its contract; its accreditation is not checked. A sent dispatch is received and its results approved. |
 | Receipt | The subcontractor confirms receipt of a sent dispatch on the portal, which marks it received and notifies the head; for a subcontractor that does not use the portal, the head marks it received. Results are entered only once the dispatch is received. |
 | Failed delivery | A dispatch is sent once its carrier takes it. A delivery that fails cancels the sent dispatch with the carrier's reason, before any result, and its tests stay outsourced. Once the same sample is received again through WF-02 Sample reception and handover, the head puts them in a new dispatch. |
@@ -161,6 +162,7 @@ Acceptance criteria:
 - Accepting an outsourcing suggestion sets its sample tests to outsourced.
 - Outsourcing a test, from a suggestion, straight away or by moving it to another subcontractor, cancels its open testing task, which leaves the tester's to-do list; the test stays in the department.
 - A sent dispatch appears on the outsourcing schedule with its expected date.
+- Sending a dispatch notifies each portal user of its subcontractor once; the notice never names the customer.
 - A dispatch records either the sample delivery staff who took it or the delivery service and tracking number.
 - Outsourcing a test straight away without a reason is refused; a test already in testing cannot be outsourced straight away.
 - Only subcontracted ways with the test's parameter and method are suggested or can be chosen for outsourcing.
@@ -226,7 +228,7 @@ Follows [Operations board](../../../specs/scheduling.md#operations-board).
 Acceptance criteria:
 
 - The head's board shows the bookings of every tester of the department with their tester.
-- A machine past the end of its booking shows past its end until its result is entered or its measurement is marked finished.
+- A machine past the end of its booking is free again unless its tester or head asked to keep it.
 - Filtering by a tester shows only that tester's bookings and tests.
 
 ### 8. Lab workload, schedule diff and booking preview (US-HD23)
@@ -245,6 +247,26 @@ Acceptance criteria:
 - A booking of another department on a machine of the diff shows no sample, parameter or tester.
 - Choosing a machine under repair in Book Machine says the slot is not free.
 - Choosing a slot that ends after the internal due date says the test would finish after it.
+
+### 9. Planning board (US-HD24)
+
+Follows [Planning board](../../../specs/scheduling.md#planning-board).
+
+| Rule | Description |
+| --- | --- |
+| Department plan | The head sees the department's queue in the order the plan places it, beside its machines or testers on a timeline, and plans it there. |
+| Booking | Dragging a test to a machine or tester and time opens Book Machine on that slot; the head chooses or confirms the tester and books it. |
+| Assigning | The head previews the suggested testers with their slots and assigns those they keep at once; nothing is assigned without that confirmation. |
+| Requests | The head approves or refuses a slot a tester asked for and could not reserve, or a move of a reserved booking, changing the due date first when the slot ends after it, and allows or refuses a push-back that moves the department's bookings. |
+| Push back | For an urgent test, the head pushes back the rest of a machine's day by some minutes. |
+| Ways out | A test at risk or without a slot shows why and the ways out the head may take. |
+
+Acceptance criteria:
+
+- Dragging a queued test onto a machine not linked to its method is refused, and onto a linked machine opens Book Machine with that machine and start.
+- Assigning the suggested testers assigns only the tests kept in the preview and names each skipped because its suggestion changed or it got a tester meanwhile.
+- A test without a slot before its due date shows it, with outsourcing among its ways out when it has a subcontracted way of testing.
+- A test whose sample the department has not received shows as waiting for its sample and cannot be dragged.
 
 ## III. Related documents
 

@@ -4,13 +4,14 @@ from odoo.tests import tagged
 from odoo.tools import SQL
 
 from .cross_department_race_case import CrossDepartmentRaceCase
+from .plan_proposals import PlanProposesOnly
 from odoo.addons.sol_laboratory.constants.models import MODEL_PLAN_REVISION
 
 REVISION_PERMISSIONS = ("plan_revision_read_all", "plan_revision_move_read_all")
 
 
 @tagged("post_install", "-at_install")
-class TestTesterReservationRaces(CrossDepartmentRaceCase):
+class TestTesterReservationRaces(PlanProposesOnly, CrossDepartmentRaceCase):
     """Each department's plan proposes the shared tester at the same time on its own machine; the two heads reserve
     them at once."""
 

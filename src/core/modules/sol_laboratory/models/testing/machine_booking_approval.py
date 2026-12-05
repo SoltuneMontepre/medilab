@@ -7,6 +7,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE_BOOKING,
     MODEL_MAIL_MESSAGE,
     MODEL_PARAMETER_AUTHORIZATION,
+    MODEL_PERSON,
 )
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_MACHINE_BOOKING_APPROVED
 from odoo.addons.sol_laboratory.models.testing.machine_booking import ACTIVE_STATUSES, _rooms_end
@@ -21,6 +22,12 @@ else:
 # Lịch Đặt Máy: the head of department approves a feasible proposed booking, which reserves it.
 class MachineBookingApproval(models.Model, MachineBookingApprovalBase):
     _inherit = MODEL_MACHINE_BOOKING
+
+    if not TYPE_CHECKING:
+        # The person who reserved the booking; empty when the plan reserved it.
+        booked_by_id = fields.Many2one(MODEL_PERSON, string="Booked By", readonly=True, copy=False)
+        # When the booking was reserved; a slot the plan only proposed and dropped has none.
+        reserved_at = fields.Datetime(string="Reserved At", readonly=True, copy=False, index=True)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -110,8 +117,25 @@ class MachineBookingApproval(models.Model, MachineBookingApprovalBase):
                         booking.display_name,
                     )
                 )
-            booking._set({"status": "scheduled", "is_pinned": False, "previous_start": False})
+            booking._set(
+                {
+                    "status": "scheduled",
+                    "is_pinned": False,
+                    "previous_start": False,
+                    "booked_by_id": self._booked_by().id,
+                    "reserved_at": fields.Datetime.now(),
+                }
+            )
         self._notify_approved()
+
+    def _booked_by(self):
+        """Who reserves the booking: the person who booked it, or nobody when the plan did."""
+        if self.env.context.get("planned_reservation"):
+            return self.env[MODEL_PERSON]
+        booked_by = self.env.context.get("booked_by")
+        if booked_by:
+            return self.env[MODEL_PERSON].browse(booked_by)
+        return self.env[MODEL_PERSON] if self.env.su else self.env[MODEL_PERSON]._current()
 
     def _notify_approved(self):
         """Tell each booking's tester that the head approved it, unless the tester approved it themselves."""

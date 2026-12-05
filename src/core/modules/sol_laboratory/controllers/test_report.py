@@ -4,6 +4,7 @@ from odoo.http import request
 
 from odoo.addons.portal.controllers.portal import CustomerPortal
 from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_REPORT
+from odoo.addons.sol_laboratory.constants.portal import TEST_REPORTS_PAGE
 from odoo.addons.sol_laboratory.constants.routes import FRONTEND_PAGE
 from odoo.addons.sol_laboratory.services.request_env import request_env
 
@@ -19,7 +20,7 @@ class MedilabTestReportPortal(CustomerPortal):
             return MODEL_TEST_REPORT, request_env()[MODEL_TEST_REPORT]._portal_domain(request_env().user), "sudo"
         return super()._prepare_portal_counter_values(counter)
 
-    @http.route("/my/test-reports", type="http", auth="user", **FRONTEND_PAGE)
+    @http.route(TEST_REPORTS_PAGE, type="http", auth="user", **FRONTEND_PAGE)
     def portal_test_reports(self, **kwargs):
         reports = request_env()[MODEL_TEST_REPORT]
         values = self._prepare_portal_layout_values()

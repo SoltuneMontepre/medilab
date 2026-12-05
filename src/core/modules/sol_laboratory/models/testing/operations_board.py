@@ -146,7 +146,16 @@ class OperationsBoard(models.AbstractModel, OperationsBoardBase):
             "pinned": booking.is_pinned,
             "missed": booking.is_missed,
             "overrun": bool(overrun),
+            # True while its tester or head asked to keep the machine past the end.
+            "holds": bool(overrun) and bool(booking._holds_until(now)),
             "warning": booking.machine_warning or "",
+            "booked_by": booking.booked_by_id.name or "",
+            # What the user may do with it from the board.
+            "can_start": booking.status == "scheduled" and booking.person_id == self.env[MODEL_PERSON]._current(),
+            "can_book": booking.status in ("proposed", "scheduled")
+            and bool(booking.starts_at is False or booking.starts_at > now)
+            and any(self.env[MODEL_MACHINE_BOOKING].browse(booking.id)._booking_rights()[0]),
+            "can_enter_result": self.env[MODEL_SAMPLE_TEST].browse(test.id).can_enter_result,
         }
 
     def _test_rows(self, scope, now):
@@ -168,6 +177,8 @@ class OperationsBoard(models.AbstractModel, OperationsBoardBase):
         rows = []
         for test in tests:
             booking = test.booking_ids.filtered(lambda item: item.status in OPEN_BOOKING_STATUSES)[:1]
+            latest = test.result_ids.sorted("id")[-1:]
+            mine = self.env[MODEL_SAMPLE_TEST].browse(test.ids)
             rows.append(
                 {
                     "id": test.id,
@@ -186,6 +197,10 @@ class OperationsBoard(models.AbstractModel, OperationsBoardBase):
                     "booking_status": booking.status or False,
                     "machine": booking.machine_id.name or "",
                     "department": test._testing_department().name or "",
+                    "result_status": latest.status or False,
+                    "rejection_reason": latest._approval_rejection_reason() if latest.status == "rejected" else "",
+                    "can_enter_result": mine.can_enter_result,
+                    "can_book": booking.status == "proposed" and any(booking._booking_rights()[0]),
                 }
             )
         return rows

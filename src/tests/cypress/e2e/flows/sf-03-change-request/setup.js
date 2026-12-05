@@ -148,12 +148,12 @@ export function removeFinalLevel() {
     .then((levels) => levels.length && callAs(ADMINISTRATOR, "medilab.approval.level", "unlink", [levels]));
 }
 
-// The demo report issued by email. A new report is signed only after its PDF is prepared through ONLYOFFICE, which the
+// The demo report issued and sent to the customer by email. A new report is signed only after its PDF is prepared through ONLYOFFICE, which the
 // browser tests run without; issuing belongs to WF-06. Yields `{ model, id, code }`.
 export function issuedReport() {
   return refAs(LAB_HEAD, "sol_demo.demo_test_report_by_email").then(({ model, id }) =>
     callAs(LAB_HEAD, model, "read", [[id], ["status", "code"]]).then(([report]) => {
-      expect(report.status, "report issued").to.equal("issued");
+      expect(report.status, "report sent to the customer").to.equal("delivered");
       return { model, id, code: report.code };
     }),
   );

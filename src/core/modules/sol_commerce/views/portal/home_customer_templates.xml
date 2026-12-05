@@ -173,7 +173,7 @@
                             <div class="fw-semibold">Test report <t t-out="record.code" /></div>
                             <dl class="d-flex flex-wrap column-gap-3 mb-0 small">
                                 <div class="d-flex gap-1">
-                                    <dt class="fw-normal text-muted">Issued</dt>
+                                    <dt class="fw-normal text-muted">Issued on</dt>
                                     <dd class="mb-0" t-out="record.issued_at" t-options="{'widget': 'date'}" />
                                 </div>
                             </dl>

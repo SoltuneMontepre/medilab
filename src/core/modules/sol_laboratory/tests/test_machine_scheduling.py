@@ -9,6 +9,7 @@ from odoo.fields import Command
 from odoo.tests import Form, tagged
 from odoo.tools import mute_logger
 
+from .plan_proposals import PlanProposesOnly
 from .scheduling_case import MONDAY, SchedulingCase
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PARAMETER_METHOD,
@@ -21,7 +22,7 @@ SLOT = timedelta(minutes=15)
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestMachineScheduling(SchedulingCase):
+class TestMachineScheduling(PlanProposesOnly, SchedulingCase):
     def propose(self, test, person):
         """The booking the department's plan proposes for the test once it is assigned to the person."""
         self.testing_task(test, person)

@@ -90,7 +90,7 @@ class TestOrderTracking(ChangeRequestCase):
 
         notification = self.release().notification_ids
 
-        self.assertEqual(notification.notification_type, "inbox")
+        self.assertTrue(notification.portal_visible)
         self.assertFalse(notification.mail_mail_id)
 
     def test_a_new_version_of_the_report_tells_the_contact_again(self):

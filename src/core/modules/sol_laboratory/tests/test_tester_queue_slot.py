@@ -7,6 +7,7 @@ from lxml import etree
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
+from .plan_proposals import PlanProposesOnly
 from .schedule_invariants_case import ScheduleInvariantsCase
 from .scheduling_case import MONDAY
 from odoo.addons.sol_laboratory.constants.models import (
@@ -29,7 +30,7 @@ TUESDAY_EVENING = datetime(2026, 10, 13, 17, 0)
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestTesterQueueSlot(ScheduleInvariantsCase):
+class TestTesterQueueSlot(PlanProposesOnly, ScheduleInvariantsCase):
     """A lead test waits in the department's queue; the tester may test lead, the other tester may not."""
 
     @classmethod

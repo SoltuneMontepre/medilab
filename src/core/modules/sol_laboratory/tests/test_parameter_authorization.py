@@ -5,6 +5,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
+from .plan_proposals import PlanProposesOnly
 from .scheduling_case import MONDAY, SchedulingCase
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE_BOOKING,
@@ -22,7 +23,7 @@ LAB_HEAD_PERMISSIONS = (
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestParameterAuthorization(SchedulingCase):
+class TestParameterAuthorization(PlanProposesOnly, SchedulingCase):
     """The tester, the other tester and the head may test lead; the trainee may not."""
 
     @classmethod

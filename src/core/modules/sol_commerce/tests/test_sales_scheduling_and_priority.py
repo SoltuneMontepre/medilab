@@ -88,6 +88,8 @@ class TestSalesSchedulingAndPriority(OrderCase):
         surface_water = self.env[MODEL_SAMPLE_TYPE].create({"name": "Surface water", "code": "LM-ORD-SURF"})
         self.offer(self.parameter, surface_water)
         self.offer(self.other, surface_water)
+        self.package.regulation_id.sample_type_ids |= surface_water
+        self.regulate(self.parameter | self.other, surface_water, self.package.regulation_id)
         self.env.company.tz = VIETNAM_ZONE
 
         first_day = self.after(self.today(), 1)

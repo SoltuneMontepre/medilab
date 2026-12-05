@@ -4,15 +4,18 @@ from odoo.http import request
 
 from odoo.addons.portal.controllers.portal import CustomerPortal
 from odoo.addons.sol_laboratory.constants.models import MODEL_SUBCONTRACT_DISPATCH
-from odoo.addons.sol_laboratory.constants.portal import DISPATCH_COUNTER, PORTAL_VIEW_DUE, PORTAL_VIEW_OVERDUE
+from odoo.addons.sol_laboratory.constants.portal import (
+    DISPATCH_COUNTER,
+    DISPATCHES_PAGE,
+    PORTAL_VIEW_DUE,
+    PORTAL_VIEW_OVERDUE,
+)
 from odoo.addons.sol_laboratory.constants.routes import FRONTEND_PAGE
 from odoo.addons.sol_laboratory.models.sample_collection.subcontract_dispatch import SENT_STATUSES
 from odoo.addons.sol_laboratory.services.request_env import request_env
 
 # The session key holding why the last result entered on a dispatch page was refused.
 ERROR_KEY = "sol_laboratory_dispatch_error"
-# Address of the subcontractor's list of dispatches.
-DISPATCHES_PAGE = "/my/dispatches"
 
 
 class MedilabDispatchPortal(CustomerPortal):

@@ -165,7 +165,7 @@
             <div class="list-group list-group-flush">
                 <t t-call="sol_commerce.portal_home_setting" url="'/my/addresses'" icon="'location_on'">Addresses</t>
                 <t t-if="medilab_customer.is_company" t-call="sol_commerce.portal_home_setting" url="'/my/contacts'" icon="'group'">Contacts</t>
-                <t t-call="sol_commerce.portal_home_setting" url="'/my/notifications'" icon="'notifications'">Notification preferences</t>
+                <t t-call="sol_commerce.portal_home_setting" url="'/my/notifications#notification-preferences'" icon="'notifications'">Notification preferences</t>
                 <t t-call="sol_commerce.portal_home_setting" url="'/orders'" icon="'format_list_bulleted'">My orders</t>
             </div>
         </div>

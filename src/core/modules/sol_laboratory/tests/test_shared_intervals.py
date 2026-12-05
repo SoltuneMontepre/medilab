@@ -11,6 +11,7 @@ from odoo.tools import mute_logger
 
 from .assertions import assert_instance
 from .location_case import LocationCase
+from .plan_proposals import PlanProposesOnly
 from .schedule_invariants_case import ScheduleInvariantsCase
 from .scheduling_case import MONDAY, calibrated
 from odoo.addons.sol_laboratory.constants.models import (
@@ -33,7 +34,7 @@ LOAD = timedelta(hours=4)
 # A booking at the start of the working day must not start at the frozen time, or nobody could join it.
 @freeze_time(MONDAY - timedelta(minutes=5))
 @tagged("post_install", "-at_install")
-class TestSharedIntervals(ScheduleInvariantsCase, LocationCase):
+class TestSharedIntervals(PlanProposesOnly, ScheduleInvariantsCase, LocationCase):
     """ICP-MS 1 measures lead, cadmium and arsenic by the case's method in 4-hour loads of up to 20 samples; the AAS
     machines are under repair."""
 

@@ -41,6 +41,7 @@ class TaskCollectionMobile(models.Model, TaskCollectionMobileBase):
                 "status": sample.status,
                 "status_label": statuses.get(sample.status or "", ""),
                 "recorded": sample.id in entered,
+                "missing_count": sample.missing_count,
             }
             for sample in samples
         ]

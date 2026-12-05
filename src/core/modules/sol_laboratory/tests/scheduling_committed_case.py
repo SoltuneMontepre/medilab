@@ -479,7 +479,11 @@ class SchedulingCommittedCase(TransactionCase):
     def assert_consistent_booking(self, graph, number):
         """The fixture's test of the number has one scheduled booking, which its task, person event and room follow."""
         task = graph["tasks"][number]
-        [booking] = [booking for booking in graph["bookings"] if booking["person_id"][0] == self.person_ids[number]]
+        [booking] = [
+            booking
+            for booking in graph["bookings"]
+            if booking["person_id"][0] == self.person_ids[number] and booking["status"] != "cancelled"
+        ]
         self.assertEqual(booking["status"], "scheduled")
         self.assertEqual(booking["machine_id"][0], self.machine_id)
         self.assertEqual(task["status"], "assigned")

@@ -61,7 +61,7 @@ class TestUnitWf06(HttpCase, ReportCase):
         return self.report()
 
     def deliver(self, report):
-        self.as_person(report, self.courier).action_record_delivery()
+        self.as_person(report, self.courier).action_record_delivery("Mai Thi Lan")
 
     def delivery_messages(self, report):
         return self.env["mail.message"].search(
@@ -115,6 +115,27 @@ class TestUnitWf06(HttpCase, ReportCase):
         self.assertEqual(message.attachment_ids, report.attachment_id)
         self.assertEqual(message.notification_ids.res_partner_id, self.hoa)
         self.assertEqual(message.notification_ids.mail_mail_id.email_to, self.hoa.email)
+
+    def test_the_orders_result_reads_issued_then_sent_once_its_delivery_is_recorded(self):
+        self.order = self.new_order(self.hoa)
+        self.order.on_credit = True
+        self.request.write({"delivery_method": "in_person"})
+        report = self.issue()
+        self.assertEqual(
+            (self.order.order_status, self.order.customer_status, self.order.result_status),
+            ("completed", "completed", "reported"),
+        )
+
+        self.deliver(report)
+
+        self.order.invalidate_recordset(["result_status", "customer_status"])
+        self.assertEqual((report.status, self.request.status), ("delivered", "delivered"))
+        self.assertEqual(
+            (self.order.order_status, self.order.customer_status, self.order.result_status),
+            ("completed", "completed", "delivered"),
+        )
+        labels = dict(self.order._fields["result_status"]._description_selection(self.env))
+        self.assertEqual((labels["reported"], labels["delivered"]), ("Issued", "Sent"))
 
     def test_the_report_of_an_unpaid_order_not_on_credit_is_not_delivered_by_post(self):
         self.order = self.new_order(self.hoa)
@@ -173,7 +194,7 @@ class TestUnitWf06(HttpCase, ReportCase):
     def test_saving_results_released_with_both_channels_off_is_saved_for_future_notices(self):
         self.order = self.new_order(self.hoa)
         earlier = self.earlier_notice(self.hoa)
-        self.assertEqual(self.channels(earlier), {self.hoa: (True, False)})
+        self.assertEqual(self.channels(earlier), {self.hoa: (True, True)})
 
         response = self.save()
 
@@ -184,4 +205,4 @@ class TestUnitWf06(HttpCase, ReportCase):
         self.assertEqual(
             {(row.channel, row.enabled) for row in saved}, {(CHANNEL_EMAIL, False), (CHANNEL_POPUP, False)}
         )
-        self.assertEqual(self.channels(earlier), {self.hoa: (True, False)})
+        self.assertEqual(self.channels(earlier), {self.hoa: (True, True)})

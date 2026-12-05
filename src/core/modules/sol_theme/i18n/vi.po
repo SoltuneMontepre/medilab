@@ -275,3 +275,33 @@ msgstr "Bỏ chọn tất cả"
 #: code:addons/sol_theme/static/src/js/odoo_translations.js:0
 msgid "You will not receive any notifications"
 msgstr "Bạn sẽ không nhận được thông báo"
+
+#. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/js/list_sort.js:0
+msgid "Default order"
+msgstr "Thứ tự mặc định"
+
+#. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/js/list_sort.js:0
+msgid "Recently updated"
+msgstr "Cập nhật gần đây"
+
+#. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/js/list_sort.js:0
+msgid "Newest created"
+msgstr "Mới tạo gần đây"
+
+#. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/js/list_sort.js:0
+msgid "Sort"
+msgstr "Sắp xếp"
+
+#. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/xml/list_sort.xml:0
+msgid "Sort records"
+msgstr "Sắp xếp bản ghi"

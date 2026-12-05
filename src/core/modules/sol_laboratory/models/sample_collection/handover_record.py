@@ -20,6 +20,7 @@ from odoo.addons.sol_laboratory.constants.models import (
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_HANDOVER_RECORD_SIGNED
 from odoo.addons.sol_laboratory.constants.xml_ids import HANDOVER_RECORD_REPORT
 from odoo.addons.sol_laboratory.services.notice_text import notice_datetime
+from odoo.addons.sol_laboratory.services.signing_browser import request_browser
 from odoo.addons.sol_laboratory.services.signing_confirmation import SigningConfirmationRequired
 
 if TYPE_CHECKING:
@@ -35,6 +36,7 @@ SIGNING_FIELDS = frozenset(
         "signature_attachment_id",
         "staff_signature_attachment_id",
         "signed_device_id",
+        "signed_browser",
         "attachment_id",
         "sent_at",
     }
@@ -90,6 +92,8 @@ class HandoverRecord(models.Model, HandoverRecordBase):
         signed_device_id = fields.Many2one(
             MODEL_LABORATORY_DEVICE, string="Signed on Device", readonly=True, copy=False, ondelete="restrict"
         )
+        # The browser the customer signed in on the web, with its platform; empty when signed on a phone.
+        signed_browser = fields.Char(string="Signed in Browser", readonly=True, copy=False)
         # The record's PDF.
         attachment_id = fields.Many2one(
             MODEL_IR_ATTACHMENT, string="PDF", readonly=True, copy=False, ondelete="restrict"
@@ -128,21 +132,14 @@ class HandoverRecord(models.Model, HandoverRecordBase):
         if any(record.status == "signed" for record in self):
             raise UserError(self.env._("A signed handover record cannot be changed. Create a new record instead."))
         if SIGNING_FIELDS & set(vals) and not self.env.su:
-            raise UserError(self.env._("A handover record is signed only by the customer, on the mobile app."))
+            raise UserError(self.env._("A handover record is signed only by having the customer sign it."))
         return super().write(vals)
 
-    # Lists the request's samples still to be handed over, so staff only fill in what they received. A sample handed
-    # over short on another record stays listed for the next collection.
+    # Lists the request's samples still to be handed over, so staff only fill in what they received. A sample a signed
+    # record handed over short stays listed for the next collection, even once received.
     @api.onchange("request_id")
     def _onchange_request_id(self):
-        samples = self.request_id.sample_ids.filtered(
-            lambda sample: (
-                sample.status in ("expected", "collecting")
-                and not sample.handover_line_ids.filtered(
-                    lambda line: not line.missing_count and line.record_id != self._origin
-                )
-            )
-        )
+        samples = self.request_id.sample_ids.filtered(lambda sample: sample._awaits_handover(self))
         self.sample_ids = [Command.clear()] + [Command.create({"sample_id": sample.id}) for sample in samples]
 
     @api.depends("signature_attachment_id", "staff_signature_attachment_id")
@@ -158,11 +155,11 @@ class HandoverRecord(models.Model, HandoverRecordBase):
 
     def action_sign(self, signature, preview_token):
         """Record the customer's handwritten signature, as PNG bytes, on the record shown to them as its PDF with the
-        preview token. Only Medilab Mobile's route records the phone it was signed on, from the key that signed the
-        phone in."""
+        preview token, with the browser of the request it was signed in."""
+        browser = request_browser()
         for record in self:
             record._check_shown(preview_token)
-            record._sign(signature)
+            record._sign(signature, browser=browser)
 
     def action_download(self):
         self.ensure_one()
@@ -193,7 +190,7 @@ class HandoverRecord(models.Model, HandoverRecordBase):
             (self.env._("Handed over at"), notice_datetime(self.env, self.handed_over_at)),
         ]
 
-    def _sign(self, signature, device=None):
+    def _sign(self, signature, device=None, browser: str | bool = False):
         self.ensure_one()
         if self.status != "draft":
             raise UserError(self.env._("A signed handover record cannot be changed. Create a new record instead."))
@@ -220,6 +217,7 @@ class HandoverRecord(models.Model, HandoverRecordBase):
                 "signature_attachment_id": signature_attachment.id,
                 "staff_signature_attachment_id": staff_attachment.id,
                 "signed_device_id": device.id if device else False,
+                "signed_browser": browser,
             }
         )
         pdf, _report_type = self.env["ir.actions.report"]._render_qweb_pdf(HANDOVER_RECORD_REPORT, self.ids)
@@ -253,6 +251,9 @@ class HandoverRecord(models.Model, HandoverRecordBase):
         )
         # A sample collected at the customer's site and recorded there as unusable or insufficient is settled now.
         self.env[MODEL_SAMPLE]._settle_at_site(self.sample_ids)
+        # Handing over the rest of a received sample handed over short ends its collection once signed.
+        if self.sample_ids.sample_id.sudo().filtered("received_at"):
+            self.request_id._finish_collections()
 
     def _files_locked(self):
         """True when a record's signature and PDF can no longer change."""

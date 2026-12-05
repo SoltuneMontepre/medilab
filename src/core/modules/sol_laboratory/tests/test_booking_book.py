@@ -6,6 +6,7 @@ from odoo.exceptions import UserError
 from odoo.fields import Domain
 from odoo.tests import tagged
 
+from .plan_proposals import PlanProposesOnly
 from .scheduling_case import MONDAY, SchedulingCase
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE_BOOKING_BOOK,
@@ -20,9 +21,9 @@ PROPOSED_EVENT = "sol_laboratory.event_machine_booking_proposed"
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestBookingBook(SchedulingCase):
+class TestBookingBook(PlanProposesOnly, SchedulingCase):
     """The head books a testing task's machine slot for a tester from the queue or the machine schedule; the task's
-    tester proposes one for the head to approve."""
+    tester books a free slot by the due date at once and proposes one only the head may reserve."""
 
     @classmethod
     def setUpClass(cls):
@@ -80,12 +81,25 @@ class TestBookingBook(SchedulingCase):
         )
         self.assertEqual((booking.status, booking.person_id), ("scheduled", self.other_tester))
 
-    def test_the_tester_proposes_a_slot_and_the_head_is_told(self):
+    def test_the_tester_books_a_free_slot_by_the_due_date_at_once(self):
         task = self.testing_task(self.test, self.tester)
         booking = self.test.booking_ids
         tester_task = task.with_user(self.tester.user_id)
         self.assertEqual((tester_task.can_book_machine, tester_task.can_propose_booking), (False, True))
         self.assertFalse(task.with_user(self.other_tester.user_id).can_propose_booking)
+
+        self.book(booking, self.tester.user_id, machine_id=self.slow.id, starts_at=LATER)
+
+        self.assertEqual(
+            (booking.status, booking.machine_id, booking.starts_at, booking.booked_by_id),
+            ("scheduled", self.slow, LATER, self.tester),
+        )
+        self.assertFalse(self.notices(PROPOSED_EVENT, booking))
+
+    def test_the_tester_proposes_a_slot_ending_after_the_due_date_and_the_head_is_told(self):
+        self.testing_task(self.test, self.tester)
+        booking = self.test.booking_ids
+        self.test.due_date = LATER + timedelta(minutes=30)
 
         self.book(booking, self.tester.user_id, machine_id=self.slow.id, starts_at=LATER)
 
@@ -101,6 +115,7 @@ class TestBookingBook(SchedulingCase):
         Task = self.env[MODEL_TASK]
         to_approve = Domain("proposal_to_approve", "=", True)
         self.assertFalse(Task.with_user(self.head.user_id).search(to_approve))
+        self.test.due_date = LATER + timedelta(minutes=30)
 
         self.book(booking, self.tester.user_id, machine_id=self.slow.id, starts_at=LATER)
 
@@ -116,7 +131,7 @@ class TestBookingBook(SchedulingCase):
 
         action = task.with_user(self.head.user_id).action_book_machine()
         self.assertEqual((action["res_model"], action["name"]), (MODEL_MACHINE_BOOKING_BOOK, "Book Machine"))
-        self.assertEqual(task.with_user(self.tester.user_id).action_book_machine()["name"], "Propose Booking")
+        self.assertEqual(task.with_user(self.tester.user_id).action_book_machine()["name"], "Book Machine")
 
         dialog = (
             self.env[MODEL_MACHINE_BOOKING_BOOK]
@@ -141,13 +156,12 @@ class TestBookingBook(SchedulingCase):
             self.book(booking, self.head.user_id, person_id=self.tester.id, machine_id=False, starts_at=LATER)
         self.assertEqual((booking.status, task.status), ("proposed", "open"))
 
-    def test_only_a_proposed_booking_is_booked_or_returned_to_the_plan(self):
+    def test_a_reserved_booking_is_booked_again_but_not_returned_to_the_plan(self):
         task = self.testing_task(self.test)
         booking = self.test.booking_ids.with_user(self.head.user_id)
         self.book(booking, self.head.user_id, person_id=self.tester.id, machine_id=self.slow.id, starts_at=LATER)
 
-        with self.assertRaisesRegex(UserError, "Only a proposed booking takes"):
-            booking.action_book()
+        self.assertEqual(booking.action_book()["res_model"], MODEL_MACHINE_BOOKING_BOOK)
         with self.assertRaisesRegex(UserError, "Only a proposed booking returns"):
             booking.action_return_to_plan()
         with self.assertRaisesRegex(UserError, "has no proposed booking"):
@@ -161,4 +175,4 @@ class TestBookingBook(SchedulingCase):
             booking, self.tester.user_id, person_id=self.other_tester.id, machine_id=self.fast.id, starts_at=LATER
         )
 
-        self.assertEqual((booking.status, booking.person_id), ("proposed", self.tester))
+        self.assertEqual((booking.status, booking.person_id), ("scheduled", self.tester))

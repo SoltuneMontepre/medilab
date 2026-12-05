@@ -1,5 +1,6 @@
 from odoo.tests import tagged
 
+from .plan_proposals import PlanProposesOnly
 from .scheduling_committed_case import HEAD_PERMISSIONS
 from .scheduling_concurrency_case import SchedulingConcurrencyCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_TASK
@@ -8,7 +9,7 @@ NOTE = "Use the spare column"
 
 
 @tagged("post_install", "-at_install")
-class TestClaimRaces(SchedulingConcurrencyCase):
+class TestClaimRaces(PlanProposesOnly, SchedulingConcurrencyCase):
     """A tester claiming a queued task while the head saves a note on it: the note does not assign the task, so one
     transaction committing before the other leaves it claimed and noted."""
 

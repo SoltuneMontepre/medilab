@@ -203,7 +203,8 @@ class MailMessage(models.Model, MailMessageBase):
         return _selected_channels(popup, email, push)
 
     def _preferred_channels(self, user, event):
-        popup = bool(user) and user.notification_type == "inbox"
+        # A portal user's in-application channel is their portal, on by default besides the email Odoo gives them.
+        popup = bool(user) and (user.share or user.notification_type == "inbox")
         email = (not user) or user.notification_type == "email"
         # Pushed once the person has a signed-in phone, until they turn the event's push off.
         push = bool(user) and bool(self.env[MODEL_MOBILE_DEVICE]._push_tokens(user))
@@ -252,13 +253,16 @@ class MailMessage(models.Model, MailMessageBase):
             if visible and not notification.portal_visible:
                 notification.write({"portal_visible": True})
             return notification
+        user = partner.user_ids[:1]
+        # A portal user reads the notice in the portal, which portal_visible marks; the notification stays Odoo's email
+        # one, so Odoo records what happens to the email.
+        inbox = popup and not (user and user.share)
         status = "ready"
-        if popup:
+        if inbox:
             status = "sent"
         elif visible and not emailing:
             # A notice shown in the portal whose email is not sent has no email to wait for.
             status = "canceled"
-        user = partner.user_ids[:1]
         return (
             self.env[MODEL_MAIL_NOTIFICATION]
             .sudo()
@@ -266,13 +270,13 @@ class MailMessage(models.Model, MailMessageBase):
                 {
                     "mail_message_id": self.id,
                     "res_partner_id": partner.id,
-                    "notification_type": "inbox" if popup else "email",
+                    "notification_type": "inbox" if inbox else "email",
                     "notification_status": status,
                     "portal_visible": visible,
                     # A notice e-mailed to one of the laboratory's people is read in their inbox, as Odoo marks its own
                     # e-mails, so it does not count among their unread notices. A customer's stays unread, which keeps
                     # it in the portal through the cleanup job.
-                    "is_read": not popup and bool(user) and not user.share,
+                    "is_read": not inbox and bool(user) and not user.share,
                 }
             )
         )

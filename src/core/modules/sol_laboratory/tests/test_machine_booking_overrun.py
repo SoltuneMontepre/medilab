@@ -5,6 +5,7 @@ from freezegun import freeze_time
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
+from .plan_proposals import PlanProposesOnly
 from .result_case import ResultCase
 from .scheduling_case import MONDAY
 from odoo.addons.sol_laboratory.constants.jobs import MACHINE_BOOKINGS_OVERRUN_JOB
@@ -22,7 +23,7 @@ LATE = MONDAY + timedelta(hours=1)
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestMachineBookingOverrun(ResultCase):
+class TestMachineBookingOverrun(PlanProposesOnly, ResultCase):
     """The tester's lead test runs on AAS 1 from Monday 08:00 and is still measuring an hour later; AAS 2 is under
     repair, so a second lead test can only wait for AAS 1."""
 
@@ -66,11 +67,11 @@ class TestMachineBookingOverrun(ResultCase):
         return self.env[MODEL_TEST_REQUEST]._held_without_estimate(list(ways))
 
     @freeze_time(LATE)
-    def test_an_overrun_holds_the_machine_until_the_head_approves_the_end_its_tester_reports(self):
+    def test_an_overrun_frees_the_machine_until_its_tester_reports_an_end_the_head_then_approves(self):
         self.run_overrun_job()
         self.assertEqual(self.booking.overrun_state, "overdue")
-        self.assertFalse(self.earliest_start())
-        self.assertTrue(self.held_without_estimate())
+        self.assertEqual(self.earliest_start(), LATE)
+        self.assertFalse(self.held_without_estimate())
 
         self.report(self.tester, MONDAY + timedelta(hours=3))
 
@@ -84,8 +85,8 @@ class TestMachineBookingOverrun(ResultCase):
             .notification_ids.res_partner_id
         )
         self.assertIn(self.head.user_id.partner_id, notified)
-        self.assertFalse(self.earliest_start())
-        self.assertTrue(self.held_without_estimate())
+        self.assertEqual(self.earliest_start(), MONDAY + timedelta(hours=3))
+        self.assertFalse(self.held_without_estimate())
 
         self.booking.with_user(self.head.user_id).action_accept_overrun_estimate()
 
@@ -105,7 +106,7 @@ class TestMachineBookingOverrun(ResultCase):
             self.booking.invalidate_recordset()
 
             self.assertEqual((self.booking.overrun_state, self.booking.estimated_end), ("overdue", False))
-            self.assertFalse(self.earliest_start())
+            self.assertEqual(self.earliest_start(), MONDAY + timedelta(hours=3))
 
     @freeze_time(LATE)
     def test_an_end_no_one_can_estimate_keeps_the_machine_held(self):

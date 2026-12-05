@@ -191,6 +191,8 @@ msgid ". Earlier revisions were replaced and no longer apply."
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_packages
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_parameters
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_products
 msgid "1 parameter"
 msgstr ""
@@ -234,16 +236,13 @@ msgid ""
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
-msgid "<i class=\"oi me-1\" data-icon=\"add\" aria-hidden=\"true\"/>Add"
-msgstr ""
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.support_list
 msgid "<i class=\"oi me-1\" data-icon=\"add\" aria-hidden=\"true\"/>New request"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_packages
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_parameters
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_products
 msgid "<i class=\"oi me-1\" data-icon=\"add_shopping_cart\" aria-hidden=\"true\"/>Add"
 msgstr ""
@@ -441,7 +440,7 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "<i class=\"oi me-1\" data-icon=\"save\" aria-hidden=\"true\"/>Save"
 msgstr ""
 
@@ -526,6 +525,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_packages
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_products
 msgid "<i class=\"oi me-1\" data-icon=\"tune\" aria-hidden=\"true\"/>Choose parameters"
 msgstr ""
@@ -1127,11 +1127,6 @@ msgid "Add a contact"
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
-msgid "Add a parameter"
-msgstr ""
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_template_form
 msgid "Add a parameter or package"
@@ -1359,7 +1354,7 @@ msgid "Already applied to the order"
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "Always sent"
 msgstr ""
 
@@ -1701,11 +1696,6 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_list
 msgid "Back to my account"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification
-msgid "Back to notifications"
 msgstr ""
 
 #. module: sol_commerce
@@ -2056,11 +2046,6 @@ msgid "Choose a logo to upload."
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
-msgid "Choose a parameter"
-msgstr ""
-
-#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/order_template_line.py:0
 msgid "Choose a parameter or package from the catalog."
@@ -2119,6 +2104,9 @@ msgid "Choose one of your company's contacts."
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_packages
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_parameters
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_products
 msgid "Choose the sample type"
 msgstr ""
@@ -2912,6 +2900,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_quantity
 msgid "Decrease the quantity"
 msgstr ""
 
@@ -3334,7 +3323,7 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_list
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_invoice_form
 msgid "Email"
 msgstr ""
@@ -3397,7 +3386,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_notification_contact__event_id
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "Event"
 msgstr ""
 
@@ -3601,7 +3590,9 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_packages
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_parameters
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_products
 msgid "From"
 msgstr ""
@@ -3880,12 +3871,13 @@ msgid "In Time Reason"
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "In the portal"
 msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_quantity
 msgid "Increase the quantity"
 msgstr ""
 
@@ -4079,8 +4071,13 @@ msgid "Is a Company"
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_action
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__result_status__reported
 msgid "Issued"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_action
+msgid "Issued on"
 msgstr ""
 
 #. module: sol_commerce
@@ -4466,7 +4463,6 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_priority_review_move__kind__incoming
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
 msgid "New"
 msgstr ""
 
@@ -4512,11 +4508,6 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__advance_method__none
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__advance_mode__none
 msgid "No advance"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
-msgid "No notifications yet."
 msgstr ""
 
 #. module: sol_commerce
@@ -4681,20 +4672,10 @@ msgid "Nothing is charged now. Sales sends you a quotation to accept and pay."
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification
-msgid "Notification"
-msgstr ""
-
-#. module: sol_commerce
 #: model:portal.entry,name:sol_commerce.portal_entry_notifications
 #: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "Notification preferences"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
-msgid "Notifications"
 msgstr ""
 
 #. module: sol_commerce
@@ -6178,9 +6159,10 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_template_line__quantity
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_service_package_line__quantity
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
-#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_products
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_quantity
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_products
 msgid "Quantity"
 msgstr ""
 
@@ -6655,11 +6637,13 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__regulation_id
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_service_package__regulation_id
 msgid "Regulation"
 msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__regulation_notice
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_service_package__regulation_notice
 msgid "Regulation Notice"
 msgstr ""
 
@@ -7133,7 +7117,10 @@ msgid "Sample pickup"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_packages
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_parameters
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_products
 msgid "Sample type"
 msgstr ""
@@ -7310,7 +7297,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_quotation__status__sent
-#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__result_status__reported
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__result_status__delivered
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "Sent"
 msgstr ""
@@ -7333,7 +7320,7 @@ msgid "Sent and unpaid"
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "Sent to"
 msgstr ""
 
@@ -7407,6 +7394,7 @@ msgid "Show Unpaid Warning"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_packages
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_products
 msgid "Show all parameters"
 msgstr ""
@@ -7892,7 +7880,7 @@ msgid "The company has no journal for this payment."
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "The contact of the document"
 msgstr ""
 
@@ -9013,7 +9001,7 @@ msgid "Your payment has been processed."
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "Your preferences are saved. They apply to future notifications."
 msgstr ""
 
@@ -9095,15 +9083,10 @@ msgid "no sample type"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_packages
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_parameters
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_products
 msgid "parameters"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
-msgid ""
-"parameters chosen. Untick a parameter you do not need, or add another one; "
-"the price is the sum of the parameters."
 msgstr ""
 
 #. module: sol_commerce
@@ -9139,4 +9122,92 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "working days of receiving the samples"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/pricing/service_package.py:0
+msgid ""
+"%(regulation)s is no longer in force: its last valid day was %(day)s. The "
+"package is not sold until it follows a regulation in force."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/pricing/service_package.py:0
+msgid ""
+"%(regulation)s is not in force yet: it applies from %(day)s. The package is "
+"not sold until then."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/pricing/service_package.py:0
+msgid ""
+"%(regulation)s sets no limit for these parameters, so the package cannot "
+"hold them: %(parameters)s"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/pricing/service_package.py:0
+msgid "%s is archived, so the package is not sold."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/pricing/service_package.py:0
+msgid ""
+"%s limits these parameters on different sample types, so no sample type "
+"covers the whole package."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_service_package__limited_parameter_ids
+msgid "Limited Parameter"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
+msgid "Order any other parameter on its own from the catalog."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_service_package__sample_type_ids
+msgid "Sample Types"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/pricing/service_package.py:0
+msgid ""
+"The laboratory has no way of testing every parameter of the package on a "
+"sample type of %(regulation)s (%(sample_types)s)."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/pricing/service_package.py:0
+msgid ""
+"These parameters are not in %(package)s; order them on their own: "
+"%(parameters)s"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
+msgid ""
+"parameters chosen. Untick a parameter you do not need; the price is the sum "
+"of the parameters."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/pricing/service_package.py:0
+msgid "The package follows no regulation, so it is not sold until it has one."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_line.py:0
+msgid "%(package)s holds parameters that can no longer be ordered with it: %(parameters)s. Remove the package from the cart and add it again."
 msgstr ""

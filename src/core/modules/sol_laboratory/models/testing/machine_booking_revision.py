@@ -34,6 +34,16 @@ class MachineBookingRevision(models.Model, MachineBookingRevisionBase):
         recalculation without it reports a conflict where it would. A move that would finish after its sample test's
         internal due date is held back, and the recalculation starts again with that booking where it is.
         """
+        # A push-back a head asked for makes room for urgent work instead, until it is decided.
+        if (
+            self.env[MODEL_PLAN_REVISION]
+            .sudo()
+            .search_count(
+                [("department_id", "=", department.id), ("status", "=", "proposed"), ("kind", "=", "push_back")],
+                limit=1,
+            )
+        ):
+            return
         bookings = self.sudo()
         urgent = bookings.search(
             [("status", "=", "proposed"), ("department_id", "=", department.id)], order="id"

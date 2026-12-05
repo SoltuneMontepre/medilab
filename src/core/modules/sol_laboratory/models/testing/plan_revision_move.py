@@ -150,7 +150,7 @@ class PlanRevisionMove(models.Model, PlanRevisionMoveBase):
                 and booking.status == "scheduled"
                 and not booking.is_pinned
                 and start
-                and start > now
+                and start >= now
                 and bookings._fits(
                     move.machine_id,
                     move_end - move_start,

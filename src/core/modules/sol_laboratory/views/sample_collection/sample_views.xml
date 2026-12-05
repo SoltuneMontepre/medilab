@@ -139,6 +139,10 @@
                     <div class="alert alert-info" role="status" invisible="not delivering_to">
                         Waiting for <field name="delivering_to" class="d-inline" /> to receive the sample.
                     </div>
+                    <div class="alert alert-warning" role="alert" invisible="not missing_count">
+                        Expected samples not handed over yet: <field name="missing_count" class="d-inline" />
+                        <div>They wait for another collection, or Sales cancels them.</div>
+                    </div>
                     <div class="alert alert-warning" role="alert" invisible="status != 'received' or label_ready">
                         The customer must sign the handover record for each sample before printing its label.
                     </div>
@@ -338,8 +342,13 @@
                                     <field name="record_id" />
                                     <field name="expected_count" width="[120]" />
                                     <field name="actual_count" width="[120]" />
-                                    <field name="extra_count" width="[120]" />
-                                    <field name="missing_count" width="[120]" decoration-warning="missing_count" />
+                                    <field name="extra_count" width="[120]" invisible="not expected_count" />
+                                    <field
+                                        name="missing_count"
+                                        width="[120]"
+                                        decoration-warning="missing_count"
+                                        invisible="not expected_count"
+                                    />
                                     <field name="quantity" />
                                     <field name="excess_material" />
                                     <field name="condition" />
@@ -424,6 +433,7 @@
                 <filter name="rejected" string="Rejected" domain="[('status', '=', 'rejected')]" />
                 <filter name="retained" string="Retained" domain="[('status', '=', 'retained')]" />
                 <filter name="returned" string="Returned" domain="[('status', '=', 'returned')]" />
+                <filter name="short" string="Samples Short" domain="[('missing_count', '>', 0)]" />
                 <filter
                     name="open"
                     string="Open"

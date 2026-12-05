@@ -36,6 +36,7 @@ The customer is an external user of the laboratory. A customer has an account li
 
 - **US-C18** As a customer, I want to track the status of my orders and receive notifications when they are ready for collection, so that I can stay informed about the progress of my tests.
 - **US-C19** As a customer, I want to download my test results from the customer portal, so that I can access my results conveniently and securely.
+- **US-C24** As a customer, I want a bell in the portal header that shows my unread notifications and opens the document each one is about, so that I notice updates without searching for them.
 
 ### Support
 
@@ -51,7 +52,7 @@ The customer is an external user of the laboratory. A customer has an account li
 - Self-registration asks for the name, address, phone and email, and the tax code of a business or the citizen ID and tax code of an individual. Registration with any of them missing is refused.
 - A business also gives its company name. The company becomes the customer, and the person who registers becomes its contact, who logs in and is its default contact. An individual is their own contact.
 - If the identity matches an existing profile, the account is flagged for sales to review instead of being merged automatically.
-- Every page of a signed-in customer carries the same header: **Catalog** (building an order, with the cart), **My orders**, **Support** and **Account**, then the language menu and the user menu. The section of the current page is marked. A visitor who is not signed in sees only Catalog, on the catalog and cart pages. A subcontractor's people see **Dispatches** and **Account** instead ([Subcontractor](../../laboratory_module/features/subcontractor.md)); other portal users and other public pages, such as report verification, show none of these links.
+- Every page of a signed-in customer carries the same header: **Catalog** (building an order, with the cart), **My orders**, **Support** and **Account**, then the language menu, the notification bell ([Notifications](#5-notifications-us-c07-us-c18-us-c24)) and the user menu. The section of the current page is marked. A visitor who is not signed in sees only Catalog, on the catalog and cart pages. A subcontractor's people see **Dispatches** and **Account** instead, with the same bell ([Subcontractor](../../laboratory_module/features/subcontractor.md)); other portal users and other public pages, such as report verification, show none of these links.
 - The portal home (**My account**, `/my`) is drawn with its counts, in the layout of the other portal pages: the title with **New order**, which opens the catalog, then the customer's overview beside a panel of their details. The overview has three parts, from their own documents only:
   - **Needs your action** lists what waits for the customer, each row with its facts and its button: overdue invoices first, marked Overdue, then quotations to accept before their deadline (**View quotation**, with the advance still needed), open balance payment requests (**Pay**, which opens the order's payment request), other invoices that still owe money (**Pay**, with the amount and the due date) and test reports issued in the last 7 days (**Download**). Two rows of each kind show; **Show more** unfolds the others. With nothing to do it reads "Nothing needs your action."
   - Four figures, each opening its page: **Orders in progress** (submitted, quoted, waiting or testing), **Test reports**, **Still owed** (open balance payment requests and the invoices' amount owed, in the company's currency) and **Open support requests**. An overdue invoice is a row of Needs your action, with no warning above the overview.
@@ -102,9 +103,9 @@ The customer decides **what** they are told about and **where**.
 
 Rules:
 
-- A new customer is notified by email without configuring anything.
+- A new customer is notified by email and in the portal without configuring anything.
 - The preferences page lists the invoice and payment events one by one. An event the customer must receive is shown, switched on and locked.
-- A business sends each event to one of its contacts, or to the contact the document names when it chooses none. That contact is notified by email. An event the customer must receive also reaches the contact the document names.
+- A business sends each event to one of its contacts, or to the contact the document names when it chooses none. That contact is notified on the chosen channels. An event the customer must receive also reaches the contact the document names.
 - Notifications the customer must receive, such as password reset and payment receipts, cannot be turned off.
 - Preferences apply to future notifications only.
 
@@ -119,7 +120,7 @@ Acceptance criteria:
 - A customer can upload a logo, see it on their documents, and remove it.
 - A customer can choose which events they are notified about and through which channel, and a changed preference applies to the next notification.
 - A notification the customer must receive cannot be turned off.
-- A new customer is notified by email without configuring anything.
+- A new customer is notified by email and in the portal without configuring anything.
 - A business can choose which of its contacts receives an event.
 - Identity fields already submitted are not asked again.
 
@@ -150,8 +151,8 @@ Parameters are grouped by kind of analysis. The catalog shows the group and its 
 
 - **Price per parameter.** Every parameter has its own specific price in the catalog; the group only organises the catalog and does not set a price.
 - **Total = sum of the selected parameters' and packages' prices.** A package line costs the sum of the prices of the parameters it holds. For a parameter ordered in a quantity, the price is multiplied by the quantity. The cart shows each parameter's price and a running total as parameters are added or removed.
-- **Catalog cards.** Each parameter or package is a card with its name, today's price and, when a new price period is entered ahead, the next price and the day it starts. A parameter card names its sample types and, when there are several, asks which one the item is ordered on; a package card shows how many parameters it holds and the first ones, with the rest behind **Show all parameters**.
-- **Package page.** A package's page lists each of its parameters with its own price, all ticked. The customer unticks the ones they do not need or adds other catalog parameters, and the total and the count of chosen parameters update as they do. **Add to cart** keeps them on the page; **Buy now** opens the cart. The same package with the same parameters raises the quantity of its cart line; other parameters make a new line.
+- **Catalog items.** Each item shows its name, today's price and, when a new price period is entered ahead, the next price and the day it starts, with a quantity raised or lowered by one beside **Add**. A package is a card that names the regulation it follows and its sample type, shows how many parameters it holds and the first ones, with the rest behind **Show all parameters**, and asks for a sample type only when its regulation limits its parameters on several. Parameters are listed under their group, one row each: a parameter that can be ordered on one sample type names it, and one that can be ordered on several asks which. The **Cart** button shows how many items the cart holds and their total.
+- **Package page.** A package's page lists each of its parameters with its own price, all ticked. The page names the regulation the package follows and its sample type, which the customer chooses when there are several. The customer unticks the parameters they do not need, and the total and the count of chosen parameters update as they do; a parameter outside the package is ordered from the catalog as a line of its own. **Add to cart** keeps them on the page; **Buy now** opens the cart. The same package with the same parameters on the same sample type raises the quantity of its cart line; another choice makes a new line. Saving a package that a cart from before this rule holds with a parameter outside it keeps that parameter as a line of its own on the same sample type. When that parameter can no longer be ordered on that sample type, or was tested more than once per package, saving is refused, naming it, and the customer removes the package and adds it again.
 - **Cart lines.** Each cart line is removed, or its quantity raised or lowered by one, in one click. **Save as draft** keeps the cart and leads to the order history, which confirms the draft was saved and lists it as Draft. A draft's page offers **Continue ordering**, which opens it as the cart. After the customer submits a cart, the next item they add starts a new cart; a saved draft opens only when they choose to continue it, or when they come back in a new session. A package in the cart has **Choose parameters**, which opens its page with the parameters and quantity it holds; saving changes that line.
 - **Prices exclude VAT.** Tax is added on the quotation and the invoice, not in the cart.
 - **The cart total matches the quotation.** The prices come from the catalog, so the quotation uses the same prices unless sales adjusts them (for example a discount) before sending, or a new price period starts before the quotation date.
@@ -172,7 +173,7 @@ stateDiagram-v2
 | Public catalog        | Anyone can browse the catalog and fill a cart without signing in.                                                                      |
 | Details on submit     | A visitor who is not signed in gives their details and e-mail address when submitting; they become the customer's contact.            |
 | Complete order        | Submitting requires at least one parameter or service package in the cart.                                                             |
-| Items and sample type | The customer chooses parameters, packages, quantities and, for an item that can be ordered on several sample types, its sample type. An item that can be ordered on one sample type takes it. The catalog card lists only the sample types the item can be ordered on and starts on the one the catalog is filtered by; adding the item without one is refused. The same item on another sample type is another line. Sales can change a line's sample type before the quotation is sent and chooses each way of testing; the customer never sees whether a department or a subcontractor performs a test. |
+| Items and sample type | The customer chooses parameters, packages, quantities and, for an item that can be ordered on several sample types, its sample type. An item that can be ordered on one sample type takes it. A parameter can be ordered on the sample types it has a way of testing for; a package on the sample types on which its regulation limits every one of its parameters and the laboratory has a way of testing each of them. The catalog card lists only the sample types the item can be ordered on and starts on the one the catalog is filtered by; adding the item without one is refused. The same item on another sample type is another line. Sales can change a line's sample type before the quotation is sent and chooses each way of testing; the customer never sees whether a department or a subcontractor performs a test. |
 | Expected samples | The quantity of an item is the number of samples it is tested on. The cart, the order, and the quotation list the samples to hand over under **Samples to hand over**: each sample with its sample type and, for each sampling group of its tests, the container, the preservation and the amount. A sample type has as many samples as the largest quantity ordered on it, and an item ordered in a quantity of k is tested on the first k of them. Collection staff confirm the actual samples at handover. Extra samples or excess material add no test; the customer gets them back on request, when collecting the report in person or at a separate pickup. |
 | Requested date | The customer may give the date they want the results, kept as the order's requested date, or choose **No particular date**. The customer chooses **No particular date** or **Or choose a date**, which shows the calendar one month at a time, from the month of the earliest date that can be picked to three months ahead, or to the standard return date when that is later; days of the neighbouring months only fill the weeks. A date sooner than the standard return date is a priority request: the cart says the laboratory needs to confirm it, and adds the priority surcharge, when one is set, as its own line and to the total. Days before the earliest the [priority settings](admin.md#4-priority-orders-us-ad39) allow, days after that range and the laboratory's days off in the company's working calendar cannot be picked, and the server refuses them. |
 | Standard turnaround | The cart says results come within the turnaround of the default ways of testing of its parameters, in working days after the samples are picked up, as the pickup day is agreed later with Sales. It shows no standard return date. |
@@ -188,7 +189,7 @@ stateDiagram-v2
 
 #### Reorder (US-C10)
 
-The customer opens a past order in the order history and chooses **Reorder**. The system creates a new draft order with the same parameters, packages and quantities, each package with the parameters the customer kept, and each item on the sample type it was ordered on while that type can still be chosen. The customer can edit the draft (add or remove parameters and packages, change quantities) and then submit it like any new order.
+The customer opens a past order in the order history and chooses **Reorder**. The system creates a new draft order with the same parameters, packages and quantities, each package with the parameters the customer kept, and each item on the sample type it was ordered on while that type can still be chosen. A parameter an earlier order held in a package that is not one of the package's own becomes a line of its own on the sample type the earlier order tested it on, or without a sample type when it can no longer be ordered there, as the samples it was tested on are the ones the customer hands over again. The customer can edit the draft (add or remove parameters and packages, change quantities) and then submit it like any new order.
 
 | Rule                         | Description                                                                                                                                                                                        |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -201,7 +202,10 @@ The customer opens a past order in the order history and chooses **Reorder**. Th
 Acceptance criteria:
 
 - A visitor who is not signed in can browse the catalog and fill a cart.
-- Unticking a parameter of a package lowers the package line by that parameter's price; adding a parameter raises it by that parameter's price.
+- Unticking a parameter of a package lowers the package line by that parameter's price.
+- A package line with a parameter that is not one of the package's own is refused.
+- A cart holding a package whose regulation is no longer in force cannot be submitted; the message names the package.
+- A package that follows QCVN 6-1:2010/BYT shows that regulation and bottled drinking water on its card, and asks for no sample type.
 - A package cannot be added with no parameter ticked.
 - **Buy now** adds the package with the chosen parameters and opens the cart.
 - Adding a parameter that can be ordered on several sample types without choosing one is refused; the cart asks for no way of testing, which Sales chooses before sending the quotation.
@@ -269,9 +273,9 @@ The portal maps the internal states to four customer-facing labels:
 
 Each order shows its requested date and expected return date. Results are available for download only after the laboratory has released them (testing is completed and the results are approved). The customer gets the latest version of the result document.
 
-### 5. Notifications (US-C07, US-C18)
+### 5. Notifications (US-C07, US-C18, US-C24)
 
-The customer receives one notification per event, through the channels chosen in the [notification preferences](#notification-preferences-us-c07) (email by default):
+The customer receives one notification per event, through the channels chosen in the [notification preferences](#notification-preferences-us-c07) (email and in the portal by default):
 
 | Event                                    | Notification                                |
 | ---------------------------------------- | ------------------------------------------- |
@@ -287,6 +291,16 @@ The customer receives one notification per event, through the channels chosen in
 The results of an order are released on the order, to the order's contact, once for each issued report.
 
 A notice of a mandatory event always stays visible in the portal of the contact it was sent to, whatever happens to its email ([SH-11](../../shared.md#sh-11-schedules-and-reminders)). The portal lists the contact's notices, newest first, with a mark on those not yet opened; opening one shows its subject, date and text. A notice without a subject of its own, such as a payment receipt, is titled with its event in the customer's language. When an email to the customer bounces and Sales corrects the address, the new address receives a confirmation link; emails resume once the customer opens it, and until then the customer gets notices in the portal only.
+
+The bell in the portal header follows the portal bell of [SH-11](../../shared.md#sh-11-schedules-and-reminders): its badge counts the contact's notices not yet read, its list shows the 8 newest with **Mark all as read** and **See all**, and choosing a notice opens the order, quotation, invoice, support request or test reports it is about. **See all** opens the list of every notice, which the account page also links to.
+
+Acceptance criteria:
+
+- A signed-in customer sees the bell on every portal page, with a badge counting their unread notices and no badge when there is none.
+- Choosing an unread notice about an order opens that order's page and lowers the count by one.
+- A notice about a test report opens the test reports page; one whose document has no portal page opens the notice.
+- **Mark all as read** empties the badge and records no first-open time: a notice not yet opened keeps its mark in the list of every notice.
+- A customer never sees, counts or opens another contact's or another customer's notice.
 
 ### 6. Support and feedback (US-C20, US-C21)
 
