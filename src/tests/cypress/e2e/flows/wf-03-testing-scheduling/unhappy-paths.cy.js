@@ -116,7 +116,8 @@ describe("WF-03 current permission and validation boundaries", () => {
         scheduleState(test).should("deep.equal", before);
         expect(before.tests[0].status).to.equal("assigned");
         expect(before.tests[0].outsourcing_suggested).to.equal(true);
-        expect(before.tests[0].parameter_method_id).to.equal(false);
+        // The test keeps the way of testing the customer accepted on the quotation.
+        cy.readRecord(test, ["accepted_method_id"]).its("accepted_method_id").should("deep.equal", before.tests[0].parameter_method_id);
         // The department's plan holds the test without a slot, and nothing is reserved.
         expect(before.bookings.filter((booking) => booking.status !== "proposed" || booking.starts_at)).to.be.empty;
         expect(before.events).to.be.empty;

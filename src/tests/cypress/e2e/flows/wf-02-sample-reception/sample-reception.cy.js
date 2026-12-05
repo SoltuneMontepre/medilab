@@ -27,14 +27,21 @@ function receiveOnForm(sample, condition, note) {
 }
 
 // Sample delivery staff fill in a handover record of one sample on the web, adjusting the expected samples to the
-// `actual` ones handed over and noting `excess` material when given. `list` opens the list of handover records.
+// `actual` ones handed over and noting `excess` material when given. Choosing the request lists the sample while it is
+// still to be handed over; staff add the line of a sample received before. `list` opens the list of handover records.
 function fillHandoverRecord(request, sample, quantity, { actual, excess, list = "/odoo/handover-records" } = {}) {
   newRecord(list);
   pick("request_id", request.code);
   cy.get(".o_field_widget[name=handed_over_by_name] input").type("Phạm Thị Hoa");
   pick("received_by_id", "Võ Văn Tài");
-  cy.get(".o_field_widget[name=sample_ids] .o_field_x2many_list_row_add button").click();
-  pick("sample_id", sample.code);
+  cy.readRecord(sample, ["status"]).then(({ status }) => {
+    if (["expected", "collecting"].includes(status)) {
+      cy.contains(".o_field_widget[name=sample_ids] .o_data_row", sample.code).find("td[name=quantity]").click();
+    } else {
+      cy.get(".o_field_widget[name=sample_ids] .o_field_x2many_list_row_add button").click();
+      pick("sample_id", sample.code);
+    }
+  });
   if (actual) {
     cy.get(".o_selected_row .o_field_widget[name=actual_count] input").clear().type(String(actual));
   }
@@ -408,28 +415,6 @@ describe("WF-02 Sample reception and handover", () => {
     });
   });
 
-  it("TC-WF02-E3 refuses to confirm a test request without a sample, or with a sample without a parameter", () => {
-    staffRequest({ samples: [], confirm: false }).then((request) => {
-      step("Confirming a test request without a sample is refused");
-      cy.signInAs("sample_delivery_staff");
-      cy.openRecord(request);
-      cy.expectRefusal({
-        read: () => cy.readRecord(request, ["status", "write_date"]),
-        action: () => cy.get(".o_statusbar_buttons button[name=action_confirm]").click(),
-        message: `Test request ${request.code} needs at least one sample before it can be confirmed.`,
-      });
-    });
-    step("Confirming one whose sample has no parameter is refused");
-    staffRequest({ samples: [[]], confirm: false }).then((request) => {
-      cy.openRecord(request);
-      cy.expectRefusal({
-        read: () => cy.readRecord(request, ["status", "write_date"]),
-        action: () => cy.get(".o_statusbar_buttons button[name=action_confirm]").click(),
-        message: `Add at least one parameter to ${request.samples[0].code} before confirming test request ${request.code}.`,
-      });
-    });
-  });
-
   it("TC-WF02-E4 does not let anyone edit a signed handover record", () => {
     staffRequest().then((request) => {
       const [sample] = request.samples;
@@ -642,6 +627,59 @@ describe("WF-02 feature acceptance criteria", () => {
           expect(read.status, "status").to.equal("signed");
           expect(read.signed_device_id, "phone").to.equal(false);
         });
+      });
+    });
+  });
+
+  it("TC-F17-01 checks the condition first, records a good sample as received with its time, amount and storage, and queues one testing task per sample test", () => {
+    // A stored UTC time in milliseconds.
+    const time = (stored) => Date.parse(`${stored.replace(" ", "T")}Z`);
+    staffRequest({ samples: [[PARAMETERS.lead, PARAMETERS.coliforms]] }).then((request) => {
+      const [sample] = request.samples;
+      step("Receiving the sample before its amount and condition are entered is refused");
+      cy.signInAs("sample_delivery_staff");
+      cy.openRecord(sample);
+      cy.get(".o_statusbar_buttons button[name=action_receive_entered]").click();
+      cy.get(".o_field_widget[name=received_quantity].o_field_invalid").should("be.visible");
+      cy.get(".o_field_widget[name=condition].o_field_invalid").should("be.visible");
+      callRefused("medilab.sample", "action_receive_entered", [[sample.id]]).should("eq", `Enter the amount received and the condition of ${sample.code}.`);
+      cy.readRecord(sample, ["status", "condition", "received_at"]).should("include", { status: "expected", condition: false, received_at: false });
+
+      step("Staff find the sample in good condition, which offers receiving it, and record its receipt");
+      cy.readRecord(sample, ["write_date", "test_ids"]).then((expected) => {
+        fillReceipt("Good");
+        cy.contains(".o_statusbar_buttons button", "Reject").should("not.exist");
+        cy.contains(".o_statusbar_buttons button", "Put On Hold").should("not.exist");
+        cy.contains(".o_statusbar_buttons button", "Receive").should("be.visible");
+        cy.get(".o_statusbar_buttons button[name=action_receive_entered]").click();
+        cy.get(".o_statusbar_buttons button[name=action_receive_entered]").should("not.exist");
+        refAs(STAFF, "sol_demo.demo_person_sample_delivery_staff").then((staff) =>
+          cy.readRecord(sample, ["status", "condition", "received_at", "received_by_id", "received_quantity", "storage_location", "write_date"]).should((read) => {
+            expect(read).to.include({ status: "received", condition: "good", received_quantity: "500 ml", storage_location: "Tủ lạnh 2" });
+            expect(time(read.received_at), "received at").to.be.within(time(expected.write_date), time(read.write_date) + 60000);
+            expect(read.received_by_id[0], "received by").to.equal(staff.id);
+          }),
+        );
+        cy.readRecord(request, ["status"]).its("status").should("eq", "sample_received");
+        // The receipt alone queues nothing; a department's tasks follow its scan of the label.
+        testingTasks(sample).should("be.empty");
+
+        step("Each department that tests the sample scans its label, which queues one testing task per sample test");
+        handOver(sample);
+        cy.signInAs("head_of_department");
+        scanned(sample.code);
+        cy.signInAs("microbiology_tester");
+        scanned(sample.code);
+        expect(expected.test_ids, "sample tests").to.have.length(2);
+        refAs(STAFF, "sol_demo.demo_hr_department_chemistry").then((chemistry) =>
+          refAs(STAFF, "sol_demo.demo_hr_department_microbiology").then((microbiology) =>
+            testingTasks(sample).should((tasks) => {
+              expect(tasks.map((task) => task.document_id), "sample tests of the tasks").to.have.members(expected.test_ids);
+              expect(tasks.map((task) => task.status)).to.deep.equal(["open", "open"]);
+              expect(tasks.map((task) => task.department_id[0])).to.have.members([chemistry.id, microbiology.id]);
+            }),
+          ),
+        );
       });
     });
   });

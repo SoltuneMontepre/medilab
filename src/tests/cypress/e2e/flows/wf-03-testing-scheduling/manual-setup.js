@@ -1,6 +1,7 @@
 import { callAs, refAs } from "../../../support/odoo";
 import { receiveInDepartments } from "../../../support/reception";
 import { helper } from "../../../support/steps";
+import { confirmedRequest } from "../wf-01-order-to-test-request/setup";
 import { ADMINISTRATOR, HEAD, PARAMETERS, PEOPLE, WATERS, ownTests, testingTasks } from "./setup";
 
 const RECEPTION = "demo.sample_delivery_staff";
@@ -22,10 +23,10 @@ export function odooTime(milliseconds) {
   return new Date(milliseconds).toISOString().slice(0, 19).replace("T", " ");
 }
 
-// A staff-created sample of the water, bottled by default, with one test of the parameter, received and scanned by its
-// department, whose testing task the head of department assigned to a person. `accepted` is the external ID of the way
-// of testing the customer accepted, which the test keeps to; `regulation` is the external ID of the regulation the
-// sample is compared with. Yields the sample with its code and its test, which carries its testing task.
+// A sample of a confirmed order, of the water, bottled by default, with one test of the parameter, received and scanned
+// by its department, whose testing task the head of department assigned to a person. `accepted` is the external ID of
+// the way of testing the customer accepted, which the test keeps to; `regulation` is the external ID of the regulation
+// the sample is compared with. Yields the sample with its code and its test, which carries its testing task.
 export const assignedSample = helper("assignedSample", function assignedSample({
   parameter = PARAMETERS.lead,
   accepted,
@@ -35,35 +36,12 @@ export const assignedSample = helper("assignedSample", function assignedSample({
   water = WATERS.bottled,
 } = {}) {
   const sample = { model: "medilab.sample" };
-  const ids = { way: {}, regulation: false };
-  refAs(RECEPTION, "sol_demo.demo_customer_green_farm").then(({ id }) => (ids.customer = id));
-  refAs(RECEPTION, water.sampleType).then(({ id }) => (ids.sampleType = id));
-  refAs(RECEPTION, parameter).then(({ id }) => (ids.parameter = id));
-  if (accepted) refAs(RECEPTION, accepted).then(({ id }) => (ids.way = { parameter_method_id: id, accepted_method_id: id }));
-  if (regulation) refAs(RECEPTION, regulation).then(({ id }) => (ids.regulation = id));
-  cy.then(() =>
-    callAs(RECEPTION, "medilab.test.request", "create", [
-      {
-        customer_id: ids.customer,
-        committed_date: vietnamDate(days),
-        sample_ids: [
-          [
-            0,
-            0,
-            {
-              customer_sample_name: `${water.name} ${Date.now()}`,
-              sample_type_id: ids.sampleType,
-              physical_state: "liquid",
-              regulation_id: ids.regulation,
-              test_ids: [[0, 0, { parameter_id: ids.parameter, ...ids.way }]],
-            },
-          ],
-        ],
-      },
-    ]),
-  )
-    .then((requestId) => {
-      callAs(RECEPTION, "medilab.test.request", "action_confirm", [[requestId]]);
+  confirmedRequest({
+    customer: "sol_demo.demo_customer_green_farm",
+    samples: [{ name: `${water.name} ${Date.now()}`, sampleType: water.sampleType, regulation, tests: [{ parameter, way: accepted }] }],
+    returnDate: vietnamDate(days),
+  })
+    .then(({ id: requestId }) => {
       callAs(RECEPTION, "medilab.test.request", "read", [[requestId], ["customer_id"]]).then(([request]) => (sample.customer = request.customer_id[1]));
       return callAs(RECEPTION, "medilab.sample", "search_read", [[["request_id", "=", requestId]]], {
         fields: ["code", "customer_sample_name", "test_ids"],

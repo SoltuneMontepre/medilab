@@ -1,5 +1,5 @@
 import base64
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 
 from lxml import etree
 from psycopg2 import IntegrityError
@@ -263,6 +263,70 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
         self.assertEqual(record.status, "draft")
         self.assertFalse(record.signed_at)
         self.assertFalse(record.signature_attachment_id)
+
+    def another_sample(self, day=None, **values):
+        """Another sample of the request with the values, created on the day when one is given."""
+        samples = self.env[MODEL_SAMPLE].with_context(ir_sequence_date=day) if day else self.env[MODEL_SAMPLE]
+        return samples.create(
+            {
+                "request_id": self.request.id,
+                "customer_sample_name": "Lavie bottled water 500 mL",
+                "sample_type_id": self.sample_type.id,
+                **values,
+            }
+        )
+
+    def test_lab_codes_number_on_to_the_last_day_of_december_and_start_again_on_the_first_of_january(self):
+        self.assertEqual(self.another_sample(date(2031, 12, 31)).code, "PTN.31.12.0001")
+        self.assertEqual(self.another_sample(date(2031, 12, 31)).code, "PTN.31.12.0002")
+        self.assertEqual(self.another_sample(date(2032, 1, 1)).code, "PTN.32.01.0001")
+
+    def test_a_sample_created_with_the_lab_code_of_another_is_refused(self):
+        with self.assertRaises(IntegrityError), mute_logger("odoo.sql_db"), self.cr.savepoint():
+            self.another_sample(code=self.sample.code)
+
+    def held_sample(self):
+        """The sample put on hold by Vo Van Tai, who found it insufficient."""
+        sample = self.enter_receipt("50 ml", "insufficient")
+        sample.action_receive_entered()
+        return sample
+
+    def test_the_head_of_department_asks_for_a_held_sample_again_and_one_collection_waits_for_delivery_staff(self):
+        head = self.head_of(self.department)
+        sample = self.held_sample()
+
+        sample.with_user(head.user_id).action_request_recollection()
+
+        self.assertEqual(sample.status, "on_hold")
+        self.assertEqual(sample.recollection_requested_by_id, head)
+        self.assertTrue(sample.recollection_requested_at)
+        collection = self.collection_tasks(sample)
+        self.assertEqual(collection.mapped("name"), [f"Collect {sample.code} again"])
+        self.assertEqual(collection.status, "open")
+        self.assertFalse(collection.assignee_id)
+        self.assertTrue(self.as_tai(collection).in_my_queue)
+
+    def test_collecting_a_held_sample_again_is_asked_for_only_once(self):
+        sample = self.held_sample().with_user(self.head_of(self.department).user_id)
+        sample.action_request_recollection()
+        asked_at = sample.recollection_requested_at
+
+        self.assertRefused(f"Collecting {sample.code} again is already asked for.", sample.action_request_recollection)
+        self.assertEqual(sample.recollection_requested_at, asked_at)
+        self.assertEqual(len(self.collection_tasks(sample)), 1)
+
+    def test_a_sample_received_in_good_condition_is_not_collected_again(self):
+        head = self.head_of(self.department)
+        sample = self.enter_receipt("500 ml", "good")
+        sample.action_receive_entered()
+
+        self.assertRefused(
+            f"Only a sample on hold, or one whose delivery to a subcontractor failed, is collected again: {sample.code}",
+            sample.with_user(head.user_id).action_request_recollection,
+        )
+        self.assertEqual(sample.status, "received")
+        self.assertFalse(sample.recollection_requested_at)
+        self.assertFalse(self.collection_tasks(sample))
 
     def test_the_second_department_records_its_receipt_by_scanning_the_label(self):
         microbiology = self.env[MODEL_DEPARTMENT].create({"name": "Microbiology"})

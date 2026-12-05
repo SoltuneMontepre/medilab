@@ -1,8 +1,21 @@
 import { step } from "../../../support/steps";
 import { callAs, callRefused, refAs } from "../../../support/odoo";
-import { ACTIONS, ADMINISTRATOR, PARAMETERS, REASON, TESTER, assignedTest, openOutsource, outsourceDialog } from "./setup";
+import {
+  ACTIONS,
+  ADMINISTRATOR,
+  PARAMETERS,
+  REASON,
+  TESTER,
+  assignedTest,
+  openOutsource,
+  outsourceDialog,
+  retireSpares,
+  unsuggestedTest,
+} from "./setup";
 
 describe("F-39 Direct outsourcing", () => {
+  afterEach(retireSpares);
+
   it("TC-F39-02 refuses to outsource a test with another method than the one the customer accepted → it keeps its accepted way", () => {
     assignedTest("lead", { days: 30, accepted: PARAMETERS.lead.inHouse }).then((test) => {
       step("The head of department opens a test whose customer accepted a method no subcontractor tests");
@@ -29,7 +42,7 @@ describe("F-39 Direct outsourcing", () => {
   });
 
   it("TC-F39-03 refuses outsourcing straight away without a reason, or a test already in testing", () => {
-    assignedTest("lead", { days: 30 }).then((test) => {
+    unsuggestedTest().then((test) => {
       step("Outsourcing straight away without a reason is refused");
       cy.signInAs("head_of_department");
       cy.openRecord(test);
@@ -46,7 +59,7 @@ describe("F-39 Direct outsourcing", () => {
       );
       cy.readRecord(test, ["status"]).its("status").should("eq", "assigned");
     });
-    assignedTest("lead", { days: 30 }).then((test) => {
+    assignedTest("lead", { days: 30, accepted: PARAMETERS.lead.sameMethod }).then((test) => {
       step("Outsourcing a test already in testing is refused");
       callAs(TESTER, "medilab.test.result", "create", [{ sample_test_id: test.id, value: 2.5 }]);
       cy.signInAs("head_of_department");

@@ -1,6 +1,6 @@
 import { addLine, discardRefused, pick, search } from "../../../support/form";
 import { call, callAs, callRefused, refAs } from "../../../support/odoo";
-import { staffRequest } from "../wf-02-sample-reception/setup";
+import { draftRequest, staffRequest } from "../wf-02-sample-reception/setup";
 import { approvedResult, assignedTest } from "../wf-04-result-approval/setup";
 import { releaseFixtures } from "../wf-03-testing-scheduling/setup";
 
@@ -56,7 +56,7 @@ describe("SF-08 people, roles and approval chains (F-19, F-33)", () => {
   });
 
   it("TC-F19-03 shows a person without a permission no menu or button, and refuses the call", () => {
-    staffRequest({ confirm: false }).then((request) => {
+    draftRequest().then((request) => {
       // Testers keep the change requests of the Requests menu, but not its test requests.
       cy.signInAs("tester");
       cy.visit("/odoo/change-requests");

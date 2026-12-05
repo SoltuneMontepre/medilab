@@ -567,6 +567,30 @@ class TestUnitWf05(DispatchCase):
         self.assertEqual(dispatch.status, "sent")
         self.assertFalse(dispatch.failure_reason)
 
+    # UT-WF05-04 Enter a result as the subcontractor: the lowest value
+
+    def test_a_subcontractor_result_of_zero_shows_its_author_and_waits_for_approval(self):
+        result = self.enter_on_portal(self.received_dispatch(), "0")
+
+        self.assertEqual(result.value, 0)
+        self.assertEqual(result.entered_by_id, self.northern_user)
+        self.assertEqual(result.status, "requested")
+        self.assertEqual(self.test.status, "result_entered")
+        self.assertEqual(self.sent_messages(result).notification_ids.res_partner_id, self.head.user_id.partner_id)
+
+    def test_a_subcontractor_result_just_below_zero_is_refused_and_the_test_stays_outsourced(self):
+        dispatch = self.received_dispatch()
+
+        with self.assertRaises(UserError) as refusal:
+            self.enter_on_portal(dispatch, "-0.001")
+
+        self.assertIn(
+            'cannot be negative; enter a measurement below the LOD as a text, such as "< LOD".',
+            refusal.exception.args[0],
+        )
+        self.assertFalse(self.test.result_ids)
+        self.assertEqual(self.test.status, "outsourced")
+
     # UT-WF05-05 Enter an outsourced result as lab QA
 
     def test_a_lab_qa_enters_and_sends_the_result_of_a_received_dispatch(self):

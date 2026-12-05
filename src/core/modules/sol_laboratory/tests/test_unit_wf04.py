@@ -19,11 +19,14 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLE_TEST,
     MODEL_SIGNATURE,
     MODEL_TEST_REPORT,
+    MODEL_TESTING_METHOD,
+    MODEL_TESTING_METHOD_STEP,
 )
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 SENT_EVENT = "sol_laboratory.event_test_result_sent"
 REASON = "Mẫu không đủ thể tích để phân tích chì."
+STEP = {"sequence": 1, "duration_minutes": 10, "instruction": "Weigh the sample."}
 ENTRY_REFUSAL = (
     "A result is entered only for a received sample while %s is waiting, assigned, in testing or outsourced."
 )
@@ -303,3 +306,18 @@ class TestUnitWf04(ResultCase):
             self.other_tester,
             "Only people with the role Head of department, or the role of a later level, can act at this level.",
         )
+
+    def test_wf04_06_a_step_takes_the_number_after_a_used_one_and_a_number_used_on_another_method(self):
+        steps = self.env[MODEL_TESTING_METHOD_STEP]
+        spare = self.env[MODEL_TESTING_METHOD].create(
+            {"code": "TCVN 9997:2026", "name": "Spare method", "field_id": self.testing_field.id}
+        )
+        first = steps.create({**STEP, "method_id": self.method.id})
+
+        after_it = steps.create({**STEP, "method_id": self.method.id, "sequence": 2})
+        on_the_spare = steps.create({**STEP, "method_id": spare.id})
+        self.env.flush_all()
+
+        self.assertEqual(self.method.step_ids, first | after_it)
+        self.assertEqual(self.method.step_ids.mapped("sequence"), [1, 2])
+        self.assertEqual((spare.step_ids, on_the_spare.sequence), (on_the_spare, 1))

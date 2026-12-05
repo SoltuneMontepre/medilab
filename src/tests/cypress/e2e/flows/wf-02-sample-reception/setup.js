@@ -1,6 +1,6 @@
 import { callAs, refAs } from "../../../support/odoo";
 import { signShown } from "../../../support/reception";
-import { orderAt } from "../wf-01-order-to-test-request/setup";
+import { confirmedRequest, orderAt } from "../wf-01-order-to-test-request/setup";
 import { helper } from "../../../support/steps";
 
 export const STAFF = "demo.sample_delivery_staff";
@@ -68,41 +68,26 @@ export function orderCollectionTask() {
   });
 }
 
-// A test request sample delivery staff create for Nước Uống Sạch: one sample of bottled water per entry of
-// `samples`, each with the given parameters. Confirmed unless `confirm` is false.
-export const staffRequest = helper("staffRequest", function staffRequest({ samples = [[PARAMETERS.lead]], confirm = true, expectedDate = false } = {}) {
-  const refs = {};
-  refAs(STAFF, "sol_demo.demo_customer_nuoc_sach").then(({ id }) => (refs.customer = id));
-  refAs(STAFF, "sol_demo.demo_sample_type_bottled_water").then(({ id }) => (refs.sampleType = id));
-  for (const xmlId of new Set(samples.flat())) {
-    refAs(STAFF, xmlId).then(({ id }) => (refs[xmlId] = id));
-  }
-  return cy
-    .then(() =>
-      callAs(STAFF, "medilab.test.request", "create", [
-        {
-          customer_id: refs.customer,
-          committed_date: expectedDate,
-          sample_ids: samples.map((parameters, index) => [
-            0,
-            0,
-            {
-              customer_sample_name: `Nước đóng chai ${index + 1}`,
-              sample_type_id: refs.sampleType,
-              physical_state: "liquid",
-              test_ids: parameters.map((xmlId) => [0, 0, { parameter_id: refs[xmlId] }]),
-            },
-          ]),
-        },
-      ]),
-    )
-    .then((id) => {
-      if (confirm) {
-        callAs(STAFF, "medilab.test.request", "action_confirm", [[id]]);
-      }
-      return readRequest(id);
-    });
+// A confirmed test request of an order of Nước Uống Sạch, which sample delivery staff receive: one sample of bottled
+// water per entry of `samples`, each with the given parameters. `expectedDate` is the expected return date Sales agreed
+// with the customer.
+export const staffRequest = helper("staffRequest", function staffRequest({ samples = [[PARAMETERS.lead]], expectedDate = false } = {}) {
+  return confirmedRequest({
+    customer: "sol_demo.demo_customer_nuoc_sach",
+    samples: samples.map((parameters, index) => ({
+      name: `Nước đóng chai ${index + 1}`,
+      sampleType: "sol_demo.demo_sample_type_bottled_water",
+      tests: parameters.map((parameter) => ({ parameter })),
+    })),
+    returnDate: expectedDate,
+  }).then(({ id }) => readRequest(id));
 });
+
+// The draft test request of the demo data, with its expected sample. With E-commerce every new request is confirmed
+// with its order, so only the demo data holds a draft one.
+export function draftRequest() {
+  return refAs(STAFF, "sol_demo.demo_test_request_draft").then(({ id }) => readRequest(id));
+}
 
 // Sample delivery staff record a sample's receipt.
 export const receive = helper("receive", function receive(sample, condition = "good", note = false) {
@@ -161,7 +146,7 @@ export const testingTasks = helper("testingTasks", function testingTasks(sample)
           ["document_id", "in", read.test_ids],
         ],
       ],
-      { fields: ["department_id", "status", "assignee_id"] },
+      { fields: ["document_id", "department_id", "status", "assignee_id"] },
     ),
   );
 });

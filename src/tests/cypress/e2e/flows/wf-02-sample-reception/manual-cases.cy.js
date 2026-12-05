@@ -4,7 +4,7 @@ import { onPhone, signedInPhone } from "../../../support/mobile";
 import { callAs, callRefused, refAs } from "../../../support/odoo";
 import { handOver } from "../../../support/reception";
 import { step } from "../../../support/steps";
-import { STAFF, draftRecord, orderCollectionTask, orderRequest, receive, staffRequest, testingTasks } from "./setup";
+import { STAFF, draftRecord, draftRequest, orderCollectionTask, orderRequest, receive, staffRequest, testingTasks } from "./setup";
 
 const ADMIN = "demo.administrator";
 const ACTIONS = ".o_statusbar_buttons";
@@ -56,41 +56,23 @@ function collectionTasks(sample) {
 }
 
 describe("WF-02 manual test cases", () => {
-  it("MTC-WF02-001 lets sample delivery staff create and confirm a test request with its sample, parameter, return date and report delivery", () => {
-    const returnDate = workingDayAhead(14);
-    step("Sample delivery staff open Test Requests and click New");
-    cy.signInAs("sample_delivery_staff");
-    newRecord(() => openMenu(MENU.laboratory, MENU.requests, MENU.testRequests));
-    step("Staff enter the customer, the expected return date and the report's language and delivery");
-    pick("customer_id", "Công ty TNHH Nước Uống Sạch");
-    cy.get(".o_field_widget[name=committed_date] input").clear().type(`${returnDate.typed}{enter}`);
-    choose("report_language", "Bilingual");
-    choose("delivery_method", "By Email");
-    step("Staff add the sample with its Lead (Pb) test");
-    cy.get(".o_field_widget[name=sample_ids] .o_field_x2many_list_row_add button").click();
-    cy.get(".modal .o_form_view").should("be.visible");
-    cy.get(".modal .o_field_widget[name=customer_sample_name]").should("not.have.class", "o_readonly_modifier");
-    cy.get(".modal .o_field_widget[name=customer_sample_name] input").type("Nước đóng chai 1");
-    pick("sample_type_id", "Bottled water");
-    choose("physical_state", "Liquid");
-    cy.get(".modal .o_notebook .nav-link[name=tests]").click();
-    addLine("test_ids");
-    pick("parameter_id", "Lead (Pb)");
-    cy.get(".modal .modal-footer .o_form_button_save").click();
-    cy.get(".modal").should("not.exist");
-    cy.get(".o_field_widget[name=sample_ids] .o_data_row").should("have.length", 1).and("contain", "Nước đóng chai 1");
-    step("Staff save and confirm the test request");
-    save();
-    cy.get(`${ACTIONS} button[name=action_confirm]:visible`).click();
-    cy.get(".o_field_widget[name=status] .o_arrow_button_current").should("contain", "Confirmed");
-    cy.location("pathname").then((path) => {
-      const request = { model: "medilab.test.request", id: Number(path.split("/").pop()) };
+  it("MTC-WF02-001 shows sample delivery staff the confirmed test request of an order with its sample, parameter, return date and report delivery", () => {
+    const returnDate = workingDayAhead(90);
+    staffRequest({ expectedDate: returnDate.iso }).then((request) => {
+      step("Sample delivery staff find the order's test request in Test Requests and open it");
+      cy.signInAs("sample_delivery_staff");
+      openMenu(MENU.laboratory, MENU.requests, MENU.testRequests);
+      search(request.code);
+      cy.contains(".o_data_row", request.code).click();
+      step("The request is confirmed and lists its expected sample");
+      cy.get(".o_field_widget[name=status] .o_arrow_button_current").should("contain", "Confirmed");
+      cy.get(".o_field_widget[name=sample_ids] .o_data_row").should("have.length", 1).and("contain", "Nước đóng chai 1");
       cy.readRecord(request, ["code", "status", "committed_date", "report_language", "delivery_method", "sample_ids"]).then((read) => {
         expect(read.code, "request code").to.match(/^YC\.\d{2}\.\d{2}\.\d{4}$/);
         expect(read.status).to.equal("confirmed");
         expect(read.committed_date, "Expected Return Date").to.equal(returnDate.iso);
         expect(read.report_language).to.equal("bilingual");
-        expect(read.delivery_method).to.equal("email");
+        expect(read.delivery_method).to.equal("in_person");
         expect(read.sample_ids).to.have.length(1);
         cy.readRecord({ model: "medilab.sample", id: read.sample_ids[0] }, ["code", "status", "test_ids"]).then((sample) => {
           expect(sample.code, "lab code").to.match(/^PTN\.\d{2}\.\d{2}\.\d{4}$/);
@@ -264,7 +246,7 @@ describe("WF-02 manual test cases", () => {
   });
 
   it("MTC-WF02-029 refuses to receive a sample of a draft test request", () => {
-    staffRequest({ confirm: false }).then((request) => {
+    draftRequest().then((request) => {
       const [sample] = request.samples;
       const message = `The samples of test request ${request.code} are received once it is confirmed.`;
       callAs(STAFF, "medilab.test.request", "read", [[request.id], ["status"]]).its("0.status").should("eq", "draft");

@@ -1,6 +1,7 @@
 import { callAs, refAs, task } from "../../../support/odoo";
 import { receiveInDepartments } from "../../../support/reception";
 import { helper } from "../../../support/steps";
+import { confirmedRequest } from "../wf-01-order-to-test-request/setup";
 
 const RECEPTION = "demo.sample_delivery_staff";
 export const HEAD = "demo.head_of_department";
@@ -94,33 +95,13 @@ export const receivedSample = helper("receivedSample", function receivedSample(
 ) {
   const sample = { model: "medilab.sample" };
   const parameterIds = [];
-  refAs(RECEPTION, "sol_demo.demo_customer_green_farm").then(({ id }) => (sample.customerId = id));
-  refAs(RECEPTION, water.sampleType).then(({ id }) => (sample.typeId = id));
   parameters.forEach((parameter) => refAs(RECEPTION, parameter).then(({ id }) => parameterIds.push(id)));
-  cy.then(() =>
-    callAs(RECEPTION, "medilab.test.request", "create", [
-      {
-        customer_id: sample.customerId,
-        committed_date: inDays(days),
-        sample_ids: [
-          [
-            0,
-            0,
-            {
-              customer_sample_name: `${water.name} ${Date.now()}`,
-              sample_type_id: sample.typeId,
-              physical_state: "liquid",
-              test_ids: parameterIds.map((id) => [0, 0, { parameter_id: id }]),
-            },
-          ],
-        ],
-      },
-    ]),
-  )
-    .then((requestId) => {
-      callAs(RECEPTION, "medilab.test.request", "action_confirm", [[requestId]]);
-      return callAs(RECEPTION, "medilab.sample", "search_read", [[["request_id", "=", requestId]]], { fields: ["code", "test_ids"] });
-    })
+  confirmedRequest({
+    customer: "sol_demo.demo_customer_green_farm",
+    samples: [{ name: `${water.name} ${Date.now()}`, sampleType: water.sampleType, tests: parameters.map((parameter) => ({ parameter })) }],
+    returnDate: inDays(days),
+  })
+    .then((request) => callAs(RECEPTION, "medilab.sample", "search_read", [[["request_id", "=", request.id]]], { fields: ["code", "test_ids"] }))
     .then(([read]) => {
       Object.assign(sample, { id: read.id, code: read.code });
       callAs(RECEPTION, "medilab.sample", "action_receive", [[read.id], "1 chai", "good"]);
@@ -128,7 +109,7 @@ export const receivedSample = helper("receivedSample", function receivedSample(
       return callAs(ADMINISTRATOR, "medilab.sample.test", "read", [read.test_ids, ["parameter_id"]]);
     })
     .then((tests) => {
-      sample.tests = tests.map((test) => ({ model: "medilab.sample.test", id: test.id, parameterId: test.parameter_id[0] }));
+      sample.tests = parameterIds.map((parameterId) => ({ model: "medilab.sample.test", id: tests.find((test) => test.parameter_id[0] === parameterId).id, parameterId }));
       ownedTests.push(...sample.tests.map(({ id }) => id));
       return testingTasks(sample);
     })

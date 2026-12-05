@@ -1,7 +1,7 @@
 import { choose } from "../../../support/form";
 import { call, callAs, callRefused, portalPostAs, refAs } from "../../../support/odoo";
 import { step } from "../../../support/steps";
-import { CUSTOMERS, clearCarts, continueToDetails, currentRequest, latestQuotation, orderAt, parameterProduct, pickupDay, requestPaymentPath } from "./setup";
+import { CUSTOMERS, addToCart, clearCarts, continueToDetails, currentRequest, latestQuotation, orderAt, parameterProduct, pickupDay, requestPaymentPath } from "./setup";
 
 const SALES = "demo.sales";
 const HEAD_OF_SALES = "demo.head_of_sales";
@@ -14,8 +14,8 @@ const LEAD_TOTAL = 308000;
 const ACTIONS = ".o_statusbar_buttons";
 const DIALOG = ".modal:visible";
 
-// An order Sales creates in Sales > Orders for a customer who calls or comes to the counter: Lead (Pb) on bottled water,
-// already claimed by its salesperson.
+// An order Sales creates in Sales > Orders for a customer who comes to the counter and brings the samples: Lead (Pb) on
+// bottled water, already claimed by its salesperson.
 function salesOrder(customer) {
   const order = { model: "sale.order" };
   const refs = {};
@@ -32,6 +32,7 @@ function salesOrder(customer) {
         {
           customer_id: refs.customer,
           partner_id: refs.contact,
+          collection_method: "drop_off",
           expected_collection_date: pickupDay(),
           order_line: [[0, 0, { product_id: refs.product, product_uom_qty: 1 }]],
         },
@@ -147,7 +148,7 @@ describe("WF-01 manual test cases", () => {
     step("The customer has Lead (Pb) in the cart and is on Your details");
     cy.signInAs("customer");
     cy.visit("/catalog");
-    cy.contains(".card h3", "Lead (Pb)").closest(".card").find("button[type=submit]").click();
+    addToCart("Lead (Pb)", "Bottled water");
     cy.location("pathname").should("eq", "/cart");
     continueToDetails();
     step("The customer chooses Pickup by the laboratory and clears the pickup address");

@@ -13,7 +13,8 @@ describe("WF-01 order confirmation and test request (F-10)", () => {
           cy.wrap(sample_ids)
             .each((id) => cy.readRecord({ model: "medilab.sample", id }, ["expected_sample_count"]).then(({ expected_sample_count }) => counts.push(expected_sample_count)))
             .then(() => expect(counts.sort(), "expected samples of each sample").to.deep.equal([1, 2, 2]));
-          const sample = { model: "medilab.sample", id: sample_ids[0] };
+          // The first sample is tested for both parameters, so it is handed over in two sampling groups.
+          const sample = { model: "medilab.sample", id: Math.min(...sample_ids) };
           cy.openRecord(sample);
           openTab("expected_sampling");
           cy.get(".o_field_widget[name=expected_sample_count]").should("contain", "2");

@@ -8,15 +8,16 @@ import {
   ADMINISTRATOR,
   PARAMETERS,
   REASON,
-  assignedTest,
   clearDrafts,
   inDays,
   openOutsource,
   outsourcedTest,
   reportedResult,
   resultAwaitingApproval,
+  retireSpares,
   sentDispatch,
   suggestedTest,
+  unsuggestedTest,
 } from "./setup";
 
 // A sample of bottled water compared with QCVN 6-1, which limits lead to 10 µg/L.
@@ -46,6 +47,8 @@ function listedDate(date) {
 }
 
 describe("WF-05 Outsourced testing", () => {
+  afterEach(retireSpares);
+
   it("TC-WF05-M lets the head accept a suggestion, staff carry the dispatch, the subcontractor confirm receipt and enter the result and the head approve it", () => {
     const expected = inDays(NORTHERN_TURNAROUND);
     clearDrafts();
@@ -203,10 +206,9 @@ describe("WF-05 Outsourced testing", () => {
 
   it("TC-WF05-A3 lets the head outsource a test straight away in an emergency, with a reason", () => {
     clearDrafts();
-    assignedTest("lead", { days: 30 }).then((test) => {
+    unsuggestedTest().then((test) => {
       step("The head of department outsources a test that has no suggestion, with a reason");
       cy.signInAs("head_of_department");
-      cy.readRecord(test, ["outsourcing_suggested"]).its("outsourcing_suggested").should("eq", false);
       cy.openRecord(test);
       openOutsource().within(() => {
         cy.get("[name=reason] textarea").type(REASON);
