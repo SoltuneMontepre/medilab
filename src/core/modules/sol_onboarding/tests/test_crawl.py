@@ -12,6 +12,12 @@ from odoo.addons.sol_onboarding.services.fetcher import Fetcher, SourceBusy
 from odoo.addons.sol_onboarding.tests.onboarding_case import OnboardingCase
 from odoo.addons.sol_onboarding.tests.pages_adapter import PagesAdapter
 
+
+def pages(run) -> int:
+    """The pages the run fetched, from its progress."""
+    return dict(run.progress or {})["pages"]
+
+
 FOOD = "https://lab.example/food"
 SECOND = "https://lab.example/food/2"
 THIRD = "https://lab.example/food/3"
@@ -81,7 +87,7 @@ class TestCrawl(OnboardingCase):
         second = self.crawl()
 
         self.assertEqual(first.staged_count, 3)
-        self.assertEqual((second.state, second.progress["pages"], second.staged_count), ("done", 2, 0))
+        self.assertEqual((second.state, pages(second), second.staged_count), ("done", 2, 0))
         self.assertFalse(second.staged_record_ids)
 
     def test_the_last_page_of_a_run_starts_the_job_again_to_end_the_run(self):
@@ -149,7 +155,7 @@ class TestCrawl(OnboardingCase):
         self.serve({FOOD: page(links=links), **{link: page() for link in links}})
         run = self.crawl()
 
-        self.assertEqual((len(run.snapshot_ids), run.progress["pages"]), (5, 5))
+        self.assertEqual((len(run.snapshot_ids), pages(run)), (5, 5))
         self.assertIn("4 pages not queued: page limit", (run.log or "").splitlines())
 
     def test_skipped_pages_are_counted_and_named(self):
@@ -163,7 +169,7 @@ class TestCrawl(OnboardingCase):
         )
         run = self.crawl()
 
-        self.assertEqual((run.state, run.progress["pages"], run.skipped_count), ("done", 1, 3))
+        self.assertEqual((run.state, pages(run), run.skipped_count), ("done", 1, 3))
         self.assertEqual(
             (run.log or "").splitlines(),
             [
@@ -238,7 +244,7 @@ class TestCrawl(OnboardingCase):
         )
         run = self.crawl()
 
-        self.assertEqual((run.progress["pages"], run.skipped_count, run.staged_count), (2, 1, 4))
+        self.assertEqual((pages(run), run.skipped_count, run.staged_count), (2, 1, 4))
         self.assertEqual(
             (run.log or "").splitlines(),
             [
@@ -256,7 +262,7 @@ class TestCrawl(OnboardingCase):
             self.serve({FOOD: page(links=[scan]), scan: (200, "application/pdf", scanned.read(), {})})
         run = self.crawl()
 
-        self.assertEqual((run.progress["pages"], run.skipped_count), (2, 1))
+        self.assertEqual((pages(run), run.skipped_count), (2, 1))
         self.assertIn(f"skipped {scan}: PDF without text", (run.log or "").splitlines())
 
     def test_a_busy_source_defers_the_page_without_an_attempt(self):

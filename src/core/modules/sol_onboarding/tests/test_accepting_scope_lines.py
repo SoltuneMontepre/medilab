@@ -162,7 +162,7 @@ class TestAcceptingScopeLines(OnboardingCase):
         wizard = self.wizard(action, field_id=self.field.id, main_group_id=self.group.id)
         self.assertTrue(wizard.main_group_needed)
         self.assertEqual(
-            [line.partition(":")[0] for line in wizard.asked_for.splitlines()], ["Testing Field", "Main Group"]
+            [line.partition(":")[0] for line in (wizard.asked_for or "").splitlines()], ["Testing Field", "Main Group"]
         )
         wizard.action_confirm()
         parameters = self.lab_certificate(certificate).scope_line_ids.parameter_ids

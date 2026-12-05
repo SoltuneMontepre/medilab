@@ -204,7 +204,7 @@ class TestParameterAi(OnboardingCase):
         self.assertNotIn(KEY, run.log or "")
         # Rows the AI left out keep the rules' suggestion.
         others = run.staged_record_ids.filtered(
-            lambda record: record.kind == "scope_line" and record.parameter_record_ids and record not in lines
+            lambda record: record.kind == "scope_line" and bool(record.parameter_record_ids) and record not in lines
         )
         self.assertEqual({line.suggested_by for line in others}, {"rules"})
         # The whole request.
@@ -266,8 +266,8 @@ class TestParameterAi(OnboardingCase):
         self.assertEqual((ai_item.status, run.state), ("done", "done"))
         self.assertTrue(post.called)
         self.assertEqual({line.suggested_by for line in self.lines(run, FREEZING)}, {"ai"})
-        self.assertIn("AI suggestions: 2 scope lines", run.log)
-        self.assertNotIn(f"fetched ai:{snapshot.id}", run.log)
+        self.assertIn("AI suggestions: 2 scope lines", run.log or "")
+        self.assertNotIn(f"fetched ai:{snapshot.id}", run.log or "")
 
     def test_a_run_cancelled_before_the_ai_answers_sends_nothing(self):
         self.set_key()
@@ -293,7 +293,7 @@ class TestParameterAi(OnboardingCase):
         post.assert_not_called()
         self.assert_rules_kept(run)
         self.assertNotIn("AI suggestions", run.log or "")
-        self.assertNotIn(":ai:", " ".join(run._crawl_items().mapped("item_key")))
+        self.assertFalse(run._crawl_items().filtered(lambda item: ":ai:" in (item.item_key or "")))
 
     def test_timeout_keeps_the_rules(self):
         self.set_key()
@@ -369,7 +369,7 @@ class TestParameterAi(OnboardingCase):
             run = self.collect()
 
         lines = run.staged_record_ids.filtered(lambda record: record.kind == "scope_line")
-        rows = {(line.source_values["test_vi"], line.line_test_name, line.line_limit) for line in lines}
+        rows = {(dict(line.source_values or {})["test_vi"], line.line_test_name, line.line_limit) for line in lines}
         sent = self.sent_rows(post)
         self.assertGreater(post.call_count, 1)
         self.assertLessEqual(max(len(self.rows_of(call.kwargs)) for call in post.call_args_list), 5)
@@ -392,7 +392,7 @@ class TestParameterAi(OnboardingCase):
 
         values = [value for change in entries.change_ids for value in (change.old_value, change.new_value)]
         self.assertIn("***", values)
-        self.assertFalse([value for value in values if value and "sk-ant" in value])
+        self.assertFalse([value for value in values if isinstance(value, str) and "sk-ant" in value])
         self.assertEqual(set(entries.mapped("note")), {AI_KEY_PARAMETER})
 
     def test_a_line_that_supersedes_another_keeps_its_picks_and_is_not_sent(self):
@@ -512,7 +512,7 @@ class TestParameterAi(OnboardingCase):
         sent = {row["test_en"] for row in self.sent_rows(post)}
         lines = run.staged_record_ids.filtered(lambda record: record.kind == "scope_line")
         self.assertEqual({line.suggested_by for line in lines if line.line_test_name in sent}, {"ai"})
-        unsent = lines.filtered(lambda line: line.line_test_name not in sent and line.parameter_record_ids)
+        unsent = lines.filtered(lambda line: line.line_test_name not in sent and bool(line.parameter_record_ids))
         self.assertTrue(unsent)
         self.assertEqual({line.suggested_by for line in unsent}, {"rules"})
         log = run.log or ""
@@ -522,7 +522,7 @@ class TestParameterAi(OnboardingCase):
     def test_an_answer_that_cannot_be_applied_keeps_the_rules(self):
         self.set_key()
         self.answering(lambda row: named((f"Name of {row['key'][-12:]}", "Tên")))
-        model = self.env.registry[MODEL_ONBOARDING_STAGED_RECORD]
+        model = type(self.env[MODEL_ONBOARDING_STAGED_RECORD])
         original, calls = model._ai_parameter, []
 
         def failing(this, *args, **kwargs):

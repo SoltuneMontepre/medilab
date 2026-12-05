@@ -7,6 +7,7 @@ from odoo.tools import file_open, mute_logger
 from odoo.tools.binary import BinaryBytes
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_SCHEDULED_JOB
+from odoo.addons.sol_laboratory.services.record_id import persisted_id
 from odoo.addons.sol_onboarding.constants.models import (
     MODEL_ONBOARDING_ORGANISATION,
     MODEL_ONBOARDING_RUN,
@@ -135,7 +136,7 @@ class TestScopeFile(OnboardingCase):
         self.assertEqual((kinds.count("certificate"), kinds.count("testing_method")), (1, 12))
 
     def test_a_file_waits_on_no_unavailable_source(self):
-        fetcher.UNAVAILABLE[self.boa.id] = fields.Datetime.now() + timedelta(minutes=5)
+        fetcher.UNAVAILABLE[persisted_id(self.boa)] = fields.Datetime.now() + timedelta(minutes=5)
         run = self.run_of()
         run.action_start()
 

@@ -151,8 +151,9 @@ def _table(lines, horizontals, verticals):
     number_column = columns[named["material"][0] - 1]
     named_cells = {name: (*columns[index], cells(*columns[index])) for name, (index, _bottom) in named.items()}
     rows = []
-    for top, bottom in cells(*number_column):
-        number = NUMBER.match(" ".join(_text(line for line in lines if inside(line, *number_column, top, bottom))))
+    left, right = number_column
+    for top, bottom in cells(left, right):
+        number = NUMBER.match(" ".join(_text(line for line in lines if inside(line, left, right, top, bottom))))
         if top > header_bottom + SNAP or not number:
             continue
         middle = (top + bottom) / 2

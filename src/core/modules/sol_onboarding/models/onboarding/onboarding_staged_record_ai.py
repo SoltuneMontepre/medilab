@@ -53,7 +53,7 @@ class OnboardingStagedRecordAi(models.Model, OnboardingStagedRecordAiBase):
         api_key = self._ai_key()
         rows = self._ai_rows()
         english = self.env[MODEL_TEST_PARAMETER].sudo().with_context(lang="en_US")
-        catalog = english.search([], order="name", limit=AI_CATALOG_SIZE).mapped("name")
+        catalog = [name for name in english.search([], order="name", limit=AI_CATALOG_SIZE).mapped("name") if name]
         deadline = monotonic() + AI_PAGE_SECONDS
         answers = []
         for start in range(0, len(rows), AI_BATCH_ROWS):
@@ -180,7 +180,7 @@ class OnboardingStagedRecordAi(models.Model, OnboardingStagedRecordAiBase):
         values = {"name": name.name_en, "name_vi": name.name_vi}
         staged = self._resolve_need(KIND_TEST_PARAMETER, key)
         if not staged:
-            item = StagedValues(KIND_TEST_PARAMETER, key, values, self.lang, suggested_by=SUGGESTED_AI)
+            item = StagedValues(KIND_TEST_PARAMETER, key, values, self.lang or "en_US", suggested_by=SUGGESTED_AI)
             return self._stage(self.snapshot_id, [item])
         if staged.snapshot_id != self.snapshot_id or staged.state != STAGED_TO_REVIEW:
             return staged

@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 from odoo import models
 from odoo.fields import Command
 
+from odoo.addons.sol_laboratory.services.record_id import persisted_id, persisted_ids
 from odoo.addons.sol_onboarding.constants.models import MODEL_ONBOARDING_SECTOR, MODEL_ONBOARDING_STAGED_RECORD
 from odoo.addons.sol_onboarding.constants.onboarding import (
     ACTION_CREATE,
@@ -79,7 +80,12 @@ class OnboardingStagedRecordStaging(models.Model, OnboardingStagedRecordStagingB
             if item.kind == KIND_TEST_PARAMETER and superseded:
                 # The scope lines that name it, the unchanged ones included, name the record that supersedes it.
                 staged.search([("kind", "=", KIND_SCOPE_LINE), ("parameter_record_ids", "in", superseded.ids)]).write(
-                    {"parameter_record_ids": [*(Command.unlink(old.id) for old in superseded), Command.link(record.id)]}
+                    {
+                        "parameter_record_ids": [
+                            *map(Command.unlink, persisted_ids(superseded)),
+                            Command.link(persisted_id(record)),
+                        ]
+                    }
                 )
             created[record] = item
         # Parents and links are resolved after the loop, since a page may list a record before the ones it names.

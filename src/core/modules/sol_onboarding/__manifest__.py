@@ -7,6 +7,7 @@
     "author": "Soltune Montepre",
     "license": "LGPL-3",
     "depends": ["sol_laboratory"],
+    "external_dependencies": {"python": ["pdfminer.six"]},
     "data": [
         "security/onboarding_security.xml",
         "security/ir.access.csv",
