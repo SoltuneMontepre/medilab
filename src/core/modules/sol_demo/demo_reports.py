@@ -1,5 +1,6 @@
 import logging
-from datetime import timedelta
+from datetime import datetime, timedelta
+from typing import Literal
 
 from odoo import fields
 
@@ -85,7 +86,14 @@ def seed_reports(env):
     )
 
 
-def start_delivery(env, report, method, recipient, note=False, pickup_at=False):
+def start_delivery(
+    env,
+    report,
+    method: str,
+    recipient,
+    note: str | Literal[False] = False,
+    pickup_at: datetime | Literal[False] = False,
+):
     """Sales starts the delivery, as on the order. A report seeded before its order exists is started with full
     rights."""
     sales = env.ref("sol_demo.demo_res_users_sales")

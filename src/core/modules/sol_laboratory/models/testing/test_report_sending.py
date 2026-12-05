@@ -1,5 +1,5 @@
 from datetime import datetime, time, timedelta
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 from zoneinfo import ZoneInfo
 
 from odoo import api, fields, models
@@ -170,7 +170,13 @@ class TestReportSending(models.Model, TestReportSendingBase):
         action["context"] = {"default_report_id": self.id}
         return action
 
-    def _start_delivery(self, method, recipient, note=False, pickup_at=False):
+    def _start_delivery(
+        self,
+        method: str,
+        recipient,
+        note: str | Literal[False] = False,
+        pickup_at: datetime | Literal[False] = False,
+    ):
         """Start the delivery of the issued report: an e-mail delivery is sent at once, an in-person one waits for the
         customer to collect the report, and a postal one gives sample delivery staff a posting task."""
         self.ensure_one()
@@ -246,7 +252,8 @@ class TestReportSending(models.Model, TestReportSendingBase):
         return result
 
     def _reopen_posting_task(self):
-        """A revoked postal delivery goes back to the staff member who claimed its posting task."""
+        """A revoked postal delivery goes back to the staff member who claimed its posting task; one posted before
+        posting tasks existed gets a new task in the queue of sample delivery staff."""
         for report in self.filtered(lambda item: item.status == "issued" and item.delivery_method == "post"):
             task = (
                 self.env[MODEL_TASK]
@@ -262,7 +269,10 @@ class TestReportSending(models.Model, TestReportSendingBase):
                     limit=1,
                 )
             )
-            task.write({"status": "assigned", "done_at": False})
+            if task:
+                task.write({"status": "assigned", "done_at": False})
+            else:
+                report._create_posting_task()
 
     def _issue(self, attachment):
         already_issued = self.sudo().status in ISSUED_STATUSES

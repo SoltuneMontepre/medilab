@@ -7,6 +7,7 @@ from odoo.tests import tagged
 
 from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER
 from odoo.addons.sol_laboratory.constants.models import MODEL_PERMISSION, MODEL_ROLE, MODEL_TEST_REPORT_DELIVERY_START
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 from odoo.addons.sol_laboratory.tests.report_case import ReportCase
 
 TO_DELIVER_EVENT = "sol_laboratory.event_test_report_to_deliver"
@@ -174,4 +175,6 @@ class TestReportDeliverySales(ReportCase):
 
     def listed(self):
         action = self.env.ref("sol_commerce.action_medilab_sale_order_report_delivery")
-        return self.as_person(self.env[MODEL_SALE_ORDER], self.salesperson).search(ast.literal_eval(action.domain))
+        return self.as_person(self.env[MODEL_SALE_ORDER], self.salesperson).search(
+            ast.literal_eval(assert_instance(action.domain, str))
+        )

@@ -3,7 +3,6 @@ from unittest.mock import patch
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
-from odoo.fields import Command
 from odoo.tests import tagged
 
 from .assertions import assert_instance
@@ -38,9 +37,11 @@ class TestTestReportDelivery(ReportCase):
         cls.env.ref("sol_laboratory.task_type_report_delivery").role_id = cls.sales_role
         cls.salesperson = cls.create_person("Phan Thi Thu", login="thu.phan", roles=cls.sales_role)
         cls.second_courier = cls.create_person(
-            "Bui Van Tam", login="tam.bui", permissions=("test_report.read.all", "test_report.deliver.all")
+            "Bui Van Tam",
+            login="tam.bui",
+            permissions=("test_report.read.all", "test_report.deliver.all"),
+            roles=cls.staff_role,
         )
-        cls.second_courier.role_ids = [Command.link(cls.staff_role.id)]
 
     def issue(self, **request_values):
         if request_values:
@@ -184,7 +185,7 @@ class TestTestReportDelivery(ReportCase):
         )
         task = self.report_tasks(report, "post")
         self.assertEqual((len(task), task.type_id.role_id), (1, self.staff_role))
-        self.assertIn("12 Nguyen Hue", task.note)
+        self.assertIn("12 Nguyen Hue", assert_instance(task.note, str))
         self.assertEqual(
             (self.request.delivery_method, self.request.delivery_note), ("post", "12 Nguyen Hue, Ho Chi Minh City")
         )
