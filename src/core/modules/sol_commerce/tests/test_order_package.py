@@ -2,6 +2,7 @@ from odoo.exceptions import UserError
 from odoo.tests import tagged
 
 from .order_case import OrderCase
+from odoo.addons.sol_commerce.constants.models import MODEL_PRODUCT_TEMPLATE
 from odoo.addons.sol_laboratory.constants.models import MODEL_ACCREDITATION_CERTIFICATE
 
 
@@ -65,6 +66,17 @@ class TestOrderPackage(OrderCase):
         )
         self.assertEqual(alone.product_uom_qty, 2)
         self.assertEqual(alone.sample_type_id, self.sample_type)
+
+    def test_reordering_names_a_package_parameter_it_cannot_order_again(self):
+        original = self.make_order([(self.package_product, 1)], status="submitted")
+        line = self.package_line(original)
+        line.sample_type_id = self.sample_type
+        line._set_package_parameters(self.parameter | self.arsenic)
+        self.env[MODEL_PRODUCT_TEMPLATE].search([("parameter_id", "=", self.arsenic.id)]).sale_ok = False
+
+        draft = original.with_user(self.portal).action_reorder()
+
+        self.assertIn(self.arsenic.name, draft.reorder_note or "")
 
     def test_a_sample_of_a_package_line_takes_the_regulation_of_the_package(self):
         order = self.make_order([(self.package_product, 1), (self.lead_product, 1)])

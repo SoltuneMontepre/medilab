@@ -351,7 +351,8 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
     def _repeat(self, original):
         """Give a reordered line the sample type and, for a package, the parameters of the line it repeats, as far as
         they can still be ordered; a sample type that cannot is filled in only when one applies. A parameter the
-        repeated line held outside its package becomes a line of its own on the same sample type."""
+        repeated line held outside its package becomes a line of its own on the same sample type. Returns the names of
+        the parameters that could not be ordered again."""
         self.ensure_one()
         line = self.sudo()
         original = original.sudo()
@@ -359,8 +360,11 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
             line.sample_type_id = original.sample_type_id
         else:
             line._preselect_sample_type()
+        omitted = []
         if original.linked_line_ids and line._package_of():
-            products = original.linked_line_ids.product_id.product_tmpl_id.filtered("sale_ok")
+            held = original.linked_line_ids.product_id.product_tmpl_id
+            products = held.filtered("sale_ok")
+            omitted += (held - products).mapped("display_name")
             own = line._package_of().line_ids.parameter_id
             kept = products.parameter_id & own
             order, quantity = line.order_id, line.product_uom_qty
@@ -369,7 +373,9 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
             else:
                 line.unlink()
             for product in products.filtered(lambda product: product.parameter_id not in own):
-                order._add_detached_parameter(product, quantity, original.sample_type_id)
+                if not order._add_detached_parameter(product, quantity, original.sample_type_id):
+                    omitted.append(product.display_name)
+        return omitted
 
     def _detach_outside_parameters(self):
         """Give each parameter the package line holds outside its package a line of its own on the line's sample

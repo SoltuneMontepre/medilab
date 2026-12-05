@@ -52,10 +52,12 @@ class LegalRecordFileMixin(models.AbstractModel, LegalRecordFileMixinBase):
         return result
 
     def _note_document_checksum(self):
+        # The checksum only follows the file the person just saved, so it is written with full rights: a role that may
+        # create a record but not edit one still saves it with its PDF.
         for record in self:
             checksum = record.document_file.checksum if record.document_file else False
             if record.document_checksum != checksum:
-                record.write({"document_checksum": checksum})
+                record.sudo().write({"document_checksum": checksum})
 
 
 def _is_pdf(content: bytes) -> bool:

@@ -1,5 +1,6 @@
 from odoo import api
 from odoo.api import SUPERUSER_ID
+from odoo.exceptions import ValidationError
 from odoo.tools import file_open
 from odoo.tools.binary import BinaryBytes
 
@@ -32,16 +33,18 @@ LEGAL_RECORDS = {
 
 def migrate(cr, _version):
     """Give a database seeded earlier what its demo records lacked: the regulation each demo package follows, unless
-    the package was changed to hold a parameter that regulation does not limit, and the PDF of each demo legal
-    record."""
+    the package was changed so that regulation can no longer hold it, and the PDF of each demo legal record."""
     env = api.Environment(cr, SUPERUSER_ID, {})
     for package_id, regulation_id in PACKAGE_REGULATIONS.items():
         package = reference_as(env[MODEL_SERVICE_PACKAGE], f"sol_demo.{package_id}", raise_if_not_found=False)
         regulation = reference_as(env[MODEL_REGULATION], f"sol_demo.{regulation_id}", raise_if_not_found=False)
         if not package or not regulation or package.regulation_id == regulation:
             continue
-        if package.line_ids.parameter_id <= regulation.limit_ids.parameter_id:
-            package.regulation_id = regulation
+        try:
+            with env.cr.savepoint():
+                package.regulation_id = regulation
+        except ValidationError:
+            package.invalidate_recordset(["regulation_id"])
     for model, record_ids in LEGAL_RECORDS.items():
         for record_id in record_ids:
             record = reference_as(env[model], f"sol_demo.{record_id}", raise_if_not_found=False)

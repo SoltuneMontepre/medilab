@@ -384,14 +384,14 @@ class SaleOrder(models.Model, SaleOrderBase):
     def _add_detached_parameter(self, product, quantity: float, sample_type):
         """Order a parameter that left a package as a line of its own on the sample type it was ordered on; when it
         can no longer be ordered there, as a new line without one, never merged into a line of another sample
-        type."""
+        type. Returns whether the parameter was ordered."""
         self.ensure_one()
         product = product.sudo()
         if not product.sale_ok or not product._customer_can_order():
-            return
+            return False
         if sample_type and sample_type in product._orderable_sample_types(self.partner_id):
             self.add_catalog_product(product, quantity, sample_type=sample_type)
-            return
+            return True
         line = (
             self.env["sale.order.line"]
             .sudo()
@@ -401,6 +401,7 @@ class SaleOrder(models.Model, SaleOrderBase):
         )
         line._preselect_sample_type()
         self._catalog_lines()._lock_catalog_price()
+        return True
 
     def _is_portal_draft(self):
         """Whether the order is a cart the customer has not submitted yet."""
@@ -610,7 +611,8 @@ class SaleOrder(models.Model, SaleOrderBase):
             }
         )
         for original, line in zip(kept, draft._catalog_lines(), strict=True):
-            line._repeat(original)
+            omitted += line._repeat(original)
+        draft.reorder_note = self._reorder_note(omitted)
         return draft
 
     def _reorder_note(self, omitted):
