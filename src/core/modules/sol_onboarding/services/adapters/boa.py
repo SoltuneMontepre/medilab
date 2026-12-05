@@ -110,7 +110,9 @@ class BoaAdapter(Adapter):
             "valid_until": _iso_date(labels.get(VALID_UNTIL_LABEL, "")),
         }
         scope = tree.get_element_by_id(SCOPE_ID, None)
-        hrefs = [] if scope is None else [urljoin(url, a.get("href", "")) for a in scope.iter("a")]
+        # A scope PDF is a link, or an embedded viewer that holds the PDF's address in data-src.
+        elements = [] if scope is None else scope.iter("a", "iframe")
+        hrefs = [urljoin(url, e.get("href" if e.tag == "a" else "data-src", "")) for e in elements]
         links = tuple(dict.fromkeys(href for href in hrefs if urlsplit(href).path.lower().endswith(".pdf")))
         # In English, since Laboratory's import writes the names of the scope's methods in the certificate's language.
         return Parsed((StagedValues(KIND_CERTIFICATE, code, values, "en_US"),), links=links)

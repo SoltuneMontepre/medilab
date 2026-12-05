@@ -145,6 +145,15 @@ class TestBoaAdapter(OnboardingCase):
         )
         self.assertEqual(parsed.links, (FIRST_PDF, SECOND_PDF))
 
+    def test_organisation_page_with_viewers_links_its_pdfs(self):
+        parsed = self.parse(ORGANISATION, "html", "organisation-viewer.html")
+        [certificate] = parsed.records
+        self.assertEqual(
+            (certificate.kind, certificate.key, certificate.values["valid_until"]),
+            ("certificate", "VILAS 001", "2029-07-05"),
+        )
+        self.assertEqual(parsed.links, (FIRST_PDF, SECOND_PDF))
+
     def test_an_organisation_page_stages_only_what_it_shows(self):
         body = f'{CHARSET}<div class="label-maso">Mã số công nhận</div><div class="detail-maso">VILAS 9971</div>'
         parsed = self.parse_body(ORGANISATION, "html", body.encode())
