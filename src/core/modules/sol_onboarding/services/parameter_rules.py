@@ -6,12 +6,20 @@ from dataclasses import dataclass
 # A phrase that opens a test name, then the words that only say a content is measured.
 VERB_EN = re.compile(
     r"^(?:Determination of|Measurement of|Analysis of|Detection of|Enumeration of|Identification of"
-    r"|Quantification of|Test for)\b\s*",
+    r"|Quantification of|Test for)\b\s*(?:the\s+)?",
     re.I,
 )
-VERB_VI = re.compile(r"^(?:Xác định|Đo|Phát hiện|Định lượng|Thử nghiệm|Thử)\b\s*", re.I)
+VERB_VI = re.compile(r"^(?:Xác định|Đo|Phát hiện|Định lượng nhanh|Định lượng|Thử nghiệm|Thử)\b\s*", re.I)
 CONTENT_EN = re.compile(r"\bcontent\b", re.I)
 CONTENT_VI = re.compile(r"\bhàm lượng\b", re.I)
+# The technique a test name ends with, from its first word outside brackets to the end, such as "Petrifilm count plate
+# method", "Colony count technique at 30 °C", "using Symphony agar", "Gravimetric method" or "Phương pháp lọc màng".
+TECHNIQUE_EN = re.compile(
+    r"\.?\s+(?![^()]*\))(?:by|using|in products with|Petrifilm|Compact Dry|Membrane filtration|Colony[ -]count"
+    r"|Most probable number|count plate|[\w-]+\s+(?:method|technique))\b.*$",
+    re.I,
+)
+TECHNIQUE_VI = re.compile(r"\.?\s+(?![^()]*\))(?:Phương pháp|Kỹ thuật|sử dụng)\b.*$", re.I)
 # "and" / "và" between two names, but not inside brackets.
 AND_EN = re.compile(r"\s+and\s+(?![^()]*\))", re.I)
 AND_VI = re.compile(r"\s+và\s+(?![^()]*\))", re.I)
@@ -27,11 +35,13 @@ class ParameterName:
 
 def suggest_parameters(test_vi: str, test_en: str, limit: str) -> list[ParameterName]:
     """The parameters of a row: the labels of its limit when at least two segments have one, else the names the test
-    name lists, paired by position when both languages list as many. A name missing in one language is the other's."""
+    name lists without its technique, paired by position when both languages list as many. A name missing in one
+    language is the other's."""
     labels = [label.group(1) for segment in limit.split(";") if (label := LABEL.match(segment))]
     if len(labels) > 1:
         return [ParameterName(label, label) for label in dict.fromkeys(labels)]
-    vi, en = _stripped(test_vi, VERB_VI, CONTENT_VI), _stripped(test_en, VERB_EN, CONTENT_EN)
+    vi = _stripped(test_vi, VERB_VI, CONTENT_VI, TECHNIQUE_VI)
+    en = _stripped(test_en, VERB_EN, CONTENT_EN, TECHNIQUE_EN)
     parts_vi, parts_en = AND_VI.split(vi), AND_EN.split(en)
     if len(parts_vi) != len(parts_en):
         parts_vi, parts_en = [vi], [en]
@@ -42,8 +52,8 @@ def suggest_parameters(test_vi: str, test_en: str, limit: str) -> list[Parameter
     ]
 
 
-def _stripped(name: str, verb: re.Pattern[str], content: re.Pattern[str]) -> str:
-    return " ".join(content.sub(" ", verb.sub("", name.strip())).split())
+def _stripped(name: str, verb: re.Pattern[str], content: re.Pattern[str], technique: re.Pattern[str]) -> str:
+    return " ".join(content.sub(" ", technique.sub("", verb.sub("", name.strip()))).split())
 
 
 # Only a name that starts with an all lower case word, so that pH, pKa and mRNA keep their case.

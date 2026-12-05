@@ -86,3 +86,106 @@ class TestParameterRules(BaseCase):
     def test_nothing_gives_no_parameters(self):
         self.assertEqual(suggest_parameters("", "", ""), [])
         self.assertEqual(suggest_parameters("Xác định", "Determination of", ""), [])
+
+    def test_the_technique_a_test_name_ends_with_is_left_out(self):
+        # Rows of VILAS 605's list of accredited tests, as its PDF gives them.
+        rows = (
+            (
+                "Định lượng Coliforms Phương pháp sử dụng đĩa đếm Petrifilm",
+                "Enumeration of Coliforms Petrifilm count plate method",
+                ("Coliforms", "Coliforms"),
+            ),
+            (
+                "Định lượng Coliforms. Phương pháp sử dụng đĩa đếm Compact Dry",
+                "Enumeration of Coliforms Compact Dry count plate method",
+                ("Coliforms", "Coliforms"),
+            ),
+            (
+                "Định lượng Coliforms Phương pháp lọc màng",
+                "Enumeration of Coliforms Membrane filtration method",
+                ("Coliforms", "Coliforms"),
+            ),
+            (
+                "Định lượng Enterobacteriaceae Phương pháp sử dụng đĩa đếm Petrifilm",
+                "Enumeration of Enterobacteriaceae. Petrifilm count plate method",
+                ("Enterobacteriaceae", "Enterobacteriaceae"),
+            ),
+            (
+                "Định lượng tổng vi khuẩn hiếu khí Phương pháp sử dụng đĩa đếm Petrifilm",
+                "Enumeration of aerobic plate count Petrifilm count plate method.",
+                ("Aerobic plate count", "Tổng vi khuẩn hiếu khí"),
+            ),
+            (
+                "Định lượng tổng số vi sinh vật Kỹ thuật đếm khuẩn lạc ở 30OC.",
+                "Enumeration of microorganisms Colony count technique at 300C.",
+                ("Microorganisms", "Tổng số vi sinh vật"),
+            ),
+            (
+                "Định lượng Bacillus cereus giả định Kỹ thuật đếm khuẩn lạc ở 300C",
+                "Enumeration of presumptive Bacillus cereus Colony-count technique at 300C",
+                ("Presumptive Bacillus cereus", "Bacillus cereus giả định"),
+            ),
+            (
+                "Định lượng Vibrio parahaemolyticus Kỹ thuật đếm số có xác suất lớn nhất",
+                "Enumeration of Vibrio parahaemolyticus Most probable number technique",
+                ("Vibrio parahaemolyticus", "Vibrio parahaemolyticus"),
+            ),
+            (
+                "Định lượng bào tử vi khuẩn kỵ khí khử sulfit (Clostridia) Phương pháp lọc màng",
+                "Enumeration of the spores of Sulfite - reducing anaerobes (Clostridia) Membrane filtration method",
+                (
+                    "Spores of Sulfite - reducing anaerobes (Clostridia)",
+                    "Bào tử vi khuẩn kỵ khí khử sulfit (Clostridia)",
+                ),
+            ),
+            (
+                "Xác định độ ẩm Phương pháp trọng lượng",
+                "Determination of Moisture content Gravimetric method",
+                ("Moisture", "Độ ẩm"),
+            ),
+            (
+                "Xác định hàm lượng NaCl Phương pháp chuẩn độ",
+                "Determination of NaCl content Volumetric Method",
+                ("NaCl", "NaCl"),
+            ),
+            (
+                "Xác định hàm lượng Nitrit Phương pháp UV-VIS",
+                "Determination of Nitrite content UV-VIS method",
+                ("Nitrite", "Nitrit"),
+            ),
+            ("Phát hiện Salmonella spp.", "Detection of Salmonella spp.", ("Salmonella spp.", "Salmonella spp.")),
+        )
+        for test_vi, test_en, (name_en, name_vi) in rows:
+            with self.subTest(test_en):
+                self.assertEqual(suggest_parameters(test_vi, test_en, ""), [ParameterName(name_en, name_vi)])
+
+    def test_the_technique_is_left_out_before_the_names_are_split(self):
+        self.assertEqual(
+            suggest_parameters(
+                "Định lượng nấm men và nấm mốc Kỹ thuật đếm khuẩn lạc trong các sản phẩm có hoạt độ nước nhỏ hơn hoặc "
+                "bằng 0,95",
+                "Enumeration of yeasts and moulds Colony count technique in products with water activity less than or "
+                "equal to 0,95",
+                "",
+            ),
+            [ParameterName("Yeasts", "Nấm men"), ParameterName("Moulds", "Nấm mốc")],
+        )
+        self.assertEqual(
+            suggest_parameters(
+                "Định lượng nhanh nấm men và nấm mốc sử dụng thạch Symphony",
+                "Enumeration of yeasts and molds using Symphony agar",
+                "",
+            ),
+            [ParameterName("Yeasts", "Nấm men"), ParameterName("Molds", "Nấm mốc")],
+        )
+
+    def test_a_technique_inside_brackets_stays(self):
+        self.assertEqual(
+            suggest_parameters("", "Determination of Viscosity index (calculated by ASTM D2270 method)", ""),
+            [
+                ParameterName(
+                    "Viscosity index (calculated by ASTM D2270 method)",
+                    "Viscosity index (calculated by ASTM D2270 method)",
+                )
+            ],
+        )
