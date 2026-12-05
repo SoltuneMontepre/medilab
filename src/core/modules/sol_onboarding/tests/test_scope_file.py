@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from odoo import fields
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
@@ -8,16 +10,20 @@ from odoo.addons.sol_laboratory.constants.models import MODEL_SCHEDULED_JOB
 from odoo.addons.sol_onboarding.constants.models import (
     MODEL_ONBOARDING_ORGANISATION,
     MODEL_ONBOARDING_RUN,
+    MODEL_ONBOARDING_SECTOR,
     MODEL_ONBOARDING_SOURCE,
     MODEL_ONBOARDING_STAGED_RECORD,
 )
 from odoo.addons.sol_onboarding.constants.onboarding import CRAWL_JOB, STAGED_KEPT, STAGED_SUPERSEDED
+from odoo.addons.sol_onboarding.services import fetcher
 from odoo.addons.sol_onboarding.tests.onboarding_case import OnboardingCase
 
 BOA = "https://www.boa.gov.vn"
 ORGANISATION = f"{BOA}/vi/phong-hoa-nghiem-xang-dau"
 DECISION = f"{BOA}/sites/default/files/img_import/001l0624-q12WLI8TI0WtpCLg.pdf"
 ANNEX = f"{BOA}/sites/default/files/img_import/001-Sfy3iWcRtcTFXUvw.pdf"
+# The first page of the test source for food.
+FOOD = "https://lab.example/food"
 # The laboratory job logs an item that failed its last attempt.
 JOB_LOGGER = "odoo.addons.sol_laboratory.models.system.scheduled_job"
 
@@ -128,20 +134,49 @@ class TestScopeFile(OnboardingCase):
         kinds = run.sudo().staged_record_ids.mapped("kind")
         self.assertEqual((kinds.count("certificate"), kinds.count("testing_method")), (1, 12))
 
-    @mute_logger(JOB_LOGGER)
+    def test_a_file_waits_on_no_unavailable_source(self):
+        fetcher.UNAVAILABLE[self.boa.id] = fields.Datetime.now() + timedelta(minutes=5)
+        run = self.run_of()
+        run.action_start()
+
+        self.env[MODEL_SCHEDULED_JOB]._by_key(CRAWL_JOB)._run_batch()
+
+        self.assertEqual(len(run.sudo().staged_record_ids.filtered(lambda record: record.kind == "testing_method")), 12)
+
     def test_unreachable_source_still_ends_done(self):
-        self.env[MODEL_SCHEDULED_JOB]._by_key(CRAWL_JOB).retry_delay_minutes = 0
         self.boa.enabled = True
-        self.serve({ORGANISATION: (503, "text/html", b"", {})})
+        calls = self.serve({ORGANISATION: (503, "text/html", b"", {})})
 
         run = self.collect(self.run_of(organisation_id=self.listed("VILAS 001").id))
 
         self.assertEqual(run.state, "done")
+        # The first failure is final: the file is read, so the source would only check it.
+        self.assertEqual([call.url for call in calls].count(ORGANISATION), 1)
         self.assertEqual(len(run.staged_record_ids.filtered(lambda record: record.kind == "testing_method")), 12)
         self.assertIn(
             f"{ORGANISATION}: the source could not be reached; the scope file was not checked against it.",
             (run.log or "").splitlines(),
         )
+
+    @mute_logger(JOB_LOGGER)
+    def test_a_refused_organisation_page_still_fails_the_run(self):
+        self.boa.enabled = True
+
+        run = self.collect(self.run_of(organisation_id=self.listed("VILAS 001").id))
+
+        self.assertEqual(run.state, "failed")
+        self.assertIn(f"failed {ORGANISATION}: The source answered 404.", (run.log or "").splitlines())
+
+    @mute_logger(JOB_LOGGER)
+    def test_an_unreachable_sector_page_still_fails_the_run(self):
+        self.env[MODEL_SCHEDULED_JOB]._by_key(CRAWL_JOB).retry_delay_minutes = 0
+        self.serve({FOOD: (503, "text/html", b"", {})})
+        food = self.env[MODEL_ONBOARDING_SECTOR].search([("code", "=", "food")])
+
+        run = self.collect(self.run_of(sector_ids=food.ids))
+
+        self.assertEqual(run.state, "failed")
+        self.assertIn(f"failed {FOOD}: The source answered 503.", (run.log or "").splitlines())
 
     def test_a_scope_file_of_another_organisation_is_refused(self):
         organisation = self.listed("VILAS 002")

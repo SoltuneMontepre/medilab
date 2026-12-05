@@ -116,7 +116,9 @@ class ScheduledJob(models.Model, ScheduledJobBase):
         its other pages to the first retry of the page that failed, without spending their attempts."""
         source_id = item.payload["source_id"]
         now = fields.Datetime.now()
-        if (unavailable_until := UNAVAILABLE.get(source_id)) and unavailable_until > now:
+        # An uploaded file makes no request, so it waits on no source.
+        uploaded = item.payload.get("upload")
+        if not uploaded and (unavailable_until := UNAVAILABLE.get(source_id)) and unavailable_until > now:
             return unavailable_until
         try:
             read_page(item)

@@ -1,10 +1,10 @@
 // Accepts the demo laboratory's list, so it passes once per database; CI installs a fresh one for every run.
 import { newRecord, pick } from "../../../../support/form";
-import { call, resolveRecord } from "../../../../support/odoo";
+import { call } from "../../../../support/odoo";
 import { step } from "../../../../support/steps";
 
 const CERTIFICATE = "VILAS 605";
-// The backup list the demo data ships: the run stages it whether BoA answers or not.
+// The backup list the demo data ships: the run stages it, and ends done at once when BoA cannot be reached.
 const BACKUP = "../core/modules/sol_demo/static/demo/vilas_605_scope.pdf";
 const LINES = 20;
 
@@ -17,36 +17,15 @@ function cancelRunningRuns() {
   });
 }
 
-// BoA's pages are retried at once, so a run without network ends as soon as its file is read.
-function setCrawlRetryDelay(minutes) {
-  return resolveRecord("sol_onboarding.scheduled_job_onboarding_crawl").then(({ id }) =>
-    call("medilab.scheduled.job", "read", [[id], ["retry_delay_minutes"]]).then(([job]) =>
-      call("medilab.scheduled.job", "write", [[id], { retry_delay_minutes: minutes }]).then(() => job.retry_delay_minutes),
-    ),
-  );
-}
-
 function currentStatus(options) {
   return cy.get(".o_statusbar_status .o_arrow_button_current", options);
 }
 
 describe("Onboarding live demo", () => {
-  let retryDelay;
-
-  after(() => {
-    if (retryDelay !== undefined) {
-      cy.signInAs("administrator");
-      setCrawlRetryDelay(retryDelay);
-    }
-  });
-
   it("TC-F176-L: an administrator turns a laboratory's list into accredited scope lines", () => {
     step("The administrator starts a run for the laboratory with its backup list");
     cy.signInAs("administrator");
     cancelRunningRuns();
-    setCrawlRetryDelay(0).then((minutes) => {
-      retryDelay = minutes;
-    });
     newRecord("/odoo/onboarding-runs");
     pick("organisation_id", CERTIFICATE);
     cy.get(".o_field_widget[name=scope_file] input[type=file]").selectFile(BACKUP, { force: true });
