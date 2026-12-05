@@ -9,7 +9,7 @@ VERB_EN = re.compile(
     r"|Quantification of|Test for)\b\s*",
     re.I,
 )
-VERB_VI = re.compile(r"^(?:Xác định|Đo|Phát hiện|Định lượng|Thử)\b\s*", re.I)
+VERB_VI = re.compile(r"^(?:Xác định|Đo|Phát hiện|Định lượng|Thử nghiệm|Thử)\b\s*", re.I)
 CONTENT_EN = re.compile(r"\bcontent\b", re.I)
 CONTENT_VI = re.compile(r"\bhàm lượng\b", re.I)
 # "and" / "và" between two names, but not inside brackets.
@@ -46,5 +46,6 @@ def _stripped(name: str, verb: re.Pattern[str], content: re.Pattern[str]) -> str
     return " ".join(content.sub(" ", verb.sub("", name.strip())).split())
 
 
+# Only a name that starts with an all lower case word, so that pH, pKa and mRNA keep their case.
 def _capitalised(name: str) -> str:
-    return name[:1].upper() + name[1:]
+    return name[:1].upper() + name[1:] if name.split(" ", maxsplit=1)[0].islower() else name

@@ -165,7 +165,16 @@ class BoaAdapter(Adapter):
                     "limit": row.limit,
                 }
                 links = tuple((KIND_TEST_PARAMETER, parameter_key) for parameter_key in suggested)
-                lines.setdefault(key, StagedValues(KIND_SCOPE_LINE, key, values, "en_US", parent=parent, links=links))
+                line = StagedValues(
+                    KIND_SCOPE_LINE,
+                    key,
+                    values,
+                    "en_US",
+                    parent=parent,
+                    links=links,
+                    suggested_by=SUGGESTED_RULES if links else None,
+                )
+                lines.setdefault(key, line)
                 for parameter_key, parameter in suggested.items():
                     parameters.setdefault(parameter_key, parameter)
         return (

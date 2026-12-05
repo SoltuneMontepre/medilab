@@ -244,6 +244,8 @@ class TestBoaAdapter(OnboardingCase):
         )
         self.assertTrue(all(link[1] in parameters for line in lines for link in line.links))
         self.assertTrue(all(parameter.suggested_by == "rules" for parameter in parameters.values()))
+        # A line that names suggested parameters shows the same origin.
+        self.assertTrue(all(line.suggested_by == "rules" for line in lines if line.links))
 
     def test_list_without_table_falls_back_to_the_text_reader(self):
         records = self.parse(SECOND_PDF, "pdf", "annex.pdf").records

@@ -69,6 +69,20 @@ class TestParameterRules(BaseCase):
                     [ParameterName(name, name) for name in ("Aromatics", "Olefins", "Saturates")],
                 )
 
+    def test_a_name_keeps_the_case_of_a_word_that_is_not_all_lower_case(self):
+        self.assertEqual(
+            suggest_parameters("Xác định độ pH", "Determination of pH", ""), [ParameterName("pH", "Độ pH")]
+        )
+        self.assertEqual(suggest_parameters("Xác định pKa", "Determination of pKa", ""), [ParameterName("pKa", "pKa")])
+
+    def test_testing_at_the_start_of_a_name_is_left_out_whole(self):
+        self.assertEqual(
+            suggest_parameters("Thử nghiệm vi sinh", "Test for microbes", ""), [ParameterName("Microbes", "Vi sinh")]
+        )
+        self.assertEqual(
+            suggest_parameters("Thử độ cứng", "Test for hardness", ""), [ParameterName("Hardness", "Độ cứng")]
+        )
+
     def test_nothing_gives_no_parameters(self):
         self.assertEqual(suggest_parameters("", "", ""), [])
         self.assertEqual(suggest_parameters("Xác định", "Determination of", ""), [])
