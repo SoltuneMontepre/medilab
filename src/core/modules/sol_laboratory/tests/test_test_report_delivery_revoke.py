@@ -23,7 +23,7 @@ class TestTestReportDeliveryRevoke(ChangeRequestCase):
         self.complete()
         self.sign()
         report = self.report()
-        self.as_person(report, self.courier).action_record_delivery("Mai Thi Lan")
+        self.deliver_report(report)
         return report
 
     def revoke(self, report, person=None):

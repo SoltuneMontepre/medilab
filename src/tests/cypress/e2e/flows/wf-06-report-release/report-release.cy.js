@@ -1,7 +1,7 @@
 import { step } from "../../../support/steps";
 import { callAs, callRefused, refAs } from "../../../support/odoo";
 import { search } from "../../../support/form";
-import { ADMIN, BY_EMAIL, BY_POST, HANDED_OVER, HEAD, LAB_HEAD, PARAMETERS, REISSUED, REPORT, STAFF, assignToTester, draftReport, personNames, reportHtml, reviewPdf, testingTasks } from "./setup";
+import { ADMIN, BY_EMAIL, BY_POST, HANDED_OVER, HEAD, LAB_HEAD, PARAMETERS, REISSUED, REPORT, STAFF, assignToTester, draftReport, personNames, reportHtml, reviewPdf, startDelivery, testingTasks } from "./setup";
 
 const ACTIONS = ".o_form_view .o_statusbar_buttons";
 let stalePartnerForCleanup;
@@ -101,8 +101,8 @@ function expectOrderResult(order, label) {
   cy.get(".o_form_view .o_field_widget[name=result_status]").invoke("text").should("match", label);
 }
 
-// Sample delivery staff record the delivery of an issued report from the reports waiting for delivery: the
-// confirmation names the contact who receives it, and confirming takes the report off the list.
+// Sample delivery staff record the delivery Sales started of an issued report from the reports waiting for delivery:
+// the confirmation names the contact who receives it, and confirming takes the report off the list.
 function deliverFromList(code) {
   cy.signInAs("sample_delivery_staff");
   cy.visit("/odoo/reports-to-deliver");
@@ -157,9 +157,9 @@ describe("WF-06 Report release", () => {
               expect(order.order_status).to.equal("completed");
               expect(order.customer_status).to.equal("completed");
               expect(order.result_status).to.equal("delivered");
-              step("The customer is told of the issue, and staff deliver the PDF by e-mail");
+              step("The customer is told of the issue, and Sales deliver the PDF by e-mail");
               reportMessage(report, "issued", customer.id).its("0.subject").should("eq", issued.code);
-              personNames("sol_demo.demo_person_sample_delivery_staff").then(([staff]) => expect(issued.delivered_by_id[1]).to.equal(staff));
+              personNames("sol_demo.demo_person_sales").then(([sales]) => expect(issued.delivered_by_id[1]).to.equal(sales));
               reportMessage(report, "delivered", hoa.id).should(([message]) => {
                 expect(message, "e-mail to the recipient").to.exist;
                 expect(message.attachment_ids, "PDF").to.include(issued.attachment_id[0]);
@@ -186,23 +186,25 @@ describe("WF-06 Report release", () => {
 
   it("TC-WF06-A1 records a delivery in person or by post without sending an e-mail", () => {
     // Each demo report is delivered once; a later run on the same database finds it delivered.
-    step("Sample delivery staff record the delivery of a report sent by post");
+    step("Sales start the postal delivery, and the sample delivery staff member who claimed it records it");
     refAs(ADMIN, BY_POST).then((report) =>
-      readAs(report, ["code", "delivery_method", "delivered_at", "withheld_for_payment"]).then((read) => {
+      readAs(report, ["code", "delivery_method", "delivered_at", "delivery_started_at", "withheld_for_payment"]).then((read) => {
         expect(read.delivery_method).to.equal("post");
         expect(read.withheld_for_payment).to.equal(false);
+        if (!read.delivery_started_at) startDelivery(report);
         if (!read.delivered_at) deliverFromList(read.code);
       }),
     );
     refAs(ADMIN, REISSUED).then((report) =>
       reportOrder(report).then(({ request, order }) =>
-        readAs(report, ["delivery_method", "delivered_at", "withheld_for_payment"]).then((read) => {
+        readAs(report, ["delivery_method", "delivered_at", "delivery_started_at", "withheld_for_payment"]).then((read) => {
           expect(read.delivery_method).to.equal("in_person");
           expect(read.withheld_for_payment).to.equal(false);
           if (!read.delivered_at) {
             step("The issued report waits for delivery, and its order's Result reads Issued");
             expectOrderResult(order, /^\s*(Issued|Đã phát hành)\s*$/);
-            step("Staff record the delivery of a report handed over in person");
+            step("Sales start its delivery in person, and staff record the handover at the laboratory");
+            if (!read.delivery_started_at) startDelivery(report);
             cy.signInAs("sample_delivery_staff");
             cy.openRecord(report);
             currentStatus("Issued");

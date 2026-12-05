@@ -2,6 +2,7 @@ from odoo.exceptions import UserError
 from odoo.tests import new_test_user, tagged
 
 from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER
+from odoo.addons.sol_commerce.tests.report_delivery_case import start_as_sales
 from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_REPORT
 from odoo.addons.sol_laboratory.tests.change_request_case import ChangeRequestCase
 
@@ -74,6 +75,7 @@ class TestReportPaymentHold(ChangeRequestCase):
 
         self.assertFalse(report.withheld_for_payment)
         self.assertTrue(self.offered(report))
+        start_as_sales(self, report, "in_person")
         self.as_person(report, self.courier).action_record_delivery("Mai Thi Lan")
         self.assertTrue(report.delivered_at)
 

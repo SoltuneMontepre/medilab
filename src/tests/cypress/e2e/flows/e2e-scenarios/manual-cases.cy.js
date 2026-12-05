@@ -6,7 +6,7 @@ import { step } from "../../../support/steps";
 import { CUSTOMERS, clearCarts, continueToDetails, currentRequest, latestQuotation, pickupDay } from "../wf-01-order-to-test-request/setup";
 import { orderRequest as expectingRequest, receive, testingTasks } from "../wf-02-sample-reception/setup";
 import { REASON, clearDrafts, outsourceDialog, subcontractorResult } from "../wf-05-outsourced-testing/setup";
-import { reportHtml } from "../wf-06-report-release/setup";
+import { reportHtml, startDelivery } from "../wf-06-report-release/setup";
 import { notifyPayos, openRequestPayosLink, transfer } from "../sf-01-payment-collection/setup";
 import {
   ACTIONS,
@@ -169,15 +169,14 @@ describe("Cross-workflow end-to-end scenarios", () => {
           labHeadIssues(report);
           expectIssued(report, request, order);
 
-          step("Sample delivery staff record the e-mail delivery from the reports waiting for delivery");
-          readAs(report, ["code"]).then(({ code }) => {
-            cy.signInAs("sample_delivery_staff");
-            cy.visit("/odoo/reports-to-deliver");
-            search(code);
-            cy.contains(".o_data_row", code).find("button[name=action_open_delivery]").click();
-            cy.get(".modal button[name=action_confirm]").click();
-            cy.contains(".o_data_row", code).should("not.exist");
-          });
+          step("Sales start the e-mail delivery from the order, which sends the PDF and marks the report sent");
+          cy.signInAs("sales");
+          cy.openRecord(order);
+          cy.get(`${ACTIONS} button[name=action_start_report_delivery]`).click();
+          cy.get(".modal .o_field_widget[name=delivery_method] input[data-value=email]").should("be.checked");
+          cy.get(".modal button[name=action_start]").click();
+          cy.get(".modal").should("not.exist");
+          readAs(report, ["status"]).its("status").should("eq", "delivered");
 
           step("The customer is told of the issued report and is e-mailed its PDF");
           readAs(order, ["partner_id"]).then(({ partner_id: [contactId] }) => {
@@ -247,7 +246,8 @@ describe("Cross-workflow end-to-end scenarios", () => {
           confirmPayments(order);
           readAs(report, ["withheld_for_payment"]).its("withheld_for_payment").should("eq", false);
 
-          step("Sample delivery staff record the delivery in person");
+          step("Sales start the delivery in person, and sample delivery staff record the handover");
+          startDelivery(report);
           cy.signInAs("sample_delivery_staff");
           cy.openRecord(report);
           cy.get(`${ACTIONS} button[name=action_open_delivery]`).click();

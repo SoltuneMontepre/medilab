@@ -287,6 +287,7 @@ The customer receives one notification per event, through the channels chosen in
 | Invoice posted                           | Invoice                                     |
 | Payment received                         | Payment receipt                             |
 | Results released                         | Results ready                               |
+| In-person report delivery started        | Report ready to collect, with the pickup appointment; a reminder 24 hours before the appointment |
 
 The results of an order are released on the order, to the order's contact, once for each issued report.
 

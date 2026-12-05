@@ -243,6 +243,38 @@
         <field name="enabled" eval="True" />
     </record>
 
+    <record id="event_test_report_to_deliver" model="mail.message.subtype">
+        <field name="name">Report to deliver</field>
+        <field name="description">A test report is issued and its delivery waits for you to start it</field>
+        <field name="code">test_report.to_deliver</field>
+        <field name="internal" eval="True" />
+        <field name="default" eval="False" />
+        <field name="mandatory" eval="False" />
+        <field name="enabled" eval="True" />
+    </record>
+
+    <record id="event_test_report_pickup" model="mail.message.subtype">
+        <field name="name">Report ready to collect</field>
+        <field name="description">Your test report waits for you at the laboratory, with a reminder before the pickup appointment</field>
+        <field name="code">test_report.pickup</field>
+        <field name="res_model">medilab.test.report</field>
+        <field name="internal" eval="False" />
+        <field name="default" eval="False" />
+        <field name="mandatory" eval="False" />
+        <field name="enabled" eval="True" />
+    </record>
+
+    <record id="event_test_report_pickup_expected" model="mail.message.subtype">
+        <field name="name">Report pickup expected</field>
+        <field name="description">A customer collects a test report at the laboratory at an appointment, with a reminder before it</field>
+        <field name="code">test_report.pickup_expected</field>
+        <field name="res_model">medilab.test.report</field>
+        <field name="internal" eval="True" />
+        <field name="default" eval="False" />
+        <field name="mandatory" eval="False" />
+        <field name="enabled" eval="True" />
+    </record>
+
     <record id="event_change_request_approved" model="mail.message.subtype">
         <field name="name">Change request approved</field>
         <field name="description">A change request you raised was approved and its new version created</field>

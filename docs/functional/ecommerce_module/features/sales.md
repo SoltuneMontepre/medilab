@@ -1,6 +1,6 @@
 # Features of: Sales
 
-Sales is the laboratory's salesperson. Sales turns customer orders into quotations, collects the advance payment and confirms the order so the laboratory can collect samples. Sales owns the relationship with the customer: profiles, contacts and follow-up.
+Sales is the laboratory's salesperson. Sales turns customer orders into quotations, collects the advance payment and confirms the order so the laboratory can collect samples, and starts the delivery of each issued report. Sales owns the relationship with the customer: profiles, contacts and follow-up.
 
 ## I. User Stories
 
@@ -44,6 +44,10 @@ Sales is the laboratory's salesperson. Sales turns customer orders into quotatio
 
 - **US-S18** As a salesperson, I want to track the progress of my orders through testing and result release, so that I can answer customers' questions.
 - **US-S19** As a salesperson, I want to see my pipeline and my performance, so that I can plan my work and see my results.
+
+### Report delivery
+
+- **US-S28** As a salesperson, I want to be told when a report of my order is issued and start its delivery by e-mail, in person or by post to the recipient the customer wants, and to see how long each issued report has waited, so that every customer gets their report and none waits unnoticed.
 
 ### Support
 
@@ -312,6 +316,45 @@ Acceptance criteria:
 - A support request about an order appears in the to-do list of the order's salesperson.
 - A support request about no order is visible to every salesperson until one takes it.
 - An answer from the phone sets the request to answered and notifies the customer.
+
+### 8. Report delivery (US-S28)
+
+Mirrors how Sales starts a sample collection ([Confirmation](#4-confirmation-us-s12-us-s15)): the laboratory issues the report and notifies Sales, Sales agrees the delivery with the customer and starts it, and sample delivery staff carry out what needs them ([Delivering reports](../../laboratory_module/features/sample-delivery-staff.md#4-delivering-reports-us-sd14-us-sd20)).
+
+```mermaid
+stateDiagram-v2
+    [*] --> waiting: the report is issued
+    waiting --> sent: Sales starts an e-mail delivery
+    waiting --> pickup: Sales starts an in-person delivery
+    waiting --> posting: Sales starts a postal delivery
+    pickup --> sent: staff record who collected it and when
+    posting --> sent: the staff member who claimed the task records when it was posted
+    waiting --> replaced: a replacement is issued
+    pickup --> replaced: a replacement is issued
+    posting --> replaced: a replacement is issued
+    sent --> [*]
+    replaced --> [*]
+```
+
+| Rule | Description |
+| ---- | ----------- |
+| Delivery task | Issuing a report puts a Report delivery task of the report in the queue of the Sales role ([SH-10](../../shared.md#sh-10-tasks-and-to-do-list)) and gives it at once to the order's salesperson, who is notified. When the order has no salesperson, the task waits in the queue and every holder of the role is notified instead. The administrator chooses the role on the task type. The task opens the order. It is done when the delivery is started, and cancelled when a replacement report is issued first. It is due 24 elapsed hours after issue; the administrator changes this default on the task type. |
+| Start | **Start report delivery** is offered on the order, and on its row of the waiting list, to whoever may act on the order, while its report is issued, its delivery is not started and the report is not held back for payment. Sales chooses the method, by e-mail, in person or by post, starting from the method of the test request, or in person when the request says another way, and the recipient, the customer or one of its contacts, starting from the request's recipient. Starting saves the method, the recipient and the postal address on the test request and records who started the delivery and when. |
+| By e-mail | Starting e-mails the issued PDF to the recipient at once, records the salesperson as who delivered it and marks the report and its request sent to the customer. A recipient without a usable e-mail address is refused. |
+| In person | The customer collects the report at the laboratory; there is no task. Sales may set a pickup appointment, which cannot be in the past. Starting tells the recipient that the report is ready to collect at the laboratory, with the appointment when there is one. An appointment also tells the laboratory, and reminds the recipient and the laboratory 24 hours before it; one closer than that is told only once, when the delivery is started. Without an appointment the laboratory is not notified and nobody is reminded. The laboratory's notices go to the holders of the role the administrator routes the Report posting task type to. Sample delivery staff record who collected the report and when. |
+| By post | Sales gives the postal address, starting from the test request's delivery note, or else the recipient's address. Starting creates the posting task in the queue of sample delivery staff; the staff member who claims it posts the report and records when it was sent. |
+| Waiting list | **Sales › Reports to deliver** lists the orders whose report is issued and not yet sent to the customer, under the same visibility as the orders, with the report number, when it was issued, how many days it has waited and where its delivery stands: waiting for Sales, waiting for pickup, posting, or held for payment. A report that has waited more days than the setting, 3 by default, is flagged in red, and the **Late** filter shows only those. The administrator sets the days in the Laboratory settings. |
+| Order | The order's **Report Delivery Status** tab shows the current report, where its delivery stands, the method, the recipient, the pickup appointment, who started the delivery and when, and, once it is sent, when and by whom. |
+
+Acceptance criteria:
+
+- Issuing a report notifies its order's salesperson once and gives them the Report delivery task; for an order without a salesperson, the task waits in the Sales queue.
+- The laboratory cannot start a delivery: sample delivery staff are not offered Start report delivery, and starting one as them is refused.
+- Start report delivery is not offered for a report not yet issued, already started or held back for payment, and starting one of them is refused.
+- Starting an e-mail delivery e-mails the issued PDF to the recipient, marks the report sent with the salesperson as who delivered it, and creates no task.
+- Starting an in-person delivery creates no task; starting a postal one creates one posting task for sample delivery staff.
+- An in-person pickup with an appointment notifies the customer and the laboratory and reminds both 24 hours before it; one without an appointment sends no reminder.
+- A report waiting longer than the configured days is flagged on the waiting list and shown by the Late filter.
 
 ## III. Related documents
 

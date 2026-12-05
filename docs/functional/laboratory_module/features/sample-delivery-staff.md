@@ -1,6 +1,6 @@
 # Features of: Sample delivery staff
 
-Sample delivery staff (nhân viên giao nhận mẫu) collect samples at the customer's site, receive the samples that arrive at the laboratory, hand them over to the departments that test them, carry outsourced samples to subcontractors, and return the untested sample material customers ask for.
+Sample delivery staff (nhân viên giao nhận mẫu) collect samples at the customer's site, receive the samples that arrive at the laboratory, hand them over to the departments that test them, carry outsourced samples to subcontractors, hand over and post the reports whose delivery Sales starts, and return the untested sample material customers ask for.
 
 ## I. User stories
 
@@ -31,7 +31,7 @@ Sample delivery staff (nhân viên giao nhận mẫu) collect samples at the cus
 
 ### Delivering reports
 
-- **US-SD14** As sample delivery staff, I want to see the issued reports waiting for delivery, record each delivery with who received the report and when, and revoke a delivery I recorded by mistake, so that every customer gets their report the way they asked and the record says what happened.
+- **US-SD14** As sample delivery staff, I want to claim the postal deliveries Sales starts from my task list and record when I posted each report, to record who collected a report in person and when, and to revoke a delivery I recorded by mistake, so that every customer gets their report the way Sales agreed with them and the record says what happened.
 - **US-SD20** As sample delivery staff, I want a report I deliver to show as sent to the customer, so that everyone sees which reports reached their customer and which still wait.
 
 ### Returning samples
@@ -125,26 +125,32 @@ Acceptance criteria:
 
 ### 4. Delivering reports (US-SD14, US-SD20)
 
-Follows [Reports and change requests](../overview.md#reports-and-change-requests).
+Follows [Reports and change requests](../overview.md#reports-and-change-requests). With E-commerce, Sales starts every delivery ([Report delivery](../../ecommerce_module/features/sales.md#8-report-delivery-us-s28)); the laboratory only tests, issues the report and notifies Sales. Posting tasks follow [SH-10](../../shared.md#sh-10-tasks-and-to-do-list).
 
 | Rule     | Description                                                                                                         |
 | -------- | ------------------------------------------------------------------------------------------------------------------- |
-| Waiting  | Issued reports not yet sent are listed with their delivery method, note and the contact who receives them. A report pending digital signing remains unissued and enters this list only after its signed PDF is stored and the report is issued. |
-| Delivery | Sample delivery staff deliver the report as the test request says. **Record Delivery** opens a confirmation that states what it does before anything is saved. For a report handed over in person, sent by post or delivered another way, they enter who received it, the receiving contact's name by default, and when it was handed over or posted, now by default; neither can be left empty, the time cannot be in the future or before the report was issued. For a report sent by email, the confirmation names the address, and confirming has the system email the PDF to it. They are recorded as who delivered it. |
+| Waiting  | The reports whose in-person or postal delivery Sales started and that are not yet sent are listed under **Reports to Deliver** with their delivery method, note, recipient, the pickup appointment of an in-person delivery and who claimed a posting task. An issued report whose delivery Sales has not started is not listed, and the laboratory cannot start it. A report pending digital signing remains unissued and can be started only after its signed PDF is stored and the report is issued. |
+| In person | The customer collects the report at the laboratory; there is no task. A pickup appointment Sales set notifies the staff who may deliver reports when the delivery is started and reminds them the day before. |
+| Posting task | Starting a postal delivery creates one posting task of the report in the shared queue of sample delivery staff, due 24 elapsed hours later; its note gives the recipient, their phone and the postal address. The administrator routes the Report posting task type to the role of sample delivery staff. The staff member who claims it posts the report and records it; nobody else records it. Recording the delivery marks the task done; a report replaced before it is sent cancels it. |
+| Delivery | **Record Delivery** opens a confirmation that states what it does before anything is saved. Staff enter who received the report, the receiving contact's name by default, and when it was handed over or posted, now by default; neither can be left empty, and the time cannot be in the future or before the report was issued. They are recorded as who delivered it. An e-mail delivery is not recorded here: Sales starting it e-mails the PDF and records it. |
 | Sent | Recording the delivery, by any method, sets the report and its test request to **Sent to Customer** (Đã gửi khách hàng) and takes the report off the waiting list. A request whose report is issued and not yet sent shows **Reported** (Đã phát hành phiếu). The customer downloading the report in the portal does not mark it sent. |
-| Revoke | A person can revoke what they did until someone else acts on it. The person who recorded a delivery revokes it with **Revoke Delivery** on the report, which sets the report back to Issued, its test request back to Reported and the report back on the waiting list, and clears who received it and when. Nobody else can. A next step that builds on the delivery ends the revoke: a change request raised on the report, or its replacement issued. An email delivery cannot be revoked, because the email has reached its recipient. The audit trail keeps the recorded and the revoked delivery. |
-| Replacement | A replacement report is delivered through its own recording. Issuing it marks the earlier report replaced, sent or not, and returns the request to Reported until the replacement is sent. The replaced report keeps when and by whom it was delivered. |
+| Revoke | A person can revoke what they did until someone else acts on it. The person who recorded a delivery revokes it with **Revoke Delivery** on the report, which sets the report back to Issued, its test request back to Reported and the report back on the waiting list, and clears who received it and when; a revoked postal delivery goes back to the staff member who claimed its posting task. Nobody else can. A next step that builds on the delivery ends the revoke: a change request raised on the report, or its replacement issued. An email delivery cannot be revoked, because the email has reached its recipient. The audit trail keeps the recorded and the revoked delivery. |
+| Without E-commerce | Without Sales, the staff who may deliver reports start each delivery themselves from the report, as Sales does, and the delivery task of an issued report goes to the role the administrator routes the Report delivery task type to. |
+| Replacement | A replacement report is delivered through its own start and recording. Issuing it marks the earlier report replaced, sent or not, and returns the request to Reported until the replacement is sent. The replaced report keeps when and by whom it was delivered. |
 
 Acceptance criteria:
 
-- Issuance makes the stored report PDF available in the list waiting for delivery, until its delivery is recorded. A digital-signing failure leaves the report outside that list.
+- Starting an in-person or postal delivery lists the report under Reports to Deliver until its delivery is recorded; an issued report whose delivery Sales has not started is not listed, and a digital-signing failure leaves the report outside that list.
+- With E-commerce, sample delivery staff cannot start a delivery.
+- Only a postal delivery creates a task, in the queue of sample delivery staff; it is done when its delivery is recorded.
+- Only the staff member who claimed the posting task records its delivery.
 - **Record Delivery** opens a confirmation; closing it records nothing.
-- Recording a delivery stores when and by whom, and, for a report not sent by email, who received it.
-- Recording a delivery in person or by post without who received it, or dated in the future or before the report was issued, is refused.
+- Recording a delivery stores when, by whom and who received the report.
+- Recording a delivery without who received it, or dated in the future or before the report was issued, is refused.
 - A report not yet issued cannot be delivered.
-- Recording the delivery of a report sent by email e-mails its issued PDF to its recipient; recording one handed over in person or sent by post sends no email.
+- Recording an in-person or postal delivery sends no email.
 - Recording a delivery needs the permission to deliver reports; a person without it cannot.
-- Recording a delivery in person, by post, by email or another way sets the report and its test request to Sent to Customer, and the report leaves the list waiting for delivery.
+- Recording a delivery in person or by post sets the report and its test request to Sent to Customer, and the report leaves the list waiting for delivery.
 - A report already sent cannot be delivered again.
 - The person who recorded a delivery revokes it: the report is Issued and waits for delivery again, and its request is Reported. Anyone else revoking it, or revoking it after a change request was raised on the report, after its replacement was issued or after an email delivery, is refused, and the action is hidden from them.
 - Downloading the report in the customer portal leaves it Issued.

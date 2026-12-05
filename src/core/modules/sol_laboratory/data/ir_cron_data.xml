@@ -88,6 +88,14 @@
         <field name="interval_number">1</field>
         <field name="interval_type">days</field>
     </record>
+    <record id="ir_cron_test_report_pickup_reminder" model="ir.cron">
+        <field name="name">Report pickup reminders</field>
+        <field name="model_id" ref="model_medilab_scheduled_job" />
+        <field name="state">code</field>
+        <field name="code">model._run_key("test_report.pickup_reminder")</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+    </record>
     <record id="ir_cron_subcontract_dispatches_overdue" model="ir.cron">
         <field name="name">Overdue subcontractor results</field>
         <field name="model_id" ref="model_medilab_scheduled_job" />

@@ -146,6 +146,14 @@
                     context="{'medilab_collection_dialog': True}"
                     invisible="order_status != 'confirmed' or show_unpaid_warning or has_open_collection or not expects_samples"
                 />
+                <field name="can_start_report_delivery" invisible="1" />
+                <button
+                    name="action_start_report_delivery"
+                    type="object"
+                    string="Start report delivery"
+                    class="btn-primary"
+                    invisible="not can_start_report_delivery"
+                />
                 <button name="%(action_payment_collection)d" type="action" string="Record payment" class="btn-primary"
                     context="{'default_order_id': id}" invisible="not can_record_collection" groups="base.group_user" />
                 <button
@@ -723,6 +731,36 @@
                         </list>
                     </field>
                 </page>
+                <page string="Report Delivery Status" name="report_delivery" invisible="not report_code">
+                    <group>
+                        <group>
+                            <field name="report_code" />
+                            <field
+                                name="report_delivery_stage"
+                                widget="badge"
+                                decoration-warning="report_delivery_stage in ('waiting', 'held')"
+                                decoration-info="report_delivery_stage in ('pickup', 'posting')"
+                                decoration-success="report_delivery_stage == 'sent'"
+                            />
+                            <field name="report_issued_at" />
+                            <field
+                                name="report_waiting_days"
+                                invisible="report_delivery_stage == 'sent'"
+                                decoration-danger="report_delivery_late"
+                            />
+                            <field name="report_delivery_late" invisible="1" />
+                        </group>
+                        <group>
+                            <field name="report_delivery_method" invisible="not report_delivery_started_at" />
+                            <field name="report_recipient" invisible="not report_delivery_started_at" />
+                            <field name="report_pickup_at" invisible="not report_pickup_at" />
+                            <field name="report_delivery_started_at" invisible="not report_delivery_started_at" />
+                            <field name="report_delivery_started_by" invisible="not report_delivery_started_by" />
+                            <field name="report_delivered_at" invisible="not report_delivered_at" />
+                            <field name="report_delivered_by" invisible="not report_delivered_by" />
+                        </group>
+                    </group>
+                </page>
                 <page string="Payment" name="payment">
                     <group>
                         <group>
@@ -967,6 +1005,73 @@
         <field name="view_mode">list</field>
         <field name="view_id" ref="view_medilab_sale_order_list" />
         <field name="act_window_id" ref="action_medilab_sale_order" />
+    </record>
+
+    <!-- The orders whose issued report is not yet sent to the customer, with how long it has waited. -->
+    <record id="view_medilab_sale_order_report_delivery_list" model="ir.ui.view">
+        <field name="name">sale.order.report.delivery.list.medilab</field>
+        <field name="model">sale.order</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0">
+                <field name="report_delivery_late" column_invisible="1" />
+                <field name="can_start_report_delivery" column_invisible="1" />
+                <field name="name" decoration-danger="report_delivery_late" />
+                <field name="customer_id" />
+                <field name="user_id" />
+                <field name="report_code" decoration-danger="report_delivery_late" />
+                <field name="report_issued_at" />
+                <field name="report_waiting_days" decoration-danger="report_delivery_late" />
+                <field
+                    name="report_delivery_stage"
+                    widget="badge"
+                    decoration-warning="report_delivery_stage in ('waiting', 'held')"
+                    decoration-info="report_delivery_stage in ('pickup', 'posting')"
+                />
+                <field name="report_pickup_at" optional="show" />
+                <button
+                    name="action_start_report_delivery"
+                    type="object"
+                    string="Start report delivery"
+                    class="btn-primary"
+                    invisible="not can_start_report_delivery"
+                />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_medilab_sale_order_report_delivery_search" model="ir.ui.view">
+        <field name="name">sale.order.report.delivery.search.medilab</field>
+        <field name="model">sale.order</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="customer_id" />
+                <field name="user_id" />
+                <filter name="my_orders" string="My orders" domain="[('user_id', '=', uid)]" />
+                <filter name="late" string="Late" domain="[('report_delivery_late', '=', True)]" />
+                <group>
+                    <filter name="group_user" string="Salesperson" context="{'group_by': 'user_id'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_medilab_sale_order_report_delivery" model="ir.actions.act_window">
+        <field name="name">Reports to deliver</field>
+        <field name="res_model">sale.order</field>
+        <field name="path">sales-reports-to-deliver</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('report_delivery_stage', 'in', ['waiting', 'held', 'pickup', 'posting'])]</field>
+        <field name="context">{'partner_display_name_hide_company': True}</field>
+        <field name="search_view_id" ref="view_medilab_sale_order_report_delivery_search" />
+    </record>
+    <record id="action_medilab_sale_order_report_delivery_view_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1" />
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_medilab_sale_order_report_delivery_list" />
+        <field name="act_window_id" ref="action_medilab_sale_order_report_delivery" />
     </record>
 
     <record id="action_medilab_sale_order_queue" model="ir.actions.act_window">

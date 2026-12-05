@@ -28,6 +28,18 @@
         name="write"
         eval="[[ref('sol_commerce.task_type_priority_review')], {'role_id': ref('demo_role_lab_head')}]"
     />
+    <!-- Sales start the delivery of each issued report, and sample delivery staff post the reports Sales send by post.
+         The types came after the demo was first installed, so a function routes them on every update. -->
+    <function
+        model="medilab.task.type"
+        name="write"
+        eval="[[ref('sol_laboratory.task_type_report_delivery')], {'role_id': ref('demo_role_sales')}]"
+    />
+    <function
+        model="medilab.task.type"
+        name="write"
+        eval="[[ref('sol_laboratory.task_type_report_posting')], {'role_id': ref('demo_role_sample_delivery_staff')}]"
+    />
     <data noupdate="1">
         <!-- The lab head signs the reports. -->
         <record id="sol_laboratory.task_type_report_signing" model="medilab.task.type">

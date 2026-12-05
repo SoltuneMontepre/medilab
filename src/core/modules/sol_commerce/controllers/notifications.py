@@ -18,7 +18,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_NOTIFICATION_PREFERENCE,
     MODEL_SUBCONTRACT_DISPATCH,
 )
-from odoo.addons.sol_laboratory.constants.notifications import CHANNEL_EMAIL, CHANNEL_POPUP
+from odoo.addons.sol_laboratory.constants.notifications import CHANNEL_EMAIL, CHANNEL_POPUP, EVENT_TEST_REPORT_PICKUP
 from odoo.addons.sol_laboratory.constants.portal import NOTIFICATIONS_PAGE
 from odoo.addons.sol_laboratory.constants.routes import FRONTEND_PAGE
 from odoo.addons.sol_laboratory.controllers.portal_notifications import MedilabNotificationPortal
@@ -33,6 +33,7 @@ CUSTOMER_EVENTS = (
     EVENT_PAYMENT_RECEIPT,
     EVENT_PAYMENT_REJECTED,
     EVENT_RESULT_RELEASED,
+    EVENT_TEST_REPORT_PICKUP,
 )
 
 
