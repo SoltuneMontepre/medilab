@@ -63,6 +63,7 @@ class TestLegalRecordFile(TransactionCase):
                 earlier = record.log_ids.change_ids
 
                 record.write({"document_file": BinaryBytes(_pdf("Second"))})
+                record.invalidate_recordset(["log_ids"])
 
                 replaced = (record.log_ids.change_ids - earlier).filtered(
                     lambda change: change.field_name == "document_checksum"

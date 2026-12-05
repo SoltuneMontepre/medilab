@@ -98,26 +98,31 @@ class TestOrderPackage(OrderCase):
         self.assertEqual(alone.sample_type_id, self.sample_type)
         self.assertEqual(line._package_parameter_ids(), self.parameter | self.other)
 
-    def test_saving_a_package_is_refused_when_a_parameter_held_outside_it_cannot_be_kept(self):
-        arsenic = self.env[MODEL_PRODUCT_TEMPLATE].search([("parameter_id", "=", self.arsenic.id)])
-        cabbage = self.env[MODEL_SAMPLE_TYPE].create({"name": "Cabbage", "code": "LM-HELD"})
-        for case in ("not for sale", "not on its sample type", "tested twice per package"):
-            with self.subTest(case), self.env.cr.savepoint(flush=False) as savepoint:
-                order, line = self.held_outside()
-                if case == "not for sale":
-                    arsenic.sale_ok = False
-                elif case == "not on its sample type":
-                    line.sample_type_id = cabbage
-                else:
-                    line.linked_line_ids.filtered(
-                        lambda part: part.product_id.product_tmpl_id == arsenic
-                    ).product_uom_qty = 2 * line.product_uom_qty
+    def assert_save_refused(self, order, line):
+        with self.assertRaisesRegex(UserError, "Arsenic"):
+            order.change_catalog_package(line, 1, self.parameter | self.other)
+        self.assertIn(self.arsenic, line._package_parameter_ids())
 
-                with self.assertRaisesRegex(UserError, "Arsenic"):
-                    order.change_catalog_package(line, 1, self.parameter | self.other)
+    def test_saving_is_refused_when_a_parameter_held_outside_the_package_is_no_longer_for_sale(self):
+        order, line = self.held_outside()
+        self.env[MODEL_PRODUCT_TEMPLATE].search([("parameter_id", "=", self.arsenic.id)]).sale_ok = False
 
-                self.assertIn(self.arsenic, line._package_parameter_ids())
-                savepoint.rollback()
+        self.assert_save_refused(order, line)
+
+    def test_saving_is_refused_when_a_parameter_held_outside_the_package_cannot_be_ordered_on_its_sample_type(self):
+        order, line = self.held_outside()
+        self.archive_in_use(self.arsenic.method_ids)
+
+        self.assert_save_refused(order, line)
+
+    def test_saving_is_refused_when_a_parameter_held_outside_the_package_was_tested_twice_per_package(self):
+        order, line = self.held_outside()
+        arsenic = line.linked_line_ids.filtered(
+            lambda part: part.product_id.product_tmpl_id.parameter_id == self.arsenic
+        )
+        arsenic.product_uom_qty = 2 * line.product_uom_qty
+
+        self.assert_save_refused(order, line)
 
     def test_reordering_names_a_package_parameter_it_cannot_order_again(self):
         original = self.make_order([(self.package_product, 1)], status="submitted")
