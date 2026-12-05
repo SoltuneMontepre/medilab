@@ -165,8 +165,12 @@ export const openBooking = helper("openBooking", function openBooking(test, logi
 
 // The head of department approves the recommended machine and slot, and yields the booking.
 export const book = helper("book", function book(test) {
-  callAs(HEAD, "medilab.sample.test", "action_approve_booking", [[test.id]]);
-  return openBooking(test);
+  // The plan reserves a feasible slot of a test with its tester without the head's approval.
+  return openBooking(test).then((booking) => {
+    if (booking?.status === "scheduled") return cy.wrap(booking, { log: false });
+    callAs(HEAD, "medilab.sample.test", "action_approve_booking", [[test.id]]);
+    return openBooking(test);
+  });
 });
 
 // The head of department clicks Approve Booking on the open sample test.

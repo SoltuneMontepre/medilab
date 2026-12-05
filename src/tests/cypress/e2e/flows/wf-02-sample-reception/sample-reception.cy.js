@@ -380,12 +380,10 @@ describe("WF-02 Sample reception and handover", () => {
       cy.contains(".o_statusbar_buttons button", "Receive").should("not.exist");
       cy.contains(".o_statusbar_buttons button", "Reject").should("be.visible");
       step("Rejecting without saying why is refused");
-      cy.expectRefusal({
-        read: () => cy.readRecord(sample, ["status"]),
-        action: () => cy.get(".o_statusbar_buttons button[name=action_receive_entered]").click(),
-        message: "Enter why the sample cannot be tested.",
-      });
-      cy.get(".o_error_dialog .btn-primary, .modal .btn-close").first().click();
+      // An unusable condition requires the note, so the form marks it and keeps the sample as it was.
+      cy.get(".o_statusbar_buttons button[name=action_receive_entered]").click();
+      cy.get(".o_field_widget[name=condition_note]").should("have.class", "o_field_invalid");
+      cy.readRecord(sample, ["status"]).its("status").should("eq", "expected");
       step("Staff note why and reject the sample, which gets no testing task");
       cy.get(".o_field_widget[name=condition_note] textarea").type(note);
       cy.get(".o_statusbar_buttons button[name=action_receive_entered]").click();

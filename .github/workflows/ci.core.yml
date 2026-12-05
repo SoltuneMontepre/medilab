@@ -394,6 +394,10 @@ jobs:
           provenance: false
           sbom: false
 
+      # Odoo checks the PayOS notifications with this key; without the other keys it never calls PayOS.
+      - name: Make a PayOS checksum key
+        run: echo "PAYOS_CHECKSUM_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+
       - name: Demo application
         run: task test:e2e:app
 

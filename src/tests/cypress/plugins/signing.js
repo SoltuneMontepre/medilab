@@ -47,6 +47,13 @@ async function nextSigningCode(secret, scope = "") {
   return nextSigningCode(secret, scope);
 }
 
+// After Odoo refuses a code as already used, the next code comes from a time step after the current one.
+function skipSigningStep(secret, scope = "") {
+  const nowCounter = Math.floor(Date.now() / 1000 / TIMESTEP);
+  const bucket = `${secret}:${scope}`;
+  lastCounters.set(bucket, Math.max(lastCounters.get(bucket) ?? 0, nowCounter + 1));
+}
+
 function wrongSigningCode(secret) {
   const nowCounter = Math.floor(Date.now() / 1000 / TIMESTEP);
   const accepted = new Set([nowCounter - 1, nowCounter, nowCounter + 1].map((step) => totpAtCounter(secret, step)));
@@ -73,4 +80,4 @@ function signingTasks(secret = DEMO_SECRET) {
   };
 }
 
-module.exports = { DEMO_SECRET, nextSigningCode, signingTasks, totp, wrongSigningCode };
+module.exports = { DEMO_SECRET, nextSigningCode, signingTasks, skipSigningStep, totp, wrongSigningCode };

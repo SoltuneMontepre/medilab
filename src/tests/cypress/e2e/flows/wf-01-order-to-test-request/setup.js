@@ -21,8 +21,12 @@ export const CUSTOMERS = {
 
 const STAGES = ["submitted", "claimed", "sent", "accepted", "confirmed", "paid"];
 
+// The next weekday in Vietnam, which the laboratory works, so no order warns of a pickup on a day off.
 export function pickupDay(locale = "en-CA") {
-  return new Date(Date.now() + 86400000).toLocaleDateString(locale, {
+  let day = new Date(Date.now() + 86400000);
+  const weekday = (date) => date.toLocaleDateString("en-US", { timeZone: "Asia/Ho_Chi_Minh", weekday: "short" });
+  while (["Sat", "Sun"].includes(weekday(day))) day = new Date(day.getTime() + 86400000);
+  return day.toLocaleDateString(locale, {
     timeZone: "Asia/Ho_Chi_Minh",
     year: "numeric",
     month: "2-digit",

@@ -85,15 +85,18 @@ describe("WF-01 portal cart and order claiming (F-04, F-05)", () => {
 
   it("TC-F08-04 tells the customer that a date before the standard return date is a priority request", () => {
     becomeVisitor().then(() => {
-      // Chlorpyrifos takes three working days, longer than the shortest priority turnaround.
-      addToCart("Chlorpyrifos");
+      // Lead (Pb) on bottled water is accredited, so customers order it, and takes three working days, longer than the
+      // shortest priority turnaround.
+      addToCart("Lead (Pb)", "Bottled water");
       cy.location("pathname").should("eq", "/cart");
       cy.get(".o_medilab_priority_notice").should("not.be.visible");
       cy.get(".o_medilab_requested_date").then(($picker) => {
         const standard = $picker.attr("data-standard");
         expect(standard, "the standard return date").to.be.a("string").and.not.be.empty;
-        cy.get("label.o_medilab_date_priority").first().click();
-        cy.get(".o_medilab_priority_notice").should("be.visible").and("contain", "priority request");
+        // The calendar opens with Or choose a date.
+        cy.get("label[for=requested_date_pick]").click();
+        cy.get("label.o_medilab_date_priority:visible").first().click();
+        cy.get(".o_medilab_priority_notice").should("be.visible").and("contain", "sooner than the standard turnaround");
         cy.get(`label[for=requested_date_${standard}]`).click();
         cy.get(".o_medilab_priority_notice").should("not.be.visible");
       });

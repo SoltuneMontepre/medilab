@@ -2,7 +2,7 @@
 // never changes the browser's session or reloads the back office.
 
 const { settingsTasks } = require("./settings");
-const { DEMO_SECRET, nextSigningCode } = require("./signing");
+const { DEMO_SECRET, nextSigningCode, skipSigningStep } = require("./signing");
 
 const SIGNING_CONFIRMATION = "medilab.signing.confirmation";
 const CONFIRMATION_REQUIRED = "odoo.addons.sol_laboratory.services.signing_confirmation.SigningConfirmationRequired";
@@ -78,13 +78,19 @@ function odooTasks(baseUrl, password) {
     return reply.result ?? null;
   }
 
-  async function confirmStep(login, stepId, label) {
+  // Odoo keeps the last code each person used, which an earlier run or spec may have taken ahead of this run's count;
+  // a replayed code is answered once with the next one, as the person would wait for it.
+  async function confirmStep(login, stepId, label, retried = false) {
     const step = { login, model: SIGNING_CONFIRMATION };
     const code = await nextSigningCode(DEMO_SECRET, login);
     await call({ ...step, method: "write", args: [[stepId], { code }] });
     const confirmed = await call({ ...step, method: "action_confirm", args: [[stepId]] });
     if (confirmed?.res_model === SIGNING_CONFIRMATION) {
       const [{ error }] = await call({ ...step, method: "read", args: [[stepId], ["error"]] });
+      if (!retried && String(error).includes("already used")) {
+        skipSigningStep(DEMO_SECRET, login);
+        return confirmStep(login, confirmed.res_id || stepId, label, true);
+      }
       throw new Error(`${login}: ${label} refused the signing code: ${error}`);
     }
     return confirmed;

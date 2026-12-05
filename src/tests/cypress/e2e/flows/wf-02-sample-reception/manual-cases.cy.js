@@ -144,6 +144,10 @@ describe("WF-02 manual test cases", () => {
         cy.signInAs("sample_delivery_staff");
         newRecord(() => openMenu(MENU.laboratory, MENU.samples, MENU.handoverRecords));
         pick("request_id", request.code);
+        // Choosing the request lists its sample still to be handed over; this record starts without it.
+        cy.get(".o_field_widget[name=sample_ids] .o_data_row").should("have.length", 1).and("contain", sample.code);
+        cy.get(".o_field_widget[name=sample_ids] .o_data_row .o_list_record_remove").first().click();
+        cy.get(".o_field_widget[name=sample_ids] .o_data_row").should("not.exist");
         cy.get(".o_field_widget[name=handed_over_by_name] input").type("Phạm Thị Hoa");
         pick("received_by_id", "Võ Văn Tài");
         save();

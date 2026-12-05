@@ -197,7 +197,8 @@ describe("Cross-workflow end-to-end scenarios", () => {
     step("Sales creates the order for the customer at the counter and sends the quotation with a cash advance");
     counterOrder().then((order) => {
       readAs(order, ["source", "order_status", "balance_due"]).should("include", { source: "sales", order_status: "claimed", balance_due: "before_report" });
-      callAs(SALES, "sale.order", "write", [[order.id], { payment_method: "cash", advance_mode: "percentage", advance_value: 30 }]);
+      // The customer brings the samples to the laboratory.
+      callAs(SALES, "sale.order", "write", [[order.id], { collection_method: "drop_off", payment_method: "cash", advance_mode: "percentage", advance_value: 30 }]);
       callAs(SALES, "sale.order", "action_send_quotation", [[order.id]]);
 
       step("Sales records the advance the customer paid in cash");
@@ -373,8 +374,8 @@ describe("Cross-workflow end-to-end scenarios", () => {
             statuses("medilab.sample.test", [test.id]).should("deep.equal", ["approved"]);
           });
 
-          step("The sample collected again had returned to received with its lab code");
-          cy.then(() => expect(sample.collectedAgain).to.deep.equal({ id: sample.id, status: "received", code: sample.code }));
+          step("The sample collected again was back in testing, through its outsourced test, with its lab code");
+          cy.then(() => expect(sample.collectedAgain).to.deep.equal({ id: sample.id, status: "testing", code: sample.code }));
         });
     });
   });

@@ -122,25 +122,6 @@ function expectNotConfirmable(order) {
   cy.readRecord(order, ["quotation_follow_up", "order_status"]).should("deep.include", { quotation_follow_up: "unpaid", order_status: "claimed" });
 }
 
-// The online payment form of the order's quotation, filled with `amount` and sent with PayOS.
-function payWithPayos(amount) {
-  cy.get("#medilab_payment_amount").clear().type(String(amount));
-  cy.get("button[name=method][value=payos]").click();
-}
-
-// A refused online payment: the browser rejects the amount before sending it, or the page says why.
-function expectPaymentRefused(order, request, message) {
-  cy.get("#medilab_payment_amount").then(($input) => {
-    if ($input[0].validity.valid) {
-      cy.contains(".alert", message).should("be.visible");
-    } else {
-      cy.location("pathname").should("eq", `/orders/${order.id}/quotation`);
-    }
-  });
-  cy.get("#payos-pending").should("not.exist");
-  callAs(ADMIN, "payment.transaction", "search_count", [[["payment_request_id", "=", request.id]]]).should("eq", 0);
-}
-
 describe("WF-01 manual test cases", () => {
   it("MTC-WF01-004 refuses a pickup without a pickup address and submits it with one", () => {
     const note = "Gọi bảo vệ ở cổng số 2";
@@ -157,6 +138,9 @@ describe("WF-01 manual test cases", () => {
     cy.get("#collection_note").clear().type(note);
     cy.get("label[for=collection_time_morning]").click();
     step("Submitting is refused, and the details page keeps what was entered");
+    // The browser asks for the address first; the server refuses a form sent without it all the same.
+    cy.get("#collection_address").should("have.attr", "required");
+    cy.get("#collection_address").invoke("removeAttr", "required");
     cy.get("form[action='/cart/submit'] button[type=submit]").click();
     cy.location("pathname").should("eq", "/cart/details");
     cy.contains(".alert-danger", "Give the address the samples are picked up from.").should("be.visible");
@@ -203,27 +187,28 @@ describe("WF-01 manual test cases", () => {
     });
   });
 
-  it("MTC-WF01-034 refuses an online payment above the amount still needed or of zero, and opens PayOS for exactly what is needed", () => {
+  it("MTC-WF01-034 asks the customer for no amount and opens PayOS for exactly the amount still needed, whatever amount the form sends", () => {
     orderAt("sent").then((order) => {
       currentRequest(order).then((request) => {
         expect(request.remaining_amount, "still needed").to.equal(92400);
         cy.signInAs("customer");
         cy.visit(`/orders/${order.id}/quotation`);
-        cy.get(`form[action='${requestPaymentPath(order, request)}']`).should("exist");
-        step("An amount of 92,401 VND is refused");
-        payWithPayos(92401);
-        expectPaymentRefused(order, request, "A payment cannot be more than the amount still owed.");
-        step("An amount of 0 VND is refused");
+        step("The payment form shows the 92,400 VND still needed and asks for no amount");
+        cy.get(`form[action='${requestPaymentPath(order, request)}']`).should("exist").find("input[name=amount]").should("not.exist");
+        cy.contains("You pay the amount still needed.").should("be.visible");
+        step("A form sent with 92,401 VND still starts a PayOS payment of 92,400 VND");
+        portalPostAs(CUSTOMERS.nuocSach.login, `/orders/${order.id}/quotation`, requestPaymentPath(order, request), {
+          method: "payos",
+          amount: "92401",
+        });
+        step("PayOS opens for exactly the 92,400 VND still needed");
         cy.visit(`/orders/${order.id}/quotation`);
-        payWithPayos(0);
-        expectPaymentRefused(order, request, "Enter an amount greater than zero.");
-        step("Exactly the 92,400 VND still needed opens the PayOS page");
-        cy.visit(`/orders/${order.id}/quotation`);
-        payWithPayos(92400);
+        cy.get("button[name=method][value=payos]").click();
         cy.get("#payos-pending").should("be.visible");
-        callAs(ADMIN, "payment.transaction", "search_read", [[["payment_request_id", "=", request.id]]], { fields: ["amount"] }).should(
-          (transactions) => expect(transactions.map((transaction) => transaction.amount)).to.deep.equal([92400]),
-        );
+        callAs(ADMIN, "payment.transaction", "search_read", [[["payment_request_id", "=", request.id]]], { fields: ["amount"] }).should((transactions) => {
+          expect(transactions, "PayOS payments").not.to.be.empty;
+          expect(transactions.map((transaction) => transaction.amount)).to.satisfy((amounts) => amounts.every((amount) => amount === 92400));
+        });
       });
     });
   });
@@ -234,17 +219,15 @@ describe("WF-01 manual test cases", () => {
       step("Order B: half the advance is verified");
       orderAt("sent").then((orderB) => {
         currentRequest(orderB).then((request) => {
-          portalPostAs(CUSTOMERS.nuocSach.login, `/orders/${orderB.id}/quotation`, requestPaymentPath(orderB, request), {
-            method: "bank_transfer",
-            amount: String(request.remaining_amount / 2),
-          });
+          // A customer pays the whole amount on the portal; a part payment is one Sales records.
+          callAs(SALES, "sale.order", "action_record_collection", [[orderB.id], request.remaining_amount / 2, "cash"]);
           callAs(ACCOUNTANT, "account.payment", "search", [
             [
               ["payment_request_id", "=", request.id],
               ["state", "=", "draft"],
             ],
           ]).then((ids) => {
-            expect(ids, "reported transfer").to.have.length(1);
+            expect(ids, "recorded collection").to.have.length(1);
             callAs(ACCOUNTANT, "account.payment", "action_post", [ids]);
           });
           currentRequest(orderB).its("remaining_amount").should("eq", request.remaining_amount / 2);
