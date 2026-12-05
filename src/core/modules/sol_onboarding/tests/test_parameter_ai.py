@@ -1,4 +1,5 @@
 import json
+from datetime import datetime
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -9,25 +10,73 @@ from odoo.tools import file_open
 from odoo.tools.binary import BinaryBytes
 
 from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_AUDIT_ENTRY,
     MODEL_PARAMETER_GROUP,
     MODEL_RES_CONFIG_SETTINGS,
     MODEL_TEST_PARAMETER,
 )
 from odoo.addons.sol_onboarding.constants.models import (
     MODEL_ONBOARDING_RUN,
+    MODEL_ONBOARDING_SNAPSHOT,
     MODEL_ONBOARDING_SOURCE,
     MODEL_ONBOARDING_STAGED_RECORD,
 )
-from odoo.addons.sol_onboarding.constants.onboarding import AI_KEY_PARAMETER, CRAWL_JOB, STAGED_KEPT, STAGED_SUPERSEDED
+from odoo.addons.sol_onboarding.constants.onboarding import (
+    AI_KEY_PARAMETER,
+    CRAWL_JOB,
+    KIND_SCOPE_LINE,
+    KIND_TEST_PARAMETER,
+    STAGED_KEPT,
+    STAGED_SUPERSEDED,
+)
+from odoo.addons.sol_onboarding.services.adapters.base import Fetched, StagedValues
 from odoo.addons.sol_onboarding.services.parameter_ai import AiUnavailable, refine_parameters
 from odoo.addons.sol_onboarding.tests.onboarding_case import OnboardingCase
 
 POST = "odoo.addons.sol_onboarding.services.parameter_ai.requests.post"
-BATCH_ROWS = "odoo.addons.sol_onboarding.models.onboarding.onboarding_staged_record_scope_line.AI_BATCH_ROWS"
+AI_MODULE = "odoo.addons.sol_onboarding.models.onboarding.onboarding_staged_record_ai"
+BATCH_ROWS = f"{AI_MODULE}.AI_BATCH_ROWS"
+CLOCK = f"{AI_MODULE}.monotonic"
 KEY = "sk-ant-test-key-1234"
 FREEZING = "Determination of freezing point"
 HYDROCARBONS = "Hydrocarbon Types"
 FILE = "annex-table.pdf"
+PAGE = "https://lab.example/a"
+REPLACED = "Replaced by the AI's suggestion."
+# What the constraints fix for the request, written out here and not read from the code that makes it.
+SYSTEM_PROMPT = (
+    "You name the test parameters of rows from a Vietnamese laboratory's list of accredited tests. "
+    "For each row, give the analytes or properties it measures, one parameter each, with an English and a Vietnamese "
+    "name. Split a row that names several analytes. Use a name from the catalog when one means the same. "
+    "Keep the rules' suggestion when it is right. Answer only with the rows you were given, by their key."
+)
+ROWS_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "rows": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "key": {"type": "string"},
+                    "parameters": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {"name_en": {"type": "string"}, "name_vi": {"type": "string"}},
+                            "required": ["name_en", "name_vi"],
+                            "additionalProperties": False,
+                        },
+                    },
+                },
+                "required": ["key", "parameters"],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["rows"],
+    "additionalProperties": False,
+}
 
 
 def recorded(name):
@@ -95,6 +144,11 @@ class TestParameterAi(OnboardingCase):
             lambda record: record.kind == "scope_line" and test_name in record.line_test_name
         )
 
+    def staged_parameter(self, run, key):
+        return run.staged_record_ids.filtered(
+            lambda record: record.kind == "test_parameter" and record.external_key == key
+        )
+
     def assert_rules_kept(self, run):
         lines = run.staged_record_ids.filtered(
             lambda record: record.kind == "scope_line" and record.parameter_record_ids
@@ -103,12 +157,29 @@ class TestParameterAi(OnboardingCase):
         self.assertEqual({line.suggested_by for line in lines}, {"rules"})
         self.assertEqual(set(lines.parameter_record_ids.mapped("suggested_by")), {"rules"})
 
+    # Staging by hand, as a page of a run would.
+    def stage(self, *values):
+        run = self.env[MODEL_ONBOARDING_RUN].create({"requested_by_id": self.admin.id})
+        fetched = Fetched(PAGE, "html", b"<p>A</p>", datetime(2026, 10, 21, 8, 0, 0))
+        snapshot = self.env[MODEL_ONBOARDING_SNAPSHOT]._keep(run, self.source, fetched)
+        return self.env[MODEL_ONBOARDING_STAGED_RECORD]._stage(snapshot, values)
+
+    def parameter(self, name_en, name_vi):
+        values = {"name": name_en, "name_vi": name_vi}
+        return StagedValues(KIND_TEST_PARAMETER, name_en.lower(), values, "en_US", suggested_by="rules")
+
+    def line(self, key, test_en, limit="", *parameters):
+        values = {"method_key": "M", "sample_type_key": "", "test_vi": "", "test_name": test_en, "limit": limit}
+        links = tuple((KIND_TEST_PARAMETER, name) for name in parameters)
+        return StagedValues(KIND_SCOPE_LINE, key, values, "en_US", links=links, suggested_by="rules" if links else None)
+
+    def lab_parameter(self, name):
+        group = self.env[MODEL_PARAMETER_GROUP].create({"name": f"{name} group"})
+        return self.env[MODEL_TEST_PARAMETER].create({"name": name, "group_ids": group.ids, "main_group_id": group.id})
+
     def test_ai_names_replace_the_rules(self):
         self.set_key()
-        group = self.env[MODEL_PARAMETER_GROUP].create({"name": "AI group"})
-        self.env[MODEL_TEST_PARAMETER].create(
-            {"name": "Octane number", "group_ids": group.ids, "main_group_id": group.id}
-        )
+        self.lab_parameter("Octane number")
         post = self.answering(
             lambda row: named(("Freezing point", "Điểm kết tinh")) if row["test_en"] == FREEZING else None
         )
@@ -130,14 +201,33 @@ class TestParameterAi(OnboardingCase):
             lambda record: record.kind == "scope_line" and record.parameter_record_ids and record not in lines
         )
         self.assertEqual({line.suggested_by for line in others}, {"rules"})
+        # The whole request.
         request = post.call_args_list[0]
         self.assertEqual(request.args, ("https://api.anthropic.com/v1/messages",))
-        body, headers = request.kwargs["json"], request.kwargs["headers"]
         self.assertEqual(
-            (body["model"], body["fallbacks"], headers["anthropic-version"], headers["x-api-key"]),
-            ("claude-opus-5-5", "default", "2026-10-21", KEY),
+            request.kwargs["headers"],
+            {
+                "x-api-key": KEY,
+                "anthropic-version": "2026-10-21",
+                "anthropic-beta": "server-side-fallback-2026-07-01",
+                "content-type": "application/json",
+            },
         )
-        sent = json.loads(body["messages"][0]["content"])
+        self.assertEqual(request.kwargs["timeout"], 60)
+        body = request.kwargs["json"]
+        self.assertEqual(
+            {name: value for name, value in body.items() if name != "messages"},
+            {
+                "model": "claude-opus-5-5",
+                "max_tokens": 16000,
+                "fallbacks": "default",
+                "system": SYSTEM_PROMPT,
+                "output_config": {"effort": "low", "format": {"type": "json_schema", "schema": ROWS_SCHEMA}},
+            },
+        )
+        [user_message] = body["messages"]
+        self.assertEqual(user_message["role"], "user")
+        sent = json.loads(user_message["content"])
         self.assertIn("Octane number", sent["catalog"])
         # The two methods of the row share one row, sent once with the key of a line and what the rules suggested.
         [row] = [row for row in self.sent_rows(post) if row["test_en"] == FREEZING]
@@ -235,6 +325,172 @@ class TestParameterAi(OnboardingCase):
         self.assertEqual(len(sent), len(rows))
         self.assertEqual({(row["test_vi"], row["test_en"], row["limit"]) for row in sent}, rows)
         self.assertLessEqual({row["key"] for row in sent}, set(lines.mapped("external_key")))
+
+    def test_the_key_is_masked_in_the_audit_trail(self):
+        settings = self.env[MODEL_RES_CONFIG_SETTINGS]
+        settings.create({"onboarding_ai_api_key": KEY}).set_values()
+        parameter = self.env["ir.config_parameter"].sudo().search([("key", "=", AI_KEY_PARAMETER)])
+        settings.create({"onboarding_ai_api_key": "sk-ant-rotated-key-5678"}).set_values()
+        settings.create({"onboarding_ai_api_key": False}).set_values()
+
+        entries = (
+            self.env[MODEL_AUDIT_ENTRY]
+            .sudo()
+            .search([("document_model", "=", "ir.config_parameter"), ("document_id", "=", parameter.id)])
+        )
+
+        values = [value for change in entries.change_ids for value in (change.old_value, change.new_value)]
+        self.assertIn("***", values)
+        self.assertFalse([value for value in values if value and "sk-ant" in value])
+        self.assertEqual(set(entries.mapped("note")), {AI_KEY_PARAMETER})
+
+    def test_a_line_that_supersedes_another_keeps_its_picks_and_is_not_sent(self):
+        self.set_key()
+        picked = self.lab_parameter("Picked parameter")
+        [old] = self.stage(self.parameter("Alpha", "A"), self.line("K1", "Test one", "1", "alpha")).filtered(
+            lambda record: record.kind == "scope_line"
+        )
+        old.extra_parameter_ids = picked
+        post = self.answering(lambda _row: named(("Gamma", "Gam")))
+
+        created = self.stage(self.line("K1", "Test one", "2", "alpha"), self.line("K3", "Test three", "", "alpha"))
+        notes = created._refine_with_ai()
+
+        [carrying] = created.filtered(lambda record: record.external_key == "K1")
+        self.assertEqual(old.state, "superseded")
+        self.assertEqual((carrying.extra_parameter_ids, carrying.suggested_by), (picked, "rules"))
+        self.assertEqual([row["key"] for row in self.sent_rows(post)], ["K3"])
+        self.assertEqual(notes, {"ai_lines": 1})
+
+    def test_a_parameter_the_ai_replaced_is_rejected_and_not_staged_again(self):
+        self.set_key()
+        post = self.answering(
+            lambda row: named(("Crystallisation point", "Điểm kết tinh")) if row["test_en"] == FREEZING else None
+        )
+
+        run = self.collect()
+
+        [replaced] = self.staged_parameter(run, "freezing point")
+        self.assertEqual(
+            (replaced.state, replaced.reject_reason, replaced.suggested_by), ("rejected", REPLACED, "rules")
+        )
+        [replacing] = self.staged_parameter(run, "crystallisation point")
+        self.assertEqual((replacing.state, replacing.suggested_by), ("to_review", "ai"))
+        self.assertEqual(self.lines(run, FREEZING).parameter_record_ids, replacing)
+        post.reset_mock()
+        again = self.collect()
+        self.assertEqual(again.staged_count, 0)
+        post.assert_not_called()
+
+    def test_a_rules_parameter_another_line_names_is_kept(self):
+        self.set_key()
+        created = self.stage(
+            self.parameter("Solo", "Riêng"),
+            self.parameter("Shared", "Chung"),
+            self.line("K1", "Test one", "", "solo"),
+            self.line("K2", "Test two", "", "shared"),
+            self.line("K3", "Test three", "", "shared"),
+        )
+        self.answering(lambda row: named(("Gamma", "Gam")) if row["key"] in ("K1", "K2") else None)
+
+        created._refine_with_ai()
+
+        solo, shared = (created.filtered(lambda record: record.external_key == key) for key in ("solo", "shared"))
+        self.assertEqual((solo.state, solo.reject_reason), ("rejected", REPLACED))
+        self.assertEqual((shared.state, shared.suggested_by), ("to_review", "rules"))
+
+    def test_a_parameter_only_refined_lines_name_takes_the_ai_names_and_is_matched_again(self):
+        self.set_key()
+        lab = self.lab_parameter("Zyxwv parameter")
+        created = self.stage(
+            self.parameter("Zyxwv parameter", "Tham số"), self.line("K1", "Test one", "", "zyxwv parameter")
+        )
+        [staged] = created.filtered(lambda record: record.kind == "test_parameter")
+        self.assertEqual(staged.record_id, lab.id)
+        staged.write({"record_model": False, "record_id": 0})
+        self.answering(lambda _row: named(("ZYXWV PARAMETER", "Thông số")))
+
+        created._refine_with_ai()
+
+        self.assertEqual((staged.suggested_by, staged.state), ("ai", "to_review"))
+        self.assertEqual(staged.source_values, {"name": "ZYXWV PARAMETER", "name_vi": "Thông số"})
+        self.assertEqual((staged.record_model, staged.record_id), (lab._name, lab.id))
+
+    def test_a_parameter_other_lines_name_is_not_overwritten_and_the_ais_is_staged_beside_it(self):
+        self.set_key()
+        created = self.stage(
+            self.parameter("Alpha", "A"),
+            self.line("K1", "Test one", "", "alpha"),
+            self.line("K2", "Test two", "", "alpha"),
+        )
+        [rules] = created.filtered(lambda record: record.kind == "test_parameter")
+        first, second = created.filtered(lambda record: record.kind == "scope_line").sorted("external_key")
+        self.answering(lambda row: named(("Alpha", "Anpha")) if row["key"] == "K1" else None)
+
+        created._refine_with_ai()
+
+        self.assertEqual(
+            (rules.source_values, rules.suggested_by, rules.state),
+            ({"name": "Alpha", "name_vi": "A"}, "rules", "to_review"),
+        )
+        self.assertEqual((second.parameter_record_ids, second.suggested_by), (rules, "rules"))
+        [beside] = first.parameter_record_ids
+        self.assertNotEqual(beside, rules)
+        self.assertEqual(
+            (beside.external_key, beside.suggested_by, beside.state, beside.source_values),
+            ("alpha", "ai", "to_review", {"name": "Alpha", "name_vi": "Anpha"}),
+        )
+        self.assertEqual(first.suggested_by, "ai")
+
+    def test_the_ai_gets_a_limited_time_for_a_page(self):
+        self.set_key()
+        now = [0.0]
+
+        def slow(_url, **kwargs):
+            now[0] += 50
+            return message({"key": row["key"], "parameters": named(("Alpha", "A"))} for row in self.rows_of(kwargs))
+
+        post = self.post_with(slow)
+
+        with patch(BATCH_ROWS, 2), patch(CLOCK, side_effect=lambda: now[0]):
+            run = self.collect()
+
+        # The first batch starts at once, the second at 50 s, and the third finds 100 s of the 90 s spent.
+        self.assertEqual(post.call_count, 2)
+        sent = {row["test_en"] for row in self.sent_rows(post)}
+        lines = run.staged_record_ids.filtered(lambda record: record.kind == "scope_line")
+        self.assertEqual({line.suggested_by for line in lines if line.line_test_name in sent}, {"ai"})
+        unsent = lines.filtered(lambda line: line.line_test_name not in sent and line.parameter_record_ids)
+        self.assertTrue(unsent)
+        self.assertEqual({line.suggested_by for line in unsent}, {"rules"})
+        log = run.log or ""
+        self.assertIn("AI suggestions: ", log)
+        self.assertIn("AI suggestions unavailable: time limit", log)
+
+    def test_an_answer_that_cannot_be_applied_keeps_the_rules(self):
+        self.set_key()
+        self.answering(lambda row: named((f"Name of {row['key'][-12:]}", "Tên")))
+        model = self.env.registry[MODEL_ONBOARDING_STAGED_RECORD]
+        original, calls = model._ai_parameter, []
+
+        def failing(this, *args, **kwargs):
+            calls.append(this.id)
+            if len(calls) > 1:
+                raise ValueError(f"cannot apply, sent {KEY}")
+            return original(this, *args, **kwargs)
+
+        with patch.object(model, "_ai_parameter", failing), self.assertLogs(AI_MODULE, "WARNING"):
+            run = self.collect()
+
+        self.assertEqual(run.state, "done")
+        self.assertGreater(len(calls), 1)
+        self.assert_rules_kept(run)
+        # What the first row staged is undone with the rest of its batch.
+        self.assertFalse(run.staged_record_ids.filtered(lambda record: record.suggested_by == "ai"))
+        log = run.log or ""
+        self.assertIn("AI suggestions unavailable: answer not applied", log)
+        self.assertNotIn(KEY, log)
+        self.assertNotIn("cannot apply", log)
 
     def test_an_unusable_answer_raises(self):
         rows = [{"key": "a", "test_vi": "", "test_en": "pH", "limit": "", "rules": []}]

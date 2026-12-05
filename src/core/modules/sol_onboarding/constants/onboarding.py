@@ -48,14 +48,15 @@ SUGGESTED_RULES = "rules"
 SUGGESTED_AI = "ai"
 
 # The Claude Messages API that refines the parameters the rules suggest: the system parameter that holds the key, the
-# address, the model, the versions it is called with, the time one call may take, the rows and tokens of a call and the
-# most test parameters of the catalog it is shown.
+# address, the model, the versions it is called with, the time one call and all the calls for a page may take, the rows
+# and tokens of a call and the most test parameters of the catalog it is shown.
 AI_KEY_PARAMETER = "sol_onboarding.anthropic_api_key"
 AI_URL = "https://api.anthropic.com/v1/messages"
 AI_MODEL = "claude-opus-5-5"
 AI_VERSION = "2026-10-21"
 AI_BETA = "server-side-fallback-2026-07-01"
 AI_TIMEOUT_SECONDS = 60
+AI_PAGE_SECONDS = 90
 AI_BATCH_ROWS = 40
 AI_MAX_TOKENS = 16000
 AI_CATALOG_SIZE = 500
