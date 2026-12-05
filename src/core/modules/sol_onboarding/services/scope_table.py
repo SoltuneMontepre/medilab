@@ -26,6 +26,10 @@ VIETNAMESE = re.compile(r"[ÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝàáâãèéêìíò�
 # Symbol-font characters that a PDF maps to the private use area, such as U+F07E for the range sign ~.
 SYMBOL_FONT = {code: code - 0xF000 for code in range(0xF020, 0xF100)}
 NUMBER = re.compile(r"\d+")
+# The most pages read, and the most layout objects a page may hold before it is skipped, so that a hostile PDF cannot
+# keep the reader busy. The longest list on BoA has 78 pages; a page of a list holds a few hundred objects.
+MAX_PAGES = 150
+MAX_PAGE_OBJECTS = 20000
 
 
 @dataclass(frozen=True)
@@ -45,7 +49,7 @@ def read_scope_rows(body: bytes) -> list[ScopeRow]:
     """The numbered rows of every table with the material, test, limit and method headings. A row whose material
     cell is empty keeps the material of the row above, also across a page break."""
     try:
-        return list(_rows(extract_pages(BytesIO(body))))
+        return list(_rows(extract_pages(BytesIO(body), maxpages=MAX_PAGES)))
     except Exception:  # fetched and uploaded PDFs are untrusted: any reader failure means no rows
         return []
 
@@ -76,12 +80,17 @@ def _rows(pages):
                 )
 
 
-# Text lines, horizontal borders (x0, x1, y) and vertical borders (x, y0, y1) of a page.
+# Text lines, horizontal borders (x0, x1, y) and vertical borders (x, y0, y1) of a page; nothing for a page with
+# more layout objects than MAX_PAGE_OBJECTS.
 def _layout(page):
     lines, horizontals, verticals = [], [], []
     stack = list(page)
+    seen = 0
     while stack:
         item = stack.pop()
+        seen += 1
+        if seen > MAX_PAGE_OBJECTS:
+            return [], [], []
         if isinstance(item, LTTextLine):
             lines.append(item)
         elif isinstance(item, (LTRect, LTLine)):

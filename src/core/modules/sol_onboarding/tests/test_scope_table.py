@@ -1,4 +1,5 @@
 from io import BytesIO
+from unittest.mock import patch
 
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
@@ -6,6 +7,7 @@ from reportlab.pdfgen import canvas
 from odoo.tests import BaseCase, tagged
 from odoo.tools import file_open
 
+from odoo.addons.sol_onboarding.services import scope_table
 from odoo.addons.sol_onboarding.services.scope_table import read_scope_rows
 
 BORDERS = (60, 100, 220, 400, 470, 560)
@@ -18,10 +20,13 @@ def _read(path: str) -> bytes:
 
 
 # A bordered list in English, one page per (field heading or None, rows), each page's table under its own heading row.
-def _list_pdf(pages) -> bytes:
+# The pages after the first hold that many more drawn lines.
+def _list_pdf(pages, extra_lines=0) -> bytes:
     out = BytesIO()
     pdf = canvas.Canvas(out, pagesize=A4)
-    for field, rows in pages:
+    for index, (field, rows) in enumerate(pages):
+        for step in range(extra_lines if index else 0):
+            pdf.line(20, 20 + step % 400, 40, 20 + step % 400)
         if field:
             pdf.drawString(BORDERS[0], 780, f"Field of testing: {field}")
         top = 760
@@ -133,3 +138,28 @@ class TestScopeTable(BaseCase):
         for body in (_read("boa/decision.pdf"), _read("scanned.pdf"), b"not a pdf"):
             with self.subTest(body=body[:20]):
                 self.assertEqual(read_scope_rows(body), [])
+
+    def test_pages_past_the_page_cap_are_not_read(self):
+        body = _list_pdf(
+            [
+                ("Chemical", [("1.", "Water", "Determination of pH", "", "ISO 10523")]),
+                (None, [("2.", "", "Determination of nitrate", "", "ISO 7890-3")]),
+            ]
+        )
+        self.assertEqual([row.number for row in read_scope_rows(body)], [1, 2])
+
+        with patch.object(scope_table, "MAX_PAGES", 1):
+            self.assertEqual([row.number for row in read_scope_rows(body)], [1])
+
+    def test_a_page_with_too_many_layout_objects_is_skipped(self):
+        body = _list_pdf(
+            [
+                ("Chemical", [("1.", "Water", "Determination of pH", "", "ISO 10523")]),
+                (None, [("2.", "", "Determination of nitrate", "", "ISO 7890-3")]),
+                (None, [("3.", "", "Determination of nitrite", "", "ISO 6777")]),
+            ],
+            extra_lines=300,
+        )
+
+        with patch.object(scope_table, "MAX_PAGE_OBJECTS", 200):
+            self.assertEqual([row.number for row in read_scope_rows(body)], [1])
