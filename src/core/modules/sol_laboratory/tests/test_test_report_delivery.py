@@ -13,7 +13,7 @@ RECEIVER = "Mai Thi Lan"
 
 @tagged("post_install", "-at_install")
 class TestTestReportDelivery(ReportCase):
-    def deliver(self, report, person=None, received_by_name=RECEIVER, delivered_at=None):
+    def deliver(self, report, person=None, received_by_name: str | None = RECEIVER, delivered_at=None):
         self.as_person(report, person or self.courier).action_record_delivery(received_by_name, delivered_at)
 
     def confirmation(self, report, person=None):
