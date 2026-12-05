@@ -147,6 +147,37 @@ export const draftReport = helper("draftReport", function draftReport({ samples 
 export const ADMIN = "demo.administrator";
 
 export const REPORT = "medilab.test.report";
+export const DELIVERY_START = "medilab.test.report.delivery.start";
+
+// Who starts the delivery of an issued report as Sales do: the head of Sales, who edits every order, or sample
+// delivery staff for a request without an order.
+export const deliveryStarter = (report) =>
+  callAs(ADMIN, REPORT, "read", [[report.id], ["request_id"]])
+    .then(([{ request_id: [requestId] }]) => callAs(ADMIN, "sale.order", "search", [[["test_request_id", "=", requestId]]]))
+    .then((orders) => (orders.length ? "demo.head_of_sales" : STAFF));
+
+// Sample delivery staff claim the open posting task of a report.
+export const claimPosting = (report) =>
+  callAs(ADMIN, "medilab.task", "search", [
+    [
+      ["document_model", "=", REPORT],
+      ["document_id", "=", report.id],
+      ["action", "=", "post"],
+      ["status", "=", "open"],
+    ],
+  ]).then((tasks) => tasks.length && callAs(STAFF, "medilab.task", "action_claim", [tasks]));
+
+// The delivery of an issued report is started the way the request agreed, or by `method`, through the dialog of the
+// Start report delivery button. Sample delivery staff claim the posting task of a postal delivery.
+export const startDelivery = helper("startDelivery", function startDelivery(report, method) {
+  return deliveryStarter(report)
+    .then((starter) =>
+      callAs(starter, DELIVERY_START, "create", [method ? { delivery_method: method } : {}], { context: { default_report_id: report.id } }).then((id) =>
+        callAs(starter, DELIVERY_START, "action_start", [[id]]),
+      ),
+    )
+    .then(() => claimPosting(report));
+});
 
 // The demo's issued reports: in English and delivered by e-mail, in Vietnamese and digitally signed for delivery by
 // post, and bilingual as the replacement of a report delivered in person. A new report is never issued in the browser

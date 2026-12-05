@@ -4,6 +4,14 @@ MANUAL_TRIGGER = "manual"
 SAMPLE_RECEIVED_TRIGGER = "sample_received"
 RETENTION_DUE_TRIGGER = "retention_due"
 REPORT_DRAFTED_TRIGGER = "report_drafted"
+# Issuing a report gives Sales a task to start its delivery; starting a postal delivery gives sample delivery staff a
+# posting task.
+REPORT_ISSUED_TRIGGER = "report_issued"
+REPORT_POST_TRIGGER = "report_post_started"
+START_DELIVERY_ACTION = "start_delivery"
+POST_ACTION = "post"
+# The ways Sales starts the delivery of an issued report: the request's other way is agreed as one of them.
+START_DELIVERY_METHODS = ("email", "in_person", "post")
 SAMPLE_COLLECTION_CODE = "sample_collection"
 SAMPLE_TEST_CODE = "sample_test"
 SAMPLE_RETENTION_CODE = "sample_retention"

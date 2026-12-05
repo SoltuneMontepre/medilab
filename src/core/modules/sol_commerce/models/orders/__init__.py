@@ -47,6 +47,7 @@ from . import (
     sale_order_line_tax,
     sale_order_priority,
     sale_order_priority_review,
+    sale_order_report_delivery,
     sale_order_request_details,
     sale_order_return_timeline,
     sale_order_sampling,
@@ -60,5 +61,6 @@ from . import (
     scheduled_job_collection,
     task,
     test_report,
+    test_report_delivery,
     test_request,
 )

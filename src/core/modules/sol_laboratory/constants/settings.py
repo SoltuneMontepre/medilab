@@ -18,6 +18,11 @@ SAMPLE_DELIVERY_ROLE_PARAMETER = "sol_laboratory.sample_delivery_role_id"
 DEFAULT_URGENCY_HOURS = 24
 COLLECTION_TRAVEL_PARAMETER = "sol_laboratory.collection_travel_minutes"
 DEFAULT_COLLECTION_TRAVEL_MINUTES = 60
+# Days an issued report may wait for its delivery before it is flagged late.
+REPORT_DELIVERY_LATE_PARAMETER = "sol_laboratory.report_delivery_late_days"
+DEFAULT_REPORT_DELIVERY_LATE_DAYS = 3
+# Hours before an in-person pickup appointment when the customer and the laboratory are reminded.
+PICKUP_REMINDER_HOURS = 24
 CALIBRATION_WARNING_PARAMETER = "sol_laboratory.calibration_warning_days"
 MAINTENANCE_WARNING_PARAMETER = "sol_laboratory.maintenance_warning_days"
 REPAIR_WARNING_PARAMETER = "sol_laboratory.repair_warning_days"

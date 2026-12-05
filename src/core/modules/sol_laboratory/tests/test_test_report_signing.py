@@ -7,6 +7,7 @@ from odoo.tools.pdf import PdfFileReader
 
 from .report_case import ReportCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_APPROVAL_LEVEL, MODEL_TASK
+from odoo.addons.sol_laboratory.constants.tasks import START_DELIVERY_ACTION
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REPORT_REPORT
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
@@ -43,13 +44,19 @@ class TestTestReportSigning(ReportCase):
         self.assertTrue(report.issued_at)
         self.assertEqual(report.attachment_id.name, f"{assert_instance(report.code, str).replace('/', '-')}.pdf")
         self.assertEqual((self.request.status, self.sample.status), ("reported", "reported"))
-        task = self.env[MODEL_TASK].search([("document_model", "=", report._name), ("document_id", "=", report.id)])
-        self.assertEqual(task.status, "done")
+        tasks = self.env[MODEL_TASK].search([("document_model", "=", report._name), ("document_id", "=", report.id)])
+        statuses = {task.action: task.status for task in tasks}
+        # The signing task is done, and Sales now start the delivery.
+        self.assertEqual(statuses.pop(START_DELIVERY_ACTION), "open")
+        self.assertEqual(set(statuses.values()), {"done"})
         printed = self.html(report)
         self.assertIn("Parameter", printed)
         self.assertNotIn("Chỉ Tiêu", printed)
-        message = self.env["mail.message"].search([("model", "=", report._name), ("res_id", "=", report.id)])
-        self.assertEqual(message.subtype_id, self.env.ref("sol_laboratory.event_test_report_issued"))
+        issued = self.env.ref("sol_laboratory.event_test_report_issued")
+        message = self.env["mail.message"].search(
+            [("model", "=", report._name), ("res_id", "=", report.id), ("subtype_id", "=", issued.id)]
+        )
+        self.assertEqual(len(message), 1)
         self.assertEqual(message.notification_ids.res_partner_id, self.customer.partner_id)
 
     def test_a_bilingual_report_prints_vietnamese_and_english_side_by_side(self):

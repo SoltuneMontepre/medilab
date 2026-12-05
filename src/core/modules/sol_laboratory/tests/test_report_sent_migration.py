@@ -39,8 +39,7 @@ class TestReportSentMigration(ReportCase):
 
         self.migrate()
 
-        self.assertEqual((report.status, self.request.status), ("issued", "reported"))
-        self.assertIn(report, self.waiting_for("to_deliver"))
+        self.assertEqual((report.status, self.request.status, report.delivery_stage), ("issued", "reported", "waiting"))
 
     def test_a_replaced_report_stays_replaced_and_its_request_waits_for_the_replacement(self):
         report = self.issued()

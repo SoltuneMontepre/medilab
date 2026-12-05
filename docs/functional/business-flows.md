@@ -11,7 +11,7 @@ The core flows WF-01 to WF-06 carry a test request from order to report. The sup
 | WF-03 | Testing assignment and scheduling      | Head of department, Lab head, Tester                          | F-23, F-24, F-25, F-26, F-60, F-62                         |
 | WF-04 | Result entry and approval              | Tester, Head of department                                    | F-30, F-32, F-34, F-35, F-36, F-53, F-54, F-55, F-56, F-57 |
 | WF-05 | Outsourced testing                     | Head of department, Sample delivery staff, Subcontractor      | F-38, F-39, F-40                                           |
-| WF-06 | Report signing, release and delivery   | Lab head, Head of department, Sample delivery staff, Customer | F-43, F-45, F-47, F-49                                     |
+| WF-06 | Report signing, release and delivery   | Lab head, Head of department, Sales, Sample delivery staff, Customer | F-43, F-45, F-47, F-49                              |
 | SF-01 | Invoicing and payment collection       | Accountant, Sales, Customer                                   | F-12, F-13, F-14                                           |
 | SF-02 | Order cancellation                     | Customer, Sales                                               | F-11                                                       |
 | SF-03 | Change request on a signed document    | Tester, Head of department, Lab head                          | F-46                                                       |
@@ -294,14 +294,15 @@ flowchart TD
 ## WF-06 Report signing, release and delivery
 
 - **Trigger:** every sample test of a test request is approved or cancelled, and the system creates the draft report and a signing task for the lab head.
-- **Result:** the signed report is issued, downloadable on the portal, and sent to the customer once its delivery is recorded.
-- **Stories:** US-LH01, US-LH02, US-SD14, US-SD15, US-SD20, US-C07, US-C18, US-C19.
+- **Result:** the signed report is issued, downloadable on the portal, and sent to the customer once its delivery, which Sales starts, is recorded.
+- **Stories:** US-LH01, US-LH02, US-S28, US-SD14, US-SD15, US-SD20, US-C07, US-C18, US-C19.
 - **Features:** [F-43](../reports/feature-list/readme.md#f-43-report-signing-and-digital-signature), [F-45](../reports/feature-list/readme.md#f-45-report-delivery-and-download), [F-47](../reports/feature-list/readme.md#f-47-notifications-and-preferences), [F-49](../reports/feature-list/readme.md#f-49-languages-and-bilingual-reports).
-- **States:** test report draft → signing → issued → sent to customer (→ replaced), where signing retains final internal approval while required digital signing is pending; test request completed → reported → sent to customer, and order completed only on issue.
+- **States:** test report draft → signing → issued → sent to customer (→ replaced), where signing retains final internal approval while required digital signing is pending; delivery of an issued report waiting for Sales → waiting for pickup or posting → sent; test request completed → reported → sent to customer, and order completed only on issue.
 - **Starts from:** test requests whose sample tests are all approved or cancelled, with their draft reports.
-- **Main path:** MediLab fills the draft from an available template version and approved business data, validates it and prepares the read-only PDF with its reserved number and the QR code of its verification address, and the Lab Head is notified. Nobody edits the draft. The Lab Head reviews that PDF, its approved results and any requested regulation basis, then gives final internal approval. With digital signing enabled, MediLab digitally signs that same PDF and stores it before issuing the report. Issue makes the reserved number official, updates the request and order, and enables delivery and customer notification. Sample delivery staff record the e-mail delivery, which has MediLab e-mail the PDF to the recipient and marks the report and its request sent to the customer.
+- **Main path:** MediLab fills the draft from an available template version and approved business data, validates it and prepares the read-only PDF with its reserved number and the QR code of its verification address, and the Lab Head is notified. Nobody edits the draft. The Lab Head reviews that PDF, its approved results and any requested regulation basis, then gives final internal approval. With digital signing enabled, MediLab digitally signs that same PDF and stores it before issuing the report. Issue makes the reserved number official, updates the request and order, notifies the customer, and gives the order's salesperson, or the Sales queue when the order has none, a task to start its delivery. The laboratory only tests, issues and notifies Sales. Sales starts the delivery by e-mail to the recipient Sales chooses: MediLab e-mails the PDF, records Sales as who delivered it and marks the report and its request sent to the customer. Sales sees every issued report until it is sent, with how long it has waited, and a report waiting past the configured number of days is flagged.
 - **Alternative paths:**
-  - WF-06-A1: The report is delivered in person or by post; its confirmation records who received it and when, sends no e-mail and marks the report sent to the customer. The person who recorded it can revoke it until a change request is raised on the report.
+  - WF-06-A1: Sales starts an in-person delivery: the customer collects the report at the laboratory, and no task is created. Sales may set a pickup appointment, which only drives the notices to the customer and the laboratory and their reminders the day before; without one, nobody is reminded. Sample delivery staff confirm the handover with who collected the report and when, which sends no e-mail and marks the report sent to the customer. The person who recorded it can revoke it until a change request is raised on the report.
+  - WF-06-A8: Sales starts a postal delivery to the recipient and address Sales gives: it creates a posting task in the queue of sample delivery staff. The staff member who claims it posts the report and confirms who it was addressed to and when it was sent, which sends no e-mail and marks the report sent to the customer.
   - WF-06-A2: The request asks for an English, a Vietnamese or a bilingual report.
   - WF-06-A3: A request with a cancelled test issues a report without it.
   - WF-06-A4: With digital signing disabled, MediLab stores the reviewed PDF without a digital signature and issues it after final internal approval.
@@ -313,7 +314,7 @@ flowchart TD
   - WF-06-E2: The lab head rejects the report naming results and a reason; the head of department approves the named results again, or rejects them to the tester for a corrected result, and the lab head reviews the new PDF in the same signing task.
   - WF-06-E3: A regulation expires during testing: testing continues, but before issue the Lab Head confirms the comparison basis. Sales obtains customer agreement for a changed scope; no regulation is switched or dropped automatically.
   - WF-06-E4: A business-data mismatch or conversion outage blocks preparation. Once it is resolved, MediLab prepares a new PDF and the Lab Head reviews it again. An outage does not block delivery of an already issued PDF.
-- **Acceptance criteria:** See [Lab head](laboratory_module/features/lab-head.md), [Sample delivery staff](laboratory_module/features/sample-delivery-staff.md#4-delivering-reports-us-sd14-us-sd20), [Test reports](../specs/test-reports.md) and [Digital signing](../specs/digital-signing.md). Rejecting a report without a reason or without naming a result is refused. An unissued report cannot be delivered, and a customer downloads only their own reports. Final internal approval does not issue a report whose required digital signature is pending or failed. No customer notification, download, delivery or replacement of an earlier report occurs before issue. Only a recorded delivery marks a report sent to the customer; a portal download does not. Only the person who recorded a delivery revokes it, and not once a change request builds on it. The full order lifecycle runs from the portal through reception, testing and approval to the issued report.
+- **Acceptance criteria:** See [Lab head](laboratory_module/features/lab-head.md), [Sales](ecommerce_module/features/sales.md#8-report-delivery-us-s28), [Sample delivery staff](laboratory_module/features/sample-delivery-staff.md#4-delivering-reports-us-sd14-us-sd20), [Test reports](../specs/test-reports.md) and [Digital signing](../specs/digital-signing.md). Rejecting a report without a reason or without naming a result is refused. Issuing a report notifies Sales once, and the laboratory cannot start its delivery. Only a postal delivery creates a task for sample delivery staff. An unissued report cannot be delivered, and a customer downloads only their own reports. Final internal approval does not issue a report whose required digital signature is pending or failed. No customer notification, download, delivery or replacement of an earlier report occurs before issue. Only a recorded delivery marks a report sent to the customer; a portal download does not. Only the person who recorded a delivery revokes it, and not once a change request builds on it. The full order lifecycle runs from the portal through reception, testing and approval to the issued report.
 - **Paths in other flows:** SF-03 for correcting results in an initial or replacement report and for a change request on an issued report; SF-04 for samples after issue; SF-08 for report template versions.
 
 ```mermaid
@@ -324,10 +325,15 @@ flowchart TD
     subgraph lane16 ["Head of department"]
         h1[Re-approve the named results]
     end
+    subgraph lane19 ["Sales"]
+        s1{Delivery method?}
+        s2[Start the e-mail delivery to the recipient]
+        s3[Start the in-person pickup, with or without an appointment]
+        s4[Start the postal delivery to the recipient and address]
+    end
     subgraph lane17 ["Sample delivery staff"]
-        d0{Deliver by e-mail?}
-        d1[Record e-mail delivery]
-        d3[Hand over in person or by post] --> d2[Record the delivery]
+        d1[Record the handover: who collected it and when]
+        d2[Claim the posting task, post the report and record when it was sent]
     end
     subgraph lane18 ["Customer"]
         c2[Download the issued PDF]
@@ -345,10 +351,10 @@ flowchart TD
     plain --> issued
     issued --> notifyCustomer[Notify the customer]
     notifyCustomer --> c2
-    notifyCustomer --> d0
-    d0 -->|yes| d1 --> send[E-mail the report PDF] --> sentReport[Mark the report and request sent to the customer]
-    d0 -->|no| d3
-    d2 --> sentReport
+    issued --> notifySales[Notify the order's salesperson or the Sales queue] --> s1
+    s1 -->|e-mail| s2 --> send[E-mail the report PDF] --> sentReport[Mark the report and request sent to the customer]
+    s1 -->|in person| s3 --> pickup[Notify the customer and the laboratory; remind them before an appointment] --> d1 --> sentReport
+    s1 -->|post| s4 --> task[Posting task in the queue of sample delivery staff] --> d2 --> sentReport
 ```
 
 ## SF-01 Invoicing and payment collection

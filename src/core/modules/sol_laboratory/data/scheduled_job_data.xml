@@ -78,6 +78,13 @@
         <field name="batch_size">100</field>
         <field name="max_attempts">3</field>
     </record>
+    <record id="scheduled_job_test_report_pickup_reminder" model="medilab.scheduled.job">
+        <field name="key">test_report.pickup_reminder</field>
+        <field name="name">Report pickup reminders</field>
+        <field name="cron_id" ref="ir_cron_test_report_pickup_reminder" />
+        <field name="batch_size">100</field>
+        <field name="max_attempts">3</field>
+    </record>
     <record id="scheduled_job_subcontract_dispatches_overdue" model="medilab.scheduled.job">
         <field name="key">subcontract_dispatches.overdue</field>
         <field name="name">Overdue subcontractor results</field>

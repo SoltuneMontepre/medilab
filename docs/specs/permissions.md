@@ -35,7 +35,7 @@ A permission is one action on one document type within one scope. Its code is de
 | `delete`  | `d`                                                                     |
 | `sign`    | none: the group alone marks who may sign; the signing feature checks it |
 | `invoice` | none: on orders only, the group marks who may create invoices from an order; the invoicing feature checks it |
-| `deliver` | none: on test reports only, the group marks who records the delivery of an issued report and raises change requests on it; the delivery feature checks it |
+| `deliver` | none: on test reports only, the group marks who records the delivery of an issued report, and without E-commerce starts it, and raises change requests on it; the delivery feature checks it |
 
 | Scope            | Domain of the access                                                                        |
 | ---------------- | ------------------------------------------------------------------------------------------- |

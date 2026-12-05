@@ -733,6 +733,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
 msgid "%s has no email address to send the report to."
 msgstr ""
 
@@ -4272,11 +4273,13 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_request__delivery_method__email
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_report_delivery_start__delivery_method__email
 msgid "By Email"
 msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_request__delivery_method__post
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_report_delivery_start__delivery_method__post
 msgid "By Post"
 msgstr ""
 
@@ -6071,6 +6074,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -6187,6 +6191,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__create_date
 msgid "Created on"
 msgstr ""
 
@@ -6280,6 +6285,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__customer_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__customer_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_search
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__customer_id
 msgid "Customer"
 msgstr ""
 
@@ -7066,6 +7072,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_reject_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_period_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_user_link_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_delivery_start_form
 msgid "Discard"
 msgstr ""
 
@@ -7333,6 +7340,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_planning_board__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -9949,6 +9957,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_planning_board__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__id
 msgid "ID"
 msgstr ""
 
@@ -10188,6 +10197,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_request__delivery_method__in_person
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_report_delivery_start__delivery_method__in_person
 msgid "In Person"
 msgstr ""
 
@@ -11068,6 +11078,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -11184,6 +11195,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -12078,6 +12090,7 @@ msgstr ""
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__delivery_method
 msgid "Method"
 msgstr ""
 
@@ -13618,6 +13631,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
 msgid "Only an issued report not delivered yet can be delivered: %s"
 msgstr ""
 
@@ -17812,6 +17826,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__recipient_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__recipient_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__recipient_id
 msgid "Recipient"
 msgstr ""
 
@@ -18288,6 +18303,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__report_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__report_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__report_id
 msgid "Report"
 msgstr ""
 
@@ -18335,6 +18351,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_test_reports
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__report_code
 msgid "Report Number"
 msgstr ""
 
@@ -19712,6 +19729,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_subcontract_dispatch__status__sent
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_search
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_report__delivery_stage__sent
 msgid "Sent"
 msgstr ""
 
@@ -24947,4 +24965,309 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_quality_registration__document_checksum
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__document_checksum
 msgid "Document Checksum"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "%(customer)s collects report %(report)s at the laboratory on %(time)s."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_test_report_pickup_expected
+msgid ""
+"A customer collects a test report at the laboratory at an appointment, with "
+"a reminder before it"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_test_report_to_deliver
+msgid "A test report is issued and its delivery waits for you to start it"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,help:sol_laboratory.field_res_config_settings__report_delivery_late_days
+msgid ""
+"An issued report not yet sent to the customer after this many days is "
+"flagged late."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__can_record_delivery
+msgid "Can Record Delivery"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__can_start_delivery
+msgid "Can Start Delivery"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "Choose who receives the report."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__posting_by_id
+msgid "Claimed By"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__waiting_days
+msgid "Days Waiting"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "Deliver the report by e-mail, in person or by post."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_search
+msgid "Delivery Not Started"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__delivery_stage
+msgid "Delivery Stage"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__delivery_started_at
+msgid "Delivery Started At"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "Give the postal address the report is sent to."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__delivery_late
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_search
+msgid "Late"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_report__delivery_stage__waiting
+msgid "Not Started"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "Only a person can start a delivery."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid ""
+"Only the staff member who claimed the posting task of %s records its "
+"delivery."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "Phone: %s"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__pickup_at
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__pickup_at
+msgid "Pickup Appointment"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__pickup_reminded
+msgid "Pickup Reminded"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__postal_address
+msgid "Postal Address"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "Postal address: %s"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_report__delivery_stage__posting
+msgid "Posting"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "Recipient: %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid ""
+"Reminder: %(customer)s collects report %(report)s at the laboratory on "
+"%(time)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid ""
+"Reminder: report %(report)s waits for you at the laboratory on %(time)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "Report %(report)s is ready to collect at the laboratory on %(time)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "Report %(report)s of %(customer)s is issued. Start its delivery."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_delivery_start.py:0
+msgid "Report %s is e-mailed to its recipient and marked sent."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "Report %s is ready to collect at the laboratory."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_delivery_start.py:0
+msgid "Report %s waits for the customer to collect it at the laboratory."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_res_config_settings__report_delivery_late_days
+msgid "Report Delivery Late After (days)"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_report_delivery
+msgid "Report delivery"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_test_report_pickup_expected
+msgid "Report pickup expected"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.actions.server,name:sol_laboratory.ir_cron_test_report_pickup_reminder_ir_actions_server
+#: model:medilab.scheduled.job,name:sol_laboratory.scheduled_job_test_report_pickup_reminder
+msgid "Report pickup reminders"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_report_posting
+msgid "Report posting"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_test_report_pickup
+msgid "Report ready to collect"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_test_report_to_deliver
+msgid "Report to deliver"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_delivery_start_form
+msgid ""
+"Sample delivery staff get a posting task; the staff member who claims it "
+"posts the report and records when it was sent."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_delivery_start_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid "Start Delivery"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_test_report_delivery_start
+#: model:ir.model,name:sol_laboratory.model_medilab_test_report_delivery_start
+msgid "Start Report Delivery"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__delivery_started_by_id
+msgid "Started By"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_delivery_start_form
+msgid ""
+"The customer collects the report at the laboratory. An appointment notifies "
+"the customer and the laboratory and reminds them 24 hours before it; without"
+" one, nobody is reminded."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "The delivery of %s is already started."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "The delivery of %s is not started yet."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_delivery_start_form
+msgid ""
+"The issued PDF is e-mailed to the recipient now and the report is marked "
+"sent to the customer."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "The pickup appointment is in the past."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_delivery_start.py:0
+msgid ""
+"The posting task of report %s waits in the queue of sample delivery staff."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_report__delivery_stage__pickup
+msgid "Waiting for Pickup"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+msgid "You cannot start the delivery of %s."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_test_report_pickup
+msgid ""
+"Your test report waits for you at the laboratory, with a reminder before the"
+" pickup appointment"
 msgstr ""

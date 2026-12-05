@@ -56,7 +56,7 @@ class TestUnitWf06(HttpCase, SigningCase, ChangeRequestCase, AuditLookup):
         self.as_person(report, person or self.lab_head).action_reject(reason, results)
 
     def deliver(self, report, person=None):
-        self.as_person(report, person or self.courier).action_record_delivery("Mai Thi Lan")
+        self.deliver_report(report, person)
 
     def download(self, report):
         return self.url_open(f"/my/test-reports/{report.id}/download")
@@ -160,7 +160,10 @@ class TestUnitWf06(HttpCase, SigningCase, ChangeRequestCase, AuditLookup):
             self.assertFalse(testing.assignee_id)
             self.assertEqual(testing.note, f"Report of {self.request.code} rejected: {REASON}")
         rejection = self.entries(report, "reject")
-        self.assertEqual((rejection.note, rejection.user_id), (f"Lab head, version {report.document_version}: {REASON}", self.lab_head.user_id))
+        self.assertEqual(
+            (rejection.note, rejection.user_id),
+            (f"Lab head, version {report.document_version}: {REASON}", self.lab_head.user_id),
+        )
 
     def test_signing_with_digital_signing_off_issues_the_reviewed_pdf_under_its_reserved_number(self):
         self.env["ir.config_parameter"].set_bool(DIGITAL_SIGNING_PARAMETER, False)
@@ -323,7 +326,7 @@ class TestUnitWf06(HttpCase, SigningCase, ChangeRequestCase, AuditLookup):
 
         self.assertEqual(refused.exception.args[0], message)
         self.assertEqual(self.report_state(report), before)
-        self.assertIn(report, self.waiting_for("to_deliver"))
+        self.assertEqual(report.delivery_stage, "waiting")
         self.assertFalse(self.delivery_messages(report))
 
     def test_delivering_by_email_to_a_recipient_without_an_address_is_refused_without_an_email(self):
@@ -357,7 +360,7 @@ class TestUnitWf06(HttpCase, SigningCase, ChangeRequestCase, AuditLookup):
             etree.fromstring(form["views"]["form"]["arch"]).xpath(".//button[@name='action_open_delivery']"), list
         )
         self.assertEqual(report.status, "delivered")
-        self.assertIn("status != 'issued'", button.get("invisible", ""))
+        self.assertIn("not can_record_delivery", button.get("invisible", ""))
 
     def test_the_lab_head_is_offered_no_delivery_and_cannot_record_one(self):
         self.recipient(email="lan.mai@anphu.example")
@@ -365,7 +368,7 @@ class TestUnitWf06(HttpCase, SigningCase, ChangeRequestCase, AuditLookup):
         before = self.report_state(report)
 
         with self.assertRaises(AccessError):
-            self.deliver(report, self.lab_head)
+            self.as_person(report, self.lab_head).action_record_delivery("Mai Thi Lan")
 
         self.assertEqual(self.report_state(report), before)
         self.assertFalse(self.delivery_messages(report))
@@ -373,7 +376,8 @@ class TestUnitWf06(HttpCase, SigningCase, ChangeRequestCase, AuditLookup):
         self.assertIn(self.env.ref("sol_laboratory.menu_test_report_to_sign").id, menus)
         self.assertNotIn(self.env.ref("sol_laboratory.menu_test_report_to_deliver").id, menus)
         form = self.as_person(self.env[MODEL_TEST_REPORT], self.lab_head).get_views([(False, "form")])
-        self.assertNotIn("action_open_delivery", form["views"]["form"]["arch"])
+        self.assertNotIn('name="action_open_delivery"', form["views"]["form"]["arch"])
+        self.assertFalse(self.as_person(report, self.lab_head).can_start_delivery)
 
     def test_a_replaced_report_is_neither_listed_nor_downloaded_on_the_portal(self):
         report = self.issue()
