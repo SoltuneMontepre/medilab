@@ -147,7 +147,9 @@ class TestOrderPackage(OrderCase):
 
     def test_a_sample_shared_with_a_package_without_a_regulation_takes_none(self):
         unregulated = self.create_package((self.parameter, 1), code="PKG-NONE", sample_type=self.sample_type)
-        # Only a package an upgrade could not give a regulation has none, as the field is required.
+        # Only a package an upgrade could not give a regulation has none, as the field is required: the column is
+        # left nullable, as such an upgrade leaves it, for the length of the test.
+        self.env.cr.execute("ALTER TABLE medilab_service_package ALTER COLUMN regulation_id DROP NOT NULL")
         self.env.cr.execute("UPDATE medilab_service_package SET regulation_id = NULL WHERE id = %s", [unregulated.id])
         unregulated.invalidate_recordset(["regulation_id"])
         product = self.env[MODEL_PRODUCT_TEMPLATE].search([("service_package_id", "=", unregulated.id)])

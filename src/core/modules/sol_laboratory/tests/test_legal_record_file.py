@@ -64,10 +64,16 @@ class TestLegalRecordFile(TransactionCase):
         record.with_context(medilab_document_checksum=True).write({"document_checksum": "incorrect"})
 
         self.assertEqual(record.document_checksum, checksum)
-        created = record.with_context(default_document_checksum="incorrect").create(
-            {"code": "QCVN TEST-DEFAULT", "name": "Defaulted checksum"}
+        defaulted = record.with_context(default_document_checksum="incorrect")
+        without_file = defaulted.create({"code": "QCVN TEST-DEFAULT", "name": "Defaulted checksum"})
+        with_file = defaulted.create(
+            {"code": "QCVN TEST-DEFAULT-PDF", "name": "Defaulted checksum", "document_file": BinaryBytes(_pdf("New"))}
         )
-        self.assertFalse(created.document_checksum)
+        self.assertFalse(without_file.document_checksum)
+        self.assertEqual(with_file.document_checksum, with_file.document_file.checksum)
+        for created in (without_file, with_file):
+            values = created.log_ids.change_ids.filtered(lambda change: change.field_name == "document_checksum")
+            self.assertNotIn("incorrect", values.mapped("old_value") + values.mapped("new_value"))
 
     def test_replacing_the_pdf_under_the_same_name_is_noted_in_the_history(self):
         for record in self.records:

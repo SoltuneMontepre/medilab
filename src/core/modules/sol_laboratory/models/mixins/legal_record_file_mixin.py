@@ -41,7 +41,8 @@ class LegalRecordFileMixin(models.AbstractModel, LegalRecordFileMixinBase):
 
     @api.model_create_multi
     def create(self, vals_list):
-        vals_list = [_without_checksum(vals) for vals in vals_list]
+        # An explicit empty checksum also overrides a context default, so the creation's history never shows one.
+        vals_list = [{**vals, "document_checksum": False} for vals in vals_list]
         records = super().create(vals_list)
         # Also clears a checksum a context default gave a record saved without its file.
         records._note_document_checksum()
