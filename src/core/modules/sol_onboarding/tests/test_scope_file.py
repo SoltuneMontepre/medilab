@@ -8,8 +8,9 @@ from odoo.addons.sol_onboarding.constants.models import (
     MODEL_ONBOARDING_ORGANISATION,
     MODEL_ONBOARDING_RUN,
     MODEL_ONBOARDING_SOURCE,
+    MODEL_ONBOARDING_STAGED_RECORD,
 )
-from odoo.addons.sol_onboarding.constants.onboarding import CRAWL_JOB
+from odoo.addons.sol_onboarding.constants.onboarding import CRAWL_JOB, STAGED_KEPT, STAGED_SUPERSEDED
 from odoo.addons.sol_onboarding.tests.onboarding_case import OnboardingCase
 
 BOA = "https://www.boa.gov.vn"
@@ -29,6 +30,10 @@ class TestScopeFile(OnboardingCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.boa = cls.env[MODEL_ONBOARDING_SOURCE].sudo().search([("adapter", "=", "boa")], order="id", limit=1)
+        # A database that crawled BoA keeps what it staged from the source, which would stop the file staging it.
+        cls.env[MODEL_ONBOARDING_STAGED_RECORD].sudo().search(
+            [("source_id", "=", cls.boa.id), ("state", "in", STAGED_KEPT)]
+        ).state = STAGED_SUPERSEDED
 
     def run_of(self, name="annex.pdf", **values):
         file = BinaryBytes(recorded(name), filename=name)
@@ -41,20 +46,23 @@ class TestScopeFile(OnboardingCase):
         return run.sudo()
 
     def listed(self, code):
-        return (
-            self.env[MODEL_ONBOARDING_ORGANISATION]
-            .sudo()
-            .create(
-                {
-                    "source_id": self.boa.id,
-                    "external_key": "phong-hoa-nghiem-xang-dau",
-                    "name": "Phòng Hóa nghiệm Xăng Dầu",
-                    "accreditation_code": code,
-                    "url": ORGANISATION,
-                    "seen_at": fields.Datetime.now(),
-                }
-            )
-        )
+        """The organisation of the recorded page, listed with this accreditation number; a database that crawled BoA
+        lists it already."""
+        values = {
+            "source_id": self.boa.id,
+            "external_key": "phong-hoa-nghiem-xang-dau",
+            "name": "Phòng Hóa nghiệm Xăng Dầu",
+            "accreditation_code": code,
+            "url": ORGANISATION,
+            "seen_at": fields.Datetime.now(),
+            "active": True,
+        }
+        organisations = self.env[MODEL_ONBOARDING_ORGANISATION].sudo().with_context(active_test=False)
+        listed = organisations.search([("source_id", "=", self.boa.id), ("external_key", "=", values["external_key"])])
+        if listed:
+            listed.write(values)
+            return listed
+        return organisations.create(values)
 
     def test_a_scope_file_stages_its_certificate_fields_and_methods(self):
         run = self.collect(self.run_of())
@@ -104,8 +112,7 @@ class TestScopeFile(OnboardingCase):
         self.assertEqual(certificate.child_ids, run.staged_record_ids.filtered(lambda r: r.kind == "testing_method"))
 
     def test_a_scope_file_of_another_organisation_is_refused(self):
-        self.listed("VILAS 002")
-        organisation = self.env[MODEL_ONBOARDING_ORGANISATION].search([("accreditation_code", "=", "VILAS 002")])
+        organisation = self.listed("VILAS 002")
         run = self.run_of(organisation_id=organisation.id)
 
         with self.assertRaisesRegex(ValidationError, "VILAS 001.*VILAS 002"):

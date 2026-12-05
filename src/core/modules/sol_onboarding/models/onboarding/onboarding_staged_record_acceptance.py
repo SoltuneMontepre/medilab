@@ -20,6 +20,7 @@ from odoo.addons.sol_onboarding.constants.onboarding import (
     KIND_NEEDS,
     KIND_PARAMETER_METHOD,
     KIND_SAMPLE_TYPE,
+    KIND_SCOPE_LINE,
     KIND_TEST_PARAMETER,
     KIND_TESTING_FIELD,
     KIND_TESTING_METHOD,
@@ -137,6 +138,8 @@ class OnboardingStagedRecordAcceptance(models.Model, OnboardingStagedRecordAccep
             raise UserError(self.env._("Only staged records to review can be accepted."))
         if self.match_suggested:
             raise UserError(self.env._("Confirm or clear the suggested match of %s first.", self._describe()))
+        if self.kind == KIND_SCOPE_LINE:
+            raise UserError(self.env._("Scope lines cannot be accepted yet."))
         model = dynamic_model(self.env, KIND_MODELS[self._kind()])
         for field, need in self._needs().items():
             if need.state == STAGED_TO_REVIEW:
@@ -292,8 +295,10 @@ class OnboardingStagedRecordAcceptance(models.Model, OnboardingStagedRecordAccep
     def _missing_values(self) -> dict:
         """The asked keys that the record, or a to-review record it needs at any depth, has no value for, each with
         the staged record that misses it; a certificate's methods to create or link count their needs. No two records
-        of one chain ask the same key."""
+        of one chain ask the same key. A scope line asks nothing, since accepting it is refused."""
         self.ensure_one()
+        if self.kind == KIND_SCOPE_LINE:
+            return {}
         missing = dict.fromkeys(self._own_missing_values(), self)
         needs = list(self._needs().values())
         for method in self._scope_methods().filtered(lambda method: method.action != ACTION_UPDATE):

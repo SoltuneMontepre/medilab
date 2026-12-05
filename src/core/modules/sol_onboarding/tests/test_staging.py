@@ -14,7 +14,12 @@ from odoo.addons.sol_onboarding.constants.models import (
     MODEL_ONBOARDING_SNAPSHOT,
     MODEL_ONBOARDING_STAGED_RECORD,
 )
-from odoo.addons.sol_onboarding.constants.onboarding import KIND_CERTIFICATE, KIND_SCOPE_LINE, KIND_TESTING_METHOD
+from odoo.addons.sol_onboarding.constants.onboarding import (
+    KIND_CERTIFICATE,
+    KIND_SCOPE_LINE,
+    KIND_TEST_PARAMETER,
+    KIND_TESTING_METHOD,
+)
 from odoo.addons.sol_onboarding.constants.xml_ids import SOURCES_GROUP
 from odoo.addons.sol_onboarding.services.adapters.base import Fetched, StagedValues
 from odoo.addons.sol_onboarding.tests.onboarding_case import OnboardingCase
@@ -148,6 +153,31 @@ class TestStaging(OnboardingCase):
         self.assertFalse(new.scope_line_complete)
         new.extra_sample_type_ids = self.env[MODEL_SAMPLE_TYPE].create({"name": "Staging water"})
         self.assertTrue(new.scope_line_complete)
+
+    def test_picks_of_every_superseded_line_are_kept(self):
+        sample_types = self.env[MODEL_SAMPLE_TYPE].create([{"name": "Staging sea"}, {"name": "Staging river"}])
+        rejected = self.stage(self.scope_line("2 ~ 12"))
+        rejected.state = "rejected"
+        other = self.stage(self.scope_line("3 ~ 11"))
+        # The rejected line is reopened, so two lines of one key are to review.
+        rejected.state = "to_review"
+        rejected.extra_sample_type_ids = sample_types[0]
+        other.extra_sample_type_ids = sample_types[1]
+
+        new = self.stage(self.scope_line("0 ~ 14"))
+
+        self.assertEqual(set((rejected | other).mapped("state")), {"superseded"})
+        self.assertEqual(new.extra_sample_type_ids, sample_types)
+
+    def test_links_name_the_parameters_of_a_line(self):
+        parameter = StagedValues(KIND_TEST_PARAMETER, "ph", {"name": "pH", "name_vi": "pH"}, "en_US")
+        line = self.scope_line("2 ~ 12")
+        linked = StagedValues(line.kind, line.key, line.values, line.lang, links=((KIND_TEST_PARAMETER, "ph"),))
+
+        # The line comes before the parameter it names.
+        new_line, new_parameter = self.stage(linked, parameter)
+
+        self.assertEqual(new_line.parameter_record_ids, new_parameter)
 
     def test_unchanged_rows_stage_nothing(self):
         rows = (self.method("TCVN 1"), self.scope_line("2 ~ 12"))
