@@ -3,7 +3,7 @@ from odoo.tests import tagged
 
 from .order_case import OrderCase
 from odoo.addons.sol_commerce.constants.models import MODEL_PRODUCT_TEMPLATE
-from odoo.addons.sol_laboratory.constants.models import MODEL_ACCREDITATION_CERTIFICATE
+from odoo.addons.sol_laboratory.constants.models import MODEL_ACCREDITATION_CERTIFICATE, MODEL_SAMPLE_TYPE
 
 
 @tagged("post_install", "-at_install")
@@ -66,6 +66,17 @@ class TestOrderPackage(OrderCase):
         )
         self.assertEqual(alone.product_uom_qty, 2)
         self.assertEqual(alone.sample_type_id, self.sample_type)
+
+    def test_a_detached_parameter_never_takes_another_sample_type(self):
+        cabbage = self.env[MODEL_SAMPLE_TYPE].create({"name": "Cabbage", "code": "LM-DETACH"})
+        draft = self.cart()
+        arsenic = self.env[MODEL_PRODUCT_TEMPLATE].search([("parameter_id", "=", self.arsenic.id)])
+
+        draft._add_detached_parameter(arsenic, 1, cabbage)
+
+        alone = draft._catalog_lines().filtered(lambda item: item.product_id.product_tmpl_id == arsenic)
+        self.assertEqual(arsenic._orderable_sample_types(draft.partner_id), self.sample_type)
+        self.assertFalse(alone.sample_type_id)
 
     def test_reordering_names_a_package_parameter_it_cannot_order_again(self):
         original = self.make_order([(self.package_product, 1)], status="submitted")

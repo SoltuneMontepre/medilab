@@ -383,8 +383,8 @@ class SaleOrder(models.Model, SaleOrderBase):
 
     def _add_detached_parameter(self, product, quantity: float, sample_type):
         """Order a parameter that left a package as a line of its own on the sample type it was ordered on; when it
-        can no longer be ordered there, as a new line without one, never merged into a line of another sample
-        type. Returns whether the parameter was ordered."""
+        can no longer be ordered there, as a new line without one for Sales to choose, never given or merged into
+        another sample type. Returns whether the parameter was ordered."""
         self.ensure_one()
         product = product.sudo()
         if not product.sale_ok or not product._customer_can_order():
@@ -399,7 +399,8 @@ class SaleOrder(models.Model, SaleOrderBase):
                 {"order_id": self.id, "product_id": product.product_variant_ids[:1].id, "product_uom_qty": quantity}
             )
         )
-        line._preselect_sample_type()
+        if not sample_type:
+            line._preselect_sample_type()
         self._catalog_lines()._lock_catalog_price()
         return True
 
