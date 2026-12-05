@@ -153,6 +153,7 @@ export const REPORT = "medilab.test.report";
 // tests.
 export const BY_EMAIL = "sol_demo.demo_test_report_by_email";
 export const BY_POST = "sol_demo.demo_test_report_by_post";
+export const HANDED_OVER = "sol_demo.demo_test_report_handed_over";
 export const REISSUED = "sol_demo.demo_test_report_reissued";
 
 // The PDF MediLab prepared for the review of a draft report, once its job has run. The job runs every minute and is

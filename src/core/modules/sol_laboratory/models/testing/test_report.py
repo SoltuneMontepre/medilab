@@ -10,11 +10,9 @@ from odoo.addons.sol_laboratory.constants.jobs import TEST_REPORT_PREPARE_JOB
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_CUSTOMER,
     MODEL_DIGITAL_SIGNING_MIXIN,
-    MODEL_DOCUMENT_LOCK,
     MODEL_LOCK_MIXIN,
     MODEL_MAIL_MESSAGE,
     MODEL_PERMISSION_MIXIN,
-    MODEL_PERSON,
     MODEL_QUALITY_REGISTRATION,
     MODEL_SCHEDULED_JOB,
     MODEL_SIGNATURE,
@@ -23,7 +21,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_REQUEST,
     MODEL_TEST_RESULT,
 )
-from odoo.addons.sol_laboratory.constants.notifications import EVENT_TEST_REPORT_DELIVERED, EVENT_TEST_REPORT_ISSUED
+from odoo.addons.sol_laboratory.constants.notifications import EVENT_TEST_REPORT_ISSUED
 from odoo.addons.sol_laboratory.constants.portal import TEST_REPORTS_PAGE
 from odoo.addons.sol_laboratory.constants.report_templates import (
     CANDIDATE_PRINT_CONTEXT,
@@ -112,12 +110,6 @@ class TestReport(models.Model, TestReportBase):
         delivery_note = fields.Text(related="request_id.delivery_note")
         # The contact who receives the report: the request's recipient, or else the customer.
         recipient_id = fields.Many2one("res.partner", string="Recipient", compute="_compute_recipient_id")
-        # When the report was delivered to the customer.
-        delivered_at = fields.Datetime(readonly=True, copy=False)
-        # Person who recorded the delivery.
-        delivered_by_id = fields.Many2one(
-            MODEL_PERSON, string="Delivered By", readonly=True, copy=False, ondelete="restrict"
-        )
         # Samples of the request, whose untested material the customer may take back when collecting the report.
         sample_ids = fields.One2many(
             related="request_id.sample_ids", string="Samples", groups="sol_laboratory.group_permission_sample_read_all"
@@ -194,43 +186,6 @@ class TestReport(models.Model, TestReportBase):
             self.env._("Report of %(request)s rejected: %(reason)s", request=self.sudo().request_id.code, reason=reason)
         )
         return result
-
-    def action_record_delivery(self):
-        self._check_permission("deliver")
-        # Sending the report by email is a long operation; a second click is refused while it runs.
-        with self.env[MODEL_DOCUMENT_LOCK]._operation(self):
-            self._record_delivery()
-
-    def _record_delivery(self):
-        person = self.env[MODEL_PERSON]._current()
-        if not person:
-            raise UserError(self.env._("Only a person can record a delivery."))
-        reports = self.sudo()
-        for report in reports:
-            if report.status != "issued":
-                raise UserError(
-                    self.env._("Only an issued report not delivered yet can be delivered: %s", report.display_name)
-                )
-            if not report.attachment_id:
-                raise UserError(
-                    self.env._("The PDF of %s waits for its digital signature; deliver it once signed.", report.code)
-                )
-            recipient = report.recipient_id
-            if report.delivery_method == "email" and (not recipient.email or recipient.email_bounced):
-                raise UserError(self.env._("%s has no email address to send the report to.", recipient.display_name))
-        reports.write({"status": "delivered", "delivered_at": fields.Datetime.now(), "delivered_by_id": person.id})
-        reports.request_id.filtered(lambda request: request.status == "reported")._set_status("delivered")
-        for report in reports.filtered(lambda report: report.delivery_method == "email"):
-            recipient = report.recipient_id
-            self.env[MODEL_MAIL_MESSAGE].raise_event(
-                EVENT_TEST_REPORT_DELIVERED,
-                report,
-                f"test_report:{report.id}:delivered",
-                lambda env, report=report: env._("Test report %s is attached.", report.code),
-                subject=report.code,
-                partners=recipient,
-                attachments=report.attachment_id,
-            )
 
     def action_download(self):
         self.ensure_one()

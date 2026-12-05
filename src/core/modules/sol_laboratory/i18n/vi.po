@@ -2487,6 +2487,7 @@ msgstr "Tạo từ máy tính"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_parameter__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_draft__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__create_uid
@@ -2602,6 +2603,7 @@ msgstr "Người tạo"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_parameter__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_draft__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__create_date
@@ -2984,6 +2986,7 @@ msgstr "Đang giao"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__delivery_method
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__delivery_method
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__delivery_method
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_search
 msgid "Delivery Method"
@@ -2991,6 +2994,7 @@ msgstr "Cách gửi phiếu kết quả"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__delivery_note
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__delivery_note
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__delivery_note
 msgid "Delivery Note"
 msgstr "Ghi chú gửi phiếu"
@@ -3128,6 +3132,7 @@ msgstr "Cấp dưới trực tiếp"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_handover_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontractor_contact_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_reassign_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_deliver_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_reject_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_template_change_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_book_machine_form
@@ -3306,6 +3311,7 @@ msgstr "Hiển thị báo cáo PDF mẫu hóa đơn"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_parameter__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_draft__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__display_name
@@ -3824,6 +3830,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__email
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__email
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor_contact__email
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__recipient_email
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_notification_preference__channel__email
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
 msgid "Email"
@@ -4713,6 +4720,7 @@ msgstr "Hr trạng thái hiện diện"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_parameter__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_draft__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__id
@@ -5569,6 +5577,7 @@ msgstr "Hoạt động gần nhất"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_parameter__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_draft__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__write_uid
@@ -5684,6 +5693,7 @@ msgstr "Cập nhật lần cuối bởi"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_parameter__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_draft__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__write_date
@@ -14479,7 +14489,7 @@ msgstr "hoặc dạng chữ, ví dụ Không phát hiện"
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_report.py:0
+#: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
 msgid "%s has no email address to send the report to."
 msgstr "%s không có địa chỉ email để gửi phiếu kết quả."
 
@@ -14531,6 +14541,7 @@ msgstr "Kết quả có thể chọn"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__delivered_at
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__delivered_at
 msgid "Delivered At"
 msgstr "Thời điểm giao"
 
@@ -14616,13 +14627,13 @@ msgstr "Chưa có phiếu kết quả nào được phát hành cho các yêu c�
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_report.py:0
+#: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
 msgid "Only a person can record a delivery."
 msgstr "Chỉ nhân sự mới ghi nhận được việc giao phiếu."
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_report.py:0
+#: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
 msgid "Only an issued report not delivered yet can be delivered: %s"
 msgstr "Chỉ giao được phiếu kết quả đã phát hành và chưa giao: %s"
 
@@ -14654,10 +14665,14 @@ msgstr "Xem phiếu kết quả"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__recipient_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__recipient_id
 msgid "Recipient"
 msgstr "Người nhận"
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_deliver_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_delivery_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
 msgid "Record Delivery"
@@ -14689,6 +14704,7 @@ msgstr "Ngày báo cáo"
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__code
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__report_number
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__report_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_test_reports
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
@@ -14769,7 +14785,7 @@ msgstr "Phiếu Kết Quả"
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_report.py:0
+#: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
 msgid "Test report %s is attached."
 msgstr "Phiếu kết quả %s được đính kèm."
 
@@ -15860,7 +15876,7 @@ msgstr "Chủ thể chứng thư"
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_report.py:0
+#: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
 msgid "The PDF of %s waits for its digital signature; deliver it once signed."
 msgstr "Tệp PDF của %s đang chờ ký số; hãy giao sau khi đã ký."
 
@@ -25401,6 +25417,98 @@ msgstr "Rút Yêu Cầu Dời Lịch"
 #: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_move_decided
 msgid "Your head approved or refused moving your booking"
 msgstr "Trưởng phòng đã duyệt hoặc từ chối dời lịch đặt máy của bạn"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
+msgid "%s cannot have been delivered before it was issued."
+msgstr "%s không thể được giao trước khi phát hành."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
+msgid "%s is not sent to the customer; there is no delivery to revoke."
+msgstr "%s chưa gửi khách hàng; không có ghi nhận giao phiếu nào để hủy."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_deliver.py:0
+msgid "%s is recorded as sent to the customer."
+msgstr "Đã ghi nhận %s đã gửi khách hàng."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
+msgid "%s was emailed to its recipient; its delivery cannot be revoked."
+msgstr "%s đã được gửi email cho người nhận; không thể hủy ghi nhận giao phiếu."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
+msgid ""
+"A change request was raised on %s; its delivery can no longer be revoked."
+msgstr "Đã có yêu cầu thay đổi trên %s; không thể hủy ghi nhận giao phiếu nữa."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
+msgid "A delivery cannot be recorded for a time still to come."
+msgstr "Không thể ghi nhận giao phiếu vào thời điểm chưa tới."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_deliver_form
+msgid ""
+"Confirming emails the report's PDF to its recipient and marks the report and its test request sent\n"
+"                    to the customer. An emailed report cannot be revoked."
+msgstr "Xác nhận sẽ gửi email tệp PDF của phiếu kết quả cho người nhận và đánh dấu phiếu kết quả và yêu cầu thử nghiệm của phiếu đã gửi khách hàng. Phiếu đã gửi email thì không thể hủy ghi nhận giao phiếu."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_deliver_form
+msgid ""
+"Confirming marks the report and its test request sent to the customer and takes the report off the\n"
+"                    list waiting for delivery. Only you can revoke it afterwards, until a change request is raised on\n"
+"                    the report."
+msgstr "Xác nhận sẽ đánh dấu phiếu kết quả và yêu cầu thử nghiệm của phiếu đã gửi khách hàng, đồng thời đưa phiếu ra khỏi danh sách chờ giao. Sau đó chỉ bạn mới hủy được ghi nhận này, cho đến khi có yêu cầu thay đổi trên phiếu."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__delivery_revocable
+msgid "Delivery Revocable"
+msgstr "Có thể hủy ghi nhận giao phiếu"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
+msgid "Enter who received %s."
+msgstr "Nhập người đã nhận %s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
+msgid "Only the person who recorded the delivery of %s can revoke it."
+msgstr "Chỉ người đã ghi nhận giao %s mới hủy được ghi nhận đó."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__received_by_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__received_by_name
+msgid "Receiver"
+msgstr "Người đã nhận phiếu"
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_test_report_deliver
+msgid "Record a Test Report Delivery"
+msgstr "Ghi Nhận Giao Phiếu Kết Quả"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid "Revoke Delivery"
+msgstr "Hủy ghi nhận giao phiếu"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
+msgid ""
+"Revoke the delivery you recorded? The report goes back to Issued and waits "
+"for delivery again, and its test request goes back to Reported."
+msgstr "Hủy ghi nhận giao phiếu bạn đã ghi? Phiếu kết quả trở về Đã phát hành và chờ giao lại, yêu cầu thử nghiệm của phiếu trở về Đã phát hành phiếu."
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__document_filename

@@ -166,7 +166,7 @@ class TestDigitalSigning(SigningCase):
         self.assertEqual(self.signing_items(report).status, "pending")
         self.assertNotIn(report, self.waiting_for("to_deliver"))
         with self.assertRaises(UserError):
-            self.as_person(report, self.courier).action_record_delivery()
+            self.as_person(report, self.courier).action_record_delivery("Mai Thi Lan")
         with self.assertRaises(UserError):
             self.print_pdf(report, self.courier)
 

@@ -1,13 +1,27 @@
+from datetime import datetime, timedelta
+
+from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
+from .assertions import assert_instance
 from .report_case import ReportCase
+from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_REPORT_DELIVER
+
+RECEIVER = "Mai Thi Lan"
 
 
 @tagged("post_install", "-at_install")
 class TestTestReportDelivery(ReportCase):
-    def deliver(self, report, person=None):
-        self.as_person(report, person or self.courier).action_record_delivery()
+    def deliver(self, report, person=None, received_by_name: str | None = RECEIVER, delivered_at=None):
+        self.as_person(report, person or self.courier).action_record_delivery(received_by_name, delivered_at)
+
+    def confirmation(self, report, person=None):
+        """The confirmation that Record Delivery opens on the report, as the person sees it."""
+        action = self.as_person(report, person or self.courier).action_open_delivery()
+        self.assertEqual((action["res_model"], action["target"]), (MODEL_TEST_REPORT_DELIVER, "new"))
+        wizards = self.as_person(self.env[MODEL_TEST_REPORT_DELIVER], person or self.courier)
+        return wizards.with_context(action["context"]).create({})
 
     def test_an_issued_report_waits_for_delivery_until_it_is_recorded_with_when_and_by_whom(self):
         self.complete()
@@ -99,6 +113,77 @@ class TestTestReportDelivery(ReportCase):
             self.deliver(report)
         self.assertFalse(report.delivered_at)
         self.assertEqual((report.status, self.request.status), ("issued", "reported"))
+
+    def test_record_delivery_opens_a_confirmation_and_records_nothing_until_it_is_confirmed(self):
+        self.complete()
+        self.sign()
+        report = self.report()
+
+        confirmation = self.confirmation(report)
+
+        self.assertEqual((report.status, self.request.status), ("issued", "reported"))
+        self.assertEqual(confirmation.received_by_name, report.recipient_id.name)
+        self.assertTrue(confirmation.delivered_at)
+        confirmation.received_by_name = "Tran Van Binh"
+        confirmation.action_confirm()
+        self.assertEqual((report.status, self.request.status), ("delivered", "delivered"))
+        self.assertEqual((report.received_by_name, report.delivered_by_id), ("Tran Van Binh", self.courier))
+
+    def test_a_delivery_records_who_received_the_report_and_when_it_was_handed_over(self):
+        self.complete()
+        self.sign()
+        report = self.report()
+        report.sudo().issued_at = fields.Datetime.now() - timedelta(hours=2)
+        handed_over = fields.Datetime.now() - timedelta(minutes=30)
+
+        self.deliver(report, received_by_name="  Tran Van Binh ", delivered_at=handed_over)
+
+        self.assertEqual((report.received_by_name, report.delivered_at), ("Tran Van Binh", handed_over))
+
+    def test_a_delivery_handed_over_is_refused_without_who_received_it(self):
+        self.complete()
+        self.sign()
+        report = self.report()
+
+        for received_by_name in (None, " "):
+            with self.subTest(received_by_name=received_by_name), self.assertRaises(UserError):
+                self.deliver(report, received_by_name=received_by_name)
+        self.assertEqual((report.status, report.delivered_at), ("issued", False))
+
+    def test_a_delivery_cannot_be_dated_in_the_future_or_before_the_report_was_issued(self):
+        self.complete()
+        self.sign()
+        report = self.report()
+
+        for moment in (
+            fields.Datetime.now() + timedelta(days=1),
+            assert_instance(report.issued_at, datetime) - timedelta(days=1),
+        ):
+            with self.subTest(moment=moment), self.assertRaises(UserError):
+                self.deliver(report, delivered_at=moment)
+        self.assertEqual((report.status, report.delivered_at), ("issued", False))
+
+    def test_an_email_delivery_is_confirmed_with_the_address_it_goes_to_and_records_no_receiver(self):
+        recipient = self.env["res.partner"].create({"name": "Mai Thi Lan", "email": "lan.mai@anphu.example"})
+        self.request.write({"delivery_method": "email", "report_recipient_id": recipient.id})
+        self.complete()
+        self.sign()
+        report = self.report()
+
+        confirmation = self.confirmation(report)
+
+        self.assertEqual(confirmation.recipient_email, recipient.email)
+        confirmation.action_confirm()
+        self.assertEqual((report.status, report.received_by_name), ("delivered", False))
+        self.assertTrue(self.delivery_messages(report))
+
+    def test_only_a_person_who_delivers_reports_opens_the_confirmation_of_an_issued_report(self):
+        self.complete()
+        with self.assertRaises(UserError):
+            self.confirmation(self.report())
+        self.sign()
+        with self.assertRaises(AccessError):
+            self.confirmation(self.report(), self.lab_head)
 
     def delivery_messages(self, report):
         return self.env["mail.message"].search(

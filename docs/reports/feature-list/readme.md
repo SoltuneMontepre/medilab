@@ -397,6 +397,7 @@ The script stops without writing when the tables are inconsistent, feature and d
 - TC-F45-01 Main: Staff record the delivery of an issued report; an e-mail delivery sends the PDF.
 - TC-F45-02 Rule: An issued report waits in the delivery list until its delivery is recorded.
 - TC-F45-03 Exception: An unissued report cannot be delivered; a customer downloads only their own reports.
+- TC-F45-04 Rule: Recording a delivery confirms who received the report and when; only the person who recorded it revokes it, until a change request builds on it.
 
 ### F-46 Change requests
 

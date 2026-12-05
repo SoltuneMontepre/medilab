@@ -156,6 +156,7 @@ Once a document is signed it cannot be modified. Because approving is signing (S
 - The change request follows an approval chain defined per document type, for example the Head of Sales for a quotation or the Head of Department for a test result and the Lab Head for a test report.
 - When the chain approves, create an unsigned **new version** linked to the unchanged signed one, and sign the new version again. Results mark the previous version replaced at correction. An issued report remains the issued version until its signed replacement is issued; [linked result and report corrections](laboratory_module/overview.md#reports-and-change-requests) wait for all required result approvals and use a fresh report signing task.
 - Anyone concerned can follow the status of the change request: requested, approved, rejected, applied.
+- A step recorded after the process, such as a report's delivery, is not a signature: the person who recorded it can revoke it until someone else acts on it, and revoking it leaves the signed document as it is ([Delivering reports](laboratory_module/features/sample-delivery-staff.md#4-delivering-reports-us-sd14-us-sd20)).
 - A rejected request leaves the signed document untouched and records the reason.
 
 Acceptance criteria:

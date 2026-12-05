@@ -2535,10 +2535,12 @@ model TestReport {
   verification_token String   @unique @db.VarChar
   /// The PDF of the issued report: its prepared PDF, signed by Viettel Sign while digital signing is on; empty until the report is issued.
   attachment_id   Int?
-  /// When the report was delivered to the customer by the request's delivery method.
+  /// When the report was delivered to the customer by the request's delivery method: handed over or posted, or e-mailed; empty again once its recorder revokes the delivery.
   delivered_at    DateTime?
   /// Person who recorded the delivery.
   delivered_by_id Int?
+  /// Who received the report handed over, or the addressee of one posted; empty for an e-mailed report.
+  received_by_name String?   @db.VarChar
   /// The test request reported.
   request         TestRequest @relation(fields: [request_id], references: [id], onDelete: Restrict)
   /// The version this report replaces.

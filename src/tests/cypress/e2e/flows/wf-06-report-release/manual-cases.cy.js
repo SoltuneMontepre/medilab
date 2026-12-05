@@ -434,10 +434,10 @@ describe("WF-06 manual test cases", () => {
         });
         for (const report of [byPost, inPerson]) {
           search(report.code);
-          cy.contains(".o_data_row", report.code).find("button[name=action_record_delivery]").should("be.visible");
+          cy.contains(".o_data_row", report.code).find("button[name=action_open_delivery]").should("be.visible");
           cy.get(".o_searchview_facet .o_facet_remove").click();
         }
-        cy.get(".o_data_row").each(($row) => cy.wrap($row).find("button[name=action_record_delivery]").should("exist"));
+        cy.get(".o_data_row").each(($row) => cy.wrap($row).find("button[name=action_open_delivery]").should("exist"));
 
         step("The delivered, pending, draft and replaced reports are not listed");
         listedCodes("reports-to-deliver").then((codes) => {
@@ -469,9 +469,10 @@ describe("WF-06 manual test cases", () => {
       cy.get(`[data-menu-xmlid="${MENUS.reportsToDeliver}"]`).should("not.exist");
       step("The issued By Post report offers neither Record Delivery nor Request a Change");
       cy.openRecord(report);
-      cy.get(`${ACTIONS} button[name=action_record_delivery]`).should("not.exist");
+      cy.get(`${ACTIONS} button[name=action_open_delivery]`).should("not.exist");
       cy.contains(`${ACTIONS} button`, "Request a Change").should("not.exist");
-      callRefused(REPORT, "action_record_delivery", [[report.id]]).should("be.a", "string");
+      callRefused(REPORT, "action_open_delivery", [[report.id]]).should("be.a", "string");
+      callRefused(REPORT, "action_record_delivery", [[report.id], "Trần Văn Bình"]).should("be.a", "string");
       readAs(report, ["delivered_at"]).its("delivered_at").should("eq", false);
     });
   });
@@ -496,7 +497,7 @@ describe("WF-06 manual test cases", () => {
             search(report.code);
             cy.expectRefusal({
               read: () => readAs(report, ["delivered_at", "delivered_by_id", "write_date"]),
-              action: () => cy.contains(".o_data_row", report.code).find("button[name=action_record_delivery]").click(),
+              action: () => cy.contains(".o_data_row", report.code).find("button[name=action_open_delivery]").click(),
               message: `${name} has no email address to send the report to.`,
             });
 
