@@ -8,8 +8,10 @@ from odoo.addons.sol_onboarding.constants.onboarding import (
     KIND_CERTIFICATE,
     KIND_SAMPLE_TYPE,
     KIND_SCOPE_LINE,
+    KIND_TEST_PARAMETER,
     KIND_TESTING_FIELD,
     KIND_TESTING_METHOD,
+    SUGGESTED_RULES,
 )
 from odoo.addons.sol_onboarding.services.adapters.base import (
     Adapter,
@@ -19,6 +21,7 @@ from odoo.addons.sol_onboarding.services.adapters.base import (
     StagedValues,
 )
 from odoo.addons.sol_onboarding.services.adapters.registry import register
+from odoo.addons.sol_onboarding.services.parameter_rules import suggest_parameters
 from odoo.addons.sol_onboarding.services.parsing import ENGLISH_START, clean_text, html_tree, pdf_text
 from odoo.addons.sol_onboarding.services.scope_table import ScopeRow, read_scope_rows
 
@@ -131,11 +134,12 @@ class BoaAdapter(Adapter):
         return self._annex_rows(text, rows) if rows else self._annex_text(text)
 
     def _annex_rows(self, text: str, rows: list[ScopeRow]) -> tuple[StagedValues, ...]:
-        """The testing fields, methods, sample types and scope lines of the rows of a list, in that order. A row stages
-        one scope line per method code, keyed without the row number, so a list that renumbers stages nothing again."""
+        """The testing fields, methods, sample types, suggested parameters and scope lines of the rows of a list, in
+        that order. A row stages one scope line per method code, keyed without the row number, so a list that renumbers
+        stages nothing again, and each line names the parameters the rules suggest for its row."""
         certificate_code = _certificate_code(text)
         parent = (KIND_CERTIFICATE, certificate_code) if certificate_code else None
-        testing_fields, methods, sample_types, lines = {}, {}, {}, {}
+        testing_fields, methods, sample_types, parameters, lines = {}, {}, {}, {}, {}
         for row in rows:
             if row.field_vi:
                 values = {"code": "", "name": row.field_en}
@@ -146,6 +150,7 @@ class BoaAdapter(Adapter):
                 sample_types.setdefault(
                     sample_type_key, StagedValues(KIND_SAMPLE_TYPE, sample_type_key, values, "en_US")
                 )
+            suggested = _suggested_parameters(row)
             for match in METHOD_CODE.finditer(row.methods):
                 code = _code(match)
                 method_key = f"{certificate_code}: {code}" if certificate_code else code
@@ -159,8 +164,17 @@ class BoaAdapter(Adapter):
                     "test_name": row.test_en,
                     "limit": row.limit,
                 }
-                lines.setdefault(key, StagedValues(KIND_SCOPE_LINE, key, values, "en_US", parent=parent))
-        return (*testing_fields.values(), *methods.values(), *sample_types.values(), *lines.values())
+                links = tuple((KIND_TEST_PARAMETER, parameter_key) for parameter_key in suggested)
+                lines.setdefault(key, StagedValues(KIND_SCOPE_LINE, key, values, "en_US", parent=parent, links=links))
+                for parameter_key, parameter in suggested.items():
+                    parameters.setdefault(parameter_key, parameter)
+        return (
+            *testing_fields.values(),
+            *methods.values(),
+            *sample_types.values(),
+            *parameters.values(),
+            *lines.values(),
+        )
 
     def _annex_text(self, text: str) -> tuple[StagedValues, ...]:
         """The testing fields and methods of a list of accredited tests read as text, fields first; nothing for any
@@ -192,6 +206,21 @@ class BoaAdapter(Adapter):
 
 def _text(row, class_name: str) -> str:
     return clean_text(" ".join(element.text_content() for element in row.find_class(class_name)))
+
+
+# The parameters the rules suggest for a row, by key.
+def _suggested_parameters(row: ScopeRow) -> dict[str, StagedValues]:
+    names = suggest_parameters(row.test_vi, row.test_en, row.limit)
+    return {
+        name.name_en.lower(): StagedValues(
+            KIND_TEST_PARAMETER,
+            name.name_en.lower(),
+            {"name": name.name_en, "name_vi": name.name_vi},
+            "en_US",
+            suggested_by=SUGGESTED_RULES,
+        )
+        for name in names
+    }
 
 
 def _certificate_code(text: str) -> str:

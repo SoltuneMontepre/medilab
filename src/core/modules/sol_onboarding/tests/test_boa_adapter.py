@@ -225,6 +225,26 @@ class TestBoaAdapter(OnboardingCase):
         )
         self.assertTrue(all(line.values["method_key"] in methods for line in by_kind["scope_line"]))
 
+    def test_rows_stage_rule_suggestions(self):
+        records = self.parse(SECOND_PDF, "pdf", "annex-table.pdf").records
+        parameters = {record.key: record for record in records if record.kind == "test_parameter"}
+        freezing = parameters["freezing point"]
+        self.assertEqual(
+            (freezing.values, freezing.lang, freezing.suggested_by),
+            ({"name": "Freezing point", "name_vi": "Nhiệt độ kết tinh"}, "en_US", "rules"),
+        )
+        lines = [line for line in records if line.kind == "scope_line"]
+        freezing_lines = [line for line in lines if line.values["test_name"] == "Determination of freezing point"]
+        self.assertEqual(len(freezing_lines), 2)
+        self.assertEqual({line.links for line in freezing_lines}, {(("test_parameter", "freezing point"),)})
+        # A limit that labels its analytes names them, and each line only names parameters that are staged.
+        hydrocarbons = next(line for line in lines if "Hydrocarbon Types" in line.values["test_name"])
+        self.assertEqual(
+            hydrocarbons.links, tuple(("test_parameter", name) for name in ("aromatics", "olefins", "saturates"))
+        )
+        self.assertTrue(all(link[1] in parameters for line in lines for link in line.links))
+        self.assertTrue(all(parameter.suggested_by == "rules" for parameter in parameters.values()))
+
     def test_list_without_table_falls_back_to_the_text_reader(self):
         records = self.parse(SECOND_PDF, "pdf", "annex.pdf").records
         self.assertEqual(
