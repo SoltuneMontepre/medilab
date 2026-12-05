@@ -16,6 +16,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SAMPLE_TEST,
     MODEL_TASK,
 )
+from odoo.addons.sol_laboratory.constants.scheduling import PLAN_DEFERRED_CONTEXT, PLAN_DEFERRED_TOKEN
 from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_TEST_CODE
 
 if TYPE_CHECKING:
@@ -115,7 +116,7 @@ class SampleHandover(models.Model, SampleHandoverBase):
                     ]
                 ):
                     continue
-                test._open_testing_task(department)
+                test.with_context(**{PLAN_DEFERRED_CONTEXT: PLAN_DEFERRED_TOKEN})._open_testing_task(department)
         self.env[MODEL_MACHINE_BOOKING]._plan(self.sudo().department_id)
 
     @api.model
