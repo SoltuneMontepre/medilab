@@ -182,6 +182,18 @@ class TestTestResultEntry(PlanProposesOnly, ResultCase):
         self.assertTrue(self.test.with_user(self.tester.user_id).can_enter_result)
         self.assertTrue(self.enter())
 
+    def test_enter_result_opens_the_draft_result_and_starts_a_new_one_only_without_one(self):
+        tester_test = self.test.with_user(self.tester.user_id)
+        self.assertFalse(tester_test.action_enter_result().get("res_id"))
+        draft = self.enter()
+
+        action = tester_test.action_enter_result()
+
+        self.assertEqual(action["res_id"], draft.id)
+        self.send(draft)
+        self.as_person(draft, self.head).action_reject("The blank was not subtracted.")
+        self.assertFalse(tester_test.action_enter_result().get("res_id"))
+
     def test_no_result_is_entered_before_the_testing_task_is_claimed(self):
         arsenic = self.create_parameter("Arsenic (As)", self.group)
         self.offer(arsenic, self.sample_type)
