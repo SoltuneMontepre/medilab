@@ -61,7 +61,7 @@ class TestUnitWf06(HttpCase, ReportCase):
         return self.report()
 
     def deliver(self, report):
-        self.as_person(report, self.courier).action_record_delivery()
+        self.as_person(report, self.courier).action_record_delivery("Mai Thi Lan")
 
     def delivery_messages(self, report):
         return self.env["mail.message"].search(

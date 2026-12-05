@@ -31,7 +31,7 @@ Sample delivery staff (nhân viên giao nhận mẫu) collect samples at the cus
 
 ### Delivering reports
 
-- **US-SD14** As sample delivery staff, I want to see the issued reports waiting for delivery and record each delivery, so that every customer gets their report the way they asked.
+- **US-SD14** As sample delivery staff, I want to see the issued reports waiting for delivery, record each delivery with who received the report and when, and revoke a delivery I recorded by mistake, so that every customer gets their report the way they asked and the record says what happened.
 - **US-SD20** As sample delivery staff, I want a report I deliver to show as sent to the customer, so that everyone sees which reports reached their customer and which still wait.
 
 ### Returning samples
@@ -130,19 +130,23 @@ Follows [Reports and change requests](../overview.md#reports-and-change-requests
 | Rule     | Description                                                                                                         |
 | -------- | ------------------------------------------------------------------------------------------------------------------- |
 | Waiting  | Issued reports not yet sent are listed with their delivery method, note and the contact who receives them. A report pending digital signing remains unissued and enters this list only after its signed PDF is stored and the report is issued. |
-| Delivery | Sample delivery staff deliver the report as the test request says. They hand a report over in person or by post and then record when it was delivered; for a report sent by email, recording the delivery has the system email it to its recipient. They are recorded as who delivered it. |
-| Sent | Recording the delivery, by any method, sets the report and its test request to **Sent to Customer** (Đã gửi khách hàng) and takes the report off the waiting list. A request whose report is issued and not yet sent shows **Reported** (Đã phát hành phiếu). The customer downloading the report in the portal does not mark it sent. Nobody can undo the sent state; the audit trail keeps who recorded it and when. |
+| Delivery | Sample delivery staff deliver the report as the test request says. **Record Delivery** opens a confirmation that states what it does before anything is saved. For a report handed over in person, sent by post or delivered another way, they enter who received it, the receiving contact's name by default, and when it was handed over or posted, now by default; neither can be left empty, the time cannot be in the future or before the report was issued. For a report sent by email, the confirmation names the address, and confirming has the system email the PDF to it. They are recorded as who delivered it. |
+| Sent | Recording the delivery, by any method, sets the report and its test request to **Sent to Customer** (Đã gửi khách hàng) and takes the report off the waiting list. A request whose report is issued and not yet sent shows **Reported** (Đã phát hành phiếu). The customer downloading the report in the portal does not mark it sent. |
+| Revoke | A person can revoke what they did until someone else acts on it. The person who recorded a delivery revokes it with **Revoke Delivery** on the report, which sets the report back to Issued, its test request back to Reported and the report back on the waiting list, and clears who received it and when. Nobody else can. A next step that builds on the delivery ends the revoke: a change request raised on the report, or its replacement issued. An email delivery cannot be revoked, because the email has reached its recipient. The audit trail keeps the recorded and the revoked delivery. |
 | Replacement | A replacement report is delivered through its own recording. Issuing it marks the earlier report replaced, sent or not, and returns the request to Reported until the replacement is sent. The replaced report keeps when and by whom it was delivered. |
 
 Acceptance criteria:
 
 - Issuance makes the stored report PDF available in the list waiting for delivery, until its delivery is recorded. A digital-signing failure leaves the report outside that list.
-- Recording a delivery stores when and by whom.
+- **Record Delivery** opens a confirmation; closing it records nothing.
+- Recording a delivery stores when and by whom, and, for a report not sent by email, who received it.
+- Recording a delivery in person or by post without who received it, or dated in the future or before the report was issued, is refused.
 - A report not yet issued cannot be delivered.
 - Recording the delivery of a report sent by email e-mails its issued PDF to its recipient; recording one handed over in person or sent by post sends no email.
 - Recording a delivery needs the permission to deliver reports; a person without it cannot.
 - Recording a delivery in person, by post, by email or another way sets the report and its test request to Sent to Customer, and the report leaves the list waiting for delivery.
-- A report already sent cannot be delivered again, and nobody can set it back to Issued.
+- A report already sent cannot be delivered again.
+- The person who recorded a delivery revokes it: the report is Issued and waits for delivery again, and its request is Reported. Anyone else revoking it, or revoking it after a change request was raised on the report, after its replacement was issued or after an email delivery, is refused, and the action is hidden from them.
 - Downloading the report in the customer portal leaves it Issued.
 - Issuing a replacement for a sent report sets the old report to Replaced, keeping its delivery time, and the request back to Reported until the replacement's delivery is recorded.
 - A sent report stays downloadable in the customer portal and its verification page shows it as issued.
