@@ -1,9 +1,10 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
+from .assertions import assert_instance
 from .report_case import ReportCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_REPORT_DELIVER
 
@@ -154,7 +155,10 @@ class TestTestReportDelivery(ReportCase):
         self.sign()
         report = self.report()
 
-        for moment in (fields.Datetime.now() + timedelta(days=1), report.issued_at - timedelta(days=1)):
+        for moment in (
+            fields.Datetime.now() + timedelta(days=1),
+            assert_instance(report.issued_at, datetime) - timedelta(days=1),
+        ):
             with self.subTest(moment=moment), self.assertRaises(UserError):
                 self.deliver(report, delivered_at=moment)
         self.assertEqual((report.status, report.delivered_at), ("issued", False))

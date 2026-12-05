@@ -113,7 +113,7 @@ class TestReport(models.Model, TestReportBase):
                 raise UserError(self.env._("Enter who received %s.", report.code))
             if delivered_at > now:
                 raise UserError(self.env._("A delivery cannot be recorded for a time still to come."))
-            if delivered_at < report.issued_at:
+            if report.issued_at and delivered_at < report.issued_at:
                 raise UserError(self.env._("%s cannot have been delivered before it was issued.", report.code))
         for report in reports:
             emailed = report.delivery_method == EMAIL
