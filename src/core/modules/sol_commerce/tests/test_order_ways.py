@@ -127,6 +127,25 @@ class TestOrderWays(OrderCase):
         )
         self.assertIn(northern.name, icp_northern.display_name or "")
 
+    def test_the_quotation_names_each_way_by_its_method_and_never_its_subcontractor(self):
+        northern = self.env[MODEL_SUBCONTRACTOR].create({"name": "Northern Testing Laboratory"})
+        oes = self.env[MODEL_TESTING_METHOD].create(
+            {"code": "SMEWW 3125B:2017", "name": "Lead by ICP-OES", "field_id": self.testing_field.id}
+        )
+        outsourced = self.env[MODEL_PARAMETER_METHOD].create(
+            {"parameter_id": self.parameter.id, "method_id": oes.id, "subcontractor_id": northern.id}
+        )
+        self.offer(self.parameter, self.sample_type, outsourced)
+        order = self.make_quotable_order([(self.lead_product, 1), (self.package_product, 1)])
+        lead, part = self.lines(order)
+        lead.parameter_method_id = outsourced
+
+        html = self.env["ir.actions.report"]._render_qweb_html("sale.action_report_saleorder", order.ids)[0].decode()
+
+        self.assertIn(oes.display_name, html)
+        self.assertIn(part.parameter_method_id.method_id.display_name, html)
+        self.assertNotIn(northern.name, html)
+
     def test_a_way_the_customer_tests_as_a_subcontractor_is_never_offered_to_it(self):
         own = self.env[MODEL_SUBCONTRACTOR].create({"partner_id": self.customer.id})
         method = self.env[MODEL_TESTING_METHOD].create(
