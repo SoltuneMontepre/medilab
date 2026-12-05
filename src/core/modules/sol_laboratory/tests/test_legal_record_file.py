@@ -56,12 +56,20 @@ class TestLegalRecordFile(TransactionCase):
                     record.document_file = BinaryBytes(content)
 
     def test_replacing_the_pdf_under_the_same_name_is_noted_in_the_history(self):
-        record = self.records[0]
-        record.write({"document_file": BinaryBytes(_pdf("First")), "document_filename": "document.pdf"})
-        first = record.document_checksum
+        for record in self.records:
+            with self.subTest(record._name):
+                record.write({"document_file": BinaryBytes(_pdf("First")), "document_filename": "document.pdf"})
+                first = record.document_checksum
+                earlier = record.log_ids.change_ids
 
-        record.write({"document_file": BinaryBytes(_pdf("Second"))})
+                record.write({"document_file": BinaryBytes(_pdf("Second"))})
 
-        self.assertTrue(first)
-        self.assertNotEqual(record.document_checksum, first)
-        self.assertIn("document_checksum", record.log_ids.change_ids.mapped("field_name"))
+                replaced = (record.log_ids.change_ids - earlier).filtered(
+                    lambda change: change.field_name == "document_checksum"
+                )
+                self.assertTrue(first)
+                self.assertNotEqual(record.document_checksum, first)
+                self.assertEqual(
+                    replaced.mapped(lambda change: (change.old_value, change.new_value)),
+                    [(first, record.document_checksum)],
+                )
