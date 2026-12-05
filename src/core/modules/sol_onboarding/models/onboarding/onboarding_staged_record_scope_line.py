@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Command
+from odoo.tools import format_list
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ACCREDITATION_CERTIFICATE,
@@ -92,12 +93,28 @@ class OnboardingStagedRecordScopeLine(models.Model, OnboardingStagedRecordScopeL
             )
         ).sorted("id")
 
+    def _line_needs(self):
+        """The staged method, sample type and live parameters of a scope line, each empty when it has none."""
+        needs = self._needs()
+        return (
+            needs.get("method_id", self.browse()),
+            needs.get("sample_type_id", self.browse()),
+            (self._live_parameter_records()),
+        )
+
+    def _unconfirmed_needs(self):
+        """The staged records a scope line needs that are to review with a match still to confirm or clear."""
+        method, sample_type, parameters = self._line_needs()
+        return (method | sample_type | parameters).filtered(
+            lambda need: need.state == STAGED_TO_REVIEW and need.match_suggested
+        )
+
     def _accept_scope_line(self, model):
         """Accept a complete scope line. A certificate still to review is accepted first, which accepts the line with
-        its other complete lines. Otherwise the line's method, sample type and parameters still to review are accepted,
-        a method to update excepted, whose matched method is used unchanged; then the line is created on the
-        certificate, or the line the certificate already has with the same method, parameters and sample types is
-        linked."""
+        its other complete lines or keeps its error. Otherwise a line whose needs have matches to confirm is refused;
+        its method, sample type and parameters still to review are accepted, a confirmed update excepted, whose matched
+        record is used unchanged; then the line is created on the certificate, or the line the certificate already has
+        with the same method, parameters and sample types is linked."""
         if not self.scope_line_complete:
             raise UserError(self.env._("%s needs at least one parameter and one sample type.", self._describe()))
         certificate = self.parent_id
@@ -106,12 +123,16 @@ class OnboardingStagedRecordScopeLine(models.Model, OnboardingStagedRecordScopeL
             return
         if certificate.state != STAGED_ACCEPTED:
             self._refuse_need(model._fields["certificate_id"])
-        needs = self._needs()
-        method = needs.get("method_id", self.browse())
+        method, sample_type, parameters = self._line_needs()
         if not method:
             self._refuse_need(model._fields["method_id"])
-        sample_type = needs.get("sample_type_id", self.browse())
-        parameters = self._live_parameter_records()
+        if unconfirmed := self._unconfirmed_needs():
+            raise UserError(
+                self.env._(
+                    "Confirm or clear the suggested matches of %s first.",
+                    format_list(self.env, [need._describe() for need in unconfirmed]),
+                )
+            )
         for need in method | sample_type | parameters:
             if need.state == STAGED_TO_REVIEW and need.action != ACTION_UPDATE:
                 need._accept_one()

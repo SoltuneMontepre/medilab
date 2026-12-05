@@ -1,4 +1,5 @@
 from datetime import datetime
+from unittest.mock import patch
 
 from odoo.tests import tagged
 
@@ -54,15 +55,14 @@ class TestAcceptingScopeLines(OnboardingCase):
         super().setUp()
         self.collection_run = self.env[MODEL_ONBOARDING_RUN].create({"requested_by_id": self.admin.id})
 
-    def stage(self, rows=ROWS):
+    def stage(self, rows=ROWS, **certificate_values):
         """Stage the rows as a BoA list does: the certificate, a method per row, the material's sample type, the
         suggested parameters and a scope line per row. Returns the staged certificate and its scope lines."""
         parent = (KIND_CERTIFICATE, CERTIFICATE_CODE)
         material_key = MATERIAL.lower()
+        certificate_values = {"code": CERTIFICATE_CODE, "issuing_body": "BoA", **certificate_values}
         items = [
-            StagedValues(
-                KIND_CERTIFICATE, CERTIFICATE_CODE, {"code": CERTIFICATE_CODE, "issuing_body": "BoA"}, "en_US"
-            ),
+            StagedValues(KIND_CERTIFICATE, CERTIFICATE_CODE, certificate_values, "en_US"),
             StagedValues(KIND_SAMPLE_TYPE, material_key, {"name": MATERIAL, "name_vi": MATERIAL_VI}, "en_US"),
         ]
         lines = []
@@ -106,6 +106,23 @@ class TestAcceptingScopeLines(OnboardingCase):
     def wizard(self, action, **values):
         return self.env[MODEL_ONBOARDING_ACCEPT].with_user(self.admin).with_context(**action["context"]).create(values)
 
+    def run_records(self):
+        return self.env[MODEL_ONBOARDING_STAGED_RECORD].search(
+            [("run_id", "=", self.collection_run.id), ("state", "=", "to_review")]
+        )
+
+    def lab_parameter(self, name):
+        return self.env[MODEL_TEST_PARAMETER].create(
+            {"name": name, "main_group_id": self.group.id, "group_ids": [self.group.id]}
+        )
+
+    def count_certificate_accepts(self):
+        """Count the calls that accept a staged certificate, which still run."""
+        records = type(self.env[MODEL_ONBOARDING_STAGED_RECORD])
+        return self.startPatcher(
+            patch.object(records, "_accept_certificate", autospec=True, side_effect=records._accept_certificate)
+        )
+
     def lab_certificate(self, staged):
         return self.env[MODEL_ACCREDITATION_CERTIFICATE].browse(staged.record_id).with_context(lang="en_US")
 
@@ -119,7 +136,7 @@ class TestAcceptingScopeLines(OnboardingCase):
 
         self.assertEqual(
             (result["params"]["type"], result["params"]["message"]),
-            ("warning", "1 scope lines stay to review: each needs a parameter and a sample type."),
+            ("warning", "Scope lines stay to review: 1 need a parameter and a sample type."),
         )
         scope = self.lab_certificate(certificate).scope_line_ids
         self.assertEqual(len(scope), 3)
@@ -227,6 +244,66 @@ class TestAcceptingScopeLines(OnboardingCase):
         self.assertEqual((certificate | incomplete).mapped("state"), ["to_review"] * 2)
         self.assertFalse(self.env[MODEL_ACCREDITATION_CERTIFICATE].search([("code", "=", CERTIFICATE_CODE)]))
         self.assertFalse(self.env[MODEL_TESTING_METHOD].search([("code", "like", "ZZ 9821-")]))
+
+    def test_a_line_with_a_match_to_confirm_stays_to_review(self):
+        similar = self.lab_parameter("Freezing points")
+        certificate, lines = self.stage(ROWS[:2])
+        suggested = lines[0].parameter_record_ids
+        self.assertEqual((suggested.record_id, suggested.match_suggested), (similar.id, True))
+
+        action = certificate.with_user(self.admin).action_accept()
+        result = self.wizard(action, field_id=self.field.id, main_group_id=self.group.id).action_confirm()
+
+        self.assertEqual(
+            result["params"]["message"], "Scope lines stay to review: 1 have suggested matches to confirm or clear."
+        )
+        self.assertEqual((certificate.state, lines.mapped("state")), ("accepted", ["to_review", "accepted"]))
+        self.assertEqual(
+            lines[0].error, "Confirm or clear the suggested matches of Test Parameter Freezing point first."
+        )
+        scope = self.lab_certificate(certificate).scope_line_ids
+        self.assertEqual(scope.method_id.code, "ZZ 9821-2")
+
+        suggested.with_user(self.admin).action_confirm_match()
+        lines[0].with_user(self.admin).action_accept()
+
+        self.assertEqual(lines[0].state, "accepted")
+        line = self.env[MODEL_ACCREDITATION_SCOPE_LINE].browse(lines[0].record_id)
+        self.assertEqual(line.parameter_ids, similar)
+        self.assertEqual(similar.with_context(lang="en_US").name, "Freezing points")
+
+    def test_a_refused_line_leaves_the_certificate_and_its_other_lines_accepted(self):
+        deleted = self.lab_parameter("Density")
+        certificate, lines = self.stage(ROWS[:3])
+        density = lines[1].parameter_record_ids
+        self.assertEqual((density.record_id, density.action), (deleted.id, "link"))
+        deleted.unlink()
+        staged = self.run_records()
+        accepts = self.count_certificate_accepts()
+
+        action = staged.with_user(self.admin).action_accept()
+        self.wizard(action, field_id=self.field.id, main_group_id=self.group.id).action_confirm()
+
+        self.assertEqual(accepts.call_count, 1)
+        self.assertEqual(
+            (certificate.state, lines.mapped("state")), ("accepted", ["accepted", "to_review", "accepted"])
+        )
+        self.assertEqual(lines[1].error, "The matched record no longer exists. Set the match again.")
+        scope = self.lab_certificate(certificate).scope_line_ids
+        self.assertEqual(scope.method_id.mapped("code"), ["ZZ 9821-1", "ZZ 9821-3"])
+
+    def test_lines_of_a_refused_certificate_accept_it_once(self):
+        certificate, lines = self.stage(ROWS[:3], valid_from="2027-01-01", valid_until="2026-01-01")
+        accepts = self.count_certificate_accepts()
+
+        action = lines.with_user(self.admin).action_accept()
+        result = self.wizard(action, field_id=self.field.id, main_group_id=self.group.id).action_confirm()
+
+        self.assertEqual(accepts.call_count, 1)
+        self.assertEqual(self.env[MODEL_ONBOARDING_STAGED_RECORD].search(result["domain"]), lines)
+        message = f"The first valid day of certificate {CERTIFICATE_CODE} cannot be after its last valid day."
+        self.assertEqual(lines.mapped("error"), [message] * 3)
+        self.assertEqual((certificate | lines).mapped("state"), ["to_review"] * 4)
 
     def test_bilingual_names(self):
         certificate, lines = self.stage(ROWS[:1])

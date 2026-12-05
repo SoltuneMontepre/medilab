@@ -49,7 +49,7 @@ class OnboardingAccept(models.TransientModel, OnboardingAcceptBase):
     @api.depends("staged_record_ids")
     def _compute_needed(self):
         for wizard in self:
-            missing = wizard.staged_record_ids._missing_values()
+            missing = wizard.staged_record_ids._asked_values()
             wizard.code_needed = "code" in missing
             wizard.field_needed = "field_id" in missing
             wizard.main_group_needed = "main_group_id" in missing
@@ -63,6 +63,6 @@ class OnboardingAccept(models.TransientModel, OnboardingAcceptBase):
     def action_confirm(self):
         """Write each value to every staged record that misses it, then accept the staged records."""
         self.ensure_one()
-        for key, records in self.staged_record_ids._missing_values().items():
+        for key, records in self.staged_record_ids._asked_values().items():
             records.write({key: self[key]})
         return self.staged_record_ids.action_accept()

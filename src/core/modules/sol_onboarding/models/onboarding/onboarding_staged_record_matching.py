@@ -42,6 +42,8 @@ COMPARED_KEYS = {
     KIND_SAMPLE_TYPE: ("name",),
     KIND_TEST_PARAMETER: ("name",),
 }
+# Kinds whose names are the same apart from case and spaces: such a name is a match, not a suggestion.
+FOLDED_NAME_KINDS = (KIND_SAMPLE_TYPE, KIND_TEST_PARAMETER)
 
 
 # Folds compatibility forms, such as full-width digits, only for comparing; staged values keep the source's characters.
@@ -62,11 +64,12 @@ def is_iso_date(value: str) -> bool:
     return True
 
 
-def _same_value(key: str, current: str, wanted: str) -> bool:
-    """Whether a compared value of the matched record is the staged one; codes and names are compared normalized."""
+def _same_value(kind: str, key: str, current: str, wanted: str) -> bool:
+    """Whether a compared value of the matched record is the staged one; codes are compared normalized, and so are
+    the names of the kinds whose names fold case and spaces."""
     if key == "code":
         return normalize_code(current) == normalize_code(wanted)
-    if key == "name":
+    if key == "name" and kind in FOLDED_NAME_KINDS:
         return normalize_name(current) == normalize_name(wanted)
     return current == wanted
 
@@ -123,8 +126,9 @@ class OnboardingStagedRecordMatching(models.Model, OnboardingStagedRecordMatchin
             )
 
     def _find_match(self):
-        """The model, id and whether the match is a suggestion; an id of 0 is no match. A name matches the record with
-        the same name apart from case and spaces, else it suggests the most similar one."""
+        """The model, id and whether the match is a suggestion; an id of 0 is no match. A sample type or test parameter
+        matches the record with the same name apart from case and spaces; otherwise a name suggests the most similar
+        record."""
         self.ensure_one()
         values = self._effective_values()
         model = KIND_MODELS[self._kind()]
@@ -146,14 +150,18 @@ class OnboardingStagedRecordMatching(models.Model, OnboardingStagedRecordMatchin
         if not name:
             return model, 0, False
         name_sql = SQL("COALESCE(name->>%s, name->>'en_US')", self.lang)
+        same_sql = (
+            SQL(r"lower(btrim(regexp_replace(%s, '\s+', ' ', 'g'))) = %s", name_sql, normalize_name(name))
+            if self.kind in FOLDED_NAME_KINDS
+            else SQL("FALSE")
+        )
         query = SQL(
-            r"SELECT id, lower(btrim(regexp_replace(%(name)s, '\s+', ' ', 'g'))) = %(normalized)s AS same "
-            "FROM %(table)s WHERE similarity(%(name)s, %(value)s) >= %(threshold)s "
+            "SELECT id, %(same)s AS same FROM %(table)s WHERE similarity(%(name)s, %(value)s) >= %(threshold)s "
             "ORDER BY same DESC, similarity(%(name)s, %(value)s) DESC, id LIMIT 1",
+            same=same_sql,
             table=SQL.identifier(table),
             name=name_sql,
             value=name,
-            normalized=normalize_name(name),
             threshold=NAME_MATCH_THRESHOLD,
         )
         found = self.env.execute_query(query)
@@ -209,6 +217,6 @@ class OnboardingStagedRecordMatching(models.Model, OnboardingStagedRecordMatchin
                 continue
             current = record[key]
             current = current.isoformat() if isinstance(current, date) else str(current or "")
-            if not _same_value(key, current, wanted):
+            if not _same_value(self._kind(), key, current, wanted):
                 differences.append((key, current, wanted))
         return differences

@@ -159,6 +159,29 @@ class TestAccepting(OnboardingCase):
         self.assertEqual(field.edited_values, {"code": "ZZACCQUO"})
         self.assertEqual(self.env[MODEL_TESTING_METHOD].browse(method.record_id).field_id.code, "ZZACCQUO")
 
+    def test_a_code_several_records_miss_is_not_asked(self):
+        fields = self.stage(KIND_TESTING_FIELD, name="Quorvex first zyl") | self.stage(
+            KIND_TESTING_FIELD, name="Quorvex second zyl"
+        )
+        methods = self.stage(
+            KIND_TESTING_METHOD, code="TCVN 9705:2011", name="Quorvex first", field_key=fields[0].external_key
+        ) | self.stage(
+            KIND_TESTING_METHOD, code="TCVN 9706:2011", name="Quorvex second", field_key=fields[1].external_key
+        )
+
+        action = methods.with_user(self.admin).action_accept()
+
+        self.assertEqual(action["res_model"], MODEL_ONBOARDING_STAGED_RECORD)
+        self.assertEqual(
+            methods.mapped("error"),
+            [f"Testing Field {name} needs these values first: Code." for name in fields.mapped("name")],
+        )
+        self.assertEqual((fields | methods).mapped("state"), ["to_review"] * 4)
+        wizard = self.wizard(methods[0].with_user(self.admin).action_accept(), code="ZZACCQF1")
+        self.assertEqual(wizard.asked_for, "Code: Testing Field Quorvex first zyl")
+        wizard.action_confirm()
+        self.assertEqual((fields[0] | methods[0]).mapped("state"), ["accepted"] * 2)
+
     def test_a_refused_accept_keeps_the_record_to_review_with_the_message(self):
         pair, parameter, method, field = self.way_of_testing()
         parameter.main_group_id = self.group

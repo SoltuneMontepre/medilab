@@ -54,6 +54,9 @@ NEED_FIELDS = {
     "method_key": "method_id",
     "sample_type_key": "sample_type_id",
 }
+# Values each record needs its own of: asked only when one record misses it; several that miss it are refused and
+# accepted one at a time.
+ONE_RECORD_KEYS = ("code", "department_id")
 
 
 # Bản Ghi Chờ Duyệt: accepting turns it into Laboratory master data.
@@ -62,10 +65,10 @@ class OnboardingStagedRecordAcceptance(models.Model, OnboardingStagedRecordAccep
 
     def action_accept(self):
         """Accept the records, or ask once for each value they miss. The result lists the refused records, else tells
-        how many scope lines of the accepted certificates stay to review."""
+        why scope lines of the accepted certificates stay to review."""
         self._check_permission("edit")
         updates = self._match_again()
-        if not updates and self._missing_values():
+        if not updates and self._asked_values():
             action = self.env["ir.actions.act_window"]._for_xml_id(ACCEPT_ACTION)
             action["context"] = {"default_staged_record_ids": [Command.set(self.ids)]}
             return action
@@ -78,23 +81,33 @@ class OnboardingStagedRecordAcceptance(models.Model, OnboardingStagedRecordAccep
                 "views": [(False, "list"), (False, "form")],
                 "domain": [("id", "in", refused.ids)],
             }
-        staying = self.filtered(lambda record: record.kind == KIND_CERTIFICATE).child_ids.filtered(
-            lambda child: child.kind == KIND_SCOPE_LINE and child.state == STAGED_TO_REVIEW
-        )
-        message = self.env._("Staged records accepted: %s.", len(self))
-        if staying:
-            message = self.env._(
-                "%(count)s scope lines stay to review: each needs a parameter and a sample type.", count=len(staying)
-            )
+        staying = self._staying_lines_message()
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
                 "type": "warning" if staying else "success",
-                "message": message,
+                "message": staying or self.env._("Staged records accepted: %s.", len(self)),
                 "next": {"type": "ir.actions.act_window_close"},
             },
         }
+
+    def _staying_lines_message(self) -> str:
+        """Why the scope lines of the accepted certificates among the records stay to review, empty when none does."""
+        staying = self.filtered(
+            lambda record: record.kind == KIND_CERTIFICATE and record.state == STAGED_ACCEPTED
+        ).child_ids.filtered(lambda child: child.kind == KIND_SCOPE_LINE and child.state == STAGED_TO_REVIEW)
+        incomplete = staying.filtered(lambda line: not line.scope_line_complete)
+        unconfirmed = (staying - incomplete).filtered(lambda line: line._unconfirmed_needs())
+        refused = staying - incomplete - unconfirmed
+        reasons = []
+        if incomplete:
+            reasons.append(self.env._("%s need a parameter and a sample type", len(incomplete)))
+        if unconfirmed:
+            reasons.append(self.env._("%s have suggested matches to confirm or clear", len(unconfirmed)))
+        if refused:
+            reasons.append(self.env._("%s were refused, each with its message", len(refused)))
+        return self.env._("Scope lines stay to review: %s.", format_list(self.env, reasons)) if reasons else ""
 
     def _match_again(self):
         """Match again the records, and the methods of their scopes, that propose to create a code Laboratory has
@@ -115,25 +128,46 @@ class OnboardingStagedRecordAcceptance(models.Model, OnboardingStagedRecordAccep
 
     def _accept_each(self):
         """Accept each record in a savepoint with the records it needs, so a refusal leaves it and them to review and
-        keeps the others. A UserError, which ValidationError and AccessError are, or a refused database constraint
-        refuses a record. Returns the refused records, each with its error."""
+        keeps the others. The scope lines of a certificate among them are left to the certificate, which accepts its
+        complete lines and keeps the others to review. A line whose certificate, accepted first, was refused in this
+        request is refused with the certificate's message, without accepting it again. Returns the refused records,
+        each with its error."""
         refused = self.browse()
         to_review = self.filtered(lambda record: record.state == STAGED_TO_REVIEW)
+        covered = to_review.filtered(lambda record: record.kind == KIND_CERTIFICATE).child_ids.filtered(
+            lambda child: child.kind == KIND_SCOPE_LINE
+        )
+        refused_certificates = {}
         # Certificates go first, so the methods of their scope are accepted with them.
-        for record in self.sorted(lambda record: record.kind != KIND_CERTIFICATE):
+        for record in (self - covered).sorted(lambda record: record.kind != KIND_CERTIFICATE):
             # Accepted already, as a record that one before it needs.
             if record in to_review and record.state == STAGED_ACCEPTED:
                 continue
-            try:
-                with self.env.cr.savepoint(), mute_logger("odoo.sql_db"):
-                    record._accept_one()
-            except psycopg2.IntegrityError as error:
-                record.error = self._constraint_message(error)
-                refused |= record
-            except UserError as error:
-                record.error = str(error)
-                refused |= record
+            certificate = record.parent_id if record.kind == KIND_SCOPE_LINE else None
+            if certificate in refused_certificates:
+                record.error = refused_certificates[certificate]
+            elif record._accept_in_savepoint():
+                continue
+            elif certificate and certificate.state == STAGED_TO_REVIEW and record.scope_line_complete:
+                refused_certificates[certificate] = record.error
+            refused |= record
         return refused
+
+    def _accept_in_savepoint(self) -> bool:
+        """Accept the record in a savepoint with the records it needs. A UserError, which ValidationError and
+        AccessError are, or a refused database constraint refuses it and keeps the message as its error. Returns
+        whether it is accepted."""
+        self.ensure_one()
+        try:
+            with self.env.cr.savepoint(), mute_logger("odoo.sql_db"):
+                self._accept_one()
+        except psycopg2.IntegrityError as error:
+            self.error = self._constraint_message(error)
+            return False
+        except UserError as error:
+            self.error = str(error)
+            return False
+        return self.state == STAGED_ACCEPTED
 
     def _constraint_message(self, error) -> str:
         """The message of the refused constraint, from the model of its table, as Odoo gives it for a form."""
@@ -172,10 +206,9 @@ class OnboardingStagedRecordAcceptance(models.Model, OnboardingStagedRecordAccep
             )
         record = self._accept_certificate(model) if self.kind == KIND_CERTIFICATE else self._laboratory_record(model)
         self._mark_accepted(record)
-        # Accepted after the certificate, which each line needs.
+        # Accepted after the certificate, which each line needs; a refused line stays to review with its error.
         for line in self._complete_scope_lines():
-            if line.state == STAGED_TO_REVIEW:
-                line._accept_one()
+            line._accept_in_savepoint()
 
     def _mark_accepted(self, record):
         self.write(
@@ -327,6 +360,14 @@ class OnboardingStagedRecordAcceptance(models.Model, OnboardingStagedRecordAccep
             for key, records in record._needed_records()._missing_values().items():
                 missing[key] |= records
         return dict(missing)
+
+    def _asked_values(self) -> dict:
+        """The missing values the accept window asks; a value each record needs its own of only when one misses it."""
+        return {
+            key: records
+            for key, records in self._missing_values().items()
+            if len(records) == 1 or key not in ONE_RECORD_KEYS
+        }
 
     def _needed_records(self):
         """The staged records accepting the record accepts first: what it needs; for a certificate, what the methods

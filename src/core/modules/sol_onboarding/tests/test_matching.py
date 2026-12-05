@@ -22,6 +22,7 @@ from odoo.addons.sol_onboarding.constants.onboarding import (
     KIND_PARAMETER_METHOD,
     KIND_SAMPLE_TYPE,
     KIND_TEST_PARAMETER,
+    KIND_TESTING_FIELD,
     KIND_TESTING_METHOD,
 )
 from odoo.addons.sol_onboarding.services.adapters.base import Fetched, StagedValues
@@ -86,6 +87,12 @@ class TestMatching(OnboardingCase):
         )
         same = self.stage(KIND_SAMPLE_TYPE, name="nước biển  ven bờ ")
         self.assertEqual((same.record_id, same.match_suggested, same.action), (sample.id, False, "link"))
+
+    def test_a_testing_field_name_in_other_case_stays_a_suggestion(self):
+        field = self.env[MODEL_TESTING_FIELD].create({"code": "ZZMATCHCASE", "name": "Matching Case Field"})
+        staged = self.stage(KIND_TESTING_FIELD, name="matching case field")
+
+        self.assertEqual((staged.record_id, staged.match_suggested, staged.action), (field.id, True, "update"))
         other = self.stage(KIND_SAMPLE_TYPE, name="Không khí xung quanh")
         self.assertEqual((other.record_id, other.match_suggested, other.action), (0, False, "create"))
 
