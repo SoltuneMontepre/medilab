@@ -91,14 +91,15 @@ flowchart TD
 - **Starts from:** a confirmed order whose test request is paid and expects its samples.
 - **Main path:** The customer brings the samples; sample delivery staff adjust the calculated expected samples to the actual handover, record conditions and differences, show the customer the handover record and obtain their signature, receive the samples into the central store, print labels and hand the samples over to their departments, which record their receipt.
 - **Alternative paths:**
-  - WF-02-A1: Sample delivery staff claim the collection task sales started on the confirmed order and do the collection in Medilab Mobile: they start the collection when they leave, which sets the samples to collecting, record each sample's state, amount, condition and photos at the customer's site, show the customer the handover record and obtain their confirmation signature, and confirm the arrival back at the laboratory, which receives the samples. They print the labels on the web and hand the samples over by scanning them. Collection feasibility includes the configurable travel buffer, 60 minutes by default.
+  - WF-02-A1: Sample delivery staff claim the collection task sales started on the confirmed order and do the collection in Medilab Mobile: they start the collection when they leave, which sets the samples to collecting, record each sample's state, number of physical samples, packaging, condition and photos at the customer's site, show the customer the handover record and obtain their confirmation signature, and confirm the arrival back at the laboratory, which receives the samples. They print the labels on the web and hand the samples over by scanning them. Collection feasibility includes the configurable travel buffer, 60 minutes by default.
   - WF-02-A3: A sample tested by two departments has one handover to each, and each records its own receipt.
 - **Exceptions:**
   - WF-02-E1: An insufficient sample goes on hold; the head of department asks for more; the collection task brings it back to received.
-  - WF-02-E2: A mistake in a signed handover record is corrected with a new record; the old one is kept.
+  - WF-02-E2: A mistake in a signed handover record is corrected with a new record; the old one is kept. While the trip's samples have not arrived, staff correct it in Medilab Mobile and the customer signs the correction there.
   - WF-02-E3: Fewer samples wait for another collection or Sales cancels the missing part. The part that came is received and tested; the sample shows how many are still missing, and the next handover record of its request lists it until they are handed over.
-  - WF-02-E4: Extra samples and excess material are recorded with the actual handover the customer confirms. Testing stays within the agreed scope: they add no test, change no order and stay with the sample until the customer asks for them back; SF-04 Sample retention, return and disposal owns the return.
+  - WF-02-E4: Extra samples are recorded with the actual handover the customer confirms. Testing stays within the agreed scope: they add no test, change no order and stay with the sample until the customer asks for them back; SF-04 Sample retention, return and disposal owns the return.
   - WF-02-E5: A sample whose delivery to a subcontractor failed is requested again: the head of department asks for the same sample, which keeps its lab code and sample tests and waits on hold; its collection task brings it back to received.
+  - WF-02-E6: The customer hands nothing over on a collection trip; sample delivery staff record the failed collection with a reason, the samples go back to expected and the order's salesperson arranges another collection.
 - **Acceptance criteria:** See [Sample delivery staff](laboratory_module/features/sample-delivery-staff.md) and [Head of department](laboratory_module/features/head-of-department.md). An unusable sample is rejected with its condition note and gets no testing task. A person outside the department scanning the label is refused. Confirming a test request without a sample, or a sample without a parameter, is refused. Receiving a sample of a test request that is not paid is refused. With E-commerce, creating a test request without an order is refused. A signed handover record cannot be edited. Printing the label of a sample not yet received is refused, and so is confirming the arrival of a collection whose handover record is unsigned.
 
 ```mermaid
@@ -124,7 +125,7 @@ flowchart TD
     c1 --> d1
     d2 -->|unusable| reject[Reject sample] --> rejected([Sample rejected])
     d3 --> c2 --> d5 --> d4 --> h2 --> done([Testing tasks in department queues])
-    c2 -.->|extra samples or excess material| keep[Kept with the sample, no test added; returned on request] --> sf04([SF-04 Sample retention, return and disposal])
+    c2 -.->|extra samples| keep[Kept with the sample, no test added; returned on request] --> sf04([SF-04 Sample retention, return and disposal])
     d7 --> h1 --> d8 --> d1
     wf05([WF-05: delivery to the subcontractor failed]) --> h3 --> d8
 ```
@@ -308,7 +309,7 @@ flowchart TD
   - WF-06-A4: With digital signing disabled, MediLab stores the reviewed PDF without a digital signature and issues it after final internal approval.
   - WF-06-A5: The Lab Head chooses a different available template; MediLab prepares a new PDF, which needs fresh review. A draft with signatures must first follow the permitted withdrawal order.
   - WF-06-A7: Anyone holding the report scans its QR code and opens its verification page, which shows the issued PDF as stored, or that the report was replaced and by which number.
-  - WF-06-A6: A customer collecting the report in person asks for the extra samples or excess material back; sample delivery staff return them and record what, when, by whom and to whom, without changing the sample's state.
+  - WF-06-A6: A customer collecting the report in person asks for the extra samples back; sample delivery staff return them and record what, when, by whom and to whom, without changing the sample's state.
 - **Exceptions:**
   - WF-06-E1: Viettel Sign is unavailable or cannot complete signing: keep the internal approvals and the reviewed PDF, leave the report unissued and retry that same PDF. Issue and notify only after the signed PDF is stored; a replacement leaves the previous report current until then.
   - WF-06-E2: The lab head rejects the report naming results and a reason; the head of department approves the named results again, or rejects them to the tester for a corrected result, and the lab head reviews the new PDF in the same signing task.
