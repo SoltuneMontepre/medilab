@@ -14,6 +14,18 @@ class TestScopeLimit(BaseCase):
         self.assertEqual(read_limit("0,60 mg/kg"), [LimitSegment("", "", "loq", 0.6, "mg/kg", False)])
         self.assertEqual(kind_value_unit("≥ 0,05 %"), ("loq", 0.05, "%"))
 
+    def test_a_name_with_numbers_is_not_a_value(self):
+        segments = read_limit("1,1,1-Trichloroethane: 0,2 µg/L (1,2,3-Trichloropropane): 0,01 mg/kg")
+        self.assertEqual(
+            [(s.label_en, s.value, s.unit) for s in segments],
+            [("1,1,1-Trichloroethane", 0.2, "µg/L"), ("(1,2,3-Trichloropropane)", 0.01, "mg/kg")],
+        )
+
+    def test_a_number_that_cannot_be_read_is_left_out(self):
+        self.assertEqual(read_limit("Benzen: 1.000.5 mg/L"), [])
+        self.assertEqual(read_limit("eLOD50: 1.000.5 CFU/25g"), [])
+        self.assertEqual(read_limit("eLOD50: 1,3"), [])
+
     def test_each_compound_applies_to_every_parameter(self):
         self.assertTrue(read_limit("30 µg/kg Mỗi chất/Each compound")[0].each)
         self.assertTrue(read_limit("15 mg/kg Mỗi nguyên tố/ Each element")[0].each)

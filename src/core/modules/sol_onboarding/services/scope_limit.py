@@ -14,12 +14,12 @@ BOUND = "bound"
 
 NUMBER = r"[-+]?\s?\d[\d.,]*"
 # A value, standing alone after a space, a bracket, a colon or a sign: a range in brackets or not, or one number. A
-# number glued to a letter or a slash, such as eLOD50, 1a or 1/, is not a value.
+# number glued to a letter, a slash or a hyphen, such as eLOD50, 1a, 1/ or the 1,1,1- of a compound, is not a value.
 VALUE = re.compile(
     rf"(?:(?<=[\s(:≤≥<>])|^)(?P<sign>[≤≥<>]\s*)?"
     rf"(?:\(\s*(?P<low>{NUMBER})\s*[~÷]\s*(?P<high>{NUMBER})\s*\)"
     rf"|(?P<from>{NUMBER})\s*[~÷]\s*(?P<to>{NUMBER})(?![A-Za-z/\d])\s*\)?"
-    rf"|(?P<number>{NUMBER})(?![A-Za-z/\d]))"
+    rf"|(?P<number>{NUMBER})(?![A-Za-z/\d.,-]))"
 )
 # The unit right after a value, such as mg/kg, %wt, % vol, CFU/100 mL, CFU/ 25g, mg KOH/g, °C, oC, 0C or ‰.
 UNIT = re.compile(
@@ -108,7 +108,8 @@ def _segment(label: str, value: re.Match, unit: str, detection: bool) -> LimitSe
     else:
         kind = RANGE if ranged else LOQ
     number = None if kind in (RANGE, BOUND) or ranged else _number(value.group("number"))
-    if number is not None and not unit:
+    unread = number is None and kind in (LOQ, LOD) and not ranged
+    if unread or (number is not None and not unit):
         return None
     bilingual = BILINGUAL.match(label)
     label_vi, label_en = (bilingual.group(1), bilingual.group(2)) if bilingual else (label, label)
@@ -119,12 +120,16 @@ def _each(segment: LimitSegment) -> LimitSegment:
     return LimitSegment(segment.label_en, segment.label_vi, segment.kind, segment.value, segment.unit, True)
 
 
-# A comma is the decimal separator when the number has one, and its dots then separate thousands.
-def _number(text: str) -> float:
+# A comma is the decimal separator when the number has one, and its dots then separate thousands; None when it is no
+# number, such as 1.000.5.
+def _number(text: str) -> float | None:
     text = "".join(text.split())
     if "," in text:
         text = text.replace(".", "").replace(",", ".")
-    return float(text.rstrip("."))
+    try:
+        return float(text.rstrip("."))
+    except ValueError:
+        return None
 
 
 def unit_key(text: str) -> str:
