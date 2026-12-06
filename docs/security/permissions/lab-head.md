@@ -11,7 +11,7 @@ The lab head keeps the list of parameters each person may test, signs reports an
 
 - Holds each permission of the head of department on every record instead of their department's: samples, sample tests, sample handovers, results, tasks, machine bookings, OverTime, plan revisions, subcontract dispatches, laboratory folders, laboratory file signatures and signatures.
 - Assigns the tasks of every department, and moves a task to another person or department with a reason. Claims the testing task of any department's sample test they are authorized to test. Anyone who assigns the tasks of every department claims them the same way.
-- Approves, moves and cancels the machine bookings of every department, and approves or rejects the moves of its plan revisions.
+- Approves, moves and cancels the machine bookings of every department, approves or refuses, with a reason, the moves testers ask for their reserved bookings, which nobody else decides, and approves or rejects the moves of its plan revisions.
 - Approves and rejects the results of every department, except the results they entered, changes a due date or priority, asks for a sample again, creates a sample's folders and assesses an interrupted result.
 
 ## Priority reviews

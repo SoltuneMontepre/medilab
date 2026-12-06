@@ -13,6 +13,7 @@ from . import (
     machine_booking_eligibility,
     machine_booking_interruptions,
     machine_booking_missed,
+    machine_booking_move_refuse,
     machine_booking_move_request,
     machine_booking_overrun,
     machine_booking_overrun_estimate,

@@ -412,7 +412,7 @@ class MachineBooking(models.Model, MachineBookingBase):
 
     @api.model
     def _edits_in_views(self):
-        # A person moves their own bookings without the edit permission; _move refuses anyone else's.
+        # A person places their own proposed bookings without the edit permission; _propose and _move refuse the rest.
         return super()._edits_in_views() or bool(self.env[MODEL_PERSON]._current())
 
     def _open(self):
@@ -558,12 +558,23 @@ class MachineBooking(models.Model, MachineBookingBase):
             refusal = f"{refusal} {none_found}"
         raise UserError(refusal)
 
-    def _move(self, start):
+    def _move(self, start, missed=False):
         self.ensure_one()
         self._check_adjustable()
         if self.status != "scheduled" or not self.starts_at or not self.ends_at:
             raise UserError(self.env._("Only a scheduled booking can be moved."))
+        editable = self.env.su or bool(
+            self.sudo().search_count(Domain("id", "=", self.id) & self._permission_domain("edit"), limit=1)
+        )
         start = _round_up(start)
+        # Its tester only asks the Lab Head to move a reserved booking, apart from rescheduling a missed start.
+        if not editable and not missed and start != self.starts_at:
+            raise UserError(
+                self.env._(
+                    "Ask the Lab Head to move %s with Book Machine and a reason; it keeps its slot until then.",
+                    self.display_name,
+                )
+            )
         length = self.ends_at - self.starts_at
         way = self.sample_test_id.parameter_method_id
         rooms = self._room_steps(way)
@@ -576,11 +587,7 @@ class MachineBooking(models.Model, MachineBookingBase):
         )
         # Whoever may edit the department's bookings, the head, pins the booking where they put it; its own tester moving
         # it leaves a pin as it was.
-        by_head = (
-            not self.env.su
-            and self.person_id != self.env[MODEL_PERSON]._current()
-            and bool(self.sudo().search_count(Domain("id", "=", self.id) & self._permission_domain("edit"), limit=1))
-        )
+        by_head = not self.env.su and self.person_id != self.env[MODEL_PERSON]._current() and editable
         self._set({"starts_at": start, "ends_at": start + length, "is_pinned": self.is_pinned or by_head})
         self._plan(self.sudo().department_id)
 

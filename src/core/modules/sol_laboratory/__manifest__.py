@@ -1,6 +1,6 @@
 {
     "name": "Medilab - Laboratory",
-    "version": "20.0.1.92.0",
+    "version": "20.0.1.94.0",
     "summary": "Laboratory testing core: test catalog, parameters, samples, results and machines.",
     "category": "Services/Laboratory",
     "author": "Soltune Montepre",
@@ -118,6 +118,7 @@
         "views/testing/change_request_views.xml",
         "views/testing/machine_booking_book_views.xml",
         "views/testing/machine_booking_push_views.xml",
+        "views/testing/machine_booking_move_refuse_views.xml",
         "views/testing/sample_test_route_views.xml",
         "views/testing/machine_booking_overrun_estimate_views.xml",
         "views/testing/machine_booking_views.xml",

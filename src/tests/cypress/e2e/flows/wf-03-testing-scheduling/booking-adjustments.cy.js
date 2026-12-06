@@ -31,7 +31,7 @@ describe("WF-03 booking adjustments", () => {
       const [taken, booking] = before.bookings;
       const valid = fixture.slots[2];
       const movedBy = milliseconds(valid) - milliseconds(booking.starts_at);
-      cy.signInAs("tester");
+      cy.signInAs("head_of_department");
       cy.visit(`/odoo/machine-schedule/${booking.id}`);
       cy.get('.o_field_widget[name="starts_at"]').should("not.have.class", "o_readonly_modifier");
       typeTime(taken.starts_at, fixture.displayZone);

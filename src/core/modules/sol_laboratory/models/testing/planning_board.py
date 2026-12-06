@@ -247,6 +247,10 @@ class PlanningBoard(models.AbstractModel, PlanningBoardBase):
             "pinned": bool(booking.is_pinned),
             "booked_by": booking.booked_by_id.name or "",
             "move_request": booking._requested_label() if booking.has_move_request else "",
+            "move_reason": booking.move_reason or "",
+            "move_refusal_reason": booking.move_refusal_reason or "",
+            "move_ends_late": booking.has_move_request and booking._move_ends_late(),
+            "can_decide_move": booking.has_move_request and booking.with_env(self.env)._decides_moves(),
             "start": _stamp(booking.starts_at),
             "end": _stamp(booking.ends_at),
             "previous_start": _stamp(booking.previous_start),
@@ -274,7 +278,11 @@ class PlanningBoard(models.AbstractModel, PlanningBoardBase):
         if booking.status == "in_progress":
             return "running"
         if booking.status == "scheduled":
-            return "to_approve" if booking.has_move_request else "scheduled"
+            return (
+                "to_approve"
+                if booking.has_move_request and booking.with_env(self.env)._decides_moves()
+                else "scheduled"
+            )
         if not booking.starts_at:
             return "no_slot"
         if booking.is_pinned:

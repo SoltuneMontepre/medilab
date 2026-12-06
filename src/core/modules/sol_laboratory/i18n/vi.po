@@ -2495,6 +2495,7 @@ msgstr "Tạo từ máy tính"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__create_uid
@@ -2613,6 +2614,7 @@ msgstr "Người tạo"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__create_date
@@ -3187,6 +3189,7 @@ msgstr "Cấp dưới trực tiếp"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_handover_record_signing_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_reject_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_book_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_move_refuse_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_overrun_estimate_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_push_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_arrival_form
@@ -3321,6 +3324,7 @@ msgstr "Hiển thị báo cáo PDF mẫu hóa đơn"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__display_name
@@ -4749,6 +4753,7 @@ msgstr "Hr trạng thái hiện diện"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__id
@@ -5614,6 +5619,7 @@ msgstr "Hoạt động gần nhất"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__write_uid
@@ -5732,6 +5738,7 @@ msgstr "Cập nhật lần cuối bởi"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__write_date
@@ -8810,6 +8817,7 @@ msgstr "Xem quy tắc đồng bộ của mọi thư mục phòng thí nghiệm"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version_reject__reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_location_unavailability__reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__reason
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_cancel__reason
@@ -19748,11 +19756,13 @@ msgstr "Số giờ đặt máy"
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__booking_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__booking_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__booking_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__booking_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__booking_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_id
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_testing_statistic__kind__booking
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_move_refuse_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__booking_id
 msgid "Booking"
@@ -25397,12 +25407,6 @@ msgid "%s results overdue"
 msgstr "%s kết quả quá hạn"
 
 #. module: sol_laboratory
-#: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_proposed
-msgid ""
-"A tester of your department asks for a booking slot that needs your approval"
-msgstr "Thử nghiệm viên của phòng bạn xin một khung giờ đặt máy cần bạn duyệt"
-
-#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 msgid "Approve request"
@@ -25622,21 +25626,9 @@ msgstr "Đã duyệt dời %s."
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
-msgid "Moving %s is refused; it stays where it was."
-msgstr "Không duyệt dời %s; lịch giữ nguyên."
-
-#. module: sol_laboratory
-#. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
 msgid "Needs your head's approval."
 msgstr "Cần trưởng phòng duyệt."
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
-msgid "Needs your head's approval. You keep %s until then."
-msgstr "Cần trưởng phòng duyệt. Bạn vẫn giữ lịch %s đến khi đó."
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
@@ -25646,18 +25638,8 @@ msgstr "Trên máy"
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
-msgid "Only the head of the department approves a move."
-msgstr "Chỉ trưởng phòng mới duyệt được việc dời lịch."
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
-msgid "Only the tester or the head of the department decides this move."
-msgstr ""
-"Chỉ thử nghiệm viên hoặc trưởng phòng mới quyết định việc dời lịch này."
-
-#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_move_refuse_form
 msgid "Refuse Move"
 msgstr "Từ Chối Dời Lịch"
 
@@ -25681,11 +25663,6 @@ msgstr "Giờ xin dời đến"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
 msgid "Take Back Move"
 msgstr "Rút Yêu Cầu Dời Lịch"
-
-#. module: sol_laboratory
-#: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_move_decided
-msgid "Your head approved or refused moving your booking"
-msgstr "Trưởng phòng đã duyệt hoặc từ chối dời lịch đặt máy của bạn"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -26239,11 +26216,6 @@ msgid "Plan revisions appear here when urgent work or combined runs propose movi
 msgstr "Các điều chỉnh kế hoạch sẽ xuất hiện tại đây khi công việc khẩn cấp hoặc gộp lượt chạy đề xuất dời lịch đặt máy."
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
-msgid "Refuse this move request and keep the current booking slot?"
-msgstr "Từ chối yêu cầu dời lịch này và giữ nguyên khung giờ hiện tại?"
-
-#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 msgid "Reject this unusable sample and cancel its tests? This cannot be undone."
 msgstr "Từ chối mẫu không sử dụng được này và hủy các chỉ tiêu của mẫu? Thao tác này không thể hoàn tác."
@@ -26254,7 +26226,149 @@ msgid "Rejecting this result keeps it on record and reopens testing."
 msgstr "Từ chối kết quả này sẽ giữ lại bản ghi và mở lại thử nghiệm."
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_content__size
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size_display
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size_display
 msgid "Size"
 msgstr "Kích thước"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
+msgid "%(person)s asks to move %(booking)s to %(start)s: %(reason)s"
+msgstr "%(person)s xin dời %(booking)s đến %(start)s: %(reason)s"
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_proposed
+msgid "A tester asks for a booking slot or a move that needs your approval"
+msgstr ""
+"Thử nghiệm viên xin một khung giờ đặt máy hoặc xin dời lịch cần bạn duyệt"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking.py:0
+msgid ""
+"Ask the Lab Head to move %s with Book Machine and a reason; it keeps its "
+"slot until then."
+msgstr ""
+"Hãy xin Trưởng phòng thí nghiệm dời %s bằng Đặt Lịch Máy kèm lý do; lịch vẫn"
+" giữ khung giờ đến khi đó."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_book_form
+msgid "Ask to Move"
+msgstr "Xin Dời Lịch"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__asks_move
+msgid "Asks Move"
+msgstr "Xin dời lịch"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Asks to move to"
+msgstr "Xin dời đến"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__can_decide_move
+msgid "Can Decide Move"
+msgstr "Được quyết định dời lịch"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
+msgid "Give the reason to move %s."
+msgstr "Hãy nêu lý do dời %s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
+msgid "Give the reason to refuse the move."
+msgstr "Hãy nêu lý do từ chối dời lịch."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__move_ends_late
+msgid "Move Ends Late"
+msgstr "Dời lịch kết thúc sau hạn"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__move_refusal_reason
+msgid "Move Refused Because"
+msgstr "Lý do từ chối dời lịch"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Move refused"
+msgstr "Đã từ chối dời lịch"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
+msgid ""
+"Moving %(booking)s is refused; it stays where it was. Reason: %(reason)s"
+msgstr "Không duyệt dời %(booking)s; lịch giữ nguyên. Lý do: %(reason)s"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
+msgid "Needs the Lab Head's approval. You keep %s until then."
+msgstr "Cần Trưởng phòng thí nghiệm duyệt. Bạn vẫn giữ lịch %s đến khi đó."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
+msgid "Only the Lab Head approves or refuses a move."
+msgstr "Chỉ Trưởng phòng thí nghiệm mới duyệt hoặc từ chối được việc dời lịch."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
+msgid "Only the tester of %s takes back its move."
+msgstr "Chỉ thử nghiệm viên của %s mới rút được yêu cầu dời lịch."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__move_reason
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__move_reason
+msgid "Reason to Move"
+msgstr "Lý do dời lịch"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Reason to move"
+msgstr "Lý do dời lịch"
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_machine_booking_move_refuse
+msgid "Refuse a Booking Move"
+msgstr "Từ chối dời lịch đặt máy"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Risk"
+msgstr "Rủi ro"
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_move_decided
+msgid "The Lab Head approved or refused moving your booking"
+msgstr "Trưởng phòng thí nghiệm đã duyệt hoặc từ chối dời lịch đặt máy của bạn"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "The requested slot ends after the due date"
+msgstr "Khung giờ xin dời kết thúc sau hạn hoàn thành"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+msgid ""
+"The requested slot ends after the internal due date: approving it puts the "
+"test at risk."
+msgstr ""
+"Khung giờ xin dời kết thúc sau hạn hoàn thành nội bộ: duyệt sẽ khiến phép "
+"thử có nguy cơ trễ hạn."

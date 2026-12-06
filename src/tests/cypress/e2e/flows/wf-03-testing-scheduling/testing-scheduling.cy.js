@@ -465,7 +465,7 @@ describe("WF-03 planned OverTime", () => {
   });
 
   // Added by Cypress Author on 2026-11-18.
-  it("TC-WF03-A3 lets the head record OverTime and the tester move a booking into it", () => {
+  it("TC-WF03-A3 lets the head record OverTime and move the tester's booking into it", () => {
     const [booking] = fixture.bookings;
     const working = fixture.slots[0];
     const day = new Intl.DateTimeFormat("en-CA", { timeZone: fixture.resourceZone }).format(new Date(`${working}Z`));
@@ -487,8 +487,7 @@ describe("WF-03 planned OverTime", () => {
       return callAs(ADMIN, "medilab.overtime", "read", [[overtime], fields]).then(([recorded]) => {
         expect(recorded.person_id[0]).to.equal(fixture.tester);
         expect([recorded.starts_at, recorded.ends_at, recorded.reason]).to.deep.equal([evening, night, reason]);
-        step("The tester moves the scheduled booking into the recorded OverTime");
-        cy.signInAs("tester");
+        step("The head moves the tester's scheduled booking into the recorded OverTime");
         cy.openRecord({ model: "medilab.machine.booking", id: booking });
         typeTime(evening, fixture.displayZone);
         cy.intercept("POST", "/web/dataset/call_kw/medilab.machine.booking/web_save").as("savedBooking");
