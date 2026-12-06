@@ -195,8 +195,13 @@ class TestReportCandidate(models.Model, TestReportCandidateBase):
         )
 
     def action_open(self):
+        # Downloaded in place as Print Draft does: a tab opened once the button's call returns is blocked as a popup.
         self.ensure_one()
-        return {"type": "ir.actions.act_url", "url": f"/web/content/{self.attachment_id.id}", "target": "new"}
+        return {
+            "type": "ir.actions.act_url",
+            "url": f"/web/content/{self.attachment_id.id}?download=true",
+            "target": "self",
+        }
 
 
 def _jsonable(values):
