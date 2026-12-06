@@ -2,6 +2,8 @@ import { callAs, refAs } from "./odoo";
 
 const ADMINISTRATOR = "demo.administrator";
 const STAFF = "demo.sample_delivery_staff";
+// The packaging type physical samples come in unless a test says otherwise.
+export const BOTTLE = "sol_laboratory.packaging_type_bottle";
 // The customer's signature as the phone sends it: a PNG in base64.
 const SIGNATURE = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 
@@ -10,6 +12,14 @@ const DEPARTMENT_RECEIVERS = {
   "sol_demo.demo_hr_department_chemistry": "demo.head_of_department",
   "sol_demo.demo_hr_department_microbiology": "demo.microbiology_tester",
 };
+
+// The person receives the samples at the counter with their condition: one physical sample in a bottle unless told
+// otherwise, with a condition note and a storage place when given.
+export function receiveAs(login, sampleIds, condition = "good", { count = 1, packaging = "bottle", note = false, storage = false } = {}) {
+  return refAs(login, `sol_laboratory.packaging_type_${packaging}`).then(({ id }) =>
+    callAs(login, "medilab.sample", "action_receive", [sampleIds, count, id, condition, note, storage]),
+  );
+}
 
 // The customer signs a handover record once it was shown to them as its PDF: the signature names the record shown by
 // its preview token.
@@ -28,14 +38,16 @@ export function handOver(sample) {
   ]).then(([read]) => {
     if (!read.label_printed_at) {
       refAs(STAFF, "sol_demo.demo_person_sample_delivery_staff").then(({ id: staff }) =>
-        callAs(STAFF, "medilab.handover.record", "create", [
-          {
-            request_id: read.request_id[0],
-            handed_over_by_name: "Phạm Thị Hoa",
-            received_by_id: staff,
-            sample_ids: [[0, 0, { sample_id: sample.id, quantity: "1 chai", condition: "good" }]],
-          },
-        ]).then((record) => signShown(record, SIGNATURE)),
+        refAs(STAFF, BOTTLE).then(({ id: bottle }) =>
+          callAs(STAFF, "medilab.handover.record", "create", [
+            {
+              request_id: read.request_id[0],
+              handed_over_by_name: "Phạm Thị Hoa",
+              received_by_id: staff,
+              sample_ids: [[0, 0, { sample_id: sample.id, packaging_type_id: bottle, condition: "good" }]],
+            },
+          ]).then((record) => signShown(record, SIGNATURE)),
+        ),
       );
       callAs(STAFF, "medilab.test.request", "action_print_labels", [[read.request_id[0]]]);
     }

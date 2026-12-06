@@ -236,6 +236,8 @@ from . import (
     test_own_department_scope,
     test_own_scope,
     test_own_team_scope,
+    test_packaging_type_migration,
+    test_packaging_types,
     test_parameter_authorization,
     test_parameter_authorization_races,
     test_parameter_constraints,

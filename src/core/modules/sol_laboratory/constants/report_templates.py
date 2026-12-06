@@ -43,10 +43,9 @@ HANDOVER_COLUMN_WEIGHTS = {
     "sample": 18,
     "expected": 13,
     "actual": 11,
-    "amount": 15,
-    "excess": 12,
+    "packaging": 17,
     "condition": 13,
-    "note": 19,
+    "note": 21,
 }
 HANDOVER_CENTERED_COLUMNS = ("no", "expected", "actual", "condition")
 # A binding is a content control whose tag is the prefix followed by the binding's name, such as medilab:customer_name.

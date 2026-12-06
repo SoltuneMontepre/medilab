@@ -211,7 +211,7 @@ def _received_test(env, parameter, sample_name, tester, expected_date):
     )
     request.action_confirm()
     request.sample_ids.with_user(env.ref("sol_demo.demo_res_users_sample_delivery_staff")).action_receive(
-        "1 kg", "good"
+        1, env.ref("sol_laboratory.packaging_type_bag"), "good"
     )
     hand_over(env, request.sample_ids)
     env[MODEL_SAMPLE_HANDOVER].with_user(head).receive_by_label(request.sample_ids.code)

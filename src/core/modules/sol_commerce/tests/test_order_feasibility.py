@@ -190,7 +190,7 @@ class TestOrderFeasibility(OrderCase):
         # The sample arrives as the estimate counts: by the start of the day after its pickup.
         with freeze_time(datetime(2026, 10, 13, 7, 55)):
             request.sample_ids.with_user(self.env.ref("sol_laboratory.person_administrator").user_id).action_receive(
-                "1 bottle", "good"
+                1, self.env.ref("sol_laboratory.packaging_type_bottle"), "good"
             )
             # Staff hand the sample over to the departments that test it, which receive it at once.
             request.sample_ids._mark_labels_printed()
