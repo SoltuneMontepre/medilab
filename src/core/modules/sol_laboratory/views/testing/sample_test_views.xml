@@ -7,6 +7,15 @@
             <form create="0" delete="0" duplicate="0">
                 <header>
                     <button
+                        name="%(action_medilab_sample_test_route)d"
+                        type="action"
+                        string="Route"
+                        class="btn-primary"
+                        context="{'default_test_id': id}"
+                        invisible="parameter_method_id or status not in ('waiting', 'assigned')"
+                        groups="sol_laboratory.group_permission_machine_booking_edit_all"
+                    />
+                    <button
                         name="action_approve_booking"
                         type="object"
                         string="Approve Booking"

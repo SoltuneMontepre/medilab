@@ -652,8 +652,11 @@ export class PlanningBoard extends Component {
 
   // Actions
 
-  async book(bookingId, slot = {}) {
-    const action = await this.orm.call(PLANNING_MODEL, "action_book_slot", [bookingId], slot);
+  async book(bookingId, slot = {}, bookingStatus = "proposed") {
+    const action =
+      bookingStatus === "scheduled" && !Object.keys(slot).length
+        ? await this.orm.call(BOOKING_MODEL, "action_book", [bookingId])
+        : await this.orm.call(PLANNING_MODEL, "action_book_slot", [bookingId], slot);
     await this.action.doAction(action, { onClose: () => this.load() });
   }
 
@@ -764,7 +767,7 @@ export class PlanningBoard extends Component {
       actions.push({ key: "approve", label: _t("Approve request"), primary: true, run: () => this.approve(test.booking_id) });
     }
     if (test.booking_status === "proposed" || notStarted) {
-      actions.push({ key: "book", label: test.tester_id ? _t("Book Machine") : _t("Assign and book"), primary: test.stage !== "to_approve", run: () => this.book(test.booking_id) });
+      actions.push({ key: "book", label: test.tester_id ? _t("Book Machine") : _t("Assign and book"), primary: test.stage !== "to_approve", run: () => this.book(test.booking_id, {}, test.booking_status) });
       if (test.pinned) {
         actions.push({ key: "return", label: _t("Return to plan"), run: () => this.returnToPlan(test.booking_id) });
       }
