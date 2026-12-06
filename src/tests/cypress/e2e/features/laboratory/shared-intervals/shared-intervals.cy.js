@@ -1,6 +1,6 @@
 import { callAs } from "../../../../support/odoo";
 import { save } from "../../../../support/form";
-import { TESTER, release, schedulingFixture, snapshot, typeTime } from "../scheduling/setup";
+import { HEAD, release, schedulingFixture, snapshot, typeTime } from "../scheduling/setup";
 
 const BOOKING = ["status", "machine_id", "starts_at", "ends_at"];
 
@@ -13,10 +13,10 @@ describe("Shared machine intervals", () => {
   });
   afterEach(() => release(fixture));
 
-  it("TC-F420-1 lets the tester join another sample's interval of the same method, which books its room once", () => {
+  it("TC-F420-1 lets the head join another sample's interval of the same method, which books its room once", () => {
     snapshot(fixture).then((before) => {
       const [holder, joiner] = before.bookings;
-      cy.signInAs("tester");
+      cy.signInAs("head_of_department");
       cy.visit(`/odoo/machine-schedule/${joiner.id}`);
       typeTime(holder.starts_at, fixture.displayZone);
       cy.intercept("POST", "/web/dataset/call_kw/medilab.machine.booking/web_save").as("savedBooking");
@@ -38,14 +38,14 @@ describe("Shared machine intervals", () => {
   it("TC-F420-2 refuses a third sample once the interval holds two", () => {
     snapshot(fixture).then((before) => {
       const [holder, joiner, third] = before.bookings;
-      callAs(TESTER, "medilab.machine.booking", "write", [[joiner.id], { starts_at: holder.starts_at }]);
+      callAs(HEAD, "medilab.machine.booking", "write", [[joiner.id], { starts_at: holder.starts_at }]);
       snapshot(fixture).then((full) => {
         const joined = full.bookings.find((row) => row.id === joiner.id);
         expect(Cypress._.pick(joined, BOOKING), "the second sample joined the interval").to.deep.equal(
           Cypress._.pick(holder, BOOKING),
         );
       });
-      cy.signInAs("tester");
+      cy.signInAs("head_of_department");
       cy.visit(`/odoo/machine-schedule/${third.id}`);
       typeTime(holder.starts_at, fixture.displayZone);
       cy.expectRefusal({

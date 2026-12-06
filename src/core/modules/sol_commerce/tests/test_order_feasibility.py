@@ -4,6 +4,7 @@ from datetime import date, datetime, timedelta
 from freezegun import freeze_time
 
 from odoo.exceptions import AccessError, UserError
+from odoo.fields import Command
 from odoo.tests import tagged
 
 from .order_case import OrderCase
@@ -219,3 +220,37 @@ class TestOrderFeasibility(OrderCase):
         self.pay_advance(order)
         order.with_user(self.sales).action_confirm_order()
         return order.sudo().test_request_id.sample_ids.test_ids[:1]
+
+    def add_machine(self):
+        """AAS 2, calibrated and linked to the lead method."""
+        return self.env[MODEL_MACHINE].create(
+            calibrated(
+                {
+                    "code": "AAS-2",
+                    "name": "AAS 2",
+                    "method_ids": [Command.create({"method_id": self.method.id, "duration_minutes": 40})],
+                }
+            )
+        )
+
+    def test_a_new_machine_answers_yes_at_once(self):
+        order = self.order()
+        self.machine.status = "under_repair"
+        self.assertEqual(order.can_perform, ANSWER_NO)
+
+        self.add_machine()
+
+        self.assertEqual((order.can_perform, order.in_time), (ANSWER_YES, ANSWER_YES))
+
+    def test_a_new_machine_brings_a_draft_expected_return_date_forward(self):
+        blocker = self.env[MODEL_MACHINE_BOOKING].create(
+            {"machine_id": self.machine.id, "sample_test_id": self.make_lab_test().id}
+        )
+        blocker._set({"status": "scheduled", "starts_at": MONDAY, "ends_at": MONDAY + timedelta(days=20)})
+        order = self.order()
+        later = order.committed_date
+        assert isinstance(later, date)
+
+        self.add_machine()
+
+        self.assertLess(order.committed_date or later, later)

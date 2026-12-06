@@ -19,6 +19,9 @@ if TYPE_CHECKING:
 else:
     MachineMethodBase = object
 
+# Fields that change where the plans place the tests of a method.
+REPLAN_FIELDS = {"machine_id", "method_id", "duration_minutes", "capacity"}
+
 
 # Links testing methods to the machines that run them, with the booking duration and capacity.
 class MachineMethod(models.Model, MachineMethodBase):
@@ -53,6 +56,12 @@ class MachineMethod(models.Model, MachineMethodBase):
         for link in self:
             link.display_name = f"{link.machine_id.code} – {link.method_id.code}"
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        links = super().create(vals_list)
+        links._replan(links.method_id, links.machine_id)
+        return links
+
     def write(self, vals):
         if "capacity" in vals and self.machine_id:
             # Booking placement writes the same rows, so a concurrent capacity change retries with a fresh snapshot.
@@ -63,7 +72,21 @@ class MachineMethod(models.Model, MachineMethodBase):
                     tuple(self.machine_id.ids),
                 )
             )
-        return super().write(vals)
+        methods, machines = self.method_id, self.machine_id
+        result = super().write(vals)
+        if REPLAN_FIELDS & set(vals):
+            self._replan(methods | self.method_id, machines | self.machine_id)
+        return result
+
+    def unlink(self):
+        methods, machines = self.method_id, self.machine_id
+        result = super().unlink()
+        self._replan(methods, machines)
+        return result
+
+    def _replan(self, methods, machines):
+        # Which machines run a method, how long and how many samples they take decide where the plans place its tests.
+        self.env[MODEL_MACHINE_BOOKING]._replan_for_methods(methods, machines)
 
     @api.constrains("capacity")
     def _check_booked_capacity(self):

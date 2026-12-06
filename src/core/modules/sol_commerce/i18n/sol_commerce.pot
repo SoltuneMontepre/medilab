@@ -17,6 +17,14 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_preemption.py:0
+msgid ""
+"%(count)s tests of order %(order)s were displaced for priority work and "
+"cannot finish by the expected return date %(date)s."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/invoicing/account_payment_task.py:0
 msgid ""
 "%(customer)s paid %(amount)s online for order %(order)s; PayOS verified it."
@@ -3777,6 +3785,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_committed_date_change__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_customer_sales_terms__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_invoice_adjustment__id
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_machine_booking__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_notification_contact__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_template__id
@@ -7946,6 +7955,19 @@ msgid ""
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "The earliest feasible return date is"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_preemption.py:0
+msgid ""
+"The earliest feasible return date is %s. Agree a later date with the "
+"customer."
+msgstr ""
+
+#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_dates.py:0
 msgid ""
@@ -7992,6 +8014,14 @@ msgstr ""
 #: code:addons/sol_commerce/models/orders/sale_order_priority.py:0
 msgid ""
 "The laboratory does not return results on this day. Choose a working day."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_preemption.py:0
+msgid ""
+"The laboratory finds no feasible return date within the next %s days. Agree "
+"a later date with the customer."
 msgstr ""
 
 #. module: sol_commerce
@@ -9108,6 +9138,13 @@ msgid ""
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid ""
+"tests were displaced for priority work and cannot finish by the expected "
+"return date."
+msgstr ""
+
+#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_approval.py:0
 msgid "the Head of Sales"
@@ -9285,6 +9322,16 @@ msgid "Posting"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__preempted_earliest_date
+msgid "Preempted Earliest Date"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__preempted_test_count
+msgid "Preempted Test Count"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_code
 msgid "Report"
 msgstr ""
@@ -9352,4 +9399,16 @@ msgstr ""
 #. module: sol_commerce
 #: model:mail.message.subtype,description:sol_commerce.event_collection_failed
 msgid "The customer handed no samples over on a collection trip"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__preempted_no_date_note
+msgid "Preempted No Date Note"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_preemption.py:0
+msgid ""
+"The laboratory finds no feasible return date within the next %s days."
 msgstr ""

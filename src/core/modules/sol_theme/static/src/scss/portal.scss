@@ -181,6 +181,13 @@ header#top .navbar-dark .nav-link {
     max-width: calc(100vw - #{map-get($spacers, 3) * 2});
 }
 
+// The menu scrolls within a short window, while its buttons stay at its bottom in view.
+.o_medilab_notification_footer {
+    position: sticky;
+    bottom: 0;
+    background-color: $dropdown-bg;
+}
+
 .o_medilab_notification_dot {
     width: map-get($spacers, 2);
     height: map-get($spacers, 2);

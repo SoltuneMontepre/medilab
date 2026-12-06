@@ -80,6 +80,16 @@ class TestReportPreparation(ReportPreparationCase):
         self.assertEqual(printed["report_number"], [report.code])
         self.assertTrue(report.has_candidate and report.candidate_current)
 
+    def test_review_pdf_downloads_the_candidate_without_a_popup(self):
+        report, candidate = self.prepared()
+
+        action = self.as_person(report, self.lab_head).action_open_candidate()
+
+        # A window opened after the button's call is blocked as a popup, so the PDF downloads as Print Draft does.
+        self.assertEqual(action["url"], f"/web/content/{candidate.attachment_id.id}?download=true")
+        self.assertEqual(action["target"], "self")
+        self.assertEqual(candidate.action_open(), action)
+
     def test_nobody_edits_the_draft(self):
         report, _candidate = self.prepared()
         file = report.draft_file_id

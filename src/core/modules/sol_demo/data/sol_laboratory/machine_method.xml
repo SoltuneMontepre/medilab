@@ -53,10 +53,12 @@
         <field name="duration_minutes">240</field>
         <field name="capacity">20</field>
     </record>
+    <!-- The cell changer holds six cuvettes, so six nitrite samples are measured in one load. -->
     <record id="demo_machine_method_uvvis_nitrite" model="medilab.machine.method">
         <field name="machine_id" ref="demo_machine_uvvis" />
         <field name="method_id" ref="demo_testing_method_tcvn_6178" />
         <field name="duration_minutes">60</field>
+        <field name="capacity">6</field>
     </record>
     <!-- Pesticide residues run on the gas or the liquid chromatograph. The gas chromatograph's maintenance is overdue and
          the liquid chromatograph has no calibration, so neither takes a booking: a Chlorpyrifos test of Chemistry gets no

@@ -38,8 +38,10 @@ class TaskApprovals(models.Model, TaskApprovalsBase):
         bookings = self.env[MODEL_MACHINE_BOOKING]
         proposed = (
             Domain("status", "=", "proposed") & Domain("starts_at", "!=", False) & Domain("person_id", "!=", False)
-            | Domain("status", "=", "scheduled") & Domain("requested_start", "!=", False)
         ) & bookings._permission_domain("edit")
+        # Only the Lab Head decides the moves testers ask for.
+        if bookings._is_lab_head():
+            proposed |= Domain("status", "=", "scheduled") & Domain("requested_start", "!=", False)
         return {
             "results": results.filtered("approval_can_sign").ids,
             "versions": versions.filtered("approval_can_sign").ids,

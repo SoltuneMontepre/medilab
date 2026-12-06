@@ -173,6 +173,7 @@ While the order is a draft or its quotation is sent, it shows two answers from t
 | Date | A draft answers for the requested date, or for the expected return date when the customer gave none; a sent quotation for its expected return date, which does not change when the answer does. |
 | Not shown | No machine, no parameter that blocks the order, no tester and no time of day, on the order, in a refusal or through the API. The order lines keep naming an unavailable way and its alternatives. |
 | Waiting for agreement | Once confirmed, the order shows how many of its tests a plan revision holds back until the customer agrees to a later date, and the day the last would finish. Sales reads no plan revision. |
+| Displaced for priority work | Once confirmed, the order warns when the Head of Laboratory gave the booking of one of its tests to higher-priority work and the test can no longer finish by its expected return date: how many tests, and the earliest return date the laboratory can give, with **Change return date** beside it. The order's salesperson is told on the order. The warning clears once a later expected return date, or new capacity, brings the tests back in time. |
 | Changed date | Once confirmed, the order shows In time again when its expected return date changes: no while one of its tests is at risk of missing it. It never refuses anything. |
 | Accreditation | Tests outside the laboratory's accreditation scope, or whose quality registration expired, do not change the answers; the order says how many print without the mark. |
 | Timeline | The order's timeline shows days only: pickup or receipt, testing finished, the safety margin, the standard turnaround when it decides the date, the expected return date and whether it meets the requested date. |
@@ -186,6 +187,7 @@ Acceptance criteria:
 - An order without a pickup day, or with a line without a sample type or way, is not yet assessable and says what is missing.
 - When the laboratory's load changes after the quotation is sent, In time changes and the expected return date does not.
 - A confirmed order whose expected return date changed shows In time no while one of its tests is at risk, and yes otherwise.
+- A confirmed order whose test lost its booking to priority work and cannot finish by the expected return date shows how many tests and the earliest return date, tells its salesperson, and stops warning once a later expected return date or new capacity brings the test back in time.
 - Neither the answers nor a refusal names a machine, a parameter, a tester or a time of day, and Sales cannot read them through the API.
 
 #### Order templates (US-S09)
