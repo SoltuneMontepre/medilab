@@ -5,6 +5,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
 from odoo.tools import format_list
 
+from odoo.addons.sol_laboratory.constants.approvals import STATE_NONE
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ACCREDITATION_SCOPE_LINE,
     MODEL_AUDIT_MIXIN,
@@ -527,13 +528,20 @@ class SampleTest(models.Model, SampleTestBase):
         return True
 
     def action_enter_result(self):
+        """Open the test's latest draft result, or a new result when it has none."""
         self.ensure_one()
-        return {
+        draft = self.env[MODEL_TEST_RESULT].search(
+            [("sample_test_id", "=", self.id), ("status", "=", STATE_NONE)], order="id desc", limit=1
+        )
+        action = {
             "type": "ir.actions.act_window",
             "res_model": MODEL_TEST_RESULT,
             "views": [(False, "form")],
             "context": {"default_sample_test_id": self.id},
         }
+        if draft:
+            action["res_id"] = draft.id
+        return action
 
     def _accept_outsourcing(self, way):
         """Send a test suggested for outsourcing to the subcontractor of the way of testing."""
