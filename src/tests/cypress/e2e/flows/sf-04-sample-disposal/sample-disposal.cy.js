@@ -1,4 +1,4 @@
-import { openTab, save, search } from "../../../support/form";
+import { save, search } from "../../../support/form";
 import { callRefused, refAs } from "../../../support/odoo";
 import {
   SAMPLE_TYPES,
@@ -6,9 +6,8 @@ import {
   TESTER,
   cancelledSample,
   disposedSample,
-  excessHandedOver,
+  extraHandedOver,
   remindRetention,
-  reportSample,
   reportedSample,
   retentionTasks,
 } from "./setup";
@@ -160,22 +159,18 @@ describe("SF-04 Sample retention, return and disposal", () => {
     });
   });
 
-  it("TC-SF04-A4 returns the excess material at the counter when the customer collects the report, leaving the sample as it is", () => {
-    refAs(STAFF, "sol_demo.demo_test_report_reissued").then((report) =>
-      reportSample(report).then((sample) => {
-        excessHandedOver(sample, "Dư khoảng 1 lít so với lượng cần");
-        cy.signInAs("sample_delivery_staff");
-        cy.readRecord(sample, ["status"]).then(({ status }) => {
-          cy.openRecord(report);
-          openTab("samples");
-          cy.contains(".o_field_widget[name=sample_ids] .o_data_row", sample.code).find("button[name=action_open_return]").click();
-          recordReturn("Nguyễn Thị Lan", "Khoảng 1 lít nước chưa dùng để thử");
+  it("TC-SF04-A4 returns the extra bottle the customer handed over at the counter, leaving the sample as it is", () => {
+    extraHandedOver().then((sample) => {
+      cy.signInAs("sample_delivery_staff");
+      cy.readRecord(sample, ["status"]).then(({ status }) => {
+        cy.openRecord(sample);
+        cy.get(RETURN).click();
+        recordReturn("Nguyễn Thị Lan", "1 chai nước chưa dùng để thử");
 
-          expectReturned(sample, "extras", "Nguyễn Thị Lan", "Khoảng 1 lít nước chưa dùng để thử");
-          cy.readRecord(sample, ["status"]).its("status").should("eq", status);
-        });
-      }),
-    );
+        expectReturned(sample, "extras", "Nguyễn Thị Lan", "1 chai nước chưa dùng để thử");
+        cy.readRecord(sample, ["status"]).its("status").should("eq", status);
+      });
+    });
   });
 
   it("TC-SF04-E3 refuses to return a retained sample before its retention period ends", () => {

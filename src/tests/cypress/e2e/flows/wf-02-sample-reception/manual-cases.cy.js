@@ -2,7 +2,7 @@ import { addLine, choose, discard, newRecord, openMenu, openTab, pick, save, sea
 import { MENU } from "../../../support/menus";
 import { onPhone, signedInPhone } from "../../../support/mobile";
 import { callAs, callRefused, refAs } from "../../../support/odoo";
-import { handOver } from "../../../support/reception";
+import { BOTTLE, handOver } from "../../../support/reception";
 import { step } from "../../../support/steps";
 import { STAFF, draftRecord, orderCollectionTask, orderRequest, receive, staffRequest, testingTasks } from "./setup";
 
@@ -180,7 +180,7 @@ describe("WF-02 manual test cases", () => {
           addLine("sample_ids");
           pick("sample_id", sample.code);
           cy.get(".o_selected_row .o_field_widget[name=actual_count] input").clear().type("0");
-          cy.get(".o_selected_row .o_field_widget[name=quantity] input").type("500 ml");
+          pick("packaging_type_id", "Bottle");
           choose("condition", "Good");
           cy.expectRefusal({
             read: lines,
@@ -197,7 +197,7 @@ describe("WF-02 manual test cases", () => {
           cy.readRecord(record, ["sample_ids"]).its("sample_ids").should("have.length", 1);
           addLine("sample_ids");
           pick("sample_id", sample.code);
-          cy.get(".o_selected_row .o_field_widget[name=quantity] input").type("500 ml");
+          pick("packaging_type_id", "Bottle");
           choose("condition", "Good");
           cy.get(".o_field_widget[name=sample_ids] .o_data_row").should("have.length", 2);
           cy.expectRefusal({
@@ -276,7 +276,7 @@ describe("WF-02 manual test cases", () => {
         cy.get(`${ACTIONS} button[name=${action}]`).should("not.exist");
       }
       step("Receiving it anyway is refused; the sample stays expected and no testing task is queued");
-      callRefused("medilab.sample", "action_receive", [[sample.id], "500 ml", "good"]).should("eq", message);
+      refAs(STAFF, BOTTLE).then(({ id }) => callRefused("medilab.sample", "action_receive", [[sample.id], 1, id, "good"]).should("eq", message));
       cy.readRecord(sample, ["status", "received_at"]).should("deep.include", { status: "expected", received_at: false });
       testingTasks(sample).should("be.empty");
 
@@ -293,7 +293,7 @@ describe("WF-02 manual test cases", () => {
     });
   });
 
-  it("MTC-WF02-033 lets only the head of a testing department ask once for more, and receiving more needs the amount", () => {
+  it("MTC-WF02-033 lets only the head of a testing department ask once for more, and receiving more needs the number of samples", () => {
     staffRequest().then(({ samples: [sample] }) => {
       receive(sample, "insufficient", "Chỉ có 50 ml.");
       callAs(STAFF, "medilab.sample", "read", [[sample.id], ["status"]]).its("0.status").should("eq", "on_hold");
@@ -316,14 +316,14 @@ describe("WF-02 manual test cases", () => {
       cy.get(`${ACTIONS} button[name=action_request_recollection]`).should("not.exist");
       collectionTasks(sample).should("have.length", 1);
 
-      step("Receiving more without an amount is refused");
+      step("Receiving more without the number of samples is refused");
       cy.signInAs("sample_delivery_staff");
       cy.openRecord(sample);
-      cy.get(".o_field_widget[name=received_quantity] input").clear();
+      cy.get(".o_field_widget[name=received_count] input").clear();
       cy.expectRefusal({
         read: () => cy.readRecord(sample, ["status", "recollection_requested_at"]),
         action: () => cy.get(`${ACTIONS} button[name=action_receive_more_entered]:visible`).click(),
-        message: `Enter the amount received for ${sample.code}.`,
+        message: `Enter the number of physical samples received for ${sample.code} and their packaging.`,
       });
     });
   });

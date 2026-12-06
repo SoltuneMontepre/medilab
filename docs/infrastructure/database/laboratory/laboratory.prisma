@@ -1142,7 +1142,7 @@ model Sample {
   received_at          DateTime?
   /// Person who received the sample in good condition.
   received_by_id       Int?
-  /// Physical samples received in good condition.
+  /// Physical samples that arrived, or that the customer handed over of a sample settled at the site.
   received_count       Int?
   /// What the physical samples came in.
   packaging_type_id    Int?

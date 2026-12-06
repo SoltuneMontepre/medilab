@@ -22,6 +22,8 @@ DISPATCH_READER_GROUP = "sol_laboratory.group_permission_subcontract_dispatch_re
 # Only people who can read test reports see the reports of a test request.
 TEST_REPORT_READER_GROUP = "sol_laboratory.group_permission_test_report_read_all"
 # Only people who can read handover records see what a sample's handovers listed.
+OTHER_PACKAGING_TYPE = "sol_laboratory.packaging_type_other"
+EXPECTED_SAMPLING_READER_GROUP = "sol_laboratory.group_permission_expected_sampling_read_all"
 HANDOVER_RECORD_SAMPLE_READER_GROUP = "sol_laboratory.group_permission_handover_record_sample_read_all"
 # Only people who can read sample returns see what was returned to the customer, and to whom.
 SAMPLE_RETURN_READER_GROUP = "sol_laboratory.group_permission_sample_return_read_all"

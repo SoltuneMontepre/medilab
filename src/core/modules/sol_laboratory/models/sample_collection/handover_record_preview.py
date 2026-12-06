@@ -52,8 +52,7 @@ class HandoverRecordPreview(models.Model, HandoverRecordPreviewBase):
                     line.expected_count,
                     line.actual_count,
                     line.physical_state,
-                    line.quantity,
-                    line.excess_material,
+                    line.packaging_type_id.id,
                     line.condition,
                     line.condition_note,
                 ]

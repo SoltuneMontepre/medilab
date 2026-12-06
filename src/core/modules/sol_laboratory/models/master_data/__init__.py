@@ -12,6 +12,7 @@ from . import (
     machine_method,
     machine_service,
     measurement_unit,
+    packaging_type,
     parameter_authorization,
     parameter_group,
     parameter_method,

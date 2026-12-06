@@ -197,7 +197,8 @@
         <field name="status">in_department</field>
         <field name="received_at" eval="DateTime.now().strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
-        <field name="received_quantity">2 bottles of 2 L</field>
+        <field name="received_count">2</field>
+        <field name="packaging_type_id" ref="sol_laboratory.packaging_type_bottle" />
         <field name="condition">good</field>
         <field name="storage_location">Fridge 2, shelf B</field>
         <field name="label_printed_at" eval="DateTime.now().strftime('%Y-%m-%d %H:%M:%S')" />
@@ -209,7 +210,8 @@
         <field name="physical_state">liquid</field>
         <field name="container_type">500 mL glass bottle</field>
         <field name="status">rejected</field>
-        <field name="received_quantity">1 bottle of 500 mL</field>
+        <field name="received_count">1</field>
+        <field name="packaging_type_id" ref="sol_laboratory.packaging_type_bottle" />
         <field name="condition">unusable</field>
         <field name="condition_note">The bottle cracked and the sample leaked.</field>
         <field name="test_ids" eval="[Command.create({'parameter_id': ref('demo_test_parameter_ph')})]" />
@@ -220,7 +222,8 @@
         <field name="sample_type_id" ref="demo_sample_type_cabbage" />
         <field name="physical_state">solid</field>
         <field name="status">on_hold</field>
-        <field name="received_quantity">1 small head</field>
+        <field name="received_count">1</field>
+        <field name="packaging_type_id" ref="sol_laboratory.packaging_type_bag" />
         <field name="condition">insufficient</field>
         <field name="condition_note">Below the minimum amount for the sample type.</field>
         <field name="recollection_requested_at" eval="DateTime.now().strftime('%Y-%m-%d %H:%M:%S')" />
@@ -277,7 +280,8 @@
         <field name="status">testing</field>
         <field name="received_at" eval="(DateTime.now() - relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
-        <field name="received_quantity">2 bottles</field>
+        <field name="received_count">2</field>
+        <field name="packaging_type_id" ref="sol_laboratory.packaging_type_bottle" />
         <field name="condition">good</field>
     </record>
     <record id="demo_sample_lead_running" model="medilab.sample">
@@ -288,7 +292,8 @@
         <field name="status">testing</field>
         <field name="received_at" eval="(DateTime.now() - relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
-        <field name="received_quantity">2 bottles</field>
+        <field name="received_count">2</field>
+        <field name="packaging_type_id" ref="sol_laboratory.packaging_type_bottle" />
         <field name="condition">good</field>
     </record>
     <record id="demo_sample_lead_today" model="medilab.sample">
@@ -300,7 +305,8 @@
         <field name="status">testing</field>
         <field name="received_at" eval="(DateTime.now() - relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
-        <field name="received_quantity">2 bottles</field>
+        <field name="received_count">2</field>
+        <field name="packaging_type_id" ref="sol_laboratory.packaging_type_bottle" />
         <field name="condition">good</field>
     </record>
     <record id="demo_sample_lead_tomorrow" model="medilab.sample">
@@ -311,7 +317,8 @@
         <field name="status">testing</field>
         <field name="received_at" eval="(DateTime.now() - relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
-        <field name="received_quantity">2 bottles</field>
+        <field name="received_count">2</field>
+        <field name="packaging_type_id" ref="sol_laboratory.packaging_type_bottle" />
         <field name="condition">good</field>
     </record>
     <record id="demo_sample_lead_proposed" model="medilab.sample">
@@ -322,7 +329,8 @@
         <field name="status">in_department</field>
         <field name="received_at" eval="(DateTime.now() - relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
-        <field name="received_quantity">2 bottles</field>
+        <field name="received_count">2</field>
+        <field name="packaging_type_id" ref="sol_laboratory.packaging_type_bottle" />
         <field name="condition">good</field>
         <field name="label_printed_at" eval="DateTime.now().strftime('%Y-%m-%d %H:%M:%S')" />
     </record>
@@ -334,7 +342,8 @@
         <field name="status">in_department</field>
         <field name="received_at" eval="(DateTime.now() - relativedelta(hours=6)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
-        <field name="received_quantity">2 bottles</field>
+        <field name="received_count">2</field>
+        <field name="packaging_type_id" ref="sol_laboratory.packaging_type_bottle" />
         <field name="condition">good</field>
         <field name="label_printed_at" eval="DateTime.now().strftime('%Y-%m-%d %H:%M:%S')" />
     </record>
@@ -346,7 +355,8 @@
         <field name="status">in_department</field>
         <field name="received_at" eval="(DateTime.now() - relativedelta(hours=4)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
-        <field name="received_quantity">2 bottles</field>
+        <field name="received_count">2</field>
+        <field name="packaging_type_id" ref="sol_laboratory.packaging_type_bottle" />
         <field name="condition">good</field>
         <field name="label_printed_at" eval="DateTime.now().strftime('%Y-%m-%d %H:%M:%S')" />
     </record>
@@ -358,7 +368,8 @@
         <field name="status">received</field>
         <field name="received_at" eval="(DateTime.now() - relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
-        <field name="received_quantity">2 bottles</field>
+        <field name="received_count">2</field>
+        <field name="packaging_type_id" ref="sol_laboratory.packaging_type_bottle" />
         <field name="condition">good</field>
     </record>
     <record id="demo_sample_lead_urgent" model="medilab.sample">
@@ -369,7 +380,8 @@
         <field name="status">received</field>
         <field name="received_at" eval="(DateTime.now() - relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
-        <field name="received_quantity">2 bottles</field>
+        <field name="received_count">2</field>
+        <field name="packaging_type_id" ref="sol_laboratory.packaging_type_bottle" />
         <field name="condition">good</field>
     </record>
     <record id="demo_sample_lead_room_booked" model="medilab.sample">
@@ -380,7 +392,8 @@
         <field name="status">testing</field>
         <field name="received_at" eval="(DateTime.now() - relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
-        <field name="received_quantity">2 bottles</field>
+        <field name="received_count">2</field>
+        <field name="packaging_type_id" ref="sol_laboratory.packaging_type_bottle" />
         <field name="condition">good</field>
     </record>
     <record id="demo_sample_lead_room_waiting" model="medilab.sample">
@@ -391,7 +404,8 @@
         <field name="status">testing</field>
         <field name="received_at" eval="(DateTime.now() - relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
-        <field name="received_quantity">2 bottles</field>
+        <field name="received_count">2</field>
+        <field name="packaging_type_id" ref="sol_laboratory.packaging_type_bottle" />
         <field name="condition">good</field>
     </record>
     <record id="demo_sample_lead_overtime" model="medilab.sample">
@@ -402,7 +416,8 @@
         <field name="status">testing</field>
         <field name="received_at" eval="(DateTime.now() - relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
-        <field name="received_quantity">2 bottles</field>
+        <field name="received_count">2</field>
+        <field name="packaging_type_id" ref="sol_laboratory.packaging_type_bottle" />
         <field name="condition">good</field>
     </record>
     <record id="demo_sample_due_date" model="medilab.sample">
@@ -413,7 +428,8 @@
         <field name="status">received</field>
         <field name="received_at" eval="(DateTime.now() - relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
-        <field name="received_quantity">2 bottles</field>
+        <field name="received_count">2</field>
+        <field name="packaging_type_id" ref="sol_laboratory.packaging_type_bottle" />
         <field name="condition">good</field>
     </record>
     <record id="demo_sample_icpoes_metals_1" model="medilab.sample">
@@ -424,7 +440,8 @@
         <field name="status">testing</field>
         <field name="received_at" eval="(DateTime.now() - relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
-        <field name="received_quantity">2 bottles</field>
+        <field name="received_count">2</field>
+        <field name="packaging_type_id" ref="sol_laboratory.packaging_type_bottle" />
         <field name="condition">good</field>
     </record>
     <record id="demo_sample_icpoes_metals_2" model="medilab.sample">
@@ -435,7 +452,8 @@
         <field name="status">testing</field>
         <field name="received_at" eval="(DateTime.now() - relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
-        <field name="received_quantity">2 bottles</field>
+        <field name="received_count">2</field>
+        <field name="packaging_type_id" ref="sol_laboratory.packaging_type_bottle" />
         <field name="condition">good</field>
     </record>
     <!-- Handed over to Chemistry and Microbiology and received by neither: its label is scanned on Medilab Mobile. -->
@@ -449,7 +467,8 @@
         <field name="status">received</field>
         <field name="received_at" eval="(DateTime.now() - relativedelta(hours=2)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
-        <field name="received_quantity">2 bottles of 500 mL</field>
+        <field name="received_count">2</field>
+        <field name="packaging_type_id" ref="sol_laboratory.packaging_type_bottle" />
         <field name="condition">good</field>
         <field name="storage_location">Fridge 1, shelf A</field>
         <field name="label_printed_at" eval="DateTime.now().strftime('%Y-%m-%d %H:%M:%S')" />
@@ -462,7 +481,8 @@
         <field name="status">testing</field>
         <field name="received_at" eval="(DateTime.now() - relativedelta(days=2)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
-        <field name="received_quantity">2 bottles</field>
+        <field name="received_count">2</field>
+        <field name="packaging_type_id" ref="sol_laboratory.packaging_type_bottle" />
         <field name="condition">good</field>
     </record>
     <record id="demo_sample_lead_overrun_next" model="medilab.sample">
@@ -473,7 +493,8 @@
         <field name="status">testing</field>
         <field name="received_at" eval="(DateTime.now() - relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
-        <field name="received_quantity">2 bottles</field>
+        <field name="received_count">2</field>
+        <field name="packaging_type_id" ref="sol_laboratory.packaging_type_bottle" />
         <field name="condition">good</field>
     </record>
     <record id="demo_sample_lead_interrupted" model="medilab.sample">
@@ -484,7 +505,8 @@
         <field name="status">testing</field>
         <field name="received_at" eval="(DateTime.now() - relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
-        <field name="received_quantity">2 bottles</field>
+        <field name="received_count">2</field>
+        <field name="packaging_type_id" ref="sol_laboratory.packaging_type_bottle" />
         <field name="condition">good</field>
     </record>
     <record id="demo_sample_lead_leave" model="medilab.sample">
@@ -495,7 +517,8 @@
         <field name="status">testing</field>
         <field name="received_at" eval="(DateTime.now() - relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
-        <field name="received_quantity">2 bottles</field>
+        <field name="received_count">2</field>
+        <field name="packaging_type_id" ref="sol_laboratory.packaging_type_bottle" />
         <field name="condition">good</field>
     </record>
     <record id="demo_sample_icpoes_metals_3" model="medilab.sample">
@@ -506,7 +529,8 @@
         <field name="status">testing</field>
         <field name="received_at" eval="(DateTime.now() - relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
-        <field name="received_quantity">2 bottles</field>
+        <field name="received_count">2</field>
+        <field name="packaging_type_id" ref="sol_laboratory.packaging_type_bottle" />
         <field name="condition">good</field>
     </record>
 
@@ -538,7 +562,8 @@
         <field name="status">received</field>
         <field name="received_at" eval="(DateTime.now() - relativedelta(hours=20)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
-        <field name="received_quantity">2 chai 1 L</field>
+        <field name="received_count">1</field>
+        <field name="packaging_type_id" ref="sol_laboratory.packaging_type_bottle" />
         <field name="condition">good</field>
         <field name="storage_location">Tủ lạnh 1, ngăn A</field>
         <field name="test_ids" eval="[Command.create({'parameter_id': ref('demo_test_parameter_ph')})]" />

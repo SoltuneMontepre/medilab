@@ -69,7 +69,7 @@ class TestDepartmentHandover(RequestCase):
     def receive(self, sample=None):
         sample = sample or self.sample
         sample.with_user(self.env.ref("sol_laboratory.person_administrator").user_id).action_receive(
-            "2 bottles of 1 L", "good"
+            2, self.env.ref("sol_laboratory.packaging_type_bottle"), "good"
         )
         return sample
 
