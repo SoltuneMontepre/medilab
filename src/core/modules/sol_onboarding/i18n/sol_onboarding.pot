@@ -1307,6 +1307,11 @@ msgid "What the run finds waits under Staged Records until you accept it."
 msgstr ""
 
 #. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__suggestion_note
+msgid "Why Suggested"
+msgstr ""
+
+#. module: sol_onboarding
 #. odoo-python
 #: code:addons/sol_onboarding/services/fetcher.py:0
 msgid "another host"
