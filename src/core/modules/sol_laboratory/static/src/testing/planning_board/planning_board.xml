@@ -293,7 +293,7 @@
                         <i class="oi" data-icon="close" aria-hidden="true"/>
                     </button>
                 </div>
-                <div class="o_plan_body">
+                <div t-att-class="{ o_plan_body: true, o_plan_body_drawer: this.detail or this.state.assigning }">
                     <t t-call="sol_laboratory.PlanningBoardQueue"/>
                     <t t-call="sol_laboratory.PlanningBoardTimeline"/>
                     <t t-call="sol_laboratory.PlanningBoardDetail"/>

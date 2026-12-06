@@ -433,7 +433,7 @@ $plan-tones: (
 .o_plan_gantt_name {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     min-width: 0;
     padding: 0.25rem 0.5rem;
     font-size: 0.8125rem;
@@ -841,6 +841,22 @@ $plan-tones: (
 
 .o_plan_assign {
     z-index: 6;
+}
+
+// On a wide window an open drawer takes a column of its own, so the timeline narrows beside it instead of hiding under it.
+@include media-breakpoint-up(xl) {
+    .o_plan_body_drawer {
+        grid-template-columns: minmax(19rem, 23rem) minmax(0, 1fr) 24rem;
+
+        .o_plan_drawer {
+            position: relative;
+            grid-row: 1;
+            grid-column: 3;
+            width: auto;
+            min-width: 0;
+            box-shadow: none;
+        }
+    }
 }
 
 .o_plan_assign_row {
