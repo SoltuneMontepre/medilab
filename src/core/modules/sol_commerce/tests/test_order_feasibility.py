@@ -71,7 +71,7 @@ class TestOrderFeasibility(OrderCase):
 
     def test_nobody_authorized_is_a_test_that_cannot_be_performed_yet(self):
         order = self.order()
-        self.env[MODEL_PARAMETER_AUTHORIZATION].search([("person_id", "=", self.chemist.id)]).unlink()
+        self.env[MODEL_PARAMETER_AUTHORIZATION].search([("parameter_id", "=", self.parameter.id)]).unlink()
 
         answers = self.answers(order)
 

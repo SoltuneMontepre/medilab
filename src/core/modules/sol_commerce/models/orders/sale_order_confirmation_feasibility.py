@@ -78,7 +78,7 @@ class SaleOrderConfirmationFeasibility(models.Model, SaleOrderConfirmationFeasib
                 self.env._(
                     "%(order)s cannot be confirmed: %(reason)s Revise the quotation with the customer.",
                     order=self.name,
-                    reason="\n".join(filter(None, (reason, causes))),
+                    reason="\n".join(text for text in (reason, causes) if isinstance(text, str) and text),
                 )
             )
         self.sudo().write({"confirmation_warning": code, "confirmation_warning_causes": causes})

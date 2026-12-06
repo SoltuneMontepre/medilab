@@ -51,7 +51,7 @@ class ParameterMethodSetup(models.Model, ParameterMethodSetupBase):
         """Close the open setup tasks of the ways that now lack nothing."""
         open_tasks = self.env[MODEL_TASK].sudo()._system_tasks_of(self, WAY_SETUP_ACTION)
         ways = self.sudo().browse(set(open_tasks.mapped("document_id")))
-        completed = ways.filtered(lambda way: way.exists() and not way._setup_gaps())
+        completed = ways.filtered(lambda way: bool(way.exists() and not way._setup_gaps()))
         open_tasks.filtered(lambda task: task.document_id in completed.ids).write(
             {"status": "done", "done_at": fields.Datetime.now()}
         )

@@ -96,7 +96,7 @@ class SaleOrderFeasibility(models.Model, SaleOrderFeasibilityBase):
     def _causes_text(self, causes):
         """The causes of Can be performed as Sales reads them, one a line; False when there are none."""
         requests = self.env[MODEL_TEST_REQUEST].sudo()
-        return "\n".join(filter(None, (requests._feasibility_cause_text(cause) for cause in causes or ()))) or False
+        return "\n".join(text for cause in causes or () if (text := requests._feasibility_cause_text(cause))) or False
 
     @api.depends("test_request_id")
     def _compute_waiting_agreement(self):

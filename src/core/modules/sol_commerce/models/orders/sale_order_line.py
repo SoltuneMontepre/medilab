@@ -298,7 +298,7 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
                 parameter.with_context(**{WAY_BY_METHOD: True})._order_refusal(sample_type)
                 for parameter in line._parameters()
             ]
-            refusals = [refusal for refusal in refusals if refusal]
+            refusals = [refusal for refusal in refusals if isinstance(refusal, str) and refusal]
             way = line.parameter_method_id.sudo().with_context(**{WAY_BY_METHOD: True})
             blocked = way and way._blocked_reason(sample_type)
             if blocked and not refusals:

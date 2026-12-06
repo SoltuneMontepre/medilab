@@ -7,6 +7,7 @@ from odoo.exceptions import UserError
 from odoo.tests import tagged
 
 from .order_case import OrderCase
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 from odoo.addons.sol_commerce.constants.settings import (
     CONFIRMATION_FEASIBILITY_PARAMETER,
     CONFIRMATION_REFUSE,
@@ -147,8 +148,9 @@ class TestOrderConfirmationFeasibility(OrderCase):
 
         seen = order.with_user(self.sales)
         self.assertEqual(seen.confirmation_warning, REASON_CANNOT_PERFORM_YET)
-        self.assertIn("Nobody in the testing department is authorized", seen.confirmation_warning_causes)
-        self.assertNotIn(self.parameter.display_name, seen.confirmation_warning_causes)
+        causes = assert_instance(seen.confirmation_warning_causes, str)
+        self.assertIn("Nobody in the testing department is authorized", causes)
+        self.assertNotIn(self.parameter.display_name, causes)
         self.assertTrue(seen.way_setup_needed)
 
     def test_a_refusal_says_what_exactly_keeps_the_laboratory_from_the_order(self):
@@ -172,15 +174,16 @@ class TestOrderConfirmationFeasibility(OrderCase):
 
         order.with_user(self.sales).action_ask_way_setup()
         self.assertFalse(order.way_setup_needed)
-        self.assertIn(self.department.display_name, order.way_setup_waiting)
+        self.assertIn(self.department.display_name, assert_instance(order.way_setup_waiting, str))
         with self.assertRaises(UserError):
             order.with_user(self.sales).action_ask_way_setup()
 
         tasks = self.env[MODEL_TASK].search([("action", "=", WAY_SETUP_ACTION), ("document_id", "=", self.pair.id)])
         self.assertEqual(len(tasks), 1)
         self.assertEqual(tasks.department_id, self.department)
-        self.assertIn("Nobody of", tasks.note)
-        self.assertIn(order.name, tasks.note)
+        note = assert_instance(tasks.note, str)
+        self.assertIn("Nobody of", note)
+        self.assertIn(order.name, note)
 
         self.env[MODEL_PARAMETER_AUTHORIZATION].create(
             {"person_id": self.chemist.id, "parameter_id": self.parameter.id}

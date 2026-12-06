@@ -11,6 +11,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TASK,
 )
 from odoo.addons.sol_laboratory.constants.tasks import WAY_SETUP_ACTION
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 from odoo.addons.sol_laboratory.tests.scheduling_case import calibrated
 
 
@@ -40,7 +41,7 @@ class TestWaySetup(MasterDataCase):
         causes = [cause for cause, _message in self.pair._setup_gaps()]
         self.assertEqual(causes, [CAUSE_NOBODY_AUTHORIZED, CAUSE_NO_DURATION])
 
-        reason = self.pair._blocked_reason(self.sample_type)
+        reason = assert_instance(self.pair._blocked_reason(self.sample_type), str)
 
         self.assertIn(self.department.display_name, reason)
         self.assertNotIn(self.pair, self.parameter._offered_ways(self.sample_type))
@@ -70,7 +71,7 @@ class TestWaySetup(MasterDataCase):
         task = self.open_tasks()
         self.assertEqual(len(task), 1)
         self.assertEqual(task.department_id, self.department)
-        self.assertIn("S00001", task.note)
+        self.assertIn("S00001", assert_instance(task.note, str))
 
         self.pair.duration_minutes = WAY_DURATION
         self.assertEqual(self.open_tasks(), task)

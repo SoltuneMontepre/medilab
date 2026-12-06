@@ -33,13 +33,13 @@ class SaleOrderFeasibilityActions(models.Model, SaleOrderFeasibilityActionsBase)
             asked = ways._setup_asked()
             order.way_setup_needed = bool(ways - asked)
             departments = format_list(self.env, asked.department_id.mapped("display_name"))
-            order.way_setup_waiting = (asked and self.env._("Waiting for %s to complete the setup.", departments)) or False
+            order.way_setup_waiting = self.env._("Waiting for %s to complete the setup.", departments) if asked else False
 
     def _ways_to_set_up(self):
         """The in-house ways of the order whose setup lacks something."""
         self.ensure_one()
         ways = self.env[MODEL_PARAMETER_METHOD].sudo().concat(*(way for _key, way, _type in self._test_items()))
-        return ways.filtered(lambda way: way._setup_gaps())
+        return ways.filtered(lambda way: bool(way._setup_gaps()))
 
     def action_ask_way_setup(self):
         """Give the departments of the ways the order cannot be performed with a task to complete their setup, once

@@ -63,6 +63,7 @@ class TestRequestFeasibility(SchedulingCase):
             }
         )
         self.offer(self.parameter, self.sample_type, way)
+        way.duration_minutes = 0
         return way, subcontractor
 
     def test_an_order_the_laboratory_can_do_by_its_date_is_yes_to_both(self):
@@ -91,6 +92,7 @@ class TestRequestFeasibility(SchedulingCase):
             {"parameter_id": self.parameter.id, "method_id": sensory.id, "department_id": self.department.id}
         )
         self.offer(self.parameter, self.sample_type, way)
+        way.duration_minutes = 0
 
         self.assertEqual(self.answers(self.check([way])), (ANSWER_NO, REASON_CANNOT_PERFORM_YET, ANSWER_UNKNOWN, False))
 

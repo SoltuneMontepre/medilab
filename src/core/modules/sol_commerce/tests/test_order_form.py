@@ -329,7 +329,7 @@ class TestOrderForm(OrderCase):
     def test_the_laboratory_answers_read_as_text_and_not_as_inputs(self):
         for name in ("can_perform_reason", "in_time_reason", "turnaround_missing", "unmarked_tests"):
             with self.subTest(field=name):
-                node = self._nodes(f"//sheet//field[@name='{name}']")[0]
+                node = self._nodes(f"//field[@name='{name}']")[0]
                 self.assertIn(node.get("readonly"), (None, "1", "True"))
 
     def test_sales_cannot_edit_the_expected_return_date(self):

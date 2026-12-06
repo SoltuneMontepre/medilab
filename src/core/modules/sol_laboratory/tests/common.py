@@ -63,7 +63,7 @@ class MasterDataCase(TransactionCase):
             )
         if not way.turnaround_days:
             way.turnaround_days = STANDARD_TURNAROUND
-        cls.set_up(way)
+        cls._set_up_way(way)
         cls.require_sampling(way.method_id, sample_type)
         return cls.env[MODEL_PARAMETER_METHOD_SAMPLE_TYPE].create(
             {
@@ -76,7 +76,7 @@ class MasterDataCase(TransactionCase):
         )
 
     @classmethod
-    def set_up(cls, way):
+    def _set_up_way(cls, way):
         """Give an in-house way what its tests need to be scheduled, unless it has it: the case's duration when no
         machine runs its method, and a person of its department authorized for its parameter."""
         if way.subcontractor_id:
