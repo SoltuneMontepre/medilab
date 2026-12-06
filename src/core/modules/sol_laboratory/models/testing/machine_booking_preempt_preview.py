@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
@@ -12,6 +12,7 @@ from odoo.addons.sol_laboratory.constants.models import (
 from odoo.addons.sol_laboratory.models.testing.machine_booking import OPEN_STATUSES
 from odoo.addons.sol_laboratory.models.testing.machine_booking_book_preview import _string
 from odoo.addons.sol_laboratory.services.notice_text import notice_datetime
+from odoo.addons.sol_laboratory.services.type_values import value_as
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_machine_booking_preempt as MachineBookingPreemptPreviewBase
@@ -39,8 +40,9 @@ class MachineBookingPreemptPreview(models.TransientModel, MachineBookingPreemptP
         now = fields.Datetime.now().replace(minute=0, second=0, microsecond=0)
         if test:
             candidates = bookings._preemptable_for(test)
-            first = min(candidates.mapped("ends_at"), default=now)
-            window_end = max(test.due_date or first, first) + PREVIEW_MARGIN
+            first = min((value_as(item.ends_at, datetime) for item in candidates if item.ends_at), default=now)
+            due = value_as(test.due_date, datetime) if test.due_date else first
+            window_end = max(due, first) + PREVIEW_MARGIN
         else:
             candidates = booking
             window_end = booking.ends_at + PREVIEW_MARGIN if booking.ends_at else now
