@@ -8958,11 +8958,6 @@ msgid "for approval and signing"
 msgstr "để duyệt và ký"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
-msgid "for the whole package"
-msgstr "cho cả gói"
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.support_page
 msgid "if you need more help."
 msgstr "nếu bạn cần hỗ trợ thêm."
