@@ -31,7 +31,7 @@ class TaskCollectionMobile(models.Model, TaskCollectionMobileBase):
         samples = self._collection_samples()
         record = self._trip_record() if self.is_collection else self.env[MODEL_HANDOVER_RECORD]
         statuses = dict(samples._fields["status"]._description_selection(self.env))
-        # What staff entered at the site, from the trip's draft record, read with full rights as its form shows it.
+        # What staff entered at the site, from the trip's record, read with full rights as its form shows it.
         entered = {line.sample_id.id: line for line in record.sudo().sample_ids}
         detail["samples"] = [
             {
@@ -40,17 +40,19 @@ class TaskCollectionMobile(models.Model, TaskCollectionMobileBase):
                 "sampling_location": sample.sampling_location_id.display_name or "",
                 "status": sample.status,
                 "status_label": statuses.get(sample.status or "", ""),
-                "recorded": sample.id in entered,
+                "recorded": bool(sample.id in entered and entered[sample.id].condition),
                 "missing_count": sample.missing_count,
             }
             for sample in samples
         ]
         detail["handover_record_id"] = record.id or None
+        detail["handover_record_signed"] = record.sudo().status == "signed"
         return detail
 
     def _mobile_actions(self):
         actions = super()._mobile_actions()
         actions["arrive"] = self.can_confirm_arrival
-        # Samples a signed record lists are received by their arrival, not left collecting by a finished task.
-        actions["done"] = actions["done"] and not self.awaits_arrival
+        actions["fail"] = self.can_fail_collection
+        # A trip ends on its samples' arrival or as a failed collection, never by hand.
+        actions["done"] = actions["done"] and not self.is_collection
         return actions

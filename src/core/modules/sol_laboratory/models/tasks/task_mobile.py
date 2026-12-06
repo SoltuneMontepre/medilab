@@ -76,10 +76,17 @@ class TaskMobile(models.Model, TaskMobileBase):
             "finished_week_count": day["finished_week_count"],
             "claimable_count": day["claimable_count"],
             **{
-                name: self.browse([task["id"] for task in day[name]])._mobile_values()
+                name: self.browse([task["id"] for task in day[name]])._mobile_day_values()
                 for name in ("next_up", "planned_today", "claimable")
             },
         }
+
+    def _mobile_day_values(self):
+        """The tasks as the day lists them: each with the actions its own screen offers, so the day offers no other."""
+        return [
+            {**values, "actions": task._mobile_actions()}
+            for task, values in zip(self, self._mobile_values(), strict=True)
+        ]
 
     def _mobile_values(self):
         """The tasks as Medilab Mobile lists them. The department's and the assignee's names are read with full
@@ -136,6 +143,7 @@ class TaskMobile(models.Model, TaskMobileBase):
             **task._mobile_values()[0],
             "note": task.note or "",
             "reassign_reason": task.reassign_reason or "",
+            "cancel_reason": task.cancel_reason or "",
             "assigned_by": task.sudo().assigned_by_id.name or "",
             "steps": [
                 {

@@ -9788,3 +9788,26 @@ msgstr "<span class=\"d-none\" data-select-search=\"\">Tìm loại mẫu</span>"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.account_security_layout
 msgid "<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>Settings"
 msgstr "<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>Cài đặt"
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_stage__failed
+#: model:mail.message.subtype,name:sol_commerce.event_collection_failed
+msgid "Collection failed"
+msgstr "Lấy mẫu thất bại"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_failure_reason
+msgid "Failure Reason"
+msgstr "Lý do lấy mẫu thất bại"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/task_collection_failure.py:0
+msgid ""
+"The collection of %(order)s failed: %(reason)s. Arrange another collection."
+msgstr "Lấy mẫu cho %(order)s thất bại: %(reason)s. Hãy sắp xếp lần lấy mẫu khác."
+
+#. module: sol_commerce
+#: model:mail.message.subtype,description:sol_commerce.event_collection_failed
+msgid "The customer handed no samples over on a collection trip"
+msgstr "Khách hàng không giao mẫu nào trong chuyến lấy mẫu"

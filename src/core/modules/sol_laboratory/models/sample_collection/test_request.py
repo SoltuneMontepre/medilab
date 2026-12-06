@@ -61,6 +61,7 @@ class TestRequest(models.Model, TestRequestBase):
         "action_open_collection_tasks",
         "action_start_collection",
         "action_open_collection_arrival",
+        "action_open_collection_failure",
         "action_open_trip_record",
     )
 

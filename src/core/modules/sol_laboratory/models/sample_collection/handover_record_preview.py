@@ -57,7 +57,7 @@ class HandoverRecordPreview(models.Model, HandoverRecordPreviewBase):
                     line.condition,
                     line.condition_note,
                 ]
-                for line in record.sample_ids.sorted("id")
+                for line in record.sample_ids.filtered("condition").sorted("id")
             ],
         ]
 
@@ -74,7 +74,7 @@ class HandoverRecordPreview(models.Model, HandoverRecordPreviewBase):
         self.check_access("read")
         if self.status != "draft":
             raise UserError(self.env._("Handover record %s is signed; open its PDF instead.", self.code))
-        if not self.sample_ids:
+        if not self.sample_ids.filtered("condition"):
             raise UserError(self.env._("Add the samples to handover record %s before showing it.", self.code))
         if token is not None:
             self._check_shown(token)
