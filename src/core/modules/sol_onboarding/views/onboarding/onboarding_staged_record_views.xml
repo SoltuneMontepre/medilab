@@ -204,6 +204,7 @@
                         </group>
                         <group>
                             <field name="suggested_by" readonly="1" />
+                            <field name="suggestion_note" readonly="1" />
                             <field name="scope_line_complete" />
                         </group>
                     </group>

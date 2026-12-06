@@ -53,6 +53,8 @@ class OnboardingStagedRecordScopeLine(models.Model, OnboardingStagedRecordScopeL
         extra_sample_type_ids = fields.Many2many(MODEL_SAMPLE_TYPE, string="Sample Types")
         # Where the suggestions of a scope line come from: the rules or the AI.
         suggested_by = fields.Selection([(SUGGESTED_RULES, "Rules"), (SUGGESTED_AI, "AI")], string="Suggested By")
+        # What the rules did, or why the AI chose, to suggest the parameters of a scope line.
+        suggestion_note = fields.Char(string="Why Suggested")
         # Method code of a scope line.
         line_method = fields.Char(string="Method", compute="_compute_scope_line")
         # Name of the staged sample type of a scope line's material, to review or accepted.
