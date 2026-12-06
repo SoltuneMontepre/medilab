@@ -253,6 +253,49 @@
                 <div class="alert alert-warning" role="alert" invisible="not reorder_note" groups="base.group_user">
                     <field name="reorder_note" nolabel="1" readonly="1" />
                 </div>
+                <!-- What keeps the laboratory from performing the order or finishing it in time, and what Sales can do;
+                     it names no machine, test, tester or time. -->
+                <div
+                    class="o_medilab_priority_card o_medilab_feasibility_card"
+                    role="alert"
+                    groups="base.group_user"
+                    invisible="not can_perform_reason and not (in_time_reason and not priority_outcome) and not confirmation_warning"
+                >
+                    <span class="o_medilab_priority_card_icon o_medilab_tone_warning">
+                        <i class="oi" data-icon="warning" title="Warning" aria-hidden="true" />
+                    </span>
+                    <div class="o_medilab_priority_card_body">
+                        <div class="o_medilab_priority_card_title" invisible="not confirmation_warning">
+                            Confirmed although the laboratory answered:
+                            <field name="confirmation_warning" class="d-inline" readonly="1" />
+                        </div>
+                        <field name="can_perform_reason" class="o_medilab_priority_card_sentence fw-semibold" invisible="not can_perform_reason or can_perform_causes" />
+                        <field name="can_perform_causes" class="o_medilab_feasibility_causes fw-semibold" invisible="not can_perform_causes" />
+                        <field name="confirmation_warning_causes" class="o_medilab_feasibility_causes" invisible="not confirmation_warning_causes" />
+                        <field name="in_time_reason" class="o_medilab_priority_card_sentence" invisible="not in_time_reason or priority_outcome" />
+                        <field name="way_setup_waiting" class="o_medilab_feasibility_waiting" invisible="not way_setup_waiting" />
+                        <field name="way_setup_needed" invisible="1" />
+                    </div>
+                    <div class="o_medilab_priority_card_actions">
+                        <button name="action_ask_way_setup" type="object" string="Ask the head of department" class="btn-primary btn-sm" invisible="not way_setup_needed" />
+                        <button name="action_check_feasibility_again" type="object" string="Check again" class="btn-secondary btn-sm" invisible="not confirmation_warning" />
+                        <button
+                            name="action_revise_quotation"
+                            type="object"
+                            string="Revise quotation"
+                            class="btn-secondary btn-sm"
+                            invisible="order_status != 'claimed' or not quotation_follow_up or state != 'sent'"
+                        />
+                        <button
+                            name="action_change_committed_date"
+                            type="object"
+                            string="Change return date"
+                            class="btn-secondary btn-sm"
+                            invisible="order_status != 'confirmed' or not test_request_id or confirmation_warning not in ('not_before_date', 'date_passed')"
+                            groups="sol_laboratory.group_permission_committed_date_change_create_all"
+                        />
+                    </div>
+                </div>
             </xpath>
             <!-- Each status says what it is about. -->
             <xpath expr="//div[hasclass('oe_title')]" position="inside">
@@ -429,15 +472,13 @@
                     No standard turnaround yet: <field name="turnaround_missing" class="d-inline" />
                 </div>
                 <field name="committed_date" readonly="1" />
-                <!-- The laboratory's answers, with what to do when one is not yes; they name no machine, test, tester or
-                     time. -->
+                <!-- The laboratory's answers; the banner above the sheet says why and what to do when one is not yes. -->
                 <div class="o_medilab_answers" colspan="2" groups="base.group_user" invisible="not can_perform and not in_time">
                     <div class="o_medilab_answer" invisible="not can_perform">
                         <div class="o_medilab_answer_line">
                             <label for="can_perform" class="o_medilab_answer_label" />
                             <field name="can_perform" widget="badge" decoration-success="can_perform == 'yes'" decoration-danger="can_perform == 'no'" decoration-warning="can_perform == 'unknown'" />
                         </div>
-                        <field name="can_perform_reason" class="o_medilab_answer_reason" groups="base.group_user" invisible="not can_perform_reason" />
                     </div>
                     <div class="o_medilab_answer" invisible="not in_time">
                         <div class="o_medilab_answer_line">
@@ -445,7 +486,6 @@
                             <field name="in_time" widget="badge" decoration-success="in_time == 'yes'" decoration-danger="in_time == 'no'" decoration-warning="in_time == 'unknown'" invisible="priority_outcome and in_time == 'no' and priority_impact != 'infeasible'" />
                             <span class="badge rounded-pill text-bg-warning" invisible="not priority_outcome or in_time != 'no' or priority_impact == 'infeasible'">Requires priority</span>
                         </div>
-                        <field name="in_time_reason" class="o_medilab_answer_reason" groups="base.group_user" invisible="not in_time_reason or priority_outcome" />
                     </div>
                 </div>
                 <field name="expected_collection_date" readonly="collection_locked" invisible="collection_locked and not expected_collection_date" options="{'min_date': 'today'}" />
@@ -455,9 +495,6 @@
                 </div>
                 <div class="text-warning" colspan="2" groups="base.group_user" invisible="not waiting_agreement_count">
                     <field name="waiting_agreement_count" class="d-inline" /> tests wait for the customer's agreement to a later date; they would finish on <field name="waiting_agreement_day" class="d-inline" />.
-                </div>
-                <div class="text-warning" colspan="2" groups="base.group_user" invisible="not confirmation_warning">
-                    Confirmed although the laboratory answered: <field name="confirmation_warning" class="d-inline" readonly="1" />
                 </div>
             </xpath>
             <!-- The order's one tax is chosen above the totals it decides. -->
@@ -683,6 +720,57 @@
                 <attribute name="invisible">1</attribute>
             </xpath>
             <xpath expr="//page[@name='order_lines']" position="after">
+                <page string="Request Details" name="request_details">
+                    <group>
+                        <group string="On the Report">
+                            <field name="report_party_name" string="Name" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="report_party_address" string="Address" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="report_party_vat" string="Tax ID" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="report_party_contact" string="Contact" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="report_party_phone" string="Phone" widget="phone" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="report_party_email" string="E-mail" widget="email" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                        </group>
+                        <group string="On the Invoice">
+                            <field name="invoice_party_name" string="Name" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="invoice_party_address" string="Address" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="invoice_party_vat" string="Tax ID" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="invoice_party_contact" string="Contact" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="invoice_party_phone" string="Phone" widget="phone" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="invoice_party_email" string="E-mail" widget="email" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                        </group>
+                    </group>
+                    <group string="Customer Request">
+                        <group>
+                            <field name="requested_date" readonly="1" />
+                            <field name="testing_speed" readonly="1" />
+                            <field name="testing_speed_note" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="testing_fields" readonly="1" />
+                            <field name="purpose" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="return_untested" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="return_note" invisible="not return_untested" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                        </group>
+                        <group>
+                            <field name="report_language" required="1" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="delivery_method" required="1" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="delivery_address" invisible="delivery_method == 'in_person'" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="printed_copies" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="customer_note" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                        </group>
+                    </group>
+                    <separator string="Samples" />
+                    <field name="sample_ids" readonly="order_status in ('confirmed', 'completed', 'cancelled')">
+                        <list editable="bottom" create="false" delete="false">
+                            <field name="sample_type_id" readonly="1" />
+                            <field name="tested_summary" />
+                            <field name="name_vi" />
+                            <field name="name_en" />
+                            <field name="amount_vi" />
+                            <field name="amount_en" />
+                            <field name="regulation_id" readonly="1" />
+                            <field name="retention" />
+                        </list>
+                    </field>
+                </page>
                 <page string="Sample Collection" name="sample_collection" invisible="not collection_stage">
                     <group>
                         <group>

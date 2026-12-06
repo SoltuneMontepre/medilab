@@ -6054,8 +6054,7 @@ msgid ""
 "Priority accepted with the Head of Laboratory's approval. The confirmed "
 "return date is %s."
 msgstr ""
-"Đã chấp nhận ưu tiên với sự phê duyệt của Trưởng Phòng Thí Nghiệm. Ngày trả "
-"kết quả đã xác nhận là %s."
+"Trưởng phòng thí nghiệm đã duyệt ưu tiên. Ngày trả kết quả xác nhận là %s."
 
 #. module: sol_commerce
 #. odoo-python
@@ -9561,3 +9560,68 @@ msgstr "Chờ khách nhận"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Your payment has been submitted and is awaiting verification."
 msgstr "Khoản thanh toán của bạn đã được gửi và đang chờ xác minh."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Warning"
+msgstr "Cảnh báo"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Ask the head of department"
+msgstr "Hỏi trưởng bộ phận"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Check again"
+msgstr "Kiểm tra lại"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_feasibility_actions.py:0
+msgid "Nothing of %s is left to ask: its ways are set up or their setup is asked."
+msgstr "%s không còn gì để hỏi: các cách thử đã được thiết lập hoặc đã được yêu cầu thiết lập."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_feasibility_actions.py:0
+msgid "Asked %s to complete the setup of the order's tests."
+msgstr "Đã yêu cầu %s hoàn thiện thiết lập các phép thử của đơn hàng."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_feasibility_actions.py:0
+msgid "The head of department has a task to complete the setup."
+msgstr "Trưởng bộ phận đã có công việc hoàn thiện thiết lập."
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__can_perform_causes
+msgid "Can Perform Causes"
+msgstr "Nguyên Nhân Chưa Làm Được"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__confirmation_warning_causes
+msgid "Confirmation Warning Causes"
+msgstr "Nguyên Nhân Khi Xác Nhận"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__way_setup_needed
+msgid "Way Setup Needed"
+msgstr "Cần Thiết Lập Cách Thử"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_line.py:0
+msgid "%(way)s cannot be chosen on %(sample_type)s: %(reason)s"
+msgstr "Không thể chọn %(way)s cho %(sample_type)s: %(reason)s"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_feasibility_actions.py:0
+msgid "Waiting for %s to complete the setup."
+msgstr "Đang chờ %s hoàn thiện thiết lập."
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__way_setup_waiting
+msgid "Way Setup Waiting"
+msgstr "Đang Chờ Thiết Lập Cách Thử"

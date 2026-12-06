@@ -20,9 +20,35 @@ class SaleOrderRequestDetails(models.Model, SaleOrderRequestDetailsBase):
     if not TYPE_CHECKING:
         # The party the test report names, with its address, tax ID, contact, phone and e-mail.
         report_party_id = fields.Many2one(MODEL_REQUEST_PARTY, string="On the Report", copy=False, ondelete="restrict")
+        report_party_name = fields.Char(related="report_party_id.name", readonly=False, string="Report Party Name")
+        report_party_address = fields.Text(
+            related="report_party_id.address", readonly=False, string="Report Party Address"
+        )
+        report_party_vat = fields.Char(related="report_party_id.vat", readonly=False, string="Report Party Tax ID")
+        report_party_contact = fields.Char(
+            related="report_party_id.contact_name", readonly=False, string="Report Party Contact"
+        )
+        report_party_phone = fields.Char(related="report_party_id.phone", readonly=False, string="Report Party Phone")
+        report_party_email = fields.Char(related="report_party_id.email", readonly=False, string="Report Party E-mail")
         # The party invoiced, with the same details; changed apart from the party on the report.
         invoice_party_id = fields.Many2one(
             MODEL_REQUEST_PARTY, string="On the Invoice", copy=False, ondelete="restrict"
+        )
+        invoice_party_name = fields.Char(related="invoice_party_id.name", readonly=False, string="Invoice Party Name")
+        invoice_party_address = fields.Text(
+            related="invoice_party_id.address", readonly=False, string="Invoice Party Address"
+        )
+        invoice_party_vat = fields.Char(related="invoice_party_id.vat", readonly=False, string="Invoice Party Tax ID")
+        invoice_party_contact = fields.Char(
+            related="invoice_party_id.contact_name", readonly=False, string="Invoice Party Contact"
+        )
+        invoice_party_phone = fields.Char(related="invoice_party_id.phone", readonly=False, string="Invoice Party Phone")
+        invoice_party_email = fields.Char(
+            related="invoice_party_id.email", readonly=False, string="Invoice Party E-mail"
+        )
+        # Whether the order is tested as standard or priority, from the priority decision.
+        testing_speed = fields.Selection(
+            [("standard", "Standard"), ("priority", "Priority")], compute="_compute_testing_speed"
         )
         # What the customer says about the testing speed, such as why the results are needed early.
         testing_speed_note = fields.Text(string="Testing Speed Note")
@@ -51,14 +77,36 @@ class SaleOrderRequestDetails(models.Model, SaleOrderRequestDetailsBase):
         # The testing fields of the ordered parameters' ways of testing, such as Hóa and Sinh.
         testing_fields = fields.Char(compute="_compute_testing_fields")
 
+    @api.depends("priority")
+    def _compute_testing_speed(self):
+        for order in self:
+            order.testing_speed = "priority" if order.priority else "standard"
+
     @api.depends("order_line.parameter_method_id.method_id.field_id")
     def _compute_testing_fields(self):
         for order in self:
             fields_ = order.order_line._way_lines().parameter_method_id.method_id.field_id
             order.testing_fields = format_list(self.env, fields_.sorted("name").mapped("name")) or False
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        orders = super().create(vals_list)
+        orders._ensure_request_parties()
+        for order in orders.filtered(lambda order: order.state == "draft"):
+            order._assign_samples()
+        return orders
+
+    def write(self, vals):
+        res = super().write(vals)
+        if "customer_id" in vals or "partner_id" in vals:
+            self._ensure_request_parties()
+        if "order_line" in vals:
+            for order in self.filtered(lambda order: order.state == "draft"):
+                order._assign_samples()
+        return res
+
     def action_send_quotation(self):
-        # The dialog shows the parties and the samples the quotation is sent with, so they exist before it opens.
+        # Ensure the parties and samples exist before validating or sending the quotation.
         self.check_access("write")
         self._ensure_request_parties()
         if self.env.context.get(QUOTATION_DIALOG):

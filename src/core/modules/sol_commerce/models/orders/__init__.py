@@ -17,7 +17,6 @@ from . import (
     quotation_report,
     quotation_sampling,
     quotation_send,
-    quotation_send_details,
     quotation_task,
     quotation_template,
     res_company,
