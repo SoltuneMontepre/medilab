@@ -1,14 +1,5 @@
-.o-dropdown--menu:is(.lh-base, :has(> .o_menu_item)) .dropdown-item:not(input):not(textarea):not(select),
-.o-autocomplete--dropdown-menu .dropdown-item:not(.modal [name="sample_type_id"] .dropdown-item),
-.o_select_menu_menu .o_select_menu_item {
+.o-dropdown--menu:is(.lh-base, :has(> .o_menu_item)) .dropdown-item:not(input):not(textarea):not(select) {
     @include ml-outlined-menu-item;
-
-    &.ui-state-active {
-        @include ml-related-action-highlight;
-        border-width: 1px !important;
-        border-style: solid !important;
-        color: $ml-text !important;
-    }
 
     > .text-truncate {
         min-width: 0;
