@@ -387,12 +387,8 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_list
-msgid "<i class=\"oi me-1\" data-icon=\"delete\" aria-hidden=\"true\"/>Remove"
-msgstr ""
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
-msgid "<i class=\"oi me-1\" data-icon=\"delete\" aria-hidden=\"true\"/>Remove the logo"
+msgid "<i class=\"oi me-1\" data-icon=\"delete\" aria-hidden=\"true\"/>Remove"
 msgstr ""
 
 #. module: sol_commerce
@@ -569,13 +565,6 @@ msgstr ""
 msgid ""
 "<i class=\"oi\" data-icon=\"format_quote\" title=\"Note from the Head of "
 "Laboratory\" aria-hidden=\"true\"/>"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
-msgid ""
-"<small class=\"form-text text-muted d-block mb-2\">PNG or JPEG, up to 2 "
-"MB.</small>"
 msgstr ""
 
 #. module: sol_commerce
@@ -5271,6 +5260,11 @@ msgid "PDF"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
+msgid "PNG or JPEG, up to 2 MB."
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_service_package_line__package_id
 msgid "Package"
 msgstr ""
@@ -7201,6 +7195,7 @@ msgid "Samples: %s"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_address_footer
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_approval_thresholds_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_template_save_form
 msgid "Save"
@@ -7658,7 +7653,6 @@ msgid "Tax Totals"
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
 #: model_terms:ir.ui.view,arch_db:sol_commerce.signup_customer_fields
 msgid "Tax code"
 msgstr ""

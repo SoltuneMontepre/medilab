@@ -22,6 +22,12 @@ The lab head keeps the list of parameters each person may test, signs reports an
 
 - Reads the testing statistics of every department.
 
+## Onboarding
+
+- Starts, cancels and reviews collection runs, and accepts, edits, rejects and reopens staged records.
+- Creates and edits the accreditation certificates, testing fields, testing methods, sample types, test parameters and ways of testing that accepting changes, and creates the scope lines it adds to a certificate, but does not archive or delete them.
+- Never sees the sources.
+
 ## Related documents
 
 - [Security](../readme.md)

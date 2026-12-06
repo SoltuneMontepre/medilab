@@ -32,6 +32,7 @@ dev = [
     "freezegun>=1.2.1",
     "lxml-stubs>=0.5.1",
     "openapi-spec-validator==0.9.0",
+    "pdfminer.six==20221105",
     "polib==1.1.1",
     "psycopg2-binary==2.9.9",
     "pylint-odoo>=10.0.12",

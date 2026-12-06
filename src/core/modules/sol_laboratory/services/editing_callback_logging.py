@@ -47,9 +47,16 @@ def _references_callback(record):
     return any(_may_reference_callback(text) for text in texts)
 
 
+def _from_test_module(name):
+    # The test runner logs a failure under its test's module, which Odoo imports only when it runs tests.
+    return name.startswith("odoo.addons.") and ".tests." in name + "."
+
+
 class EditingCallbackFilter(logging.Filter):
     def filter(self, record):
         name = record.name or ""
+        if _from_test_module(name):
+            return super().filter(record)
         transport = any(name == prefix or name.startswith(prefix + ".") for prefix in ("odoo.http", *NETWORK_LOGGERS))
         callback = (
             transport and request and request.httprequest.path.startswith(CALLBACK_PREFIX)

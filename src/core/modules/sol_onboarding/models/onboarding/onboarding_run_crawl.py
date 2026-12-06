@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 
 from odoo import api, models
 
+from odoo.addons.sol_laboratory.constants.models import MODEL_SCHEDULED_JOB
 from odoo.addons.sol_onboarding.constants.models import (
     MODEL_ONBOARDING_RUN,
     MODEL_ONBOARDING_SNAPSHOT,
@@ -10,16 +11,19 @@ from odoo.addons.sol_onboarding.constants.models import (
     MODEL_ONBOARDING_STAGED_RECORD,
 )
 from odoo.addons.sol_onboarding.constants.onboarding import (
+    CRAWL_JOB,
     ITEM_DONE,
     ITEM_FAILED,
     ITEMS_OPEN,
+    KIND_SCOPE_LINE,
     RUN_DONE,
     RUN_FAILED,
     RUN_RUNNING,
+    STAGED_TO_REVIEW,
 )
 from odoo.addons.sol_onboarding.services.adapters.base import Parsed
 from odoo.addons.sol_onboarding.services.adapters.registry import adapter_for
-from odoo.addons.sol_onboarding.services.fetcher import Fetcher, PageSkipped
+from odoo.addons.sol_onboarding.services.fetcher import Fetcher, PageSkipped, PageUnavailable
 from odoo.addons.sol_onboarding.services.parsing import pdf_text
 
 if TYPE_CHECKING:
@@ -61,7 +65,14 @@ class OnboardingRunCrawl(models.Model, OnboardingRunCrawlBase):
         elif not source.enabled:
             raise PageSkipped(self.env._("source turned off"))
         else:
-            fetched = Fetcher(source, f"run:{self.id}").fetch(item.item_key.partition(":")[2])
+            try:
+                fetched = Fetcher(source, f"run:{self.id}").fetch(item.item_key.partition(":")[2])
+            except PageUnavailable:
+                if not self._checks_scope_file(item):
+                    raise
+                # The file is read; retrying would only delay the end of the run for a check.
+                item.payload = {**payload, "unreachable": True}
+                return
         snapshot = self.env[MODEL_ONBOARDING_SNAPSHOT]._keep(self, source, fetched)
         if fetched.content_type == "pdf" and not pdf_text(fetched.body):
             raise PageSkipped(self.env._("PDF without text"))
@@ -74,10 +85,46 @@ class OnboardingRunCrawl(models.Model, OnboardingRunCrawlBase):
         self.invalidate_recordset(["state"])
         if self.state != RUN_RUNNING:
             return
-        self.env[MODEL_ONBOARDING_STAGED_RECORD]._stage(snapshot, parsed.records)
+        staged = self.env[MODEL_ONBOARDING_STAGED_RECORD]._stage(snapshot, parsed.records)
+        if staged._ai_lines() and staged._ai_key():
+            # Claude refines the scope lines in an item of its own, so the page's records are committed first and no
+            # lock is held while it answers.
+            self.env[MODEL_SCHEDULED_JOB].queue(
+                CRAWL_JOB, f"{self.id}:ai:{snapshot.id}", document=self, payload={"ai": snapshot.id}
+            )
         dropped = sum(not self._queue_page(source, link, payload["sector"]) for link in parsed.links)
         if dropped:
             item.payload = {**payload, "dropped": dropped}
+
+    def _refine_page(self, item):
+        """Have Claude refine the scope lines still to review that a page of the run staged. The calls hold no lock;
+        the run's row is locked only to apply the answers, so a cancel meanwhile is seen and nothing is applied."""
+        self.invalidate_recordset(["state"])
+        if not self or self.state != RUN_RUNNING:
+            return
+        lines = (
+            self.env[MODEL_ONBOARDING_STAGED_RECORD]
+            .sudo()
+            .search(
+                [
+                    ("snapshot_id", "=", item.payload["ai"]),
+                    ("kind", "=", KIND_SCOPE_LINE),
+                    ("state", "=", STAGED_TO_REVIEW),
+                ],
+                order="id",
+            )
+            ._ai_lines()
+        )
+        if not lines or not lines._ai_key():
+            return
+        answers, reason = lines._ask_ai()
+        # As for a page: a cancel committed during the calls makes the lock raise, and the retry sees it.
+        self.lock_for_update(allow_referencing=True)
+        self.invalidate_recordset(["state"])
+        if self.state != RUN_RUNNING:
+            return
+        if notes := lines._apply_ai(answers, reason):
+            item.payload = {**item.payload, **notes}
 
     @api.model
     def _finish_settled(self):
@@ -86,6 +133,11 @@ class OnboardingRunCrawl(models.Model, OnboardingRunCrawlBase):
             statuses = set(run._crawl_items().mapped("status"))
             if not statuses & set(ITEMS_OPEN):
                 run._finish(RUN_FAILED if ITEM_FAILED in statuses else RUN_DONE)
+
+    def _checks_scope_file(self, item) -> bool:
+        """Whether the item is a page of the run's organisation, fetched to check the run's scope file against."""
+        payload = _payload(item)
+        return bool(self.scope_file) and not payload.get("upload") and payload.get("sector") is None
 
     def _report(self):
         """The counts and the log of the run, from its items and what it kept, in the context's language."""
@@ -96,14 +148,24 @@ class OnboardingRunCrawl(models.Model, OnboardingRunCrawlBase):
         for item in items:
             address = (item.item_key or "").partition(":")[2]
             payload = _payload(item)
-            if item.status == ITEM_FAILED:
+            if "unreachable" in payload:
+                lines.append(
+                    self.env._(
+                        "%s: the source could not be reached; the scope file was not checked against it.", address
+                    )
+                )
+            elif item.status == ITEM_FAILED:
                 lines.append(self.env._("failed %(address)s: %(error)s", address=address, error=_error(item)))
             elif "skipped" in payload:
                 lines.append(self.env._("skipped %(address)s: %(reason)s", address=address, reason=payload["skipped"]))
             elif item.status == ITEM_DONE and payload.get("upload"):
                 lines.append(self.env._("read the uploaded file %s", address))
-            elif item.status == ITEM_DONE:
+            elif item.status == ITEM_DONE and "ai" not in payload:
                 lines.append(self.env._("fetched %s", address))
+            if "ai_lines" in payload:
+                lines.append(self.env._("AI suggestions: %s scope lines", payload["ai_lines"]))
+            if "ai_unavailable" in payload:
+                lines.append(self.env._("AI suggestions unavailable: %s", payload["ai_unavailable"]))
             if dropped := payload.get("dropped"):
                 lines.append(self.env._("%s pages not queued: page limit", dropped))
         kinds = Counter(run.staged_record_ids.mapped("kind"))
@@ -118,7 +180,6 @@ class OnboardingRunCrawl(models.Model, OnboardingRunCrawlBase):
                 )
             )
         return {
-            "page_count": len(run.snapshot_ids),
             "skipped_count": len(items.filtered(lambda item: "skipped" in _payload(item))),
             "staged_count": len(run.staged_record_ids),
             "log": "\n".join(lines),

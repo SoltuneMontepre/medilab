@@ -45,12 +45,12 @@
                 <button type="button" class="o_ops_gantt_name" t-on-click="() => this.select('machine', row.machine.id)">
                     <span class="o_ops_gantt_title">
                         <span t-attf-class="o_ops_dot o_ops_tone_{{row.machine.tone}}"/>
-                        <strong class="text-truncate" t-att-title="row.machine.name" t-out="row.machine.name"/>
+                        <strong class="o_ops_clamp" t-att-title="row.machine.name" t-out="row.machine.name"/>
                         <i t-if="row.machine.used and this.personal" class="oi o_ops_mine" data-icon="person" title="You have runs on it" aria-label="You have runs on it"/>
                     </span>
                     <small class="text-truncate">
                         <span t-attf-class="o_ops_state o_ops_text_{{row.machine.tone}}" t-out="row.machine.stateLabel"/>
-                        <t t-if="row.machine.status"> · <t t-out="row.machine.status"/></t>
+                        <t t-if="row.machine.detail"> · <t t-out="row.machine.detail"/></t>
                     </small>
                 </button>
                 <div t-att-class="{ o_ops_gantt_track: true, o_ops_gantt_blocked: row.unusable }" t-att-style="'height: ' + row.height + 'px'">

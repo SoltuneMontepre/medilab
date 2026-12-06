@@ -2,7 +2,7 @@
 <templates xml:space="preserve">
 
     <t t-name="sol_laboratory.ScheduleDiff">
-        <section class="o_schedule_diff mb-3" t-if="this.data and this.data.moves.length" aria-label="Schedule before and after">
+        <section class="o_schedule_diff my-3" t-if="this.data and this.data.moves.length" aria-label="Schedule before and after">
             <t t-set="headline" t-value="this.headline"/>
             <div class="o_schedule_diff_summary d-flex flex-wrap align-items-center gap-2">
                 <span class="o_schedule_diff_headline d-flex align-items-center gap-1" t-att-class="'text-' + headline.tone + '-emphasis'">
@@ -35,7 +35,7 @@
                     </div>
                 </div>
                 <div t-foreach="this.rows" t-as="row" t-key="row.id" class="o_schedule_diff_row">
-                    <div class="o_schedule_diff_label text-truncate" t-att-title="row.name" t-out="row.name"/>
+                    <div class="o_schedule_diff_label" t-out="row.name"/>
                     <div class="o_schedule_diff_lane" t-att-style="this.rowStyle(row)">
                         <span t-foreach="this.ticks" t-as="tick" t-key="tick.key" class="o_schedule_diff_gridline"
                               t-att-style="'left: ' + tick.left + '%'"/>

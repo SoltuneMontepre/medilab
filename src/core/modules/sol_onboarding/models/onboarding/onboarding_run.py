@@ -1,3 +1,4 @@
+from collections import defaultdict
 from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
@@ -90,8 +91,6 @@ class OnboardingRun(models.Model, OnboardingRunBase):
         started_at = fields.Datetime(string="Started At", copy=False)
         # Time the run ended.
         ended_at = fields.Datetime(string="Ended At", copy=False)
-        # Pages the run fetched.
-        page_count = fields.Integer(string="Pages Fetched", default=0, copy=False)
         # Pages the run skipped, for robots.txt, another host, not HTTPS, too many redirects, a refused content type or size, a
         # PDF without text, or the source turned off; pages over the page limit are logged, not counted.
         skipped_count = fields.Integer(string="Pages Skipped", default=0, copy=False)
@@ -103,6 +102,28 @@ class OnboardingRun(models.Model, OnboardingRunBase):
         staged_record_ids = fields.One2many(MODEL_ONBOARDING_STAGED_RECORD, "run_id", string="Staged Records")
         # One line per page: fetched, skipped with its reason, or failed with its error.
         log = fields.Text(string="Collection Log", copy=False)
+        # The pages fetched and the records staged so far per kind, as {"pages": 2, "kinds": [["Certificate", 1], ...]};
+        # kinds follow the staged record's kind order and leave out the ones with no record.
+        progress = fields.Json(string="Progress", compute="_compute_progress")
+
+    @api.depends("snapshot_ids", "staged_record_ids.kind")
+    def _compute_progress(self):
+        ids = self.filtered("id").ids
+        staged = self.env[MODEL_ONBOARDING_STAGED_RECORD].sudo()
+        snapshots = self.env[MODEL_ONBOARDING_SNAPSHOT].sudo()
+        pages = {
+            run.id: count for run, count in snapshots._read_group([("run_id", "in", ids)], ["run_id"], ["__count"])
+        }
+        counts = defaultdict(dict)
+        for run, kind, count in staged._read_group([("run_id", "in", ids)], ["run_id", "kind"], ["__count"]):
+            counts[run.id][kind] = count
+        labels = staged._fields["kind"]._description_selection(self.env)
+        for run in self:
+            kinds = counts[run.id]
+            run.progress = {
+                "pages": pages.get(run.id, 0),
+                "kinds": [[label, kinds[kind]] for kind, label in labels if kind in kinds],
+            }
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -132,10 +153,11 @@ class OnboardingRun(models.Model, OnboardingRunBase):
             run.write({"state": RUN_RUNNING, "started_at": fields.Datetime.now(), "requested_by_id": self.env.user.id})
             # The index refuses a second running run that slipped past the check above.
             run.flush_recordset()
-            for source in sources:
-                run._queue_first_pages(source)
+            # The file goes first, so its records are staged without waiting on the source.
             if run.scope_file:
                 run._queue_scope_file()
+            for source in sources:
+                run._queue_first_pages(source)
             if not run._crawl_items():
                 run._finish(RUN_DONE)
         self.env.ref("sol_onboarding.ir_cron_onboarding_crawl").sudo()._trigger()

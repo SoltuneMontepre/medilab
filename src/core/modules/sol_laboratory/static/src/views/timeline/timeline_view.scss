@@ -45,6 +45,7 @@
         border-right: 1px solid $border-color;
         font-weight: 600;
         color: $o-gray-700;
+        overflow-wrap: anywhere;
     }
 
     .o_timeline_tick {
@@ -89,6 +90,8 @@
     }
 
     .o_timeline_item_subtitle {
+        // On a narrow bar the subtitle gives its room to the name.
+        flex-shrink: 1000;
         margin-left: 0.4rem;
         font-weight: 400;
         color: $o-main-color-muted;
@@ -109,6 +112,7 @@
         text-align: left;
         color: $o-main-text-color;
         cursor: pointer;
+        container-type: inline-size;
 
         &:hover,
         &:focus-visible {
@@ -119,6 +123,13 @@
         &:focus-visible {
             outline: 2px solid $o-action;
             outline-offset: 1px;
+        }
+    }
+
+    // A bar too narrow to show a whole code keeps its colour and its tooltip.
+    @container (max-width: 4rem) {
+        .o_timeline_item > span {
+            display: none;
         }
     }
 
@@ -201,18 +212,6 @@
         .o_timeline_grid {
             flex: 0 0 auto !important;
             max-height: 55dvh;
-        }
-        .o_timeline_label {
-            white-space: normal;
-            overflow-wrap: anywhere;
-        }
-        .o_timeline_item {
-            container-type: inline-size;
-        }
-        @container (max-width: 2.5rem) {
-            .o_timeline_item > span {
-                display: none;
-            }
         }
         .o_timeline_phone_records {
             padding: 1rem;
