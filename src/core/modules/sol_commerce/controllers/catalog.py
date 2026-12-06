@@ -31,10 +31,11 @@ class Catalog(http.Controller):
         groups = products.catalog_filters()["groups"]
         sample = self._record(sample_types, sample_type)
         parameter_group = self._record(groups, group)
+        partner = request_env().user.partner_id
         found = (
             products.sudo()
             .search(products._catalog_domain(sample, parameter_group, name, price_min, price_max), order="name")
-            .filtered(lambda product: product._customer_can_order())
+            .filtered(lambda product: product._customer_can_order() and product._orderable_within(sample, partner))
         )
         return request.render(
             "sol_commerce.catalog_page",
