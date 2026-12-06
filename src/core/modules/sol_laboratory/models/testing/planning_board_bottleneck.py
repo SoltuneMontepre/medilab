@@ -7,6 +7,7 @@ from odoo.fields import Command
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE,
     MODEL_MACHINE_BOOKING,
+    MODEL_MACHINE_BOOKING_PREEMPT,
     MODEL_MACHINE_METHOD,
     MODEL_OVERTIME,
     MODEL_PERSON,
@@ -23,8 +24,6 @@ OPEN_BOOKING_STATUSES = ("proposed", "scheduled", "in_progress")
 # The ways out that relieve the bottleneck of a test the schedule cannot finish in time.
 BOTTLENECK_WAYS = ("overtime", "add_machine", "preempt")
 MACHINE_ACTION = "sol_laboratory.action_medilab_machine"
-# The dialog in which the Lab Head gives an urgent test the slot of a lower-priority booking.
-PREEMPT_MODEL = "medilab.machine.booking.preempt"
 # The bottlenecks of a full schedule, which planned OverTime or a lower-priority booking given up can relieve.
 FULL_SCHEDULE = ("tester_hours_full", "machine_capacity_full", "room_unavailable")
 
@@ -104,7 +103,7 @@ class PlanningBoardBottleneck(models.AbstractModel, PlanningBoardBottleneckBase)
             return {
                 "type": "ir.actions.act_window",
                 "name": self.env._("Preempt Lower-Priority Booking"),
-                "res_model": PREEMPT_MODEL,
+                "res_model": MODEL_MACHINE_BOOKING_PREEMPT,
                 "view_mode": "form",
                 "views": [(False, "form")],
                 "target": "new",

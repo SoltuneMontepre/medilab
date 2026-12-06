@@ -34,6 +34,7 @@ from . import (
     test_booking_approval,
     test_booking_book,
     test_booking_eligibility,
+    test_booking_preemption,
     test_booking_proposal,
     test_booking_push,
     test_booking_races,

@@ -29,6 +29,14 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
+msgid ""
+"%(booking)s at %(start)s was cancelled to make room for higher-priority "
+"work: %(reason)s. The plan books the test again."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/plan_revision_move.py:0
 msgid "%(booking)s from %(old)s to %(new)s"
 msgstr ""
@@ -43,6 +51,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_approval.py:0
 msgid "%(booking)s is approved: it starts at %(start)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
+msgid "%(booking)s is not of a lower priority than %(test)s."
 msgstr ""
 
 #. module: sol_laboratory
@@ -71,6 +85,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_push.py:0
 msgid "%(booking)s still has no room at %(time)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
+msgid "%(booking)s uses no machine or tester %(test)s can use."
 msgstr ""
 
 #. module: sol_laboratory
@@ -2898,8 +2918,18 @@ msgid "Allow"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__allowed_booking_ids
+msgid "Allowed Booking"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__allowed_country_state_ids
 msgid "Allowed Country State"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__allowed_test_ids
+msgid "Allowed Test"
 msgstr ""
 
 #. module: sol_laboratory
@@ -4199,6 +4229,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_id
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_testing_statistic__kind__booking
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__booking_id
 msgid "Booking"
 msgstr ""
 
@@ -4488,6 +4519,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_open_trip_record
 msgid "Can Open Trip Record"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__can_preempt
+msgid "Can Preempt"
 msgstr ""
 
 #. module: sol_laboratory
@@ -6091,6 +6127,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -6208,6 +6245,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__create_date
 msgid "Created on"
 msgstr ""
 
@@ -7089,6 +7127,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_period_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_user_link_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_delivery_start_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_preempt_form
 msgid "Discard"
 msgstr ""
 
@@ -7357,6 +7396,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -9203,6 +9243,11 @@ msgid "Followers (Partners)"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__priority_test_id
+msgid "For Test"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__sample_form
 msgid "Form"
 msgstr ""
@@ -9401,6 +9446,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/sample_test.py:0
 msgid "Give a reason for outsourcing the test straight away."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
+msgid "Give a reason for preempting the booking."
 msgstr ""
 
 #. module: sol_laboratory
@@ -9974,6 +10025,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__id
 msgid "ID"
 msgstr ""
 
@@ -11095,6 +11147,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -11212,6 +11265,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -11687,6 +11741,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:mail.message.subtype,name:sol_laboratory.event_machine_booking_overrun
 msgid "Machine booking overran"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_machine_booking_preempted
+msgid "Machine booking preempted"
 msgstr ""
 
 #. module: sol_laboratory
@@ -13480,6 +13539,13 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
+msgid ""
+"Only a preemption records who preempted a booking, when, why and for what."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_approval.py:0
 msgid "Only a proposed booking can be approved."
 msgstr ""
@@ -13568,6 +13634,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking.py:0
 msgid "Only a scheduled booking can be started."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
+msgid ""
+"Only a scheduled booking that has not started can be preempted, not %s."
 msgstr ""
 
 #. module: sol_laboratory
@@ -13722,6 +13795,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 msgid "Only results printed on the report can be checked again."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
+msgid "Only the Lab Head preempts a booking."
 msgstr ""
 
 #. module: sol_laboratory
@@ -17774,6 +17853,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__reason
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__reason
 msgid "Reason"
 msgstr ""
 
@@ -21203,6 +21283,13 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_preempted
+msgid ""
+"The Lab Head cancelled a booking of your task to make room for higher-"
+"priority work"
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
 msgid "The PDF of %s waits for its digital signature; deliver it once signed."
@@ -21284,6 +21371,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/services/laboratory_api.py:0
 msgid "The body of this route is JSON."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_preempt_form
+msgid ""
+"The booking is cancelled at once, even when its test then misses its date. "
+"Its test stays open and the plan books it again; Sales is asked to agree a "
+"later date with the customer when needed."
 msgstr ""
 
 #. module: sol_laboratory
@@ -24344,6 +24439,11 @@ msgid "Why the measurement runs on"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_preempt_form
+msgid "Why the slot goes to other work"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_overtime_form
 msgid "Why the tester works outside normal hours"
 msgstr ""
@@ -25166,6 +25266,60 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_report__delivery_stage__posting
 msgid "Posting"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form_preemption
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_preempt_form
+msgid "Preempt Booking"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_machine_booking_preempt
+msgid "Preempt a Booking"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Preempt booking"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form_preemption
+msgid "Preempted"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__preempted_at
+msgid "Preempted At"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__preempted_by_id
+msgid "Preempted By"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__preempted_earliest_date
+msgid "Preempted Earliest Date"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__preempted_for_test_id
+msgid "Preempted For"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__preempted_test_count
+msgid "Preempted Test Count"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__preempted_reason
+msgid "Preemption Reason"
 msgstr ""
 
 #. module: sol_laboratory

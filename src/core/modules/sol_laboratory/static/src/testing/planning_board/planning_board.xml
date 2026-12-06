@@ -193,7 +193,7 @@
             </div>
             <footer class="o_plan_drawer_foot">
                 <button t-foreach="detail.actions" t-as="action" t-key="action.key" type="button"
-                    t-att-class="action.primary ? 'btn btn-primary' : 'btn btn-secondary'" t-on-click="action.run" t-out="action.label"/>
+                    t-att-class="action.danger ? 'btn btn-danger' : action.primary ? 'btn btn-primary' : 'btn btn-secondary'" t-on-click="action.run" t-out="action.label"/>
             </footer>
         </aside>
     </t>
