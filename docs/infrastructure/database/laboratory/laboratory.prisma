@@ -2186,6 +2186,10 @@ model MachineBooking {
   requested_start  DateTime?
   /// Machine of that slot.
   requested_machine_id Int?
+  /// Why the tester asks to move the booking; kept with the Lab Head's refusal until the next request.
+  move_reason      String?
+  /// Why the Lab Head refused the tester's last move; cleared by the next request.
+  move_refusal_reason String?
   /// The calendar event showing a scheduled booking on the person's schedule, with its reminder; empty while the booking is proposed.
   calendar_event_id Int?     @unique
   /// The calendar event of the booking.

@@ -57,7 +57,7 @@
 
     <record id="event_machine_booking_proposed" model="mail.message.subtype">
         <field name="name">Machine booking requested</field>
-        <field name="description">A tester of your department asks for a booking slot that needs your approval</field>
+        <field name="description">A tester asks for a booking slot or a move that needs your approval</field>
         <field name="code">machine_booking.proposed</field>
         <field name="res_model">medilab.machine.booking</field>
         <field name="internal" eval="True" />
@@ -68,7 +68,7 @@
 
     <record id="event_machine_booking_move_decided" model="mail.message.subtype">
         <field name="name">Machine booking move decided</field>
-        <field name="description">Your head approved or refused moving your booking</field>
+        <field name="description">The Lab Head approved or refused moving your booking</field>
         <field name="code">machine_booking.move_decided</field>
         <field name="res_model">medilab.machine.booking</field>
         <field name="internal" eval="True" />

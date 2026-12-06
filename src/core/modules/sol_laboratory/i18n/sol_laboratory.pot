@@ -2351,12 +2351,6 @@ msgid "A test result you entered was rejected"
 msgstr ""
 
 #. module: sol_laboratory
-#: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_proposed
-msgid ""
-"A tester of your department asks for a booking slot that needs your approval"
-msgstr ""
-
-#. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_sampling_requirement_method_sample_type_unique
 msgid ""
 "A testing method has only one sampling requirement for each sample type."
@@ -4182,11 +4176,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__booking_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__booking_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__booking_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__booking_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__booking_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_id
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_testing_statistic__kind__booking
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_move_refuse_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
 msgid "Booking"
 msgstr ""
@@ -6004,6 +6000,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__create_uid
@@ -6121,6 +6118,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__create_date
@@ -7051,6 +7049,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_handover_record_signing_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_reject_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_book_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_move_refuse_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_overrun_estimate_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_push_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_arrival_form
@@ -7254,6 +7253,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__display_name
@@ -9871,6 +9871,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__id
@@ -11008,6 +11009,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__write_uid
@@ -11125,6 +11127,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__write_date
@@ -12288,12 +12291,6 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
-msgid "Moving %s is refused; it stays where it was."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
 #: code:addons/sol_laboratory/models/testing/sample_test_due_date_check.py:0
 msgid "Moving %s to make room would pass its own due date."
 msgstr ""
@@ -12446,12 +12443,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
 msgid "Needs your head's approval."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
-msgid "Needs your head's approval. You keep %s until then."
 msgstr ""
 
 #. module: sol_laboratory
@@ -13765,12 +13756,6 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
-msgid "Only the head of the department approves a move."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
 #: code:addons/sol_laboratory/models/testing/sample_test_due_date.py:0
 msgid ""
 "Only the head of the department testing %s changes its due date, until its "
@@ -13867,12 +13852,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_overrun.py:0
 msgid "Only the tester or the head of the booking estimates its overrun."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
-msgid "Only the tester or the head of the department decides this move."
 msgstr ""
 
 #. module: sol_laboratory
@@ -17713,6 +17692,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version_reject__reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_location_unavailability__reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__reason
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_cancel__reason
@@ -17976,7 +17956,10 @@ msgid "Refuse"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_move_refuse_form
 msgid "Refuse Move"
 msgstr ""
 
@@ -24629,11 +24612,6 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
-#: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_move_decided
-msgid "Your head approved or refused moving your booking"
-msgstr ""
-
-#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
 msgid "Your preferences are saved. They apply to future notifications."
 msgstr ""
@@ -25270,4 +25248,138 @@ msgstr ""
 msgid ""
 "Your test report waits for you at the laboratory, with a reminder before the"
 " pickup appointment"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
+msgid "%(person)s asks to move %(booking)s to %(start)s: %(reason)s"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_proposed
+msgid "A tester asks for a booking slot or a move that needs your approval"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking.py:0
+msgid ""
+"Ask the Lab Head to move %s with Book Machine and a reason; it keeps its "
+"slot until then."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_book_form
+msgid "Ask to Move"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__asks_move
+msgid "Asks Move"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Asks to move to"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__can_decide_move
+msgid "Can Decide Move"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
+msgid "Give the reason to move %s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
+msgid "Give the reason to refuse the move."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__move_ends_late
+msgid "Move Ends Late"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__move_refusal_reason
+msgid "Move Refused Because"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Move refused"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
+msgid ""
+"Moving %(booking)s is refused; it stays where it was. Reason: %(reason)s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
+msgid "Needs the Lab Head's approval. You keep %s until then."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
+msgid "Only the Lab Head approves or refuses a move."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
+msgid "Only the tester of %s takes back its move."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__move_reason
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__move_reason
+msgid "Reason to Move"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Reason to move"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_machine_booking_move_refuse
+msgid "Refuse a Booking Move"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Risk"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_move_decided
+msgid "The Lab Head approved or refused moving your booking"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "The requested slot ends after the due date"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+msgid ""
+"The requested slot ends after the internal due date: approving it puts the "
+"test at risk."
 msgstr ""

@@ -48,6 +48,7 @@ def seed_demo(env):
     from .demo_laboratory_uploads import seed_laboratory_uploads
     from .demo_locks import seed_locks
     from .demo_mandatory_notices import seed_mandatory_notices
+    from .demo_move_requests import seed_move_requests
     from .demo_notifications import seed_notifications
     from .demo_order_templates import seed_order_templates
     from .demo_orders import seed_order_payments, seed_orders, seed_request_orders
@@ -115,6 +116,7 @@ def seed_demo(env):
     seed_plan_revisions(env)
     seed_priority_reviews(env)
     seed_machine_maintenance(env)
+    seed_move_requests(env)
     seed_request_orders(env)
     seed_order_payments(env)
     seed_document_templates(env)

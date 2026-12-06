@@ -667,8 +667,12 @@ export class PlanningBoard extends Component {
   }
 
   async approve(bookingId, method = "action_approve") {
-    await this.orm.call(BOOKING_MODEL, method, [[bookingId]]);
-    await this.load();
+    const action = await this.orm.call(BOOKING_MODEL, method, [[bookingId]]);
+    if (action && action.type) {
+      await this.action.doAction(action, { onClose: () => this.load() });
+    } else {
+      await this.load();
+    }
   }
 
   async returnToPlan(bookingId) {
@@ -756,10 +760,9 @@ export class PlanningBoard extends Component {
     if (!test.tester_id && test.suggested_tester_id && test.stage !== "waiting_sample") {
       actions.push({ key: "assign", label: _t("Assign %s", test.suggested_tester), primary: true, run: () => this.openAssigning([test]) });
     }
-    if (test.stage === "to_approve" && test.move_request) {
-      actions.push({ key: "approve", label: _t("Approve move"), primary: true, run: () => this.approve(test.booking_id, "action_approve_move") });
-      actions.push({ key: "refuse", label: _t("Refuse move"), run: () => this.approve(test.booking_id, "action_refuse_move") });
-      actions.push({ key: "due_date", label: _t("Change due date"), run: () => this.wayOut(test, "due_date") });
+    if (test.can_decide_move) {
+      actions.push({ key: "approve", label: _t("Approve move"), tone: "success", run: () => this.approve(test.booking_id, "action_approve_move") });
+      actions.push({ key: "refuse", label: _t("Refuse move"), tone: "danger", run: () => this.approve(test.booking_id, "action_refuse_move") });
     } else if (test.stage === "to_approve") {
       actions.push({ key: "approve", label: _t("Approve request"), primary: true, run: () => this.approve(test.booking_id) });
     }
@@ -789,6 +792,10 @@ export class PlanningBoard extends Component {
         { key: "slot", label: _t("Slot"), value: test.startAt ? this.span(test.startAt, test.endAt) : "" },
         { key: "booked_by", label: _t("Booked by"), value: test.booking_status === "scheduled" ? test.booked_by || _t("The plan") : "" },
         { key: "moved", label: _t("Was"), value: test.previousAt ? this.dayTime(test.previousAt) : "" },
+        { key: "move_request", label: _t("Asks to move to"), value: test.move_request },
+        { key: "move_reason", label: _t("Reason to move"), value: test.move_reason },
+        { key: "move_late", label: _t("Risk"), value: test.move_ends_late ? _t("The requested slot ends after the due date") : "" },
+        { key: "move_refused", label: _t("Move refused"), value: test.move_refusal_reason },
         { key: "refusal", label: _t("Waiting"), value: test.refusal },
       ].filter((fact) => fact.value),
       attention: this.attentionLabel(test),
