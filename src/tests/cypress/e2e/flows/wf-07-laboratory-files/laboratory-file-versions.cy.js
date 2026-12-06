@@ -390,9 +390,9 @@ describe("WF-07 laboratory file versions", () => {
     );
   });
 
-  // Online editing and the saves of the desktop programs are not covered. Saving, history, download and restore work in either
-  // state of the service; the editor page is asserted as the declared state says, and only a stack declared down is the
-  // scenario of this case.
+  // Online editing and the saves of the desktop programs are not covered. Saving, history, download, restore and the file's
+  // form from the Files list work in either state of the service; the editor page is asserted as the declared state says,
+  // and only a stack declared down is the scenario of this case.
   it("TC-WF04-E6 with the editing service down, saving, history, download and restore still work", () => {
     const tag = runTag();
     sharedResultFolder(tag).then(({ saver, results }) =>
@@ -402,6 +402,11 @@ describe("WF-07 laboratory file versions", () => {
           fileAt(saver, results, `result-${tag}.xlsx`).then((file) => {
             cy.signInAs("tester");
             expectEditorPage(file);
+            cy.visit("/odoo/laboratory-files");
+            search(`result-${tag}.xlsx`);
+            cy.contains(".o_data_row td", `result-${tag}.xlsx`).click();
+            cy.get(".o_field_widget[name=version_ids] .o_data_row").should("have.length", 2);
+            cy.get(".o_form_view .o_statusbar_buttons button[name=action_open_editor]").should("be.visible");
             cy.request("/medilab/api/v1/ready").its("status").should("eq", 200);
             api(saver, "GET", `/folders/${results.id}/files/${file.id}/versions`).then((response) =>
               expect(ok(response, "history").versions.map(({ number }) => number)).to.deep.eq([2, 1]),
