@@ -29,6 +29,14 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
+msgid ""
+"%(booking)s at %(start)s was cancelled to make room for higher-priority "
+"work: %(reason)s. The plan books the test again."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/plan_revision_move.py:0
 msgid "%(booking)s from %(old)s to %(new)s"
 msgstr ""
@@ -47,7 +55,14 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
+msgid "%(booking)s is not of a lower priority than %(test)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/plan_revision_move.py:0
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
 msgid "%(booking)s moved from %(old)s to %(new)s."
 msgstr ""
 
@@ -71,6 +86,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_push.py:0
 msgid "%(booking)s still has no room at %(time)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
+msgid "%(booking)s uses no machine or tester %(test)s can use."
 msgstr ""
 
 #. module: sol_laboratory
@@ -165,6 +186,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
 msgid "%(machine)s is not linked to %(method)s, the method of %(booking)s."
 msgstr ""
 
@@ -1467,6 +1489,11 @@ msgid "<span>Version</span>"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "<span>What keeps this test from finishing by its due date:</span>"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_due_date_change_form
 msgid "<strong>Earliest feasible date:</strong>"
 msgstr ""
@@ -2351,12 +2378,6 @@ msgid "A test result you entered was rejected"
 msgstr ""
 
 #. module: sol_laboratory
-#: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_proposed
-msgid ""
-"A tester of your department asks for a booking slot that needs your approval"
-msgstr ""
-
-#. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_sampling_requirement_method_sample_type_unique
 msgid ""
 "A testing method has only one sampling requirement for each sample type."
@@ -2715,6 +2736,12 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Add machine"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:medilab.permission,name:sol_laboratory.permission_laboratory_folder_member_create_all
 msgid "Add members to any laboratory folder"
 msgstr ""
@@ -2887,8 +2914,18 @@ msgid "Allow"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__allowed_booking_ids
+msgid "Allowed Booking"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__allowed_country_state_ids
 msgid "Allowed Country State"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__allowed_test_ids
+msgid "Allowed Test"
 msgstr ""
 
 #. module: sol_laboratory
@@ -4182,12 +4219,15 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__booking_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__booking_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__booking_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__booking_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__booking_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_id
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_testing_statistic__kind__booking
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_move_refuse_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__booking_id
 msgid "Booking"
 msgstr ""
 
@@ -4223,6 +4263,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
 msgid "Bottled drinking water 500 mL, lot 1001"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__schedule_bottleneck
+msgid "Bottleneck"
 msgstr ""
 
 #. module: sol_laboratory
@@ -4471,7 +4516,13 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_open_trip_record
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__can_open_trip_record
 msgid "Can Open Trip Record"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__can_preempt
+msgid "Can Preempt"
 msgstr ""
 
 #. module: sol_laboratory
@@ -4559,6 +4610,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__cancel_reason
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__cancel_reason
 msgid "Cancel Reason"
 msgstr ""
 
@@ -4970,6 +5022,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
 msgid "Choose a machine for %s."
 msgstr ""
 
@@ -6004,6 +6057,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__create_uid
@@ -6075,6 +6129,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -6121,6 +6177,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__create_date
@@ -6192,6 +6249,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__create_date
 msgid "Created on"
 msgstr ""
 
@@ -7051,6 +7110,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_handover_record_signing_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_reject_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_book_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_move_refuse_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_overrun_estimate_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_push_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_arrival_form
@@ -7073,6 +7133,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_period_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_user_link_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_delivery_start_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_collection_failure_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_preempt_form
 msgid "Discard"
 msgstr ""
 
@@ -7254,6 +7316,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__display_name
@@ -7341,6 +7404,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -7644,6 +7709,7 @@ msgstr ""
 #: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: code:addons/sol_laboratory/static/src/testing/preempt_preview/preempt_preview.js:0
 #: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
 msgid "Due %s"
 msgstr ""
@@ -7690,6 +7756,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: code:addons/sol_laboratory/static/src/testing/preempt_preview/preempt_preview.js:0
 msgid "Due soon"
 msgstr ""
 
@@ -8456,7 +8523,9 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#. odoo-python
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
 msgid "Ends after its due date"
 msgstr ""
 
@@ -9187,6 +9256,11 @@ msgid "Followers (Partners)"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__priority_test_id
+msgid "For Test"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__sample_form
 msgid "Form"
 msgstr ""
@@ -9210,11 +9284,13 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#. odoo-python
 #: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine__availability_state__available
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
 msgid "Free"
 msgstr ""
 
@@ -9385,6 +9461,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/sample_test.py:0
 msgid "Give a reason for outsourcing the test straight away."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
+msgid "Give a reason for preempting the booking."
 msgstr ""
 
 #. module: sol_laboratory
@@ -9871,6 +9953,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__id
@@ -9958,6 +10041,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__id
 msgid "ID"
 msgstr ""
 
@@ -10653,7 +10738,9 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#. odoo-python
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
 msgid "Joins the run: %(samples)s of %(capacity)s samples"
 msgstr ""
 
@@ -11008,6 +11095,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__write_uid
@@ -11079,6 +11167,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -11125,6 +11215,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__write_date
@@ -11196,6 +11287,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -11674,6 +11767,11 @@ msgid "Machine booking overran"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_machine_booking_preempted
+msgid "Machine booking preempted"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:mail.message.subtype,name:sol_laboratory.event_machine_booking_proposed
 msgid "Machine booking requested"
 msgstr ""
@@ -11715,6 +11813,13 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_test__schedule_bottleneck__machine_capacity_full
+msgid "Machine schedule full"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_machine
 #: model:ir.ui.menu,name:sol_laboratory.menu_machine
@@ -11725,6 +11830,12 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.ui.menu,name:sol_laboratory.menu_master_data_machines
 msgid "Machines and Chemicals"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/planning_board_bottleneck.py:0
+msgid "Machines for %s"
 msgstr ""
 
 #. module: sol_laboratory
@@ -12288,12 +12399,6 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
-msgid "Moving %s is refused; it stays where it was."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
 #: code:addons/sol_laboratory/models/testing/sample_test_due_date_check.py:0
 msgid "Moving %s to make room would pass its own due date."
 msgstr ""
@@ -12446,12 +12551,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
 msgid "Needs your head's approval."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
-msgid "Needs your head's approval. You keep %s until then."
 msgstr ""
 
 #. module: sol_laboratory
@@ -12851,6 +12950,13 @@ msgid "No test report matches this address."
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_test__schedule_bottleneck__no_usable_machine
+msgid "No usable machine"
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_approval.py:0
 msgid ""
@@ -12903,6 +13009,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: code:addons/sol_laboratory/static/src/testing/preempt_preview/preempt_preview.js:0
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_test__priority__normal
 msgid "Normal"
 msgstr ""
@@ -13444,6 +13551,13 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
+msgid ""
+"Only a preemption records who preempted a booking, when, why and for what."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_approval.py:0
 msgid "Only a proposed booking can be approved."
 msgstr ""
@@ -13532,6 +13646,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking.py:0
 msgid "Only a scheduled booking can be started."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
+msgid ""
+"Only a scheduled booking that has not started can be preempted, not %s."
 msgstr ""
 
 #. module: sol_laboratory
@@ -13690,6 +13811,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
+msgid "Only the Lab Head preempts a booking."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/sample_test_route.py:0
 msgid "Only the Lab Head routes a test."
 msgstr ""
@@ -13761,12 +13888,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_overrun.py:0
 msgid "Only the head of the booking reviews its overrun."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
-msgid "Only the head of the department approves a move."
 msgstr ""
 
 #. module: sol_laboratory
@@ -13867,12 +13988,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_overrun.py:0
 msgid "Only the tester or the head of the booking estimates its overrun."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
-msgid "Only the tester or the head of the department decides this move."
 msgstr ""
 
 #. module: sol_laboratory
@@ -16726,6 +16841,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: code:addons/sol_laboratory/models/testing/planning_board_bottleneck.py:0
 msgid "Plan OverTime"
 msgstr ""
 
@@ -16847,6 +16963,18 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_mail_mail__posted_by_device_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_mail_message__posted_by_device_id
 msgid "Posted By Device"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/planning_board_bottleneck.py:0
+msgid "Preempt Lower-Priority Booking"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Preempt lower-priority booking"
 msgstr ""
 
 #. module: sol_laboratory
@@ -17713,6 +17841,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version_reject__reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_location_unavailability__reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__reason
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_cancel__reason
@@ -17725,6 +17854,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__reason
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__reason
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__reason
 msgid "Reason"
 msgstr ""
 
@@ -17976,7 +18107,10 @@ msgid "Refuse"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_move_refuse_form
 msgid "Refuse Move"
 msgstr ""
 
@@ -18559,6 +18693,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#. odoo-javascript
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__result_display
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__value_display
@@ -18566,7 +18701,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__result_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-#. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 msgid "Result"
@@ -18942,6 +19076,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__room_event_ids
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
 msgid "Room Bookings"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_test__schedule_bottleneck__room_unavailable
+msgid "Room unavailable"
 msgstr ""
 
 #. module: sol_laboratory
@@ -20189,6 +20330,72 @@ msgid "Size"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_trip.py:0
+msgid ""
+"%s ends when its samples arrive, with Samples Arrived, or as a failed "
+"collection."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__can_fail_collection
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_fail_collection
+msgid "Can Fail Collection"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_failure.py:0
+#: model:ir.model,name:sol_laboratory.model_medilab_collection_failure
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+msgid "Collection Failed"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_failure.py:0
+msgid "Give the reason the collection failed."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_collection_failure_form
+msgid "Nobody was at the site; the samples were not ready."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_collection_failure_form
+msgid "Record Failed Collection"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+msgid "Record the amount of %s handed over before signing."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_failure.py:0
+msgid "Start the collection of %s before recording that it failed."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_failure.py:0
+msgid ""
+"The customer signed a handover record of %s: confirm the samples' arrival "
+"with Samples Arrived instead."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_collection_failure_form
+msgid ""
+"The samples of the trip are expected again, its draft handover record is deleted and the order's\n"
+"                    salesperson is told to arrange another collection."
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_archive_file__size_bytes
 msgid "Size (bytes)"
 msgstr ""
@@ -20697,6 +20904,7 @@ msgstr ""
 #: model:ir.model,name:sol_laboratory.model_medilab_task
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__task_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__task_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__task_id
 msgid "Task"
 msgstr ""
 
@@ -21011,6 +21219,13 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_test__schedule_bottleneck__tester_hours_full
+msgid "Testers' hours full"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__status__testing
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_test__status__testing
@@ -21140,6 +21355,13 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_preempted
+msgid ""
+"The Lab Head cancelled a booking of your task to make room for higher-"
+"priority work"
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
 msgid "The PDF of %s waits for its digital signature; deliver it once signed."
@@ -21221,6 +21443,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/services/laboratory_api.py:0
 msgid "The body of this route is JSON."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_preempt_form
+msgid ""
+"The booking is cancelled at once, even when its test then misses its date. "
+"Its test stays open and the plan books it again; Sales is asked to agree a "
+"later date with the customer when needed."
 msgstr ""
 
 #. module: sol_laboratory
@@ -21750,6 +21980,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking.py:0
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
 msgid "The interval of %(booking)s is full: it holds %(capacity)s samples."
 msgstr ""
 
@@ -23170,6 +23401,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
+#: code:addons/sol_laboratory/models/testing/planning_board_bottleneck.py:0
 msgid "This test is not in a department you plan."
 msgstr ""
 
@@ -23219,6 +23451,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
+#: code:addons/sol_laboratory/models/testing/planning_board_bottleneck.py:0
 msgid "This way out is not open for %s any more."
 msgstr ""
 
@@ -23650,6 +23883,7 @@ msgstr ""
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+#: code:addons/sol_laboratory/static/src/testing/preempt_preview/preempt_preview.js:0
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_test__priority__urgent
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_search
 msgid "Urgent"
@@ -24279,6 +24513,11 @@ msgid "Why the measurement runs on"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_preempt_form
+msgid "Why the slot goes to other work"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_overtime_form
 msgid "Why the tester works outside normal hours"
 msgstr ""
@@ -24626,11 +24865,6 @@ msgstr ""
 msgid ""
 "Your email address was corrected. Confirm it so that we can send you our "
 "emails again; until then, you find our notices in the customer portal."
-msgstr ""
-
-#. module: sol_laboratory
-#: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_move_decided
-msgid "Your head approved or refused moving your booking"
 msgstr ""
 
 #. module: sol_laboratory
@@ -25105,6 +25339,60 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form_preemption
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_preempt_form
+msgid "Preempt Booking"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_machine_booking_preempt
+msgid "Preempt a Booking"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Preempt booking"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form_preemption
+msgid "Preempted"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__preempted_at
+msgid "Preempted At"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__preempted_by_id
+msgid "Preempted By"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__preempted_earliest_date
+msgid "Preempted Earliest Date"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__preempted_for_test_id
+msgid "Preempted For"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__preempted_test_count
+msgid "Preempted Test Count"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__preempted_reason
+msgid "Preemption Reason"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
 msgid "Recipient: %s"
 msgstr ""
@@ -25303,11 +25591,6 @@ msgid "Plan revisions appear here when urgent work or combined runs propose movi
 msgstr ""
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
-msgid "Refuse this move request and keep the current booking slot?"
-msgstr ""
-
-#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 msgid "Reject this unusable sample and cancel its tests? This cannot be undone."
 msgstr ""
@@ -25318,7 +25601,258 @@ msgid "Rejecting this result keeps it on record and reopens testing."
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_content__size
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size_display
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size_display
 msgid "Size"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
+msgid "%(person)s asks to move %(booking)s to %(start)s: %(reason)s"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_proposed
+msgid "A tester asks for a booking slot or a move that needs your approval"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking.py:0
+msgid ""
+"Ask the Lab Head to move %s with Book Machine and a reason; it keeps its "
+"slot until then."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_book_form
+msgid "Ask to Move"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__asks_move
+msgid "Asks Move"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Asks to move to"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__can_decide_move
+msgid "Can Decide Move"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
+msgid "Give the reason to move %s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
+msgid "Give the reason to refuse the move."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__move_ends_late
+msgid "Move Ends Late"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__move_refusal_reason
+msgid "Move Refused Because"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Move refused"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
+msgid ""
+"Moving %(booking)s is refused; it stays where it was. Reason: %(reason)s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_book_preview.py:0
+msgid "Needs the Lab Head's approval. You keep %s until then."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
+msgid "Only the Lab Head approves or refuses a move."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
+msgid "Only the tester of %s takes back its move."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__move_reason
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__move_reason
+msgid "Reason to Move"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Reason to move"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_machine_booking_move_refuse
+msgid "Refuse a Booking Move"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Risk"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_move_decided
+msgid "The Lab Head approved or refused moving your booking"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "The requested slot ends after the due date"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
+msgid ""
+"The requested slot ends after the internal due date: approving it puts the "
+"test at risk."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
+msgid ""
+"%s has started or is not scheduled; only a booking that has not started "
+"moves."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
+msgid "%s moves only to an earlier start; a plan revision moves it later."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Checking…"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
+msgid "Choose a scheduled booking to move."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
+msgid "Choose a start that has not passed."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__finished_at
+msgid "Finished At"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Finished at %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
+msgid ""
+"Only the Lab Head moves a scheduled booking or run on the planning board."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
+msgid "The bookings moved together must share one run."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preempt_preview.py:0
+msgid ""
+"%(frees)s It starts after %(test)s is due, so it does not help it meet its "
+"date."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preempt_preview.py:0
+msgid "Choose the test the slot is for, or a booking, to see the schedule."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preempt_preview.py:0
+msgid "Click a booking on the timeline to choose it."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preempt_preview.py:0
+msgid ""
+"Frees %(resources)s from %(start)s to %(end)s; %(test)s goes back to the "
+"plan."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preempt_preview.py:0
+msgid "No booking of lower priority uses a machine or tester %s can use."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/preempt_preview/preempt_preview.xml:0
+msgid "Can be preempted"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/preempt_preview/preempt_preview.xml:0
+msgid "Loading the schedule…"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/preempt_preview/preempt_preview.xml:0
+msgid "Other bookings"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/preempt_preview/preempt_preview.xml:0
+msgid "later bookings not shown"
 msgstr ""

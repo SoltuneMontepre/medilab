@@ -207,16 +207,34 @@ export interface CollectionSample {
   missing_count: number;
 }
 
-/** A task with its note, its method's steps, the samples a collection task is for, the draft handover record a
- * started collection fills and the actions the person may take on it. */
+/** What the person may do on a task: a collection task offers no `done`, and `fail` while its trip has no signed
+ * handover record. */
+export interface TaskActions {
+  claim: boolean;
+  start: boolean;
+  done: boolean;
+  assign: boolean;
+  arrive: boolean;
+  fail: boolean;
+}
+
+/** A task of the day, with the actions its screen offers. */
+export interface DayTask extends Task {
+  actions: TaskActions;
+}
+
+/** A task with its note, its method's steps, the samples a collection task is for, the handover record of a started
+ * collection, draft or signed, and the actions the person may take on it. */
 export interface TaskDetail extends Task {
   note: string;
   reassign_reason: string;
+  cancel_reason: string;
   assigned_by: string;
   steps: TaskStep[];
   samples: CollectionSample[];
   handover_record_id: number | null;
-  actions: { claim: boolean; start: boolean; done: boolean; assign: boolean; arrive: boolean };
+  handover_record_signed: boolean;
+  actions: TaskActions;
 }
 
 /** The person's day, as the Tasks app opens on it. */
@@ -228,9 +246,9 @@ export interface TaskDay {
   finished_count: number;
   finished_week_count: number;
   claimable_count: number;
-  next_up: Task[];
-  planned_today: Task[];
-  claimable: Task[];
+  next_up: DayTask[];
+  planned_today: DayTask[];
+  claimable: DayTask[];
 }
 
 export type TaskList = "open" | "finished" | "queue";
@@ -452,7 +470,7 @@ export interface HandoverRecordSample {
   quantity: string;
   excess_material: string;
   condition: string;
-  condition_code: SampleCondition;
+  condition_code: SampleCondition | null;
   condition_note: string;
 }
 

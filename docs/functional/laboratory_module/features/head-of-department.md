@@ -91,7 +91,7 @@ Acceptance criteria:
 - A running booking is not moved by a plan revision.
 - A move whose planned finish passes its internal due date is held back, and its booking keeps its slot, until Sales records the customer's agreement to a new date.
 - A booking the head moved by hand stays where it is when the plan is recalculated, and the conflict is reported.
-- A booking its own tester moved is not pinned, and a revision may move it.
+- A missed booking its own tester rescheduled is not pinned, and a revision may move it.
 - GC-01: urgent X displaces Z and Y; Y's move is held back and so is Z's; X is flagged at risk until the head records OverTime, after which the revision puts X, Z and Y before the end of Wednesday and the head approves it without asking any customer.
 - A risk sends an initial notice and remains in daily consolidated summaries until resolved.
 - A manual due-date override survives a customer-date change; automatic dates are recalculated.
@@ -128,7 +128,7 @@ Follows [Reception](../overview.md#reception), [Results](../overview.md#results)
 | Rule          | Description                                                                                                  |
 | ------------- | ------------------------------------------------------------------------------------------------------------ |
 | Handover | A person of the department records when and by whom it received a sample by scanning its label through the web interface. |
-| Collect again | Asking for an insufficient sample, or for a sample whose delivery to a subcontractor failed, to be collected again schedules a sample collection task for sample delivery staff. The sample waits on hold with its lab code, sample tests and testing tasks. |
+| Collect again | Asking for an insufficient sample, or for a sample whose delivery to a subcontractor failed, to be collected again, on the web or from the sample whose label they scan in Medilab Mobile, schedules a sample collection task for sample delivery staff. The sample waits on hold with its lab code, sample tests and testing tasks. |
 | Approval | The head signs or rejects results at the result approval level, recording a rejection reason. They may approve a result they entered, including when they are the department's only result signer. The Lab Head reviews the approved results and signs the report before issue. |
 | Cancelling    | The head cancels a sample test of the department that has no approved result, with a reason. Cancelling is offered only on a test the head's department is testing. Its testing task and its own booking end, and the report leaves it out. Bookings sharing its machine interval continue unchanged. |
 
@@ -257,9 +257,9 @@ Follows [Planning board](../../../specs/scheduling.md#planning-board).
 | Department plan | The head sees the department's queue in the order the plan places it, beside its machines or testers on a timeline, and plans it there. |
 | Booking | Dragging a test to a machine or tester and time opens Book Machine on that slot; the head chooses or confirms the tester and books it. |
 | Assigning | The head previews the suggested testers with their slots and assigns those they keep at once; nothing is assigned without that confirmation. |
-| Requests | The head approves or refuses a slot a tester asked for and could not reserve, or a move of a reserved booking, changing the due date first when the slot ends after it, and allows or refuses a push-back that moves the department's bookings. |
+| Requests | The head approves or refuses a slot a tester asked for and could not reserve, changing the due date first when the slot ends after it, and allows or refuses a push-back that moves the department's bookings. A move a tester asks for a reserved booking waits for the Lab Head ([US-LH14](lab-head.md)); the head sees it on the booking but neither approves nor refuses it. |
 | Push back | For an urgent test, the head pushes back the rest of a machine's day by some minutes. |
-| Ways out | A test at risk or without a slot shows why and the ways out the head may take. |
+| Ways out | A test at risk or without a slot shows why, its [bottleneck](../../../specs/scheduling.md#bottlenecks) and the ways out the head may take, such as planning OverTime for a full schedule even before the test has a tester. |
 
 Acceptance criteria:
 
@@ -267,6 +267,7 @@ Acceptance criteria:
 - Assigning the suggested testers assigns only the tests kept in the preview and names each skipped because its suggestion changed or it got a tester meanwhile.
 - A test without a slot before its due date shows it, with outsourcing among its ways out when it has a subcontracted way of testing.
 - A test whose sample the department has not received shows as waiting for its sample and cannot be dragged.
+- A scheduled booking or run cannot be dragged by the head; only the Lab Head [pulls it earlier](lab-head.md#9-pulling-a-run-earlier-us-lh13).
 
 ## III. Related documents
 

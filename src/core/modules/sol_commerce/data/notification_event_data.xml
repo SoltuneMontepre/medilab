@@ -79,4 +79,14 @@
         <field name="mandatory" eval="False" />
         <field name="enabled" eval="True" />
     </record>
+    <record id="event_collection_failed" model="mail.message.subtype">
+        <field name="name">Collection failed</field>
+        <field name="description">The customer handed no samples over on a collection trip</field>
+        <field name="code">collection.failed</field>
+        <field name="res_model">sale.order</field>
+        <field name="internal" eval="True" />
+        <field name="default" eval="False" />
+        <field name="mandatory" eval="False" />
+        <field name="enabled" eval="True" />
+    </record>
 </odoo>

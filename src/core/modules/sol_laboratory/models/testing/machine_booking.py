@@ -412,11 +412,16 @@ class MachineBooking(models.Model, MachineBookingBase):
 
     @api.model
     def _edits_in_views(self):
-        # A person moves their own bookings without the edit permission; _move refuses anyone else's.
+        # A person places their own proposed bookings without the edit permission; _propose and _move refuse the rest.
         return super()._edits_in_views() or bool(self.env[MODEL_PERSON]._current())
 
     def _open(self):
         return self.filtered(lambda booking: booking.status in OPEN_STATUSES)
+
+    @api.model
+    def _is_lab_head(self):
+        """Whether the user decides as the Lab Head, who edits the bookings of every department."""
+        return self.env.su or "all" in self.env[MODEL_MACHINE_BOOKING]._user_scopes("edit")
 
     def _set(self, vals):
         if vals.get("status") not in (None, "scheduled", "in_progress"):
@@ -429,6 +434,11 @@ class MachineBooking(models.Model, MachineBookingBase):
         self.ensure_one()
         if self.status not in ACTIVE_STATUSES:
             return self.browse()
+        return self._interval_mates()
+
+    def _interval_mates(self):
+        """The other active or done bookings of the booking's interval, whatever its own status."""
+        self.ensure_one()
         domain = (
             Domain("id", "!=", self.id)
             & Domain("status", "in", SHARING_STATUSES)
@@ -464,11 +474,13 @@ class MachineBooking(models.Model, MachineBookingBase):
         person = self.env[MODEL_PERSON]._current()
         self.filtered(lambda booking: not person or booking.person_id != person)._check_permission("edit")
 
-    def _slot_availability(self, start, length, not_after, rooms, way, sample, machine=None, planned=None):
+    def _slot_availability(self, start, length, not_after, rooms, way, sample, machine=None, planned=None, ignore=None):
         """Find a move's next slot on the booking's machine, or the given one, around the planned proposals, and
-        identify the first independently unavailable resource."""
+        identify the first independently unavailable resource. The bookings ignored, the booking itself by default,
+        hold nothing."""
         self.ensure_one()
         machine = self.machine_id if machine is None else machine
+        ignore = self if ignore is None else ignore
         person = self.person_id
         working = self._working_time(person, start, not_after)
         starts_at = self._free_slot(
@@ -477,7 +489,7 @@ class MachineBooking(models.Model, MachineBookingBase):
             person,
             not_after,
             start,
-            self,
+            ignore,
             working=working,
             planned=planned,
             rooms=rooms,
@@ -491,7 +503,7 @@ class MachineBooking(models.Model, MachineBookingBase):
             return SlotAvailability(starts_at, SlotConflict("tester", person.display_name))
 
         without_rooms = self._free_slot(
-            machine, length, person, not_after, start, self, working=working, way=way, sample=sample, planned=planned
+            machine, length, person, not_after, start, ignore, working=working, way=way, sample=sample, planned=planned
         )
         empty_machine = self.env[MODEL_MACHINE].browse()
         empty_person = self.env[MODEL_PERSON].browse()
@@ -503,7 +515,7 @@ class MachineBooking(models.Model, MachineBookingBase):
                     empty_person,
                     not_after,
                     start,
-                    self,
+                    ignore,
                     working=working,
                     planned=planned,
                     rooms=(room,),
@@ -517,7 +529,7 @@ class MachineBooking(models.Model, MachineBookingBase):
             empty_person,
             not_after,
             start,
-            self,
+            ignore,
             working=working,
             planned=planned,
             way=way,
@@ -527,7 +539,7 @@ class MachineBooking(models.Model, MachineBookingBase):
             return SlotAvailability(starts_at, SlotConflict("machine", machine.display_name))
 
         person_slot = self._free_slot(
-            empty_machine, length, person, not_after, start, self, working=working, planned=planned
+            empty_machine, length, person, not_after, start, ignore, working=working, planned=planned
         )
         if person_slot != start:
             return SlotAvailability(starts_at, SlotConflict("tester", person.display_name))
@@ -558,12 +570,23 @@ class MachineBooking(models.Model, MachineBookingBase):
             refusal = f"{refusal} {none_found}"
         raise UserError(refusal)
 
-    def _move(self, start):
+    def _move(self, start, missed=False):
         self.ensure_one()
         self._check_adjustable()
         if self.status != "scheduled" or not self.starts_at or not self.ends_at:
             raise UserError(self.env._("Only a scheduled booking can be moved."))
+        editable = self.env.su or bool(
+            self.sudo().search_count(Domain("id", "=", self.id) & self._permission_domain("edit"), limit=1)
+        )
         start = _round_up(start)
+        # Its tester only asks the Lab Head to move a reserved booking, apart from rescheduling a missed start.
+        if not editable and not missed and start != self.starts_at:
+            raise UserError(
+                self.env._(
+                    "Ask the Lab Head to move %s with Book Machine and a reason; it keeps its slot until then.",
+                    self.display_name,
+                )
+            )
         length = self.ends_at - self.starts_at
         way = self.sample_test_id.parameter_method_id
         rooms = self._room_steps(way)
@@ -576,11 +599,7 @@ class MachineBooking(models.Model, MachineBookingBase):
         )
         # Whoever may edit the department's bookings, the head, pins the booking where they put it; its own tester moving
         # it leaves a pin as it was.
-        by_head = (
-            not self.env.su
-            and self.person_id != self.env[MODEL_PERSON]._current()
-            and bool(self.sudo().search_count(Domain("id", "=", self.id) & self._permission_domain("edit"), limit=1))
-        )
+        by_head = not self.env.su and self.person_id != self.env[MODEL_PERSON]._current() and editable
         self._set({"starts_at": start, "ends_at": start + length, "is_pinned": self.is_pinned or by_head})
         self._plan(self.sudo().department_id)
 
@@ -711,8 +730,8 @@ class MachineBooking(models.Model, MachineBookingBase):
 
     @api.model
     def _requeue(self, machines):
-        """Return the scheduled bookings that end after their machine stops being fit to use to the plan, then
-        recalculate every plan, since any of them may now use or lose the machines."""
+        """Return the scheduled bookings that end after their machine stops being fit to use to the plan, without
+        recalculating it: _replan_for_methods recalculates the plans that use the machines."""
         late = self.browse()
         for machine in machines:
             late |= self.sudo().search(
@@ -723,7 +742,6 @@ class MachineBooking(models.Model, MachineBookingBase):
                 ]
             )
         late._set({"status": "proposed", "starts_at": False, "ends_at": False})
-        self._plan(self.sudo().search([("status", "=", "proposed")]).department_id)
 
     @api.model
     def _follow_assignment(self, tasks):
@@ -786,20 +804,23 @@ class MachineBooking(models.Model, MachineBookingBase):
         not_after = due_date or test.due_date or now + timedelta(days=HORIZON_DAYS)
         if not_after <= now:
             return None
-        sample = test.sudo().sample_id
-        domain = Domain("parameter_id", "=", test.parameter_id.id) & Domain(
-            "applicability_ids.sample_type_id", "=", sample.sample_type_id.id
+        working = {person.id: self._working_time(person, _round_up(now), not_after) for person in people}
+        return self._choose_slot(
+            self._slot_options(test, department, method),
+            people,
+            not_after,
+            sample=test.sudo().sample_id,
+            planned=planned,
+            ignore=ignore,
+            working=working,
+            join_by=not_after if join else None,
         )
-        domain &= Domain("department_id", "=", department.id) if department else Domain("department_id", "!=", False)
-        if test.accepted_method_id:
-            domain &= Domain("id", "=", test.accepted_method_id.id)
-        if method:
-            domain &= Domain("method_id", "=", method.id)
-        # A retest runs by the testing method of the earlier measurement.
-        measured = test.sudo().result_ids.booking_id.method_id
-        if measured:
-            domain &= Domain("method_id", "in", measured.ids)
-        ways = self.env[MODEL_PARAMETER_METHOD].sudo().search(domain)
+
+    @api.model
+    def _slot_options(self, test, department, method=None):
+        """The ways of testing the test can be placed by, each as (way, machine, minutes, rooms): on each machine linked
+        to the way's method, or without a machine for the way's own duration when the method has none."""
+        ways = self._slot_ways(test, department, method)
         links = self.env[MODEL_MACHINE_METHOD].sudo().search([("method_id", "in", ways.method_id.ids)])
         # Links come in machine order, so of two machines that finish together the first one wins.
         options = [
@@ -814,17 +835,26 @@ class MachineBooking(models.Model, MachineBookingBase):
             if way.duration_minutes and way.method_id not in links.method_id
         ]
         rooms = {way: self._room_steps(way) for way in ways}
-        working = {person.id: self._working_time(person, _round_up(now), not_after) for person in people}
-        return self._choose_slot(
-            [(way, machine, minutes, rooms[way]) for way, machine, minutes in options],
-            people,
-            not_after,
-            sample=sample,
-            planned=planned,
-            ignore=ignore,
-            working=working,
-            join_by=not_after if join else None,
+        return [(way, machine, minutes, rooms[way]) for way, machine, minutes in options]
+
+    @api.model
+    def _slot_ways(self, test, department, method=None):
+        """The department's ways of testing the test's parameter that apply to the sample's type, or only the way the
+        customer accepted, of the method when one is given and of the earlier measurement's for a retest."""
+        sample = test.sudo().sample_id
+        domain = Domain("parameter_id", "=", test.parameter_id.id) & Domain(
+            "applicability_ids.sample_type_id", "=", sample.sample_type_id.id
         )
+        domain &= Domain("department_id", "=", department.id) if department else Domain("department_id", "!=", False)
+        if test.accepted_method_id:
+            domain &= Domain("id", "=", test.accepted_method_id.id)
+        if method:
+            domain &= Domain("method_id", "=", method.id)
+        # A retest runs by the testing method of the earlier measurement.
+        measured = test.sudo().result_ids.booking_id.method_id
+        if measured:
+            domain &= Domain("method_id", "in", measured.ids)
+        return self.env[MODEL_PARAMETER_METHOD].sudo().search(domain)
 
     @api.model
     def _get_simulation_preload(self) -> SimulationPreload | None:

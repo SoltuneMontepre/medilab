@@ -14,21 +14,21 @@ from .plan_revision_case import AFTERNOON, EVENING, RUN, THURSDAY, TUESDAY, WEDN
 class TestPinnedBookings(PlanProposesOnly, PlanRevisionCase):
     """A booking the head moves by hand is pinned, so a plan revision never moves it."""
 
-    def test_a_booking_is_pinned_when_the_head_moves_it_and_not_when_its_tester_does(self):
+    def test_a_booking_is_pinned_when_the_head_moves_it(self):
         self.assertFalse(self.z.is_pinned)
 
-        self.z.with_user(self.tester.user_id).write({"starts_at": THURSDAY})
-        self.assertEqual((self.z.starts_at, self.z.is_pinned), (THURSDAY, False))
-
         self.z.with_user(self.head.user_id).write({"starts_at": THURSDAY + timedelta(hours=4)})
+
         self.assertEqual((self.z.starts_at, self.z.is_pinned), (THURSDAY + timedelta(hours=4), True))
 
-    def test_its_tester_moving_a_booking_the_head_pinned_keeps_the_pin(self):
+    def test_its_tester_rescheduling_a_missed_booking_the_head_pinned_keeps_the_pin(self):
         self.z.with_user(self.head.user_id).write({"starts_at": THURSDAY})
 
-        self.z.with_user(self.tester.user_id).write({"starts_at": THURSDAY + timedelta(hours=4)})
+        with freeze_time(THURSDAY + timedelta(minutes=30)):
+            self.z.with_user(self.tester.user_id).action_reschedule()
 
-        self.assertEqual((self.z.starts_at, self.z.is_pinned), (THURSDAY + timedelta(hours=4), True))
+        self.assertGreater(self.z.starts_at, THURSDAY)
+        self.assertTrue(self.z.is_pinned)
 
     def test_a_booking_stays_pinned_while_it_runs_and_is_unpinned_when_cancelled(self):
         self.z.with_user(self.head.user_id).write({"starts_at": THURSDAY})

@@ -1,7 +1,7 @@
 import { callAs, callRefused } from "../../../../support/odoo";
 import { newRecord, pick, save } from "../../../../support/form";
 import { utcTime } from "../scheduling/calendar";
-import { ADMIN, HEAD, TESTER, odooTime, release, schedulingFixture, typeTime } from "../scheduling/setup";
+import { ADMIN, HEAD, odooTime, release, schedulingFixture, typeTime } from "../scheduling/setup";
 
 const FIELDS = ["person_id", "starts_at", "ends_at", "reason", "create_uid", "write_date"];
 
@@ -26,10 +26,9 @@ describe("Planned OverTime", () => {
     const evening = odooTime(utcTime(day, 20, fixture.resourceZone));
     const night = odooTime(utcTime(day, 24, fixture.resourceZone));
 
-    cy.signInAs("tester");
+    cy.signInAs("head_of_department");
     callRefused("medilab.machine.booking", "write", [[booking], { starts_at: evening }]).should("contain", "is not free");
 
-    cy.signInAs("head_of_department");
     newRecord("/odoo/overtimes");
     pick("person_id", "Đặng Thị Lan");
     typeTime(evening, fixture.displayZone);
@@ -45,7 +44,7 @@ describe("Planned OverTime", () => {
         expect(recorded.create_uid[0]).to.equal(head.user_id[0]),
       );
 
-      callAs(TESTER, "medilab.machine.booking", "write", [[booking], { starts_at: evening }]);
+      callAs(HEAD, "medilab.machine.booking", "write", [[booking], { starts_at: evening }]);
       callAs(ADMIN, "medilab.machine.booking", "read", [[booking], ["starts_at", "status"]]).then(([moved]) => {
         expect(moved.starts_at).to.equal(evening);
         expect(moved.status).to.equal("scheduled");

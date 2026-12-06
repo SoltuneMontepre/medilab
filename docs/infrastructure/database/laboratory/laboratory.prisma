@@ -311,6 +311,24 @@ model SamplingRequirement {
   @@map("medilab_sampling_requirement")
 }
 
+/// What the physical samples of a sample are handed over in (Loại Bao Bì), such as a bottle, a jar or a bag; staff choose it at collection and at the counter.
+model PackagingType {
+  /// Row identifier.
+  id       Int     @id @default(autoincrement())
+  /// Name of the packaging, such as "Bottle", in each language.
+  name     Json
+  /// Order in the list staff choose from.
+  sequence Int     @default(10)
+  /// False once archived; an archived type is no longer offered but stays on the records that use it.
+  active   Boolean @default(true)
+  /// Handover record lines whose samples came in this packaging.
+  handover_lines HandoverRecordSample[]
+  /// Samples received in this packaging.
+  samples  Sample[]
+
+  @@map("medilab_packaging_type")
+}
+
 /// A place in the company's premises (Vị trí), such as a room, a bench, an area or a sampling point. Every module uses it.
 model Location {
   /// Row identifier.
@@ -1124,8 +1142,10 @@ model Sample {
   received_at          DateTime?
   /// Person who received the sample in good condition.
   received_by_id       Int?
-  /// Amount that arrived, such as "2 bottles of 1 L".
-  received_quantity    String?      @db.VarChar
+  /// Physical samples received in good condition.
+  received_count       Int?
+  /// What the physical samples came in.
+  packaging_type_id    Int?
   /// Condition staff decide on arrival, before any receipt: good, unusable or insufficient.
   condition            String?      @db.VarChar
   /// What was wrong with the sample on arrival.
@@ -1160,6 +1180,8 @@ model Sample {
   tests                SampleTest[]
   /// Person who received the sample.
   received_by          Person?      @relation("SampleReceiver", fields: [received_by_id], references: [id], onDelete: Restrict)
+  /// What the physical samples came in.
+  packaging_type       PackagingType? @relation(fields: [packaging_type_id], references: [id], onDelete: Restrict)
   /// Head of department who asked for the sample to be collected again.
   recollection_requested_by Person? @relation("RecollectionRequester", fields: [recollection_requested_by_id], references: [id], onDelete: Restrict)
   /// Person who disposed of the sample.
@@ -1182,6 +1204,7 @@ model Sample {
   @@index([regulation_id])
   @@index([status])
   @@index([sampling_location_id])
+  @@index([packaging_type_id])
   @@map("medilab_sample")
 }
 
@@ -1286,7 +1309,9 @@ model SampleTest {
   /// Results of the test, the latest entered first.
   results             TestResult[]
   /// Machine bookings for the test.
-  bookings            MachineBooking[]
+  bookings            MachineBooking[] @relation("BookingSampleTest")
+  /// Bookings the Lab Head preempted to make room for the test.
+  preempted_bookings  MachineBooking[] @relation("BookingPreemptedFor")
   /// Dispatches that send the test to a subcontractor.
   dispatches          SubcontractDispatchTest[]
 
@@ -1460,6 +1485,8 @@ model Person {
   held_bookings MachineBooking[] @relation("BookingHeldTester")
   /// Machine bookings the person reserved.
   reserved_bookings MachineBooking[] @relation("BookingBookedBy")
+  /// Machine bookings the person preempted as Lab Head.
+  preempted_bookings MachineBooking[] @relation("BookingPreemptedBy")
   /// Samples the person received.
   received_samples Sample[]       @relation("SampleReceiver")
   /// Samples the person asked to be collected again.
@@ -1996,6 +2023,8 @@ model Task {
   assigned_by_id Int?
   /// Why the task was last moved to another person or department.
   reassign_reason String?     @db.Text
+  /// Why the task was cancelled, such as a collection on which the customer handed nothing over.
+  cancel_reason  String?      @db.Text
   /// When the task must be done.
   deadline       DateTime?
   /// Planned start on the assignee's schedule.
@@ -2170,7 +2199,9 @@ model MachineBooking {
   ends_at          DateTime?
   /// proposed, scheduled, in_progress, done or cancelled. Done once its result is submitted or its measurement is marked finished; its machine is available again once no booking sharing the interval is in progress.
   status           String     @db.VarChar
-  /// True when the head of department placed or moved the booking by hand; plan revisions never move it and report a conflict instead.
+  /// When the result was submitted or the measurement marked finished, which freed the machine; empty until the booking is done. Once no booking of its interval runs, the rooms of its steps are free from the latest such time.
+  finished_at      DateTime?
+  /// True when the head of department placed or moved the booking by hand, or the Lab Head pulled it earlier; plan revisions never move it and report a conflict instead.
   is_pinned        Boolean    @default(false)
   /// overdue, awaiting_review, extended or unknown while the measurement runs past its end; empty otherwise.
   overrun_state    String?    @db.VarChar
@@ -2186,6 +2217,18 @@ model MachineBooking {
   requested_start  DateTime?
   /// Machine of that slot.
   requested_machine_id Int?
+  /// The Lab Head who preempted the booking.
+  preempted_by_id  Int?
+  /// When the booking was preempted.
+  preempted_at     DateTime?
+  /// Why the Lab Head preempted the booking.
+  preempted_reason String?
+  /// The higher-priority sample test the booking made room for; empty when the Lab Head named none.
+  preempted_for_test_id Int?
+  /// Why the tester asks to move the booking; kept with the Lab Head's refusal until the next request.
+  move_reason      String?
+  /// Why the Lab Head refused the tester's last move; cleared by the next request.
+  move_refusal_reason String?
   /// The calendar event showing a scheduled booking on the person's schedule, with its reminder; empty while the booking is proposed.
   calendar_event_id Int?     @unique
   /// The calendar event of the booking.
@@ -2193,7 +2236,7 @@ model MachineBooking {
   /// The machine booked.
   machine          Machine?   @relation("BookingMachine", fields: [machine_id], references: [id], onDelete: Restrict)
   /// The sample test booked.
-  sample_test      SampleTest @relation(fields: [sample_test_id], references: [id], onDelete: Restrict)
+  sample_test      SampleTest @relation("BookingSampleTest", fields: [sample_test_id], references: [id], onDelete: Restrict)
   /// The testing method of the sample test's way.
   method           TestingMethod @relation(fields: [method_id], references: [id], onDelete: Restrict)
   /// The testing task the booking belongs to.
@@ -2208,6 +2251,10 @@ model MachineBooking {
   booked_by        Person?    @relation("BookingBookedBy", fields: [booked_by_id], references: [id], onDelete: SetNull)
   /// Machine the tester asks to move the booking to.
   requested_machine Machine?  @relation("BookingRequestedMachine", fields: [requested_machine_id], references: [id], onDelete: SetNull)
+  /// The Lab Head who preempted the booking.
+  preempted_by     Person?    @relation("BookingPreemptedBy", fields: [preempted_by_id], references: [id], onDelete: SetNull)
+  /// The sample test the booking made room for.
+  preempted_for_test SampleTest? @relation("BookingPreemptedFor", fields: [preempted_for_test_id], references: [id], onDelete: SetNull)
   /// Calendar events booking the locations of the method's steps for this booking.
   room_events      CalendarEvent[] @relation("BookingRoomEvents")
   /// Results measured in the booking.
@@ -2438,6 +2485,8 @@ model HandoverRecord {
   attachment_id        Int?
   /// When the PDF was emailed to the customer.
   sent_at              DateTime?
+  /// The signed record this one corrects; empty for a record that corrects none. Once signed, it replaces that record for the samples it lists.
+  corrected_record_id  Int?
   /// The test request whose samples are handed over.
   request              TestRequest            @relation(fields: [request_id], references: [id], onDelete: Restrict)
   /// Sample delivery staff who took the samples.
@@ -2446,8 +2495,13 @@ model HandoverRecord {
   signed_device        LaboratoryDevice?      @relation(fields: [signed_device_id], references: [id], onDelete: Restrict)
   /// Samples on the record.
   samples              HandoverRecordSample[]
+  /// The signed record this one corrects.
+  corrected_record     HandoverRecord?        @relation("HandoverRecordCorrection", fields: [corrected_record_id], references: [id], onDelete: Restrict)
+  /// Records that correct this one.
+  corrections          HandoverRecord[]       @relation("HandoverRecordCorrection")
 
   @@index([request_id])
+  @@index([corrected_record_id])
   @@map("medilab_handover_record")
 }
 
@@ -2469,25 +2523,26 @@ model HandoverRecordSample {
   missing_count  Int?
   /// solid, liquid, gas or semi_solid, as staff see the sample at the customer's site; empty when not recorded.
   physical_state String?   @db.VarChar
-  /// Amount handed over, such as "2 bottles of 1 L".
-  quantity  String         @db.VarChar
-  /// Material handed over beyond what testing needs, such as "300 mL more than required"; it adds no test and stays with the sample.
-  excess_material String?  @db.VarChar
-  /// good, unusable or insufficient, as handed over.
-  condition String         @db.VarChar
+  /// What the physical samples are handed over in; empty until staff record the sample at the site.
+  packaging_type_id Int?
+  /// good, unusable or insufficient, as handed over; empty until staff record the sample at the site, and a line left empty leaves the record when the customer signs it.
+  condition String?        @db.VarChar
   /// What was wrong with the sample when handed over.
   condition_note String?   @db.Text
   /// The handover record.
   record    HandoverRecord @relation(fields: [record_id], references: [id], onDelete: Cascade)
   /// The sample handed over.
   sample    Sample         @relation(fields: [sample_id], references: [id], onDelete: Restrict)
+  /// What the physical samples are handed over in.
+  packaging_type PackagingType? @relation(fields: [packaging_type_id], references: [id], onDelete: Restrict)
 
   @@unique([record_id, sample_id])
   @@index([sample_id])
+  @@index([packaging_type_id])
   @@map("medilab_handover_record_sample")
 }
 
-/// A return of sample material to the customer (trả mẫu): the extra samples and excess material testing never uses, or the retained sample once its retention period is over, which then ends as returned. Never changed or deleted.
+/// A return of sample material to the customer (trả mẫu): the extra samples testing never uses, or the retained sample once its retention period is over, which then ends as returned. Never changed or deleted.
 model SampleReturn {
   /// Row identifier.
   id               Int      @id @default(autoincrement())
@@ -2495,7 +2550,7 @@ model SampleReturn {
   sample_id        Int
   /// extras or retained.
   kind             String   @db.VarChar
-  /// What was handed back, such as "1 extra 500 mL bottle and 300 mL of excess material".
+  /// What was handed back, such as "1 extra 500 mL bottle".
   description      String   @db.Text
   /// When it was handed back.
   returned_at      DateTime

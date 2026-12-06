@@ -32,6 +32,7 @@ def seed_demo(env):
     from .demo_audit import seed_audit
     from .demo_change_requests import seed_change_requests
     from .demo_cleanup import seed_cleanup
+    from .demo_collection_failure import seed_failed_collection
     from .demo_dispatch_delivery import seed_dispatch_delivery
     from .demo_dispatch_notices import seed_dispatch_notices
     from .demo_dispatches import seed_agreed_outsourcing, seed_dispatches, seed_same_method_outsourcing
@@ -48,6 +49,7 @@ def seed_demo(env):
     from .demo_laboratory_uploads import seed_laboratory_uploads
     from .demo_locks import seed_locks
     from .demo_mandatory_notices import seed_mandatory_notices
+    from .demo_move_requests import seed_move_requests
     from .demo_notifications import seed_notifications
     from .demo_order_templates import seed_order_templates
     from .demo_orders import seed_order_payments, seed_orders, seed_request_orders
@@ -55,6 +57,7 @@ def seed_demo(env):
     from .demo_phones import seed_phones
     from .demo_plan_revisions import seed_machine_maintenance, seed_plan_revisions
     from .demo_portal_bell import seed_portal_bell
+    from .demo_preemptions import seed_preemptions
     from .demo_priority_reviews import seed_priority_reviews
     from .demo_quotations import seed_dates, seed_quotations, seed_request_details, seed_sampling, seed_selected_ways
     from .demo_report_delivery import seed_report_deliveries
@@ -78,6 +81,7 @@ def seed_demo(env):
     seed_quotations(env)
     seed_selected_ways(env)
     seed_sampling(env)
+    seed_failed_collection(env)
     seed_dates(env)
     seed_request_details(env)
     seed_results(env)
@@ -115,6 +119,8 @@ def seed_demo(env):
     seed_plan_revisions(env)
     seed_priority_reviews(env)
     seed_machine_maintenance(env)
+    seed_preemptions(env)
+    seed_move_requests(env)
     seed_request_orders(env)
     seed_order_payments(env)
     seed_document_templates(env)

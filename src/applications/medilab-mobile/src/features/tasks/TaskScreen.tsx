@@ -36,7 +36,7 @@ import { Fact } from "./TaskRow";
 import { formatMoment, isOverdue, statusKey, statusTone, whenText } from "./taskText";
 
 type TaskAction = "claim" | "start" | "done";
-type Action = TaskAction | "samples-arrived";
+type Action = TaskAction | "samples-arrived" | "collection-failed";
 // The statuses of a sample still to be recorded at the customer's site.
 const AT_SITE = ["expected", "collecting"];
 
@@ -49,8 +49,8 @@ const ACTIONS: { action: TaskAction; label: MessageKey; tone: Tone; icon: IconNa
 
 /** A task as the person may read it, with the actions the web's form shows them: claiming it from their queue,
  * starting it, marking a task created by hand done, assigning it, and opening its document at the action to take. A
- * collection task starts the collection, records its samples at the customer's site on its draft handover record and
- * confirms their arrival at the laboratory. */
+ * collection task starts the collection, records its samples at the customer's site on its draft handover record, and
+ * ends with their arrival at the laboratory or as a failed collection with its reason. */
 export function TaskScreen() {
   const t = useT();
   const { call } = useSession();
@@ -59,15 +59,25 @@ export function TaskScreen() {
   const [busy, setBusy] = useState(false);
   const [arriving, setArriving] = useState(false);
   const [storage, setStorage] = useState("");
+  const [failing, setFailing] = useState(false);
+  const [reason, setReason] = useState("");
 
   const { load, setLoad, reload } = useRecord<TaskDetail>(`/tasks/${encodeURIComponent(id)}`);
+
+  function bodyOf(action: Action) {
+    if (action === "samples-arrived") {
+      return { storage_location: storage.trim() || null };
+    }
+    return action === "collection-failed" ? { reason: reason.trim() } : undefined;
+  }
 
   async function act(action: Action) {
     setProblem(null);
     setArriving(false);
+    setFailing(false);
     setBusy(true);
     try {
-      const body = action === "samples-arrived" ? { storage_location: storage.trim() || null } : undefined;
+      const body = bodyOf(action);
       const task = await call<TaskDetail>(`/tasks/${encodeURIComponent(id)}/${action}`, { method: "POST", body });
       if (task) {
         setLoad({ state: "ready", value: task });
@@ -101,6 +111,17 @@ export function TaskScreen() {
       testID: "task-arrive",
       disabled: busy,
       onPress: () => setArriving(true),
+    });
+  }
+  if (task?.actions.fail) {
+    actions.push({
+      key: "fail",
+      label: t("task.fail"),
+      tone: "danger",
+      icon: "close-circle-outline",
+      testID: "task-fail",
+      disabled: busy,
+      onPress: () => setFailing(true),
     });
   }
   if (task?.actions.assign) {
@@ -150,6 +171,27 @@ export function TaskScreen() {
         />
         <Button label={t("handover.cancel")} onPress={() => setArriving(false)} />
       </BottomSheet>
+      <BottomSheet visible={failing} title={t("task.fail")} onClose={() => setFailing(false)} testID="fail-sheet">
+        <Text style={shared.text}>{t("task.failHint")}</Text>
+        <Text style={shared.label}>{t("task.failReason")}</Text>
+        <TextInput
+          accessibilityLabel={t("task.failReason")}
+          style={shared.input}
+          value={reason}
+          onChangeText={setReason}
+          multiline
+          testID="fail-reason"
+        />
+        <Button
+          label={t("task.confirmFail")}
+          icon="close-circle-outline"
+          tone="danger"
+          disabled={busy || !reason.trim()}
+          onPress={() => act("collection-failed")}
+          testID="fail-confirm"
+        />
+        <Button label={t("handover.cancel")} onPress={() => setFailing(false)} />
+      </BottomSheet>
     </Screen>
   );
 }
@@ -169,6 +211,7 @@ function Details({ task }: Readonly<{ task: TaskDetail }>) {
     ["task.assignedBy", task.assigned_by],
     ["task.location", task.location],
     ["task.reason", task.reassign_reason],
+    ["task.cancelReason", task.cancel_reason],
   ];
   const opensDocument = task.document && !(task.samples.length && task.document.screen === "sample");
   return (
@@ -199,9 +242,10 @@ function Details({ task }: Readonly<{ task: TaskDetail }>) {
         <Sheet title={t("task.samples")}>
           {task.samples.map((sample) => {
             // A started collection records each sample still to collect on its draft handover record, and the rest of a
-            // sample handed over short.
+            // sample handed over short; a signed record takes no more.
             const toCollect = AT_SITE.includes(sample.status) || sample.missing_count > 0;
-            const record = task.status === "in_progress" && toCollect ? task.handover_record_id : null;
+            const draft = task.status === "in_progress" && !task.handover_record_signed;
+            const record = draft && toCollect ? task.handover_record_id : null;
             return (
               <LinkRow
                 key={sample.id}

@@ -253,6 +253,23 @@
                 <div class="alert alert-warning" role="alert" invisible="not reorder_note" groups="base.group_user">
                     <field name="reorder_note" nolabel="1" readonly="1" />
                 </div>
+                <!-- Tests displaced for priority work: how many and the earliest return date, never a machine, tester,
+                     parameter or time of day. -->
+                <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2" role="alert" invisible="not preempted_test_count" groups="base.group_user">
+                    <span>
+                        <field name="preempted_test_count" class="d-inline fw-semibold" /> tests were displaced for priority work and cannot finish by the expected return date.
+                        <span invisible="not preempted_earliest_date">The earliest feasible return date is <field name="preempted_earliest_date" class="o_medilab_inline_date fw-semibold" />.</span>
+                        <field name="preempted_no_date_note" class="d-inline" invisible="preempted_earliest_date" />
+                    </span>
+                    <button
+                        name="action_change_committed_date"
+                        type="object"
+                        string="Change return date"
+                        class="btn-secondary btn-sm"
+                        invisible="order_status != 'confirmed' or not test_request_id"
+                        groups="sol_laboratory.group_permission_committed_date_change_create_all"
+                    />
+                </div>
             </xpath>
             <!-- Each status says what it is about. -->
             <xpath expr="//div[hasclass('oe_title')]" position="inside">
@@ -693,7 +710,9 @@
                                 decoration-warning="collection_stage == 'waiting'"
                                 decoration-info="collection_stage in ('assigned', 'on_the_way')"
                                 decoration-success="collection_stage == 'collected'"
+                                decoration-danger="collection_stage == 'failed'"
                             />
+                            <field name="collection_failure_reason" invisible="collection_stage != 'failed'" />
                             <field name="collection_appointment" invisible="not collection_appointment" />
                             <field name="collection_staff" invisible="not collection_staff" />
                             <field name="collection_task_place" invisible="not collection_task_place" />

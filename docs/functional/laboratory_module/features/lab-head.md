@@ -17,6 +17,11 @@ The lab head configures parameter authorizations, reviews laboratory-wide testin
 - **US-LH10** As a lab head, I want one live board of the whole laboratory, with each department's load today, so that I see where the laboratory needs help.
 - **US-LH11** As a lab head, I want every machine's live status, the laboratory's workload on one timeline and each plan revision's moves before and after, so that I balance the machines and approve moves knowing what they change.
 - **US-LH12** As a lab head, I want to plan any department's queue on its planning board, and route a test no department tests, so that its work is assigned and scheduled when its head of department is away and no test waits unseen.
+- **US-LH13** As a lab head, I want to drag a later scheduled booking, or a whole shared run, into the time a measurement finished early freed on the planning board, so that the laboratory completes more sample tests the same day.
+- **US-LH14** As a lab head, I want to be the only one who approves or refuses the reschedule requests testers send for their reserved bookings, so that resource conflicts and deadline risks are decided in one place.
+- **US-LH15** As a lab head, I want to preempt a lower-priority booking that has not started, with a reason, so that urgent work takes its slot at once and Sales follows up the customer whose date it puts at risk.
+- **US-LH16** As a lab head, I want to see what keeps an urgent or at-risk test from finishing in time, whether no usable machine, a full machine schedule, an unavailable room or the testers' hours, so that I know which resource to free.
+- **US-LH17** As a lab head, I want to plan OverTime, add a machine or preempt a lower-priority booking from a test whose schedule is full, so that urgent work finishes in time.
 
 ## II. Feature details
 
@@ -104,7 +109,7 @@ Acceptance criteria:
 | --- | --- |
 | Assignment | The Lab Head assigns and reassigns the tasks of every department under the same rules as a [head of department](head-of-department.md#1-work-and-schedule-us-hd01-to-us-hd05-us-hd12-us-hd14-us-hd19-us-hd21): the assignee belongs to the task's department and is authorized for its parameter, and a move needs a reason. |
 | Claiming | The Lab Head claims the waiting testing task of any department's sample test whose parameter they are authorized to test, and enters its result as its tester. The result goes to the department's head for approval as any other. |
-| Bookings | The Lab Head books, approves, moves and cancels the bookings of every department, and approves or rejects the moves of its plan revisions, those that combine runs included, under the same rules as a head of department. A booking the Lab Head places or moves by hand is pinned. |
+| Bookings | The Lab Head books, approves, moves and cancels the bookings of every department, decides the reschedule requests of testers ([US-LH14](#9-reschedule-requests-us-lh14)), and approves or rejects the moves of its plan revisions, those that combine runs included, under the same rules as a head of department. A booking the Lab Head places or moves by hand is pinned. |
 | Priority requests | A priority request that moves other work or affects other customers, and one that cannot be met when Sales asks, waits under **Priority Reviews** with a task for the Lab Head. The review shows the impact, the departments it touches and each change: the order's own slots, and each test placed later with its machine and slot before and after, its internal due date and whether it stays in time, finishes late or is a scheduled booking that moves. The Lab Head approves it, or refuses it with a note to Sales. Approving checks the schedule again: when the impact or the changes differ, the review shows the new ones and waits. Approving moves nothing; Sales takes the final decision. Rules: [Priority requests](../../../specs/scheduling.md#priority-requests). |
 | Other work | The Lab Head takes every other action of a head of department in any department, under the same rules: approving or rejecting its results, changing a due date or priority, asking for a sample again, creating a sample's folders and assessing an interrupted result. A result the Lab Head entered still goes to the department's head for approval. |
 
@@ -168,6 +173,80 @@ Acceptance criteria:
 
 - Choosing another department shows its queue, machines and testers only.
 - A routed test goes to the department of the chosen way and is queued there once that department receives the sample; a head of department cannot route a test.
+
+### 9. Pulling a run earlier (US-LH13)
+
+Follows [Pulling a run earlier](../../../specs/scheduling.md#pulling-a-run-earlier).
+
+| Rule | Description |
+| --- | --- |
+| Freed time | A booking finished before the end of its slot frees its machine, and, once no booking of its run still runs, the rest of its room reservations; the board draws it until it finished. |
+| Dragging | The Lab Head drags a scheduled bar that has not started, one booking or a whole run, onto an earlier start on a machine linked to its method; while dragging, the board shows whether the slot is free, joins a run or why it is not. |
+| Moving | Dropping moves every booking of the run together, pinned, with its testers' calendar events, room reservations and reminders, recalculates the plan and tells each tester, or moves nothing. |
+
+Acceptance criteria:
+
+- Finishing a booking early records when it finished and frees the rest of its room reservations once no booking sharing its interval still runs.
+- The Lab Head drags a not-started scheduled booking or a whole shared run onto an earlier free slot on a linked machine; all its bookings move together and stay pinned.
+- A head of department and a tester cannot drag a scheduled booking or run, and their request to pull one is refused.
+- Dropping onto a machine that is not linked or out of use, a run without places, a time a tester of the run is busy or not working, or a time a room of its steps is booked is refused and moves nothing.
+- A moved run updates each tester's calendar event, room reservations and reminders, recalculates the plan and tells each tester.
+
+### 10. Reschedule requests (US-LH14)
+
+Follows [Scheduling](../../../specs/scheduling.md#bookings).
+
+| Rule | Description |
+| --- | --- |
+| Only the Lab Head | The Lab Head alone approves or refuses a reschedule request a tester sent for a reserved booking that has not started; a head of department and the tester see it but decide nothing. |
+| Notice | Each request notifies the Lab Head with the requested slot and the reason, and lists the booking under **Requests** on the planning board and among the approvals waiting for them. |
+| Review | The booking's form and its details on the planning board show its current slot, the requested slot and machine, its tester, the reason and a warning when the requested slot ends after the internal due date. |
+| Approving | Approving checks again that the booking has not started, that its test can still be booked and its tester is still authorized, and that its tester, the requested machine, calibrated and not in maintenance, and the rooms of its steps are free in the requested slot. It then moves and pins the booking with its calendar event, rooms and reminder, recalculates the plan and tells the tester. A slot ending after the internal due date is approved too and flags the test at risk. A slot taken meanwhile is refused, naming what is taken, and the booking keeps its slot. |
+| Refusing | Refusing asks for a reason, keeps the booking in its slot and tells the tester why; the reason shows on the booking until the tester's next request. |
+
+Acceptance criteria:
+
+- Only the Lab Head sees and uses Approve Move and Refuse Move; a head of department and the tester are refused.
+- Approving a free slot moves and pins the booking, its calendar event and its rooms, and tells the tester; a slot ending after the due date flags the test at risk.
+- Approving a slot that was taken meanwhile is refused with what is taken, and the booking keeps its slot.
+- Refusing without a reason is refused; refusing with one keeps the slot, shows the reason on the booking and tells the tester the reason.
+
+### 11. Preempting a booking (US-LH15)
+
+Follows [Preempting a booking](../../../specs/scheduling.md#preempting-a-booking).
+
+| Rule | Description |
+| --- | --- |
+| Preempt Booking | On a scheduled booking that has not started, from its form or its details on the planning board, the Lab Head gives a reason and may name the higher-priority test the slot is for. The booking is cancelled at once, even when its test then misses its expected return date. |
+| Timeline | The dialog shows the machines the named test can use up to a day after its due date, with the bookings that can be preempted marked by priority; the Lab Head chooses one with a click and sees what it frees and whether that is before the test is due. |
+| Checks | A running, done, proposed or cancelled booking, a missing reason, or a booking whose test is not of a lower priority class than the named test is refused. |
+| What follows | Only the booking is cancelled: its test and order stay open. Its machine, tester and rooms are freed, the plans are recalculated so the waiting urgent work takes the slot, the displaced test is placed again or flagged at risk, and its tester is told. Sales sees on the order how many tests were displaced and the earliest return date, and agrees a later date with the customer. |
+
+Acceptance criteria:
+
+- Only the Lab Head sees and confirms Preempt Booking; a head of department, a tester and Sales are refused.
+- The dialog shows the bookings that can be preempted for the named test on their machines' timeline, chooses one with a click, and warns when it starts after the test is due.
+- Preempting without a reason, a running booking, or a booking of an equal or higher priority than the named test is refused.
+- Preempting cancels only the booking, frees its machine, tester and rooms, lets the urgent test take the slot, even when it already holds a later one, and tells the displaced tester.
+- When the displaced test can no longer finish by its internal due date, its order shows how many tests were displaced and the earliest return date, and tells its salesperson, without a machine, tester, parameter or time of day.
+- A later expected return date, or new capacity that brings the test back in time, clears the order's warning.
+
+### 12. Full schedule (US-LH16, US-LH17)
+
+Follows [Bottlenecks](../../../specs/scheduling.md#bottlenecks) and [Machine changes](../../../specs/scheduling.md#machine-changes).
+
+| Rule | Description |
+| --- | --- |
+| Bottleneck | A test at risk, without a slot by its due date or whose tester is not free names what keeps it: no usable machine, the machine schedule full, a room unavailable or the testers' hours full, on its form and on the planning board. |
+| Plan OverTime | For a full schedule, OverTime opens for the test's tester, the tester the plan holds for it, or the first person of the department authorized for it; saving it recalculates the plan at once. |
+| Add machine | When no machine is usable or the machine schedule is full, the machines of the test's method open, where the Lab Head records a calibration or adds a machine linked to the method. Saving it recalculates the plans that use the method. |
+| Preempt | For urgent work with a full schedule, only the Lab Head gives the test the slot of a lower-priority booking that has not started. |
+
+Acceptance criteria:
+
+- An urgent or at-risk test without a slot in time shows its bottleneck on the sample test form and in the planning board's card and details.
+- From a full-schedule urgent test the Lab Head sees and opens Plan OverTime, Add machine and Preempt lower-priority booking; a head of department does not see Preempt, nor Add machine without the right to create machines.
+- Saving OverTime from the board recalculates the department's plan and places the urgent test when its machine has room in the OverTime.
 
 ## III. Related documents
 

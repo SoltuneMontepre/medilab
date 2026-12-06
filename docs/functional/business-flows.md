@@ -21,7 +21,7 @@ The core flows WF-01 to WF-06 carry a test request from order to report. The sup
 | SF-07 | Result dates and priority orders       | Customer, Sales, Head of department                           | F-08, F-59                                                 |
 | SF-08 | Laboratory setup                       | Administrator, Lab head                                       | F-01, F-02, F-19, F-21, F-22, F-29, F-31, F-33             |
 | SF-09 | Customer support and feedback          | Customer, Sales                                               | F-03, F-48                                                 |
-| SF-10 | Scheduling plan and revisions          | Tester, Head of department, Sales                             | F-27, F-28, F-61                                           |
+| SF-10 | Scheduling plan and revisions          | Tester, Head of department, Lab head, Sales                   | F-27, F-28, F-61                                           |
 | SF-11 | Laboratory file administration         | Head of department, Tester, Administrator                     | F-58                                                       |
 
 Every flow uses the features of three shared requirements: [F-44](../reports/feature-list/readme.md#f-44-document-locking) for [SH-06](shared.md#sh-06-locking-of-documents-in-use), [F-51](../reports/feature-list/readme.md#f-51-audit-trail) for [SH-05](shared.md#sh-05-audit-trail) and [F-52](../reports/feature-list/readme.md#f-52-scheduled-jobs-and-cleanup) for [SH-09](shared.md#sh-09-scheduled-tasks).
@@ -91,14 +91,15 @@ flowchart TD
 - **Starts from:** a confirmed order whose test request is paid and expects its samples.
 - **Main path:** The customer brings the samples; sample delivery staff adjust the calculated expected samples to the actual handover, record conditions and differences, show the customer the handover record and obtain their signature, receive the samples into the central store, print labels and hand the samples over to their departments, which record their receipt.
 - **Alternative paths:**
-  - WF-02-A1: Sample delivery staff claim the collection task sales started on the confirmed order and do the collection in Medilab Mobile: they start the collection when they leave, which sets the samples to collecting, record each sample's state, amount, condition and photos at the customer's site, show the customer the handover record and obtain their confirmation signature, and confirm the arrival back at the laboratory, which receives the samples. They print the labels on the web and hand the samples over by scanning them. Collection feasibility includes the configurable travel buffer, 60 minutes by default.
+  - WF-02-A1: Sample delivery staff claim the collection task sales started on the confirmed order and do the collection in Medilab Mobile: they start the collection when they leave, which sets the samples to collecting, record each sample's state, number of physical samples, packaging, condition and photos at the customer's site, show the customer the handover record and obtain their confirmation signature, and confirm the arrival back at the laboratory, which receives the samples. They print the labels on the web and hand the samples over by scanning them. Collection feasibility includes the configurable travel buffer, 60 minutes by default.
   - WF-02-A3: A sample tested by two departments has one handover to each, and each records its own receipt.
 - **Exceptions:**
   - WF-02-E1: An insufficient sample goes on hold; the head of department asks for more; the collection task brings it back to received.
-  - WF-02-E2: A mistake in a signed handover record is corrected with a new record; the old one is kept.
+  - WF-02-E2: A mistake in a signed handover record is corrected with a new record; the old one is kept. While the trip's samples have not arrived, staff correct it in Medilab Mobile and the customer signs the correction there.
   - WF-02-E3: Fewer samples wait for another collection or Sales cancels the missing part. The part that came is received and tested; the sample shows how many are still missing, and the next handover record of its request lists it until they are handed over.
-  - WF-02-E4: Extra samples and excess material are recorded with the actual handover the customer confirms. Testing stays within the agreed scope: they add no test, change no order and stay with the sample until the customer asks for them back; SF-04 Sample retention, return and disposal owns the return.
+  - WF-02-E4: Extra samples are recorded with the actual handover the customer confirms. Testing stays within the agreed scope: they add no test, change no order and stay with the sample until the customer asks for them back; SF-04 Sample retention, return and disposal owns the return.
   - WF-02-E5: A sample whose delivery to a subcontractor failed is requested again: the head of department asks for the same sample, which keeps its lab code and sample tests and waits on hold; its collection task brings it back to received.
+  - WF-02-E6: The customer hands nothing over on a collection trip; sample delivery staff record the failed collection with a reason, the samples go back to expected and the order's salesperson arranges another collection.
 - **Acceptance criteria:** See [Sample delivery staff](laboratory_module/features/sample-delivery-staff.md) and [Head of department](laboratory_module/features/head-of-department.md). An unusable sample is rejected with its condition note and gets no testing task. A person outside the department scanning the label is refused. Confirming a test request without a sample, or a sample without a parameter, is refused. Receiving a sample of a test request that is not paid is refused. With E-commerce, creating a test request without an order is refused. A signed handover record cannot be edited. Printing the label of a sample not yet received is refused, and so is confirming the arrival of a collection whose handover record is unsigned.
 
 ```mermaid
@@ -124,7 +125,7 @@ flowchart TD
     c1 --> d1
     d2 -->|unusable| reject[Reject sample] --> rejected([Sample rejected])
     d3 --> c2 --> d5 --> d4 --> h2 --> done([Testing tasks in department queues])
-    c2 -.->|extra samples or excess material| keep[Kept with the sample, no test added; returned on request] --> sf04([SF-04 Sample retention, return and disposal])
+    c2 -.->|extra samples| keep[Kept with the sample, no test added; returned on request] --> sf04([SF-04 Sample retention, return and disposal])
     d7 --> h1 --> d8 --> d1
     wf05([WF-05: delivery to the subcontractor failed]) --> h3 --> d8
 ```
@@ -133,7 +134,7 @@ flowchart TD
 
 - **Trigger:** a testing task enters the queue of its department.
 - **Result:** the test is assigned to an authorized person and booked in its agreed way, reserving required locations and a fit machine only when needed.
-- **Stories:** US-HD01, US-HD02, US-HD03, US-HD05, US-HD19, US-HD21, US-HD24, US-LH07, US-LH08, US-LH09, US-LH12, US-T01, US-T02, US-T04, US-T21, US-T31.
+- **Stories:** US-HD01, US-HD02, US-HD03, US-HD05, US-HD19, US-HD21, US-HD24, US-LH07, US-LH08, US-LH09, US-LH12, US-LH13, US-T01, US-T02, US-T04, US-T21, US-T31.
 - **Features:** [F-23](../reports/feature-list/readme.md#f-23-task-assignment-and-claiming), [F-24](../reports/feature-list/readme.md#f-24-booking-proposal-and-head-approval), [F-25](../reports/feature-list/readme.md#f-25-schedules-and-reminders), [F-26](../reports/feature-list/readme.md#f-26-room-booking-with-the-machine), [F-60](../reports/feature-list/readme.md#f-60-proposed-slot-for-testers), [F-62](../reports/feature-list/readme.md#f-62-planning-board).
 - **States:** sample test waiting → assigned → testing; booking proposed → scheduled → in progress → done, with machine reservations only when needed.
 - **Starts from:** received samples with selected ways and department tasks, authorized people and available required resources.
@@ -308,7 +309,7 @@ flowchart TD
   - WF-06-A4: With digital signing disabled, MediLab stores the reviewed PDF without a digital signature and issues it after final internal approval.
   - WF-06-A5: The Lab Head chooses a different available template; MediLab prepares a new PDF, which needs fresh review. A draft with signatures must first follow the permitted withdrawal order.
   - WF-06-A7: Anyone holding the report scans its QR code and opens its verification page, which shows the issued PDF as stored, or that the report was replaced and by which number.
-  - WF-06-A6: A customer collecting the report in person asks for the extra samples or excess material back; sample delivery staff return them and record what, when, by whom and to whom, without changing the sample's state.
+  - WF-06-A6: A customer collecting the report in person asks for the extra samples back; sample delivery staff return them and record what, when, by whom and to whom, without changing the sample's state.
 - **Exceptions:**
   - WF-06-E1: Viettel Sign is unavailable or cannot complete signing: keep the internal approvals and the reviewed PDF, leave the report unissued and retry that same PDF. Issue and notify only after the signed PDF is stored; a replacement leaves the previous report current until then.
   - WF-06-E2: The lab head rejects the report naming results and a reason; the head of department approves the named results again, or rejects them to the tester for a corrected result, and the lab head reviews the new PDF in the same signing task.
@@ -737,14 +738,15 @@ flowchart TD
 
 - **Trigger:** testing work arrives, or urgency, a booking change, a result, a cancellation, resource availability or a customer date changes the plan.
 - **Result:** Bookings of the agreed way reserve available testers and required locations, plus fit machines when needed; work is planned by priority, deadline risks remain visible until resolved, and no expected return date is passed without the customer's agreement.
-- **Stories:** US-T03, US-T19, US-T20, US-HD04, US-HD09, US-HD12, US-HD14, SH-11.
+- **Stories:** US-T03, US-T19, US-T20, US-T34, US-HD04, US-HD09, US-HD12, US-HD14, US-LH14, SH-11.
 - **Features:** [F-27](../reports/feature-list/readme.md#f-27-urgent-tests-and-bumping), [F-28](../reports/feature-list/readme.md#f-28-deadline-and-machine-warnings), [F-61](../reports/feature-list/readme.md#f-61-combined-machine-runs).
 - **States:** booking proposed → scheduled → in progress → done, or cancelled; plan revision proposed → approved by each affected department → applied, with moves that would miss an expected return date held back.
 - **Starts from:** proposed and scheduled bookings, including bookings sharing a machine interval and ways without machines, with authorized testers and required resources.
 - **Main path:** The plan places received, not-started work one at a time by priority class, urgent, due soon, then normal, then by expected return date and arrival, each in the earliest interval where its tester, machine when needed and required locations are free. An approved booking keeps those reservations together, then progresses through testing and result entry.
 - **Alternative paths:**
   - SF-10-A1: A tester or head marks an eligible test urgent with a reason, or removes the mark; accepted priority also makes tests urgent.
-  - SF-10-A2: The tester moves or cancels their not-started booking, or the head does so for the department, which pins it. Update all required reservations together; cancelling returns the sample test to the plan without cancelling it.
+  - SF-10-A2: The tester cancels their not-started booking, or the head moves or cancels it for the department, which pins it. Update all required reservations together; cancelling returns the sample test to the plan without cancelling it.
+  - SF-10-A6: The tester asks the Lab Head, with a reason, to move their reserved booking to another free slot or machine, and keeps its slot until the Lab Head decides or the tester takes the request back. Only the Lab Head approves it, which moves and pins the booking even past its internal due date, flagging it at risk, or refuses it with a reason; the tester is told either way.
   - SF-10-A3: The head cancels a sample test with no approved result and a reason. Cancel its testing task and end only its own booking; bookings sharing its machine interval continue.
   - SF-10-A4: Moving a booking cancels its unsent old reminder and schedules the new one; send immediately inside the warning window and deduplicate the update.
   - SF-10-A5: Submitting the result or marking the measurement finished frees the machine before the booking's end.

@@ -6,7 +6,7 @@ The administrator maintains the master data of the Laboratory module: test param
 
 ### Catalog
 
-- **US-AD01** As an administrator, I want to maintain measurement units, sample types, parameter groups, test parameters, testing fields and testing methods, so that quotations and testing use one shared catalog.
+- **US-AD01** As an administrator, I want to maintain measurement units, packaging types, sample types, parameter groups, test parameters, testing fields and testing methods, so that quotations and testing use one shared catalog.
 - **US-AD02** As an administrator, I want to organise parameter groups into sub-groups, such as Organophosphates under Pesticides, so that choosing parameters from hundreds is not a flat list.
 - **US-AD03** As an administrator, I want to organise sample types under broader types, such as Cabbage under Vegetables, so that filtering by a broad type also finds the parameters of its narrower types.
 - **US-AD04** As an administrator, I want to define how each parameter is tested, with its method, department or subcontractor and its unit and detection limits for each sample type, so that every test is done and reported the same way.
@@ -24,6 +24,7 @@ The administrator maintains the master data of the Laboratory module: test param
 - **US-AD09** As an administrator, I want to maintain machines with their location, status, calibration and maintenance, so that tests only run on machines that are fit to use.
 - **US-AD10** As an administrator, I want to record which testing methods each machine can run, with how long a booking on it takes and how many samples it holds at once, so that a test is planned on a suitable machine.
 - **US-AD11** As an administrator, I want to maintain chemicals with their identity, storage conditions and the methods that use them, so that the laboratory knows what each method needs.
+- **US-AD42** As an administrator, I want adding a machine, linking it to a testing method, changing its capacity or recording its calibration or maintenance to recalculate the plans and order answers that use it, so that waiting and urgent tests take the new capacity at once.
 
 ### Subcontractors
 
@@ -71,6 +72,7 @@ The administrator maintains the master data of the Laboratory module: test param
 | Codes                | Parameters, groups, sample types, dossiers, subcontractors, customers, test requests and subcontract dispatches get a code from a sequence when none is typed, such as `CT.0001` for parameters, `NCT.0001` for groups, `LM.0001` for sample types, `HS.0001` for dossiers, `TP.0001` for subcontractors, `KH.0001` for customers and `YC.26.11.0001` for test requests. Samples get their lab code from a sequence, such as `PTN.26.11.0001`. Test request and lab codes show the year and month, and are numbered again each month. The administrator can change the prefix and length; existing codes keep their value. A typed code must still be unique. |
 | Sampling and storage | A sample type carries how to collect it, storage conditions, whether and for how many days it is kept after testing, and how it is disposed of. A sample type without instructions has none; it does not use its parent's. The amount to collect is not a property of the sample type: each testing method states it for the sample type in its sampling requirements, and the sample type lists them read-only. |
 | Sampling requirements | Each testing method defines, for each sample type, the amount with its unit, container type and preservation condition needed: at most one requirement per method and sample type, with an amount above 0. Container type and preservation condition are text in each language; two requirements match when their English text is the same, ignoring case and spacing. Container type is an attribute, not a stock item. A sample type's narrower and broader types do not share its requirements. The expected-sample calculation groups compatible methods as described in [Reception](../overview.md#reception). |
+| Packaging types | The list staff choose from when they record what the physical samples of a sample are handed over in, at collection and at the counter, such as bottle, jar or bag: a name in each language and an order in the list. The system ships common types; an archived type is no longer offered and stays on the records that use it. A packaging type is not a sampling requirement's container type, which describes what a method needs, nor an Inventory container. |
 | Unit conversion | Each unit has a category and a factor to its reference unit. The system ships common units and suggests a new unit's category and factor for the administrator to confirm. Automatic conversion is only within one category. Once a unit is used on a result, its factor is locked; a changed factor requires a replacement unit. |
 | Converted values | Within a category, conversion for comparison is suggested for the tester to confirm or edit. Across categories there is no automatic conversion: the tester enters the compared value, comparison unit and basis or reason. Keep the original measurement and audit the comparison and its changes. |
 | Regulations | A regulation, such as QCVN 6-1:2010/BYT, has validity dates and applies to named sample types and their descendants. New selections, choosing a regulation for a sample or an order's sample or changing the type of a sample that has one, must be active, in force and applicable; validity is evaluated in the company time zone, the last valid day is included and omitted date bounds are unbounded. Existing samples, and the samples a confirmed order creates from its accepted quotation, keep their reference and copied limits when it expires, with a warning. A limit is unique per regulation, parameter and sample type: numeric minimum, maximum or both with a unit, or text such as "Not detected". Zero is allowed and a numeric limit needs at least one bound. A limit's sample type is one the regulation names or a narrower type of one; a type that still has limits cannot be removed from the scope. Scope inherits; limit values do not. A child type without an explicit limit shows missing configuration, never a limit from another type: the regulation form lists each covered type that offers a parameter the regulation limits on another type, and a result shows that no limit applies. |
@@ -130,7 +132,7 @@ Acceptance criteria:
 - A test parameter, a parameter and method pair or a subcontractor cannot be deleted, only archived, not even when nothing refers to it.
 - The Ways of Testing list on the parameter form does not offer deleting a pair; a pair that is no longer used is archived with its Active toggle and can be restored the same way.
 
-### 2. Machines and chemicals (US-AD09 to US-AD11)
+### 2. Machines and chemicals (US-AD09 to US-AD11, US-AD42)
 
 | Rule            | Description                                                                                                                                   |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -139,6 +141,7 @@ Acceptance criteria:
 | Calibration | New bookings require a currently valid calibration, and a booking cannot end after the calibration validity. A machine never calibrated, or whose calibration has expired, cannot be booked until valid calibration is recorded. |
 | Maintenance | A maintenance interval in days determines the next due date from completed maintenance. Planned maintenance reserves an unavailable time interval on the machine schedule. Once maintenance is overdue, new bookings are blocked until completion is recorded. |
 | Machine use | Each link of a machine and a testing method gives the booking duration on that machine, covering preparation, measurement and time to repeat a failed measurement, and its capacity in samples, 1 by default. A way of testing needs a machine when its method is linked to at least one machine. Bookings whose ways use the same method share the machine only for exactly the same interval, up to that capacity; several parameters of one sample measured together take one place. For example, an ICP-MS linked to a metals method with capacity 20 measures Pb, Cd and As on 20 samples in one shared interval. A way that needs no machine has its own duration and capacity, with capacity 1 by default; its bookings still reserve the tester and required locations. |
+| Recalculating | Adding a machine in use with methods, changing a machine's status, archiving it or its maintenance interval, adding, changing or removing a link to a method, and recording, changing or deleting a calibration, maintenance or downtime recalculate at once the plans of the departments that use the machine's methods or have bookings on it, and the answers of open orders ([Machine changes](../../../specs/scheduling.md#machine-changes)). |
 | Chemical        | A chemical has a code, name, CAS number, formula, grade, storage conditions and the testing methods that use it. Stock, expiry, suppliers and how much of a chemical one test uses belong to the [Inventory module](../../../business/module-boundaries.md). |
 
 Acceptance criteria:
@@ -153,6 +156,8 @@ Acceptance criteria:
 - A machine with a proposed, scheduled or running booking cannot be archived; once its bookings are done or cancelled, it can be archived.
 - A machine that is in use, has any booking or service record, or is linked to a testing method cannot be deleted.
 - A chemical cannot be deleted while a testing method uses it.
+- Creating a calibrated machine in use linked to a testing method, linking a calibrated machine to that method, increasing a link's capacity or recording a valid calibration recalculates every department using the method: waiting and urgent tests take slots on the machine and their at-risk and outsourcing flags clear, while departments that do not use it are not recalculated.
+- The Can be performed and In time answers and the expected return date of a draft order using that method turn yes or move earlier as soon as the machine and its link are saved.
 
 ### 3. Subcontractors (US-AD12)
 
