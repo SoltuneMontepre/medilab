@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
-    <!-- Two bottles expected for each: the reception sample is handed over with one extra, the paid one with one missing. -->
+    <!-- The sampling groups an accepted quotation keeps for each sample: one bottle expected for each group. The
+         reception sample is handed over with one extra, the paid one with two missing. -->
     <record id="demo_expected_sampling_reception_good" model="medilab.expected.sampling">
         <field name="sample_id" ref="demo_sample_reception_good" />
         <field name="group_number">1</field>
@@ -12,6 +13,52 @@
     </record>
     <record id="demo_expected_sampling_bottled_water_paid" model="medilab.expected.sampling">
         <field name="sample_id" ref="demo_sample_bottled_water_paid" />
+        <field name="group_number">1</field>
+        <field name="container_type">Polyethylene bottle</field>
+        <field name="preservation">Chilled at 2–8 °C</field>
+        <field name="amount">100</field>
+        <field name="unit_id" ref="demo_measurement_unit_ml" />
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_6492')])]" />
+    </record>
+    <record id="demo_expected_sampling_bottled_water_paid_membrane" model="medilab.expected.sampling">
+        <field name="sample_id" ref="demo_sample_bottled_water_paid" />
+        <field name="group_number">2</field>
+        <field name="container_type">Sterile glass bottle</field>
+        <field name="preservation">Chilled at 2–8 °C</field>
+        <field name="amount">250</field>
+        <field name="unit_id" ref="demo_measurement_unit_ml" />
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_6187_1')])]" />
+    </record>
+    <record id="demo_expected_sampling_bottled_water_paid_lead" model="medilab.expected.sampling">
+        <field name="sample_id" ref="demo_sample_bottled_water_paid" />
+        <field name="group_number">3</field>
+        <field name="container_type">Polyethylene bottle</field>
+        <field name="preservation">Acidified with HNO₃ to pH below 2</field>
+        <field name="amount">500</field>
+        <field name="unit_id" ref="demo_measurement_unit_ml" />
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_smeww_3113b')])]" />
+    </record>
+    <!-- The samples of the collection trips. -->
+    <record id="demo_expected_sampling_collecting" model="medilab.expected.sampling">
+        <field name="sample_id" ref="demo_sample_collecting" />
+        <field name="group_number">1</field>
+        <field name="container_type">Polyethylene bottle</field>
+        <field name="preservation">Acidified with HNO₃ to pH below 2</field>
+        <field name="amount">500</field>
+        <field name="unit_id" ref="demo_measurement_unit_ml" />
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_smeww_3113b')])]" />
+    </record>
+    <record id="demo_expected_sampling_collecting_large" model="medilab.expected.sampling">
+        <field name="sample_id" ref="demo_sample_collecting_large" />
+        <field name="group_number">1</field>
+        <field name="container_type">Sterile glass bottle</field>
+        <field name="preservation">Chilled at 2–8 °C</field>
+        <field name="amount">250</field>
+        <field name="unit_id" ref="demo_measurement_unit_ml" />
+        <field name="method_ids" eval="[Command.set([ref('demo_testing_method_tcvn_6187_1')])]" />
+    </record>
+    <record id="demo_expected_sampling_collected" model="medilab.expected.sampling">
+        <field name="sample_id" ref="demo_sample_collected" />
         <field name="group_number">1</field>
         <field name="container_type">Polyethylene bottle</field>
         <field name="preservation">Chilled at 2–8 °C</field>

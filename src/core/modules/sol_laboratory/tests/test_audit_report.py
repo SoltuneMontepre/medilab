@@ -37,9 +37,15 @@ class TestAuditReport(AuditCase):
         self.assertIn(self.chemical_name, [row["note"] for row in rows if row["action"] == "Delete"])
 
     def test_a_report_leaves_out_other_periods(self):
-        yesterday = self.today - timedelta(days=1)
+        # The database holds entries of other days, such as those of its install; look at this test's own entry.
+        signed = self.entries(self.limit, "sign").create_date
+        assert signed
+        day = fields.Date.context_today(self.env["res.users"].with_user(self.auditor), signed)
+        filters = {"document_model": self.limit._name, "action": "sign"}
+        previous_day = day - timedelta(days=1)
 
-        self.assertFalse(self.report(date_from=yesterday, date_to=yesterday)._rows())
+        self.assertTrue(self.report(date_from=day, date_to=day, **filters)._rows())
+        self.assertFalse(self.report(date_from=previous_day, date_to=previous_day, **filters)._rows())
 
     def test_a_report_is_filtered_like_the_trail(self):
         rows = self.report(document_model=self.limit._name, action="sign")._rows()

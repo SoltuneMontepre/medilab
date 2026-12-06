@@ -15,6 +15,14 @@ class TestTestReportDrafting(ReportCase):
         self.assertFalse(self.report())
         self.assertNotIn(self.request, self.waiting_for("to_sign").request_id)
 
+    def test_the_sample_opens_the_latest_report_of_its_request(self):
+        self.complete()
+
+        action = self.sample.action_open_report()
+
+        self.assertEqual(self.sample.report_id, self.report())
+        self.assertEqual((action["res_model"], action["res_id"]), (self.report()._name, self.report().id))
+
     def test_approving_the_last_result_drafts_the_report_and_the_lab_heads_signing_task(self):
         arsenic = self.add_test()
         self.as_person(arsenic, self.head).action_cancel("The sample is too small for arsenic.")

@@ -68,6 +68,8 @@ class AuditChange(models.Model, AuditChangeBase):
             return text or False
         if field.type == "boolean":
             return self.env._("Yes") if text == "True" else self.env._("No")
+        if text == "False":
+            return False
         if field.type == "selection":
             return dict(field._description_selection(self.env)).get(text, text)
         if field.type == "datetime":

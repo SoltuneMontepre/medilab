@@ -1,5 +1,6 @@
 import logging
-from datetime import timedelta
+from datetime import datetime, timedelta
+from typing import Literal
 
 from odoo import fields
 
@@ -8,6 +9,8 @@ from .demo_results import _enter, _received_request, _test
 from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_REPORT
 
 REJECTION = "Lead in sample 1 reads above last month's blank; check the digestion blank and measure again."
+# Who took the reports handed over in person.
+HANDED_TO = "Phạm Thị Hoa"
 
 _logger = logging.getLogger(__name__)
 
@@ -15,9 +18,9 @@ _logger = logging.getLogger(__name__)
 def seed_reports(env):
     """Test reports of Nước Uống Sạch, whose portal user downloads the issued ones: a draft whose prepared PDF waits
     for the lab head beside a cancelled test and a result the head of department entered and approved, a rejected one
-    with a result sent back, issued ones in Vietnamese, English and both, numbered in last month and this one, and one
-    whose PDF the digital signing demo signs, or fails to sign, at issue. Without the demo templates the reports wait
-    for their PDF."""
+    with a result sent back, issued ones in Vietnamese, English and both, numbered in last month and this one, which Sales
+    sent to the customer by e-mail and twice in person, and one whose PDF the digital signing demo signs, or fails to sign, at
+    issue. Without the demo templates the reports wait for their PDF."""
     if env.ref("sol_demo.demo_test_report_draft", raise_if_not_found=False):
         return
     lead = env.ref("sol_demo.demo_test_parameter_lead")
@@ -50,6 +53,7 @@ def seed_reports(env):
         ),
         "in_person": _completed_request(env, (("Nước tinh khiết Vĩnh Hảo 5 L, lô 1006", (lead, cadmium)),)),
         "pending": _completed_request(env, (("Nước khoáng Thạch Bích 1,5 L, lô 1007", (lead, cadmium)),)),
+        "handed_over": _completed_request(env, (("Nước khoáng La Vie 1,5 L, lô 1008", (lead, cadmium)),)),
     }
     reports = {
         name: env[MODEL_TEST_REPORT].search([("request_id", "=", request.id)]) for name, request in requests.items()
@@ -60,12 +64,17 @@ def seed_reports(env):
     if report_templates_seeded(env):
         # The e-mailed report's PDF was first prepared last month, so the issued reports carry numbers of two months.
         reports["by_email"]._reserve_number(fields.Date.today().replace(day=1) - timedelta(days=1))
-        for name in ("draft", "by_post", "by_email", "in_person", "pending"):
+        for name in ("draft", "by_post", "by_email", "in_person", "handed_over", "pending"):
             prepare_report(env, reports[name])
-        for name in ("by_email", "in_person"):
+        for name in ("by_email", "in_person", "handed_over"):
             reports[name].with_user(lab_head).action_sign()
+        # Sales e-mails one report and agrees two in-person pickups, which sample delivery staff record.
+        start_delivery(env, reports["by_email"], "email", env.ref("sol_demo.demo_res_partner_hoa"))
+        customer = env.ref("sol_demo.demo_customer_nuoc_sach").partner_id
         staff = env.ref("sol_demo.demo_res_users_sample_delivery_staff")
-        reports["by_email"].with_user(staff).action_record_delivery()
+        for name in ("in_person", "handed_over"):
+            start_delivery(env, reports[name], "in_person", customer)
+            reports[name].with_user(staff).action_record_delivery(HANDED_TO)
     else:
         _logger.warning("The demo report templates are missing: the demo reports wait for their PDF, unissued.")
 
@@ -75,6 +84,20 @@ def seed_reports(env):
     env["ir.model.data"]._update_xmlids(
         [{"xml_id": f"sol_demo.{xml_id}", "record": record, "noupdate": True} for xml_id, record in records.items()]
     )
+
+
+def start_delivery(
+    env,
+    report,
+    method: str,
+    recipient,
+    note: str | Literal[False] = False,
+    pickup_at: datetime | Literal[False] = False,
+):
+    """Sales starts the delivery, as on the order. A report seeded before its order exists is started with full
+    rights."""
+    sales = env.ref("sol_demo.demo_res_users_sales")
+    report.with_user(sales).sudo()._start_delivery(method, recipient, note=note, pickup_at=pickup_at)
 
 
 def _completed_request(env, samples, cancelled=(), by_head=(), **values):

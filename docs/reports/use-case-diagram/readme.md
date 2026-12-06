@@ -224,7 +224,7 @@ Notifications (US-C07, US-C18) repeats stories of Account and profile and of Tra
 | Hold Insufficient Sample | Receive Samples | US-SD11 |  |
 | Hand Samples to Departments | Receive Samples | US-SD12 |  |
 | Carry Outsourced Samples |  | US-SD13 | [Sample Delivery Staff §3](../../functional/laboratory_module/features/sample-delivery-staff.md#3-carrying-outsourced-samples-us-sd13) |
-| Deliver Test Reports |  | US-SD14 | [Sample Delivery Staff §4](../../functional/laboratory_module/features/sample-delivery-staff.md#4-delivering-reports-us-sd14) |
+| Deliver Test Reports |  | US-SD14 | [Sample Delivery Staff §4](../../functional/laboratory_module/features/sample-delivery-staff.md#4-delivering-reports-us-sd14-us-sd20) |
 | Return Unused Samples |  | US-SD15 | [Sample Delivery Staff §5](../../functional/laboratory_module/features/sample-delivery-staff.md#5-returning-samples-us-sd15) |
 
 ### Accountant
@@ -277,6 +277,7 @@ The Lab Head inherits the use cases of the Head of Department, so its stories of
 | Approve Urgent Plan Revision | Manage Work and Schedule | US-HD12 |  |
 | View At-Risk Tests | Manage Work and Schedule | US-HD14 |  |
 | Approve Proposed Booking | Manage Work and Schedule | US-HD19, US-HD21, US-LH09 |  |
+| Plan Department Work | Manage Work and Schedule | US-HD24, US-LH12 |  |
 | Manage Samples and Results |  |  | [Head of Department §2](../../functional/laboratory_module/features/head-of-department.md#2-samples-and-results-us-hd06-to-us-hd09) |
 | Receive Handed-Over Sample | Manage Samples and Results | US-HD06 |  |
 | Request Recollection | Manage Samples and Results | US-HD07 |  |

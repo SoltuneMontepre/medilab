@@ -11,6 +11,7 @@ from odoo.addons.sol_laboratory.constants.jobs import TEST_REPORT_PREPARE_JOB
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_IR_ACTIONS_ACT_WINDOW,
     MODEL_REPORT_TEMPLATE,
+    MODEL_ROLE,
     MODEL_SCHEDULED_JOB,
     MODEL_SIGNATURE,
     MODEL_TASK,
@@ -87,9 +88,13 @@ class ReportCase(ResultCase):
             ),
             roles=chain.level_ids.role_id,
         )
+        # Sample delivery staff claim the posting tasks of postal deliveries.
+        cls.posting_role = cls.env[MODEL_ROLE].create({"name": "Sample delivery staff", "code": "qa_report_posting"})
+        cls.env.ref("sol_laboratory.task_type_report_posting").role_id = cls.posting_role
         cls.courier = cls.create_person(
             "Dang Van Hai",
             login="hai.dang",
+            roles=cls.posting_role,
             permissions=(
                 "test_report.read.all",
                 "test_report.deliver.all",
@@ -157,9 +162,42 @@ class ReportCase(ResultCase):
         return report._candidate()
 
     def signing_tasks(self, report, status="open"):
+        return self.report_tasks(report, "sign", status)
+
+    def report_tasks(self, report, action, status="open"):
         return self.env[MODEL_TASK].search(
-            [("document_model", "=", report._name), ("document_id", "=", report.id), ("status", "=", status)]
+            [
+                ("document_model", "=", report._name),
+                ("document_id", "=", report.id),
+                ("action", "=", action),
+                ("status", "=", status),
+            ]
         )
+
+    def start_delivery(self, report=None, person=None, method=None, claimer=None, **values):
+        """Start the delivery of the issued report the way its request says, as a person who may start it: without
+        Sales, whoever delivers reports. The claimer, by default that person, claims the posting task of a postal
+        delivery and then records it."""
+        report = report or self.report()
+        request = report.sudo().request_id
+        method = method or request.delivery_method
+        values.setdefault("recipient", request.report_recipient_id or request.customer_id.partner_id)
+        if method == "post":
+            values.setdefault("note", request.delivery_note or "12 Nguyen Hue, Ho Chi Minh City")
+        person = person or self.courier
+        self.as_person(report, person)._start_delivery(method, values.pop("recipient"), **values)
+        if method == "post":
+            self.as_person(self.report_tasks(report, "post"), claimer or person).action_claim()
+
+    def deliver_report(self, report=None, person=None):
+        """Start the delivery of the issued report unless it is started, then record it unless starting sent it."""
+        report = report or self.report()
+        person = person or self.courier
+        started = report.sudo().status == "issued" and not report.sudo().delivery_started_at
+        if started:
+            self.start_delivery(report, person)
+        if not (started and report.sudo().delivery_method == "email"):
+            self.as_person(report, person).action_record_delivery("Mai Thi Lan")
 
     def standing_signatures(self, report):
         """The signatures of the report that are not withdrawn."""

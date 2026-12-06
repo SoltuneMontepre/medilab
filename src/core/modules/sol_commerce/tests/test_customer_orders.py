@@ -28,6 +28,7 @@ class TestCustomerOrders(OrderCase):
             ("awaiting_approval", "testing"),
             ("completed", "testing"),
             ("reported", "completed"),
+            ("delivered", "completed"),
         ):
             confirmed.test_request_id.sudo().write({"status": request_status})
             confirmed.invalidate_recordset(["customer_status"])

@@ -4,7 +4,7 @@ import { step } from "../../../support/steps";
 import { callAs, callRefused, portalPostAs, refAs } from "../../../support/odoo";
 import { orderAt } from "../wf-01-order-to-test-request/setup";
 import { shownDate } from "../wf-05-outsourced-testing/setup";
-import { ADMIN, BY_EMAIL, BY_POST, HEAD, LAB_HEAD, REISSUED, REPORT, STAFF, assignToTester, draftReport, reportHtml, reviewPdf, testingTasks } from "./setup";
+import { ADMIN, BY_EMAIL, BY_POST, DELIVERY_START, HEAD, LAB_HEAD, REISSUED, REPORT, STAFF, assignToTester, claimPosting, deliveryStarter, draftReport, reportHtml, reviewPdf, startDelivery, testingTasks } from "./setup";
 
 const ACTIONS = ".o_form_view .o_statusbar_buttons";
 const TESTER = "demo.tester";
@@ -133,8 +133,8 @@ const reportMessages = (report, event) =>
     fields: ["subject", "body", "notification_ids", "partner_ids"],
   });
 
-// An issued report not delivered yet, of the delivery method; the lab head issues one of a signable draft when none is
-// left.
+// An issued report not delivered yet, of the delivery method, whose delivery is started; the lab head issues one of a
+// signable draft when none is left.
 function issuedUndelivered(method) {
   const domain = [
     ["status", "=", "issued"],
@@ -142,16 +142,31 @@ function issuedUndelivered(method) {
     ["attachment_id", "!=", false],
     ["delivery_method", "=", method],
   ];
-  return callAs(ADMIN, REPORT, "search_read", [domain], { fields: ["code", "withheld_for_payment"], order: "id" }).then((rows) => {
-    const found = rows.find((row) => !row.withheld_for_payment);
-    if (found) return { model: REPORT, id: found.id, code: found.code };
-    return signableDraft().then((report) => {
-      callAs(ADMIN, "medilab.test.request", "write", [[report.request.id], { delivery_method: method }]);
-      signedByLabHead(report);
-      return readAs(report, ["status"]).then(({ status }) => {
-        expect(status, "the report is issued").to.equal("issued");
-        return report;
-      });
+  const fields = ["code", "withheld_for_payment", "delivery_started_at", "posting_by_id"];
+  return refAs(ADMIN, "sol_demo.demo_person_sample_delivery_staff").then((staff) =>
+    callAs(ADMIN, REPORT, "search_read", [domain], { fields, order: "id" }).then((rows) => {
+      // A posting task another staff member claimed is theirs to record.
+      const found = rows.find((row) => !row.withheld_for_payment && [false, staff.id].includes(row.posting_by_id && row.posting_by_id[0]));
+      if (found) {
+        const report = { model: REPORT, id: found.id, code: found.code };
+        if (!found.delivery_started_at) startDelivery(report, method);
+        else claimPosting(report);
+        return cy.wrap(report);
+      }
+      return issuedFromDraft(method);
+    }),
+  );
+}
+
+// A signable draft report the lab head issues with the delivery method, and whose delivery is started.
+function issuedFromDraft(method) {
+  return signableDraft().then((report) => {
+    callAs(ADMIN, "medilab.test.request", "write", [[report.request.id], { delivery_method: method }]);
+    signedByLabHead(report);
+    return readAs(report, ["status"]).then(({ status }) => {
+      expect(status, "the report is issued").to.equal("issued");
+      startDelivery(report, method);
+      return cy.wrap(report);
     });
   });
 }
@@ -421,25 +436,24 @@ describe("WF-06 manual test cases", () => {
     );
   });
 
-  it("MTC-WF06-026 lists only issued, undelivered reports for delivery until their delivery is recorded", () => {
+  it("MTC-WF06-026 lists only issued, undelivered reports whose delivery is started until their delivery is recorded", () => {
     issuedUndelivered("post").then((byPost) =>
       issuedUndelivered("in_person").then((inPerson) => {
         step("Sample delivery staff open the reports to deliver");
         cy.signInAs("sample_delivery_staff");
         openMenu(MENU.laboratory, MENU.results, MENUS.reportsToDeliver);
         cy.get(".o_list_view thead").should(($head) => {
-          for (const column of ["Report Number", "Test Request", "Customer", "Delivery Method", "Delivery Note", "Recipient", "Issued At"]) {
+          for (const column of ["Report Number", "Test Request", "Customer", "Delivery Method", "Delivery Note", "Recipient", "Pickup Appointment", "Claimed By", "Issued At"]) {
             expect($head.text()).to.contain(column);
           }
         });
         for (const report of [byPost, inPerson]) {
           search(report.code);
-          cy.contains(".o_data_row", report.code).find("button[name=action_record_delivery]").should("be.visible");
+          cy.contains(".o_data_row", report.code).find("button[name=action_open_delivery]").should("be.visible");
           cy.get(".o_searchview_facet .o_facet_remove").click();
         }
-        cy.get(".o_data_row").each(($row) => cy.wrap($row).find("button[name=action_record_delivery]").should("exist"));
 
-        step("The delivered, pending, draft and replaced reports are not listed");
+        step("The delivered, unstarted, pending, draft and replaced reports are not listed");
         listedCodes("reports-to-deliver").then((codes) => {
           refAs(ADMIN, BY_EMAIL).then((delivered) => readAs(delivered, ["code", "delivered_at"]).should(({ code, delivered_at }) => {
             expect(delivered_at, "the English report is delivered").to.be.a("string");
@@ -448,11 +462,12 @@ describe("WF-06 manual test cases", () => {
           for (const xmlId of [DEMO.pending, DEMO.draft, DEMO.replaced]) {
             refAs(ADMIN, xmlId).then((other) => readAs(other, ["code"]).then(({ code }) => expect(codes, xmlId).not.to.include(code)));
           }
-          callAs(ADMIN, REPORT, "search_read", [[["code", "in", codes]]], { fields: ["code", "status", "delivered_at"] }).should((rows) => {
+          callAs(ADMIN, REPORT, "search_read", [[["code", "in", codes]]], { fields: ["code", "status", "delivered_at", "delivery_started_at"] }).should((rows) => {
             expect(rows, "every listed report").to.have.length(codes.length);
             for (const row of rows) {
               expect(row.status, row.code).to.equal("issued");
               expect(row.delivered_at, row.code).to.equal(false);
+              expect(row.delivery_started_at, row.code).to.be.a("string");
             }
           });
         });
@@ -469,9 +484,10 @@ describe("WF-06 manual test cases", () => {
       cy.get(`[data-menu-xmlid="${MENUS.reportsToDeliver}"]`).should("not.exist");
       step("The issued By Post report offers neither Record Delivery nor Request a Change");
       cy.openRecord(report);
-      cy.get(`${ACTIONS} button[name=action_record_delivery]`).should("not.exist");
+      cy.get(`${ACTIONS} button[name=action_open_delivery]`).should("not.exist");
       cy.contains(`${ACTIONS} button`, "Request a Change").should("not.exist");
-      callRefused(REPORT, "action_record_delivery", [[report.id]]).should("be.a", "string");
+      callRefused(REPORT, "action_open_delivery", [[report.id]]).should("be.a", "string");
+      callRefused(REPORT, "action_record_delivery", [[report.id], "Trần Văn Bình"]).should("be.a", "string");
       readAs(report, ["delivered_at"]).its("delivered_at").should("eq", false);
     });
   });
@@ -490,19 +506,16 @@ describe("WF-06 manual test cases", () => {
               expect(read.recipient_id[0]).to.equal(recipient);
             });
 
-            step("Sample delivery staff record the delivery from the reports to deliver");
-            cy.signInAs("sample_delivery_staff");
-            openMenu(MENU.laboratory, MENU.results, MENUS.reportsToDeliver);
-            search(report.code);
-            cy.expectRefusal({
-              read: () => readAs(report, ["delivered_at", "delivered_by_id", "write_date"]),
-              action: () => cy.contains(".o_data_row", report.code).find("button[name=action_record_delivery]").click(),
-              message: `${name} has no email address to send the report to.`,
+            step("Sales start its e-mail delivery, which is refused");
+            deliveryStarter(report).then((starter) => {
+              cy.signInAs(starter.replace("demo.", ""));
+              callAs(starter, DELIVERY_START, "create", [{ delivery_method: "email" }], { context: { default_report_id: report.id } }).then((wizard) =>
+                callRefused(DELIVERY_START, "action_start", [[wizard]]).should("eq", `${name} has no email address to send the report to.`),
+              );
             });
 
-            step("The report stays to deliver and no e-mail is queued");
-            listedCodes("reports-to-deliver").should("include", report.code);
-            readAs(report, ["delivered_at"]).its("delivered_at").should("eq", false);
+            step("The report still waits for its delivery to start and no e-mail is queued");
+            readAs(report, ["delivered_at", "delivery_started_at"]).should("deep.include", { delivered_at: false, delivery_started_at: false });
             reportMessages(report, "delivered").should("be.empty");
             callAs(ADMIN, "mail.mail", "search_count", [[["mail_message_id.notification_key", "=", `test_report:${report.id}:delivered`]]]).should("eq", 0);
           }),

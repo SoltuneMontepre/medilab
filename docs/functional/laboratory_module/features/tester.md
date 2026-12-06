@@ -7,14 +7,15 @@ The tester, also called lab QA, runs assigned tests with a machine when the way 
 ### Planning
 
 - **US-T01** As a tester, I want to see my testing tasks in my to-do list, soonest deadline first, and claim unassigned testing tasks of my department, so that I work on what is due first.
-- **US-T02** As a tester, I want to be notified when the head approves a booking of my task, so that I know when to test.
+- **US-T02** As a tester, I want to be notified when a booking of my task is reserved, so that I know when to test.
 - **US-T03** As a tester, I want to move or cancel my booking, and to book the next free slot when I miss its start, so that my schedule matches what I can do.
 - **US-T04** As a tester, I want to be reminded before a booking starts, so that I am ready to start on time.
 - **US-T19** As a tester, I want to mark one of my tests urgent with a reason, so that a sample I know must come first is scheduled first even when its due date is not close.
 - **US-T20** As a tester, I want to be warned when one of my tests is at risk of missing its due date, so that I can ask for help in time.
 - **US-T21** As a tester, I want to be warned when the machine of my booking is due for calibration or maintenance soon or was repaired recently, so that I check it before I test.
-- **US-T31** As a tester, I want to propose the slot and machine of my booking for the head to approve, so that I test when and where suits the work.
+- **US-T31** As a tester, I want to book the slot and machine of my booking myself when they are free, or ask the head when they are not, so that I test when and where suits the work.
 - **US-T32** As a tester, I want to see the slot the plan proposes for a testing task I may claim or hold, and to know when it changes, so that I can plan my work before the head approves it.
+- **US-T33** As a tester, I want one board of my day: what to do today, the methods to prepare, the bookings on my machines and my most pressing deadlines, so that I see at a glance what to do next.
 
 ### Results
 
@@ -59,14 +60,14 @@ Follows [Testing work and scheduling](../overview.md#testing-work-and-scheduling
 | -------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Claiming | A tester may claim an unassigned testing task of their department only when the Lab Head's authorization list includes its parameter. There are no team queues and no authorization validity dates. A task someone else claimed first cannot be claimed. |
 | Worklist | The sample tests list opens on the tester's open tests and those they may claim, soonest due date first, with the way of testing and where the sample is kept. A test is claimed, and its result entered, from its row there and in the sample's tests. |
-| Proposed booking | The department's plan proposes a booking of the already agreed way, with its explicit sample-type applicability; it does not select a different method or performing party. The head approves it, which notifies the tester and reserves the tester, the required locations and the machine together, or nothing when any is taken. |
-| Own proposal | The tester of a proposed booking may put it in another slot, on another machine linked to its testing method, where they, the machine and the required locations are free. The booking stays proposed and pinned there: recalculations plan the other bookings around it until the head approves it or returns it to the plan, or its task gets another tester. Approving it reserves it as any proposed booking and unpins it. Propose Booking, on the testing task's form and row and on the proposed booking, opens a dialog for the machine and start; editing them on the booking's form or dragging it on the machine schedule does the same. Each proposal notifies the head of the department and puts the task in the department queue of the head and the Lab Head for approval. |
+| Proposed booking | The department's plan proposes a booking of the already agreed way, with its explicit sample-type applicability; it does not select a different method or performing party. Once the task has a tester, the plan reserves it, which notifies the tester and reserves the tester, the required locations and the machine together, or nothing when any is taken. |
+| Own booking | The tester of a booking that has not started may put it in another slot, on another machine linked to its testing method, with Book Machine on the testing task's form and row and on the booking. Where they, the machine and the required locations are free and it finishes by the due date, it is reserved at once and records them as who booked it. Book Machine warns them first when it is not. A reserved booking keeps its slot while its move waits for the head, who approves or refuses it; the tester may take it back meanwhile and is told the decision. Otherwise it stays proposed and pinned as a request: recalculations plan the other bookings around it until the head approves it or returns it to the plan, or its task gets another tester. A request notifies the head of the department and puts the task in the department queue of the head and the Lab Head for approval. |
 | Booking | A booking has one sample test, one person, one time interval and a machine only if needed. Bookings whose ways use the same method share a machine only for exactly the same interval, within the capacity of the machine-and-method link. The plan places work by priority class: urgent, due soon, then normal. |
 | Marking urgent | The tester marks a test of their own testing task urgent, stating why, or removes the mark. A marked test is urgent whatever its due date. |
 | Deadline risk | Notify the tester and Head of Department when risk first appears, then include unresolved risks in a daily summary. Show the flag on tasks and schedules. Sales contacts the customer only when the expected return date is affected or at risk. |
 | Machine heads-up | Warn within the separate calibration, maintenance or recent-repair windows, each defaulting to 7 days. Valid warnings allow booking only while calibration, maintenance and availability requirements are satisfied. |
 | Releasing the machine | Submitting the result or marking the measurement finished frees the machine before the booking's end. A booking whose end passes without either keeps the machine, flags the next bookings on it at risk and notifies the tester and head. |
-| Overrun | The tester of a measurement in progress past its end reports when it is expected to end, or that they cannot tell, with a note; the head reviews it. Until the head approves an end, the machine stays held and orders that need it are not yet assessable. |
+| Overrun | The tester of a measurement in progress past its end reports when it is expected to end, or that they cannot tell, with a note; the head reviews it. Without a report the machine is free again at the end of the slot; with one, it is held until the reported end, or with no end until the head decides. |
 | Adjusting | Move or cancel their own not-started booking, keeping all required reservations synchronized under SH-11. Cancelling the booking returns its sample test to the plan without cancelling it. A move is made from the booking's form or by dragging it on the machine schedule, only to a free slot. |
 | Missed start | A scheduled booking whose start passed without being started is missed: the tester and the head are notified once, and the tester reschedules it to the earliest free slot of the tester, machine and locations, or starts it late or cancels it. Nothing frees the booking's reservations until then. |
 | Assignment | The form of a sample test shows its tester and who assigned its testing task. The reason the task was last moved shows to the people of its department, the previous tester included, and to whoever reads the task, such as the Lab Head. |
@@ -81,9 +82,9 @@ Acceptance criteria:
 - A reminder arrives before the booking starts.
 - Assigning a task to a tester notifies them; claiming a task notifies nobody.
 - Approving a booking checks that the tester, every required location and a machine when required are available; an unavailable room blocks a booking without a machine too.
-- A tester moves their proposed booking to a free slot or another linked machine; the plan keeps it there, the head is notified, and the head approves it.
+- A tester books a free slot or another linked machine for their booking and it is reserved at once, naming them as who booked it; a slot they cannot reserve stays a request, the head is notified and approves it; a reserved booking keeps its slot until then.
 - A slot that is not free is refused with a message naming the tester, machine or location that is taken and the earliest free time, or that none was found in the next 14 days.
-- A tester cannot propose a slot for another tester, nor for a booking that is not theirs.
+- A tester cannot book a slot for another tester, nor for a booking that is not theirs.
 - A slot where the tester, the machine or a required location is taken is refused, and so is a machine not linked to the booking's testing method.
 - A sample test whose sample its department has not received, that is held for the customer's agreement or that is cancelled cannot be booked.
 - Moving a booking moves the room bookings of its steps with it.
@@ -110,7 +111,7 @@ Follows [Proposed slot for testers](../../../specs/scheduling.md#proposed-slot-f
 | Rule | Description |
 | --- | --- |
 | Before taking a task | A tester of the department authorized for the parameter sees the slot the plan proposes for a queued testing task: its start, end, machine and how many samples its interval holds, marked as proposed. It is worked out again for whoever takes the task. |
-| Assigned by the head | Once the head assigns the task, the plan works the slot out on the tester's working time, OverTime and leave, and the tester, told by the `task.assigned` notification, sees it until the head approves it. |
+| Assigned by the head | Once the head assigns the task, the plan works the slot out on the tester's working time, OverTime and leave and reserves it when it is free by the due date; the tester is told by the `task.assigned` notification. |
 | Claimed | Claiming works the slot out for the claimer and shows it at once; nobody is notified. |
 | Not free | When the tester has no free time before the due date, on leave or outside working hours and OverTime, while another authorized tester of the department has a slot, the task shows no slot and the sample test says that its tester is not free and that the head can assign another tester or plan OverTime. Outsourcing is not suggested. |
 | Changed slot | When a recalculation moves the proposed slot of the tester's task, the task and the sample test show that it changed and the previous start, and the tester gets one in-app notification for each change. |
@@ -247,6 +248,24 @@ Acceptance criteria:
 
 - Scanning the label of a sample offers none of the testing tasks of another department.
 - A result entered and signed on the phone shows on the web waiting for the head of department, with the tester's signature.
+
+### 7. Operations board (US-T33)
+
+Follows [Operations board](../../../specs/scheduling.md#operations-board).
+
+| Rule | Description |
+| --- | --- |
+| My day | The Tasks app opens on the tester's board: today's work in order of time, the methods to prepare in the next 7 days, the bookings on the machines they use and their tests most pressing first. |
+| Other bookings | A booking of another person shows only that the machine is taken, never its sample, parameter or tester. |
+| Machine status | A tester sees each machine's [live status](../../../specs/scheduling.md#machine-status-and-lab-workload), and on the Lab Workload only their own machines and self. |
+
+Acceptance criteria:
+
+- The tester's board lists their booking today and their test past due without a booking.
+- The tester's Lab Workload lists only the machines of their bookings.
+- A booking of another tester on the same machine shows as taken, without its sample, parameter or tester.
+- Searching a sample code without accents finds it, and the past-due filter shows only the tests past due.
+- Selecting a booking shows its times, machine, method steps and warnings, and opens the booking.
 
 ## III. Related documents
 

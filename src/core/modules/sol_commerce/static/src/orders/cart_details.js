@@ -2,11 +2,27 @@
 // and asks for a pickup address only when the laboratory picks the samples up.
 const SAVE_DELAY = 600;
 let pending = null;
+let saveController = null;
+
+function cancelPendingSave() {
+  clearTimeout(pending);
+  pending = null;
+  if (saveController) {
+    saveController.abort();
+    saveController = null;
+  }
+}
 
 function saveDetails(form) {
-  clearTimeout(pending);
+  cancelPendingSave();
   pending = setTimeout(() => {
-    void fetch(form.dataset.save, { method: "POST", body: new FormData(form), credentials: "same-origin" });
+    saveController = new AbortController();
+    void fetch(form.dataset.save, {
+      method: "POST",
+      body: new FormData(form),
+      credentials: "same-origin",
+      signal: saveController.signal,
+    }).catch(() => {});
   }, SAVE_DELAY);
 }
 
@@ -42,6 +58,12 @@ document.addEventListener("change", (event) => {
     showPickup(form);
   }
   saveDetails(form);
+});
+
+document.addEventListener("submit", (event) => {
+  if (event.target.closest("form.o_medilab_details_form")) {
+    cancelPendingSave();
+  }
 });
 
 document.addEventListener("DOMContentLoaded", () => {

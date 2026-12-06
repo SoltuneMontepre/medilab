@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: MediLab laboratory files API
-  version: 1.19.0
+  version: 1.20.0
   description: |
     The API Medilab Sync signs computers in with and reaches laboratory files through, and Medilab Mobile signs phones
     in with. Every refusal answers `{"error": {"code", "message"}}` with the HTTP status of its code; a device acts on
@@ -4489,7 +4489,7 @@ components:
     CollectionSample:
       type: object
       additionalProperties: false
-      required: [id, code, sampling_location, status, status_label, recorded]
+      required: [id, code, sampling_location, status, status_label, recorded, missing_count]
       properties:
         id:
           type: integer
@@ -4508,6 +4508,11 @@ components:
         recorded:
           description: Whether staff recorded the sample at the customer's site on the collection's draft handover record.
           type: boolean
+        missing_count:
+          description: >-
+            Expected physical samples that no signed handover record has handed over yet; staff record them at the
+            customer's site on the next collection, whatever the sample's status.
+          type: integer
     TaskStep:
       type: object
       additionalProperties: false
@@ -5119,7 +5124,7 @@ components:
           description: The sample delivery staff who take the samples.
           type: string
         signed_device:
-          description: The name of the phone the customer signed on; empty while the record is a draft.
+          description: The name of the phone the customer signed on, or the browser and its platform when they signed on the web; empty while the record is a draft.
           type: string
         samples:
           type: array
@@ -5390,7 +5395,7 @@ components:
           description: Sent only from the app's confirmation step.
           const: true
     TestReportStatus:
-      enum: [draft, signing, pending_signing, issued, replaced]
+      enum: [draft, signing, pending_signing, issued, delivered, replaced]
     TestReportLanguage:
       enum: [vi, en, bilingual]
     TestReportSummary:
@@ -5698,7 +5703,7 @@ components:
           type: string
           maxLength: 2000
     TestRequestStatus:
-      enum: [draft, confirmed, sample_received, testing, awaiting_approval, completed, reported, cancelled]
+      enum: [draft, confirmed, sample_received, testing, awaiting_approval, completed, reported, delivered, cancelled]
     TestRequestSampleTest:
       type: object
       additionalProperties: false

@@ -17,12 +17,13 @@ variable "variables" {
 }
 
 variable "environments" {
-  description = "Deployment environments to create, as name => the only branch or tag pattern that may deploy, the GitHub usernames that must approve and the names of the environment_secrets it gets"
+  description = "Deployment environments to create, as name => the only branch or tag pattern that may deploy, the GitHub usernames that must approve, whether repository admins may skip that approval and the names of the environment_secrets it gets"
   type = map(object({
-    branch    = optional(string)
-    tag       = optional(string)
-    reviewers = optional(list(string), [])
-    secrets   = optional(list(string), [])
+    branch        = optional(string)
+    tag           = optional(string)
+    reviewers     = optional(list(string), [])
+    admins_bypass = optional(bool, false)
+    secrets       = optional(list(string), [])
   }))
   default = {}
 

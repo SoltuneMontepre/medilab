@@ -134,7 +134,7 @@ These are not defects; each needs a test that asserts the rule.
 | Running | Leave edited after approval; a lost calibration in a shared interval of several samples; a retired or archived machine; the maintenance due day at the end of the company-local day |
 | Running | The at-risk flag clears when the risk is resolved; one daily summary per company-local day across UTC midnight |
 | Plan | Choosing the authorized person who finishes earliest, the fixed person tie-break, leave of the held person |
-| Plan | A test no authorized tester can take has no slot; the head approves only once the task is assigned or claimed; approving unpins |
+| Plan | A test no authorized tester can take has no slot; a slot is reserved once the task is assigned or claimed; approving a tester's slot unpins |
 | Plan | Recording, changing and deleting OverTime moves a proposal; a changed expected return date recalculates |
 | Plan | Joining for a due-soon test; joining a proposed interval; a join refused because a room step ends after the due date |
 | Runs | The 1-hour and 14-day window; another department's booking and a run without a machine stay; the tester, room and machine are checked at the destination; one sample's bookings move together; the order of runs; `machine_booking.moved` sent once per tester |

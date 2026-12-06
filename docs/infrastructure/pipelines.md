@@ -94,7 +94,7 @@ Checks the developer tooling. `tools` is its required check: it fails unless `ai
 `cd-reset` drops the production database and installs it again, such as when the company was installed with a chart or currency that Odoo no longer lets change.
 
 - It starts only by hand, from the Actions page, and does nothing unless its `confirm` input is `RESET`.
-- It runs in the `database-reset` environment: `main` only, and approval by a reviewer from the `ansible_apply_reviewers` variable in `infra/`. It builds the same Ansible image and reads the same `infra` config as `cd-ansible`, then runs `reset.yml` on a k3s server.
+- It runs in the `database-reset` environment: `main` only, and approval by a reviewer from the `ansible_apply_reviewers` variable in `infra/`, which a repository admin may bypass. It builds the same Ansible image and reads the same `infra` config as `cd-ansible`, then runs `reset.yml` on a k3s server.
 - The `reset` role (`infra/ansible/roles/reset/`) runs one task per step with periodic wait retries, streamed unbuffered to the Actions log, in order:
   1. Checks SSH reachability, then takes the `medilab-db-reset` on-demand backup of the `medilab-db` cluster, replacing the previous one, and waits until it completes.
   2. Drops the `medilab` database, closing Odoo's connections, and creates it again empty, owned by the `medilab` user.

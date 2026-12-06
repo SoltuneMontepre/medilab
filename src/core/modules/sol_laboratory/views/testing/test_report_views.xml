@@ -17,13 +17,14 @@
                     widget="badge"
                     decoration-info="status == 'draft'"
                     decoration-warning="status in ('signing', 'pending_signing')"
-                    decoration-success="status == 'issued'"
+                    decoration-success="status in ('issued', 'delivered')"
                 />
             </list>
         </field>
     </record>
 
-    <!-- Issued reports waiting for sample delivery staff, with how and to whom each is delivered. -->
+    <!-- Issued reports whose in-person or postal delivery was started, waiting for sample delivery staff, with how and to
+         whom each is delivered. -->
     <record id="view_medilab_test_report_delivery_list" model="ir.ui.view">
         <field name="name">medilab.test.report.delivery.list</field>
         <field name="model">medilab.test.report</field>
@@ -36,8 +37,17 @@
                 <field name="delivery_method" />
                 <field name="delivery_note" />
                 <field name="recipient_id" />
+                <field name="pickup_at" />
+                <field name="posting_by_id" />
                 <field name="issued_at" />
-                <button name="action_record_delivery" type="object" string="Record Delivery" class="btn-primary" />
+                <field name="can_record_delivery" column_invisible="1" />
+                <button
+                    name="action_open_delivery"
+                    type="object"
+                    string="Record Delivery"
+                    class="btn-primary"
+                    invisible="not can_record_delivery"
+                />
             </list>
         </field>
     </record>
@@ -66,11 +76,18 @@
                         invisible="not approval_can_reject"
                     />
                     <button
-                        name="action_record_delivery"
+                        name="action_open_delivery_start"
+                        type="object"
+                        string="Start Delivery"
+                        class="btn-primary"
+                        invisible="not can_start_delivery"
+                    />
+                    <button
+                        name="action_open_delivery"
                         type="object"
                         string="Record Delivery"
                         class="btn-primary"
-                        invisible="status != 'issued' or delivered_at"
+                        invisible="not can_record_delivery"
                         groups="sol_laboratory.group_permission_test_report_deliver_all"
                     />
                     <button
@@ -115,7 +132,7 @@
                         type="action"
                         string="Request a Change"
                         context="{'default_document_model': 'medilab.test.report', 'default_document_id': id}"
-                        invisible="status != 'issued'"
+                        invisible="status not in ('issued', 'delivered')"
                         groups="sol_laboratory.group_permission_test_report_deliver_all"
                     />
                     <button
@@ -125,7 +142,15 @@
                         class="btn-secondary"
                         invisible="not approval_can_withdraw"
                     />
-                    <field name="status" widget="statusbar" statusbar_visible="draft,signing,issued" />
+                    <button
+                        name="action_revoke_delivery"
+                        type="object"
+                        string="Revoke Delivery"
+                        class="btn-secondary"
+                        confirm="Revoke the delivery you recorded? The report goes back to Issued and waits for delivery again, and its test request goes back to Reported."
+                        invisible="not delivery_revocable"
+                    />
+                    <field name="status" widget="statusbar" statusbar_visible="draft,signing,issued,delivered" />
                 </header>
                 <div class="alert alert-info mb-0" role="status" invisible="not has_candidate or not candidate_current or status == 'pending_signing'">A prepared draft PDF waits for the lab head's review. It is not issued and not digitally signed.</div>
                 <div class="alert alert-info mb-0" role="status" invisible="has_candidate or not pdf_preparable">The report's PDF is being prepared. It appears here shortly, and the lab head reviews it before signing.</div>
@@ -143,7 +168,7 @@
                             <field name="version" />
                             <field name="replaces_id" invisible="not replaces_id" />
                             <field name="issued_at" invisible="not issued_at" />
-                            <field name="attachment_id" invisible="not attachment_id" />
+                            <field name="attachment_id" invisible="not attachment_id" options="{'no_open': True}" />
                             <field name="digital_signature_id" invisible="not digital_signature_id" options="{'no_open': True}" />
                             <field
                                 name="template_version_id"
@@ -152,10 +177,17 @@
                             />
                         </group>
                         <group string="Delivery">
+                            <field name="delivery_stage" invisible="not delivery_stage" />
+                            <field name="waiting_days" invisible="status != 'issued'" decoration-danger="delivery_late" />
                             <field name="delivery_method" />
                             <field name="delivery_note" invisible="not delivery_note" />
                             <field name="recipient_id" />
+                            <field name="pickup_at" invisible="not pickup_at" />
+                            <field name="delivery_started_at" invisible="not delivery_started_at" />
+                            <field name="delivery_started_by_id" invisible="not delivery_started_by_id" />
+                            <field name="posting_by_id" invisible="not posting_by_id" />
                             <field name="delivered_at" invisible="not delivered_at" />
+                            <field name="received_by_name" invisible="not received_by_name" />
                             <field name="delivered_by_id" invisible="not delivered_by_id" />
                         </group>
                     </group>
@@ -163,7 +195,7 @@
                         <page
                             string="Samples"
                             name="samples"
-                            invisible="status != 'issued'"
+                            invisible="status not in ('issued', 'delivered')"
                             groups="sol_laboratory.group_permission_sample_return_create_all"
                         >
                             <field name="sample_ids" readonly="1">
@@ -248,6 +280,10 @@
                     <field name="approval_can_reject" invisible="1" />
                     <field name="approval_can_withdraw" invisible="1" />
                     <field name="digital_signing_pending" invisible="1" />
+                    <field name="delivery_revocable" invisible="1" />
+                    <field name="can_start_delivery" invisible="1" />
+                    <field name="can_record_delivery" invisible="1" />
+                    <field name="delivery_late" invisible="1" />
                 </sheet>
             </form>
         </field>
@@ -262,6 +298,10 @@
                 <field name="request_id" />
                 <field name="customer_id" />
                 <filter name="issued" string="Issued" domain="[('status', '=', 'issued')]" />
+                <filter name="delivered" string="Sent" domain="[('status', '=', 'delivered')]" />
+                <separator />
+                <filter name="delivery_not_started" string="Delivery Not Started" domain="[('status', '=', 'issued'), ('delivery_started_at', '=', False)]" />
+                <filter name="late" string="Late" domain="[('delivery_late', '=', True)]" />
                 <group>
                     <filter name="group_status" string="Status" context="{'group_by': 'status'}" />
                     <filter name="group_delivery_method" string="Delivery Method" context="{'group_by': 'delivery_method'}" />
@@ -295,6 +335,6 @@
         <field name="group_ids" eval="[Command.set([ref('group_permission_test_report_deliver_all')])]" />
         <field name="view_mode">list,form</field>
         <field name="view_id" ref="view_medilab_test_report_delivery_list" />
-        <field name="domain">[('status', '=', 'issued'), ('delivered_at', '=', False), ('attachment_id', '!=', False)]</field>
+        <field name="domain">[('status', '=', 'issued'), ('attachment_id', '!=', False), ('delivery_started_at', '!=', False)]</field>
     </record>
 </odoo>

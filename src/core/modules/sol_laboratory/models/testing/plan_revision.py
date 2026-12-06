@@ -37,10 +37,10 @@ class PlanRevision(models.Model, PlanRevisionBase):
         department_id = fields.Many2one(MODEL_DEPARTMENT, required=True, ondelete="restrict", index=True, readonly=True)
         # Why the plan was recalculated: the urgent work it makes room for, or the runs it combines.
         reason = fields.Text(required=True, readonly=True, groups=BOOKING_READER_GROUPS)
-        # What the revision is for: urgent work that needs the slots of scheduled bookings, or combining runs so that
-        # the machines start fewer times.
+        # What the revision is for: urgent work that needs the slots of scheduled bookings, combining runs so that the
+        # machines start fewer times, or urgent work a head fits in by pushing back the rest of a machine's day.
         kind = fields.Selection(
-            [("urgent", "Urgent Work"), ("combine", "Combined Runs")],
+            [("urgent", "Urgent Work"), ("combine", "Combined Runs"), ("push_back", "Push Back")],
             required=True,
             default="urgent",
             readonly=True,
@@ -205,6 +205,9 @@ class PlanRevision(models.Model, PlanRevisionBase):
             }
         return True
 
+    def _after_moves(self):
+        """What applying the revision does once its bookings moved; nothing for a recalculation's revision."""
+
     def _combination_changed(self):
         """Work the combination out again; when the result differs, the new revision replaces this one: True then."""
         self.ensure_one()
@@ -256,6 +259,7 @@ class PlanRevision(models.Model, PlanRevisionBase):
         try:
             # The checks write nothing before they refuse.
             approved._apply()
+            revision._after_moves()
         except UserError:
             self.env[MODEL_MACHINE_BOOKING].sudo()._plan(revision.department_id)
             if revision.status == "proposed":

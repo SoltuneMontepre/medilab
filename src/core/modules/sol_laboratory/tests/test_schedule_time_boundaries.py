@@ -7,6 +7,7 @@ from odoo.fields import Command
 from odoo.tests import tagged
 
 from .lab_timezone_case import LabTimezoneCase
+from .plan_proposals import PlanProposesOnly
 from .scheduling_case import MONDAY
 from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE, MODEL_MACHINE_BOOKING
 
@@ -18,7 +19,7 @@ DUE_MONDAY_IN_VIETNAM = datetime(2026, 10, 12, 16, 59, 59)
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestScheduleTimeBoundaries(LabTimezoneCase):
+class TestScheduleTimeBoundaries(PlanProposesOnly, LabTimezoneCase):
     def working_time(self, start, end):
         return self.env[MODEL_MACHINE_BOOKING]._working_time(self.tester, start, end)
 

@@ -65,6 +65,20 @@
     object-fit: cover;
 }
 
+// The customer's logo on the account page: one square frame, with the whole image inside it.
+.o_medilab_account_logo {
+    width: 8rem;
+    height: 8rem;
+    background-color: $ml-bg;
+    font-size: 2.5rem;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+}
+
 // The portal home's figures: a large number over a small label, each opening its page.
 .o_medilab_home_figure_value {
     color: $ml-text;
@@ -155,6 +169,23 @@ header#top .navbar-dark .nav-link {
     }
 }
 
+// The notification bell: its count sits on the bell's corner, and its list is wide enough for a title on two lines,
+// within a phone's width. An unread notice is marked with a dot, and a read one keeps the dot's room so titles line up.
+.o_medilab_notification_count {
+    font-size: $ml-font-size-xs;
+    line-height: 1;
+}
+
+.o_medilab_notification_menu {
+    width: 22rem;
+    max-width: calc(100vw - #{map-get($spacers, 3) * 2});
+}
+
+.o_medilab_notification_dot {
+    width: map-get($spacers, 2);
+    height: map-get($spacers, 2);
+}
+
 // A column sized to its content, so the columns after the first line up across tables.
 .o_medilab_shrink {
     width: 1%;
@@ -235,4 +266,9 @@ header#top .navbar-dark .nav-link {
     &:has(input:focus-visible) {
         box-shadow: $ml-focus-ring;
     }
+}
+
+select.form-select {
+    appearance: none !important;
+    -webkit-appearance: none !important;
 }

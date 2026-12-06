@@ -252,7 +252,7 @@ class TestUnitWf05(DispatchCase):
         self.assert_outsourcing_refused(
             self.wizard(self.test, self.northern_way, REASON),
             self.test,
-            "Only a waiting or assigned sample test can be outsourced straight away: Lead (Pb)",
+            f"Only a waiting or assigned sample test can be outsourced straight away: {self.test.display_name}",
         )
 
         self.assertEqual(self.test.status, "testing")
@@ -265,7 +265,7 @@ class TestUnitWf05(DispatchCase):
         self.assert_outsourcing_refused(
             self.wizard(self.test, self.northern_way),
             self.test,
-            "Lead (Pb) is not suggested for outsourcing.",
+            f"{self.test.display_name} is not suggested for outsourcing.",
         )
 
         self.assertEqual(self.test.status, "testing")
@@ -277,7 +277,7 @@ class TestUnitWf05(DispatchCase):
         self.assert_outsourcing_refused(
             self.wizard(test, icp),
             test,
-            f"{icp.display_name} tests Lead (Pb) with another method than the one the customer accepted; outsourcing "
+            f"{icp.display_name} tests {self.test.display_name} with another method than the one the customer accepted; outsourcing "
             "through it needs a revised quotation the customer accepts.",
         )
 
@@ -290,7 +290,7 @@ class TestUnitWf05(DispatchCase):
         self.assert_outsourcing_refused(
             self.wizard(test, icp, REASON),
             test,
-            f"{icp.display_name} tests Lead (Pb) with another method than the one the customer accepted; outsourcing "
+            f"{icp.display_name} tests {self.test.display_name} with another method than the one the customer accepted; outsourcing "
             "through it needs a revised quotation the customer accepts.",
         )
 
@@ -302,7 +302,7 @@ class TestUnitWf05(DispatchCase):
         self.assert_outsourcing_refused(
             self.wizard(self.test, self.coastal_way),
             self.test,
-            f"{self.coastal_way.display_name} is not a subcontracted way of testing Lead (Pb) whose subcontractor can "
+            f"{self.coastal_way.display_name} is not a subcontracted way of testing {self.test.display_name} whose subcontractor can "
             "be chosen for it.",
         )
 
@@ -318,7 +318,7 @@ class TestUnitWf05(DispatchCase):
         self.assert_outsourcing_refused(
             self.wizard(self.test, own_way),
             self.test,
-            f"{own_way.display_name} is not a subcontracted way of testing Lead (Pb) whose subcontractor can be chosen "
+            f"{own_way.display_name} is not a subcontracted way of testing {self.test.display_name} whose subcontractor can be chosen "
             "for it.",
         )
 
@@ -336,7 +336,7 @@ class TestUnitWf05(DispatchCase):
         self.assert_outsourcing_refused(
             self.wizard(self.test, self.northern_way, REASON, outsider),
             self.test,
-            "Only the department testing Lead (Pb) can outsource it straight away.",
+            f"Only the department testing {self.test.display_name} can outsource it straight away.",
         )
 
         self.assertEqual(self.test.status, "assigned")
@@ -600,7 +600,7 @@ class TestUnitWf05(DispatchCase):
         self.assertEqual(self.test.status, "cancelled")
 
         self.assert_no_result_entry(
-            "A result is entered only for a received sample while Lead (Pb) is waiting, assigned, in testing or "
+            f"A result is entered only for a received sample while {self.test.display_name} is waiting, assigned, in testing or "
             "outsourced."
         )
 
@@ -611,7 +611,7 @@ class TestUnitWf05(DispatchCase):
         self.assertEqual(self.test.status, "approved")
 
         self.assert_no_result_entry(
-            "A result is entered only for a received sample while Lead (Pb) is waiting, assigned, in testing or "
+            f"A result is entered only for a received sample while {self.test.display_name} is waiting, assigned, in testing or "
             "outsourced."
         )
 
@@ -620,6 +620,6 @@ class TestUnitWf05(DispatchCase):
         self.sample.status = "on_hold"
 
         self.assert_no_result_entry(
-            "A result is entered only for a received sample while Lead (Pb) is waiting, assigned, in testing or "
+            f"A result is entered only for a received sample while {self.test.display_name} is waiting, assigned, in testing or "
             "outsourced."
         )

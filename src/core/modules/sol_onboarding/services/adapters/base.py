@@ -28,6 +28,8 @@ class StagedValues:
     lang: str
     sector: str | None = None  # a SECTOR_CODES entry
     parent: tuple[str, str] | None = None  # (kind, key) of the staged record it belongs to
+    links: tuple[tuple[str, str], ...] = ()  # (kind, key) of the staged records of other kinds it names
+    suggested_by: str | None = None  # SUGGESTED_RULES or SUGGESTED_AI, for a suggestion
 
 
 @dataclass(frozen=True)

@@ -5,6 +5,7 @@ from odoo import models
 from odoo.addons.sol_laboratory.constants.approvals import STATE_NONE, STATE_REQUESTED
 from odoo.addons.sol_laboratory.constants.models import MODEL_MAIL_MESSAGE, MODEL_TEST_RESULT
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_TEST_RESULT_SENT
+from odoo.addons.sol_laboratory.models.sample_collection.subcontract_dispatch import SENT_STATUSES
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_test_result as TestResultNotificationBase
@@ -12,7 +13,8 @@ else:
     TestResultNotificationBase = object
 
 
-# Kết Quả Thử Nghiệm: the head of the department that tested a result is told when it is sent for approval.
+# Kết Quả Thử Nghiệm: the head of the department that tested a result is told when it is sent for approval, and a
+# notice about the result opens its dispatch in the subcontractor's portal.
 class TestResultNotification(models.Model, TestResultNotificationBase):
     _inherit = MODEL_TEST_RESULT
 
@@ -53,3 +55,11 @@ class TestResultNotification(models.Model, TestResultNotificationBase):
                 subject,
             )
         return lambda env: env._("Result %s was sent for approval.", subject(env)), subject
+
+    def _portal_notice_url(self):
+        """A notice about a result, such as its rejection, opens the page of the latest dispatch its test was sent in, in
+        the subcontractor's portal; None for a result tested in the laboratory."""
+        self.ensure_one()
+        sent = self.sample_test_id.dispatch_ids.filtered(lambda dispatch: dispatch.status in SENT_STATUSES)
+        dispatch = sent.sorted("id")[-1:]
+        return dispatch._portal_notice_url() if dispatch else None

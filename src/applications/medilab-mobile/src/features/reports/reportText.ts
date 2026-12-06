@@ -6,6 +6,7 @@ const REPORT_TONES: Record<TestReportStatus, BadgeTone> = {
   signing: "warning",
   pending_signing: "warning",
   issued: "success",
+  delivered: "success",
   replaced: "muted",
 };
 
@@ -24,6 +25,7 @@ const REQUEST_TONES: Record<TestRequestStatus, BadgeTone> = {
   awaiting_approval: "warning",
   completed: "success",
   reported: "success",
+  delivered: "success",
   cancelled: "danger",
 };
 
@@ -34,8 +36,9 @@ const CALENDAR_KIND_TONES: Record<CalendarEventKind, BadgeTone> = {
   event: "muted",
 };
 
+/** A status a newer server added, which this build does not know, shows as muted. */
 export function reportTone(status: TestReportStatus): BadgeTone {
-  return REPORT_TONES[status];
+  return REPORT_TONES[status] ?? "muted";
 }
 
 export function changeRequestTone(status: ChangeRequestStatus): BadgeTone {
@@ -43,7 +46,7 @@ export function changeRequestTone(status: ChangeRequestStatus): BadgeTone {
 }
 
 export function testRequestTone(status: TestRequestStatus): BadgeTone {
-  return REQUEST_TONES[status];
+  return REQUEST_TONES[status] ?? "muted";
 }
 
 export function calendarKindTone(kind: CalendarEventKind): BadgeTone {

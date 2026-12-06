@@ -8,10 +8,12 @@ from odoo.addons.sol_laboratory.constants.settings import (
     COLLECTION_TRAVEL_PARAMETER,
     DEFAULT_COLLECTION_TRAVEL_MINUTES,
     DEFAULT_REMINDER_LEAD_MINUTES,
+    DEFAULT_REPORT_DELIVERY_LATE_DAYS,
     DEFAULT_SAFETY_MARGIN_DAYS,
     DEFAULT_SAMPLE_RETENTION_REMINDER_DAYS,
     DEFAULT_URGENCY_HOURS,
     REMINDER_LEAD_PARAMETER,
+    REPORT_DELIVERY_LATE_PARAMETER,
     SAFETY_MARGIN_PARAMETER,
     SAMPLE_DELIVERY_ROLE_PARAMETER,
     SAMPLE_RETENTION_REMINDER_PARAMETER,
@@ -82,4 +84,11 @@ class ResConfigSettings(models.TransientModel, ResConfigSettingsBase):
             config_parameter=COLLECTION_TRAVEL_PARAMETER,
             default=DEFAULT_COLLECTION_TRAVEL_MINUTES,
             help="Sample delivery staff cannot take two collections whose appointments are closer than this.",
+        )
+        # Days an issued report may wait for its delivery before it is flagged late.
+        report_delivery_late_days = fields.Integer(
+            string="Report Delivery Late After (days)",
+            config_parameter=REPORT_DELIVERY_LATE_PARAMETER,
+            default=DEFAULT_REPORT_DELIVERY_LATE_DAYS,
+            help="An issued report not yet sent to the customer after this many days is flagged late.",
         )

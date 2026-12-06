@@ -118,7 +118,10 @@ class TaskCollectionTrip(models.Model, TaskCollectionTripBase):
     def action_start(self):
         result = super().action_start()
         for task in self.sudo().filtered(lambda task: task._is_collection_trip()):
-            samples = task._collection_samples().filtered(lambda sample: sample.status == "expected")
+            # A sample handed over short is collected again without changing its status.
+            samples = task._collection_samples().filtered(
+                lambda sample: sample.status == "expected" or sample.missing_count > 0
+            )
             if not samples:
                 continue
             samples._start_collection()

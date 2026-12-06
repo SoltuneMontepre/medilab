@@ -195,8 +195,8 @@ export interface TaskStep {
   location: string;
 }
 
-/** A sample a collection task is for, and where it is taken from. */
-/** A sample a collection task is for, with its status and whether staff recorded it at the customer's site. */
+/** A sample a collection task is for, with its status, whether staff recorded it at the customer's site and how many of
+ * its expected samples are still missing after a signed handover record. */
 export interface CollectionSample {
   id: number;
   code: string;
@@ -204,6 +204,7 @@ export interface CollectionSample {
   status: string;
   status_label: string;
   recorded: boolean;
+  missing_count: number;
 }
 
 /** A task with its note, its method's steps, the samples a collection task is for, the draft handover record a
@@ -490,7 +491,7 @@ export interface HandoverRecordPage {
   next_after: number | null;
 }
 
-export type TestReportStatus = "draft" | "signing" | "pending_signing" | "issued" | "replaced";
+export type TestReportStatus = "draft" | "signing" | "pending_signing" | "issued" | "delivered" | "replaced";
 
 export type TestReportLanguage = "vi" | "en" | "bilingual";
 
@@ -575,6 +576,7 @@ export type TestRequestStatus =
   | "awaiting_approval"
   | "completed"
   | "reported"
+  | "delivered"
   | "cancelled";
 
 export interface TestRequestSampleTest {

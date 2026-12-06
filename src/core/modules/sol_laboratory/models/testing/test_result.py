@@ -34,7 +34,7 @@ from odoo.addons.sol_laboratory.constants.notifications import EVENT_TEST_RESULT
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REPORT_READER_GROUP
 from odoo.addons.sol_laboratory.fields.nullable_float import NullableFloat
 from odoo.addons.sol_laboratory.models.testing.machine_booking import ACTIVE_STATUSES
-from odoo.addons.sol_laboratory.services.number_text import plain_digits, plain_number
+from odoo.addons.sol_laboratory.services.number_text import plain_digits
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_test_result as TestResultBase
@@ -639,7 +639,8 @@ class TestResult(models.Model, TestResultBase):
             return False
         for threshold, which in ((self.lod, env._("below LOD")), (self.loq, env._("below LOQ"))):
             if threshold is not False and self.value < threshold:
-                shown = plain_number(env, threshold)
+                digits = max(self.value_decimals or 0, plain_digits(threshold))
+                shown = formatLang(env, threshold, digits=digits, rounding_method="HALF-UP")
                 unit = self.unit_id.with_env(env).name
                 return f"<{shown} {unit} ({which})" if unit else f"<{shown} ({which})"
         return False

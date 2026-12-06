@@ -35,18 +35,19 @@ class TestTestReportPortal(HttpCase, ReportCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.content, bytes(report.attachment_id.raw))
 
-    def test_a_customer_downloads_their_report_after_the_request_is_reported_and_delivery_is_recorded(self):
+    def test_a_customer_downloads_their_report_once_it_is_sent_to_them(self):
         self.request.delivery_method = "post"
         self.complete()
         self.sign()
         report = self.report()
 
-        report.with_user(self.courier.user_id).action_record_delivery()
+        self.deliver_report(report)
         self.authenticate("hoa.portal", "hoa.portal")
+        self.assertIn(report.code, self.url_open("/my/test-reports").text)
         response = self.download(report)
 
-        self.assertEqual(self.request.status, "reported")
-        self.assertEqual((report.status, report.delivery_method), ("issued", "post"))
+        self.assertEqual(self.request.status, "delivered")
+        self.assertEqual((report.status, report.delivery_method), ("delivered", "post"))
         self.assertTrue(report.delivered_at)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.content, bytes(report.attachment_id.raw))

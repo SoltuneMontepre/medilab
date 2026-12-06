@@ -33,6 +33,7 @@ def seed_demo(env):
     from .demo_change_requests import seed_change_requests
     from .demo_cleanup import seed_cleanup
     from .demo_dispatch_delivery import seed_dispatch_delivery
+    from .demo_dispatch_notices import seed_dispatch_notices
     from .demo_dispatches import seed_agreed_outsourcing, seed_dispatches, seed_same_method_outsourcing
     from .demo_finance import seed_finance
     from .demo_laboratory_editing import seed_laboratory_editing
@@ -52,8 +53,11 @@ def seed_demo(env):
     from .demo_orders import seed_order_payments, seed_orders, seed_request_orders
     from .demo_payment_requests import seed_payment_requests
     from .demo_phones import seed_phones
-    from .demo_plan_revisions import seed_plan_revisions
+    from .demo_plan_revisions import seed_machine_maintenance, seed_plan_revisions
+    from .demo_portal_bell import seed_portal_bell
+    from .demo_priority_reviews import seed_priority_reviews
     from .demo_quotations import seed_dates, seed_quotations, seed_request_details, seed_sampling, seed_selected_ways
+    from .demo_report_delivery import seed_report_deliveries
     from .demo_report_templates import seed_document_templates, seed_report_templates
     from .demo_reports import seed_reports
     from .demo_results import seed_assessments, seed_results, seed_warned_result
@@ -82,6 +86,7 @@ def seed_demo(env):
     seed_statistics(env)
     seed_report_templates(env)
     seed_reports(env)
+    seed_report_deliveries(env)
     seed_payment_requests(env)
     seed_change_requests(env)
     seed_signing(env)
@@ -108,7 +113,11 @@ def seed_demo(env):
     seed_support(env)
     seed_signing_levels(env)
     seed_plan_revisions(env)
+    seed_priority_reviews(env)
+    seed_machine_maintenance(env)
     seed_request_orders(env)
     seed_order_payments(env)
     seed_document_templates(env)
     close_signing_windows(env)
+    seed_portal_bell(env)
+    seed_dispatch_notices(env)

@@ -1,0 +1,884 @@
+// The planning board: the department's queue beside its machines' or testers' timeline, filling the screen with each
+// panel scrolling on its own.
+$plan-tones: (
+    primary: ($ml-primary, $ml-primary-light),
+    info: ($ml-accent-dark, $ml-accent-soft),
+    success: ($ml-success, $ml-success-soft),
+    warning: ($ml-warning, $ml-warning-soft),
+    danger: ($ml-danger, $ml-danger-soft),
+    muted: ($ml-text-muted, $ml-bg),
+);
+
+.o_plan_board {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    height: 100%;
+    padding: 0.875rem 1.25rem 1rem;
+    overflow: hidden;
+    background: $ml-bg;
+    color: $ml-text;
+
+    @each $name, $pair in $plan-tones {
+        .o_plan_tone_#{$name} {
+            color: nth($pair, 1);
+            background: nth($pair, 2);
+        }
+
+        .o_plan_text_#{$name} {
+            color: nth($pair, 1);
+        }
+
+        .o_plan_rail.o_plan_tone_#{$name} {
+            background: nth($pair, 1);
+        }
+    }
+}
+
+.o_plan_head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem 1rem;
+
+    h1 {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+}
+
+.o_plan_eyebrow {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: $ml-primary;
+}
+
+.o_plan_heading {
+    margin-right: auto;
+}
+
+.o_plan_select {
+    width: auto;
+    min-width: 12rem;
+}
+
+.o_plan_segment {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: $ml-radius-sm;
+    background: $ml-surface;
+    border: 1px solid $ml-border;
+
+    button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.25rem 0.75rem;
+        border: 0;
+        border-radius: $ml-radius-sm;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: $ml-text-muted;
+        background: transparent;
+
+        &.active {
+            color: $ml-text-on-primary;
+            background: $ml-primary;
+        }
+    }
+}
+
+.o_plan_stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+}
+
+.o_plan_result {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.625rem 0.875rem;
+    border-radius: $ml-radius-sm;
+    font-size: 0.875rem;
+}
+
+.o_plan_body {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(19rem, 23rem) minmax(0, 1fr);
+    gap: 0.75rem;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.o_plan_queue,
+.o_plan_timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 0;
+    padding: 0.75rem;
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius-sm;
+    background: $ml-surface;
+}
+
+.o_plan_panel_head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+
+    h2 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+    small {
+        color: $ml-text-muted;
+    }
+}
+
+.o_plan_count {
+    margin-left: 0.25rem;
+    padding: 0 0.5rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    color: $ml-primary;
+    background: $ml-primary-light;
+}
+
+.o_plan_search {
+    position: relative;
+    margin: 0;
+
+    .oi {
+        position: absolute;
+        top: 50%;
+        left: 0.625rem;
+        transform: translateY(-50%);
+        color: $ml-text-muted;
+        pointer-events: none;
+    }
+
+    input {
+        padding-left: 2rem;
+    }
+}
+
+.o_plan_filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+
+    button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.125rem 0.625rem;
+        border: 1px solid $ml-border;
+        border-radius: 1rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: $ml-text-secondary;
+        background: $ml-surface;
+
+        span {
+            color: $ml-text-muted;
+        }
+
+        &.active {
+            color: $ml-text-on-primary;
+            border-color: $ml-primary;
+            background: $ml-primary;
+
+            span {
+                color: inherit;
+            }
+        }
+    }
+}
+
+.o_plan_cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    margin: 0;
+    overflow-y: auto;
+}
+
+.o_plan_group + .o_plan_group {
+    margin-top: 0.5rem;
+}
+
+.o_plan_group_head {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    width: 100%;
+    padding: 0.25rem 0.125rem;
+    border: 0;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-align: left;
+    background: transparent;
+}
+
+.o_plan_group_list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    margin: 0.25rem 0 0;
+}
+
+.o_plan_card {
+    position: relative;
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.5rem 0.625rem 0.5rem 0;
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius-sm;
+    background: $ml-surface;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        border-color: $ml-border-strong;
+        box-shadow: $ml-shadow-lift;
+    }
+
+    &.o_plan_selected {
+        border-color: $ml-primary;
+        box-shadow: inset 0 0 0 1px $ml-primary;
+    }
+}
+
+.o_plan_card_draggable {
+    cursor: grab;
+}
+
+.o_plan_card_dragging {
+    opacity: 0.5;
+}
+
+.o_plan_card_attention {
+    border-color: $ml-warning;
+}
+
+.o_plan_rail {
+    flex: 0 0 4px;
+    border-radius: $ml-radius-sm 0 0 $ml-radius-sm;
+}
+
+.o_plan_card_body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+    flex: 1 1 auto;
+    font-size: 0.8125rem;
+}
+
+.o_plan_card_title {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+
+    .o_plan_grip {
+        margin-left: auto;
+        color: $ml-text-muted;
+    }
+}
+
+.o_plan_card_tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.o_plan_tag {
+    padding: 0 0.375rem;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.o_plan_card_stage,
+.o_plan_card_who,
+.o_plan_card_attention_text {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+    margin: 0;
+}
+
+.o_plan_card_who {
+    color: $ml-text-secondary;
+}
+
+.o_plan_suggested {
+    font-style: italic;
+    color: $ml-primary;
+}
+
+.o_plan_card_attention_text {
+    font-weight: 600;
+    color: $ml-warning;
+}
+
+.o_plan_empty {
+    padding: 1rem;
+    text-align: center;
+    color: $ml-text-muted;
+}
+
+// Timeline.
+.o_plan_drag_hint {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: $ml-primary;
+}
+
+.o_plan_gantt {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+}
+
+.o_plan_gantt_head,
+.o_plan_gantt_row {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+}
+
+.o_plan_gantt_name {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    background: inherit;
+    box-shadow: 1px 0 0 $ml-border;
+}
+
+.o_plan_gantt_head {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: $ml-surface;
+    border-bottom: 1px solid $ml-border;
+}
+
+.o_plan_gantt_corner {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: $ml-surface;
+    align-self: end;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: $ml-text-muted;
+}
+
+.o_plan_gantt_scale {
+    position: relative;
+}
+
+.o_plan_gantt_days,
+.o_plan_gantt_hours {
+    position: relative;
+    height: 1.25rem;
+
+    span {
+        position: absolute;
+        top: 0;
+        font-size: 0.6875rem;
+        color: $ml-text-muted;
+        white-space: nowrap;
+    }
+}
+
+.o_plan_gantt_days span {
+    padding-left: 0.25rem;
+    font-weight: 700;
+    color: $ml-text-secondary;
+    border-left: 1px solid $ml-border-strong;
+
+    &.o_plan_off {
+        color: $ml-text-muted;
+    }
+}
+
+.o_plan_gantt_hours span {
+    transform: translateX(-50%);
+}
+
+.o_plan_gantt_row {
+    background: $ml-surface;
+    border-bottom: 1px solid $ml-border;
+    transition: opacity 0.15s;
+    user-select: none;
+}
+
+.o_plan_gantt_name {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8125rem;
+
+    small {
+        color: $ml-text-muted;
+    }
+}
+
+.o_plan_gantt_track {
+    position: relative;
+    isolation: isolate;
+    min-height: 38px;
+}
+
+.o_plan_blocked {
+    background: repeating-linear-gradient(135deg, $ml-danger-soft, $ml-danger-soft 6px, $ml-surface 6px, $ml-surface 12px);
+}
+
+.o_plan_drop_ok {
+    background: $ml-primary-light;
+
+    .o_plan_gantt_name strong {
+        color: $ml-primary;
+    }
+}
+
+.o_plan_drop_no .o_plan_gantt_track {
+    opacity: 0.45;
+    background: repeating-linear-gradient(135deg, $ml-bg, $ml-bg 6px, $ml-surface 6px, $ml-surface 12px);
+}
+
+.o_plan_refusal {
+    font-weight: 600;
+    color: $ml-danger;
+}
+
+.o_plan_clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.2;
+}
+
+.o_plan_line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-left: 1px dashed $ml-border;
+}
+
+.o_plan_line_day {
+    border-left: 1px solid $ml-border-strong;
+}
+
+.o_plan_down,
+.o_plan_overtime {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: $ml-radius-sm;
+}
+
+.o_plan_down {
+    background: repeating-linear-gradient(135deg, $ml-warning-soft, $ml-warning-soft 5px, $ml-surface 5px, $ml-surface 10px);
+    border: 1px solid $ml-warning;
+}
+
+.o_plan_overtime {
+    background: $ml-accent-soft;
+    border: 1px dotted $ml-accent;
+}
+
+.o_plan_now {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 1;
+    border-left: 2px solid $ml-danger;
+    pointer-events: none;
+}
+
+.o_plan_ghost {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    z-index: 4;
+    border: 2px dashed $ml-success;
+    border-radius: $ml-radius-sm;
+    background: rgba($ml-success, 0.15);
+    pointer-events: none;
+}
+
+.o_plan_ghost_warn {
+    border-color: $ml-warning;
+    background: rgba($ml-warning, 0.18);
+}
+
+.o_plan_ghost_bad {
+    border-color: $ml-danger;
+    background: rgba($ml-danger, 0.15);
+}
+
+.o_plan_ghost_label {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: -2px;
+    display: flex;
+    flex-direction: column;
+    padding: 0.25rem 0.5rem;
+    border-radius: $ml-radius-sm;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    white-space: nowrap;
+    color: $ml-text-on-primary;
+    background: $ml-secondary;
+    box-shadow: $ml-shadow-lift;
+
+    .o_plan_ghost_ok & {
+        background: $ml-success;
+    }
+
+    .o_plan_ghost_warn & {
+        background: $ml-warning;
+    }
+
+    .o_plan_ghost_bad & {
+        background: $ml-danger;
+    }
+}
+
+.o_plan_ghost_flip {
+    right: -2px;
+    left: auto;
+}
+
+// The chip under the pointer while a test is dragged.
+.o_plan_drag_chip {
+    position: fixed;
+    top: -100px;
+    left: -100px;
+    padding: 0.375rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: $ml-text-on-primary;
+    background: $ml-primary;
+    white-space: nowrap;
+}
+
+.o_plan_bar {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    min-width: 3.25rem;
+    height: 24px;
+    padding: 0 0.375rem;
+    border: 0;
+    border-radius: $ml-radius-sm;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-align: left;
+    color: $ml-text-on-primary;
+    background: $ml-primary;
+    overflow: clip;
+
+    > span {
+        position: sticky;
+        left: 12.5rem;
+        min-width: 0;
+    }
+
+    .oi {
+        font-size: 0.75rem;
+    }
+
+    &:is(button):hover,
+    &:is(button):focus-visible {
+        box-shadow: $ml-shadow-lift;
+        z-index: 2;
+    }
+
+    &[draggable="true"] {
+        cursor: grab;
+    }
+}
+
+.o_plan_bar_proposed {
+    color: $ml-primary;
+    background: $ml-primary-light;
+    border: 1px dashed $ml-primary;
+}
+
+.o_plan_bar_in_progress {
+    background: $ml-accent;
+}
+
+.o_plan_bar_urgent {
+    box-shadow: inset 3px 0 0 $ml-danger;
+}
+
+.o_plan_bar_danger {
+    &.o_plan_bar_proposed {
+        color: $ml-danger;
+        background: $ml-danger-soft;
+        border-color: $ml-danger;
+    }
+
+    &:not(.o_plan_bar_proposed) {
+        background: $ml-danger;
+    }
+}
+
+.o_plan_bar_overrun {
+    background: repeating-linear-gradient(135deg, $ml-danger, $ml-danger 8px, darken($ml-danger, 6%) 8px, darken($ml-danger, 6%) 16px);
+}
+
+.o_plan_bar_done {
+    color: $ml-text-secondary;
+    background: $ml-border-strong;
+}
+
+.o_plan_bar_cancelled {
+    color: $ml-text-muted;
+    background: $ml-bg;
+    border: 1px dashed $ml-border-strong;
+    text-decoration: line-through;
+}
+
+.o_plan_bar_other {
+    color: $ml-text-muted;
+    background: $ml-border;
+    font-weight: 500;
+}
+
+.o_plan_selected.o_plan_bar {
+    outline: 2px solid $ml-secondary;
+    outline-offset: 1px;
+}
+
+.o_plan_legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin: 0;
+    font-size: 0.75rem;
+    color: $ml-text-muted;
+
+    li {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+    }
+
+    i {
+        position: static;
+        display: inline-block;
+        width: 1.25rem;
+        height: 0.625rem;
+        border-radius: 2px;
+        background: $ml-primary;
+
+        &.o_plan_bar_proposed {
+            background: $ml-primary-light;
+            border: 1px dashed $ml-primary;
+        }
+
+        &.o_plan_bar_in_progress {
+            background: $ml-accent;
+        }
+
+        &.o_plan_bar_urgent {
+            box-shadow: inset 3px 0 0 $ml-danger;
+        }
+
+        &.o_plan_bar_danger {
+            background: $ml-danger;
+        }
+
+        &.o_plan_bar_other {
+            background: $ml-border;
+        }
+
+        &.o_plan_bar_done {
+            background: $ml-border-strong;
+        }
+
+        &.o_plan_bar_cancelled {
+            background: $ml-bg;
+            border: 1px dashed $ml-border-strong;
+        }
+
+        &.o_plan_down {
+            background: repeating-linear-gradient(135deg, $ml-warning-soft, $ml-warning-soft 3px, $ml-surface 3px, $ml-surface 6px);
+            border: 1px solid $ml-warning;
+        }
+
+        &.o_plan_overtime {
+            background: $ml-accent-soft;
+            border: 1px dotted $ml-accent;
+        }
+    }
+}
+
+// Details.
+.o_plan_drawer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    width: 24rem;
+    max-width: 100%;
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius-sm;
+    background: $ml-surface;
+    box-shadow: $ml-shadow-lift;
+}
+
+.o_plan_drawer_head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.875rem 1rem 0.5rem;
+
+    h2 {
+        margin: 0;
+        font-size: 1.125rem;
+        font-weight: 700;
+    }
+
+    p {
+        margin: 0;
+        color: $ml-text-muted;
+    }
+}
+
+.o_plan_drawer_body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    flex: 1 1 auto;
+    padding: 0 1rem 1rem;
+    overflow-y: auto;
+    font-size: 0.875rem;
+}
+
+.o_plan_facts {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+
+    dt {
+        font-weight: 600;
+        color: $ml-text-muted;
+    }
+
+    dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+}
+
+.o_plan_ways {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: 0.75rem;
+    border-radius: $ml-radius-sm;
+    background: $ml-warning-soft;
+
+    h3 {
+        margin: 0 0 0.25rem;
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: $ml-warning;
+    }
+}
+
+.o_plan_way {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0.5rem 0.625rem;
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius-sm;
+    text-align: left;
+    background: $ml-surface;
+
+    small {
+        color: $ml-text-muted;
+    }
+
+    &:hover,
+    &:focus-visible {
+        border-color: $ml-primary;
+    }
+}
+
+.o_plan_assign {
+    z-index: 6;
+}
+
+.o_plan_assign_row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid $ml-border;
+
+    small {
+        color: $ml-text-muted;
+    }
+}
+
+.o_plan_note {
+    margin: 0;
+    font-size: 0.75rem;
+    color: $ml-text-muted;
+}
+
+.o_plan_drawer_foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid $ml-border;
+}
+
+@include media-breakpoint-down(lg) {
+    .o_plan_board {
+        overflow-y: auto;
+    }
+
+    .o_plan_body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .o_plan_cards {
+        max-height: 22rem;
+    }
+}

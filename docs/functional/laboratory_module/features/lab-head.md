@@ -13,7 +13,10 @@ The lab head configures parameter authorizations, reviews laboratory-wide testin
 - **US-LH06** As a lab head, I want testing statistics for every department over a period, so that I can review the laboratory's workload and turnaround.
 - **US-LH07** As a lab head, I want to assign the tasks of any department to a person of that department, and reassign them with a reason, so that work is handed down when its head of department is away.
 - **US-LH08** As a lab head, I want to claim a waiting sample test of any department that I am authorized to test, and enter its result, so that I can take on testing work myself.
-- **US-LH09** As a lab head, I want to book, approve, move and cancel the machine bookings of any department, and approve its plan revisions, so that testing stays scheduled when its head of department is away.
+- **US-LH09** As a lab head, I want to book, approve, move and cancel the machine bookings of any department, and approve its plan revisions and the priority requests that move its work, so that testing stays scheduled when its head of department is away and no customer's date is put at risk unseen.
+- **US-LH10** As a lab head, I want one live board of the whole laboratory, with each department's load today, so that I see where the laboratory needs help.
+- **US-LH11** As a lab head, I want every machine's live status, the laboratory's workload on one timeline and each plan revision's moves before and after, so that I balance the machines and approve moves knowing what they change.
+- **US-LH12** As a lab head, I want to plan any department's queue on its planning board, and route a test no department tests, so that its work is assigned and scheduled when its head of department is away and no test waits unseen.
 
 ## II. Feature details
 
@@ -61,7 +64,7 @@ Acceptance criteria:
 - Scanning the QR on an issued report opens its verification page without signing in and shows the issued PDF; scanning the QR of a replaced report warns that it was replaced and gives the replacement's number.
 - A digital-signing outage preserves the approvals; only a successful retry on the still-approved candidate permits issue, customer notification and replacement of an earlier report.
 - A corrected report is issued only after its corrected results and required change requests are approved and the Lab Head signs the replacement. The previous report is kept and marked replaced on issue.
-- Rejecting a replacement report keeps its signing task until its results are approved again, even when the request is already reported.
+- Rejecting a replacement report keeps its signing task until its results are approved again, even when the request is already reported or sent.
 
 ### 2. Parameter authorization (US-LH04)
 
@@ -102,6 +105,7 @@ Acceptance criteria:
 | Assignment | The Lab Head assigns and reassigns the tasks of every department under the same rules as a [head of department](head-of-department.md#1-work-and-schedule-us-hd01-to-us-hd05-us-hd12-us-hd14-us-hd19-us-hd21): the assignee belongs to the task's department and is authorized for its parameter, and a move needs a reason. |
 | Claiming | The Lab Head claims the waiting testing task of any department's sample test whose parameter they are authorized to test, and enters its result as its tester. The result goes to the department's head for approval as any other. |
 | Bookings | The Lab Head books, approves, moves and cancels the bookings of every department, and approves or rejects the moves of its plan revisions, those that combine runs included, under the same rules as a head of department. A booking the Lab Head places or moves by hand is pinned. |
+| Priority requests | A priority request that moves other work or affects other customers, and one that cannot be met when Sales asks, waits under **Priority Reviews** with a task for the Lab Head. The review shows the impact, the departments it touches and each change: the order's own slots, and each test placed later with its machine and slot before and after, its internal due date and whether it stays in time, finishes late or is a scheduled booking that moves. The Lab Head approves it, or refuses it with a note to Sales. Approving checks the schedule again: when the impact or the changes differ, the review shows the new ones and waits. Approving moves nothing; Sales takes the final decision. Rules: [Priority requests](../../../specs/scheduling.md#priority-requests). |
 | Other work | The Lab Head takes every other action of a head of department in any department, under the same rules: approving or rejecting its results, changing a due date or priority, asking for a sample again, creating a sample's folders and assessing an interrupted result. A result the Lab Head entered still goes to the department's head for approval. |
 
 Acceptance criteria:
@@ -110,12 +114,60 @@ Acceptance criteria:
 - Assigning a person of another department is refused.
 - Sample tests of every department that the Lab Head is authorized to test show under To Claim, and the Lab Head claims them for themself.
 - A sample test whose parameter the Lab Head is not authorized for is not offered to them.
-- The Lab Head approves a feasible proposed booking of any department, which reserves it and notifies its tester.
+- The Lab Head approves a slot a tester of any department picked by hand, which reserves it and notifies its tester, and allows a push-back for any department.
 - The Lab Head books a queued testing task of any department for an authorized tester of that department with Book Machine.
 - A testing task of any department whose tester proposed a slot waits in the Lab Head's department queue for approval.
 - The Lab Head approves every move of a plan revision, whichever departments it affects.
 - The Lab Head approves or rejects a result of any department, but not a result they entered.
 - The Lab Head changes the due date or priority of a sample test of any department, asks for its sample again, creates its sample's folders and assesses its interrupted result.
+- A priority request that moves other work creates a review task for the Lab Head, which approving or refusing closes.
+- Refusing a priority request without a note to Sales is refused.
+- Approving a review whose schedule changed since it was checked shows the new changes and leaves it waiting.
+- Sales, testers and sample delivery staff cannot open a priority review.
+
+### 6. Operations board (US-LH10)
+
+Follows [Operations board](../../../specs/scheduling.md#operations-board).
+
+| Rule | Description |
+| --- | --- |
+| Laboratory board | The Tasks app opens on the laboratory's board: every machine in use with its bookings and state, the pressing tests of every department, and each department's runs, hours booked, busy testers and pressing tests today. |
+| Filters | The Lab Head filters the board by department and by tester. |
+
+Acceptance criteria:
+
+- The Lab Head's board shows the machines of every department, a machine under repair hatched as not usable.
+- Filtering by a department shows only its machines' bookings and its tests.
+
+### 7. Machine status and lab workload (US-LH11)
+
+Follows [Machine status and lab workload](../../../specs/scheduling.md#machine-status-and-lab-workload).
+
+| Rule | Description |
+| --- | --- |
+| Machine status | The Lab Head sees every machine's live state, its runs now, when it is next free, its next run and its overdue or coming service, and filters the machines that are available, busy, past their end or out of use. |
+| Lab workload | The Lab Head sees the bookings of the whole laboratory on a timeline by machine, tester or department, idle rows included, and filters urgent, at-risk, past-end, proposed and pinned bookings. |
+| Schedule diff | Before approving a plan revision, the Lab Head sees each move from its old slot to its new one with its consequence, on the machines it touches. |
+
+Acceptance criteria:
+
+- A machine whose measurement runs past its end shows as past its end on Machine Status and on the Lab Workload.
+- The Lab Workload by machine lists a machine with no booking in the period.
+- A plan revision whose moves would pass their due date shows them held back and at risk on its diff.
+
+### 8. Planning board (US-LH12)
+
+Follows [Planning board](../../../specs/scheduling.md#planning-board) and the head of department's [Planning board](head-of-department.md#9-planning-board-us-hd24).
+
+| Rule | Description |
+| --- | --- |
+| Any department | The Lab Head chooses the department to plan and has every action of its head there. |
+| No department | Tests whose parameter has no way of testing in any department for the sample's type are listed on the board; the Lab Head routes each by choosing an in-house way. |
+
+Acceptance criteria:
+
+- Choosing another department shows its queue, machines and testers only.
+- A routed test goes to the department of the chosen way and is queued there once that department receives the sample; a head of department cannot route a test.
 
 ## III. Related documents
 

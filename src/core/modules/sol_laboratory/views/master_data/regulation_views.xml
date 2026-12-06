@@ -4,7 +4,8 @@
         <field name="name">medilab.regulation.list</field>
         <field name="model">medilab.regulation</field>
         <field name="arch" type="xml">
-            <list duplicate="0">
+            <list duplicate="0" decoration-warning="document_missing">
+                <field name="document_missing" column_invisible="1" />
                 <field name="code" />
                 <field name="name" />
                 <field name="issuing_authority" />
@@ -22,6 +23,9 @@
             <form duplicate="0">
                 <sheet>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active" />
+                    <div class="alert alert-warning" role="alert" invisible="not document_missing">
+                        The document's PDF is missing. The laboratory may not work under a document it cannot show: upload the file.
+                    </div>
                     <div class="alert alert-warning" role="alert" invisible="not missing_limits">
                         No limit is set on these sample types, though the regulation limits the parameter on another type:
                         <field name="missing_limits" class="fw-bold" />
@@ -30,24 +34,33 @@
                         <label for="code" />
                         <h1><field name="code" /></h1>
                     </div>
-                    <group>
-                        <group>
-                            <field name="name" />
-                            <field name="issuing_authority" />
-                            <field name="valid_from" />
-                            <field name="valid_until" />
-                        </group>
-                        <group>
-                            <field name="sample_type_ids" widget="many2many_tags" />
-                            <field
-                                name="add_sample_type_ids"
-                                widget="many2many_tags"
-                                domain="[('id', 'child_of', sample_type_ids)]"
-                                invisible="not sample_type_ids"
-                                placeholder="Sample types to add their offered parameters for"
-                            />
-                        </group>
-                    </group>
+                    <div class="row">
+                        <div class="col-lg-7">
+                            <group>
+                                <group>
+                                    <field name="name" />
+                                    <field name="issuing_authority" />
+                                    <field name="valid_from" />
+                                    <field name="valid_until" />
+                                </group>
+                                <group>
+                                    <field name="sample_type_ids" widget="many2many_tags" />
+                                    <field
+                                        name="add_sample_type_ids"
+                                        widget="many2many_tags"
+                                        domain="[('id', 'child_of', sample_type_ids)]"
+                                        invisible="not sample_type_ids"
+                                        placeholder="Sample types to add their offered parameters for"
+                                    />
+                                </group>
+                            </group>
+                        </div>
+                        <div class="col-lg-5">
+                            <field name="document_missing" invisible="1" />
+                            <field name="document_filename" invisible="1" />
+                            <field name="document_file" widget="pdf_viewer" filename="document_filename" />
+                        </div>
+                    </div>
                     <notebook>
                         <page string="Limits" name="limits">
                             <field name="limit_ids">
@@ -77,6 +90,7 @@
             <search>
                 <field name="display_name" string="Name" />
                 <field name="sample_type_ids" operator="child_of" />
+                <filter name="document_missing" string="Missing File" domain="[('document_missing', '=', True)]" />
                 <filter name="inactive" string="Archived" domain="[('active', '=', False)]" />
             </search>
         </field>

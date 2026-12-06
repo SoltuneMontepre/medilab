@@ -1,4 +1,5 @@
 import re
+from secrets import token_urlsafe
 
 from odoo.tests import HttpCase, tagged
 
@@ -7,6 +8,7 @@ from odoo.addons.sol_commerce.constants.notifications import (
     EVENT_ORDER_UPDATED,
     EVENT_QUOTATION_SENT,
 )
+from odoo.addons.sol_laboratory.constants.models import MODEL_SUBCONTRACTOR
 from odoo.addons.sol_laboratory.constants.notifications import CHANNEL_EMAIL
 
 
@@ -53,7 +55,7 @@ class TestNotificationPortal(HttpCase):
 
     def test_saving_turns_a_channel_off_for_the_next_notification(self):
         response = self.save(**{"order.updated:popup": "on"})
-        self.assertTrue(response.url.endswith("saved=1"))
+        self.assertTrue(response.url.endswith("saved=1#notification-preferences"))
         channels = self.env["mail.message"]._channels_for(self.hoa, self.order_updated)
         self.assertNotIn(CHANNEL_EMAIL, channels)
 
@@ -75,3 +77,30 @@ class TestNotificationPortal(HttpCase):
         self.authenticate("hoa.portal", "hoa.portal")
         response = self.url_open("/my/notifications", data={"csrf_token": "wrong"})
         self.assertNotEqual(response.status_code, 200)
+
+    def test_a_subcontractors_person_reads_their_notices_without_the_customer_preferences(self):
+        subcontractor = self.env[MODEL_SUBCONTRACTOR].create({"name": "Northern Testing Laboratory"})
+        contact = self.env["res.partner"].create({"name": "Nguyen Thi Lan", "parent_id": subcontractor.partner_id.id})
+        user = self.env["res.users"].create(
+            {
+                "login": "lan.northern",
+                "partner_id": contact.id,
+                "group_ids": [(6, 0, self.env.ref("base.group_portal").ids)],
+            }
+        )
+        # A throwaway password, so no credential is written in the code.
+        secret = token_urlsafe(16)
+        user.password = secret
+        self.authenticate(user.login, secret)
+
+        page = self.url_open("/my/notifications")
+        token = re.search(r'name="csrf_token" value="([^"]+)"', page.text)
+        saved = self.url_open(
+            "/my/notifications", data={"csrf_token": token.group(1) if token else "", "order.updated:email": "on"}
+        )
+
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("No notifications yet.", page.text)
+        self.assertNotIn("notification-preferences", page.text)
+        self.assertNotIn("saved=1", saved.url)
+        self.assertFalse(self.env["medilab.notification.preference"].search([("user_id", "=", user.id)]))

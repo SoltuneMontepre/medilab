@@ -3,7 +3,7 @@ from secrets import token_urlsafe
 
 from odoo.tests import HttpCase, tagged
 
-from .dispatch_case import DispatchCase
+from .dispatch_case import DispatchCase, page_body
 
 
 @tagged("post_install", "-at_install")
@@ -58,9 +58,9 @@ class TestDispatchPortal(HttpCase, DispatchCase):
         dispatch = self.send_dispatch(self.outsource())
         self.sign_in(self.northern_user)
 
-        sent = self.url_open("/my/dispatches?status=sent").text
-        received = self.url_open("/my/dispatches?status=received").text
-        every = self.url_open("/my/dispatches?status=draft").text
+        sent = page_body(self.url_open("/my/dispatches?status=sent").text)
+        received = page_body(self.url_open("/my/dispatches?status=received").text)
+        every = page_body(self.url_open("/my/dispatches?status=draft").text)
 
         self.assertIn(dispatch.code, sent)
         self.assertNotIn(dispatch.code, received)

@@ -1,6 +1,6 @@
 # Feature list and Demo scenarios
 
-The features of MediLab, F-01 to F-61, and the 26 demo scenarios, DS-01a to DS-06c, integrated in one document with two-way links. A feature is one capability of the system, built and tested as one piece; its three acceptance criteria are its test cases: Main is `TC-Fnn-01`, Rule is `TC-Fnn-02` and Exception is `TC-Fnn-03`. A demo scenario is an end-to-end or exception walkthrough of a core workflow from section 6 of the [Review 2 commitment (BM04) v1.1](../BM04_hoang/SWP490_GFA26SE153_R2_Commitment_v1.1.pdf).
+The features of MediLab, F-01 to F-62, and the 26 demo scenarios, DS-01a to DS-06c, integrated in one document with two-way links. A feature is one capability of the system, built and tested as one piece; its three acceptance criteria are its test cases: Main is `TC-Fnn-01`, Rule is `TC-Fnn-02` and Exception is `TC-Fnn-03`. A demo scenario is an end-to-end or exception walkthrough of a core workflow from section 6 of the [Review 2 commitment (BM04) v1.1](../BM04_hoang/SWP490_GFA26SE153_R2_Commitment_v1.1.pdf).
 
 The mandatory features are the 25 of section 3 of BM04 v1.1. Their name, actor, criteria, workflow and owner are the text of that section.
 
@@ -72,7 +72,7 @@ The script stops without writing when the tables are inconsistent, feature and d
 | [F-42](#f-42-quality-registrations-and-expiry-warning)                  | Quality registrations and expiry warning                   | Administrator                             | SF-06      | No        |                     |                                                                                                                                      |
 | [F-43](#f-43-report-signing-and-digital-signature)                      | Report signing and digital signature                       | Lab head                                  | WF-06      | Yes       | Phạm Anh Kiệt       | [DS-06a](#demo-scenarios), [DS-06b](#demo-scenarios), [DS-06c](#demo-scenarios)                                                      |
 | [F-44](#f-44-document-locking)                                          | Document locking                                           | Every user                                | Every flow | No        |                     |                                                                                                                                      |
-| [F-45](#f-45-report-delivery-and-download)                              | Report delivery and download                               | Sample delivery staff, Customer           | WF-06      | Yes       | Phạm Anh Kiệt       | [DS-06a](#demo-scenarios)                                                                                                            |
+| [F-45](#f-45-report-delivery-and-download)                              | Report delivery and download                               | Sales, Sample delivery staff, Customer    | WF-06      | Yes       | Phạm Anh Kiệt       | [DS-06a](#demo-scenarios)                                                                                                            |
 | [F-46](#f-46-change-requests)                                           | Change requests                                            | Tester, Lab head                          | SF-03      | No        |                     |                                                                                                                                      |
 | [F-47](#f-47-notifications-and-preferences)                             | Notifications and preferences                              | Customer                                  | WF-06      | Yes       | Phạm Anh Kiệt       | [DS-06a](#demo-scenarios)                                                                                                            |
 | [F-48](#f-48-order-tracking-support-and-feedback)                       | Order tracking, support and feedback                       | Customer, Sales                           | SF-09      | No        |                     |                                                                                                                                      |
@@ -89,6 +89,7 @@ The script stops without writing when the tables are inconsistent, feature and d
 | [F-59](#f-59-order-feasibility-answers)                                 | Order feasibility answers                                  | Sales, Administrator                      | SF-07      | No        |                     |                                                                                                                                      |
 | [F-60](#f-60-proposed-slot-for-testers)                                 | Proposed slot for testers                                  | Tester                                    | WF-03      | No        |                     |                                                                                                                                      |
 | [F-61](#f-61-combined-machine-runs)                                     | Combined machine runs                                      | Head of department, Lab head              | SF-10      | No        |                     |                                                                                                                                      |
+| [F-62](#f-62-planning-board)                                            | Planning board                                             | Head of department, Lab head              | WF-03      | No        |                     |                                                                                                                                      |
 
 ## Demo scenarios
 
@@ -117,7 +118,7 @@ The script stops without writing when the tables are inconsistent, feature and d
 | DS-05b | WF-05    | Exception · WF-05-E1           | Subcontractor's result waiting for approval                                                       | Head rejects it → subcontractor enters a new result → head approves                                                                                                                                                                               | Test back to outsourced, then approved                                                              | Lê Nguyễn Hoàng Anh | [F-34](#f-34-result-entry-and-approval), [F-40](#f-40-subcontractor-results)                                                                                                                                                                     |
 | DS-05c | WF-05    | Exception · WF-05-E2           | Draft dispatch that cannot go out                                                                 | Head cancels it → puts its tests in another dispatch                                                                                                                                                                                              | Tests stay outsourced and go with the new dispatch                                                  | Lê Nguyễn Hoàng Anh | [F-38](#f-38-outsourcing-suggestions-urgent-outsourcing-and-dispatches)                                                                                                                                                                          |
 | DS-05d | WF-05    | Alternative · WF-05-A3         | Machine breaks; test assigned with no outsourcing suggestion                                      | Head requests outsourcing with a reason → puts the test in a dispatch → staff carry it to the subcontractor                                                                                                                                       | Reason shown on the test; dispatch on its way to the subcontractor                                  | Lê Nguyễn Hoàng Anh | [F-38](#f-38-outsourcing-suggestions-urgent-outsourcing-and-dispatches), [F-39](#f-39-direct-outsourcing)                                                                                                                                        |
-| DS-06a | WF-06    | Main                           | Request with all results approved; Viettel Sign sandbox                                           | System prepares the PDF → lab head reviews and approves it → PDF digitally signed and stored → report issued → staff records e-mail delivery → customer downloads                                                                                 | Report issued with number and signed PDF; request reported                                          | Phạm Anh Kiệt       | [F-43](#f-43-report-signing-and-digital-signature), [F-45](#f-45-report-delivery-and-download), [F-47](#f-47-notifications-and-preferences)                                                                                                      |
+| DS-06a | WF-06    | Main                           | Request with all results approved; Viettel Sign sandbox                                           | System prepares the PDF → lab head reviews and approves it → PDF digitally signed and stored → report issued → Sales starts the e-mail delivery → customer downloads                                                                                 | Report issued with number and signed PDF; request reported                                          | Phạm Anh Kiệt       | [F-43](#f-43-report-signing-and-digital-signature), [F-45](#f-45-report-delivery-and-download), [F-47](#f-47-notifications-and-preferences)                                                                                                      |
 | DS-06b | WF-06    | Exception · WF-06-E2           | Draft report                                                                                      | Lab head rejects naming a result → head of department approves it again → lab head signs                                                                                                                                                          | Result back in the department queue, then the report issued                                         | Phạm Anh Kiệt       | [F-34](#f-34-result-entry-and-approval), [F-43](#f-43-report-signing-and-digital-signature)                                                                                                                                                      |
 | DS-06c | WF-06    | Exception · WF-06-E1           | Viettel Sign unreachable                                                                          | Lab head approves → signing retried once Viettel Sign answers                                                                                                                                                                                     | Report not marked signed until the retry succeeds, then issued                                      | Phạm Anh Kiệt       | [F-43](#f-43-report-signing-and-digital-signature)                                                                                                                                                                                               |
 
@@ -144,7 +145,7 @@ The script stops without writing when the tables are inconsistent, feature and d
 ### F-04 Portal cart, drafts and reorder
 
 - TC-F04-01 Main: A visitor fills a cart without signing in and submits it with their details.
-- TC-F04-02 Rule: A package is ordered whole; reordering creates a draft at current prices and leaves the original unchanged.
+- TC-F04-02 Rule: A package is ordered with the parameters the customer kept, never with a parameter outside it; reordering creates a draft at current prices and leaves the original unchanged.
 - TC-F04-03 Exception: Submitting without an e-mail address is refused.
 
 ### F-05 Order claiming and orders on behalf
@@ -219,6 +220,7 @@ The script stops without writing when the tables are inconsistent, feature and d
 - TC-F16-01 Main: Staff claim the collection task and plan its time; it appears on their schedule and to-do list, with a reminder.
 - TC-F16-02 Rule: The customer confirms the actual samples and signs the handover record before labels are printed; signing stores the signature, time and device and e-mails the PDF.
 - TC-F16-03 Exception: A signed handover record cannot be edited; a correction is a new record.
+- TC-F16-04 Exception: A sample handed over short stays listed on the next handover record of its request, even once received, until the missing samples are handed over.
 
 ### F-17 Reception, labels and department handover
 
@@ -264,7 +266,7 @@ The script stops without writing when the tables are inconsistent, feature and d
 
 ### F-24 Booking proposal and head approval
 
-- TC-F24-01 Main: The system proposes a booking of the agreed way on the fit machine that finishes soonest before the due date; when it is feasible, the head approves it, the tester is notified, and the tester, required locations and machine are reserved together.
+- TC-F24-01 Main: The system proposes a booking of the agreed way on the fit machine that finishes soonest before the due date; when it is feasible and the task has a tester, the tester, required locations and machine are reserved together at once and the tester is notified.
 - TC-F24-02 Rule: A booking takes the run time rounded up to 15-minute slots; urgent tests first, then first in first out.
 - TC-F24-03 Exception: Bookings of one machine never overlap; with no feasible booking the head reviews other dates, planned OverTime or outsourcing.
 - TC-F24-04 Main: The head books a queued testing task for an authorized tester on a chosen machine and start, which assigns the task and schedules the booking; a tester proposes a slot instead, which notifies the head.
@@ -364,6 +366,7 @@ The script stops without writing when the tables are inconsistent, feature and d
 - TC-F40-01 Main: The subcontractor receives the samples and enters the results of the tests sent to it, and the head is notified.
 - TC-F40-02 Rule: The result shows that user as its author and goes straight to the head for approval like any other.
 - TC-F40-03 Exception: A subcontractor user sees only its own dispatches and never a sample's customer.
+- TC-F40-04 Main: Sending a dispatch notifies the subcontractor's people in the portal bell and by e-mail; choosing the notice opens the dispatch, and the notice never names the customer.
 
 ### F-41 Accreditation certificates
 
@@ -391,9 +394,10 @@ The script stops without writing when the tables are inconsistent, feature and d
 
 ### F-45 Report delivery and download
 
-- TC-F45-01 Main: Staff record the delivery of an issued report; an e-mail delivery sends the PDF.
-- TC-F45-02 Rule: An issued report waits in the delivery list until its delivery is recorded.
+- TC-F45-01 Main: Issuing a report notifies Sales, who starts its delivery; an e-mail delivery sends the PDF, and staff record an in-person or postal one.
+- TC-F45-02 Rule: An issued report waits on Sales' list until it is sent, flagged once it waits past the configured days; only a postal delivery creates a task for sample delivery staff.
 - TC-F45-03 Exception: An unissued report cannot be delivered; a customer downloads only their own reports.
+- TC-F45-04 Rule: Recording a delivery confirms who received the report and when; only the person who recorded it revokes it, until a change request builds on it.
 
 ### F-46 Change requests
 
@@ -490,6 +494,12 @@ The script stops without writing when the tables are inconsistent, feature and d
 - TC-F61-01 Main: Two runs of one method that fit in one are proposed as one; the head approves it and one run remains.
 - TC-F61-02 Rule: A combination never moves a pinned booking, never exceeds a capacity and never moves a test past its internal due date.
 - TC-F61-03 Exception: A booking that moved or a destination no longer free refuses the whole revision; after a combination is applied, none is proposed.
+
+### F-62 Planning board
+
+- TC-F62-01 Main: The head drags the most urgent queued test onto a linked machine, books it for the suggested tester in Book Machine, then assigns the other suggested testers from the preview; their slots show as scheduled.
+- TC-F62-02 Rule: The queue follows the plan's order: pinned, then urgent, due soon and normal, then the earlier expected return date; a machine not linked to the test's method refuses the drop.
+- TC-F62-03 Exception: A test without a slot before its due date is listed as needing attention with its ways out; a test whose suggestion changed after the preview is skipped with why and the rest are assigned.
 
 ## Related documents
 

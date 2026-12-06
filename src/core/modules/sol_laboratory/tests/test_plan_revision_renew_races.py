@@ -4,11 +4,12 @@ from odoo.tests import tagged
 from odoo.tools import SQL
 
 from .cross_department_race_case import CrossDepartmentRaceCase
+from .plan_proposals import PlanProposesOnly
 from odoo.addons.sol_laboratory.constants.models import MODEL_DEPARTMENT, MODEL_PLAN_REVISION
 
 
 @tagged("post_install", "-at_install")
-class TestPlanRevisionRenewRaces(CrossDepartmentRaceCase):
+class TestPlanRevisionRenewRaces(PlanProposesOnly, CrossDepartmentRaceCase):
     """Two recalculations of the first department each propose moving its scheduled booking to another day at the same
     time."""
 

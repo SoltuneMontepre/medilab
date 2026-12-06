@@ -28,8 +28,13 @@ MACHINE_BOOKINGS_MISSED_JOB = "machine_bookings.missed"
 # Key of the job that proposes the plan revisions combining a department's runs.
 MACHINE_BOOKINGS_COMBINE_RUNS_JOB = "machine_bookings.combine_runs"
 
+# Key of the job that tells subcontractors once about each dispatch whose results are overdue.
+DISPATCHES_OVERDUE_JOB = "subcontract_dispatches.overdue"
+
 # Key of the job that prepares the PDF of each report waiting for its lab head.
 TEST_REPORT_PREPARE_JOB = "test_report.prepare"
+# Key of the job that reminds the customer and the laboratory before an in-person pickup appointment.
+TEST_REPORT_PICKUP_REMINDER_JOB = "test_report.pickup_reminder"
 # What the cleanup job removes: each kind, its model and the settings field holding its retention period in days.
 CLEANUP_KINDS = {
     "job_items": (MODEL_JOB_ITEM, "job_retention_days"),

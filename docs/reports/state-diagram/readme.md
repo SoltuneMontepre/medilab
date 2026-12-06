@@ -151,7 +151,7 @@ flowchart TD
     end
     subgraph booking ["Machine booking"]
         bs(( )):::start -->|Plan proposes a slot| Proposed(Proposed)
-        Proposed -->|Head approves the booking| Scheduled(Scheduled)
+        Proposed -->|Plan reserves it for the tester, or the head approves a slot the tester picked| Scheduled(Scheduled)
         Scheduled -->|Machine becomes unavailable| Proposed
         Scheduled -->|Booking starts| InProgress(In progress)
         InProgress -->|Tester sends the result| Done(Done)
@@ -198,8 +198,11 @@ flowchart TD
     Signing -->|Lab head rejects with a reason| Draft
     Signing -->|Lab head gives the final approval| Pending(Pending digital signing)
     Pending -->|Signed PDF is stored| Issued(Issued)
+    Issued -->|Delivery is recorded| Sent(Sent to customer)
     Issued -->|Replacement report is issued| Replaced(Replaced)
+    Sent -->|Replacement report is issued| Replaced
     Issued --> e((( ))):::stop
+    Sent --> e
     Replaced --> e
 ```
 

@@ -350,7 +350,9 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
 
     def _repeat(self, original):
         """Give a reordered line the sample type and, for a package, the parameters of the line it repeats, as far as
-        they can still be ordered; a sample type that cannot is filled in only when one applies."""
+        they can still be ordered; a sample type that cannot is filled in only when one applies. A parameter the
+        repeated line held outside its package becomes a line of its own on the same sample type. Returns the names of
+        the parameters that could not be ordered again."""
         self.ensure_one()
         line = self.sudo()
         original = original.sudo()
@@ -358,10 +360,55 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
             line.sample_type_id = original.sample_type_id
         else:
             line._preselect_sample_type()
+        omitted = []
         if original.linked_line_ids and line._package_of():
-            sold = original.linked_line_ids.product_id.product_tmpl_id.filtered("sale_ok").parameter_id
-            if sold:
-                line._set_package_parameters(sold)
+            held = original.linked_line_ids.product_id.product_tmpl_id
+            products = held.filtered("sale_ok")
+            omitted += (held - products).mapped("display_name")
+            own = line._package_of().line_ids.parameter_id
+            kept = products.parameter_id & own
+            order, quantity = line.order_id, line.product_uom_qty
+            if kept:
+                line._set_package_parameters(kept)
+            else:
+                line.unlink()
+            for product in products.filtered(lambda product: product.parameter_id not in own):
+                if not order._add_detached_parameter(product, quantity, original.sample_type_id):
+                    omitted.append(product.display_name)
+        return omitted
+
+    def _detach_outside_parameters(self):
+        """Give each parameter the package line holds outside its package a line of its own on the line's sample
+        type, as a package holds only its own parameters. Nothing changes when one of them can no longer be ordered
+        on that sample type, or is tested more than once per package, which a line of its own cannot keep, so a
+        parameter is never dropped, moved to another sample type or tested fewer times silently."""
+        self.ensure_one()
+        package = self._package_of()
+        outside = self.linked_line_ids.filtered(
+            lambda part: part.product_id.product_tmpl_id.sudo().parameter_id not in package.line_ids.parameter_id
+        )
+        partner = self.order_id.partner_id
+        blocked = outside.filtered(
+            lambda part: (
+                part.product_uom_qty > self.product_uom_qty
+                or not part.product_id.product_tmpl_id.sudo().sale_ok
+                or not part.product_id.product_tmpl_id.sudo()._customer_can_order()
+                or self.sample_type_id not in part.product_id.product_tmpl_id.sudo()._orderable_sample_types(partner)
+            )
+        ).product_id.product_tmpl_id
+        if blocked:
+            raise UserError(
+                self.env._(
+                    "%(package)s holds parameters that can no longer be ordered with it: %(parameters)s. Remove the "
+                    "package from the cart and add it again.",
+                    package=self.product_id.display_name,
+                    parameters=", ".join(name or "" for name in blocked.mapped("display_name")),
+                )
+            )
+        for part in outside:
+            self.order_id._add_detached_parameter(
+                part.product_id.product_tmpl_id, self.product_uom_qty, self.sample_type_id
+            )
 
     def _check_ways_can_be_sent(self):
         """Refuse sending while a parameter has no way of testing or its way can no longer be offered."""

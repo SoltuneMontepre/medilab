@@ -18,6 +18,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_SUBCONTRACTOR,
     MODEL_TEST_RESULT,
 )
+from odoo.addons.sol_laboratory.constants.portal import DISPATCHES_PAGE
 from odoo.addons.sol_laboratory.constants.settings import SAMPLE_DELIVERY_ROLE_PARAMETER
 from odoo.addons.sol_laboratory.constants.xml_ids import DISPATCH_READER_GROUP
 from odoo.addons.sol_laboratory.services.number_text import plain_digits
@@ -212,6 +213,7 @@ class SubcontractDispatch(models.Model, SubcontractDispatchBase):
                     self.env._("Enter when the results of %s are expected back, not before it is sent.", dispatch.code)
                 )
             dispatch._set_status("sent", sent_date=sent_date, expected_date=expected_date)
+            dispatch._notify_sent()
 
     def _check_carrier(self):
         """The dispatch is carried by its sample delivery staff or a delivery service, which gives a tracking number."""
@@ -236,6 +238,11 @@ class SubcontractDispatch(models.Model, SubcontractDispatchBase):
     def _set_status(self, status, **vals):
         self._check_permission("edit")
         self.sudo().write({"status": status, **vals})
+
+    def _portal_notice_url(self):
+        """A notice about a dispatch opens its page in the subcontractor's portal."""
+        self.ensure_one()
+        return f"{DISPATCHES_PAGE}/{self.id}"
 
     @api.model
     def _portal_subcontractors(self, user):

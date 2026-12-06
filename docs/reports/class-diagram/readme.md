@@ -637,7 +637,6 @@ classDiagram
     class OnboardingRun {
         +name: Char
         +state: Selection
-        +page_count: Integer
         +skipped_count: Integer
         +staged_count: Integer
         +action_start()

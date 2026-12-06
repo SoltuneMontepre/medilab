@@ -6,6 +6,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ARCHIVE_MIXIN,
     MODEL_AUDIT_MIXIN,
     MODEL_CODE_MIXIN,
+    MODEL_LEGAL_RECORD_FILE_MIXIN,
     MODEL_LOCK_MIXIN,
     MODEL_PARAMETER_METHOD,
     MODEL_PERMISSION_MIXIN,
@@ -21,7 +22,16 @@ else:
 # Hồ Sơ Đăng Ký Chất Lượng
 class QualityRegistration(models.Model, QualityRegistrationBase):
     _name = MODEL_QUALITY_REGISTRATION
-    _inherit = [MODEL_PERMISSION_MIXIN, MODEL_LOCK_MIXIN, MODEL_ARCHIVE_MIXIN, MODEL_CODE_MIXIN, MODEL_AUDIT_MIXIN]
+    _inherit = [
+        MODEL_PERMISSION_MIXIN,
+        MODEL_LOCK_MIXIN,
+        MODEL_ARCHIVE_MIXIN,
+        MODEL_CODE_MIXIN,
+        MODEL_LEGAL_RECORD_FILE_MIXIN,
+        MODEL_AUDIT_MIXIN,
+    ]
+    # The file is left out of the trail, which notes its replacement by the file name.
+    _audit_exclude = ("document_file",)
     _description = "Quality Registration"
     _order = "code"
     _rec_names_search = ("name", "code")

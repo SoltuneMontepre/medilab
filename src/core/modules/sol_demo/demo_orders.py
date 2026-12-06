@@ -14,7 +14,7 @@ from odoo.addons.sol_laboratory.constants.models import MODEL_CUSTOMER, MODEL_TE
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
 
 # The status of the order a demo test request came from, by the request's status.
-REQUEST_ORDER_STATUS = {"reported": STATUS_COMPLETED, "cancelled": STATUS_CANCELLED}
+REQUEST_ORDER_STATUS = {"reported": STATUS_COMPLETED, "delivered": STATUS_COMPLETED, "cancelled": STATUS_CANCELLED}
 
 
 def seed_orders(env):

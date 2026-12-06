@@ -14,9 +14,19 @@ The lab head keeps the list of parameters each person may test, signs reports an
 - Approves, moves and cancels the machine bookings of every department, and approves or rejects the moves of its plan revisions.
 - Approves and rejects the results of every department, except the results they entered, changes a due date or priority, asks for a sample again, creates a sample's folders and assesses an interrupted result.
 
+## Priority reviews
+
+- Reads every priority review of an order and the changes it lists, and approves or refuses it. Nobody else reads them: Sales sees only the impact, the review's status and its note on the order.
+
 ## Testing statistics
 
 - Reads the testing statistics of every department.
+
+## Onboarding
+
+- Starts, cancels and reviews collection runs, and accepts, edits, rejects and reopens staged records.
+- Creates and edits the accreditation certificates, testing fields, testing methods, sample types, test parameters and ways of testing that accepting changes, and creates the scope lines it adds to a certificate, but does not archive or delete them.
+- Never sees the sources.
 
 ## Related documents
 

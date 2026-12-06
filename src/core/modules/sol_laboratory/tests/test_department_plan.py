@@ -6,6 +6,7 @@ from freezegun import freeze_time
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
+from .plan_proposals import PlanProposesOnly
 from .scheduling_case import MONDAY, SchedulingCase
 from odoo.addons.sol_laboratory.constants.jobs import AT_RISK_SUMMARY_JOB
 from odoo.addons.sol_laboratory.constants.models import (
@@ -22,7 +23,7 @@ RUN = 3 * SLOT
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestDepartmentPlan(SchedulingCase):
+class TestDepartmentPlan(PlanProposesOnly, SchedulingCase):
     """One AAS machine runs lead in 40 minutes, so the plan places its tests one after another."""
 
     @classmethod

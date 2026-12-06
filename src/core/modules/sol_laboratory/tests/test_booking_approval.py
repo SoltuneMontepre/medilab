@@ -9,6 +9,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
 from .location_case import LocationCase
+from .plan_proposals import PlanProposesOnly
 from .scheduling_case import MONDAY, SchedulingCase
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE_BOOKING,
@@ -26,7 +27,7 @@ RUN = 3 * SLOT
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestBookingApproval(SchedulingCase, LocationCase):
+class TestBookingApproval(PlanProposesOnly, SchedulingCase, LocationCase):
     """One AAS machine runs lead in 40 minutes after a weighing in a bookable room; the head of department approves
     what the plan proposes for the assigned tester."""
 

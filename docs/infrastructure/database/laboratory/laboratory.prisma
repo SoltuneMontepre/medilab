@@ -142,6 +142,10 @@ model Regulation {
   valid_from        DateTime?              @db.Date
   /// Last day the regulation is in force; empty means in force until any date.
   valid_until       DateTime?              @db.Date
+  /// File name of the PDF of the document; the file itself is an attachment.
+  document_filename String?                @db.VarChar
+  /// True while the record has no PDF of its document.
+  document_missing  Boolean?
   /// False when the regulation is archived.
   active            Boolean                @default(true)
   /// Sample types the regulation applies to.
@@ -383,6 +387,10 @@ model AccreditationCertificate {
   valid_from   DateTime?                       @db.Date
   /// Last day the certificate is valid; empty means valid until any date.
   valid_until  DateTime?                       @db.Date
+  /// File name of the PDF of the document; the file itself is an attachment.
+  document_filename String?                @db.VarChar
+  /// True while the record has no PDF of its document.
+  document_missing  Boolean?
   /// False when the certificate is archived; an archived certificate accredits nothing.
   active       Boolean                         @default(true)
   /// Lines of the scope.
@@ -746,7 +754,9 @@ model Machine {
   /// Testing methods the machine runs, with the duration and capacity of each.
   methods               MachineMethod[]
   /// Bookings of the machine.
-  bookings              MachineBooking[]
+  bookings              MachineBooking[] @relation("BookingMachine")
+  /// Bookings whose tester asks to move them to this machine.
+  requested_bookings    MachineBooking[] @relation("BookingRequestedMachine")
   /// Plan revision moves that move a booking to the machine.
   revision_moves        PlanRevisionMove[] @relation("MoveMachine")
   /// Plan revision moves that move a booking off the machine.
@@ -911,6 +921,10 @@ model QualityRegistration {
   valid_from        DateTime?                            @db.Date
   /// Last day the registration is valid; it counts as expired after this date.
   valid_until       DateTime?                            @db.Date
+  /// File name of the PDF of the document; the file itself is an attachment.
+  document_filename String?                @db.VarChar
+  /// True while the record has no PDF of its document.
+  document_missing  Boolean?
   /// Mark printed after the name of each covered parameter on the report, such as (*).
   report_mark       String?                              @db.VarChar
   /// False when the dossier is archived.
@@ -1008,7 +1022,7 @@ model TestRequest {
   printed_copies Int    @default(1)
   /// What else the customer asks the laboratory to mind.
   customer_note String? @db.Text
-  /// draft, confirmed, sample_received, testing, awaiting_approval, completed, reported or cancelled.
+  /// draft, confirmed, sample_received, testing, awaiting_approval, completed, reported once its report is issued, delivered once the delivery of its current report is recorded, or cancelled.
   status       String   @db.VarChar
   /// Free notes about the request.
   note         String?  @db.Text
@@ -1126,6 +1140,8 @@ model Sample {
   recollection_requested_at DateTime?
   /// Head of department who asked for the sample to be collected again.
   recollection_requested_by_id Int?
+  /// Expected physical samples no signed handover record has handed over yet; 0 before the first signed record and once the sample is finished.
+  missing_count        Int?
   /// Last day the sample is kept: the report date plus the sample type's retention days.
   retained_until       DateTime?    @db.Date
   /// When the sample was disposed of.
@@ -1169,21 +1185,19 @@ model Sample {
   @@map("medilab_sample")
 }
 
-/// The containers, preservation and amounts expected for a sample of a test request (Nhu Cầu Lấy Mẫu Dự Kiến), kept from the accepted quotation: one row per sampling group and unit. Group 0 lists the methods without a sampling requirement. The expected samples are the objects times the groups.
+/// The containers, preservation and amounts expected for a sample of a test request (Nhu Cầu Lấy Mẫu Dự Kiến), kept from the accepted quotation: one row per sampling group and unit. Group 0 lists the methods without a sampling requirement. The sample expects one physical sample for each of its groups from 1.
 model ExpectedSampling {
   /// Row identifier.
   id             Int                      @id @default(autoincrement())
   /// The sample of the test request the sampling needs are expected for.
   sample_id      Int
-  /// Number of objects of the sample: the largest quantity of the lines tested on it.
-  objects        Int                      @default(1)
   /// Which sampling group the row belongs to, from 1; 0 for the methods that state no sampling requirement.
   group_number   Int                      @default(0)
   /// Container of the group, as the requirements stated it, in each language; empty without a requirement.
   container_type Json?
   /// Preservation condition of the group, as the requirements stated it, in each language; empty without a requirement.
   preservation   Json?
-  /// Amount the group's methods need together in the unit, for each object.
+  /// Amount the group's methods need together in the unit.
   amount         Decimal?                 @db.Decimal
   /// Unit of the amount; empty without a requirement.
   unit_id        Int?
@@ -1444,6 +1458,8 @@ model Person {
   bookings      MachineBooking[] @relation("BookingTester")
   /// Proposed bookings of unassigned tasks whose plan holds the person's time.
   held_bookings MachineBooking[] @relation("BookingHeldTester")
+  /// Machine bookings the person reserved.
+  reserved_bookings MachineBooking[] @relation("BookingBookedBy")
   /// Samples the person received.
   received_samples Sample[]       @relation("SampleReceiver")
   /// Samples the person asked to be collected again.
@@ -1454,6 +1470,8 @@ model Person {
   sample_returns   SampleReturn[] @relation("SampleReturner")
   /// Report deliveries the person recorded.
   delivered_reports TestReport[] @relation("ReportDeliverer")
+  /// Reports whose delivery the person started.
+  delivery_started_reports TestReport[] @relation("ReportDeliveryStarter")
   /// Subcontract dispatches the person carried.
   carried_dispatches SubcontractDispatch[] @relation("DispatchCourier")
   /// Sample handovers the person received for their department.
@@ -2160,12 +2178,20 @@ model MachineBooking {
   estimated_end    DateTime?
   /// Why the measurement runs on, or what the head found.
   overrun_note     String?
+  /// The person who reserved the booking; empty when the plan reserved it.
+  booked_by_id     Int?
+  /// When the booking was reserved.
+  reserved_at      DateTime?
+  /// Start of the slot the tester asks to move the reserved booking to; empty when nothing is asked.
+  requested_start  DateTime?
+  /// Machine of that slot.
+  requested_machine_id Int?
   /// The calendar event showing a scheduled booking on the person's schedule, with its reminder; empty while the booking is proposed.
   calendar_event_id Int?     @unique
   /// The calendar event of the booking.
   calendar_event   CalendarEvent? @relation("BookingEvent", fields: [calendar_event_id], references: [id], onDelete: SetNull)
   /// The machine booked.
-  machine          Machine?   @relation(fields: [machine_id], references: [id], onDelete: Restrict)
+  machine          Machine?   @relation("BookingMachine", fields: [machine_id], references: [id], onDelete: Restrict)
   /// The sample test booked.
   sample_test      SampleTest @relation(fields: [sample_test_id], references: [id], onDelete: Restrict)
   /// The testing method of the sample test's way.
@@ -2178,6 +2204,10 @@ model MachineBooking {
   person           Person?    @relation("BookingTester", fields: [person_id], references: [id], onDelete: Restrict)
   /// Tester whose time the plan holds for the booking.
   held_person      Person?    @relation("BookingHeldTester", fields: [held_person_id], references: [id], onDelete: SetNull)
+  /// The person who reserved the booking.
+  booked_by        Person?    @relation("BookingBookedBy", fields: [booked_by_id], references: [id], onDelete: SetNull)
+  /// Machine the tester asks to move the booking to.
+  requested_machine Machine?  @relation("BookingRequestedMachine", fields: [requested_machine_id], references: [id], onDelete: SetNull)
   /// Calendar events booking the locations of the method's steps for this booking.
   room_events      CalendarEvent[] @relation("BookingRoomEvents")
   /// Results measured in the booking.
@@ -2402,6 +2432,8 @@ model HandoverRecord {
   staff_signature_attachment_id Int?
   /// The phone the customer signed on.
   signed_device_id     Int?
+  /// The browser the customer signed in on the web, with its platform.
+  signed_browser       String?                @db.VarChar
   /// The record's PDF.
   attachment_id        Int?
   /// When the PDF was emailed to the customer.
@@ -2427,7 +2459,7 @@ model HandoverRecordSample {
   record_id Int
   /// The sample handed over.
   sample_id Int
-  /// Physical samples expected for the sample from its sampling requirements; 0 when none were calculated.
+  /// Physical samples expected for the sample from its sampling requirements, less those signed records handed over before; 0 when none were calculated.
   expected_count Int?
   /// Physical samples actually handed over, which the customer confirms by signing; the expected ones to start.
   actual_count   Int
@@ -2493,7 +2525,7 @@ model TestReport {
   version         Int         @default(1)
   /// The version this report replaces; empty for version 1.
   replaces_id     Int?        @unique
-  /// draft, signing, pending_signing while its last level signed and its digitally signed PDF is not stored yet, issued once its PDF is stored, or replaced once its replacement is issued.
+  /// draft, signing, pending_signing while its last level signed and its digitally signed PDF is not stored yet, issued once its PDF is stored, delivered once its delivery is recorded, or replaced once its replacement is issued.
   status          String      @db.VarChar
   /// The version the next signature records; it grows when every signature is withdrawn or the report is signed again after a rejection.
   document_version Int         @default(1)
@@ -2505,10 +2537,20 @@ model TestReport {
   verification_token String   @unique @db.VarChar
   /// The PDF of the issued report: its prepared PDF, signed by Viettel Sign while digital signing is on; empty until the report is issued.
   attachment_id   Int?
-  /// When the report was delivered to the customer by the request's delivery method.
+  /// When the report was delivered to the customer by the request's delivery method: handed over or posted, or e-mailed; empty again once its recorder revokes the delivery.
   delivered_at    DateTime?
   /// Person who recorded the delivery.
   delivered_by_id Int?
+  /// Who received the report handed over, or the addressee of one posted; empty for an e-mailed report.
+  received_by_name String?   @db.VarChar
+  /// When Sales started the delivery of the issued report; empty while it waits for Sales.
+  delivery_started_at DateTime?
+  /// Person who started the delivery.
+  delivery_started_by_id Int?
+  /// When the customer agreed to collect the report at the laboratory; empty for a pickup without an appointment.
+  pickup_at       DateTime?
+  /// True once the customer and the laboratory were reminded of the pickup appointment, or were told of it too late for a reminder.
+  pickup_reminded Boolean?
   /// The test request reported.
   request         TestRequest @relation(fields: [request_id], references: [id], onDelete: Restrict)
   /// The version this report replaces.
@@ -2517,6 +2559,8 @@ model TestReport {
   replaced_by     TestReport? @relation("ReportVersions")
   /// Person who recorded the delivery.
   delivered_by    Person?     @relation("ReportDeliverer", fields: [delivered_by_id], references: [id], onDelete: Restrict)
+  /// Person who started the delivery.
+  delivery_started_by Person? @relation("ReportDeliveryStarter", fields: [delivery_started_by_id], references: [id], onDelete: Restrict)
   /// The template version the report's draft is generated from.
   template_version_id Int?
   /// The working DOCX of the report; each generation and save is one of its versions.
@@ -3026,10 +3070,12 @@ model Notification {
   is_read             Boolean        @default(false)
   /// When the user read it.
   read_date           DateTime?
-  /// True when the notification shows in the recipient's customer portal: a mandatory event, or an event the customer chose to see there.
+  /// True when the notification shows in the recipient's portal: a mandatory event, or an event the customer or subcontractor keeps on in the portal.
   portal_visible      Boolean        @default(false)
-  /// When the recipient first opened the notification in the customer portal.
+  /// When the recipient first opened the notification in the portal.
   portal_seen_at      DateTime?
+  /// When the recipient read the notification in the portal, by opening it or by marking all read from the bell; the bell counts it as unread while both this and portal_seen_at are empty.
+  portal_read_at      DateTime?
   /// The message notified.
   message             Message        @relation(fields: [mail_message_id], references: [id], onDelete: Cascade)
   /// Pushes of the notification to the user's mobile devices.

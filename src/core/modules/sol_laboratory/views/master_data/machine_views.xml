@@ -13,6 +13,18 @@
                 <field name="model" optional="show" />
                 <field name="location_id" optional="show" />
                 <field name="status" widget="badge" decoration-warning="status == 'under_repair'" />
+                <field
+                    name="availability_state"
+                    widget="badge"
+                    groups="sol_laboratory.group_permission_machine_booking_read_all,sol_laboratory.group_permission_machine_booking_read_own_department,sol_laboratory.group_permission_test_result_create_all"
+                    decoration-success="availability_state == 'available'"
+                    decoration-info="availability_state == 'busy'"
+                    decoration-danger="availability_state in ('overrun', 'calibration_overdue')"
+                    decoration-warning="availability_state in ('maintenance', 'under_repair')"
+                />
+                <field name="current_run_summary" optional="show" groups="sol_laboratory.group_permission_machine_booking_read_all,sol_laboratory.group_permission_machine_booking_read_own_department,sol_laboratory.group_permission_test_result_create_all" />
+                <field name="next_available_at" optional="show" groups="sol_laboratory.group_permission_machine_booking_read_all,sol_laboratory.group_permission_machine_booking_read_own_department,sol_laboratory.group_permission_test_result_create_all" />
+                <field name="next_booking_at" optional="hide" groups="sol_laboratory.group_permission_machine_booking_read_all,sol_laboratory.group_permission_machine_booking_read_own_department,sol_laboratory.group_permission_test_result_create_all" />
                 <field name="next_calibration_date" />
                 <field name="next_maintenance_date" optional="show" />
             </list>
@@ -28,6 +40,11 @@
                     <field name="status" widget="statusbar" options="{'clickable': '1'}" />
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box" groups="sol_laboratory.group_permission_machine_booking_read_all,sol_laboratory.group_permission_machine_booking_read_own_department">
+                        <button name="action_open_timeline" type="object" class="oe_stat_button" icon="view_timeline">
+                            <span class="o_stat_text">Timeline</span>
+                        </button>
+                    </div>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active" />
                     <div class="oe_title">
                         <label for="name" />
@@ -42,9 +59,22 @@
                             <field name="location_id" />
                         </group>
                         <group>
+                            <field
+                                name="availability_state"
+                                widget="badge"
+                                groups="sol_laboratory.group_permission_machine_booking_read_all,sol_laboratory.group_permission_machine_booking_read_own_department,sol_laboratory.group_permission_test_result_create_all"
+                                decoration-success="availability_state == 'available'"
+                                decoration-info="availability_state == 'busy'"
+                                decoration-danger="availability_state in ('overrun', 'calibration_overdue')"
+                                decoration-warning="availability_state in ('maintenance', 'under_repair')"
+                            />
+                            <field name="current_run_summary" groups="sol_laboratory.group_permission_machine_booking_read_all,sol_laboratory.group_permission_machine_booking_read_own_department,sol_laboratory.group_permission_test_result_create_all" invisible="not current_run_summary" />
+                            <field name="next_available_at" groups="sol_laboratory.group_permission_machine_booking_read_all,sol_laboratory.group_permission_machine_booking_read_own_department,sol_laboratory.group_permission_test_result_create_all" />
+                            <field name="next_booking_at" groups="sol_laboratory.group_permission_machine_booking_read_all,sol_laboratory.group_permission_machine_booking_read_own_department,sol_laboratory.group_permission_test_result_create_all" invisible="not next_booking_at" />
                             <field name="next_calibration_date" />
                             <field name="maintenance_interval_days" />
                             <field name="next_maintenance_date" />
+                            <field name="service_warning" invisible="not service_warning" decoration-warning="service_warning" />
                         </group>
                     </group>
                     <notebook>
@@ -90,9 +120,71 @@
                     domain="[('next_calibration_date', '&lt;', context_today().strftime('%Y-%m-%d'))]"
                 />
                 <filter name="under_repair" string="Under Repair" domain="[('status', '=', 'under_repair')]" />
+                <separator />
+                <filter name="available_now" string="Available Now" domain="[('availability_state', 'in', ['available'])]" groups="sol_laboratory.group_permission_machine_booking_read_all,sol_laboratory.group_permission_machine_booking_read_own_department,sol_laboratory.group_permission_test_result_create_all" />
+                <filter name="busy" string="Busy" domain="[('availability_state', 'in', ['busy', 'overrun'])]" groups="sol_laboratory.group_permission_machine_booking_read_all,sol_laboratory.group_permission_machine_booking_read_own_department,sol_laboratory.group_permission_test_result_create_all" />
+                <filter name="overrun" string="Overrun" domain="[('availability_state', 'in', ['overrun'])]" groups="sol_laboratory.group_permission_machine_booking_read_all,sol_laboratory.group_permission_machine_booking_read_own_department,sol_laboratory.group_permission_test_result_create_all" />
+                <filter
+                    name="unavailable"
+                    string="Unavailable"
+                    domain="[('availability_state', 'in', ['maintenance', 'calibration_overdue', 'under_repair', 'retired'])]"
+                    groups="sol_laboratory.group_permission_machine_booking_read_all,sol_laboratory.group_permission_machine_booking_read_own_department,sol_laboratory.group_permission_test_result_create_all"
+                />
+                <separator />
                 <filter name="inactive" string="Archived" domain="[('active', '=', False)]" />
                 <filter name="group_by_status" string="Status" context="{'group_by': 'status'}" />
             </search>
+        </field>
+    </record>
+
+    <record id="view_medilab_machine_kanban" model="ir.ui.view">
+        <field name="name">medilab.machine.kanban</field>
+        <field name="model">medilab.machine</field>
+        <field name="arch" type="xml">
+            <kanban create="0" class="o_medilab_machine_kanban" sample="1">
+                <field name="availability_state" />
+                <templates>
+                    <t t-name="card" class="flex-column gap-1">
+                        <div class="d-flex align-items-start justify-content-between gap-2">
+                            <div class="min-w-0">
+                                <field name="name" class="fw-bold text-truncate d-block" />
+                                <small class="text-muted"><field name="code" /> · <field name="location_id" /></small>
+                            </div>
+                            <field
+                                name="availability_state"
+                                widget="badge"
+                                decoration-success="availability_state == 'available'"
+                                decoration-info="availability_state == 'busy'"
+                                decoration-danger="availability_state in ('overrun', 'calibration_overdue')"
+                                decoration-warning="availability_state in ('maintenance', 'under_repair')"
+                            />
+                        </div>
+                        <div t-if="record.current_run_summary?.raw_value" class="d-flex align-items-center gap-1">
+                            <i class="oi text-primary" data-icon="science" title="Running now" />
+                            <field name="current_run_summary" class="text-truncate" />
+                        </div>
+                        <div t-if="record.next_available_at?.raw_value and record.availability_state?.raw_value != 'available'" class="d-flex align-items-center gap-1">
+                            <i class="oi text-muted" data-icon="schedule" aria-hidden="true" />
+                            <span>Free from</span>
+                            <field name="next_available_at" />
+                        </div>
+                        <div t-if="record.next_booking_at?.raw_value" class="d-flex align-items-center gap-1 text-muted">
+                            <i class="oi" data-icon="calendar_today" aria-hidden="true" />
+                            <span>Next run</span>
+                            <field name="next_booking_at" />
+                        </div>
+                        <div t-if="record.service_warning?.raw_value" class="text-warning-emphasis d-flex align-items-center gap-1">
+                            <i class="oi" data-icon="warning" title="Calibration and maintenance" />
+                            <field name="service_warning" />
+                        </div>
+                        <footer class="mt-auto pt-1" groups="sol_laboratory.group_permission_machine_booking_read_all,sol_laboratory.group_permission_machine_booking_read_own_department">
+                            <button name="action_open_timeline" type="object" class="btn btn-link btn-sm p-0">
+                                <i class="oi me-1" data-icon="view_timeline" aria-hidden="true" />Timeline
+                            </button>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
         </field>
     </record>
 
@@ -101,5 +193,13 @@
         <field name="res_model">medilab.machine</field>
         <field name="path">machines</field>
         <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_medilab_machine_status" model="ir.actions.act_window">
+        <field name="name">Machine Status</field>
+        <field name="res_model">medilab.machine</field>
+        <field name="path">machine-status</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_id" ref="view_medilab_machine_kanban" />
     </record>
 </odoo>

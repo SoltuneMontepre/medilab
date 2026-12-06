@@ -6,6 +6,7 @@ A subcontractor is an outside laboratory that tests the sample tests the laborat
 
 - **US-SUB01** As a subcontractor, I want to see the dispatches sent to us with their sample tests and expected dates, so that I know what to test and by when.
 - **US-SUB02** As a subcontractor, I want to enter the results of the sample tests sent to us, so that the laboratory gets them without retyping.
+- **US-SUB03** As a subcontractor, I want to be notified in the portal when a dispatch is sent to us, a test is cancelled, a result is rejected or results are overdue, so that I act on time.
 
 ## II. Feature details
 
@@ -16,7 +17,7 @@ Follows [Testing work and scheduling](../overview.md#testing-work-and-scheduling
 | Rule         | Description                                                                                                                       |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------- |
 | Access       | A subcontractor's people sign in to the portal with Odoo users linked to their contacts. They see only the sent and received dispatches of their subcontractor and those dispatches' sample tests. |
-| Portal       | The header offers **Dispatches** and **Account**. The portal home shows the work to do beside the person's details and the links to edit them, the addresses, Connection & Security and the notification preferences: a row of figures, each opening the Dispatches page filtered to exactly the dispatches it counts: **All dispatches**, **Awaiting receipt**, **Results due** (received, with tests still waiting for a result) and **Overdue** (awaiting receipt or with results due, past the date the results are expected); then **Awaiting receipt**, the sent dispatches with their date sent, number of sample tests and **Confirm Receipt**; **Results due**, those dispatches by the date their results are expected, the overdue ones in red; and **Rejected results to enter again**, each test by lab code, parameter and sample type with the head's reason. Each row opens its dispatch's page, and a section with nothing in it says so in one line. It shows a document card of Odoo, such as invoices, only when the subcontractor has one. The Dispatches page lists the sent and received dispatches with their status and filters them by status, by results due and by overdue; a dispatch's page shows its dates and status above its sample tests. |
+| Portal       | The header offers **Dispatches**, **Account** and the notification bell ([Notifications](#2-notifications-us-sub03)). The portal home shows the work to do beside the person's details and the links to edit them, the addresses, Connection & Security and the notification preferences: a row of figures, each opening the Dispatches page filtered to exactly the dispatches it counts: **All dispatches**, **Awaiting receipt**, **Results due** (received, with tests still waiting for a result) and **Overdue** (awaiting receipt or with results due, past the date the results are expected); then **Awaiting receipt**, the sent dispatches with their date sent, number of sample tests and **Confirm Receipt**; **Results due**, those dispatches by the date their results are expected, the overdue ones in red; and **Rejected results to enter again**, each test by lab code, parameter and sample type with the head's reason. Each row opens its dispatch's page, and a section with nothing in it says so in one line. It shows a document card of Odoo, such as invoices, only when the subcontractor has one. The Dispatches page lists the sent and received dispatches with their status and filters them by status, by results due and by overdue; a dispatch's page shows its dates and status above its sample tests. |
 | Anonymity    | They see samples by lab code, sample type and parameters only, never the customer or the customer's name for the sample.         |
 | Receipt      | The subcontractor confirms receipt of a sent dispatch, which marks it received and notifies the head of department. |
 | Entering     | Once its dispatch is received, the results of an outsourced sample test are entered either by the subcontractor or by a lab QA of the laboratory; each result records who entered it. A number the subcontractor types with more decimals than the way of testing shows keeps them. |
@@ -37,6 +38,34 @@ Acceptance criteria:
 - A subcontractor user reaches the dispatches from the header and from the portal home, which counts all, awaiting receipt, results due and overdue dispatches; each figure opens a list of exactly the dispatches it counts.
 - A subcontractor user confirms receipt of a sent dispatch from the portal home, and sees there the dispatches whose results are due, the overdue ones in red, and the rejected results with the head's reason, never the customer.
 - A cancelled test of a sent dispatch takes no result.
+
+### 2. Notifications (US-SUB03)
+
+Follows [SH-11](../../shared.md#sh-11-schedules-and-reminders), including its portal bell.
+
+| Event | Who | Notice |
+| ----- | --- | ------ |
+| Dispatch sent | Every portal user of the subcontractor | The dispatch's code, its number of sample tests and the date its results are expected, once the dispatch is sent |
+| Test cancelled | Every portal user of the subcontractor | The dispatch's code and the cancelled test's lab code and parameter, when a test of a sent or received dispatch is cancelled |
+| Results overdue | Every portal user of the subcontractor | The dispatch's code and the date its results were expected, once per dispatch, when the daily check finds it overdue: awaiting receipt or with results due, past that date |
+| Result rejected | The person who entered the result | The test's lab code and parameter and the head's reason |
+
+| Rule | Description |
+| ---- | ----------- |
+| Channels | Each event reaches its people by e-mail and in the portal unless they turn a channel off in their preferences, which list only these events. The rejection is mandatory and cannot be turned off. |
+| Bell | Choosing a notice in the bell opens the page of its dispatch. |
+| Once | Each notice is created once: per dispatch when it is sent or overdue, per test when it is cancelled and per result when it is rejected. |
+| Anonymity | A notice names the dispatch, lab codes, sample types and parameters only, never the customer, the customer's name for the sample, the order or a price. |
+
+Acceptance criteria:
+
+- Sending a dispatch notifies each portal user of its subcontractor once, by e-mail and in the portal, with the dispatch's code, number of sample tests and expected date.
+- Cancelling a test of a sent or received dispatch notifies the subcontractor with its lab code and parameter; removing a test from a draft dispatch notifies nobody.
+- A dispatch overdue for several days gets one overdue notice.
+- A rejected result's notice reaches the person who entered it, and choosing it in the bell opens the dispatch page with the head's reason.
+- No subcontractor notice names the customer, the order or a price.
+- A subcontractor user sees and counts only their own notices, never another subcontractor's.
+- A subcontractor user can turn off the dispatch sent, test cancelled and results overdue notices per channel, and cannot turn off the rejection.
 
 ## III. Related documents
 

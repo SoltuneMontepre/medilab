@@ -6,13 +6,14 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
 from .assertions import assert_instance
+from .plan_proposals import PlanProposesOnly
 from .plan_revision_case import AFTERNOON, RUN, THURSDAY, TUESDAY, WEDNESDAY, PlanRevisionCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_METHOD, MODEL_PLAN_REVISION
 
 
 @freeze_time(TUESDAY)
 @tagged("post_install", "-at_install")
-class TestPlanRevisionApproval(PlanRevisionCase):
+class TestPlanRevisionApproval(PlanProposesOnly, PlanRevisionCase):
     """Heads approve the moves of their own department; the revision applies when every move is approved."""
 
     @classmethod

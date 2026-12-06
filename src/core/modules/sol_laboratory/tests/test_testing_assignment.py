@@ -3,6 +3,7 @@ from freezegun import freeze_time
 from odoo.exceptions import ValidationError
 from odoo.tests import Form, tagged
 
+from .plan_proposals import PlanProposesOnly
 from .scheduling_case import MONDAY, SchedulingCase, calibrated
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE,
@@ -19,7 +20,7 @@ from odoo.addons.sol_laboratory.constants.models import (
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestTestingAssignment(SchedulingCase):
+class TestTestingAssignment(PlanProposesOnly, SchedulingCase):
     def reassign(self, tasks, **vals):
         wizard = self.as_person(self.env[MODEL_TASK_REASSIGN], self.head).with_context(active_ids=tasks.ids)
         return wizard.create(vals)

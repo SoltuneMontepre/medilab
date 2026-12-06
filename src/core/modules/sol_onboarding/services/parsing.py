@@ -1,12 +1,18 @@
 """Read-only parsing of fetched documents: nothing here opens a network connection."""
 
 import json
+import re
 import unicodedata
 from io import BytesIO
 
 from lxml import html
 
 from odoo.tools.pdf import PdfReader
+
+# A word that opens the English name of a test, after its Vietnamese name.
+ENGLISH_START = re.compile(
+    r"\b(Determination|Measur\w*|Test\w*|Analysis|Detection|Enumeration|Identification|Quantification|Calculation)\b"
+)
 
 
 # Composes characters, drops control characters and collapses whitespace; compatibility forms such as m³ stay.

@@ -5,6 +5,7 @@ from freezegun import freeze_time
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
+from .plan_proposals import PlanProposesOnly
 from .result_case import ResultCase
 from .scheduling_case import MONDAY
 from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING
@@ -12,7 +13,7 @@ from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestResultMachineBooking(ResultCase):
+class TestResultMachineBooking(PlanProposesOnly, ResultCase):
     def test_the_tester_books_a_free_machine_for_a_draft_result_without_one(self):
         result = self.as_person(self.enter(), self.tester)
         self.assertTrue(result.can_book_machine)

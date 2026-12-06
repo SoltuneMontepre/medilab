@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 
 from odoo import fields, models
 
-from odoo.addons.sol_laboratory.constants.jobs import TEST_REPORT_PREPARE_JOB
+from odoo.addons.sol_laboratory.constants.jobs import TEST_REPORT_PICKUP_REMINDER_JOB, TEST_REPORT_PREPARE_JOB
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_LABORATORY_EDITING_SESSION,
     MODEL_SCHEDULED_JOB,
@@ -44,3 +44,15 @@ class ScheduledJob(models.Model, ScheduledJobBase):
             return fields.Datetime.now() + timedelta(minutes=OUTAGE_RETRY_MINUTES)
         report._prepare_pdf(reason=self.env._("The report changed since its PDF was prepared."))
         return None
+
+    def _queue_test_report_pickup_reminder(self):
+        # The item key holds the appointment, so a pickup moved to another time is reminded of again.
+        reports = self.env[MODEL_TEST_REPORT].sudo()
+        for report in reports.search(reports._pickup_reminder_domain()):
+            stamp = fields.Datetime.to_string(report.pickup_at)
+            self.queue(TEST_REPORT_PICKUP_REMINDER_JOB, f"test_report:{report.id}:pickup:{stamp}", report)
+
+    def _handle_test_report_pickup_reminder(self, item):
+        report = item._document()
+        if report and report.exists():
+            report._remind_pickup()

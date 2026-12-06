@@ -52,8 +52,17 @@ class TestCustomerPortal(HttpCase, OrderCase):
         self.assertIn(self.lead_product.name, html)
         self.assertRegex(html, rf'name="product_tmpl_id" value="{self.lead_product.id}"')
 
+    def test_a_package_names_its_regulation_and_sample_type_and_offers_no_other_parameter(self):
+        card = self.url_open(f"/catalog?name={self.package.name}").text
+        page = self.url_open(f"/catalog/packages/{self.package_product.id}").text
+
+        for html in (card, page):
+            self.assertIn(self.package.regulation_id.code, html)
+            self.assertIn(self.sample_type.name, html)
+        self.assertNotIn("o_medilab_package_extra", page)
+
     def test_a_package_card_counts_its_parameters(self):
-        self.create_package((self.parameter, 1), code="PKG-ONE")
+        self.create_package((self.parameter, 1), code="PKG-ONE", sample_type=self.sample_type)
 
         html = self.url_open(f"/catalog?name={self.package.name}").text
 
@@ -106,6 +115,8 @@ class TestCustomerPortal(HttpCase, OrderCase):
         self.assertIn('href="/orders"', page)
         self.assertIn('href="/my/contacts"', page)
         self.assertNotIn("o_portal_profile_card", page)
+        self.assertNotIn("div_additional_identifiers", page)
+        self.assertNotIn("invoice_edi_format", page)
 
     def test_a_registered_tax_code_is_not_asked_again(self):
         person = self.env["res.partner"].create(

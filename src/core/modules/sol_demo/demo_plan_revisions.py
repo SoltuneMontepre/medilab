@@ -26,7 +26,7 @@ RUN = timedelta(hours=4)
 URGENT_REASON = "Khách hàng cần kết quả để thông quan lô hàng."
 DUE_REASON = "Khách hàng đã xác nhận ngày cần kết quả với bộ phận kinh doanh."
 OVERTIME_REASON = "Kết quả khẩn không được làm chậm các mẫu đã nhận trước."
-# (machine number, parameter, method code and name, tester, samples of Z, Y and X, OverTime recorded)
+# (machine number, parameter, method code and name, tester, samples of Z, Y and X, OverTime recorded, Z placed by hand)
 SCENARIOS = (
     (
         2,
@@ -35,6 +35,7 @@ SCENARIOS = (
         "Foods of plant origin — Determination of diazinon residues by gas chromatography",
         "Võ Thị Mai",
         ("Bắp cải VinEco 1 kg, lô 2101", "Bắp cải VinEco 1 kg, lô 2102", "Bắp cải VinEco 1 kg, lô 2103"),
+        False,
         False,
     ),
     (
@@ -45,6 +46,17 @@ SCENARIOS = (
         "Bùi Văn Nam",
         ("Bắp cải VinEco 1 kg, lô 2201", "Bắp cải VinEco 1 kg, lô 2202", "Bắp cải VinEco 1 kg, lô 2203"),
         True,
+        False,
+    ),
+    (
+        4,
+        "Fenitrothion",
+        "LAB-GC-04",
+        "Foods of plant origin — Determination of fenitrothion residues by gas chromatography",
+        "Đặng Văn Phúc",
+        ("Bắp cải VinEco 1 kg, lô 2301", "Bắp cải VinEco 1 kg, lô 2302", "Bắp cải VinEco 1 kg, lô 2303"),
+        True,
+        True,
     ),
 )
 
@@ -54,13 +66,39 @@ def seed_plan_revisions(env):
     normal tests booked in the first two 4-hour intervals, all three tests have the same internal due date, and urgent X
     needs Z's interval. On GC-02 the plan revision holds back the moves of Z and Y, which would pass their due dates,
     until Sales records the customers' agreement; on GC-03 the head recorded OverTime, so the revision puts X, Z and Y
-    before the due date and waits for the head's approval."""
+    before the due date and waits for the head's approval; on GC-04 the head placed Z by hand as well, so the revision
+    reports the move of Z as a conflict."""
     for scenario in SCENARIOS:
         if not env.ref(f"sol_demo.demo_machine_gc_{scenario[0]}", raise_if_not_found=False):
             _seed_scenario(env, *scenario)
 
 
-def _seed_scenario(env, number, parameter_name, method_code, method_name, tester_name, samples, overtime):
+def seed_machine_maintenance(env):
+    """The UV-Vis spectrophotometer is out of use for a planned maintenance visit from an hour ago to tomorrow, so the
+    machine status board shows a machine in maintenance."""
+    machine = env.ref("sol_demo.demo_machine_uvvis")
+    if machine.service_ids.filtered("downtime_start"):
+        return
+    now = fields.Datetime.now().replace(minute=0, second=0, microsecond=0)
+    machine.write(
+        {
+            "service_ids": [
+                Command.create(
+                    {
+                        "kind": "maintenance",
+                        "downtime_start": now - timedelta(hours=1),
+                        "downtime_end": now + timedelta(days=1),
+                        "performed_by": "Quality Assurance and Testing Centre",
+                        "reference": "BT-2026-017",
+                        "note": "Thay đèn deuterium và kiểm tra bước sóng.",
+                    }
+                )
+            ]
+        }
+    )
+
+
+def _seed_scenario(env, number, parameter_name, method_code, method_name, tester_name, samples, overtime, pinned):
     chemistry = env.ref("sol_demo.demo_hr_department_chemistry")
     head = env.ref("sol_demo.demo_res_users_head_of_department")
     today = fields.Date.today()
@@ -124,9 +162,14 @@ def _seed_scenario(env, number, parameter_name, method_code, method_name, tester
     names_z, names_y, names_x = samples
     z_test = _received_test(env, parameter, names_z, tester, today + timedelta(days=10))
     y_test = _received_test(env, parameter, names_y, tester, today + timedelta(days=10))
+    # The plan reserves a free slot by the due date by itself; the head approves only what it left proposed.
     for test in (z_test, y_test):
-        test.with_user(head).action_approve_booking()
+        if not test.booking_ids.filtered(lambda booking: booking.status == "scheduled"):
+            test.with_user(head).action_approve_booking()
     y = y_test.booking_ids.filtered(lambda booking: booking.status == "scheduled")
+    if pinned:
+        z = z_test.booking_ids.filtered(lambda booking: booking.status == "scheduled")
+        z.with_user(head)._move(value_as(z.starts_at, datetime))
     # Every test of the example is due when Y's interval ends; with OverTime, when the OverTime ends.
     due_date = value_as(y.ends_at, datetime) + (RUN if overtime else timedelta())
     x_test = _received_test(env, parameter, names_x, tester, today + timedelta(days=10))

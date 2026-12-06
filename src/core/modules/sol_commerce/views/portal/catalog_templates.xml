@@ -5,7 +5,7 @@
             <div class="container py-4">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h1>Catalog</h1>
-                    <a class="btn btn-primary" href="/cart"><i class="oi me-1" data-icon="shopping_cart" aria-hidden="true" />Cart (<t t-out="cart_quantity" />)</a>
+                    <a class="btn btn-primary" href="/cart"><i class="oi me-1" data-icon="shopping_cart" aria-hidden="true" />Cart (<t t-out="cart_quantity" />)<t t-if="cart_quantity"> · <t t-out="cart_total" t-options="{'widget': 'monetary', 'display_currency': cart_currency}" /></t></a>
                 </div>
                 <p t-if="error" class="text-danger" t-out="error" />
                 <form method="get" action="/catalog" class="row g-2 mb-4">
@@ -46,62 +46,73 @@
                 </form>
                 <t t-if="packages">
                     <h2 class="h4 mt-4 mb-3">Service packages</h2>
-                    <t t-call="sol_commerce.catalog_products" products="packages" />
+                    <t t-call="sol_commerce.catalog_packages" products="packages" />
                 </t>
                 <t t-foreach="groups" t-as="entry">
-                    <h2 class="h4 mt-4 mb-3" t-out="entry[0].name" />
-                    <t t-call="sol_commerce.catalog_products" products="entry[1]" />
+                    <t t-call="sol_commerce.catalog_parameters" group="entry[0]" products="entry[1]" />
                 </t>
                 <p t-if="not packages and not groups" class="text-muted">No parameter or package matches the filters.</p>
             </div>
         </t>
     </template>
 
-    <template id="catalog_products">
+    <template id="catalog_quantity">
+        <div class="input-group o_medilab_quantity">
+            <button type="button" class="btn btn-outline-secondary" data-step="-1" title="Decrease the quantity" aria-label="Decrease the quantity">−</button>
+            <input type="number" name="quantity" t-att-value="quantity or 1" min="1" t-att-class="'form-control text-center ' + (input_class or '')" aria-label="Quantity" />
+            <button type="button" class="btn btn-outline-secondary" data-step="1" title="Increase the quantity" aria-label="Increase the quantity">+</button>
+        </div>
+    </template>
+
+    <template id="catalog_regulation">
+        <div class="d-flex flex-wrap gap-1">
+            <span class="badge bg-primary-subtle text-primary-emphasis" t-out="offer['regulation']" />
+            <span class="badge text-bg-light border" t-out="offer['sample_types']" />
+        </div>
+    </template>
+
+    <template id="catalog_packages">
         <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
             <t t-foreach="products" t-as="product">
                 <t t-set="offer" t-value="product._catalog_offer()" />
                 <t t-set="currency" t-value="product.currency_id" />
+                <t t-set="choices" t-value="product._orderable_sample_types(request.env.user.partner_id)" />
                 <div class="col">
                     <div class="card h-100">
                         <div class="card-body d-flex flex-column gap-2">
+                            <t t-call="sol_commerce.catalog_regulation" />
                             <div class="d-flex justify-content-between align-items-start gap-3">
                                 <h3 class="h6 mb-0" t-out="offer['name']" />
                                 <span class="fs-5 fw-semibold text-nowrap" t-out="offer['price']" t-options="{'widget': 'monetary', 'display_currency': currency}" />
                             </div>
-                            <t t-if="offer['lines']">
-                                <span t-if="len(offer['lines']) == 1" class="badge text-bg-light border align-self-start">1 parameter</span>
-                                <span t-else="" class="badge text-bg-light border align-self-start"><t t-out="len(offer['lines'])" /> parameters</span>
-                                <ul class="list-unstyled small mb-0">
-                                    <t t-foreach="offer['lines'][:5]" t-as="part" t-call="sol_commerce.catalog_package_part" />
+                            <span t-if="len(offer['lines']) == 1" class="small text-muted">1 parameter</span>
+                            <span t-else="" class="small text-muted"><t t-out="len(offer['lines'])" /> parameters</span>
+                            <ul class="list-unstyled small mb-0">
+                                <t t-foreach="offer['lines'][:5]" t-as="part" t-call="sol_commerce.catalog_package_part" />
+                            </ul>
+                            <details t-if="len(offer['lines']) &gt; 5" class="small">
+                                <summary class="text-primary">Show all parameters</summary>
+                                <ul class="list-unstyled mb-0 mt-1">
+                                    <t t-foreach="offer['lines'][5:]" t-as="part" t-call="sol_commerce.catalog_package_part" />
                                 </ul>
-                                <details t-if="len(offer['lines']) &gt; 5" class="small">
-                                    <summary class="text-primary">Show all parameters</summary>
-                                    <ul class="list-unstyled mb-0 mt-1">
-                                        <t t-foreach="offer['lines'][5:]" t-as="part" t-call="sol_commerce.catalog_package_part" />
-                                    </ul>
-                                </details>
-                            </t>
-                            <p t-elif="offer['sample_types']" class="small text-muted mb-0" t-out="offer['sample_types']" />
+                            </details>
                             <p t-if="offer['next_date']" class="small text-muted mb-0">
                                 From <t t-out="offer['next_date']" t-options="{'widget': 'date'}" />:
                                 <t t-out="offer['next_price']" t-options="{'widget': 'monetary', 'display_currency': currency}" />
                             </p>
-                            <a t-if="offer['lines']" class="btn btn-secondary align-self-start" t-attf-href="/catalog/packages/{{ product.id }}"><i class="oi me-1" data-icon="tune" aria-hidden="true" />Choose parameters</a>
                             <form t-att-action="url_for('/catalog/add')" method="post" class="mt-auto pt-2">
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                                 <input type="hidden" name="product_tmpl_id" t-att-value="product.id" />
-                                <t t-set="choices" t-value="product._orderable_sample_types(request.env.user.partner_id)" />
                                 <select t-if="len(choices) &gt; 1" name="sample_type_id" class="form-select mb-2 o_medilab_catalog_sample_type" required="required" aria-label="Sample type">
                                     <option value="">Choose the sample type</option>
                                     <t t-foreach="choices" t-as="choice">
                                         <option t-att-value="choice.id" t-att-selected="str(choice.id) == str(sample_type)" t-out="choice.name" />
                                     </t>
                                 </select>
-                                <div class="input-group">
-                                    <label class="input-group-text" t-att-for="'quantity_%s' % product.id">Quantity</label>
-                                    <input type="number" name="quantity" value="1" min="1" class="form-control" t-att-id="'quantity_%s' % product.id" />
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <t t-call="sol_commerce.catalog_quantity" />
                                     <button type="submit" class="btn btn-primary"><i class="oi me-1" data-icon="add_shopping_cart" aria-hidden="true" />Add</button>
+                                    <a class="btn btn-secondary" t-attf-href="/catalog/packages/{{ product.id }}"><i class="oi me-1" data-icon="tune" aria-hidden="true" />Choose parameters</a>
                                 </div>
                             </form>
                         </div>
@@ -109,6 +120,50 @@
                 </div>
             </t>
         </div>
+    </template>
+
+    <template id="catalog_parameters">
+        <section class="card mt-3 o_medilab_catalog_group">
+            <div class="card-header d-flex justify-content-between align-items-baseline bg-transparent">
+                <h2 class="h5 mb-0" t-out="group.name" />
+                <span t-if="len(products) == 1" class="small text-muted">1 parameter</span>
+                <span t-else="" class="small text-muted"><t t-out="len(products)" /> parameters</span>
+            </div>
+            <div class="list-group list-group-flush">
+                <t t-foreach="products" t-as="product">
+                    <t t-set="offer" t-value="product._catalog_offer()" />
+                    <t t-set="currency" t-value="product.currency_id" />
+                    <t t-set="choices" t-value="product._orderable_sample_types(request.env.user.partner_id)" />
+                    <form t-att-action="url_for('/catalog/add')" method="post" class="list-group-item">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                        <input type="hidden" name="product_tmpl_id" t-att-value="product.id" />
+                        <div class="row g-2 align-items-center">
+                            <div class="col-12 col-lg-4">
+                                <h3 class="h6 mb-0" t-out="offer['name']" />
+                                <span t-if="offer['next_date']" class="small text-muted">
+                                    From <t t-out="offer['next_date']" t-options="{'widget': 'date'}" />:
+                                    <t t-out="offer['next_price']" t-options="{'widget': 'monetary', 'display_currency': currency}" />
+                                </span>
+                            </div>
+                            <div class="col-12 col-md-5 col-lg-3">
+                                <select t-if="len(choices) &gt; 1" name="sample_type_id" class="form-select o_medilab_catalog_sample_type" required="required" aria-label="Sample type">
+                                    <option value="">Choose the sample type</option>
+                                    <t t-foreach="choices" t-as="choice">
+                                        <option t-att-value="choice.id" t-att-selected="str(choice.id) == str(sample_type)" t-out="choice.name" />
+                                    </t>
+                                </select>
+                                <span t-elif="offer['sample_types']" class="badge text-bg-light border" t-out="offer['sample_types']" />
+                            </div>
+                            <div class="col-4 col-md-2 text-md-end fw-semibold text-nowrap" t-out="offer['price']" t-options="{'widget': 'monetary', 'display_currency': currency}" />
+                            <div class="col-8 col-md-5 col-lg-3 d-flex justify-content-end align-items-center gap-2">
+                                <t t-call="sol_commerce.catalog_quantity" />
+                                <button type="submit" class="btn btn-primary text-nowrap"><i class="oi me-1" data-icon="add_shopping_cart" aria-hidden="true" />Add</button>
+                            </div>
+                        </div>
+                    </form>
+                </t>
+            </div>
+        </section>
     </template>
 
     <template id="catalog_package_part">
@@ -124,7 +179,7 @@
             <div class="container py-4 o_medilab_package_page">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <a href="/catalog" class="btn btn-secondary"><i class="oi me-1" data-icon="arrow_back" aria-hidden="true" />Catalog</a>
-                    <a class="btn btn-primary" href="/cart"><i class="oi me-1" data-icon="shopping_cart" aria-hidden="true" />Cart (<t t-out="cart_quantity" />)</a>
+                    <a class="btn btn-primary" href="/cart"><i class="oi me-1" data-icon="shopping_cart" aria-hidden="true" />Cart (<t t-out="cart_quantity" />)<t t-if="cart_quantity"> · <t t-out="cart_total" t-options="{'widget': 'monetary', 'display_currency': cart_currency}" /></t></a>
                 </div>
                 <p t-if="error" class="alert alert-danger" t-out="error" />
                 <p t-if="request.params.get('added')" class="alert alert-success">The package is in the cart.</p>
@@ -135,7 +190,8 @@
                     <input t-if="cart_line" type="hidden" name="line_id" t-att-value="cart_line.id" />
                     <div class="col-lg-8">
                         <h1 class="h3" t-out="offer['name']" />
-                        <p class="text-muted"><span class="o_medilab_package_count" t-out="len(offer['lines'])" /> parameters chosen. Untick a parameter you do not need, or add another one; the price is the sum of the parameters.</p>
+                        <div class="mb-3"><t t-call="sol_commerce.catalog_regulation" /></div>
+                        <p class="text-muted"><span class="o_medilab_package_count" t-out="len(offer['lines'])" /> parameters chosen. Untick a parameter you do not need; the price is the sum of the parameters.</p>
                         <div class="table-responsive">
                             <table class="table align-middle">
                                 <thead>
@@ -149,27 +205,10 @@
                                     <tr t-foreach="offer['lines']" t-as="part">
                                         <t t-call="sol_commerce.catalog_package_row" parameter="part.parameter_id" times="part.quantity" ticked="chosen is None or part.parameter_id in chosen" />
                                     </tr>
-                                    <tr t-foreach="added" t-as="extra">
-                                        <t t-call="sol_commerce.catalog_package_row" parameter="extra.parameter_id" times="1" ticked="True" />
-                                    </tr>
                                 </tbody>
                             </table>
                         </div>
-                        <div t-if="extras" class="input-group">
-                            <label class="input-group-text" for="package_extra">Add a parameter</label>
-                            <select id="package_extra" class="form-select o_medilab_package_extra">
-                                <option value="">Choose a parameter</option>
-                                <option t-foreach="extras" t-as="extra" t-att-value="extra.parameter_id.id" t-att-data-price="extra.list_price" t-out="extra.parameter_id.name" />
-                            </select>
-                            <button type="button" class="btn btn-secondary o_medilab_package_add"><i class="oi me-1" data-icon="add" aria-hidden="true" />Add</button>
-                        </div>
-                        <template class="o_medilab_package_row_template">
-                            <tr>
-                                <td class="o_medilab_shrink"><input type="checkbox" class="form-check-input" name="parameter_ids" checked="checked" data-quantity="1" /></td>
-                                <td class="o_medilab_package_name" />
-                                <td class="text-end text-nowrap o_medilab_package_price" t-out="0.0" t-options="{'widget': 'monetary', 'display_currency': currency}" />
-                            </tr>
-                        </template>
+                        <p class="small text-muted mb-0">Order any other parameter on its own from the catalog.</p>
                     </div>
                     <div class="col-lg-4">
                         <div class="card position-sticky" style="top: 1rem">
@@ -182,9 +221,15 @@
                                     From <t t-out="offer['next_date']" t-options="{'widget': 'date'}" />:
                                     <t t-out="offer['next_price']" t-options="{'widget': 'monetary', 'display_currency': currency}" /> for the whole package
                                 </p>
-                                <div class="input-group">
-                                    <label class="input-group-text" for="package_quantity">Quantity</label>
-                                    <input type="number" id="package_quantity" name="quantity" t-att-value="cart_line and int(cart_line.product_uom_qty) or 1" min="1" class="form-control o_medilab_package_quantity" />
+                                <select t-if="not cart_line and len(sample_types) &gt; 1" name="sample_type_id" class="form-select" required="required" aria-label="Sample type">
+                                    <option value="">Choose the sample type</option>
+                                    <t t-foreach="sample_types" t-as="choice">
+                                        <option t-att-value="choice.id" t-out="choice.name" />
+                                    </t>
+                                </select>
+                                <div class="d-flex justify-content-between align-items-center gap-2">
+                                    <div class="text-muted">Quantity</div>
+                                    <t t-call="sol_commerce.catalog_quantity" quantity="cart_line and int(cart_line.product_uom_qty) or 1" input_class="'o_medilab_package_quantity'" />
                                 </div>
                                 <t t-if="cart_line">
                                     <button type="submit" class="btn btn-primary"><i class="oi me-1" data-icon="check" aria-hidden="true" />Save changes</button>
@@ -512,8 +557,8 @@
     </template>
 
     <template id="order_list" name="Orders">
+        <t t-set="title">My orders</t>
         <t t-call="portal.frontend_layout">
-            <t t-set="title">My orders</t>
             <div class="container py-4">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                     <h1 class="mb-0">My orders</h1>
@@ -555,8 +600,8 @@
     </template>
 
     <template id="order_page" name="Order">
+        <t t-set="title" t-value="order.name" />
         <t t-call="portal.frontend_layout">
-            <t t-set="title" t-value="order.name" />
             <t t-set="verifying" t-value="order.sudo()._pending_collections()" />
             <t t-set="cancel_mode" t-value="not verifying and order.customer_cancel_mode()" />
             <t t-set="open_request" t-value="order.open_cancellation_request()" />
@@ -642,9 +687,8 @@
                                         </tr>
                                     </tbody>
                                     <tfoot>
-                                        <t t-if="quoted" t-call="sol_commerce.quoted_totals">
-                                            <t t-set="colspan" t-value="4 if show_discount else 3" />
-                                        </t>
+                                        <t t-set="colspan" t-value="4 if show_discount else 3" />
+                                        <t t-if="quoted" t-call="sol_commerce.quoted_totals" />
                                         <tr t-else="">
                                             <th colspan="3">Total excluding VAT</th>
                                             <th class="text-end text-nowrap" t-out="order.catalog_total" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}" />

@@ -40,7 +40,7 @@ How code inside an Odoo module is laid out.
 - Every window action that opens a page has a `path`: the plural of the record name in lowercase with hyphens, such as `test-parameters`, so addresses read `/odoo/test-parameters/1`. A path another module already uses takes the prefix `lab-`.
 - Menus are defined only in `views/system/menus.xml` and loaded last in `__manifest__.py`, after the actions they open.
 - The look of the system lives in its own module, `sol_theme`, under `static/src/`, split into `scss/`, `js/`, `xml/` and `img/`. No other module refers to its assets, so every module works with Odoo's own look.
-- A view type the module adds lives in `static/src/views/<view>/`, such as the timeline in `static/src/views/timeline/`; a screen of a concern lives in `static/src/<concern>/<screen>/`, such as `static/src/tasks/dashboard/`.
+- A view type the module adds lives in `static/src/views/<view>/`, such as the timeline in `static/src/views/timeline/`; a screen of a concern lives in `static/src/<concern>/<screen>/`, such as `static/src/testing/operations_board/`.
 
 ## Permissions
 
@@ -69,7 +69,7 @@ Technical names used in Python live in the `constants/` package at the root of t
 | `constants/audit.py`       | How the audit trail masks values, such as `MASK_PERSONAL`                                   |
 | `constants/jobs.py`        | Context keys of scheduled jobs and what the cleanup job removes, such as `CLEANUP_KINDS`    |
 | `constants/locks.py`       | The bus notification and release reasons of document locks, such as `LOCK_BUS_TYPE`         |
-| `constants/portal.py`      | Names of the portal home's counters and of the Dispatches page's views, such as `DISPATCH_COUNTER` |
+| `constants/portal.py`      | Names of the portal home's counters and of the Dispatches page's views, and the addresses of the portal pages notices open, such as `DISPATCH_COUNTER` and `DISPATCHES_PAGE` |
 | `constants/routes.py`      | Route options that `odoo.http` does not declare, such as `FRONTEND_PAGE` and `DEVICE_KEY`   |
 | `constants/stock.py`       | Statuses of lots and containers and the Odoo states receipts rely on, such as `CONTAINER_SEALED` |
 | `constants/signing.py`     | Digital signing jobs, certificate statuses, contexts and paths, such as `DIGITAL_SIGNING_JOB` |

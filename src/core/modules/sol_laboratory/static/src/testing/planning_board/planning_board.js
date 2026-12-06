@@ -1,0 +1,823 @@
+import { Component, onMounted, onWillStart, onWillUnmount, proxy, useProps } from "@odoo/owl";
+import { _t } from "@web/core/l10n/translation";
+import { deserializeDate, deserializeDateTime, serializeDateTime } from "@web/core/l10n/dates";
+import { registry } from "@web/core/registry";
+import { useService } from "@web/core/utils/hooks";
+import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
+import { assignLanes } from "../../views/timeline/timeline_utils";
+
+const { DateTime } = luxon;
+
+const PLANNING_MODEL = "medilab.planning.board";
+const BOOKING_MODEL = "medilab.machine.booking";
+const TEST_MODEL = "medilab.sample.test";
+const FALLBACK_ACTION = "sol_laboratory.action_medilab_operations_board";
+const REFRESH_MILLISECONDS = 60000;
+const DAY_FIRST_HOUR = 7;
+const DAY_LAST_HOUR = 19;
+const LANE_HEIGHT = 30;
+const SNAP_MINUTES = 15;
+const RANGE_DAYS = { day: 1, three: 3, week: 7 };
+const PRIORITY_TONES = { urgent: "danger", due_soon: "warning", normal: "muted" };
+// The stages a test can be dragged from: the plan holds a proposed booking for it.
+// The statuses of a booking that holds its machine.
+const HOLDING_STATUSES = ["scheduled", "in_progress"];
+// The stages of a test whose machine is reserved.
+const BOOKED_STAGES = ["scheduled", "running"];
+const DRAGGABLE_STAGES = ["planned", "pinned", "to_approve", "no_slot"];
+
+const OPEN_END = DateTime.fromISO("9999-12-31T00:00:00");
+
+const parse = (value) => (value ? deserializeDateTime(value) : null);
+
+// Lower case without accents, so a search for "chi" finds "Chì".
+function fold(text) {
+  return (text || "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[đĐ]/g, "d")
+    .toLowerCase();
+}
+
+export class PlanningBoard extends Component {
+  static template = "sol_laboratory.PlanningBoard";
+  props = useProps(standardActionServiceProps);
+
+  setup() {
+    this.orm = useService("orm");
+    this.action = useService("action");
+    this.state = proxy({
+      data: null,
+      departmentId: false,
+      offset: 0,
+      range: "day",
+      mode: "machines",
+      filter: "all",
+      query: "",
+      selected: null,
+      drag: null,
+      hover: null,
+      assigning: null,
+      collapsed: { waiting_sample: true },
+      assigned: null,
+    });
+    this.onKeydown = (event) => {
+      if (event.key === "Escape") {
+        this.state.selected = null;
+        this.state.drag = null;
+      }
+    };
+    onWillStart(() => this.load());
+    onMounted(() => {
+      this.refresh = setInterval(() => !this.state.drag && this.load(), REFRESH_MILLISECONDS);
+      document.addEventListener("keydown", this.onKeydown);
+    });
+    onWillUnmount(() => {
+      clearInterval(this.refresh);
+      document.removeEventListener("keydown", this.onKeydown);
+    });
+  }
+
+  async load() {
+    const today = DateTime.local().startOf("day");
+    const data = await this.orm.call(PLANNING_MODEL, "get_planning_data", [], {
+      department_id: this.state.departmentId,
+      start: today.plus({ days: this.state.offset }).toISODate(),
+      days: RANGE_DAYS[this.state.range],
+    });
+    if (!data.allowed) {
+      await this.action.doAction(FALLBACK_ACTION, { stackPosition: "replaceCurrentAction" });
+      return;
+    }
+    for (const item of [...data.bookings, ...data.others, ...data.queue, ...data.unrouted]) {
+      item.startAt = parse(item.start);
+      item.endAt = parse(item.end);
+      item.dueAt = parse(item.due);
+      // A measurement past its end holds the machine only when its tester or head asked for it: until the end they
+      // gave, or open-ended when they gave none. Otherwise the machine is free at the end of its slot.
+      const estimated = parse(item.estimated_end);
+      item.holdAt = item.holds ? (estimated && estimated > item.endAt ? estimated : OPEN_END) : item.endAt;
+    }
+    for (const item of data.queue) {
+      item.previousAt = parse(item.previous_start);
+    }
+    for (const machine of data.machines) {
+      machine.downtimes = machine.downtimes.map((item) => ({ ...item, startAt: parse(item.start), endAt: parse(item.end) }));
+    }
+    for (const person of data.people) {
+      person.overtimes = person.overtimes.map((item) => ({ ...item, startAt: parse(item.start), endAt: parse(item.end) }));
+    }
+    this.state.departmentId = data.department.id;
+    this.state.data = data;
+  }
+
+  get data() {
+    return this.state.data;
+  }
+
+  get now() {
+    return parse(this.data.now);
+  }
+
+  // Period
+
+  get rangeStart() {
+    return deserializeDate(this.data.start);
+  }
+
+  get rangeLabel() {
+    const start = this.rangeStart;
+    const days = RANGE_DAYS[this.state.range];
+    if (days === 1) {
+      const date = start.toLocaleString({ weekday: "long", day: "numeric", month: "short" });
+      return this.state.offset === 0 ? _t("Today, %s", date) : date;
+    }
+    const end = start.plus({ days: days - 1 });
+    return `${start.toLocaleString({ day: "numeric", month: "short" })} – ${end.toLocaleString({ day: "numeric", month: "short" })}`;
+  }
+
+  get canMove() {
+    const days = RANGE_DAYS[this.state.range];
+    return { back: this.state.offset > -this.data.history, forward: this.state.offset + days < this.data.horizon };
+  }
+
+  async setRange(range) {
+    this.state.range = range;
+    this.state.offset = Math.max(-this.data.history, Math.min(this.state.offset, this.data.horizon - RANGE_DAYS[range]));
+    await this.load();
+  }
+
+  async move(step) {
+    const days = RANGE_DAYS[this.state.range];
+    this.state.offset = step === 0 ? 0 : Math.max(-this.data.history, Math.min(this.state.offset + step * days, this.data.horizon - days));
+    await this.load();
+  }
+
+  async setDepartment(id) {
+    this.state.departmentId = Number(id);
+    this.state.selected = null;
+    await this.load();
+  }
+
+  // Queue
+
+  get counts() {
+    const queue = this.data.queue;
+    return {
+      all: queue.length,
+      unassigned: queue.filter((test) => !test.tester_id).length,
+      requests: queue.filter((test) => test.stage === "to_approve").length,
+    };
+  }
+
+  get queue() {
+    const words = fold(this.state.query).split(/\s+/).filter(Boolean);
+    return this.data.queue.filter((test) => {
+      const filter = this.state.filter;
+      if (filter === "unassigned" && test.tester_id) {
+        return false;
+      }
+      if (filter === "requests" && test.stage !== "to_approve") {
+        return false;
+      }
+      const text = fold([test.code, test.parameter, test.method, test.machine, test.tester, test.suggested_tester].join(" "));
+      return words.every((word) => text.includes(word));
+    });
+  }
+
+  // The queue in groups, each test in the first that fits: what needs the head, what to book, what is booked, what
+  // runs and what waits for its sample.
+  get queueGroups() {
+    const groups = [
+      { key: "attention", label: _t("Needs attention"), tone: "warning", fits: (test) => test.attention },
+      { key: "to_book", label: _t("To book"), tone: "primary", fits: (test) => !BOOKED_STAGES.includes(test.stage) && test.stage !== "waiting_sample" },
+      { key: "booked", label: _t("Booked"), tone: "success", fits: (test) => test.stage === "scheduled" },
+      { key: "running", label: _t("Running"), tone: "info", fits: (test) => test.stage === "running" },
+      { key: "waiting_sample", label: _t("Waiting for the sample"), tone: "muted", fits: (test) => test.stage === "waiting_sample" },
+    ];
+    const placed = new Set();
+    return groups
+      .map((group) => {
+        const tests = this.queue.filter((test) => !placed.has(test.id) && group.fits(test));
+        tests.forEach((test) => placed.add(test.id));
+        return { ...group, tests, open: !this.state.collapsed[group.key] };
+      })
+      .filter((group) => group.tests.length);
+  }
+
+  toggleGroup(key) {
+    this.state.collapsed[key] = !this.state.collapsed[key];
+  }
+
+  stageLabel(test) {
+    const slot = test.startAt ? this.span(test.startAt, test.endAt) : "";
+    const where = test.machine ? ` · ${test.machine}` : "";
+    switch (test.stage) {
+      case "waiting_sample":
+        return { tone: "muted", icon: "inventory_2", text: _t("Waiting for its sample") };
+      case "unplanned":
+        return { tone: "muted", icon: "hourglass_empty", text: _t("Not planned yet") };
+      case "no_slot":
+        return { tone: "danger", icon: "event_busy", text: _t("No slot before its due date") };
+      case "planned":
+        return { tone: "primary", icon: "auto_awesome", text: _t("Plan: %s", slot + where) };
+      case "pinned":
+        return { tone: "primary", icon: "push_pin", text: _t("Pinned: %s", slot + where) };
+      case "to_approve":
+        if (test.move_request) {
+          return { tone: "warning", icon: "approval", text: _t("Asks to move to %s", test.move_request) };
+        }
+        return { tone: "warning", icon: "approval", text: _t("To approve: %s", slot + where) };
+      case "scheduled":
+        return { tone: "success", icon: "event_available", text: _t("Scheduled: %s", slot + where) };
+      default:
+        if (test.endAt && test.endAt <= this.now) {
+          return { tone: "danger", icon: "timer_off", text: _t("Past its end since %s", this.dayTime(test.endAt)) };
+        }
+        return { tone: "info", icon: "play_circle", text: _t("Running until %s", test.endAt ? test.endAt.toFormat("HH:mm") : "") };
+    }
+  }
+
+  attentionLabel(test) {
+    const labels = {
+      overrun: _t("Running past its end"),
+      no_slot: _t("No free slot finishes it by its due date"),
+      tester_not_free: _t("Its tester is not free in time; another tester is"),
+      missed: _t("Its start was missed"),
+      past_due: _t("Past its due date"),
+      at_risk: _t("Planned to finish after its due date"),
+    };
+    return labels[test.attention] || "";
+  }
+
+  wayOutLabel(way) {
+    const labels = {
+      book: _t("Book another machine or tester"),
+      overtime: _t("Plan OverTime"),
+      urgent: _t("Mark urgent"),
+      due_date: _t("Change due date"),
+      outsource: _t("Outsource"),
+      return: _t("Return to plan"),
+      push_back: _t("Push back the day"),
+      keep: _t("Keep the machine until…"),
+      reschedule: _t("Reschedule"),
+    };
+    return labels[way];
+  }
+
+  // When the test is due, always as a date or time, and how late when its due date passed.
+  dueLabel(test) {
+    if (!test.dueAt) {
+      return { tone: "muted", text: _t("No due date"), title: "" };
+    }
+    const now = this.now;
+    const title = test.dueAt.toLocaleString({ weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    const days = Math.round(test.dueAt.startOf("day").diff(now.startOf("day"), "days").days);
+    if (test.dueAt < now) {
+      const text = days < 0 ? _t("%s d late", -days) : _t("Late since %s", test.dueAt.toFormat("HH:mm"));
+      return { tone: "danger", text, title };
+    }
+    if (days === 0) {
+      return { tone: "warning", text: _t("Due today %s", test.dueAt.toFormat("HH:mm")), title };
+    }
+    if (days === 1) {
+      return { tone: "warning", text: _t("Due tomorrow %s", test.dueAt.toFormat("HH:mm")), title };
+    }
+    const date = test.dueAt.toLocaleString({ weekday: "short", day: "numeric", month: "short" });
+    return { tone: test.priority === "due_soon" ? "warning" : days <= 3 ? "primary" : "muted", text: _t("Due %s", date), title };
+  }
+
+  priorityLabel(priority) {
+    const labels = { urgent: _t("Urgent"), due_soon: _t("Due soon"), normal: _t("Normal") };
+    return { text: labels[priority], tone: PRIORITY_TONES[priority] };
+  }
+
+  dayTime(moment) {
+    const today = this.now.startOf("day");
+    if (moment.hasSame(today, "day")) {
+      return moment.toFormat("HH:mm");
+    }
+    if (moment.hasSame(today.plus({ days: 1 }), "day")) {
+      return _t("tomorrow %s", moment.toFormat("HH:mm"));
+    }
+    return moment.toLocaleString({ weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  }
+
+  span(start, end) {
+    if (!start) {
+      return "";
+    }
+    if (!end) {
+      return this.dayTime(start);
+    }
+    return `${this.dayTime(start)} – ${end.hasSame(start, "day") ? end.toFormat("HH:mm") : this.dayTime(end)}`;
+  }
+
+  // Timeline
+
+  get scale() {
+    const days = RANGE_DAYS[this.state.range];
+    const start = this.rangeStart;
+    const end = start.plus({ days });
+    const first = DAY_FIRST_HOUR;
+    const width = DAY_LAST_HOUR - DAY_FIRST_HOUR;
+    const hoursOf = (moment) => moment.diff(moment.startOf("day"), "hours").hours;
+    const position = (moment) => {
+      if (moment <= start) {
+        return 0;
+      }
+      if (moment >= end) {
+        return 100;
+      }
+      const index = Math.floor(moment.diff(start, "days").days);
+      const within = Math.min(Math.max((hoursOf(moment) - first) / width, 0), 1);
+      return ((index + within) / days) * 100;
+    };
+    // The moment at a share of the track, snapped to the quarter hour.
+    const momentAt = (share) => {
+      const clamped = Math.min(Math.max(share, 0), 0.9999) * days;
+      const index = Math.floor(clamped);
+      const minutes = Math.round(((clamped - index) * width * 60) / SNAP_MINUTES) * SNAP_MINUTES;
+      return start.plus({ days: index, hours: first, minutes });
+    };
+    const step = { 1: 1, 3: 3, 7: 6 }[days];
+    const ticks = [];
+    const dayHeads = [];
+    for (let index = 0; index < days; index++) {
+      const day = start.plus({ days: index });
+      dayHeads.push({
+        key: day.toISODate(),
+        label: day.toLocaleString({ weekday: "short", day: "numeric", month: "short" }),
+        style: `left: ${(index / days) * 100}%; width: ${100 / days}%`,
+        weekend: day.weekday > 5,
+      });
+      for (let hour = first; hour < DAY_LAST_HOUR; hour += step) {
+        ticks.push({ key: `${index}-${hour}`, left: ((index + (hour - first) / width) / days) * 100, label: String(hour).padStart(2, "0"), major: hour === first && index > 0 });
+      }
+    }
+    const now = this.now;
+    // An hour keeps enough room to read a booking, and the timeline scrolls sideways instead of squeezing it.
+    const hourPixels = { 1: 64, 3: 40, 7: 22 }[days];
+    const trackPixels = days * width * hourPixels;
+    const minWidth = `min-width: ${12 * 16 + trackPixels}px`;
+    // The share of the track a bar's minimum width of 3.25rem takes at least.
+    const minBarShare = ((3.25 * 16 + 4) / trackPixels) * 100;
+    const nowShown = now > start && now < end && hoursOf(now) >= first && hoursOf(now) <= DAY_LAST_HOUR;
+    return { start, end, position, momentAt, ticks, minWidth, minBarShare, dayHeads: days > 1 ? dayHeads : [], now: nowShown ? position(now) : null };
+  }
+
+  get rows() {
+    const scale = this.scale;
+    const drag = this.state.drag;
+    const inWindow = (item) => item.startAt && (item.holdAt || item.endAt) && (item.holdAt || item.endAt) > scale.start && item.startAt < scale.end;
+    const bookings = this.data.bookings.filter(inWindow);
+    const byMachine = this.state.mode === "machines";
+    const sources = byMachine ? this.data.machines : this.data.people;
+    return sources.map((source) => {
+      const own = bookings.filter((booking) => (byMachine ? booking.machine_id : booking.person_id) === source.id);
+      // On a machine, the scheduled bookings of one run, sharing its method and interval, are one bar.
+      const groups = new Map();
+      for (const booking of own) {
+        const key = byMachine && booking.status !== "proposed" ? `${booking.method_id}|${booking.start}|${booking.end}` : `b${booking.id}`;
+        if (!groups.has(key)) {
+          groups.set(key, { items: [], start: scale.position(booking.startAt), end: scale.position(booking.holdAt) });
+        }
+        groups.get(key).items.push(booking);
+      }
+      const bars = [...groups.values()];
+      if (byMachine) {
+        for (const other of this.data.others.filter((item) => item.machine_id === source.id && inWindow(item))) {
+          bars.push({ other, start: scale.position(other.startAt), end: scale.position(other.holdAt) });
+        }
+      }
+      // A bar is drawn at least its minimum width, so lanes stack bars that would overlap at that width.
+      const lanes = assignLanes(bars.map((bar) => Object.assign(bar, { end: Math.max(bar.end, bar.start + scale.minBarShare) })));
+      const shades = (byMachine ? source.downtimes : source.overtimes)
+        .filter(inWindow)
+        .map((item, index) => {
+          const left = scale.position(item.startAt);
+          return {
+            key: index,
+            title: `${byMachine ? item.name : _t("OverTime: %s", item.reason)}\n${this.span(item.startAt, item.endAt)}`,
+            style: `left: ${left}%; width: ${Math.max(scale.position(item.endAt) - left, 0.4)}%`,
+          };
+        });
+      let dropState = "";
+      let refusal = "";
+      if (drag) {
+        dropState = this.accepts(source.id) ? "o_plan_drop_ok" : "o_plan_drop_no";
+        if (dropState === "o_plan_drop_no") {
+          refusal = byMachine ? _t("Not linked to this method") : _t("Not authorized for this parameter");
+        }
+      }
+      const hover = this.state.hover && this.state.hover.rowId === source.id ? this.state.hover : null;
+      return {
+        key: source.id,
+        id: source.id,
+        name: source.name,
+        detail: byMachine ? [source.code, source.location].filter(Boolean).join(" · ") : _t("%s bookings", own.length),
+        unusable: byMachine && ["under_repair", "retired"].includes(source.status),
+        height: lanes * LANE_HEIGHT + 8,
+        shades,
+        shadeClass: byMachine ? "o_plan_down" : "o_plan_overtime",
+        dropState,
+        refusal,
+        hover,
+        bars: bars.map((bar) => this.bar(bar)),
+      };
+    });
+  }
+
+  otherLabel(status) {
+    return { done: _t("Done"), cancelled: _t("Cancelled") }[status] || _t("Booked");
+  }
+
+  bar(bar) {
+    const style = `left: ${bar.start}%; width: ${Math.max(bar.end - bar.start, 0.6)}%; top: ${bar.lane * LANE_HEIGHT + 4}px`;
+    if (bar.other) {
+      return { key: `o${bar.other.id}`, own: false, label: bar.other.holds ? _t("Other department, kept past its end") : this.otherLabel(bar.other.status), title: [this.span(bar.other.startAt, bar.other.endAt), bar.other.department].join("\n"), style };
+    }
+    const items = bar.items;
+    const booking = items[0];
+    let tone = `o_plan_bar_${booking.status}`;
+    if (items.some((item) => item.overrun || item.at_risk)) {
+      tone += " o_plan_bar_danger";
+    } else if (items.some((item) => item.priority === "urgent")) {
+      tone += " o_plan_bar_urgent";
+    }
+    if (booking.pinned) {
+      tone += " o_plan_bar_pinned";
+    }
+    const who = (item) => (item.held ? _t("%s (held by the plan)", item.person) : item.person);
+    let label = this.state.mode === "machines" ? `${booking.code} · ${booking.parameter}` : `${booking.code} · ${booking.machine || booking.method}`;
+    const samples = new Set(items.map((item) => item.sample_id)).size;
+    if (items.length > 1 || (this.state.mode === "machines" && booking.capacity > 1)) {
+      label = _t("%(method)s · %(samples)s/%(capacity)s", { method: booking.method, samples, capacity: booking.capacity });
+    }
+    if (booking.holds) {
+      tone += " o_plan_bar_overrun";
+      label = booking.holdAt === OPEN_END ? _t("Kept until it ends · %s", label) : _t("Kept until %(end)s · %(label)s", { end: this.dayTime(booking.holdAt), label });
+    }
+    const narrow = bar.end - bar.start < 6;
+    return {
+      key: `b${booking.id}`,
+      own: true,
+      id: booking.id,
+      testId: booking.test_id,
+      draggable: booking.status === "proposed",
+      // A short bar shows the last part of the sample code; its title gives the rest.
+      label: narrow && items.length === 1 && !booking.holds ? booking.code.split(".").pop() : label,
+      title: [
+        this.span(booking.startAt, booking.endAt),
+        booking.method,
+        booking.machine,
+        booking.status !== "proposed" ? _t("Booked by %s", booking.booked_by || _t("the plan")) : "",
+        ...items.map((item) => [`${item.code} · ${item.parameter}`, who(item)].filter(Boolean).join(" · ")),
+      ]
+        .filter(Boolean)
+        .join("\n"),
+      tone: tone + (items.some((item) => this.isSelected("booking", item.id)) ? " o_plan_selected" : ""),
+      style,
+    };
+  }
+
+  // Dragging
+
+  testOf(testId) {
+    return this.data.queue.find((test) => test.id === testId);
+  }
+
+  canDrag(test) {
+    return Boolean(test.booking_id) && DRAGGABLE_STAGES.includes(test.stage);
+  }
+
+  // Whether the row takes the dragged test: a machine linked to its method, or a tester authorized for its parameter.
+  accepts(rowId) {
+    const test = this.state.drag && this.testOf(this.state.drag.testId);
+    if (!test) {
+      return false;
+    }
+    if (this.state.mode === "machines") {
+      return test.machine_ids.includes(rowId);
+    }
+    return test.authorized.some((person) => person.id === rowId);
+  }
+
+  onDragStart(event, testId) {
+    const test = this.testOf(testId);
+    if (!test || !this.canDrag(test)) {
+      event.preventDefault();
+      return;
+    }
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", String(testId));
+    // A small chip follows the pointer instead of a faded copy of the card, so the rows stay readable.
+    const chip = document.createElement("div");
+    chip.className = "o_plan_drag_chip";
+    chip.textContent = `${test.code} · ${test.parameter}`;
+    document.body.appendChild(chip);
+    event.dataTransfer.setDragImage(chip, 12, 14);
+    setTimeout(() => chip.remove());
+    this.state.drag = { testId };
+  }
+
+  onDragEnd() {
+    this.state.drag = null;
+    this.state.hover = null;
+  }
+
+  shareOf(event) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    return (event.clientX - rect.left) / rect.width;
+  }
+
+  // How long the test takes on the row: on a machine, by the machine's link to its method; on a tester, as planned.
+  minutesOn(test, rowId) {
+    const minutes = this.state.mode === "machines" ? test.minutes_by_machine[String(rowId)] || test.minutes : test.minutes;
+    return Math.ceil((minutes || SNAP_MINUTES) / SNAP_MINUTES) * SNAP_MINUTES;
+  }
+
+  // The run of the test's method on the machine that is not started, has a place for its sample and covers the moment.
+  runAt(test, rowId, moment) {
+    if (this.state.mode !== "machines") {
+      return null;
+    }
+    const runs = new Map();
+    for (const booking of this.data.bookings) {
+      if (booking.machine_id !== rowId || booking.method_id !== test.method_id || booking.test_id === test.id || !booking.startAt || booking.startAt <= this.now) {
+        continue;
+      }
+      if (booking.status !== "scheduled" && booking.status !== "proposed") {
+        continue;
+      }
+      const key = `${booking.start}|${booking.end}`;
+      if (!runs.has(key)) {
+        runs.set(key, { startAt: booking.startAt, endAt: booking.endAt, capacity: booking.capacity, samples: new Set() });
+      }
+      runs.get(key).samples.add(booking.sample_id);
+    }
+    for (const run of runs.values()) {
+      const hasPlace = run.samples.has(test.sample_id) || run.samples.size < run.capacity;
+      if (hasPlace && moment >= run.startAt.minus({ minutes: SNAP_MINUTES }) && moment < run.endAt) {
+        return run;
+      }
+    }
+    return null;
+  }
+
+  // What dropping the test on the row at the moment would give, worked out on the board; Book Machine checks it again.
+  preview(test, row, moment) {
+    const run = this.runAt(test, row.id, moment);
+    let start = run ? run.startAt : moment;
+    if (start < this.now) {
+      start = this.now.plus({ minutes: SNAP_MINUTES - (this.now.minute % SNAP_MINUTES) }).startOf("minute");
+    }
+    const end = start.plus({ minutes: this.minutesOn(test, row.id) });
+    const overlaps = (item) => item.startAt && (item.holdAt || item.endAt) && item.startAt < end && (item.holdAt || item.endAt) > start;
+    const heldBy = (item) => item.holds && overlaps(item);
+    const byMachine = this.state.mode === "machines";
+    const busy = this.data.bookings.some(
+      (booking) => booking.test_id !== test.id && HOLDING_STATUSES.includes(booking.status) && (byMachine ? booking.machine_id : booking.person_id) === row.id && overlaps(booking)
+    );
+    const other = byMachine && this.data.others.some((item) => item.machine_id === row.id && overlaps(item));
+    const machine = byMachine && this.data.machines.find((item) => item.id === row.id);
+    const down = machine && machine.downtimes.some(overlaps);
+    let tone = "ok";
+    let verdict = _t("Free");
+    if (run) {
+      verdict = _t("Joins the run: %(samples)s of %(capacity)s samples", { samples: run.samples.size + 1, capacity: run.capacity });
+    } else if (down) {
+      tone = "bad";
+      verdict = _t("Machine in maintenance");
+    } else if (this.data.bookings.some((item) => item.machine_id === row.id && byMachine && heldBy(item)) || (byMachine && this.data.others.some((item) => item.machine_id === row.id && heldBy(item)))) {
+      tone = "bad";
+      verdict = _t("Machine held by a measurement past its end");
+    } else if (busy || other) {
+      tone = "bad";
+      verdict = byMachine ? _t("Machine already booked") : _t("Tester already booked");
+    } else if (test.dueAt && end > test.dueAt) {
+      tone = "warn";
+      verdict = _t("Ends after its due date");
+    }
+    return { start, end, tone, verdict, time: `${start.toFormat("ccc HH:mm")} – ${end.toFormat("HH:mm")}` };
+  }
+
+  onDragOver(event, row) {
+    const test = this.state.drag && this.testOf(this.state.drag.testId);
+    if (!test || !this.accepts(row.id)) {
+      return;
+    }
+    event.preventDefault();
+    const moment = this.scale.momentAt(this.shareOf(event));
+    const hover = this.state.hover;
+    if (hover && hover.rowId === row.id && +hover.moment === +moment) {
+      return;
+    }
+    const preview = this.preview(test, row, moment);
+    const left = this.scale.position(preview.start);
+    this.state.hover = {
+      rowId: row.id,
+      moment,
+      start: preview.start,
+      style: `left: ${left}%; width: ${Math.max(this.scale.position(preview.end) - left, 0.8)}%`,
+      flip: left > 70,
+      ...preview,
+    };
+  }
+
+  onDragLeave(event, row) {
+    if (this.state.hover && this.state.hover.rowId === row.id && !event.currentTarget.contains(event.relatedTarget)) {
+      this.state.hover = null;
+    }
+  }
+
+  async onDrop(event, row) {
+    const drag = this.state.drag;
+    const hover = this.state.hover;
+    const accepted = Boolean(drag) && this.accepts(row.id);
+    this.onDragEnd();
+    if (!accepted) {
+      return;
+    }
+    event.preventDefault();
+    const test = this.testOf(drag.testId);
+    const start = hover && hover.rowId === row.id ? hover.start : this.preview(test, row, this.scale.momentAt(this.shareOf(event))).start;
+    const byMachine = this.state.mode === "machines";
+    await this.book(test.booking_id, {
+      machine_id: byMachine ? row.id : false,
+      person_id: byMachine ? false : row.id,
+      start: serializeDateTime(start),
+    });
+  }
+
+  // Actions
+
+  async book(bookingId, slot = {}) {
+    const action = await this.orm.call(PLANNING_MODEL, "action_book_slot", [bookingId], slot);
+    await this.action.doAction(action, { onClose: () => this.load() });
+  }
+
+  async wayOut(test, way) {
+    const action = await this.orm.call(PLANNING_MODEL, "action_way_out", [test.id, way]);
+    if (action) {
+      await this.action.doAction(action, { onClose: () => this.load() });
+    } else {
+      await this.load();
+    }
+  }
+
+  async approve(bookingId, method = "action_approve") {
+    await this.orm.call(BOOKING_MODEL, method, [[bookingId]]);
+    await this.load();
+  }
+
+  async returnToPlan(bookingId) {
+    await this.orm.call(BOOKING_MODEL, "action_return_to_plan", [[bookingId]]);
+    await this.load();
+  }
+
+  stamp(value) {
+    return value ? this.dayTime(parse(value)) : "";
+  }
+
+  suggestedLabel(test) {
+    return _t("Suggested: %s", test.suggested_tester);
+  }
+
+  // The unassigned tests the plan suggests a tester for, with the slot that tester would get.
+  get suggestions() {
+    return this.data.queue.filter((test) => !test.tester_id && test.suggested_tester_id && test.stage !== "waiting_sample");
+  }
+
+  openAssigning(tests) {
+    this.state.assigned = null;
+    this.state.assigning = { rows: tests.map((test) => ({ test, chosen: true })) };
+  }
+
+  async confirmAssigning() {
+    const suggestions = {};
+    for (const row of this.state.assigning.rows.filter((item) => item.chosen)) {
+      suggestions[row.test.id] = row.test.suggested_tester_id;
+    }
+    const result = await this.orm.call(PLANNING_MODEL, "action_assign_suggested", [this.data.department.id, suggestions]);
+    this.state.assigning = null;
+    this.state.assigned = result;
+    await this.load();
+  }
+
+  async routeTest(test) {
+    const action = await this.orm.call(PLANNING_MODEL, "action_route_test", [test.id]);
+    await this.action.doAction(action, { onClose: () => this.load() });
+  }
+
+  async decideRequest(request, approve) {
+    await this.orm.call("medilab.plan.revision", approve ? "action_approve" : "action_reject", [[request.id]]);
+    await this.load();
+  }
+
+  async openRecord(model, id) {
+    await this.action.doAction({ type: "ir.actions.act_window", res_model: model, res_id: id, views: [[false, "form"]] }, { onClose: () => this.load() });
+  }
+
+  // Details
+
+  select(kind, id) {
+    this.state.selected = this.isSelected(kind, id) ? null : { kind, id };
+  }
+
+  isSelected(kind, id) {
+    const selected = this.state.selected;
+    return Boolean(selected && selected.kind === kind && selected.id === id);
+  }
+
+  get detail() {
+    const selected = this.state.selected;
+    if (!selected) {
+      return null;
+    }
+    let test;
+    if (selected.kind === "booking") {
+      const booking = this.data.bookings.find((item) => item.id === selected.id);
+      test = booking && this.testOf(booking.test_id);
+      if (!test && booking) {
+        return this.bookingOnlyDetail(booking);
+      }
+    } else {
+      test = this.testOf(selected.id);
+    }
+    return test ? this.testDetail(test) : null;
+  }
+
+  testDetail(test) {
+    const stage = this.stageLabel(test);
+    const tester = test.tester || (test.suggested_tester ? _t("%s, suggested by the plan", test.suggested_tester) : _t("Unassigned"));
+    const actions = [];
+    const notStarted = test.booking_status === "scheduled" && test.startAt && test.startAt > this.now;
+    if (!test.tester_id && test.suggested_tester_id && test.stage !== "waiting_sample") {
+      actions.push({ key: "assign", label: _t("Assign %s", test.suggested_tester), primary: true, run: () => this.openAssigning([test]) });
+    }
+    if (test.stage === "to_approve" && test.move_request) {
+      actions.push({ key: "approve", label: _t("Approve move"), primary: true, run: () => this.approve(test.booking_id, "action_approve_move") });
+      actions.push({ key: "refuse", label: _t("Refuse move"), run: () => this.approve(test.booking_id, "action_refuse_move") });
+      actions.push({ key: "due_date", label: _t("Change due date"), run: () => this.wayOut(test, "due_date") });
+    } else if (test.stage === "to_approve") {
+      actions.push({ key: "approve", label: _t("Approve request"), primary: true, run: () => this.approve(test.booking_id) });
+    }
+    if (test.booking_status === "proposed" || notStarted) {
+      actions.push({ key: "book", label: test.tester_id ? _t("Book Machine") : _t("Assign and book"), primary: test.stage !== "to_approve", run: () => this.book(test.booking_id) });
+      if (test.pinned) {
+        actions.push({ key: "return", label: _t("Return to plan"), run: () => this.returnToPlan(test.booking_id) });
+      }
+    }
+    actions.push({ key: "test", label: _t("Open test"), run: () => this.openRecord(TEST_MODEL, test.id) });
+    if (test.booking_id) {
+      actions.push({ key: "booking", label: _t("Open booking"), run: () => this.openRecord(BOOKING_MODEL, test.booking_id) });
+    }
+    return {
+      title: test.code,
+      subtitle: test.parameter,
+      stage,
+      priority: this.priorityLabel(test.priority),
+      atRisk: test.at_risk,
+      facts: [
+        { key: "due", label: _t("Due"), value: test.dueAt ? this.dayTime(test.dueAt) : _t("No due date") },
+        { key: "return", label: _t("Customer date"), value: test.expected_return ? deserializeDate(test.expected_return).toLocaleString({ day: "numeric", month: "short" }) : "" },
+        { key: "reason", label: _t("Why urgent"), value: test.urgent_reason },
+        { key: "tester", label: _t("Tester"), value: tester },
+        { key: "method", label: _t("Method"), value: test.method },
+        { key: "machine", label: _t("Machine"), value: test.machine },
+        { key: "slot", label: _t("Slot"), value: test.startAt ? this.span(test.startAt, test.endAt) : "" },
+        { key: "booked_by", label: _t("Booked by"), value: test.booking_status === "scheduled" ? test.booked_by || _t("The plan") : "" },
+        { key: "moved", label: _t("Was"), value: test.previousAt ? this.dayTime(test.previousAt) : "" },
+        { key: "refusal", label: _t("Waiting"), value: test.refusal },
+      ].filter((fact) => fact.value),
+      attention: this.attentionLabel(test),
+      ways: test.ways_out.map((way) => ({ key: way, label: this.wayOutLabel(way), run: () => this.wayOut(test, way) })),
+      actions,
+    };
+  }
+
+  bookingOnlyDetail(booking) {
+    return {
+      title: booking.code,
+      subtitle: booking.parameter,
+      stage: {
+        tone: { done: "muted", cancelled: "danger" }[booking.status] || "success",
+        icon: { done: "task_alt", cancelled: "event_busy" }[booking.status] || "event_available",
+        text: `${{ done: _t("Done"), cancelled: _t("Cancelled") }[booking.status] || _t("Booked")} · ${this.span(booking.startAt, booking.endAt)}`,
+      },
+      priority: this.priorityLabel(booking.priority),
+      atRisk: booking.at_risk,
+      facts: [
+        { key: "machine", label: _t("Machine"), value: booking.machine },
+        { key: "tester", label: _t("Tester"), value: booking.person },
+        { key: "booked_by", label: _t("Booked by"), value: booking.booked_by || _t("The plan") },
+      ].filter((fact) => fact.value),
+      attention: "",
+      ways: [],
+      actions: [{ key: "booking", label: _t("Open booking"), primary: true, run: () => this.openRecord(BOOKING_MODEL, booking.id) }],
+    };
+  }
+}
+
+registry.category("actions").add("sol_laboratory.planning_board", PlanningBoard);

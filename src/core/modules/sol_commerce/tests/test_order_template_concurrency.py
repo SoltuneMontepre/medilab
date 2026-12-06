@@ -41,8 +41,21 @@ class TestOrderTemplateConcurrency(BaseCase):
                     ]
                 ).unlink()
                 package.unlink()
+                env["medilab.regulation"].search([("code", "=", f"QCVN {key}")]).unlink()
+                # Ways of testing are archived, never deleted, so the test's own are removed directly.
+                cr.execute(
+                    "DELETE FROM medilab_parameter_method_sample_type WHERE parameter_id = ANY(%s)", [parameter.ids]
+                )
+                cr.execute("DELETE FROM medilab_parameter_method WHERE parameter_id = ANY(%s)", [parameter.ids])
+                env.invalidate_all()
                 env["medilab.parameter.price"].search([("parameter_id", "in", parameter.ids)]).unlink()
                 parameter.unlink()
+                env["medilab.testing.method"].search([("code", "=", key)]).unlink()
+                env["medilab.testing.field"].search([("code", "=", key)]).unlink()
+                env["medilab.measurement.unit"].search([("name", "=", key)]).unlink()
+                env["medilab.unit.category"].search([("name", "=", f"Race category {key}")]).unlink()
+                env["hr.department"].search([("name", "=", f"Race department {key}")]).unlink()
+                env["medilab.sample.type"].search([("name", "=", f"Race water {key}")]).unlink()
                 env["medilab.tax"].search([("code", "=", key)]).unlink()
                 env["medilab.parameter.group"].search([("name", "=", f"Template race {key}")]).unlink()
                 partner = customer.partner_id
@@ -74,10 +87,42 @@ class TestOrderTemplateConcurrency(BaseCase):
                     "period_ids": [Command.create({"list_price": 150000, "valid_from": "2020-01-01"})],
                 }
             )
+            sample_type = env["medilab.sample.type"].create({"name": f"Race water {key}"})
+            field = env["medilab.testing.field"].create({"code": key, "name": f"Race field {key}"})
+            method = env["medilab.testing.method"].create({"code": key, "name": "Race method", "field_id": field.id})
+            category = env["medilab.unit.category"].create({"name": f"Race category {key}"})
+            way = env["medilab.parameter.method"].create(
+                {
+                    "parameter_id": parameter.id,
+                    "method_id": method.id,
+                    "department_id": env["hr.department"].create({"name": f"Race department {key}"}).id,
+                }
+            )
+            env["medilab.parameter.method.sample.type"].create(
+                {
+                    "parameter_method_id": way.id,
+                    "sample_type_id": sample_type.id,
+                    "unit_id": env["medilab.measurement.unit"].create({"name": key, "category_id": category.id}).id,
+                    "is_default": True,
+                }
+            )
+            regulation = env["medilab.regulation"].create(
+                {
+                    "code": f"QCVN {key}",
+                    "name": "Race regulation",
+                    "sample_type_ids": [Command.set(persisted_ids(sample_type))],
+                    "limit_ids": [
+                        Command.create(
+                            {"parameter_id": parameter.id, "sample_type_id": sample_type.id, "limit_text": "None"}
+                        )
+                    ],
+                }
+            )
             package = env["medilab.service.package"].create(
                 {
                     "name": f"Race package {key}",
                     "code": key,
+                    "regulation_id": regulation.id,
                     "tax_id": tax.id,
                     "line_ids": [Command.create({"parameter_id": parameter.id, "quantity": 1})],
                 }

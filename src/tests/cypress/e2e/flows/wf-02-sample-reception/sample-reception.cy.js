@@ -1,7 +1,7 @@
 import { choose, newRecord, openMenu, openRow, openTab, pick, save, search } from "../../../support/form";
 import { MENU } from "../../../support/menus";
 import { confirmSigningOnPhone, onPhone, signedInPhone } from "../../../support/mobile";
-import { callAs, callRefused, refAs } from "../../../support/odoo";
+import { call, callAs, callRefused, refAs } from "../../../support/odoo";
 import { handOver, signShown } from "../../../support/reception";
 import { step } from "../../../support/steps";
 import { sentDispatch } from "../wf-05-outsourced-testing/setup";
@@ -515,6 +515,46 @@ describe("WF-02 Sample reception and handover", () => {
       });
     });
   });
+
+  it("TC-WF02-E8 lists a sample handed over short on the next handover record, even once received, until the rest is handed over", () => {
+    // Lead and coliforms are sampled in two bottles: an acidified one and a sterile one.
+    orderRequest({ lines: [[PARAMETERS.lead, 1], [PARAMETERS.coliforms, 1]] }).then((request) => {
+      const [sample] = request.samples;
+      step("The customer hands over one of the two expected bottles and signs the record");
+      draftRecord(request, sample, "1 chai 500 ml").then((id) => {
+        callAs(STAFF, "medilab.handover.record", "read", [[id], ["sample_ids"]]).then(([{ sample_ids: [line] }]) =>
+          callAs(STAFF, "medilab.handover.record.sample", "write", [[line], { actual_count: 1 }]),
+        );
+        signShown(id, PNG);
+      });
+      receive(sample);
+
+      step("The received sample warns that one expected bottle is still missing");
+      cy.signInAs("sample_delivery_staff");
+      cy.openRecord(sample);
+      cy.get(".alert-warning .o_field_widget[name=missing_count]").should("have.text", "1");
+      cy.openRecord(request);
+      openTab("samples");
+      cy.contains(".o_field_widget[name=sample_ids] .o_data_row", sample.code).find("td[name=missing_count]").should("have.text", "1");
+
+      step("A new handover record of the request lists the sample, expecting only the missing bottle");
+      newRecord("/odoo/handover-records");
+      pick("request_id", request.code);
+      cy.get(".o_field_widget[name=sample_ids] .o_data_row").should("have.length", 1).and("contain", sample.code);
+      cy.get(".o_field_widget[name=sample_ids] .o_data_row td[name=expected_count]").should("have.text", "1");
+      cy.get(".o_field_widget[name=handed_over_by_name] input").type("Phạm Thị Hoa");
+      pick("received_by_id", "Võ Văn Tài");
+      cy.get(".o_field_widget[name=sample_ids] .o_data_row td[name=quantity]").click();
+      cy.get(".o_selected_row .o_field_widget[name=quantity] input").type("1 chai 250 ml");
+      choose("condition", "Good");
+      save();
+      cy.location("pathname").then((path) => {
+        step("Handing the missing bottle over clears the shortfall");
+        signShown(Number(path.split("/").pop()), PNG);
+        cy.readRecord(sample, ["status", "missing_count"]).should("deep.include", { status: "received", missing_count: 0 });
+      });
+    });
+  });
 });
 
 describe("WF-02 feature acceptance criteria", () => {
@@ -537,7 +577,7 @@ describe("WF-02 feature acceptance criteria", () => {
   });
 
   it("TC-F16-02 stores the signature, time and device of a signed handover record and e-mails its PDF", () => {
-    staffRequest().then((request) => {
+    orderRequest().then((request) => {
       const [sample] = request.samples;
       receive(sample);
       // The customer signs on the phone of sample delivery staff, which MediLab records itself.
@@ -555,9 +595,54 @@ describe("WF-02 feature acceptance criteria", () => {
               expect(read.attachment_id, "PDF").to.be.an("array");
               expect(read.sent_at, "e-mailed").to.be.a("string");
             });
+            step("The signed record shows both signatures and downloads its PDF, whose file never opens");
+            cy.openRecord({ model: "medilab.handover.record", id });
+            cy.get(".o_field_widget[name=signature_image] img").should("be.visible");
+            cy.get(".o_field_widget[name=staff_signature_image] img").should("be.visible");
+            cy.get(".o_field_widget[name=attachment_id]").should("contain", ".pdf").find("a").should("not.exist");
+            cy.get(".o_form_statusbar button[name=action_download]").should("be.visible");
           });
         }),
       );
+    });
+  });
+
+  it("TC-F16-02 stores the browser and its platform of a handover record signed on the web", () => {
+    staffRequest().then((request) => {
+      const [sample] = request.samples;
+      receive(sample);
+      draftRecord(request, sample).then((id) => {
+        cy.signInAs("sample_delivery_staff");
+        // Staff enter their signing code first, so the button opens the customer's signing screen.
+        cy.task("signingCode", { login: STAFF }, { log: false }).then((code) =>
+          call("medilab.signing.confirmation", "create", [{ code }]).then((step) => call("medilab.signing.confirmation", "action_confirm", [[step]])),
+        );
+        cy.openRecord({ model: "medilab.handover.record", id });
+        cy.get(".o_statusbar_buttons button[name=action_open_customer_signing]").click();
+        cy.get(".modal iframe")
+          .its("0.contentWindow")
+          .should((viewer) => expect(viewer.PDFViewerApplication?.pagesCount, "PDF pages").to.be.greaterThan(0))
+          .then((viewer) => {
+            const container = viewer.document.getElementById("viewerContainer");
+            container.scrollTop = container.scrollHeight;
+          });
+        cy.get(".modal .o_field_widget[name=signature] .o_signature").click();
+        cy.get(".modal:visible")
+          .last()
+          .within(() => {
+            cy.contains("button, a", "Load").click();
+            cy.get("input[type=file]").selectFile("cypress/fixtures/signature.png", { force: true });
+            cy.contains("button", "Adopt & Sign").click();
+          });
+        cy.get(".modal button[name=action_confirm]").click();
+        cy.get(".modal").should("not.exist");
+        cy.get(".o_field_widget[name=signed_browser]").invoke("text").should("match", /\S+ \S+ \(.+\)/);
+        cy.get(".o_field_widget[name=signed_device_id]").should("not.exist");
+        cy.readRecord({ model: "medilab.handover.record", id }, ["status", "signed_device_id"]).should((read) => {
+          expect(read.status, "status").to.equal("signed");
+          expect(read.signed_device_id, "phone").to.equal(false);
+        });
+      });
     });
   });
 

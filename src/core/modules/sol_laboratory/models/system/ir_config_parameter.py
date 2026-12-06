@@ -10,7 +10,8 @@ if TYPE_CHECKING:
 else:
     IrConfigParameterBase = object
 
-# Odoo's own secret, kept in the system parameters; MediLab's secrets never reach them.
+# Odoo's own secret, kept in the system parameters. A module that keeps a secret of its own there masks it in its own
+# _audit_mask.
 SECRET_PARAMETERS = frozenset({"database.secret"})
 
 

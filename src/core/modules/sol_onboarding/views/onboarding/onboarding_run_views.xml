@@ -61,7 +61,7 @@
                     <field name="organisations_notice" />
                 </div>
                 <div class="alert alert-info mb-0" role="status" invisible="state != 'running'">
-                    The run works in the background. You are notified when it ends; reload to see how far it is.
+                    The run works in the background; its counts rise under Result. You are notified when it ends.
                 </div>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
@@ -70,6 +70,7 @@
                             type="action"
                             icon="fact_check"
                             context="{'search_default_run_id': id, 'search_default_to_review': 0}"
+                            invisible="state == 'running'"
                             groups="sol_laboratory.group_permission_onboarding_staged_record_read_all"
                         >
                             <field name="staged_count" widget="statinfo" string="Staged Records" />
@@ -108,10 +109,9 @@
                     </group>
                     <notebook>
                         <page string="Result" name="result">
-                            <group>
-                                <field name="page_count" />
+                            <field name="progress" widget="onboarding_run_progress" nolabel="1" />
+                            <group invisible="state == 'running'">
                                 <field name="skipped_count" />
-                                <field name="staged_count" />
                             </group>
                         </page>
                         <page string="Log" name="log">

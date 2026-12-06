@@ -182,15 +182,10 @@ class TestAcceptingCertificates(OnboardingCase):
         )
         sample = self.stage(self.item(KIND_SAMPLE_TYPE, "Certificate sample xyz"))
 
-        refused = (certificate | sample).with_user(self.admin).action_accept()
-
-        self.assertEqual(refused["domain"], [("id", "in", certificate.ids)])
-        self.assertEqual(certificate.error, f"Certificate {CERTIFICATE_CODE} needs these values first: Testing Field.")
-        self.assertEqual((certificate | first | second).mapped("state"), ["to_review"] * 3)
-
-        action = certificate.with_user(self.admin).action_accept()
+        action = (certificate | sample).with_user(self.admin).action_accept()
 
         self.assertEqual(action["res_model"], MODEL_ONBOARDING_ACCEPT)
+        self.assertEqual((certificate | first | second | sample).mapped("state"), ["to_review"] * 4)
         wizard = (
             self.env[MODEL_ONBOARDING_ACCEPT]
             .with_user(self.admin)
@@ -200,7 +195,7 @@ class TestAcceptingCertificates(OnboardingCase):
         self.assertTrue(wizard.field_needed)
         self.assertEqual(wizard.asked_for, f"Testing Field: Certificate {CERTIFICATE_CODE}")
         self.assertEqual(wizard.action_confirm()["tag"], "display_notification")
-        self.assertEqual((certificate | first | second).mapped("state"), ["accepted"] * 3)
+        self.assertEqual((certificate | first | second | sample).mapped("state"), ["accepted"] * 4)
         self.assertFalse(certificate.error)
         created = self.env[MODEL_TESTING_METHOD].browse([record.record_id for record in first | second])
         self.assertEqual(created.mapped("code"), ["TCVN 9879:2012", "TCVN 9880:2012"])

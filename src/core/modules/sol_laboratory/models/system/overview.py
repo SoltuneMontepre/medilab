@@ -61,6 +61,7 @@ REQUEST_TONES = {
     "awaiting_approval": TONE_WARNING,
     "completed": TONE_SUCCESS,
     "reported": TONE_SUCCESS,
+    "delivered": TONE_SUCCESS,
     "cancelled": TONE_DANGER,
 }
 REQUEST_OPEN_STATUSES = ("confirmed", "sample_received", "testing", "awaiting_approval")

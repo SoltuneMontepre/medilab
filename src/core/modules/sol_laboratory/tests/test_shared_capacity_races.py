@@ -1,11 +1,12 @@
 from odoo.tests import tagged
 
+from .plan_proposals import PlanProposesOnly
 from .schedule_race_case import ScheduleRaceCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING, MODEL_MACHINE_METHOD
 
 
 @tagged("post_install", "-at_install")
-class TestSharedCapacityRaces(ScheduleRaceCase):
+class TestSharedCapacityRaces(PlanProposesOnly, ScheduleRaceCase):
     def _race_capacity_change(self, commits_first):
         def prepare(env):
             link = env[MODEL_MACHINE_METHOD].search([("machine_id", "=", self.machine_id)])

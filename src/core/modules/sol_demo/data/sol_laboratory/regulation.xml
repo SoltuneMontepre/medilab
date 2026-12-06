@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
     <record id="demo_regulation_qcvn_6_1" model="medilab.regulation">
+        <field name="document_file" type="bytes" file="sol_demo/static/legal_records/demo_regulation_qcvn_6_1.pdf" />
+        <field name="document_filename">regulation_qcvn_6_1.pdf</field>
         <field name="code">QCVN 6-1:2010/BYT</field>
         <field name="name">National technical regulation on natural mineral waters and bottled drinking waters</field>
         <field name="issuing_authority">Ministry of Health</field>
@@ -8,6 +10,8 @@
     </record>
     <!-- Limits lead on bottled water and on vegetables in different units, and sets no arsenic limit on fresh vegetables. -->
     <record id="demo_regulation_qcvn_8_2" model="medilab.regulation">
+        <field name="document_file" type="bytes" file="sol_demo/static/legal_records/demo_regulation_qcvn_8_2.pdf" />
+        <field name="document_filename">regulation_qcvn_8_2.pdf</field>
         <field name="code">QCVN 8-2:2011/BYT</field>
         <field name="name">National technical regulation on the limits of heavy metals contamination in food</field>
         <field name="issuing_authority">Ministry of Health</field>
@@ -17,6 +21,8 @@
         />
     </record>
     <record id="demo_regulation_qcvn_01_1" model="medilab.regulation">
+        <field name="document_file" type="bytes" file="sol_demo/static/legal_records/demo_regulation_qcvn_01_1.pdf" />
+        <field name="document_filename">regulation_qcvn_01_1.pdf</field>
         <field name="code">QCVN 01-1:2018/BYT</field>
         <field name="name">National technical regulation on domestic water quality</field>
         <field name="issuing_authority">Ministry of Health</field>
@@ -24,12 +30,14 @@
         <field name="sample_type_ids" eval="[Command.set([ref('demo_sample_type_domestic_water')])]" />
     </record>
     <record id="demo_regulation_qcvn_08" model="medilab.regulation">
+        <field name="document_file" type="bytes" file="sol_demo/static/legal_records/demo_regulation_qcvn_08.pdf" />
+        <field name="document_filename">regulation_qcvn_08.pdf</field>
         <field name="code">QCVN 08:2023/BTNMT</field>
         <field name="name">National technical regulation on surface water quality</field>
         <field name="issuing_authority">Ministry of Natural Resources and Environment</field>
         <field name="sample_type_ids" eval="[Command.set([ref('demo_sample_type_surface_water')])]" />
     </record>
-    <!-- Replaced by QCVN 01-1:2018/BYT, so it is no longer in force. -->
+    <!-- Replaced by QCVN 01-1:2018/BYT, so it is no longer in force. It keeps no file, to show the missing-file warning. -->
     <record id="demo_regulation_qcvn_01_2009" model="medilab.regulation">
         <field name="code">QCVN 01:2009/BYT</field>
         <field name="name">National technical regulation on drinking water quality</field>

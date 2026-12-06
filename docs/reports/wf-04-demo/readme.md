@@ -149,7 +149,7 @@ The `EDGE` samples of the seed are there for these; the messages are the ones th
 | E17 | A sample's folders come with its tests            | `EDGE entry checks`            | As the head, open the sample and its Folders                                             | Raw Data and Results once, created when its test was assigned to the tester, owned by the head with the tester as a member; Create Folders is not offered |
 | E18 | A person outside the folder                       | DS-04a Results folder          | Sign in to Medilab Sync as `demo.microbiology_tester`                                    | The server answers not found for the folder's files, so nothing of it syncs                                                                    |
 | E19 | The tester never sees the customer                | Any sample                     | As the tester, open the sample                                                           | Only the lab code; searching by the customer's sample name is refused for lack of `test.request.read.all`                                      |
-| E20 | A measurement past its end holds its machine      | Any started booking            | Leave a started booking past its end without sending its result                          | The machine takes no new booking: Approve Booking answers `No machine can finish Lead (Pb) before its due date.` until the result is sent or the booking marked Done |
+| E20 | A measurement past its end keeps its machine only when asked | Any started booking | Leave a started booking past its end, then report an end as its tester | Before the report the machine is free again; after it, the machine takes no new booking until the reported end |
 
 ## Related documents
 

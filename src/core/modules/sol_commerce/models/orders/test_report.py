@@ -53,7 +53,7 @@ class TestReport(models.Model, TestReportBase):
             )
         return EVENT_RESULT_RELEASED, order, contact, body
 
-    def _record_delivery(self):
+    def _check_deliverable(self):
         for report in self.sudo().filtered("withheld_for_payment"):
             raise UserError(
                 self.env._(
@@ -62,7 +62,7 @@ class TestReport(models.Model, TestReportBase):
                     order=report.withheld_order_name,
                 )
             )
-        return super()._record_delivery()
+        return super()._check_deliverable()
 
     @api.model
     def _portal_domain(self, user):

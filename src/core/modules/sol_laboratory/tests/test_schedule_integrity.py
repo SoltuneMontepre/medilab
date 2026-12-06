@@ -7,13 +7,14 @@ from odoo.fields import Command
 from odoo.tests import tagged
 
 from .location_case import LocationCase
+from .plan_proposals import PlanProposesOnly
 from .scheduling_case import MONDAY, SchedulingCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_CALENDAR_EVENT, MODEL_TASK, MODEL_TESTING_METHOD_STEP
 
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestScheduleIntegrity(SchedulingCase, LocationCase):
+class TestScheduleIntegrity(PlanProposesOnly, SchedulingCase, LocationCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()

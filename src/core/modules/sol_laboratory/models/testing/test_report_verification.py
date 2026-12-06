@@ -11,7 +11,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TEST_REPORT,
 )
 from odoo.addons.sol_laboratory.constants.signing import VERIFICATION_QR_PIXELS, VERIFICATION_TOKEN_BYTES, VERIFY_PATH
-from odoo.addons.sol_laboratory.models.testing.test_report import ISSUED_STATUSES, file_stem
+from odoo.addons.sol_laboratory.models.testing.test_report import CURRENT_STATUSES, ISSUED_STATUSES, file_stem
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_test_report as TestReportBase
@@ -78,7 +78,10 @@ class TestReport(models.Model, TestReportBase):
             "issued": True,
             "number": report.code,
             "issued_on": format_date(self.env, report._report_day()),
-            "status": dict(report._fields["status"]._description_selection(self.env))[report.status],
+            # A report sent to the customer shows as issued: the page tells nothing of its delivery.
+            "status": dict(report._fields["status"]._description_selection(self.env))[
+                "issued" if report.status in CURRENT_STATUSES else report.status
+            ],
             "replacement": replacement.code if replacement else "",
             "checks": checks if checks["signed"] else None,
             "pdf_url": f"{VERIFY_PATH}/{report.verification_token}/pdf",

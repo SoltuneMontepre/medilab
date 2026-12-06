@@ -3,6 +3,7 @@ from freezegun import freeze_time
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
+from .plan_proposals import PlanProposesOnly
 from .scheduling_case import MONDAY, SchedulingCase
 from odoo.addons.sol_laboratory.constants.models import MODEL_MACHINE_BOOKING, MODEL_TASK
 from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_RECEIVED_TRIGGER
@@ -10,7 +11,7 @@ from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_RECEIVED_TRIGGER
 
 @freeze_time(MONDAY)
 @tagged("post_install", "-at_install")
-class TestBookingEligibility(SchedulingCase):
+class TestBookingEligibility(PlanProposesOnly, SchedulingCase):
     def assigned_unreceived(self):
         """A lead test whose testing task the tester holds while its sample has not reached the department."""
         test = self.new_test()

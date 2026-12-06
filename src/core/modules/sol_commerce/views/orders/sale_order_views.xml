@@ -122,26 +122,12 @@
                     invisible="order_status != 'submitted' or user_id"
                 />
                 <button
-                    name="action_accept_priority"
-                    type="object"
-                    string="Accept priority"
-                    class="btn-success"
-                    invisible="priority_request != 'requested' or state != 'draft'"
-                />
-                <button
-                    name="action_decline_priority"
-                    type="object"
-                    string="Decline priority"
-                    class="btn-danger"
-                    invisible="priority_request != 'requested' or state != 'draft'"
-                />
-                <button
                     name="action_send_quotation"
                     type="object"
                     string="Send quotation"
                     class="btn-primary"
                     context="{'medilab_quotation_dialog': True}"
-                    invisible="order_status in ('draft', 'submitted', 'confirmed', 'completed', 'cancelled') or quotation_follow_up in ('unpaid', 'paid', 'accepted') and state != 'draft'"
+                    invisible="order_status in ('draft', 'submitted', 'confirmed', 'completed', 'cancelled') or quotation_follow_up in ('unpaid', 'paid', 'accepted') and state != 'draft' or state == 'draft' and priority_request == 'requested'"
                 />
                 <button
                     name="action_confirm_order"
@@ -159,6 +145,14 @@
                     class="btn-primary o_start_sample_collection"
                     context="{'medilab_collection_dialog': True}"
                     invisible="order_status != 'confirmed' or show_unpaid_warning or has_open_collection or not expects_samples"
+                />
+                <field name="can_start_report_delivery" invisible="1" />
+                <button
+                    name="action_start_report_delivery"
+                    type="object"
+                    string="Start report delivery"
+                    class="btn-primary"
+                    invisible="not can_start_report_delivery"
                 />
                 <button name="%(action_payment_collection)d" type="action" string="Record payment" class="btn-primary"
                     context="{'default_order_id': id}" invisible="not can_record_collection" groups="base.group_user" />
@@ -264,6 +258,11 @@
             <xpath expr="//div[hasclass('oe_title')]" position="inside">
                 <!-- A rule under the statuses sets them apart from the fields. -->
                 <div class="d-flex flex-wrap align-items-center column-gap-4 row-gap-1 pb-3 mb-3 border-bottom">
+                    <!-- A priority order without a priority request card says so among the statuses. -->
+                    <div class="d-flex align-items-center gap-1 fw-semibold text-danger" invisible="priority_badge != 'priority' or priority_outcome">
+                        <i class="oi" data-icon="flash_on" title="Priority Order" aria-hidden="true" />
+                        <field name="priority_badge" readonly="1" />
+                    </div>
                     <div class="d-flex align-items-center gap-2" invisible="not id">
                         <span class="text-muted">Customer sees</span>
                         <field
@@ -301,26 +300,77 @@
                         <field
                             name="result_status"
                             widget="badge"
-                            decoration-success="result_status in ('ready', 'reported')"
+                            decoration-success="result_status in ('ready', 'reported', 'delivered')"
                             decoration-info="result_status in ('samples_received', 'in_progress')"
                             decoration-warning="result_status in ('awaiting_samples', 'collection_hold', 'payment_hold')"
                         />
                     </div>
                 </div>
             </xpath>
-            <!-- A priority order says so next to its name. -->
-            <xpath expr="//div[hasclass('oe_title')]/h1" position="attributes">
-                <attribute name="class" add="d-flex align-items-center column-gap-3" separator=" " />
+            <!-- The priority request beside the order's name: the answer, the Head of Laboratory's note and what Sales does
+                 next. It names a category, never the work the order moves. -->
+            <xpath expr="//div[hasclass('oe_title')]" position="inside">
+                <field name="priority_outcome_tone" invisible="1" />
+                <field name="priority_next" invisible="1" />
+                <field name="priority_stale" invisible="1" />
+                <field name="priority_review_status" invisible="1" />
+                <div class="o_medilab_priority_card" role="status" invisible="not priority_outcome">
+                    <span class="o_medilab_priority_card_icon o_medilab_tone_success" invisible="priority_outcome_tone != 'success'">
+                        <i class="oi" data-icon="event_available" title="Fits" aria-hidden="true" />
+                    </span>
+                    <span class="o_medilab_priority_card_icon o_medilab_tone_warning" invisible="priority_outcome_tone != 'warning'">
+                        <i class="oi" data-icon="schedule" title="Waiting" aria-hidden="true" />
+                    </span>
+                    <span class="o_medilab_priority_card_icon o_medilab_tone_danger" invisible="priority_outcome_tone != 'danger'">
+                        <i class="oi" data-icon="event_busy" title="Cannot be met" aria-hidden="true" />
+                    </span>
+                    <div class="o_medilab_priority_card_body">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="o_medilab_priority_card_title">Priority request</span>
+                            <field
+                                name="priority_impact"
+                                widget="badge"
+                                invisible="not priority_impact or priority_stale or priority_request != 'requested'"
+                                decoration-success="priority_impact == 'no_impact'"
+                                decoration-warning="priority_impact == 'safe_displacement'"
+                                decoration-danger="priority_impact in ('commitment_or_deadline_risk', 'infeasible')"
+                            />
+                            <span class="o_medilab_priority_card_earliest" invisible="not priority_earliest_date or priority_stale or priority_request != 'requested'">
+                                <i class="oi" data-icon="event_available" title="Earliest date the laboratory can meet" aria-hidden="true" />
+                                Earliest date: <field name="priority_earliest_date" class="fw-semibold" />
+                            </span>
+                        </div>
+                        <field name="priority_outcome" class="o_medilab_priority_card_sentence" />
+                        <div class="o_medilab_priority_card_note" invisible="not priority_review_note or priority_stale or priority_request != 'requested'">
+                            <i class="oi" data-icon="format_quote" title="Note from the Head of Laboratory" aria-hidden="true" />
+                            <field name="priority_review_note" />
+                        </div>
+                    </div>
+                    <div class="o_medilab_priority_card_actions" invisible="not priority_next">
+                        <button name="action_check_priority" type="object" string="Check schedule" class="btn-primary btn-sm" invisible="priority_next != 'check'" />
+                        <button name="action_accept_priority" type="object" string="Accept priority" class="btn-success btn-sm" invisible="priority_next != 'accept'" />
+                        <button
+                            name="action_request_priority_review"
+                            type="object"
+                            string="Ask Head of Laboratory"
+                            class="btn-primary btn-sm"
+                            invisible="priority_next not in ('review', 'offer') or priority_review_status == 'refused'"
+                        />
+                        <button
+                            name="action_offer_earliest_date"
+                            type="object"
+                            string="Use earliest date"
+                            title="Make the earliest date the laboratory can meet the customer's date, for the customer to agree."
+                            class="btn-secondary btn-sm"
+                            invisible="priority_next != 'offer' or not priority_earliest_date"
+                        />
+                        <button name="action_decline_priority" type="object" string="Decline priority" class="btn-danger btn-sm" invisible="priority_request != 'requested' or state != 'draft'" />
+                    </div>
+                </div>
             </xpath>
-            <xpath expr="//div[hasclass('oe_title')]/h1" position="inside">
-                <div class="o_medilab_order_priority d-flex align-items-center gap-1 fs-5 fw-semibold text-danger" invisible="priority_badge != 'priority'">
-                    <i class="oi" data-icon="flash_on" title="Priority Order" aria-hidden="true" />
-                    <field name="priority_badge" readonly="1" />
-                </div>
-                <div class="o_medilab_order_priority d-flex align-items-center gap-1 fs-5 fw-semibold text-warning" invisible="priority_badge != 'requested'">
-                    <i class="oi" data-icon="schedule" title="Priority requested" aria-hidden="true" />
-                    <field name="priority_badge" readonly="1" />
-                </div>
+            <!-- The breadcrumb names the order, so the form does not repeat it. -->
+            <xpath expr="//div[hasclass('oe_title')]/h1" position="attributes">
+                <attribute name="invisible">1</attribute>
             </xpath>
             <xpath expr="//group[@name='partner_details']/field[@name='partner_id']" position="before">
                 <field name="customer_id" required="1" readonly="state in ['cancel', 'sale']" domain="[('customer_ids', '!=', False)]" options="{'no_quick_create': True}" context="{'medilab_create_customer': True, 'default_is_company': True}" />
@@ -350,6 +400,19 @@
                 <field name="can_record_collection" invisible="1" />
                 <field name="can_record_agreement" invisible="1" />
             </xpath>
+            <!-- The order's date is on the Payment tab, with what it is paid by. -->
+            <xpath expr="//group[@name='order_details']/div[label[@for='date_order']][1]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//group[@name='order_details']/field[@name='date_order'][1]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//group[@name='order_details']/div[label[@for='date_order']][2]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//group[@name='order_details']/field[@name='date_order'][2]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
             <xpath expr="//group[@name='order_details']/field[@name='validity_date']" position="before">
                 <field name="user_id" widget="many2one_avatar_user" />
             </xpath>
@@ -362,22 +425,31 @@
                      confirmed. -->
                 <field name="payment_deadline" invisible="state == 'draft' or order_status in ('confirmed', 'completed', 'cancelled')" />
                 <field name="requested_date" invisible="not requested_date and state != 'draft'" readonly="state != 'draft'" options="{'min_date': 'min_requested_date'}" />
-                <field name="expected_collection_date" readonly="collection_locked" invisible="collection_locked and not expected_collection_date" options="{'min_date': 'today'}" />
-                <field name="collection_time" readonly="collection_locked" invisible="not collection_method" />
                 <div class="text-warning" colspan="2" invisible="not turnaround_missing">
                     No standard turnaround yet: <field name="turnaround_missing" class="d-inline" />
                 </div>
                 <field name="committed_date" readonly="1" />
                 <!-- The laboratory's answers, with what to do when one is not yes; they name no machine, test, tester or
                      time. -->
-                <field name="can_perform" widget="badge" invisible="not can_perform" decoration-success="can_perform == 'yes'" decoration-danger="can_perform == 'no'" decoration-warning="can_perform == 'unknown'" />
-                <div class="text-muted small" colspan="2" groups="base.group_user" invisible="not can_perform_reason">
-                    <field name="can_perform_reason" class="d-inline" />
+                <div class="o_medilab_answers" colspan="2" groups="base.group_user" invisible="not can_perform and not in_time">
+                    <div class="o_medilab_answer" invisible="not can_perform">
+                        <div class="o_medilab_answer_line">
+                            <label for="can_perform" class="o_medilab_answer_label" />
+                            <field name="can_perform" widget="badge" decoration-success="can_perform == 'yes'" decoration-danger="can_perform == 'no'" decoration-warning="can_perform == 'unknown'" />
+                        </div>
+                        <field name="can_perform_reason" class="o_medilab_answer_reason" groups="base.group_user" invisible="not can_perform_reason" />
+                    </div>
+                    <div class="o_medilab_answer" invisible="not in_time">
+                        <div class="o_medilab_answer_line">
+                            <label for="in_time" class="o_medilab_answer_label" />
+                            <field name="in_time" widget="badge" decoration-success="in_time == 'yes'" decoration-danger="in_time == 'no'" decoration-warning="in_time == 'unknown'" invisible="priority_outcome and in_time == 'no' and priority_impact != 'infeasible'" />
+                            <span class="badge rounded-pill text-bg-warning" invisible="not priority_outcome or in_time != 'no' or priority_impact == 'infeasible'">Requires priority</span>
+                        </div>
+                        <field name="in_time_reason" class="o_medilab_answer_reason" groups="base.group_user" invisible="not in_time_reason or priority_outcome" />
+                    </div>
                 </div>
-                <field name="in_time" widget="badge" invisible="not in_time" decoration-success="in_time == 'yes'" decoration-danger="in_time == 'no'" decoration-warning="in_time == 'unknown'" />
-                <div class="text-muted small" colspan="2" groups="base.group_user" invisible="not in_time_reason">
-                    <field name="in_time_reason" class="d-inline" />
-                </div>
+                <field name="expected_collection_date" readonly="collection_locked" invisible="collection_locked and not expected_collection_date" options="{'min_date': 'today'}" />
+                <field name="collection_time" readonly="collection_locked" invisible="not collection_method" />
                 <div class="text-muted small" colspan="2" groups="base.group_user" invisible="not unmarked_tests">
                     <field name="unmarked_tests" class="d-inline" /> tests print without the accreditation or quality registration mark.
                 </div>
@@ -430,6 +502,8 @@
                     <field name="quoted_at" invisible="not quoted_at" />
                     <field name="accepted_at" invisible="not accepted_at" />
                     <field name="confirmed_at" invisible="not confirmed_at" />
+                    <field name="priority_approved_by_id" widget="many2one_avatar_user" invisible="not priority_approved_by_id" />
+                    <field name="priority_approved_at" invisible="not priority_approved_at" />
                 </group>
             </xpath>
             <!-- There are no customer price lists: special prices are discounts on the quotation. -->
@@ -508,9 +582,9 @@
             <xpath expr="//list[@name='sol_list']//field[@name='price_total']" position="attributes">
                 <attribute name="invisible">display_type or is_downpayment or linked_line_id or linked_virtual_id</attribute>
             </xpath>
+            <!-- A discount is given with the Discount button, and the lines show the price after it. -->
             <xpath expr="//list[@name='sol_list']/field[@name='discount']" position="attributes">
-                <attribute name="readonly">parent.state != 'draft'</attribute>
-                <attribute name="invisible">display_type or is_downpayment or linked_line_id or linked_virtual_id</attribute>
+                <attribute name="column_invisible">1</attribute>
             </xpath>
             <xpath expr="//list[@name='sol_list']/control/create[@name='add_product_control']" position="attributes">
                 <attribute name="string">Add a parameter or package</attribute>
@@ -657,7 +731,43 @@
                         </list>
                     </field>
                 </page>
+                <page string="Report Delivery Status" name="report_delivery" invisible="not report_code">
+                    <group>
+                        <group>
+                            <field name="report_code" />
+                            <field
+                                name="report_delivery_stage"
+                                widget="badge"
+                                decoration-warning="report_delivery_stage in ('waiting', 'held')"
+                                decoration-info="report_delivery_stage in ('pickup', 'posting')"
+                                decoration-success="report_delivery_stage == 'sent'"
+                            />
+                            <field name="report_issued_at" />
+                            <field
+                                name="report_waiting_days"
+                                invisible="report_delivery_stage == 'sent'"
+                                decoration-danger="report_delivery_late"
+                            />
+                            <field name="report_delivery_late" invisible="1" />
+                        </group>
+                        <group>
+                            <field name="report_delivery_method" invisible="not report_delivery_started_at" />
+                            <field name="report_recipient" invisible="not report_delivery_started_at" />
+                            <field name="report_pickup_at" invisible="not report_pickup_at" />
+                            <field name="report_delivery_started_at" invisible="not report_delivery_started_at" />
+                            <field name="report_delivery_started_by" invisible="not report_delivery_started_by" />
+                            <field name="report_delivered_at" invisible="not report_delivered_at" />
+                            <field name="report_delivered_by" invisible="not report_delivered_by" />
+                        </group>
+                    </group>
+                </page>
                 <page string="Payment" name="payment">
+                    <group>
+                        <group>
+                            <field name="date_order" string="Quotation Date" invisible="state in ['sale', 'cancel']" readonly="state in ['cancel', 'sale']" />
+                            <field name="date_order" string="Order Date" invisible="state in ['draft', 'sent']" readonly="1" />
+                        </group>
+                    </group>
                     <!-- Sales sets the advance in the Send quotation dialog; the tab shows it once sent. -->
                     <div
                         class="o_medilab_payment_empty border rounded-3 bg-white text-center py-5 px-3"
@@ -767,7 +877,7 @@
                     </field>
                 </page>
                 <page string="Timeline" name="timeline" invisible="not return_timeline">
-                    <field name="return_timeline" nolabel="1" readonly="1" />
+                    <field name="return_timeline" widget="medilab_return_timeline" nolabel="1" readonly="1" />
                 </page>
                 <page string="Cancellation" name="cancellation" invisible="not cancellation_request_ids">
                     <field name="cancellation_request_ids">
@@ -895,6 +1005,73 @@
         <field name="view_mode">list</field>
         <field name="view_id" ref="view_medilab_sale_order_list" />
         <field name="act_window_id" ref="action_medilab_sale_order" />
+    </record>
+
+    <!-- The orders whose issued report is not yet sent to the customer, with how long it has waited. -->
+    <record id="view_medilab_sale_order_report_delivery_list" model="ir.ui.view">
+        <field name="name">sale.order.report.delivery.list.medilab</field>
+        <field name="model">sale.order</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0">
+                <field name="report_delivery_late" column_invisible="1" />
+                <field name="can_start_report_delivery" column_invisible="1" />
+                <field name="name" decoration-danger="report_delivery_late" />
+                <field name="customer_id" />
+                <field name="user_id" />
+                <field name="report_code" decoration-danger="report_delivery_late" />
+                <field name="report_issued_at" />
+                <field name="report_waiting_days" decoration-danger="report_delivery_late" />
+                <field
+                    name="report_delivery_stage"
+                    widget="badge"
+                    decoration-warning="report_delivery_stage in ('waiting', 'held')"
+                    decoration-info="report_delivery_stage in ('pickup', 'posting')"
+                />
+                <field name="report_pickup_at" optional="show" />
+                <button
+                    name="action_start_report_delivery"
+                    type="object"
+                    string="Start report delivery"
+                    class="btn-primary"
+                    invisible="not can_start_report_delivery"
+                />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_medilab_sale_order_report_delivery_search" model="ir.ui.view">
+        <field name="name">sale.order.report.delivery.search.medilab</field>
+        <field name="model">sale.order</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="customer_id" />
+                <field name="user_id" />
+                <filter name="my_orders" string="My orders" domain="[('user_id', '=', uid)]" />
+                <filter name="late" string="Late" domain="[('report_delivery_late', '=', True)]" />
+                <group>
+                    <filter name="group_user" string="Salesperson" context="{'group_by': 'user_id'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_medilab_sale_order_report_delivery" model="ir.actions.act_window">
+        <field name="name">Reports to deliver</field>
+        <field name="res_model">sale.order</field>
+        <field name="path">sales-reports-to-deliver</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('report_delivery_stage', 'in', ['waiting', 'held', 'pickup', 'posting'])]</field>
+        <field name="context">{'partner_display_name_hide_company': True}</field>
+        <field name="search_view_id" ref="view_medilab_sale_order_report_delivery_search" />
+    </record>
+    <record id="action_medilab_sale_order_report_delivery_view_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1" />
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_medilab_sale_order_report_delivery_list" />
+        <field name="act_window_id" ref="action_medilab_sale_order_report_delivery" />
     </record>
 
     <record id="action_medilab_sale_order_queue" model="ir.actions.act_window">

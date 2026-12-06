@@ -271,7 +271,7 @@ class SaleOrder(models.Model, SaleOrderBase):
 
     def _credit_invoice_eligible(self):
         self.ensure_one()
-        return self.on_credit and self.sudo().test_request_id.status in ("completed", "reported")
+        return self.on_credit and self.sudo().test_request_id.status in ("completed", "reported", "delivered")
 
     def _collection_target(self):
         self.ensure_one()

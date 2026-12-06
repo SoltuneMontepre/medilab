@@ -4,6 +4,7 @@ from odoo.modules.module import load_script
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
 from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER
+from odoo.addons.sol_commerce.tests.report_delivery_case import start_as_sales
 from odoo.addons.sol_laboratory.constants.models import MODEL_CUSTOMER, MODEL_REGULATION
 from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 from odoo.addons.sol_laboratory.tests.report_case import ReportCase
@@ -98,9 +99,10 @@ class TestDemoReportPaymentMigration(HttpCase, ReportCase, FreeDemoRegulationCod
         self.migrate()
         self.assertEqual(order.invoice_ids, invoices)
 
-        report.with_user(self.courier.user_id).action_record_delivery()
+        start_as_sales(self, report)
+        report.with_user(self.courier.user_id).action_record_delivery("Mai Thi Lan")
         self.assertTrue(report.delivered_at)
-        self.assertEqual(report.request_id.status, "reported")
+        self.assertEqual(report.request_id.status, "delivered")
 
     def test_upgrade_releases_one_request_for_in_person_delivery(self):
         report = self.issue_report("in_person")
@@ -110,7 +112,8 @@ class TestDemoReportPaymentMigration(HttpCase, ReportCase, FreeDemoRegulationCod
         self.assertTrue(report.withheld_for_payment)
         self.migrate()
 
-        report.with_user(self.courier.user_id).action_record_delivery()
+        start_as_sales(self, report)
+        report.with_user(self.courier.user_id).action_record_delivery("Mai Thi Lan")
 
         self.assertFalse(report.withheld_for_payment)
         self.assertTrue(report.delivered_at)

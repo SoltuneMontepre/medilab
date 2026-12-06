@@ -1,6 +1,6 @@
 # Features of: Sample delivery staff
 
-Sample delivery staff (nhân viên giao nhận mẫu) collect samples at the customer's site, receive the samples that arrive at the laboratory, hand them over to the departments that test them, carry outsourced samples to subcontractors, and return the untested sample material customers ask for.
+Sample delivery staff (nhân viên giao nhận mẫu) collect samples at the customer's site, receive the samples that arrive at the laboratory, hand them over to the departments that test them, carry outsourced samples to subcontractors, hand over and post the reports whose delivery Sales starts, and return the untested sample material customers ask for.
 
 ## I. User stories
 
@@ -31,7 +31,8 @@ Sample delivery staff (nhân viên giao nhận mẫu) collect samples at the cus
 
 ### Delivering reports
 
-- **US-SD14** As sample delivery staff, I want to see the issued reports waiting for delivery and record each delivery, so that every customer gets their report the way they asked.
+- **US-SD14** As sample delivery staff, I want to claim the postal deliveries Sales starts from my task list and record when I posted each report, to record who collected a report in person and when, and to revoke a delivery I recorded by mistake, so that every customer gets their report the way Sales agreed with them and the record says what happened.
+- **US-SD20** As sample delivery staff, I want a report I deliver to show as sent to the customer, so that everyone sees which reports reached their customer and which still wait.
 
 ### Returning samples
 
@@ -45,15 +46,15 @@ Sample collection tasks follow [SH-10](../../shared.md#sh-10-tasks-and-to-do-lis
 
 | Rule           | Description                                                                                                       |
 | -------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Scheduled task | Sales schedules a sample collection task on a confirmed order with **Start sample collection**: one task of the order's test request, in the shared queue of sample delivery staff, planned from the appointment Sales agreed with the customer to its end, 60 minutes later by default, at the place Sales entered, by default the customer's address. Its note gives whom to contact, the expected samples and, when the balance falls due before or at collection, the amount still due. The claimer's calendar event shows the place and the note and links to the test request. Sample delivery staff claim it; one nobody has claimed a day before its appointment is raised with the order's salesperson. Receiving the last expected sample of the request marks the task done. An order has at most one open collection task. The administrator routes the Sample collection task type to the role of sample delivery staff. A head of department's request to collect a sample again schedules one too. |
+| Scheduled task | Sales schedules a sample collection task on a confirmed order with **Start sample collection**: one task of the order's test request, in the shared queue of sample delivery staff, planned from the appointment Sales agreed with the customer to its end, 60 minutes later by default, at the place Sales entered, by default the customer's address. Its note gives whom to contact, the expected samples and, when the balance falls due before or at collection, the amount still due. The claimer's calendar event shows the place and the note and links to the test request. Sample delivery staff claim it; one nobody has claimed a day before its appointment is raised with the order's salesperson. Receiving the last expected sample of the request marks the task done; when every sample is already received, signing the record that hands over the rest of a sample handed over short does. An order has at most one open collection task. The administrator routes the Sample collection task type to the role of sample delivery staff. A head of department's request to collect a sample again schedules one too. |
 | Travel time | Reserve a configurable travel buffer between collection appointments, 60 minutes by default, when checking whether the staff member can take them: claiming or being assigned a collection closer than the buffer to another of their open collections is refused. |
 | Done by hand   | The task is marked done once the samples are collected. While a signed handover record lists a sample of the trip in good condition that is still collecting, marking it done is refused and not offered: **Samples arrived** receives it first. A sample still collecting that no signed record lists goes back to expected when the task is done, and waits for another collection. Cancelling the task follows the same rules. |
 | Collection trip | Everything a collection needs is done in [Medilab Mobile](../applications/medilab-mobile.md#collecting-and-receiving-samples-us-sd04-us-sd05-us-sd16-to-us-sd19); the web shows it and offers the same actions on the test request the task opens, to the staff member who claimed it. **Start collection** on the claimed task, pressed when leaving for the site, sets the request's expected samples to collecting (đang đi lấy mẫu tại khách hàng). **Samples arrived** (mẫu đã về đến đơn vị), pressed back at the laboratory once the handover record is signed, receives every sample the record lists in good condition, with the state, amount and condition note the record holds and the storage place staff may enter, and asks for none of them again. A sample recorded as unusable at the site is rejected, and an insufficient one is put on hold, when the record is signed. The lists of test requests and samples filter by these statuses. |
 | At the site | For each sample collected, staff record its physical state, the amount, its condition (good, unusable or insufficient) with a note, and its photos. These are the record's actual samples and conditions. |
 | Photos | Attach sample photos when collecting or receiving a sample, through the web interface or with the phone's camera. Testers never see them. |
 | Sampling location | When a sample is collected or received, the location it was taken from, such as sampling point RO-01, can be chosen from the locations. |
-| Handover record | Record the staff member, appointment and collection time, actual samples and amounts, conditions, differences from the order, the customer's signature and the signature of the staff member who took the samples, applied from their account ([SH-04](../../shared.md#sh-04-signatures-and-digital-signing)). Choosing the request lists its samples still to be handed over, including those handed over short; samples are not created from the record. Before the customer signs, staff show them the record as the PDF that will be issued, with what was just recorded; the customer can sign only after reaching its end. A request can have several collections. Email the signed PDF, which shows both signatures; correct a signed record by a new record, preserving the old one. The PDF opens with the laboratory's letterhead and the record's number, lists the samples in a numbered ruled table, and ends with both parties side by side: who handed over and who received, each with their signature. On an installation with ONLYOFFICE it prints from the laboratory's own [handover record template](../../../specs/document-templates.md#handover-record), in the customer's language. |
-| Actual samples | Adjust the expected samples calculated from method sampling requirements to what is actually handed over for customer confirmation, including extra samples and excess material. Fewer samples wait for another collection or Sales cancels the missing part. Testing stays within the agreed scope: extra samples and excess material add no test and stay with the sample until the customer asks for them back ([Returning samples](#5-returning-samples-us-sd15)). |
+| Handover record | Record the staff member, appointment and collection time, actual samples and amounts, conditions, differences from the order, the customer's signature and the signature of the staff member who took the samples, applied from their account ([SH-04](../../shared.md#sh-04-signatures-and-digital-signing)). Choosing the request lists its samples still to be handed over, including those a signed record handed over short, even once received; a later record expects only the samples still missing. Samples are not created from the record. Before the customer signs, staff show them the record as the PDF that will be issued, with what was just recorded; the customer can sign only after reaching its end. A request can have several collections. Email the signed PDF, which shows both signatures; correct a signed record by a new record, preserving the old one. The signed record shows both signatures and downloads its PDF; nobody changes, replaces or deletes its PDF or signatures. The PDF opens with the laboratory's letterhead and the record's number, lists the samples in a numbered ruled table, and ends with both parties side by side: who handed over and who received, each with their signature. On an installation with ONLYOFFICE it prints from the laboratory's own [handover record template](../../../specs/document-templates.md#handover-record), in the customer's language. |
+| Actual samples | Adjust the expected samples calculated from method sampling requirements to what is actually handed over for customer confirmation, including extra samples and excess material. Fewer samples wait for another collection or Sales cancels the missing part. The sample warns how many expected samples are still missing, the test request's samples show it, and the lists of test requests and samples filter the samples short. Sales can start another collection for them, which opens a draft handover record without changing the sample's status, and Medilab Mobile records them at the site. A sample with nothing expected, such as one of a request entered without an order or whose methods state no sampling requirement, records no difference: its extra and missing samples stay empty. Testing stays within the agreed scope: extra samples and excess material add no test and stay with the sample until the customer asks for them back ([Returning samples](#5-returning-samples-us-sd15)). |
 
 Acceptance criteria:
 
@@ -64,8 +65,9 @@ Acceptance criteria:
 - A photo attached at collection appears only to readers who may see the customer's sample name; testers cannot see it.
 - Two collection appointments that leave less than the configured travel buffer are not offered as feasible.
 - One request can record several collections and their differences from expected samples.
+- A sample a signed record handed over short is listed on a new handover record of its request, even once received, expecting only the samples still missing; handing those over clears the shortfall.
 - Extra samples and excess material recorded at handover add no sample test.
-- Signing a handover record stores the customer's signature, the receiving staff member's signature, when and on which device it was signed, and emails the PDF to the customer.
+- Signing a handover record stores the customer's signature, the receiving staff member's signature, when it was signed and on which device: the phone on Medilab Mobile, or the browser and its platform on the web. It emails the PDF to the customer.
 - Starting a collection sets the expected samples of its request to collecting; a sample the customer brings to the laboratory is never collecting.
 - The test request a collection task opens offers the staff member who claimed it **Start collection**, the handover record and **Samples arrived**, and offers them to nobody else.
 - Marking a collection task done is refused while a sample a signed record lists in good condition is still collecting; a sample no signed record lists goes back to expected.
@@ -74,7 +76,7 @@ Acceptance criteria:
 - The customer cannot sign before the record's PDF has been shown to its end, and the PDF signed is the one shown.
 - Only the staff member who took the samples has the customer sign, after confirming with their authenticator code.
 - The customer signs a handover record only once its test request is confirmed; until then the record says so and offers no signing, on the web or in Medilab Mobile.
-- A signed handover record cannot be edited.
+- A signed handover record cannot be edited, and its PDF and signatures cannot be changed, replaced or deleted.
 
 ### 2. Receiving samples (US-SD07 to US-SD12, US-SD19)
 
@@ -121,22 +123,39 @@ Acceptance criteria:
 - Only the sample delivery staff of a draft dispatch see the action to hand it over; handing it to a delivery service without a tracking number is refused.
 - Recording a failed delivery without a reason is refused; the dispatch is cancelled and its sample tests stay outsourced.
 
-### 4. Delivering reports (US-SD14)
+### 4. Delivering reports (US-SD14, US-SD20)
 
-Follows [Reports and change requests](../overview.md#reports-and-change-requests).
+Follows [Reports and change requests](../overview.md#reports-and-change-requests). With E-commerce, Sales starts every delivery ([Report delivery](../../ecommerce_module/features/sales.md#8-report-delivery-us-s28)); the laboratory only tests, issues the report and notifies Sales. Posting tasks follow [SH-10](../../shared.md#sh-10-tasks-and-to-do-list).
 
 | Rule     | Description                                                                                                         |
 | -------- | ------------------------------------------------------------------------------------------------------------------- |
-| Waiting  | Issued, undelivered reports are listed with their delivery method, note and the contact who receives them. A report pending digital signing remains unissued and enters this list only after its signed PDF is stored and the report is issued. |
-| Delivery | Sample delivery staff deliver the report as the test request says. They hand a report over in person or by post and then record when it was delivered; for a report sent by email, recording the delivery has the system email it to its recipient. They are recorded as who delivered it. |
+| Waiting  | The reports whose in-person or postal delivery Sales started and that are not yet sent are listed under **Reports to Deliver** with their delivery method, note, recipient, the pickup appointment of an in-person delivery and who claimed a posting task. An issued report whose delivery Sales has not started is not listed, and the laboratory cannot start it. A report pending digital signing remains unissued and can be started only after its signed PDF is stored and the report is issued. |
+| In person | The customer collects the report at the laboratory; there is no task. A pickup appointment Sales set notifies the staff who may deliver reports when the delivery is started and reminds them 24 hours before it. |
+| Posting task | Starting a postal delivery creates one posting task of the report in the shared queue of sample delivery staff, due 24 elapsed hours later; its note gives the recipient, their phone and the postal address. The administrator routes the Report posting task type to the role of sample delivery staff. The staff member who claims it posts the report and records it; nobody else records it. Recording the delivery marks the task done; a report replaced before it is sent cancels it. |
+| Delivery | **Record Delivery** opens a confirmation that states what it does before anything is saved. Staff enter who received the report, the receiving contact's name by default, and when it was handed over or posted, now by default; neither can be left empty, and the time cannot be in the future or before the report was issued. They are recorded as who delivered it. An e-mail delivery is not recorded here: Sales starting it e-mails the PDF and records it. |
+| Sent | Recording the delivery, by any method, sets the report and its test request to **Sent to Customer** (Đã gửi khách hàng) and takes the report off the waiting list. A request whose report is issued and not yet sent shows **Reported** (Đã phát hành phiếu). The customer downloading the report in the portal does not mark it sent. |
+| Revoke | A person can revoke what they did until someone else acts on it. The person who recorded a delivery revokes it with **Revoke Delivery** on the report, which sets the report back to Issued, its test request back to Reported and the report back on the waiting list, and clears who received it and when; a revoked postal delivery goes back to the staff member who claimed its posting task. Nobody else can. A next step that builds on the delivery ends the revoke: a change request raised on the report, or its replacement issued. An email delivery cannot be revoked, because the email has reached its recipient. The audit trail keeps the recorded and the revoked delivery. |
+| Without E-commerce | Without Sales, the staff who may deliver reports start each delivery themselves from the report, as Sales does, and the delivery task of an issued report goes to the role the administrator routes the Report delivery task type to. |
+| Replacement | A replacement report is delivered through its own start and recording. Issuing it marks the earlier report replaced, sent or not, and returns the request to Reported until the replacement is sent. The replaced report keeps when and by whom it was delivered. |
 
 Acceptance criteria:
 
-- Issuance makes the stored report PDF available in the list waiting for delivery, until its delivery is recorded. A digital-signing failure leaves the report outside that list.
-- Recording a delivery stores when and by whom.
+- Starting an in-person or postal delivery lists the report under Reports to Deliver until its delivery is recorded; an issued report whose delivery Sales has not started is not listed, and a digital-signing failure leaves the report outside that list.
+- With E-commerce, sample delivery staff cannot start a delivery.
+- Only a postal delivery creates a task, in the queue of sample delivery staff; it is done when its delivery is recorded.
+- Only the staff member who claimed the posting task records its delivery.
+- **Record Delivery** opens a confirmation; closing it records nothing.
+- Recording a delivery stores when, by whom and who received the report.
+- Recording a delivery without who received it, or dated in the future or before the report was issued, is refused.
 - A report not yet issued cannot be delivered.
-- Recording the delivery of a report sent by email e-mails its issued PDF to its recipient; recording one handed over in person or sent by post sends no email.
+- Recording an in-person or postal delivery sends no email.
 - Recording a delivery needs the permission to deliver reports; a person without it cannot.
+- Recording a delivery in person or by post sets the report and its test request to Sent to Customer, and the report leaves the list waiting for delivery.
+- A report already sent cannot be delivered again.
+- The person who recorded a delivery revokes it: the report is Issued and waits for delivery again, and its request is Reported. Anyone else revoking it, or revoking it after a change request was raised on the report, after its replacement was issued or after an email delivery, is refused, and the action is hidden from them.
+- Downloading the report in the customer portal leaves it Issued.
+- Issuing a replacement for a sent report sets the old report to Replaced, keeping its delivery time, and the request back to Reported until the replacement's delivery is recorded.
+- A sent report stays downloadable in the customer portal and its verification page shows it as issued.
 
 ### 5. Returning samples (US-SD15)
 

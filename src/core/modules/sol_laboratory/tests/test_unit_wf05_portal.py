@@ -4,7 +4,7 @@ from secrets import token_urlsafe
 from odoo.tests import HttpCase, tagged
 from odoo.tools.misc import format_date
 
-from .dispatch_case import DispatchCase
+from .dispatch_case import DispatchCase, page_body
 from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_RESULT
 
 
@@ -131,7 +131,7 @@ class TestUnitWf05Portal(HttpCase, DispatchCase):
 
         refused = self.post_result(dispatch, "4.7")
 
-        self.assert_refused(refused, dispatch, "The result of Lead (Pb) is already entered.")
+        self.assert_refused(refused, dispatch, f"The result of {self.test.display_name} is already entered.")
         self.assertEqual(self.results(), first)
         self.assertEqual(first.value, 4.6)
 
@@ -171,8 +171,8 @@ class TestUnitWf05Portal(HttpCase, DispatchCase):
             with self.subTest(status=dispatch.status):
                 page = self.page(dispatch)
                 self.assertTrue(page.url.endswith("/my/dispatches"))
-                self.assertNotIn(dispatch.code, page.text)
-                self.assertNotIn(self.sample.code, page.text)
+                self.assertNotIn(dispatch.code, page_body(page.text))
+                self.assertNotIn(self.sample.code, page_body(page.text))
 
     def arsenic_dispatch(self):
         """The Northern draft dispatch of an arsenic test of the sample."""

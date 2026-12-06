@@ -119,6 +119,10 @@
     }
 
     .o_cp_switch_buttons {
+        flex-shrink: 0;
+        position: relative;
+        z-index: 1;
+
         .btn {
             border-radius: $ml-radius-sm !important;
             border: 1px solid $ml-border !important;

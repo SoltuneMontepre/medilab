@@ -12,6 +12,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ACCREDITATION_SCOPE_LINE,
     MODEL_ARCHIVE_MIXIN,
     MODEL_AUDIT_MIXIN,
+    MODEL_LEGAL_RECORD_FILE_MIXIN,
     MODEL_LOCK_MIXIN,
     MODEL_PARAMETER_METHOD_SAMPLE_TYPE,
     MODEL_PERMISSION_MIXIN,
@@ -31,7 +32,15 @@ VALIDITY_FIELDS = {"valid_from", "valid_until", "active"}
 # Giấy Chứng Nhận Công Nhận
 class AccreditationCertificate(models.Model, AccreditationCertificateBase):
     _name = MODEL_ACCREDITATION_CERTIFICATE
-    _inherit = [MODEL_PERMISSION_MIXIN, MODEL_LOCK_MIXIN, MODEL_ARCHIVE_MIXIN, MODEL_AUDIT_MIXIN]
+    _inherit = [
+        MODEL_PERMISSION_MIXIN,
+        MODEL_LOCK_MIXIN,
+        MODEL_ARCHIVE_MIXIN,
+        MODEL_LEGAL_RECORD_FILE_MIXIN,
+        MODEL_AUDIT_MIXIN,
+    ]
+    # The file is left out of the trail, which notes its replacement by the file name.
+    _audit_exclude = ("document_file",)
     _description = "Accreditation Certificate"
     _order = "code"
     _rec_name = "code"
@@ -59,8 +68,25 @@ class AccreditationCertificate(models.Model, AccreditationCertificateBase):
         )
         # False when the certificate is archived.
         active = fields.Boolean(default=True)
+        # Number of scope lines of the certificate.
+        scope_line_count = fields.Integer(compute="_compute_scope_summary", string="Scope Lines")
+        # Number of distinct testing methods the scope lines name.
+        scope_method_count = fields.Integer(compute="_compute_scope_summary", string="Methods")
+        # Number of distinct parameters the scope lines accredit.
+        scope_parameter_count = fields.Integer(compute="_compute_scope_summary", string="Parameters")
+        # Number of distinct sample types the scope lines accredit.
+        scope_sample_type_count = fields.Integer(compute="_compute_scope_summary", string="Sample Types")
 
     _code_unique = models.Constraint("UNIQUE(code)", "The number of an accreditation certificate must be unique.")
+
+    @api.depends("scope_line_ids.method_id", "scope_line_ids.parameter_ids", "scope_line_ids.sample_type_ids")
+    def _compute_scope_summary(self):
+        for certificate in self:
+            lines = certificate.scope_line_ids
+            certificate.scope_line_count = len(lines)
+            certificate.scope_method_count = len(lines.method_id)
+            certificate.scope_parameter_count = len(lines.parameter_ids)
+            certificate.scope_sample_type_count = len(lines.sample_type_ids)
 
     @api.depends("scope_line_ids.method_id")
     def _compute_method_ids(self):

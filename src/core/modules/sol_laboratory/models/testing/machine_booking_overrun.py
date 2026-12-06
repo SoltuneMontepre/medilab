@@ -10,7 +10,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MAIL_MESSAGE,
 )
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_MACHINE_BOOKING_OVERRUN
-from odoo.addons.sol_laboratory.models.testing.machine_booking import HELD_INDEFINITELY
+from odoo.addons.sol_laboratory.models.testing.machine_booking import HELD_INDEFINITELY, HOLDING_OVERRUN_STATES
 from odoo.addons.sol_laboratory.services.notice_text import notice_datetime
 
 if TYPE_CHECKING:
@@ -53,15 +53,19 @@ class MachineBookingOverrun(models.Model, MachineBookingOverrunBase):
             booking.can_report_overrun = overrun and (is_tester or can_review)
 
     def _held_until(self, now):
-        """Until when each measurement past its end holds its machine: the estimate the head approved while it has not
-        passed, otherwise for good. Returns the latest of them, or None when none holds its machine."""
-        untils = [
-            booking.estimated_end
-            if booking.overrun_state == "extended" and booking.estimated_end and booking.estimated_end > now
-            else HELD_INDEFINITELY
-            for booking in self
-        ]
-        return max(untils, default=None)
+        """Until when each measurement past its end holds its machine, as its tester or head asked: the end reported or
+        approved while it has not passed, for good when they gave none, and not at all once the end they gave passed or
+        nobody asked. Returns the latest of them, or None when none holds its machine."""
+        untils = [booking._holds_until(now) for booking in self]
+        return max((until for until in untils if until), default=None)
+
+    def _holds_until(self, now):
+        self.ensure_one()
+        if not self._is_overrun() or self.overrun_state not in HOLDING_OVERRUN_STATES:
+            return None
+        if self.overrun_state == "unknown" or not self.estimated_end:
+            return HELD_INDEFINITELY
+        return self.estimated_end if self.estimated_end > now else None
 
     def _mark_overdue(self):
         """A measurement whose end, or approved estimate, passed is overdue until its tester or head says more."""
@@ -97,7 +101,9 @@ class MachineBookingOverrun(models.Model, MachineBookingOverrunBase):
             )
         if booking.overrun_state == "unknown":
             return self.env._("Behind schedule, with no estimated end time.")
-        return self.env._("Behind schedule. Report when the measurement will finish.")
+        return self.env._(
+            "Past its end, so the machine is free again. Report when the measurement will finish to keep the machine."
+        )
 
     def _check_overrun(self):
         for booking in self:

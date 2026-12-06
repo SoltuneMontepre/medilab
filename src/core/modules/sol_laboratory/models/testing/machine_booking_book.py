@@ -98,8 +98,5 @@ class MachineBookingBook(models.TransientModel, MachineBookingBookBase):
                 self.env[MODEL_TASK_REASSIGN].with_context(active_ids=task.ids).create(
                     {"assignee_id": self.person_id.id, "reason": self.reason}
                 ).action_confirm()
-            booking._propose(self.starts_at, self.machine_id)
-            booking.action_approve()
-        else:
-            booking._propose(self.starts_at, self.machine_id)
+        booking._book(self.starts_at, self.machine_id)
         return {"type": "ir.actions.act_window_close"}

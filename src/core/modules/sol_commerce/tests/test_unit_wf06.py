@@ -6,6 +6,7 @@ from odoo.tools import html2plaintext
 
 from odoo.addons.sol_commerce.constants.models import MODEL_NOTIFICATION_CONTACT, MODEL_SALE_ORDER
 from odoo.addons.sol_commerce.constants.notifications import EVENT_RESULT_RELEASED
+from odoo.addons.sol_commerce.tests.report_delivery_case import start_as_sales
 from odoo.addons.sol_laboratory.constants.models import MODEL_NOTIFICATION_PREFERENCE
 from odoo.addons.sol_laboratory.constants.notifications import CHANNEL_EMAIL, CHANNEL_POPUP
 from odoo.addons.sol_laboratory.constants.settings import DIGITAL_SIGNING_PARAMETER
@@ -61,7 +62,12 @@ class TestUnitWf06(HttpCase, ReportCase):
         return self.report()
 
     def deliver(self, report):
-        self.as_person(report, self.courier).action_record_delivery()
+        """Sales start the delivery the way the request says, and the courier records one not sent by e-mail; return
+        the salesperson."""
+        sales = start_as_sales(self, report)
+        if report.sudo().status == "issued":
+            self.as_person(report, self.courier).action_record_delivery("Mai Thi Lan")
+        return sales
 
     def delivery_messages(self, report):
         return self.env["mail.message"].search(
@@ -105,16 +111,37 @@ class TestUnitWf06(HttpCase, ReportCase):
         report = self.issue()
         self.assertNotEqual(self.order.payment_status, "paid")
 
-        self.deliver(report)
+        sales = self.deliver(report)
 
         self.assertTrue(report.delivered_at)
-        self.assertEqual(report.delivered_by_id, self.courier)
+        self.assertEqual(report.delivered_by_id, sales)
         self.assertNotIn(report, self.waiting_for("to_deliver"))
         message = self.delivery_messages(report)
         self.assertEqual(html2plaintext(message.body), f"Test report {report.code} is attached.")
         self.assertEqual(message.attachment_ids, report.attachment_id)
         self.assertEqual(message.notification_ids.res_partner_id, self.hoa)
         self.assertEqual(message.notification_ids.mail_mail_id.email_to, self.hoa.email)
+
+    def test_the_orders_result_reads_issued_then_sent_once_its_delivery_is_recorded(self):
+        self.order = self.new_order(self.hoa)
+        self.order.on_credit = True
+        self.request.write({"delivery_method": "in_person"})
+        report = self.issue()
+        self.assertEqual(
+            (self.order.order_status, self.order.customer_status, self.order.result_status),
+            ("completed", "completed", "reported"),
+        )
+
+        self.deliver(report)
+
+        self.order.invalidate_recordset(["result_status", "customer_status"])
+        self.assertEqual((report.status, self.request.status), ("delivered", "delivered"))
+        self.assertEqual(
+            (self.order.order_status, self.order.customer_status, self.order.result_status),
+            ("completed", "completed", "delivered"),
+        )
+        labels = dict(self.order._fields["result_status"]._description_selection(self.env))
+        self.assertEqual((labels["reported"], labels["delivered"]), ("Issued", "Sent"))
 
     def test_the_report_of_an_unpaid_order_not_on_credit_is_not_delivered_by_post(self):
         self.order = self.new_order(self.hoa)
@@ -173,7 +200,7 @@ class TestUnitWf06(HttpCase, ReportCase):
     def test_saving_results_released_with_both_channels_off_is_saved_for_future_notices(self):
         self.order = self.new_order(self.hoa)
         earlier = self.earlier_notice(self.hoa)
-        self.assertEqual(self.channels(earlier), {self.hoa: (True, False)})
+        self.assertEqual(self.channels(earlier), {self.hoa: (True, True)})
 
         response = self.save()
 
@@ -184,4 +211,4 @@ class TestUnitWf06(HttpCase, ReportCase):
         self.assertEqual(
             {(row.channel, row.enabled) for row in saved}, {(CHANNEL_EMAIL, False), (CHANNEL_POPUP, False)}
         )
-        self.assertEqual(self.channels(earlier), {self.hoa: (True, False)})
+        self.assertEqual(self.channels(earlier), {self.hoa: (True, True)})
