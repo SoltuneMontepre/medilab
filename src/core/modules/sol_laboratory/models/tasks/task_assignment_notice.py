@@ -59,23 +59,17 @@ class TaskAssignmentNotice(models.Model, TaskAssignmentNoticeBase):
             env = staff_env(task.env, assignee.user_id)
             name = task.with_env(env).name
             reason = with_reason and task.reassign_reason
+            # The person who assigned the task is the notice's author, which Discuss shows before its text.
             self.env[MODEL_MAIL_MESSAGE].raise_event(
                 EVENT_TASK_ASSIGNED,
                 task,
                 f"task:{task.id}:assigned:{assignee.id}:{stamp}",
                 lambda env, task=task, reason=reason: (
                     env._(
-                        "%(person)s assigned you %(task)s. Reason: %(reason)s",
-                        person=task.assigned_by_id.name,
-                        task=task.with_env(env).name,
-                        reason=reason,
+                        "%(task)s was assigned to you. Reason: %(reason)s", task=task.with_env(env).name, reason=reason
                     )
                     if reason
-                    else env._(
-                        "%(person)s assigned you %(task)s.",
-                        person=task.assigned_by_id.name,
-                        task=task.with_env(env).name,
-                    )
+                    else env._("%(task)s was assigned to you.", task=task.with_env(env).name)
                 ),
                 subject=name,
                 partners=assignee.user_id.partner_id,
