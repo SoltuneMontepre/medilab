@@ -10,11 +10,11 @@
     "external_dependencies": {"python": ["pdfminer.six"]},
     "data": [
         "security/onboarding_security.xml",
-        "security/ir.access.csv",
         "data/onboarding_sector_data.xml",
         "data/onboarding_source_data.xml",
         "data/ir_sequence_data.xml",
         "data/permission_data.xml",
+        "security/ir.access.csv",
         "data/notification_event_data.xml",
         "data/ir_cron_data.xml",
         "data/scheduled_job_data.xml",

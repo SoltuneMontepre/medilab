@@ -1,0 +1,107 @@
+from typing import TYPE_CHECKING
+
+from odoo import fields, models
+
+from odoo.addons.sol_laboratory.constants.models import MODEL_MEASUREMENT_UNIT
+from odoo.addons.sol_onboarding.constants.models import MODEL_ONBOARDING_STAGED_LIMIT, MODEL_ONBOARDING_STAGED_RECORD
+from odoo.addons.sol_onboarding.constants.onboarding import KIND_SAMPLE_TYPE, KIND_SCOPE_LINE
+from odoo.addons.sol_onboarding.services.scope_limit import LOD, LOQ, LimitSegment, read_limit, unit_key
+
+if TYPE_CHECKING:
+    from medilab_model_types import Model_medilab_onboarding_staged_record as OnboardingStagedRecordLimitsBase
+else:
+    OnboardingStagedRecordLimitsBase = object
+
+# What a scope line's parameters are, whose change rebuilds its limit rows.
+PARAMETER_FIELDS = {"parameter_record_ids", "extra_parameter_ids"}
+
+
+def _labels(segment: LimitSegment) -> set[str]:
+    return {segment.label_en.lower(), segment.label_vi.lower()} - {""}
+
+
+# Bản Ghi Chờ Duyệt: the unit, LOD and LOQ a scope line's limit gives each of its parameters.
+class OnboardingStagedRecordLimits(models.Model, OnboardingStagedRecordLimitsBase):
+    _inherit = MODEL_ONBOARDING_STAGED_RECORD
+
+    if not TYPE_CHECKING:
+        # Unit, LOD and LOQ of each parameter of a scope line.
+        limit_ids = fields.One2many(MODEL_ONBOARDING_STAGED_LIMIT, "line_id", string="Limits")
+        # Unit of the limit rows of a scope line that have none.
+        unit_id = fields.Many2one(MODEL_MEASUREMENT_UNIT, string="Unit", domain=[("active", "=", True)])
+
+    def write(self, vals):
+        result = super().write(vals)
+        if PARAMETER_FIELDS & set(vals):
+            self._rebuild_limits()
+        return result
+
+    def _line_parameter_names(self) -> list[tuple[str, str]]:
+        """The English and Vietnamese names of a scope line's live staged parameters and picked parameters, once each."""
+        self.ensure_one()
+        names = [
+            (values.get("name") or "", values.get("name_vi") or "")
+            for values in (record._effective_values() for record in self._live_parameter_records())
+        ]
+        names += [
+            (parameter.with_context(lang="en_US").name, parameter.with_context(lang="vi_VN").name)
+            for parameter in self.extra_parameter_ids
+        ]
+        unique = {}
+        for name_en, name_vi in names:
+            if name_en:
+                unique.setdefault(name_en.lower(), (name_en, name_vi))
+        return list(unique.values())
+
+    def _rebuild_limits(self) -> None:
+        """Give each parameter of the scope lines a limit row read from the line's limit. Edited rows are kept, and a
+        parameter with one gets no other; the other rows are read again."""
+        units = {}
+        for unit in self.env[MODEL_MEASUREMENT_UNIT].search([], order="id"):
+            units.setdefault(unit_key(unit.name), unit)
+        rows = self.env[MODEL_ONBOARDING_STAGED_LIMIT].with_context(onboarding_rebuild=True)
+        for line in self.filtered(lambda record: record.kind == KIND_SCOPE_LINE):
+            edited = {row.parameter_name.lower() for row in line.limit_ids if row.edited}
+            line.limit_ids.filtered(lambda row: not row.edited).with_context(onboarding_rebuild=True).unlink()
+            segments = read_limit(line._effective_values().get("limit") or "")
+            materials = line._material_names()
+            rows.create(
+                [
+                    line._limit_row(name_en, name_vi, segments, materials, units)
+                    for name_en, name_vi in line._line_parameter_names()
+                    if name_en.lower() not in edited
+                ]
+            )
+
+    def _material_names(self) -> set[str]:
+        """The folded English and Vietnamese names of the staged sample type of a scope line's material."""
+        key = self._effective_values().get("sample_type_key")
+        sample_type = self._resolve_need(KIND_SAMPLE_TYPE, key) if key else self.browse()
+        values = sample_type._effective_values() if sample_type else {}
+        return {(values.get("name") or "").lower(), (values.get("name_vi") or "").lower()} - {""}
+
+    def _limit_row(self, name_en, name_vi, segments, materials, units) -> dict:
+        """The values of a parameter's limit row: the segments labelled with its name, then those for every parameter,
+        which are the ones for each compound, the ones labelled with the line's material, and a single unlabelled one."""
+        names = {name_en.lower(), name_vi.lower()} - {""}
+        own = [segment for segment in segments if _labels(segment) & names]
+        shared = [
+            segment
+            for segment in segments
+            if segment.each or _labels(segment) & materials or (len(segments) == 1 and not _labels(segment))
+        ]
+        row = {"line_id": self.id, "parameter_name": name_en, "unit_text": False, "lod": False, "loq": False}
+        for segment in own + shared:
+            row["unit_text"] = row["unit_text"] or segment.unit
+            if segment.kind in (LOD, LOQ) and row[segment.kind] is False:
+                row[segment.kind] = segment.value
+        row["unit_id"] = units.get(unit_key(row["unit_text"] or ""), self.env[MODEL_MEASUREMENT_UNIT]).id
+        return row
+
+    def _carry_edited_limits(self, old) -> None:
+        """Give the scope line that supersedes the old ones their edited limit rows, one per parameter."""
+        names = {row.parameter_name.lower() for row in self.limit_ids}
+        for row in old.limit_ids.filtered("edited"):
+            if row.parameter_name.lower() not in names:
+                names.add(row.parameter_name.lower())
+                row.copy({"line_id": self.id})

@@ -153,7 +153,9 @@ class OnboardingStagedRecordScopeLine(models.Model, OnboardingStagedRecordScopeL
 
     @api.model
     def _carry_scope_picks(self, old, new):
-        """Give the scope line that supersedes the old ones the parameters and sample types picked on them."""
+        """Give the scope line that supersedes the old ones the parameters and sample types picked on them, and their
+        edited limit rows."""
+        new._carry_edited_limits(old)
         new.write({name: [Command.set((new[name] | old.mapped(name)).ids)] for name in SCOPE_PICKS})
 
     def action_open_scope_lines(self):
