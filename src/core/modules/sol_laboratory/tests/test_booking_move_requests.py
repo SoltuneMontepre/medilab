@@ -3,7 +3,7 @@ from datetime import timedelta
 from freezegun import freeze_time
 
 from odoo import fields
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
 
 from .location_case import LocationCase
@@ -144,7 +144,7 @@ class TestBookingMoveRequests(SchedulingCase, LocationCase):
         notice = self.notices(PROPOSED_EVENT, booking)
         self.assertIn(self.lab_head.user_id.partner_id, notice.notification_ids.res_partner_id)
         self.assertNotIn(self.head.user_id.partner_id, notice.notification_ids.res_partner_id)
-        self.assertIn(REASON, notice.body)
+        self.assertIn(REASON, str(notice.body))
 
     def test_a_move_without_a_reason_or_to_a_busy_or_unlinked_slot_is_refused(self):
         booking = self.reserved()
@@ -221,13 +221,13 @@ class TestBookingMoveRequests(SchedulingCase, LocationCase):
             (booking.status, *self.slot(booking), booking.is_pinned),
             ("scheduled", LATER, self.slow, LATER, [(LATER, LATER + WEIGHING)], True),
         )
-        self.assertEqual(booking.ends_at - booking.starts_at, timedelta(minutes=75))
+        self.assertEqual(booking.ends_at, LATER + timedelta(minutes=75))
         self.assertEqual(booking.booked_by_id, self.lab_head)
         self.assertFalse(booking.has_move_request)
         self.assertEqual((booking.move_reason, booking.move_refusal_reason), (False, False))
         notice = self.notices(DECIDED_EVENT, booking)
         self.assertEqual(notice.notification_ids.res_partner_id, self.tester.user_id.partner_id)
-        self.assertIn("approved", notice.body)
+        self.assertIn("approved", str(notice.body))
 
     def test_the_lab_head_approves_a_move_past_the_due_date_which_puts_the_test_at_risk(self):
         booking = self.reserved()
@@ -269,7 +269,32 @@ class TestBookingMoveRequests(SchedulingCase, LocationCase):
         self.assertEqual((booking.move_reason, booking.move_refusal_reason), (REASON, REFUSAL))
         notice = self.notices(DECIDED_EVENT, booking)
         self.assertEqual(notice.notification_ids.res_partner_id, self.tester.user_id.partner_id)
-        self.assertIn(REFUSAL, notice.body)
+        self.assertIn(REFUSAL, str(notice.body))
 
         self.ask(booking)
         self.assertFalse(booking.move_refusal_reason)
+
+    def test_a_waiting_move_is_dropped_when_the_booking_leaves_its_slot(self):
+        booking = self.reserved()
+        self.ask(booking)
+
+        booking.sudo()._set({"status": "proposed"})
+        booking.sudo()._set({"status": "scheduled"})
+
+        self.assertFalse(booking.has_move_request)
+        self.assertFalse(booking.requested_start or booking.requested_machine_id or booking.move_reason)
+
+    def test_approving_a_move_of_a_tester_no_longer_authorized_is_refused(self):
+        booking = self.reserved()
+        kept = self.slot(booking)
+        self.ask(booking)
+        self.env.cr.execute(
+            "DELETE FROM medilab_parameter_authorization WHERE person_id = %s AND parameter_id = %s",
+            (self.tester.id, self.parameter.id),
+        )
+        self.env.invalidate_all()
+
+        with self.assertRaisesRegex(ValidationError, "not authorized"):
+            booking.with_user(self.lab_head.user_id).action_approve_move()
+
+        self.assertEqual(self.slot(booking), kept)

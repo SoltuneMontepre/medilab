@@ -1,4 +1,5 @@
 from datetime import date
+from unittest.mock import patch
 
 from freezegun import freeze_time
 
@@ -209,3 +210,33 @@ class TestBookingPreemption(PlanRevisionCase):
 
         self.assertEqual(self.sales_read()["preempted_test_count"], 0)
         self.assertFalse(self.z_test.at_risk)
+
+    def test_a_later_slot_stays_when_the_freed_slot_does_not_place_the_urgent_test_sooner(self):
+        self.x._set(
+            {
+                "status": "scheduled",
+                "machine_id": self.z.machine_id.id,
+                "starts_at": THURSDAY,
+                "ends_at": THURSDAY + RUN,
+                "is_pinned": True,
+            }
+        )
+        bookings = type(self.env[MODEL_MACHINE_BOOKING])
+
+        with patch.object(bookings, "_plan", autospec=True):
+            self.preempt()
+
+        self.assertEqual(self.z.status, "cancelled")
+        self.assertEqual((self.x.status, self.x.starts_at, self.x.is_pinned), ("scheduled", THURSDAY, True))
+
+    def test_a_test_reserved_again_after_its_preemption_is_not_blamed_on_it(self):
+        self.preempt()
+        self.record_overtime()
+        rebooked = self.z_test.booking_ids.filtered(lambda booking: booking.status == "scheduled")
+        self.assertTrue(rebooked.reserved_at, "Precondition: the plan reserved Z again")
+
+        # A breakdown later takes Z's slot and puts it at risk again.
+        rebooked._set({"status": "proposed", "starts_at": False, "ends_at": False})
+        self.z_test.sudo().at_risk = True
+
+        self.assertEqual(self.sales_read()["preempted_test_count"], 0)

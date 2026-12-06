@@ -9,6 +9,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE_BOOKING,
     MODEL_MACHINE_BOOKING_MOVE_REFUSE,
     MODEL_MAIL_MESSAGE,
+    MODEL_PARAMETER_AUTHORIZATION,
     MODEL_PERSON,
 )
 from odoo.addons.sol_laboratory.constants.notifications import (
@@ -55,7 +56,7 @@ class MachineBookingMoveRequest(models.Model, MachineBookingMoveRequestBase):
     @api.depends("has_move_request")
     @api.depends_context("uid")
     def _compute_can_decide_move(self):
-        decides = self._decides_moves()
+        decides = self._is_lab_head()
         for booking in self:
             booking.can_decide_move = booking.has_move_request and decides
 
@@ -64,8 +65,28 @@ class MachineBookingMoveRequest(models.Model, MachineBookingMoveRequestBase):
         for booking in self:
             booking.move_ends_late = booking.has_move_request and booking._move_ends_late()
 
-    def _decides_moves(self):
-        return self.env.su or "all" in self.env[MODEL_MACHINE_BOOKING]._user_scopes("edit")
+    def write(self, vals):
+        leaving = (
+            self.browse() if "requested_start" in vals else self.filtered(lambda booking: booking._leaves_slot(vals))
+        )
+        result = super().write(vals)
+        if leaving:
+            super(MachineBookingMoveRequest, leaving).write({**NO_MOVE_REQUEST, "move_reason": False})
+        return result
+
+    def _leaves_slot(self, vals):
+        """Whether writing vals takes the booking out of the slot its waiting move request was asked from, which drops
+        the request: it goes back to the plan, starts, or takes another start, machine or tester."""
+        if not self.requested_start:
+            return False
+        if vals.get("status", self.status) != "scheduled":
+            return True
+        changes = {
+            "starts_at": lambda value: fields.Datetime.to_datetime(value) != self.starts_at,
+            "machine_id": lambda value: (value or False) != self.machine_id.id,
+            "person_id": lambda value: (value or False) != self.person_id.id,
+        }
+        return any(field in vals and changed(vals[field]) for field, changed in changes.items())
 
     def _move_ends_late(self):
         self.ensure_one()
@@ -74,9 +95,11 @@ class MachineBookingMoveRequest(models.Model, MachineBookingMoveRequestBase):
         if not due or not booking.requested_start:
             return False
         way = booking._proposed_way()
-        length = (way and booking._method_length(booking.requested_machine_id, way)) or (
-            booking.ends_at - booking.starts_at
-        )
+        length = booking._method_length(booking.requested_machine_id, way) if way else None
+        if not length and booking.starts_at and booking.ends_at:
+            length = booking.ends_at - booking.starts_at
+        if not length:
+            return False
         return booking.requested_start + max(length, _rooms_end(booking._room_steps(way))) > due
 
     def _check_move_slot(self, start, machine):
@@ -107,17 +130,21 @@ class MachineBookingMoveRequest(models.Model, MachineBookingMoveRequestBase):
         self._notify_move_requested()
 
     def _check_decides_move(self):
-        if not self._decides_moves():
+        if not self._is_lab_head():
             raise AccessError(self.env._("Only the Lab Head approves or refuses a move."))
         for booking in self:
             if not booking.has_move_request:
                 raise UserError(self.env._("%s has no move waiting.", booking.display_name))
 
     def action_approve_move(self):
-        """The Lab Head moves the booking to the slot its tester asked for, after checking again that it is free, even
-        when it ends after the internal due date, which puts the test at risk."""
+        """The Lab Head moves the booking to the slot its tester asked for, after checking again that its test can be
+        booked, its tester is still authorized and the slot is free, even when it ends after the internal due date,
+        which puts the test at risk."""
         self._check_decides_move()
         for booking in self:
+            test = booking.sudo().sample_test_id
+            test._check_bookable()
+            self.env[MODEL_PARAMETER_AUTHORIZATION]._check_authorized(booking.sudo().person_id, test.parameter_id)
             start, length = booking._check_move_slot(booking.requested_start, booking.requested_machine_id)
             booking._set(
                 {

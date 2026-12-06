@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from odoo import api, models
 
@@ -11,6 +11,8 @@ from odoo.addons.sol_laboratory.models.testing.planning_board import _stamp
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_planning_board as PlanningBoardPullBase
+
+    from odoo.orm.identifiers import IdType
 else:
     PlanningBoardPullBase = object
 
@@ -20,7 +22,9 @@ class PlanningBoardPull(models.AbstractModel, PlanningBoardPullBase):
     _inherit = MODEL_PLANNING_BOARD
 
     @api.model
-    def get_planning_data(self, department_id=False, start=False, days=1):
+    def get_planning_data(
+        self, department_id: "IdType | Literal[False]" = False, start: str | Literal[False] = False, days: int = 1
+    ):
         """Also whether the user moves scheduled runs, and for each booking when it finished and how long its method
         takes on each machine linked to it, which the board previews while a run is dragged."""
         data = super().get_planning_data(department_id=department_id, start=start, days=days)
@@ -35,5 +39,5 @@ class PlanningBoardPull(models.AbstractModel, PlanningBoardPullBase):
         for row, booking in zip(rows, bookings, strict=True):
             row["finished"] = _stamp(booking.finished_at)
             row["minutes_by_machine"] = minutes.get(row["method_id"], {})
-        data["is_lab_head"] = self.env[MODEL_MACHINE_BOOKING]._may_pull()
+        data["is_lab_head"] = self.env[MODEL_MACHINE_BOOKING]._is_lab_head()
         return data

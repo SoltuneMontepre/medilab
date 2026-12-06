@@ -63,7 +63,7 @@ class TestOrderPreemption(OrderCase):
         values = self.order.with_user(self.sales).read(PREEMPTED_FIELDS)[0]
         self.assertEqual(values["preempted_test_count"], 1)
         self.assertIsInstance(values["preempted_earliest_date"], date)
-        notice = self.notices().body
+        notice = str(self.notices().body)
         self.assertIn("displaced for priority work", notice)
         self.assertIn("earliest feasible return date", notice)
         # FEA-02: never a machine, a tester or a parameter.
@@ -75,7 +75,7 @@ class TestOrderPreemption(OrderCase):
 
         self.env.invalidate_all()
         self.assertEqual(self.order.with_user(self.sales).read(PREEMPTED_FIELDS)[0]["preempted_test_count"], 0)
-        self.assertIn("at risk of missing the expected return date", self.notices().body)
+        self.assertIn("at risk of missing the expected return date", str(self.notices().body))
 
     def test_the_warning_clears_once_the_test_is_back_in_time(self):
         self.displace()

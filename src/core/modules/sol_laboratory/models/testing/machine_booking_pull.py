@@ -50,18 +50,14 @@ class MachineBookingPull(models.Model, MachineBookingPullBase):
         if not finished:
             return
         events = run.sudo().room_event_ids.with_context(**{CALENDAR_SYNC_CONTEXT: CALENDAR_SYNC_TOKEN})
-        events.filtered(lambda event: event.start >= finished).unlink()
-        events.exists().filtered(lambda event: event.stop > finished).write({"stop": finished})
+        events.filtered(lambda event: bool(event.start) and event.start >= finished).unlink()
+        events.exists().filtered(lambda event: bool(event.stop) and event.stop > finished).write({"stop": finished})
 
     # Pulling a run earlier
 
     def _check_may_pull(self):
-        if not self._may_pull():
+        if not self._is_lab_head():
             raise AccessError(self.env._("Only the Lab Head moves a scheduled booking or run on the planning board."))
-
-    def _may_pull(self):
-        """Whether the user is the Lab Head, who edits the bookings of every department."""
-        return self.env.su or "all" in self._user_scopes("edit")
 
     def _pull_run(self):
         """The run of the bookings: they and every booking sharing their interval. Refused unless they are one run of
@@ -202,14 +198,6 @@ class MachineBookingPull(models.Model, MachineBookingPullBase):
             end, joined = run._pull_slot(machine, start)
         except UserError as refusal:
             return {"tone": "bad", "verdict": refusal.args[0]}
-        if joined:
-            samples = len((run | joined).sample_test_id.sample_id)
-            verdict = self.env._(
-                "Joins the run: %(samples)s of %(capacity)s samples",
-                samples=samples,
-                capacity=self._capacity(machine, run[:1].sample_test_id.parameter_method_id),
-            )
-            return {"tone": "ok", "verdict": verdict}
         late = run.filtered(
             lambda booking: (
                 bool(booking.due_date)
@@ -217,9 +205,18 @@ class MachineBookingPull(models.Model, MachineBookingPullBase):
                 > booking.due_date
             )
         )
+        verdicts = []
+        if joined:
+            verdicts.append(
+                self.env._(
+                    "Joins the run: %(samples)s of %(capacity)s samples",
+                    samples=len((run | joined).sample_test_id.sample_id),
+                    capacity=self._capacity(machine, run[:1].sample_test_id.parameter_method_id),
+                )
+            )
         if late:
-            return {"tone": "warn", "verdict": self.env._("Ends after its due date")}
-        return {"tone": "ok", "verdict": self.env._("Free")}
+            verdicts.append(self.env._("Ends after its due date"))
+        return {"tone": "warn" if late else "ok", "verdict": " · ".join(verdicts) or self.env._("Free")}
 
     def _notify_pulled(self, previous):
         """Tell the tester of each moved booking where it moved to."""

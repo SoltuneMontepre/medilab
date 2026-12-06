@@ -1,5 +1,5 @@
 from datetime import date, timedelta
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError
@@ -24,6 +24,8 @@ from odoo.addons.sol_laboratory.services.type_values import value_as
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_planning_board as PlanningBoardBase
+
+    from odoo.orm.identifiers import IdType
 else:
     PlanningBoardBase = object
 
@@ -45,7 +47,9 @@ class PlanningBoard(models.AbstractModel, PlanningBoardBase):
     _description = "Planning Board"
 
     @api.model
-    def get_planning_data(self, department_id=False, start=False, days=1):
+    def get_planning_data(
+        self, department_id: "IdType | Literal[False]" = False, start: str | Literal[False] = False, days: int = 1
+    ):
         """The department's plan from the start of the given company day for the given days: its queue in the order the
         plan places it, its machines and testers, their bookings and downtime, and what needs the head's attention.
         Without a department, the user's own, or for the Lab Head the first department with testers."""
@@ -250,7 +254,7 @@ class PlanningBoard(models.AbstractModel, PlanningBoardBase):
             "move_reason": booking.move_reason or "",
             "move_refusal_reason": booking.move_refusal_reason or "",
             "move_ends_late": booking.has_move_request and booking._move_ends_late(),
-            "can_decide_move": booking.has_move_request and booking.with_env(self.env)._decides_moves(),
+            "can_decide_move": booking.has_move_request and self.env[MODEL_MACHINE_BOOKING]._is_lab_head(),
             "start": _stamp(booking.starts_at),
             "end": _stamp(booking.ends_at),
             "previous_start": _stamp(booking.previous_start),
@@ -280,7 +284,7 @@ class PlanningBoard(models.AbstractModel, PlanningBoardBase):
         if booking.status == "scheduled":
             return (
                 "to_approve"
-                if booking.has_move_request and booking.with_env(self.env)._decides_moves()
+                if booking.has_move_request and self.env[MODEL_MACHINE_BOOKING]._is_lab_head()
                 else "scheduled"
             )
         if not booking.starts_at:

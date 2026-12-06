@@ -232,3 +232,14 @@ class TestEarlyPull(SchedulingCase, LocationCase):
         run._set({"status": "in_progress"})
 
         self.assertIn("has started", self.refused(run, TEN))
+
+    def test_joining_a_run_still_warns_of_a_slot_ending_after_the_due_date(self):
+        self.run_of(TEN, self.head)
+        run = self.run_of(TWO, self.tester)
+        run.sample_test_id.sudo().due_date = TEN + timedelta(minutes=10)
+
+        preview = self.preview(run, TEN)
+
+        self.assertEqual(preview["tone"], "warn")
+        self.assertIn("Joins the run: 2 of 2 samples", preview["verdict"])
+        self.assertIn("Ends after its due date", preview["verdict"])

@@ -14,13 +14,13 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PLANNING_BOARD,
     MODEL_SAMPLE_TEST,
 )
+from odoo.addons.sol_laboratory.models.testing.machine_booking import OPEN_STATUSES as OPEN_BOOKING_STATUSES
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_planning_board as PlanningBoardBottleneckBase
 else:
     PlanningBoardBottleneckBase = object
 
-OPEN_BOOKING_STATUSES = ("proposed", "scheduled", "in_progress")
 # The ways out that relieve the bottleneck of a test the schedule cannot finish in time.
 BOTTLENECK_WAYS = ("overtime", "add_machine", "preempt")
 MACHINE_ACTION = "sol_laboratory.action_medilab_machine"
@@ -53,16 +53,15 @@ class PlanningBoardBottleneck(models.AbstractModel, PlanningBoardBottleneckBase)
             ways.append("overtime")
         if bottleneck in ("no_usable_machine", "machine_capacity_full") and self._may_add_machine():
             ways.append("add_machine")
-        if test.priority == "urgent" and bottleneck in FULL_SCHEDULE and self._is_lab_head():
+        if test.priority == "urgent" and bottleneck in FULL_SCHEDULE and self.env[MODEL_MACHINE_BOOKING]._is_lab_head():
             ways.append("preempt")
         return ways
 
-    def _is_lab_head(self):
-        return "all" in self.env[MODEL_MACHINE_BOOKING]._user_scopes("edit")
-
     def _may_add_machine(self):
         machines = self.env[MODEL_MACHINE]
-        return machines._has_permission("create") or (self._is_lab_head() and machines.has_access("read"))
+        return machines._has_permission("create") or (
+            self.env[MODEL_MACHINE_BOOKING]._is_lab_head() and machines.has_access("read")
+        )
 
     def _overtime_person(self, test, booking):
         """Whom OverTime is planned for: the test's tester, or the tester the plan holds for it, or else the first
@@ -119,7 +118,7 @@ class PlanningBoardBottleneck(models.AbstractModel, PlanningBoardBottleneckBase)
         )
         action = self.env["ir.actions.act_window"]._for_xml_id(MACHINE_ACTION)
         action["name"] = action["display_name"] = self.env._(
-            "Machines for %s", ", ".join(methods.mapped("display_name"))
+            "Machines for %s", ", ".join(method.display_name or "" for method in methods)
         )
         action["domain"] = [("method_ids.method_id", "in", methods.ids)]
         action["context"] = {}

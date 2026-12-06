@@ -259,7 +259,7 @@
                     <span>
                         <field name="preempted_test_count" class="d-inline fw-semibold" /> tests were displaced for priority work and cannot finish by the expected return date.
                         <span invisible="not preempted_earliest_date">The earliest feasible return date is <field name="preempted_earliest_date" class="o_medilab_inline_date fw-semibold" />.</span>
-                        <span invisible="preempted_earliest_date">The laboratory finds no feasible return date within the next 30 days.</span>
+                        <field name="preempted_no_date_note" class="d-inline" invisible="preempted_earliest_date" />
                     </span>
                     <button
                         name="action_change_committed_date"

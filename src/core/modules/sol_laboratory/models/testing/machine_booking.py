@@ -418,6 +418,11 @@ class MachineBooking(models.Model, MachineBookingBase):
     def _open(self):
         return self.filtered(lambda booking: booking.status in OPEN_STATUSES)
 
+    @api.model
+    def _is_lab_head(self):
+        """Whether the user decides as the Lab Head, who edits the bookings of every department."""
+        return self.env.su or "all" in self.env[MODEL_MACHINE_BOOKING]._user_scopes("edit")
+
     def _set(self, vals):
         if vals.get("status") not in (None, "scheduled", "in_progress"):
             vals = {**vals, "is_pinned": False}

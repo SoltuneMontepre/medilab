@@ -253,4 +253,4 @@ class TestOrderFeasibility(OrderCase):
 
         self.add_machine()
 
-        self.assertLess(order.committed_date, later)
+        self.assertLess(order.committed_date or later, later)

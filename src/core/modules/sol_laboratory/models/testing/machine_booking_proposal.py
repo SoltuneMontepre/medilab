@@ -163,13 +163,13 @@ class MachineBookingProposal(models.Model, MachineBookingProposalBase):
         )
         return start, length
 
-    def _notify_proposed(self, start=None, machine=None):
-        """Tell the head of the booking's department that its tester asks for a slot that needs approval: the booking's
-        own, or the one a reserved booking asks to move to."""
+    def _notify_proposed(self):
+        """Tell the head of the booking's department that its tester asks for the booking's slot, which needs
+        approval."""
         self.ensure_one()
         booking = self.sudo()
-        start = start or booking.starts_at
-        machine = machine or booking.machine_id
+        start = booking.starts_at
+        machine = booking.machine_id
         head = booking.department_id.manager_id.user_id
         if not head or head == self.env.user:
             return

@@ -23,6 +23,8 @@ class SaleOrderPreemption(models.Model, SaleOrderPreemptionBase):
         preempted_test_count = fields.Integer(compute="_compute_preempted", groups="base.group_user")
         # The earliest return date the laboratory can give for those tests.
         preempted_earliest_date = fields.Date(compute="_compute_preempted", groups="base.group_user")
+        # Why no earliest return date shows: none is feasible within the planning horizon.
+        preempted_no_date_note = fields.Char(compute="_compute_preempted", groups="base.group_user")
 
     @api.depends("test_request_id")
     def _compute_preempted(self):
@@ -30,6 +32,11 @@ class SaleOrderPreemption(models.Model, SaleOrderPreemptionBase):
             request = order.sudo().test_request_id
             order.preempted_test_count = request.preempted_test_count
             order.preempted_earliest_date = request.preempted_earliest_date
+            order.preempted_no_date_note = (
+                self.env._("The laboratory finds no feasible return date within the next %s days.", HORIZON_DAYS)
+                if request.preempted_test_count and not request.preempted_earliest_date
+                else False
+            )
 
     def _preempted_notice(self, env, tests, request):
         """The salesperson's notice, in the language of env, that tests of the order lost their booking to priority work

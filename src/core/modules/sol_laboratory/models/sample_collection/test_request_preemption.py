@@ -19,6 +19,12 @@ else:
     TestRequestPreemptionBase = object
 
 
+def _still_displaced(test):
+    """Whether none of the bookings the plan gave the test after its last preemption was reserved."""
+    preempted = max(test.booking_ids.filtered("preempted_at").ids)
+    return not any(booking.reserved_at for booking in test.booking_ids if booking.id > preempted)
+
+
 # Yêu Cầu Thử Nghiệm: the tests the Lab Head's preemption of their bookings left unable to finish by their internal due
 # date, as Sales may see them: how many, and the earliest return date the laboratory can give, never a machine, tester,
 # parameter or time of day.
@@ -41,9 +47,9 @@ class TestRequestPreemption(models.Model, TestRequestPreemptionBase):
             request.preempted_earliest_date = request._earliest_return_of(own) if own else False
 
     def _preempted_tests(self):
-        """The open tests of the requests whose booking the Lab Head preempted and that are at risk of missing their
-        internal due date."""
-        return (
+        """The open tests of the requests at risk of missing their internal due date because the Lab Head preempted
+        their booking: none of their bookings was reserved again since, so a later delay is not blamed on it."""
+        tests = (
             self.env[MODEL_SAMPLE_TEST]
             .sudo()
             .search(
@@ -55,6 +61,7 @@ class TestRequestPreemption(models.Model, TestRequestPreemptionBase):
                 ]
             )
         )
+        return tests.filtered(_still_displaced)
 
     def _earliest_return_of(self, tests):
         """The earliest return date by which every test can finish: the day the last finishes, where its open booking

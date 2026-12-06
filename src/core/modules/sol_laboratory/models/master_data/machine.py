@@ -107,7 +107,7 @@ class Machine(models.Model, MachineBase):
     @api.model_create_multi
     def create(self, vals_list):
         machines = super(Machine, self._replan_deferred()).create(vals_list).with_env(self.env)
-        ready = machines.sudo().filtered(lambda machine: machine.status == "in_use" and machine.method_ids)
+        ready = machines.sudo().filtered(lambda machine: machine.status == "in_use" and bool(machine.method_ids))
         if ready:
             self.env[MODEL_MACHINE_BOOKING]._replan_for_methods(ready.method_ids.method_id, ready)
         return machines
