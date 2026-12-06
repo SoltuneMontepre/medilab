@@ -1,6 +1,6 @@
 from odoo.tests import BaseCase, tagged
 
-from odoo.addons.sol_onboarding.services.parameter_rules import ParameterName, suggest_parameters
+from odoo.addons.sol_onboarding.services.parameter_rules import ParameterName, suggest, suggest_parameters
 
 LABELLED = "Aromatics: (5 {sign} 99) % vol; Olefins: (0,3 {sign} 55) % vol; Saturates: (1 {sign} 95) % vol;"
 
@@ -189,3 +189,49 @@ class TestParameterRules(BaseCase):
                 )
             ],
         )
+
+    def test_labels_without_semicolons_name_the_parameters(self):
+        self.assertEqual(
+            suggest_parameters("Xác định kim loại", "Determination of metals", "Zn: 15 mg/kg Cu: 12 mg/kg Fe: 15 mg/kg"),
+            [ParameterName("Zn", "Zn"), ParameterName("Cu", "Cu"), ParameterName("Fe", "Fe")],
+        )
+
+    def test_a_bilingual_label_gives_both_names(self):
+        self.assertEqual(
+            suggest_parameters("", "", "Benzen/benzene: 0,1 %wt P/M xylen/p/m- xylene: 0,5 %wt")[:2],
+            [ParameterName("Benzene", "Benzen"), ParameterName("p/m- xylene", "P/M xylen")],
+        )
+
+    def test_labels_of_a_detection_limit_name_sample_types_not_parameters(self):
+        self.assertEqual(
+            suggest_parameters(
+                "Định lượng E. coli",
+                "Enumeration of E. coli",
+                "eLOD50 CFU/100 mL: Nước sạch/domestic water: 1,4 Nước mặt/ surface water: 1,0",
+            ),
+            [ParameterName("E. coli", "E. coli")],
+        )
+
+    def test_test_methods_of_is_left_out(self):
+        self.assertEqual(
+            suggest_parameters("Phương pháp thử tính bảo vệ", "Test methods of protective property", "")[0].name_en,
+            "Protective property",
+        )
+
+    def test_a_trailing_condition_is_left_out(self):
+        self.assertEqual(
+            suggest_parameters(
+                "Xác định thành phần chưng cất ở áp suất khí quyển",
+                "Determination of distillation composition at Atmospheric Pressure",
+                "Tới/to: 400 oC",
+            ),
+            [ParameterName("Distillation composition", "Thành phần chưng cất")],
+        )
+
+    def test_the_note_says_what_the_rules_did(self):
+        self.assertEqual(
+            suggest("Xác định độ axit và trị số axit", "Determination of acidity and acid number", "").note,
+            'Dropped "Determination of"; split at "and"',
+        )
+        self.assertEqual(suggest("", "", "Mg: 0,20 mg/L Ca: 0,20 mg/L").note, "Labels of the limit")
+        self.assertEqual(suggest("", "Boiling point", "").note, "")

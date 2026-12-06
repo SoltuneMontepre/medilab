@@ -5,11 +5,13 @@ from dataclasses import dataclass
 
 # A phrase that opens a test name, then the words that only say a content is measured.
 VERB_EN = re.compile(
-    r"^(?:Determination of|Measurement of|Analysis of|Detection of|Enumeration of|Identification of"
-    r"|Quantification of|Test for)\b\s*(?:the\s+)?",
+    r"^(Determination of|Measurement of|Analysis of|Detection of|Enumeration of|Identification of"
+    r"|Quantification of|Test methods? (?:of|for)|Methods? (?:of|for)|Tests? for)\b\s*(?:the\s+)?",
     re.I,
 )
-VERB_VI = re.compile(r"^(?:Xác định|Đo|Phát hiện|Định lượng nhanh|Định lượng|Thử nghiệm|Thử)\b\s*", re.I)
+VERB_VI = re.compile(
+    r"^(Xác định|Đo|Phát hiện|Định lượng nhanh|Định lượng|Phương pháp thử|Thử nghiệm|Thử)\b\s*", re.I
+)
 CONTENT_EN = re.compile(r"\bcontent\b", re.I)
 CONTENT_VI = re.compile(r"\bhàm lượng\b", re.I)
 # The technique a test name ends with, from its first word outside brackets to the end, such as "Petrifilm count plate
@@ -20,11 +22,23 @@ TECHNIQUE_EN = re.compile(
     re.I,
 )
 TECHNIQUE_VI = re.compile(r"\.?\s+(?![^()]*\))(?:Phương pháp|Kỹ thuật|sử dụng)\b.*$", re.I)
+# The condition a test name ends with outside brackets, such as "at Atmospheric Pressure" or "ở áp suất khí quyển".
+CONDITION_EN = re.compile(r"\s+at\s+(?![^()]*\)).*$", re.I)
+CONDITION_VI = re.compile(r"\s+(?:ở|tại)\s+(?![^()]*\)).*$", re.I)
 # "and" / "và" between two names, but not inside brackets.
 AND_EN = re.compile(r"\s+and\s+(?![^()]*\))", re.I)
 AND_VI = re.compile(r"\s+và\s+(?![^()]*\))", re.I)
-# A limit's segment that starts with the name of what it limits, such as "Aromatics: (5 ~ 99) % vol".
-LABEL = re.compile(r"^\s*([^\W\d_][^:;]*?)\s*:\s*\S")
+# A label of a limit and the value after it, such as "Zn: 15 mg/kg", "Benzen/benzene: 0,1 %wt" or "Aromatics: (5 ~ 99)
+# % vol"; the value runs to its unit, so the next label starts after it.
+LABEL_VALUE = re.compile(
+    r"([^\W\d_][^:;]*?)\s*:\s*"
+    r"(?:[≤≥<>]\s*)?(?:\([^)]*\)|[-+]?\d[\d.,]*)(?:\s*[~÷]\s*[\d.,]+\)?)?"
+    r"\s*(?:%\s*(?:wt|vol)\b|[^\s;]+)?;?"
+)
+# A label in Vietnamese then English, split at the first slash after a word of two letters or more.
+BILINGUAL = re.compile(r"^(.*?[^\W\d_]{2})\s*/\s*(.+)$")
+# A limit by detection limit names its sample types, such as "eLOD50 CFU/100 mL: Nước sạch/domestic water: 1,4".
+DETECTION = re.compile(r"\b(?:e?LOD|POD)", re.I)
 
 
 @dataclass(frozen=True)
@@ -33,29 +47,56 @@ class ParameterName:
     name_vi: str
 
 
+@dataclass(frozen=True)
+class Suggestion:
+    parameters: list[ParameterName]
+    note: str  # what the rules did, such as 'Dropped "Determination of"; split at "and"'
+
+
 def suggest_parameters(test_vi: str, test_en: str, limit: str) -> list[ParameterName]:
-    """The parameters of a row: the labels of its limit when at least two segments have one, else the names the test
-    name lists without its technique, paired by position when both languages list as many. A name missing in one
-    language is the other's."""
-    labels = [label.group(1) for segment in limit.split(";") if (label := LABEL.match(segment))]
+    return suggest(test_vi, test_en, limit).parameters
+
+
+def suggest(test_vi: str, test_en: str, limit: str) -> Suggestion:
+    """The parameters of a row: the labels of its limit when it gives at least two, else the names the test name lists
+    without its technique and condition, paired by position when both languages list as many. A name missing in one
+    language is the other's. A limit by detection limit labels sample types, so its labels name no parameter."""
+    labels = [] if DETECTION.search(limit) else [match.group(1) for match in LABEL_VALUE.finditer(limit)]
     if len(labels) > 1:
-        return [ParameterName(label, label) for label in dict.fromkeys(labels)]
-    vi = _stripped(test_vi, VERB_VI, CONTENT_VI, TECHNIQUE_VI)
-    en = _stripped(test_en, VERB_EN, CONTENT_EN, TECHNIQUE_EN)
+        names = [_label_names(label) for label in dict.fromkeys(labels)]
+        return Suggestion(names, "Labels of the limit")
+    verb = VERB_EN.match(test_en.strip()) or VERB_VI.match(test_vi.strip())
+    vi = _stripped(test_vi, VERB_VI, CONTENT_VI, TECHNIQUE_VI, CONDITION_VI)
+    en = _stripped(test_en, VERB_EN, CONTENT_EN, TECHNIQUE_EN, CONDITION_EN)
     parts_vi, parts_en = AND_VI.split(vi), AND_EN.split(en)
     if len(parts_vi) != len(parts_en):
         parts_vi, parts_en = [vi], [en]
-    return [
+    names = [
         ParameterName(_capitalised(name_en or name_vi), _capitalised(name_vi or name_en))
         for name_en, name_vi in zip(parts_en, parts_vi, strict=True)
         if name_en or name_vi
     ]
+    note = []
+    if verb:
+        note.append(f'Dropped "{verb.group(1)}"')
+    if len(names) > 1:
+        note.append('split at "and"')
+    return Suggestion(names, "; ".join(note))
 
 
-def _stripped(name: str, verb: re.Pattern[str], content: re.Pattern[str], technique: re.Pattern[str]) -> str:
-    return " ".join(content.sub(" ", technique.sub("", verb.sub("", name.strip()))).split())
+def _label_names(label: str) -> ParameterName:
+    bilingual = BILINGUAL.match(label)
+    name_vi, name_en = (bilingual.group(1), bilingual.group(2)) if bilingual else (label, label)
+    return ParameterName(_capitalised(name_en.strip()), _capitalised(name_vi.strip()))
 
 
-# Only a name that starts with an all lower case word, so that pH, pKa and mRNA keep their case.
+def _stripped(name: str, *patterns: re.Pattern[str]) -> str:
+    verb, content, technique, condition = patterns
+    stripped = condition.sub("", technique.sub("", verb.sub("", name.strip())))
+    return " ".join(content.sub(" ", stripped).split())
+
+
+# Only a name that starts with an all lower case word of letters, so that pH, pKa, mRNA and p/m-xylene keep their case.
 def _capitalised(name: str) -> str:
-    return name[:1].upper() + name[1:] if name.split(" ", maxsplit=1)[0].islower() else name
+    first = name.split(" ", maxsplit=1)[0]
+    return name[:1].upper() + name[1:] if first.isalpha() and first.islower() else name
