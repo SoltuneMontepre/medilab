@@ -37,6 +37,7 @@ def seed_demo(env):
     from .demo_dispatch_notices import seed_dispatch_notices
     from .demo_dispatches import seed_agreed_outsourcing, seed_dispatches, seed_same_method_outsourcing
     from .demo_finance import seed_finance
+    from .demo_handover_signatures import seed_handover_signatures
     from .demo_laboratory_editing import seed_laboratory_editing
     from .demo_laboratory_file_locks import seed_laboratory_file_locks
     from .demo_laboratory_files import (
@@ -76,6 +77,7 @@ def seed_demo(env):
         # fresh install loads only once every module is installed.
         env["account.chart.template"].try_loading("vn", env.company)
     seed_signatures(env)
+    seed_handover_signatures(env)
     seed_orders(env)
     seed_order_templates(env)
     seed_quotations(env)

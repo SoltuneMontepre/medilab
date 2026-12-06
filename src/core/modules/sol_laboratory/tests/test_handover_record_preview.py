@@ -4,7 +4,7 @@ from odoo.tools.binary import BinaryBytes
 
 from .assertions import assert_instance
 from .request_case import RequestCase
-from .signing_ready import SIGNATURE_PNG, make_ready
+from .signing_ready import SIGNATURE_PNG, make_ready, signing_code
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_HANDOVER_RECORD_SIGNING,
     MODEL_PERSON,
@@ -84,3 +84,15 @@ class TestHandoverRecordPreview(RequestCase):
         self.assertEqual(action["res_model"], MODEL_SIGNING_CONFIRMATION)
         with self.assertRaisesRegex(UserError, "who took the samples"):
             self.record.with_user(other.user_id).action_open_customer_signing()
+
+    def test_a_good_signing_code_goes_on_to_the_customers_signing_screen(self):
+        self.env.ref(ADMINISTRATOR_PERSON).sudo().signing_confirmed_until = False
+        step = self.record.env[MODEL_SIGNING_CONFIRMATION].browse(self.record.action_open_customer_signing()["res_id"])
+        step.code = signing_code()
+
+        action = step.action_confirm()
+
+        self.assertEqual(action["res_model"], MODEL_HANDOVER_RECORD_SIGNING)
+        signing = self.record.env[MODEL_HANDOVER_RECORD_SIGNING].browse(action["res_id"])
+        self.assertEqual(signing.record_id, self.record)
+        self.assertEqual(signing.preview_token, self.record._preview_token())
