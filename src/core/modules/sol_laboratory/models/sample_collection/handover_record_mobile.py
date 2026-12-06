@@ -43,7 +43,9 @@ class HandoverRecordMobile(models.Model, HandoverRecordMobileBase):
         """The draft records waiting for the customer's signature that the person, who took their samples, has them
         sign: those whose detail offers signing."""
         person = self.env[MODEL_PERSON]._current()
-        drafts = self.search([("status", "=", "draft"), ("sample_ids", "!=", False), ("received_by_id", "=", person.id)])
+        drafts = self.search(
+            [("status", "=", "draft"), ("sample_ids", "!=", False), ("received_by_id", "=", person.id)]
+        )
         return drafts._filtered_access("write").filtered(lambda record: not record.signing_notice)
 
     def _mobile_values(self):
@@ -78,7 +80,7 @@ class HandoverRecordMobile(models.Model, HandoverRecordMobileBase):
             "samples": [line._mobile_values(customer_visible, conditions, states) for line in self.sample_ids],
             "can_record": self.status == "draft" and bool(self._filtered_access("write")),
             "can_sign": self.status == "draft"
-            and bool(self.sample_ids)
+            and bool(self.sample_ids.filtered("condition"))
             and not self.signing_notice
             and bool(self._filtered_access("write"))
             and named.received_by_id == self.env[MODEL_PERSON]._current(),

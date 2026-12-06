@@ -9,6 +9,7 @@ from . import (
     test_cart_page,
     test_catalog_page,
     test_collection_appointment,
+    test_collection_failure,
     test_customer_orders,
     test_customer_portal,
     test_expected_sampling,

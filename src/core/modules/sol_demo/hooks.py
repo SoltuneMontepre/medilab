@@ -32,6 +32,7 @@ def seed_demo(env):
     from .demo_audit import seed_audit
     from .demo_change_requests import seed_change_requests
     from .demo_cleanup import seed_cleanup
+    from .demo_collection_failure import seed_failed_collection
     from .demo_dispatch_delivery import seed_dispatch_delivery
     from .demo_dispatch_notices import seed_dispatch_notices
     from .demo_dispatches import seed_agreed_outsourcing, seed_dispatches, seed_same_method_outsourcing
@@ -80,6 +81,7 @@ def seed_demo(env):
     seed_quotations(env)
     seed_selected_ways(env)
     seed_sampling(env)
+    seed_failed_collection(env)
     seed_dates(env)
     seed_request_details(env)
     seed_results(env)

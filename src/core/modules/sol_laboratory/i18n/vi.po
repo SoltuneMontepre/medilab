@@ -10026,6 +10026,72 @@ msgid "Size"
 msgstr "Kích thước"
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_trip.py:0
+msgid ""
+"%s ends when its samples arrive, with Samples Arrived, or as a failed "
+"collection."
+msgstr "%s kết thúc khi mẫu về đến đơn vị, bằng nút Mẫu đã về đến đơn vị, hoặc khi lấy mẫu thất bại."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__can_fail_collection
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_fail_collection
+msgid "Can Fail Collection"
+msgstr "Có Thể Ghi Nhận Lấy Mẫu Thất Bại"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_failure.py:0
+#: model:ir.model,name:sol_laboratory.model_medilab_collection_failure
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+msgid "Collection Failed"
+msgstr "Lấy mẫu thất bại"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_failure.py:0
+msgid "Give the reason the collection failed."
+msgstr "Hãy nêu lý do lấy mẫu thất bại."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_collection_failure_form
+msgid "Nobody was at the site; the samples were not ready."
+msgstr "Không có ai tại địa điểm; mẫu chưa sẵn sàng."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_collection_failure_form
+msgid "Record Failed Collection"
+msgstr "Ghi nhận lấy mẫu thất bại"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+msgid "Record the amount of %s handed over before signing."
+msgstr "Hãy ghi lượng mẫu %s đã giao nhận trước khi ký."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_failure.py:0
+msgid "Start the collection of %s before recording that it failed."
+msgstr "Hãy bắt đầu đi lấy mẫu cho %s trước khi ghi nhận lấy mẫu thất bại."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_failure.py:0
+msgid ""
+"The customer signed a handover record of %s: confirm the samples' arrival "
+"with Samples Arrived instead."
+msgstr "Khách hàng đã ký biên bản giao nhận mẫu của %s: hãy xác nhận mẫu đã về bằng nút Mẫu đã về đến đơn vị."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_collection_failure_form
+msgid ""
+"The samples of the trip are expected again, its draft handover record is deleted and the order's\n"
+"                    salesperson is told to arrange another collection."
+msgstr "Các mẫu của chuyến lại chờ được lấy, biên bản giao nhận mẫu nháp của chuyến bị xóa và nhân viên kinh doanh của đơn hàng được báo để sắp xếp lần lấy mẫu khác."
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__skill_ids
 msgid "Skill"
 msgstr "Kỹ năng"

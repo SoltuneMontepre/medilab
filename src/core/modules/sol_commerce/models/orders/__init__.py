@@ -62,6 +62,7 @@ from . import (
     sample_test_risk,
     scheduled_job_collection,
     task,
+    task_collection_failure,
     test_report,
     test_report_delivery,
     test_request,

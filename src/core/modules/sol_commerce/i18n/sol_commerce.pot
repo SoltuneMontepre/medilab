@@ -9384,6 +9384,29 @@ msgid "Your payment has been submitted and is awaiting verification."
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__collection_stage__failed
+#: model:mail.message.subtype,name:sol_commerce.event_collection_failed
+msgid "Collection failed"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__collection_failure_reason
+msgid "Failure Reason"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/task_collection_failure.py:0
+msgid ""
+"The collection of %(order)s failed: %(reason)s. Arrange another collection."
+msgstr ""
+
+#. module: sol_commerce
+#: model:mail.message.subtype,description:sol_commerce.event_collection_failed
+msgid "The customer handed no samples over on a collection trip"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__preempted_no_date_note
 msgid "Preempted No Date Note"
 msgstr ""

@@ -1,16 +1,16 @@
-from odoo import api, fields
+from odoo import api
 from odoo.api import SUPERUSER_ID
+
+from odoo.addons.sol_demo.demo_preemptions import seed_preemptions
+from odoo.addons.sol_demo.demo_signatures import close_signing_windows, seed_signatures
 
 
 def migrate(cr, _version):
-    # An upgrade does not apply machine_booking.xml's second record of a handover it has just created, so Microbiology
-    # receives the urgent coliforms sample here, as a new demo database does once INC-02's booking exists.
+    # The Lab Head came to preempt bookings for priority work after an older demo database was created: it gets the
+    # example of a preempted booking and its order's warning, received and handed over as on a new demo database.
     env = api.Environment(cr, SUPERUSER_ID, {})
-    handover = env.ref("sol_demo.demo_sample_handover_coliforms_urgent", raise_if_not_found=False)
-    if handover and not handover.received_at:
-        handover.write(
-            {
-                "received_at": fields.Datetime.now(),
-                "received_by_id": env.ref("sol_demo.demo_person_head_of_microbiology").id,
-            }
-        )
+    seed_signatures(env)
+    try:
+        seed_preemptions(env)
+    finally:
+        close_signing_windows(env)

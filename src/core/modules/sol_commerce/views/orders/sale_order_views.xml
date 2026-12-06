@@ -710,7 +710,9 @@
                                 decoration-warning="collection_stage == 'waiting'"
                                 decoration-info="collection_stage in ('assigned', 'on_the_way')"
                                 decoration-success="collection_stage == 'collected'"
+                                decoration-danger="collection_stage == 'failed'"
                             />
+                            <field name="collection_failure_reason" invisible="collection_stage != 'failed'" />
                             <field name="collection_appointment" invisible="not collection_appointment" />
                             <field name="collection_staff" invisible="not collection_staff" />
                             <field name="collection_task_place" invisible="not collection_task_place" />

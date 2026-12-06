@@ -97,7 +97,7 @@ class TestMedilabMobileCollection(PhoneCalls, RequestCase):
         task = self.answered(self.on_phone(self.staff, "GET", f"/tasks/{self.task.id}"))
 
         self.assertTrue(record["can_record"])
-        [line] = changed["samples"]
+        line = next(line for line in changed["samples"] if line["sample_id"] == self.sample.id)
         self.assertEqual(
             (line["sample_id"], line["physical_state_code"], line["quantity"], line["condition_code"]),
             (self.sample.id, "liquid", "3 bottles of 1 L", "good"),
@@ -131,11 +131,56 @@ class TestMedilabMobileCollection(PhoneCalls, RequestCase):
 
         self.assertApiRefused(ACTION_REFUSED, refused)
         statuses = {sample["id"]: sample["status"] for sample in arrived["samples"]}
-        self.assertEqual(statuses, {self.sample.id: "received", self.other.id: "collecting"})
+        self.assertEqual(statuses, {self.sample.id: "received", self.other.id: "expected"})
         self.assertEqual(
             (self.sample.received_quantity, self.sample.storage_location, self.sample.physical_state),
             ("2 bottles of 1 L", "Fridge 2", "liquid"),
         )
+        # The arrival ended the trip, which still opens the record the customer signed.
+        self.assertEqual(arrived["status"], "done")
+        self.assertEqual((arrived["handover_record_id"], arrived["handover_record_signed"]), (record_id, True))
+
+    def test_a_collection_task_offers_no_mark_done_on_its_screen_or_in_the_day(self):
+        self.start()
+
+        task = self.answered(self.on_phone(self.staff, "GET", f"/tasks/{self.task.id}"))
+        day = self.answered(self.on_phone(self.staff, "GET", "/tasks/today"))
+        refused = self.on_phone(self.staff, "POST", f"/tasks/{self.task.id}/done")
+
+        self.assertFalse(task["actions"]["done"])
+        listed = [each for name in ("next_up", "planned_today") for each in day[name] if each["id"] == self.task.id]
+        self.assertTrue(listed)
+        self.assertFalse(any(each["actions"]["done"] for each in listed))
+        self.assertApiRefused(ACTION_REFUSED, refused)
+        self.assertEqual(self.task.status, "in_progress")
+
+    def test_a_failed_collection_on_the_phone_needs_a_reason_and_cancels_the_task(self):
+        record_id = self.start()["handover_record_id"]
+        path = f"/tasks/{self.task.id}/collection-failed"
+
+        blank = self.on_phone(self.staff, "POST", path, {"reason": " "})
+        failed = self.answered(self.on_phone(self.staff, "POST", path, {"reason": "Nobody was at the site"}))
+
+        self.assertApiRefused(ACTION_REFUSED, blank)
+        self.assertEqual((failed["status"], failed["cancel_reason"]), ("cancelled", "Nobody was at the site"))
+        self.assertFalse(failed["actions"]["fail"])
+        self.assertEqual({sample["status"] for sample in failed["samples"]}, {"expected"})
+        self.assertFalse(self.env[MODEL_HANDOVER_RECORD].browse(record_id).exists())
+
+    def test_a_failed_collection_is_not_offered_once_the_record_is_signed(self):
+        record_id = self.start()["handover_record_id"]
+        self.answered(self.at_site(record_id, self.sample))
+        self.sign(record_id)
+
+        task = self.answered(self.on_phone(self.staff, "GET", f"/tasks/{self.task.id}"))
+        refused = self.on_phone(
+            self.staff, "POST", f"/tasks/{self.task.id}/collection-failed", {"reason": "Nobody was at the site"}
+        )
+
+        self.assertFalse(task["actions"]["fail"])
+        self.assertTrue(task["handover_record_signed"])
+        self.assertEqual(task["handover_record_id"], record_id)
+        self.assertApiRefused(ACTION_REFUSED, refused)
 
     def test_a_received_sample_handed_over_short_is_recorded_on_the_next_record(self):
         for number in (1, 2):
