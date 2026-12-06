@@ -118,7 +118,7 @@
                         <span t-foreach="row.shades" t-as="shade" t-key="shade.key" t-att-class="row.shadeClass" t-att-style="shade.style" t-att-title="shade.title"/>
                         <t t-foreach="row.bars" t-as="bar" t-key="bar.key">
                             <button t-if="bar.own" type="button" t-att-class="'o_plan_bar ' + bar.tone" t-att-style="bar.style" t-att-title="bar.title"
-                                t-att-draggable="bar.draggable ? 'true' : 'false'" t-on-dragstart="(event) => this.onDragStart(event, bar.testId)" t-on-dragend="() => this.onDragEnd()"
+                                t-att-draggable="bar.draggable ? 'true' : 'false'" t-on-dragstart="(event) => bar.pullable ? this.onPullStart(event, bar) : this.onDragStart(event, bar.testId)" t-on-dragend="() => this.onDragEnd()"
                                 t-on-click="() => this.select('booking', bar.id)">
                                 <i t-if="bar.tone.includes('o_plan_bar_pinned')" class="oi" data-icon="push_pin" aria-label="Pinned"/>
                                 <span class="text-truncate" t-out="bar.label"/>

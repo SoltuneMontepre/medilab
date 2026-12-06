@@ -267,6 +267,7 @@ Acceptance criteria:
 - Assigning the suggested testers assigns only the tests kept in the preview and names each skipped because its suggestion changed or it got a tester meanwhile.
 - A test without a slot before its due date shows it, with outsourcing among its ways out when it has a subcontracted way of testing.
 - A test whose sample the department has not received shows as waiting for its sample and cannot be dragged.
+- A scheduled booking or run cannot be dragged by the head; only the Lab Head [pulls it earlier](lab-head.md#9-pulling-a-run-earlier-us-lh13).
 
 ## III. Related documents
 

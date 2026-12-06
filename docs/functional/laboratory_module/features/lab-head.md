@@ -17,6 +17,7 @@ The lab head configures parameter authorizations, reviews laboratory-wide testin
 - **US-LH10** As a lab head, I want one live board of the whole laboratory, with each department's load today, so that I see where the laboratory needs help.
 - **US-LH11** As a lab head, I want every machine's live status, the laboratory's workload on one timeline and each plan revision's moves before and after, so that I balance the machines and approve moves knowing what they change.
 - **US-LH12** As a lab head, I want to plan any department's queue on its planning board, and route a test no department tests, so that its work is assigned and scheduled when its head of department is away and no test waits unseen.
+- **US-LH13** As a lab head, I want to drag a later scheduled booking, or a whole shared run, into the time a measurement finished early freed on the planning board, so that the laboratory completes more sample tests the same day.
 
 ## II. Feature details
 
@@ -168,6 +169,24 @@ Acceptance criteria:
 
 - Choosing another department shows its queue, machines and testers only.
 - A routed test goes to the department of the chosen way and is queued there once that department receives the sample; a head of department cannot route a test.
+
+### 9. Pulling a run earlier (US-LH13)
+
+Follows [Pulling a run earlier](../../../specs/scheduling.md#pulling-a-run-earlier).
+
+| Rule | Description |
+| --- | --- |
+| Freed time | A booking finished before the end of its slot frees its machine, and, once no booking of its run still runs, the rest of its room reservations; the board draws it until it finished. |
+| Dragging | The Lab Head drags a scheduled bar that has not started, one booking or a whole run, onto an earlier start on a machine linked to its method; while dragging, the board shows whether the slot is free, joins a run or why it is not. |
+| Moving | Dropping moves every booking of the run together, pinned, with its testers' calendar events, room reservations and reminders, recalculates the plan and tells each tester, or moves nothing. |
+
+Acceptance criteria:
+
+- Finishing a booking early records when it finished and frees the rest of its room reservations once no booking sharing its interval still runs.
+- The Lab Head drags a not-started scheduled booking or a whole shared run onto an earlier free slot on a linked machine; all its bookings move together and stay pinned.
+- A head of department and a tester cannot drag a scheduled booking or run, and their request to pull one is refused.
+- Dropping onto a machine that is not linked or out of use, a run without places, a time a tester of the run is busy or not working, or a time a room of its steps is booked is refused and moves nothing.
+- A moved run updates each tester's calendar event, room reservations and reminders, recalculates the plan and tells each tester.
 
 ## III. Related documents
 

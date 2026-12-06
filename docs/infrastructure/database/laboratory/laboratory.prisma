@@ -2170,7 +2170,9 @@ model MachineBooking {
   ends_at          DateTime?
   /// proposed, scheduled, in_progress, done or cancelled. Done once its result is submitted or its measurement is marked finished; its machine is available again once no booking sharing the interval is in progress.
   status           String     @db.VarChar
-  /// True when the head of department placed or moved the booking by hand; plan revisions never move it and report a conflict instead.
+  /// When the result was submitted or the measurement marked finished, which freed the machine; empty until the booking is done. Once no booking of its interval runs, the rooms of its steps are free from the latest such time.
+  finished_at      DateTime?
+  /// True when the head of department placed or moved the booking by hand, or the Lab Head pulled it earlier; plan revisions never move it and report a conflict instead.
   is_pinned        Boolean    @default(false)
   /// overdue, awaiting_review, extended or unknown while the measurement runs past its end; empty otherwise.
   overrun_state    String?    @db.VarChar

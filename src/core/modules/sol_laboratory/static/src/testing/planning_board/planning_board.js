@@ -96,7 +96,10 @@ export class PlanningBoard extends Component {
       // A measurement past its end holds the machine only when its tester or head asked for it: until the end they
       // gave, or open-ended when they gave none. Otherwise the machine is free at the end of its slot.
       const estimated = parse(item.estimated_end);
-      item.holdAt = item.holds ? (estimated && estimated > item.endAt ? estimated : OPEN_END) : item.endAt;
+      // A measurement finished early frees its machine from when it finished.
+      item.finishedAt = parse(item.finished);
+      const freed = item.finishedAt && item.finishedAt < item.endAt ? item.finishedAt : item.endAt;
+      item.holdAt = item.holds ? (estimated && estimated > item.endAt ? estimated : OPEN_END) : freed;
     }
     for (const item of data.queue) {
       item.previousAt = parse(item.previous_start);
@@ -459,12 +462,17 @@ export class PlanningBoard extends Component {
       label = booking.holdAt === OPEN_END ? _t("Kept until it ends · %s", label) : _t("Kept until %(end)s · %(label)s", { end: this.dayTime(booking.holdAt), label });
     }
     const narrow = bar.end - bar.start < 6;
+    // The Lab Head moves a scheduled booking, or a whole run, that has not started to an earlier start on its machines.
+    const pullable =
+      this.data.is_lab_head && this.state.mode === "machines" && items.every((item) => item.status === "scheduled") && booking.startAt > this.now;
     return {
       key: `b${booking.id}`,
       own: true,
       id: booking.id,
       testId: booking.test_id,
-      draggable: booking.status === "proposed",
+      bookingIds: items.map((item) => item.id),
+      pullable,
+      draggable: booking.status === "proposed" || pullable,
       // A short bar shows the last part of the sample code; its title gives the rest.
       label: narrow && items.length === 1 && !booking.holds ? booking.code.split(".").pop() : label,
       title: [
@@ -472,6 +480,7 @@ export class PlanningBoard extends Component {
         booking.method,
         booking.machine,
         booking.status !== "proposed" ? _t("Booked by %s", booking.booked_by || _t("the plan")) : "",
+        booking.finishedAt ? _t("Finished at %s", this.dayTime(booking.finishedAt)) : "",
         ...items.map((item) => [`${item.code} · ${item.parameter}`, who(item)].filter(Boolean).join(" · ")),
       ]
         .filter(Boolean)
@@ -493,6 +502,10 @@ export class PlanningBoard extends Component {
 
   // Whether the row takes the dragged test: a machine linked to its method, or a tester authorized for its parameter.
   accepts(rowId) {
+    const run = this.state.drag && this.state.drag.run;
+    if (run) {
+      return this.state.mode === "machines" && String(rowId) in run.minutesByMachine;
+    }
     const test = this.state.drag && this.testOf(this.state.drag.testId);
     if (!test) {
       return false;
@@ -509,16 +522,32 @@ export class PlanningBoard extends Component {
       event.preventDefault();
       return;
     }
+    this.startDragging(event, String(testId), `${test.code} · ${test.parameter}`);
+    this.state.drag = { testId };
+  }
+
+  startDragging(event, data, label) {
     event.dataTransfer.effectAllowed = "move";
-    event.dataTransfer.setData("text/plain", String(testId));
+    event.dataTransfer.setData("text/plain", data);
     // A small chip follows the pointer instead of a faded copy of the card, so the rows stay readable.
     const chip = document.createElement("div");
     chip.className = "o_plan_drag_chip";
-    chip.textContent = `${test.code} · ${test.parameter}`;
+    chip.textContent = label;
     document.body.appendChild(chip);
     event.dataTransfer.setDragImage(chip, 12, 14);
     setTimeout(() => chip.remove());
-    this.state.drag = { testId };
+  }
+
+  // The Lab Head drags a scheduled bar: its booking, or every booking of its run, moves together.
+  onPullStart(event, bar) {
+    const items = this.data.bookings.filter((item) => bar.bookingIds.includes(item.id));
+    const first = items[0];
+    this.startDragging(event, bar.bookingIds.join(","), bar.label);
+    // The server's verdict on each slot the run was dragged over, so a slot is checked once.
+    this.verdicts = new Map();
+    this.state.drag = {
+      run: { bookingIds: bar.bookingIds, methodId: first.method_id, minutesByMachine: first.minutes_by_machine },
+    };
   }
 
   onDragEnd() {
@@ -602,7 +631,74 @@ export class PlanningBoard extends Component {
     return { start, end, tone, verdict, time: `${start.toFormat("ccc HH:mm")} – ${end.toFormat("HH:mm")}` };
   }
 
+  // Where a dragged run would start over the moment: at the start of a run of its method it can join there, otherwise at
+  // the moment, never before now.
+  pullStart(run, row, moment) {
+    const joined = this.data.bookings.find(
+      (item) =>
+        item.machine_id === row.id &&
+        item.method_id === run.methodId &&
+        item.status === "scheduled" &&
+        !run.bookingIds.includes(item.id) &&
+        item.startAt > this.now &&
+        moment >= item.startAt.minus({ minutes: SNAP_MINUTES }) &&
+        moment < item.endAt
+    );
+    const start = joined ? joined.startAt : moment;
+    if (start < this.now) {
+      return this.now.plus({ minutes: SNAP_MINUTES - (this.now.minute % SNAP_MINUTES) }).startOf("minute");
+    }
+    return start;
+  }
+
+  // Over a machine, the block the run would take there and the server's verdict on it: free, joining a run, or why not.
+  onPullOver(event, row) {
+    const run = this.state.drag.run;
+    if (!this.accepts(row.id)) {
+      return;
+    }
+    event.preventDefault();
+    const moment = this.scale.momentAt(this.shareOf(event));
+    const hover = this.state.hover;
+    if (hover && hover.rowId === row.id && +hover.moment === +moment) {
+      return;
+    }
+    const start = this.pullStart(run, row, moment);
+    const end = start.plus({ minutes: run.minutesByMachine[String(row.id)] });
+    const left = this.scale.position(start);
+    const key = `${row.id}|${+start}`;
+    const known = this.verdicts.get(key);
+    this.state.hover = {
+      rowId: row.id,
+      moment,
+      start,
+      key,
+      style: `left: ${left}%; width: ${Math.max(this.scale.position(end) - left, 0.8)}%`,
+      flip: left > 70,
+      time: `${start.toFormat("ccc HH:mm")} – ${end.toFormat("HH:mm")}`,
+      tone: known ? known.tone : "wait",
+      verdict: known ? known.verdict : _t("Checking…"),
+    };
+    if (!this.verdicts.has(key)) {
+      this.checkPull(key, run.bookingIds, row.id, start);
+    }
+  }
+
+  async checkPull(key, bookingIds, machineId, start) {
+    this.verdicts.set(key, null);
+    const result = await this.orm.silent.call(BOOKING_MODEL, "preview_pull_run", [bookingIds, machineId, serializeDateTime(start)]);
+    this.verdicts.set(key, result);
+    const hover = this.state.hover;
+    if (hover && hover.key === key) {
+      Object.assign(hover, result);
+    }
+  }
+
   onDragOver(event, row) {
+    if (this.state.drag && this.state.drag.run) {
+      this.onPullOver(event, row);
+      return;
+    }
     const test = this.state.drag && this.testOf(this.state.drag.testId);
     if (!test || !this.accepts(row.id)) {
       return;
@@ -640,6 +736,11 @@ export class PlanningBoard extends Component {
       return;
     }
     event.preventDefault();
+    if (drag.run) {
+      const start = hover && hover.rowId === row.id ? hover.start : this.pullStart(drag.run, row, this.scale.momentAt(this.shareOf(event)));
+      await this.pull(drag.run.bookingIds, row.id, start);
+      return;
+    }
     const test = this.testOf(drag.testId);
     const start = hover && hover.rowId === row.id ? hover.start : this.preview(test, row, this.scale.momentAt(this.shareOf(event))).start;
     const byMachine = this.state.mode === "machines";
@@ -655,6 +756,15 @@ export class PlanningBoard extends Component {
   async book(bookingId, slot = {}) {
     const action = await this.orm.call(PLANNING_MODEL, "action_book_slot", [bookingId], slot);
     await this.action.doAction(action, { onClose: () => this.load() });
+  }
+
+  // The server checks the slot again and moves every booking of the run, or none.
+  async pull(bookingIds, machineId, start) {
+    try {
+      await this.orm.call(BOOKING_MODEL, "action_pull_run", [bookingIds, machineId, serializeDateTime(start)]);
+    } finally {
+      await this.load();
+    }
   }
 
   async wayOut(test, way) {

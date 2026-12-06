@@ -63,6 +63,7 @@ from . import (
     test_draft_request_receipt_migration,
     test_due_date_check,
     test_duplicate_testing_task_migration,
+    test_early_pull,
     test_editing_service_health,
     test_editing_service_urls,
     test_feasibility_reason_groups,
