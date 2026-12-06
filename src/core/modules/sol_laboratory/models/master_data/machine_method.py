@@ -10,6 +10,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MACHINE,
     MODEL_MACHINE_BOOKING,
     MODEL_MACHINE_METHOD,
+    MODEL_PARAMETER_METHOD,
     MODEL_PERMISSION_MIXIN,
     MODEL_TESTING_METHOD,
 )
@@ -53,6 +54,17 @@ class MachineMethod(models.Model, MachineMethodBase):
         for link in self:
             link.display_name = f"{link.machine_id.code} – {link.method_id.code}"
 
+    # A machine linked to a method lets its ways be timed, which may complete their setup.
+    @api.model_create_multi
+    def create(self, vals_list):
+        links = super().create(vals_list)
+        links._close_completed_setup()
+        return links
+
+    def _close_completed_setup(self):
+        ways = self.env[MODEL_PARAMETER_METHOD].sudo().search([("method_id", "in", self.method_id.ids)])
+        ways._close_completed_setup()
+
     def write(self, vals):
         if "capacity" in vals and self.machine_id:
             # Booking placement writes the same rows, so a concurrent capacity change retries with a fresh snapshot.
@@ -63,7 +75,10 @@ class MachineMethod(models.Model, MachineMethodBase):
                     tuple(self.machine_id.ids),
                 )
             )
-        return super().write(vals)
+        result = super().write(vals)
+        if "method_id" in vals:
+            self._close_completed_setup()
+        return result
 
     @api.constrains("capacity")
     def _check_booked_capacity(self):

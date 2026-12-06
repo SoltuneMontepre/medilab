@@ -10,6 +10,11 @@ from odoo.addons.sol_laboratory.constants.feasibility import (
     ANSWER_NO,
     ANSWER_UNKNOWN,
     ANSWER_YES,
+    CAUSE_NO_DURATION,
+    CAUSE_NO_USABLE_MACHINE,
+    CAUSE_NOBODY_AUTHORIZED,
+    CAUSE_NOT_APPLICABLE,
+    CAUSE_SUBCONTRACTOR,
     PERFORM_REASONS,
     REASON_CANNOT_PERFORM_YET,
     REASON_DATE_PASSED,
@@ -63,21 +68,26 @@ class TestRequestFeasibility(models.Model, TestRequestFeasibilityBase):
         the samples arrive at start. The tests are placed as the plan would place them, after the work it holds
         before work of order_date, the expected return date the order will carry, answer_date when not given.
 
-        Returns can_perform and in_time, each yes, no or unknown with its reason group when not yes, the earliest date
-        the laboratory can return the results or False, the number of tests that print without the accreditation or
-        quality registration mark, and for each item its reason groups and slot. Nothing names a machine, a parameter,
-        a tester or a time."""
+        Returns can_perform and in_time, each yes, no or unknown with its reason group when not yes, the causes of
+        can_perform's reason group, the earliest date the laboratory can return the results or False, the number of
+        tests that print without the accreditation or quality registration mark, and for each item its reason groups
+        and slot. Nothing names a machine, a parameter, a tester or a time."""
         today = fields.Date.context_today(self)
         details = []
         perform = set()
+        causes = {}
         for key, way, sample_type in items:
-            reasons = [code for code, _message in way._unavailable_reasons(sample_type)]
+            unavailable = way._unavailable_reasons(sample_type)
+            reasons = [code for code, _cause, _message in unavailable]
             perform.update(reasons)
+            for code, cause, _message in unavailable:
+                causes.setdefault(code, {})[cause] = True
             details.append({"key": key, "way": way, "reasons": reasons, "slot": None})
         missing_turnaround = any(way.subcontractor_id and not way.sudo().turnaround_days for _key, way, _t in items)
         result = {
             "can_perform": ANSWER_YES,
             "can_perform_reason": False,
+            "can_perform_causes": [],
             "in_time": ANSWER_YES,
             "in_time_reason": False,
             "earliest_date": False,
@@ -85,9 +95,11 @@ class TestRequestFeasibility(models.Model, TestRequestFeasibilityBase):
             "items": details,
         }
         if perform:
+            reason = next(code for code in PERFORM_REASONS if code in perform)
             result.update(
                 can_perform=ANSWER_NO,
-                can_perform_reason=next(code for code in PERFORM_REASONS if code in perform),
+                can_perform_reason=reason,
+                can_perform_causes=list(causes[reason]),
                 in_time=ANSWER_UNKNOWN,
             )
             return result
@@ -164,6 +176,20 @@ class TestRequestFeasibility(models.Model, TestRequestFeasibilityBase):
             ),
         }
         return texts.get(code, False)
+
+    @api.model
+    def _feasibility_cause_text(self, cause):
+        """What Sales sees for a cause of Can be performed: what exactly is missing, never a machine, a parameter or a
+        tester."""
+        _ = self.env._
+        texts = {
+            CAUSE_NOT_APPLICABLE: _("A way of testing on the order does not apply to its sample type."),
+            CAUSE_NOBODY_AUTHORIZED: _("Nobody in the testing department is authorized for a test of the order yet."),
+            CAUSE_NO_DURATION: _("A test of the order has no testing time set yet, so it cannot be scheduled."),
+            CAUSE_NO_USABLE_MACHINE: _("No machine for a test of the order is in use with a valid calibration."),
+            CAUSE_SUBCONTRACTOR: _("The subcontractor of a test is archived or its accreditation has expired."),
+        }
+        return texts.get(cause, False)
 
     @api.model
     def _earliest_simulated_return(self, simulated):

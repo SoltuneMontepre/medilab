@@ -22,6 +22,15 @@
         <field name="document_model">medilab.sample.test</field>
         <field name="action">test</field>
     </record>
+    <record id="task_type_way_setup" model="medilab.task.type">
+        <field name="code">way_setup</field>
+        <field name="name">Way of testing setup</field>
+        <field name="trigger">way_setup_asked</field>
+        <field name="route">department</field>
+        <field name="document_model">medilab.parameter.method</field>
+        <field name="action">complete_setup</field>
+        <field name="deadline_hours">24</field>
+    </record>
     <record id="task_type_sample_retention" model="medilab.task.type">
         <field name="code">sample_retention</field>
         <field name="name">Sample retention</field>

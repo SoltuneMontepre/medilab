@@ -1,5 +1,5 @@
-// The priority request card under the order's name: the tone icon, the answer and the actions in one row, coloured
-// by the icon the answer shows.
+// The priority request and feasibility cards of the order: the tone icon, the answer and the actions in one row,
+// coloured by the icon the answer shows.
 .o_medilab_priority_card {
     display: flex;
     align-items: center;
@@ -83,6 +83,20 @@
     font-style: italic;
 }
 
+// What exactly keeps the laboratory from performing the order, one sentence a line, in place of its reason group.
+.o_medilab_feasibility_causes {
+    color: $ml-text;
+    font-size: $ml-font-size-sm;
+    white-space: pre-line;
+}
+
+// Who Sales waits for, once asked.
+.o_medilab_feasibility_waiting {
+    color: $ml-text-secondary;
+    font-size: $ml-font-size-sm;
+    font-style: italic;
+}
+
 .o_medilab_priority_card_actions {
     display: flex;
     flex: none;
@@ -148,13 +162,6 @@
     margin: 0;
     padding-top: 0;
     padding-bottom: 0;
-}
-
-.o_medilab_answer_reason {
-    color: $ml-text-muted;
-    font-size: $ml-font-size-sm;
-    font-weight: 400;
-    line-height: 1.4;
 }
 
 .o_medilab_priority_card_earliest {

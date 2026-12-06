@@ -17,6 +17,7 @@ from . import (
     parameter_method,
     parameter_method_feasibility,
     parameter_method_sample_type,
+    parameter_method_setup,
     portal_wizard_user,
     quality_registration,
     regulation,
