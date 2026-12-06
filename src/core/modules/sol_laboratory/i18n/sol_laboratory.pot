@@ -2836,6 +2836,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
 msgid "All"
 msgstr ""
 
@@ -19829,6 +19830,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_settings
 #: model:ir.ui.menu,name:sol_laboratory.menu_settings
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_settings
 msgid "Settings"
 msgstr ""
 
@@ -20195,6 +20197,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_content__size
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size_display
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size_display
 msgid "Size"
 msgstr ""
 
@@ -23602,6 +23606,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
 msgid "Unread"
 msgstr ""
 
@@ -25329,9 +25334,73 @@ msgid "Rejecting this result keeps it on record and reopens testing."
 msgstr ""
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size_display
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size_display
-msgid "Size"
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+msgid "<i class=\"oi me-1\" data-icon=\"done_all\" aria-hidden=\"true\"/>Mark all as read"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_settings
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"lock\" aria-hidden=\"true\"/>Connection "
+"&amp; Security"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"settings\" aria-"
+"hidden=\"true\"/>Notification settings"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
+msgid "<span class=\"d-sm-none\">Email</span>"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
+msgid "<span class=\"d-sm-none\">In the portal</span>"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
+msgid "<span class=\"fw-semibold\">Notifications</span>"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+msgid "<span class=\"visually-hidden\">Unread</span>"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_settings
+msgid "Connection &amp; Security"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_settings
+msgid "Manage your password and account security."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+msgid "Notification filters"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
+msgid "Notification settings"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+msgid "You have no unread notifications."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_test_reports
+msgid "<i class=\"oi me-1\" data-icon=\"download\" aria-hidden=\"true\"/>Download"
 msgstr ""
 
 #. module: sol_laboratory

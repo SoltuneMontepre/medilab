@@ -1,0 +1,42 @@
+// Bootstrap and Owl controls share these variables in both asset bundles.
+$input-btn-font-size: $ml-font-size-base;
+$input-btn-font-size-sm: $ml-font-size-sm;
+$input-btn-font-size-lg: $ml-font-size-md;
+$input-btn-line-height: $ml-line-height-control;
+$input-btn-padding-y: $ml-control-padding-y;
+$input-btn-padding-x: $ml-control-padding-x;
+$btn-font-weight: 500;
+$btn-border-radius: $ml-radius;
+$btn-border-radius-sm: $ml-radius-sm;
+$btn-border-radius-lg: $ml-radius;
+
+$input-bg: $ml-surface;
+$input-color: $ml-text;
+$input-border-color: $ml-border-control;
+$input-border-radius: $ml-radius;
+$input-border-radius-sm: $ml-radius-sm;
+$input-border-radius-lg: $ml-radius;
+$input-placeholder-color: $ml-text-muted;
+$input-disabled-bg: $ml-bg;
+$input-disabled-color: $ml-text-muted;
+$input-focus-border-color: $ml-primary;
+$input-focus-box-shadow: inset 0 0 0 1px $ml-primary;
+$form-select-focus-box-shadow: $input-focus-box-shadow;
+$form-check-input-border: 1px solid $ml-border-control;
+$form-check-input-checked-bg-color: $ml-primary;
+$form-check-input-checked-border-color: $ml-primary;
+
+$dropdown-bg: $ml-surface;
+$dropdown-color: $ml-text;
+$dropdown-border-color: $ml-border;
+$dropdown-border-radius: $ml-radius;
+$dropdown-box-shadow: $ml-shadow;
+$dropdown-padding-y: $ml-menu-padding;
+$dropdown-item-padding-y: $ml-menu-item-padding-y;
+$dropdown-item-padding-x: $ml-menu-item-padding-x;
+$dropdown-link-color: $ml-text;
+$dropdown-link-hover-color: $ml-text;
+$dropdown-link-hover-bg: $ml-primary-light;
+$dropdown-link-active-color: $ml-text;
+$dropdown-link-active-bg: $ml-primary-light;
+$dropdown-link-disabled-color: $ml-text-muted;

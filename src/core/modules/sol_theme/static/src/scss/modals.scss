@@ -17,10 +17,6 @@
         }
     }
 
-    .modal-body {
-        padding-top: 1rem !important;
-    }
-
     .modal-footer {
         border-top: 1px solid $ml-border;
         background: $ml-surface;
@@ -32,6 +28,17 @@
 .o_technical_modal {
     .modal-content {
         border-radius: $ml-radius-lg;
+    }
+}
+
+@include media-breakpoint-up(lg) {
+    .modal-dialog:has(.o_form_view .o_notebook) {
+        width: calc(100% - 3rem);
+        max-width: 80rem;
+    }
+
+    .modal .o-mail-ChatterPanel:not(.o-isCollapsed) {
+        max-width: 28rem;
     }
 }
 

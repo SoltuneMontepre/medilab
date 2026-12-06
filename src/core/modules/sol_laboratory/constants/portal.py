@@ -14,3 +14,5 @@ DISPATCHES_PAGE = "/my/dispatches"
 TEST_REPORTS_PAGE = "/my/test-reports"
 # The list of the portal user's notices; a notice's page is below it.
 NOTIFICATIONS_PAGE = "/my/notifications"
+# The portal user's language, security links and notification preferences.
+SETTINGS_PAGE = "/my/settings"

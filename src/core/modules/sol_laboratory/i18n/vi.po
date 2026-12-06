@@ -1039,6 +1039,7 @@ msgstr "Tuổi"
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
 msgid "All"
 msgstr "Tất cả"
 
@@ -3379,6 +3380,7 @@ msgstr "Hiển thị báo cáo PDF mẫu hóa đơn"
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_legal_record_file_mixin__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
 
@@ -3412,6 +3414,10 @@ msgstr "Đã hủy mẫu"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_document_lock_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_report_template_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__document_file
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_legal_record_file_mixin__document_file
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_quality_registration__document_file
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__document_file
 msgid "Document"
 msgstr "Chứng từ"
 
@@ -4801,6 +4807,7 @@ msgstr "Hr trạng thái hiện diện"
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_legal_record_file_mixin__id
 msgid "ID"
 msgstr "ID"
 
@@ -9813,6 +9820,7 @@ msgstr "Đặt giá trị lớn hơn 0,0 để kích hoạt kiểm tra hạn m�
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_settings
 #: model:ir.ui.menu,name:sol_laboratory.menu_settings
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_settings
 msgid "Settings"
 msgstr "Cài Đặt"
 
@@ -9938,6 +9946,8 @@ msgstr "Loại mã đăng ký"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_content__size
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size_display
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size_display
 msgid "Size"
 msgstr "Kích thước"
 
@@ -24654,6 +24664,7 @@ msgstr "Thời điểm đọc trên cổng thông tin"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
 msgid "Unread"
 msgstr "Chưa đọc"
 
@@ -26025,10 +26036,89 @@ msgid "Rejecting this result keeps it on record and reopens testing."
 msgstr "Từ chối kết quả này sẽ giữ lại bản ghi và mở lại thử nghiệm."
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size_display
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size_display
-msgid "Size"
-msgstr "Kích thước"
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_kanban
+msgid ""
+"<i class=\"oi\" data-icon=\"event\" aria-hidden=\"true\"/>\n"
+"                            <span>Next run</span>"
+msgstr ""
+"<i class=\"oi\" data-icon=\"event\" aria-hidden=\"true\"/>\n"
+"                            <span>Lượt chạy tiếp theo</span>"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+msgid "<i class=\"oi me-1\" data-icon=\"done_all\" aria-hidden=\"true\"/>Mark all as read"
+msgstr ""
+"<i class=\"oi me-1\" data-icon=\"done_all\" aria-hidden=\"true\"/>Đánh dấu "
+"tất cả đã đọc"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_settings
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"lock\" aria-hidden=\"true\"/>Connection "
+"&amp; Security"
+msgstr ""
+"<i class=\"oi me-1\" data-icon=\"lock\" aria-hidden=\"true\"/>Đăng nhập và "
+"bảo mật"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"settings\" aria-"
+"hidden=\"true\"/>Notification settings"
+msgstr ""
+"<i class=\"oi me-1\" data-icon=\"settings\" aria-hidden=\"true\"/>Cài đặt "
+"thông báo"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
+msgid "<span class=\"fw-semibold\">Notifications</span>"
+msgstr "<span class=\"fw-semibold\">Thông báo</span>"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+msgid "<span class=\"visually-hidden\">Unread</span>"
+msgstr "<span class=\"visually-hidden\">Chưa đọc</span>"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_settings
+msgid "Connection &amp; Security"
+msgstr "Đăng nhập và bảo mật"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_settings
+msgid "Manage your password and account security."
+msgstr "Quản lý mật khẩu và bảo mật tài khoản."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+msgid "Notification filters"
+msgstr "Bộ lọc thông báo"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
+msgid "Notification settings"
+msgstr "Cài đặt thông báo"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+msgid "You have no unread notifications."
+msgstr "Bạn đã đọc tất cả thông báo."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
+msgid "<span class=\"d-sm-none\">Email</span>"
+msgstr "<span class=\"d-sm-none\">Email</span>"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
+msgid "<span class=\"d-sm-none\">In the portal</span>"
+msgstr "<span class=\"d-sm-none\">Trên cổng thông tin</span>"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_test_reports
+msgid "<i class=\"oi me-1\" data-icon=\"download\" aria-hidden=\"true\"/>Download"
+msgstr "<i class=\"oi me-1\" data-icon=\"download\" aria-hidden=\"true\"/>Tải xuống"
 
 #. module: sol_laboratory
 #. odoo-python

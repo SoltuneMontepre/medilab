@@ -32,6 +32,7 @@ describe("Staff screens on phones and tablets", () => {
   });
 
   it("keeps a fitting tablet table and adapts when its viewport narrows", () => {
+    cy.signInAs("administrator");
     cy.viewport(768, 1024);
     cy.visit("/odoo/task-types");
     cy.get(".o_list_table thead").should("be.visible");

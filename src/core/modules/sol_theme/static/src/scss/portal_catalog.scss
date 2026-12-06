@@ -1,0 +1,66 @@
+.o_medilab_page_heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+
+    h1 { font-size: 1.75rem; }
+}
+
+.o_medilab_catalog_search {
+    padding: 1.25rem;
+    margin-bottom: 2rem;
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius-lg;
+    background: $ml-surface;
+    box-shadow: $ml-shadow-sm;
+
+    > .d-flex > .btn { flex-shrink: 0; display: inline-flex; align-items: center; white-space: nowrap; }
+    .input-group-text { background: $ml-surface; }
+}
+
+.o_medilab_section_count {
+    margin-left: 0.5rem;
+    color: $ml-text-muted;
+    font-size: $ml-font-size-base;
+    font-weight: 400;
+}
+
+.o_medilab_package_card {
+    border-color: $ml-border;
+    box-shadow: $ml-shadow-sm;
+    .card-body { padding: 1.25rem; }
+    h3 { line-height: $ml-line-height-body; font-size: $ml-font-size-md; }
+    .badge { white-space: normal; text-align: start; line-height: $ml-line-height-body; }
+    form { border-top: 1px solid $ml-border; margin-top: auto !important; padding-top: 1rem !important; }
+}
+
+.o_medilab_catalog_page {
+    .o_medilab_quantity { width: 7rem; flex: 0 0 7rem; }
+    .o_medilab_quantity .form-control { min-width: 0; padding-inline: 0.125rem; }
+    .o_medilab_quantity input::-webkit-inner-spin-button { appearance: none; }
+    .o_medilab_quantity input { -moz-appearance: textfield; }
+}
+
+.o_medilab_catalog_group {
+    border-color: $ml-border;
+    overflow: hidden;
+    .card-header { padding: 0.875rem 1rem; background: $ml-bg !important; }
+    .list-group-item { padding: 0.875rem 1rem; }
+    .list-group-item:hover { background: rgba($ml-bg, 0.5); }
+    h3 { line-height: $ml-line-height-body; }
+}
+
+.o_medilab_empty_state {
+    padding: 3rem 1rem;
+    text-align: center;
+    color: $ml-text-muted;
+    > .oi { font-size: 2rem; margin-bottom: 1rem; }
+}
+
+@include media-breakpoint-down(sm) {
+    .o_medilab_catalog_search { padding: 1rem; }
+    .o_medilab_page_heading h1 { font-size: 1.5rem; }
+}
