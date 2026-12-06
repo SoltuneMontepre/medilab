@@ -55,11 +55,11 @@ class TestPackagingTypes(RequestCase):
     def test_the_receipt_form_asks_for_the_count_and_the_packaging_without_an_amount(self):
         arch = etree.fromstring(self.sample.get_view(view_type="form")["arch"])
 
-        receipt = arch.xpath(".//group[@string='Receipt']")[0]
+        receipt = arch.find(".//group[@string='Receipt']")
         self.assertEqual(
             [field.get("name") for field in receipt.iter("field")][:2], ["received_count", "packaging_type_id"]
         )
-        self.assertEqual(receipt.xpath(".//field[@name='packaging_type_id']/@required"), ["status == 'expected'"])
+        self.assertEqual(receipt.find(".//field[@name='packaging_type_id']").get("required"), "status == 'expected'")
         self.assertNotIn("received_quantity", self.env["medilab.sample"]._fields)
 
     def test_a_handover_line_needs_its_packaging_once_recorded_and_shows_the_expected_sampling(self):
