@@ -218,12 +218,14 @@ Follows [Preempting a booking](../../../specs/scheduling.md#preempting-a-booking
 | Rule | Description |
 | --- | --- |
 | Preempt Booking | On a scheduled booking that has not started, from its form or its details on the planning board, the Lab Head gives a reason and may name the higher-priority test the slot is for. The booking is cancelled at once, even when its test then misses its expected return date. |
+| Timeline | The dialog shows the machines the named test can use up to a day after its due date, with the bookings that can be preempted marked by priority; the Lab Head chooses one with a click and sees what it frees and whether that is before the test is due. |
 | Checks | A running, done, proposed or cancelled booking, a missing reason, or a booking whose test is not of a lower priority class than the named test is refused. |
 | What follows | Only the booking is cancelled: its test and order stay open. Its machine, tester and rooms are freed, the plans are recalculated so the waiting urgent work takes the slot, the displaced test is placed again or flagged at risk, and its tester is told. Sales sees on the order how many tests were displaced and the earliest return date, and agrees a later date with the customer. |
 
 Acceptance criteria:
 
 - Only the Lab Head sees and confirms Preempt Booking; a head of department, a tester and Sales are refused.
+- The dialog shows the bookings that can be preempted for the named test on their machines' timeline, chooses one with a click, and warns when it starts after the test is due.
 - Preempting without a reason, a running booking, or a booking of an equal or higher priority than the named test is refused.
 - Preempting cancels only the booking, frees its machine, tester and rooms, lets the urgent test take the slot, even when it already holds a later one, and tells the displaced tester.
 - When the displaced test can no longer finish by its internal due date, its order shows how many tests were displaced and the earliest return date, and tells its salesperson, without a machine, tester, parameter or time of day.

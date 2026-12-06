@@ -178,6 +178,7 @@
             "sol_laboratory/static/src/testing/planning_board/*",
             "sol_laboratory/static/src/testing/schedule_diff/*",
             "sol_laboratory/static/src/testing/booking_preview/*",
+            "sol_laboratory/static/src/testing/preempt_preview/*",
             "sol_laboratory/static/src/system/my_signature/*",
         ],
     },

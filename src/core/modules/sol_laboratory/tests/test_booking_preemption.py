@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 from freezegun import freeze_time
 
+from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
@@ -127,6 +128,33 @@ class TestBookingPreemption(PlanRevisionCase):
         self.assertNotIn(self.x, wizard.allowed_booking_ids)
         self.assertIn(self.x_test, wizard.allowed_test_ids)
         self.assertNotIn(self.y_test, wizard.allowed_test_ids)
+
+    def test_the_dialog_shows_the_bookings_to_preempt_on_their_machine(self):
+        dialog = self.env[MODEL_MACHINE_BOOKING_PREEMPT]
+        with self.assertRaises(AccessError):
+            dialog.with_user(self.head.user_id).get_preview(False, self.x_test.id)
+        dialog = dialog.with_user(self.lab_head.user_id)
+
+        preview = dialog.get_preview(False, self.x_test.id)
+
+        lane = next(lane for lane in preview["lanes"] if lane["id"] == self.z.machine_id.id)
+        items = {item["id"]: item for item in lane["items"]}
+        self.assertTrue(items[self.z.id]["candidate"] and items[self.y.id]["candidate"])
+        self.assertFalse(items[self.z.id]["chosen"])
+        self.assertEqual(preview["due"], fields.Datetime.to_string(self.x_test.due_date))
+        self.assertEqual(preview["tone"], "secondary")
+
+        preview = dialog.get_preview(self.z.id, self.x_test.id)
+
+        lane = next(lane for lane in preview["lanes"] if lane["id"] == self.z.machine_id.id)
+        self.assertTrue(next(item for item in lane["items"] if item["id"] == self.z.id)["chosen"])
+        self.assertEqual(preview["tone"], "success")
+        self.assertIn(self.z_test.display_name, preview["message"])
+
+        self.x_test.write({"due_date": self.y.starts_at})
+
+        self.assertEqual(dialog.get_preview(self.y.id, self.x_test.id)["tone"], "warning")
+        self.assertEqual(self.z.status, "scheduled", "The preview writes nothing")
 
     def test_preempting_cancels_only_the_booking_and_urgent_work_takes_its_slot(self):
         event = self.z.calendar_event_id

@@ -15,6 +15,7 @@
                     <field name="priority_test_id" options="{'no_create': True}" />
                     <field name="reason" placeholder="Why the slot goes to other work" />
                 </group>
+                <widget name="preempt_preview" />
                 <footer>
                     <button name="action_confirm" type="object" string="Preempt Booking" class="btn-danger" />
                     <button special="cancel" string="Discard" />

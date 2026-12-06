@@ -21,6 +21,7 @@ from . import (
     machine_booking_placement,
     machine_booking_plan,
     machine_booking_preempt,
+    machine_booking_preempt_preview,
     machine_booking_preemption,
     machine_booking_proposal,
     machine_booking_pull,

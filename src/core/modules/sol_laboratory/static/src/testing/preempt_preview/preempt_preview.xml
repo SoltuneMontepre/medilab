@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="sol_laboratory.PreemptPreview">
+        <section class="o_booking_preview o_preempt_preview" aria-live="polite" t-att-aria-busy="this.state.loading ? 'true' : 'false'">
+            <t t-if="this.preview">
+                <div class="o_booking_preview_verdict" t-att-class="'border-' + this.preview.tone" t-out="this.preview.message"/>
+                <t t-if="this.preview.lanes.length">
+                    <div class="o_booking_preview_meta d-flex flex-wrap gap-3">
+                        <span t-if="this.dueLabel"><i class="oi me-1" data-icon="flag" aria-hidden="true"/><t t-out="this.dueLabel"/></span>
+                        <span><span class="o_preempt_preview_key o_preempt_preview_candidate o_preempt_preview_normal"/>Can be preempted</span>
+                        <span><span class="o_preempt_preview_key"/>Other bookings</span>
+                        <span t-if="this.preview.hidden">
+                            <t t-out="this.preview.hidden"/> later bookings not shown
+                        </span>
+                    </div>
+                    <div class="o_booking_preview_strip" t-att-style="this.stripStyle">
+                        <div class="o_booking_preview_row o_booking_preview_axis">
+                            <span class="o_booking_preview_name"/>
+                            <div class="o_booking_preview_lane">
+                                <span t-foreach="this.ticks" t-as="tick" t-key="tick.key" class="o_booking_preview_tick"
+                                      t-att-style="'left: ' + tick.left + '%'" t-out="tick.label"/>
+                            </div>
+                        </div>
+                        <div t-foreach="this.lanes" t-as="lane" t-key="lane.id" class="o_booking_preview_row">
+                            <span class="o_booking_preview_name" t-out="lane.name"/>
+                            <div class="o_booking_preview_lane" t-att-style="'height: ' + lane.height + 'px'">
+                                <span t-if="this.dueVisible" class="o_booking_preview_due" t-att-style="this.dueStyle()"/>
+                                <t t-foreach="lane.items" t-as="item" t-key="item.id">
+                                    <button t-if="item.candidate" type="button" t-att-class="this.itemClass(item)"
+                                            t-att-style="this.spanStyle(item)" t-att-title="this.itemTitle(item)"
+                                            t-att-aria-pressed="item.chosen ? 'true' : 'false'"
+                                            t-on-click="() => this.choose(item)">
+                                        <span class="text-truncate" t-out="item.label"/>
+                                    </button>
+                                    <span t-else="" t-att-class="this.itemClass(item)" t-att-style="this.spanStyle(item)"
+                                          t-att-title="this.itemTitle(item)">
+                                        <span class="text-truncate" t-out="item.label"/>
+                                    </span>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+            <div t-else="" class="o_booking_preview_verdict text-muted">Loading the schedule…</div>
+        </section>
+    </t>
+
+</templates>

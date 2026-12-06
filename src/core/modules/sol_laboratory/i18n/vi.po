@@ -3578,6 +3578,7 @@ msgstr "Hạn"
 #: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: code:addons/sol_laboratory/static/src/testing/preempt_preview/preempt_preview.js:0
 #: code:addons/sol_laboratory/static/src/testing/schedule_diff/schedule_diff.js:0
 msgid "Due %s"
 msgstr "Đến hạn %s"
@@ -3613,6 +3614,7 @@ msgstr "Hạn Vào Ngày Nghỉ"
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: code:addons/sol_laboratory/static/src/testing/preempt_preview/preempt_preview.js:0
 msgid "Due soon"
 msgstr "Sắp đến hạn"
 
@@ -13751,6 +13753,7 @@ msgstr "Ngưỡng khẩn (giờ)"
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+#: code:addons/sol_laboratory/static/src/testing/preempt_preview/preempt_preview.js:0
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_test__priority__urgent
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_search
 msgid "Urgent"
@@ -20267,6 +20270,7 @@ msgstr "Người đánh dấu khẩn"
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: code:addons/sol_laboratory/static/src/testing/preempt_preview/preempt_preview.js:0
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_test__priority__normal
 msgid "Normal"
 msgstr "Bình thường"
@@ -26438,3 +26442,66 @@ msgstr "Chỉ Trưởng phòng thí nghiệm mới dời lịch đặt máy ho�
 #: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
 msgid "The bookings moved together must share one run."
 msgstr "Các lịch đặt máy được dời cùng nhau phải thuộc cùng một lượt chạy."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preempt_preview.py:0
+msgid ""
+"%(frees)s It starts after %(test)s is due, so it does not help it meet its "
+"date."
+msgstr ""
+"%(frees)s Lịch này bắt đầu sau hạn của %(test)s nên không giúp chỉ tiêu kịp "
+"hạn."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preempt_preview.py:0
+msgid "Choose the test the slot is for, or a booking, to see the schedule."
+msgstr "Chọn chỉ tiêu được nhường lịch, hoặc một lịch đặt máy, để xem lịch."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preempt_preview.py:0
+msgid "Click a booking on the timeline to choose it."
+msgstr "Bấm vào một lịch đặt máy trên dòng thời gian để chọn."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preempt_preview.py:0
+msgid ""
+"Frees %(resources)s from %(start)s to %(end)s; %(test)s goes back to the "
+"plan."
+msgstr ""
+"Giải phóng %(resources)s từ %(start)s đến %(end)s; %(test)s trở lại kế hoạch."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preempt_preview.py:0
+msgid "No booking of lower priority uses a machine or tester %s can use."
+msgstr ""
+"Không có lịch đặt máy ưu tiên thấp hơn nào dùng máy hoặc thử nghiệm viên mà "
+"%s có thể dùng."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/preempt_preview/preempt_preview.xml:0
+msgid "Can be preempted"
+msgstr "Có thể nhường lịch"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/preempt_preview/preempt_preview.xml:0
+msgid "Loading the schedule…"
+msgstr "Đang tải lịch…"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/preempt_preview/preempt_preview.xml:0
+msgid "Other bookings"
+msgstr "Lịch đặt máy khác"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/preempt_preview/preempt_preview.xml:0
+msgid "later bookings not shown"
+msgstr "lịch đặt máy sau đó không hiển thị"
