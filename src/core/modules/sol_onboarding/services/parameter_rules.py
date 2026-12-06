@@ -9,9 +9,7 @@ VERB_EN = re.compile(
     r"|Quantification of|Test methods? (?:of|for)|Methods? (?:of|for)|Tests? for)\b\s*(?:the\s+)?",
     re.I,
 )
-VERB_VI = re.compile(
-    r"^(Xác định|Đo|Phát hiện|Định lượng nhanh|Định lượng|Phương pháp thử|Thử nghiệm|Thử)\b\s*", re.I
-)
+VERB_VI = re.compile(r"^(Xác định|Đo|Phát hiện|Định lượng nhanh|Định lượng|Phương pháp thử|Thử nghiệm|Thử)\b\s*", re.I)
 CONTENT_EN = re.compile(r"\bcontent\b", re.I)
 CONTENT_VI = re.compile(r"\bhàm lượng\b", re.I)
 # The technique a test name ends with, from its first word outside brackets to the end, such as "Petrifilm count plate

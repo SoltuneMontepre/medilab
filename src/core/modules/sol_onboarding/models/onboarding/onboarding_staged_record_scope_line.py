@@ -149,6 +149,7 @@ class OnboardingStagedRecordScopeLine(models.Model, OnboardingStagedRecordScopeL
                 "sample_type_ids": [Command.set(sample_type_ids.ids)],
             }
         )
+        self._accept_line_ways(parameter_ids, lab_method, sample_type_ids)
         self._mark_accepted(line)
 
     @api.model

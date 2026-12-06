@@ -38,7 +38,10 @@ class TestScopeLimit(BaseCase):
         segments = read_limit("Mg: 0,20 mg/L Ca: 0,20 mg/L")
         self.assertEqual([(s.label_en, s.value, s.unit) for s in segments], [("Mg", 0.2, "mg/L"), ("Ca", 0.2, "mg/L")])
         segments = read_limit("Benzen/benzene: 0,1 %wt Toluen/toluene: 0,5 %wt")
-        self.assertEqual([(s.label_vi, s.label_en, s.value) for s in segments], [("Benzen", "benzene", 0.1), ("Toluen", "toluene", 0.5)])
+        self.assertEqual(
+            [(s.label_vi, s.label_en, s.value) for s in segments],
+            [("Benzen", "benzene", 0.1), ("Toluen", "toluene", 0.5)],
+        )
 
     def test_a_sample_type_label_names_its_segment(self):
         segment = read_limit("Nước sạch/ Domestic water 0,30 mg/L")[0]

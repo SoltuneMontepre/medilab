@@ -192,7 +192,9 @@ class TestParameterRules(BaseCase):
 
     def test_labels_without_semicolons_name_the_parameters(self):
         self.assertEqual(
-            suggest_parameters("Xác định kim loại", "Determination of metals", "Zn: 15 mg/kg Cu: 12 mg/kg Fe: 15 mg/kg"),
+            suggest_parameters(
+                "Xác định kim loại", "Determination of metals", "Zn: 15 mg/kg Cu: 12 mg/kg Fe: 15 mg/kg"
+            ),
             [ParameterName("Zn", "Zn"), ParameterName("Cu", "Cu"), ParameterName("Fe", "Fe")],
         )
 

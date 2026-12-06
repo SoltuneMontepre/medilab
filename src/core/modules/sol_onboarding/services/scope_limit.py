@@ -128,7 +128,7 @@ def _number(text: str) -> float:
 
 
 def unit_key(text: str) -> str:
-    """The unit folded for comparing: compatibility forms, case, spaces and µ; oC and 0C are °C, and %wt is %."""
+    """The unit folded for comparing: compatibility forms, case, spaces and the micro sign; oC and 0C are °C, and %wt is %."""
     key = "".join(unicodedata.normalize("NFKC", text).lower().split()).replace("μ", "u")
     if key in ("oc", "0c"):
         return "°c"

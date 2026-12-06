@@ -567,7 +567,13 @@ class TestParameterAi(OnboardingCase):
     def test_an_answer_names_each_row(self):
         rows = [{"key": "a", "test_vi": "", "test_en": "pH", "limit": "", "rules": []}]
         answer = message(
-            [{"key": "a", "parameters": named(("pH", "Độ pH"), ("", "Nhiệt độ"), ("", "")), "reason": " Two  analytes "}]
+            [
+                {
+                    "key": "a",
+                    "parameters": named(("pH", "Độ pH"), ("", "Nhiệt độ"), ("", "")),
+                    "reason": " Two  analytes ",
+                }
+            ]
         )
 
         with patch(POST, return_value=answer):

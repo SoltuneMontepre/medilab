@@ -1,8 +1,15 @@
 from typing import TYPE_CHECKING
 
 from odoo import fields, models
+from odoo.exceptions import UserError
 
-from odoo.addons.sol_laboratory.constants.models import MODEL_MEASUREMENT_UNIT
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_MEASUREMENT_UNIT,
+    MODEL_PARAMETER_METHOD,
+    MODEL_PARAMETER_METHOD_SAMPLE_TYPE,
+    MODEL_TEST_PARAMETER,
+    MODEL_TESTING_METHOD,
+)
 from odoo.addons.sol_onboarding.constants.models import MODEL_ONBOARDING_STAGED_LIMIT, MODEL_ONBOARDING_STAGED_RECORD
 from odoo.addons.sol_onboarding.constants.onboarding import KIND_SAMPLE_TYPE, KIND_SCOPE_LINE
 from odoo.addons.sol_onboarding.services.scope_limit import LOD, LOQ, LimitSegment, read_limit, unit_key
@@ -105,3 +112,107 @@ class OnboardingStagedRecordLimits(models.Model, OnboardingStagedRecordLimitsBas
             if row.parameter_name.lower() not in names:
                 names.add(row.parameter_name.lower())
                 row.copy({"line_id": self.id})
+
+    def _in_house_way(self, parameter, method):
+        """The active way of testing a department of the laboratory tests the parameter with the method by."""
+        return self.env[MODEL_PARAMETER_METHOD].search(
+            [("parameter_id", "=", parameter.id), ("method_id", "=", method.id), ("subcontractor_id", "=", False)],
+            limit=1,
+        )
+
+    def _misses_department(self) -> bool:
+        """True when accepting the scope line creates a way of testing and the line has no department: a staged
+        method or parameter that is no Laboratory record yet, or a parameter not tested in-house by the method."""
+        self.ensure_one()
+        if self.department_id:
+            return False
+        method, _sample_type, parameters = self._line_needs()
+        if not method.record_id or not all(parameters.mapped("record_id")):
+            return True
+        lab_method = self.env[MODEL_TESTING_METHOD].browse(method.record_id)
+        lab_parameters = (
+            self.env[MODEL_TEST_PARAMETER].browse(parameters.mapped("record_id")) | self.extra_parameter_ids
+        )
+        return any(not self._in_house_way(parameter, lab_method) for parameter in lab_parameters)
+
+    def _misses_way_values(self) -> bool:
+        """True when a scope line misses the department, or a parameter misses its unit with the line having none."""
+        self.ensure_one()
+        rows = {row.parameter_name.lower(): row for row in self.limit_ids}
+        unitless = not self.unit_id and any(
+            not (rows.get(name_en.lower()) and rows[name_en.lower()].unit_id)
+            for name_en, _name_vi in self._line_parameter_names()
+        )
+        return unitless or self._misses_department()
+
+    def _parameter_rows(self, parameters) -> dict:
+        """The limit row of each Laboratory parameter of an accepted scope line, by the name it was staged or picked
+        with; a parameter without one is left out."""
+        rows = {row.parameter_name.lower(): row for row in self.limit_ids}
+        names = {
+            record.record_id: record._effective_values().get("name") or "" for record in self._live_parameter_records()
+        }
+        for parameter in self.extra_parameter_ids:
+            names.setdefault(parameter.id, parameter.with_context(lang="en_US").name)
+        return {
+            parameter: rows[names[parameter.id].lower()]
+            for parameter in parameters
+            if names.get(parameter.id, "").lower() in rows
+        }
+
+    def _accept_line_ways(self, parameters, method, sample_types) -> None:
+        """Give each Laboratory parameter of an accepted scope line its in-house way of testing by the method, created
+        in the line's department when it has none, and that way its applicability to each sample type, created with the
+        unit, LOD and LOQ of the parameter's limit row when it has none. The unit is the row's, else the line's. A new
+        applicability is the default when the parameter has none for the sample type."""
+        self.ensure_one()
+        rows = self._parameter_rows(parameters)
+        applicabilities = self.env[MODEL_PARAMETER_METHOD_SAMPLE_TYPE]
+        empty_row = self.env[MODEL_ONBOARDING_STAGED_LIMIT]
+        for parameter in parameters:
+            way = self._in_house_way(parameter, method)
+            if not way:
+                if not self.department_id:
+                    raise UserError(
+                        self.env._(
+                            "%(record)s needs these values first: %(values)s.",
+                            record=self._describe(),
+                            values=self._fields["department_id"]._description_string(self.env),
+                        )
+                    )
+                way = self.env[MODEL_PARAMETER_METHOD].create(
+                    {"parameter_id": parameter.id, "method_id": method.id, "department_id": self.department_id.id}
+                )
+            row = rows.get(parameter, empty_row)
+            for sample_type in sample_types:
+                if applicabilities.search_count(
+                    [("parameter_method_id", "=", way.id), ("sample_type_id", "=", sample_type.id)], limit=1
+                ):
+                    continue
+                unit = row.unit_id or self.unit_id
+                if not unit:
+                    raise UserError(
+                        self.env._(
+                            "Pick the unit of %(parameter)s on %(line)s.",
+                            parameter=parameter.name,
+                            line=self._describe(),
+                        )
+                    )
+                has_default = applicabilities.search_count(
+                    [
+                        ("parameter_id", "=", parameter.id),
+                        ("sample_type_id", "=", sample_type.id),
+                        ("is_default", "=", True),
+                    ],
+                    limit=1,
+                )
+                applicabilities.create(
+                    {
+                        "parameter_method_id": way.id,
+                        "sample_type_id": sample_type.id,
+                        "unit_id": unit.id,
+                        "lod": row.lod,
+                        "loq": row.loq,
+                        "is_default": not has_default,
+                    }
+                )
