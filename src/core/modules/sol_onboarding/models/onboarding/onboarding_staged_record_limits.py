@@ -89,14 +89,11 @@ class OnboardingStagedRecordLimits(models.Model, OnboardingStagedRecordLimitsBas
 
     def _limit_row(self, name_en, name_vi, segments, materials, units) -> dict:
         """The values of a parameter's limit row: the segments labelled with its name, then those for every parameter,
-        which are the ones for each compound, the ones labelled with the line's material, and a single unlabelled one."""
+        which are the ones for each compound, the ones labelled with the line's material, and a limit's only segment,
+        whatever its label, since the row gives it for this line."""
         names = {name_en.lower(), name_vi.lower()} - {""}
         own = [segment for segment in segments if _labels(segment) & names]
-        shared = [
-            segment
-            for segment in segments
-            if segment.each or _labels(segment) & materials or (len(segments) == 1 and not _labels(segment))
-        ]
+        shared = [segment for segment in segments if segment.each or _labels(segment) & materials or len(segments) == 1]
         row = {"line_id": self.id, "parameter_name": name_en, "unit_text": False, "lod": False, "loq": False}
         for segment in own + shared:
             row["unit_text"] = row["unit_text"] or segment.unit

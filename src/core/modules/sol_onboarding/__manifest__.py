@@ -1,6 +1,6 @@
 {
     "name": "Medilab - Onboarding",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.1.0",
     "summary": "Stage Laboratory master data collected from trusted public sources",
     "category": "Services/Laboratory",
     "icon": "/sol_onboarding/static/description/icon.svg",

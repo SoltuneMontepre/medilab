@@ -1,7 +1,9 @@
 from datetime import datetime
+from pathlib import Path
 
 from odoo.exceptions import AccessError
 from odoo.fields import Command
+from odoo.modules.module import load_script
 from odoo.tests import tagged
 
 from odoo.addons.sol_laboratory.constants.models import (
@@ -31,6 +33,7 @@ METHOD_KEY = "VILAS 9822: ZZ 9822-1"
 MATERIAL = "Domestic water"
 PARAMETERS = (("Magnesium", "Magie", "mg"), ("Calcium", "Canxi", "ca"))
 LABELLED = "Magie/Magnesium: 0,20 mg/L Canxi/Calcium: 0,30 mg/L"
+MIGRATIONS = Path(__file__).resolve().parents[1] / "migrations"
 
 
 @tagged("post_install", "-at_install")
@@ -106,6 +109,12 @@ class TestScopeLimits(OnboardingCase):
         rows = self.rows(self.stage("Nước thải/Waste water: 0,50 mg/L Nước sạch/Domestic water: 0,30 mg/L"))
         self.assertEqual([rows[name].loq for name in ("Magnesium", "Calcium")], [0.3, 0.3])
 
+    def test_a_single_value_goes_to_every_parameter_whatever_its_label(self):
+        rows = self.rows(self.stage("Thịt tươi (thịt gà, thịt heo) Raw meat (Chicken, pork) eLOD50: 1.3 CFU/25g"))
+        self.assertEqual(
+            [(rows[name].lod, rows[name].unit_text) for name in ("Magnesium", "Calcium")], [(1.3, "CFU/25g")] * 2
+        )
+
     def test_an_edited_row_is_kept_when_a_parameter_is_picked(self):
         line = self.stage(LABELLED)
         self.rows(line)["Magnesium"].loq = 0.25
@@ -141,3 +150,17 @@ class TestScopeLimits(OnboardingCase):
         self.assertTrue(row.parameter_name)
         with self.assertRaises(AccessError):
             row.loq = 1.0
+
+    def test_upgrading_gives_the_lines_to_review_their_rows(self):
+        line = self.stage(LABELLED)
+        self.env.flush_all()
+        self.env.cr.execute("DELETE FROM medilab_onboarding_staged_limit")
+        self.env.invalidate_all()
+
+        load_script(str(MIGRATIONS / "20.0.1.1.0" / "post-migrate.py"), "staged_limits_post").migrate(
+            self.env.cr, "20.0.1.0.0"
+        )
+        self.env.invalidate_all()
+
+        self.assertEqual(self.rows(line)["Calcium"].loq, 0.3)
+        self.assertEqual(len(line.limit_ids), 2)

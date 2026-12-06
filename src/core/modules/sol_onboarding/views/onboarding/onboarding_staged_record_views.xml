@@ -84,6 +84,8 @@
                 />
                 <field name="extra_parameter_ids" widget="many2many_tags" readonly="state != 'to_review'" />
                 <field name="extra_sample_type_ids" widget="many2many_tags" readonly="state != 'to_review'" />
+                <field name="unit_id" readonly="state != 'to_review'" options="{'no_create': True}" />
+                <field name="department_id" readonly="state != 'to_review'" options="{'no_create': True}" />
                 <field name="suggested_by" readonly="1" />
                 <field name="scope_line_complete" />
                 <field
@@ -182,7 +184,7 @@
                             />
                             <field
                                 name="department_id"
-                                invisible="kind != 'parameter_method'"
+                                invisible="kind not in ('parameter_method', 'scope_line')"
                                 readonly="state != 'to_review'"
                                 options="{'no_create': True}"
                             />
@@ -201,12 +203,25 @@
                             />
                             <field name="extra_parameter_ids" widget="many2many_tags" readonly="state != 'to_review'" />
                             <field name="extra_sample_type_ids" widget="many2many_tags" readonly="state != 'to_review'" />
+                            <field name="unit_id" readonly="state != 'to_review'" options="{'no_create': True}" />
                         </group>
                         <group>
                             <field name="suggested_by" readonly="1" />
                             <field name="suggestion_note" readonly="1" />
                             <field name="scope_line_complete" />
                         </group>
+                    </group>
+                    <group string="Limits" invisible="kind != 'scope_line'">
+                        <field name="limit_ids" nolabel="1" colspan="2" readonly="state != 'to_review'">
+                            <list editable="bottom" create="0" delete="0">
+                                <field name="parameter_name" readonly="1" />
+                                <field name="unit_text" readonly="1" />
+                                <field name="unit_id" options="{'no_create': True}" />
+                                <field name="lod" />
+                                <field name="loq" />
+                                <field name="edited" readonly="1" />
+                            </list>
+                        </field>
                     </group>
                     <group string="Changes" invisible="action != 'update'">
                         <field name="changes" nolabel="1" colspan="2" readonly="1" />
