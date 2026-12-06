@@ -86,6 +86,8 @@ class Task(models.Model, TaskBase):
         assigned_by_id = fields.Many2one(MODEL_PERSON, string="Assigned By", ondelete="restrict", readonly=True)
         # Why the task was last moved to another person or department.
         reassign_reason = fields.Text(readonly=True)
+        # Why the task was cancelled, such as a collection on which the customer handed nothing over.
+        cancel_reason = fields.Text(readonly=True, copy=False)
         # People who moved the task to another department; they still read it, but no longer change it.
         moved_out_by_ids = fields.Many2many(
             MODEL_PERSON, "medilab_task_moved_out_by_rel", "task_id", "person_id", readonly=True, copy=False

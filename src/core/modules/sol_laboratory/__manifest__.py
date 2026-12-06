@@ -106,6 +106,7 @@
         "views/system/overview_views.xml",
         "views/tasks/calendar_event_views.xml",
         "views/tasks/task_type_views.xml",
+        "views/tasks/collection_failure_views.xml",
         "views/tasks/task_reassign_views.xml",
         "views/tasks/task_views.xml",
         "views/tasks/task_laboratory_files_views.xml",

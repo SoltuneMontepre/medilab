@@ -49,10 +49,9 @@ class TestCollectionTripMigration(RequestCase):
         for task in (cls.signed_task, cls.unsigned_task):
             task.with_user(cls.staff.user_id).action_start()
         record = cls.signed_task._trip_record()
-        payload = {"physical_state": "liquid", "quantity": "2 L", "condition": "good"}
-        line = record.sample_ids.filtered(lambda row: row.sample_id == cls.sample)
-        command = Command.update(line.id, payload) if line else Command.create({"sample_id": cls.sample.id, **payload})
-        record.write({"sample_ids": [command]})
+        record.sample_ids.filtered(lambda line: line.sample_id == cls.sample).write(
+            {"physical_state": "liquid", "quantity": "2 L", "condition": "good"}
+        )
         sign_shown(record.with_user(cls.staff.user_id), SIGNATURE_PNG)
         # What finishing a collection left before its arrival was required.
         cls.env.cr.execute(

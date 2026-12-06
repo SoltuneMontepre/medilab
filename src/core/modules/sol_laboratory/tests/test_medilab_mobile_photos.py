@@ -11,7 +11,7 @@ from odoo.addons.sol_laboratory.constants.laboratory_files import (
     NOT_FOUND,
     PERMISSION_DENIED,
 )
-from odoo.addons.sol_laboratory.constants.medilab_mobile import TOO_LARGE
+from odoo.addons.sol_laboratory.constants.medilab_mobile import ACTION_REFUSED, TOO_LARGE
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_IR_ATTACHMENT,
     MODEL_LABORATORY_DEVICE,
@@ -71,10 +71,10 @@ class TestMedilabMobilePhotos(PhoneCalls, RequestCase):
 
     # Collection tasks
 
-    def test_staff_see_the_collection_task_with_its_time_place_and_sample_and_mark_it_done(self):
+    def test_staff_see_the_collection_task_with_its_time_place_and_sample_and_cannot_mark_it_done(self):
         task = self.answered(self.on_phone(self.staff, "GET", f"/tasks/{self.collection.id}"))
         listed = self.answered(self.on_phone(self.staff, "GET", "/tasks?list=open"))["tasks"]
-        done = self.answered(self.on_phone(self.staff, "POST", f"/tasks/{self.collection.id}/done"))
+        done = self.on_phone(self.staff, "POST", f"/tasks/{self.collection.id}/done")
 
         self.assertEqual(
             (task["planned_start"], task["planned_end"]), ("2026-12-01T02:00:00+00:00", "2026-12-01T03:00:00+00:00")
@@ -96,8 +96,9 @@ class TestMedilabMobilePhotos(PhoneCalls, RequestCase):
         )
         self.assertIsNone(task["handover_record_id"])
         self.assertEqual([each["location"] for each in listed if each["id"] == self.collection.id], [task["location"]])
-        self.assertTrue(task["actions"]["done"])
-        self.assertEqual((done["status"], self.collection.status), ("done", "done"))
+        self.assertFalse(task["actions"]["done"])
+        self.assertApiRefused(ACTION_REFUSED, done)
+        self.assertEqual(self.collection.status, "assigned")
 
     def test_a_collection_task_of_a_test_request_is_for_the_request_samples(self):
         self.collection.write({"document_model": self.request._name, "document_id": self.request.id})

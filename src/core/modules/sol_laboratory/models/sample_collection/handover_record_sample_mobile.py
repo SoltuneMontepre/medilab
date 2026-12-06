@@ -29,9 +29,9 @@ class HandoverRecordSampleMobile(models.Model, HandoverRecordSampleMobileBase):
             "actual_count": self.actual_count,
             "physical_state": states.get(self.physical_state or "", ""),
             "physical_state_code": self.physical_state or None,
-            "quantity": self.quantity,
+            "quantity": self.quantity or "",
             "excess_material": self.excess_material or "",
-            "condition": conditions.get(self.condition, ""),
-            "condition_code": self.condition,
+            "condition": conditions.get(self.condition or "", ""),
+            "condition_code": self.condition or None,
             "condition_note": self.condition_note or "",
         }
