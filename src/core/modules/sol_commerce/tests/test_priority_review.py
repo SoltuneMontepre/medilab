@@ -114,7 +114,10 @@ class TestPriorityReview(OrderCase):
         self.ask(order, IMPACT_SAFE)
 
         self.assertEqual(order.priority_next, "wait")
-        self.assertIn("the quotation can be sent once you accept or decline the request", order.priority_outcome)
+        self.assertIn(
+            "the quotation can be sent once you accept or decline the request",
+            assert_instance(order.priority_outcome, str),
+        )
 
     def test_a_risk_to_other_customers_needs_the_head_of_laboratory(self):
         order = self.priority_order()
