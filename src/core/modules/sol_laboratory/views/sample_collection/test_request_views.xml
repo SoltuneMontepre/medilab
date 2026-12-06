@@ -57,6 +57,7 @@
                     <field name="can_start_collection" invisible="1" />
                     <field name="can_open_trip_record" invisible="1" />
                     <field name="can_confirm_collection_arrival" invisible="1" />
+                    <field name="can_fail_collection" invisible="1" />
                     <!-- The actions of the collection task of the request that the current user claimed. -->
                     <button
                         name="action_start_collection"
@@ -87,6 +88,13 @@
                         string="Handover Record"
                         class="btn-secondary"
                         invisible="not can_open_trip_record"
+                    />
+                    <button
+                        name="action_open_collection_failure"
+                        type="object"
+                        string="Collection Failed"
+                        class="btn-danger"
+                        invisible="not can_fail_collection"
                     />
                     <button
                         name="action_print_labels"

@@ -111,7 +111,7 @@ class HandoverRecordDocument(models.Model, HandoverRecordBase):
                 "condition": _side_by_side(names.get(line.condition or "", "") for names in conditions),
                 "note": " ".join((line.condition_note or "").split()),
             }
-            for line in record.sample_ids
+            for line in record.sample_ids.filtered("condition")
         ]
         signature = bytes(record.signature_attachment_id.raw or b"") if record.signature_attachment_id else b""
         return {

@@ -241,11 +241,64 @@ describe("WF-02 Sample reception and handover", () => {
               expect(read.photo_ids).to.have.length(1);
             },
           );
-          // The last sample received finishes the collection task.
+          // The arrival ends the trip, whose task still opens the record the customer signed.
           cy.readRecord(task, ["status"]).its("status").should("eq", "done");
           cy.contains(".o_statusbar_buttons button", "Samples Arrived").should("not.exist");
+          onPhone(key, "GET", `/tasks/${task.id}`).its("body").should((done) => {
+            expect(done.actions.done, "Mark done").to.equal(false);
+            expect(done.handover_record_id).to.equal(recordId);
+            expect(done.handover_record_signed).to.equal(true);
+          });
         });
       });
+    });
+  });
+
+  it("TC-WF02-E9 ends a collection on which the customer hands nothing over as failed, and the salesperson starts another", () => {
+    orderCollectionTask().then(({ request, task }) => {
+      step("Sample delivery staff claim and start the collection");
+      callAs(STAFF, "medilab.task", "action_claim", [[task.id]]);
+      callAs(STAFF, "medilab.task", "action_start", [[task.id]]);
+      cy.signInAs("sample_delivery_staff");
+      cy.visit("/odoo/my-tasks");
+      search(task.name);
+      cy.contains(".o_data_row", task.name).click();
+      cy.get(".o_field_widget[name=code]").should("contain.text", request.code);
+      cy.contains(".o_statusbar_buttons button", "Mark Done").should("not.exist");
+
+      step("Nobody is at the site: staff record the failed collection with its reason");
+      cy.contains(".o_statusbar_buttons button", "Collection Failed").click();
+      cy.get(".modal .o_field_widget[name=reason] textarea").type("Không có ai ở nơi lấy mẫu");
+      cy.get(".modal button[name=action_confirm]").click();
+      cy.get(".modal").should("not.exist");
+      cy.contains(".o_statusbar_buttons button", "Collection Failed").should("not.exist");
+      cy.readRecord(task, ["status", "cancel_reason"]).should("include", {
+        status: "cancelled",
+        cancel_reason: "Không có ai ở nơi lấy mẫu",
+      });
+      for (const each of request.samples) {
+        cy.readRecord(each, ["status"]).its("status").should("eq", "expected");
+      }
+
+      step("The order shows the failed collection, its salesperson is told and starts another collection");
+      callAs(SALES, "sale.order", "search_read", [[["name", "=", task.order]]], { fields: ["collection_stage", "collection_failure_reason"] }).then(
+        ([order]) => {
+          expect(order).to.include({ collection_stage: "failed", collection_failure_reason: "Không có ai ở nơi lấy mẫu" });
+          callAs(SALES, "mail.message", "search_count", [
+            [
+              ["model", "=", "sale.order"],
+              ["res_id", "=", order.id],
+              ["subtype_id.code", "=", "collection.failed"],
+            ],
+          ]).should("eq", 1);
+          cy.signInAs("sales");
+          cy.openRecord({ model: "sale.order", id: order.id });
+          openTab("sample_collection");
+          cy.get(".o_field_widget[name=collection_failure_reason]").should("contain.text", "Không có ai ở nơi lấy mẫu");
+          callAs(SALES, "sale.order", "action_start_sample_collection", [[order.id]]);
+          cy.readRecord({ model: "sale.order", id: order.id }, ["collection_stage"]).its("collection_stage").should("eq", "waiting");
+        },
+      );
     });
   });
 

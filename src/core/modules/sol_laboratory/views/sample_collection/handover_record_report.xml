@@ -64,7 +64,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr t-foreach="record.sample_ids" t-as="line">
+                    <tr t-foreach="record.sample_ids.filtered('condition')" t-as="line">
                         <td class="medilab_center" t-out="line_index + 1" />
                         <td><span t-field="line.sample_id.code" /></td>
                         <td class="medilab_center">

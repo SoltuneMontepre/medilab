@@ -2501,10 +2501,10 @@ model HandoverRecordSample {
   missing_count  Int?
   /// solid, liquid, gas or semi_solid, as staff see the sample at the customer's site; empty when not recorded.
   physical_state String?   @db.VarChar
-  /// What the physical samples are handed over in.
-  packaging_type_id Int
-  /// good, unusable or insufficient, as handed over.
-  condition String         @db.VarChar
+  /// What the physical samples are handed over in; empty until staff record the sample at the site.
+  packaging_type_id Int?
+  /// good, unusable or insufficient, as handed over; empty until staff record the sample at the site, and a line left empty leaves the record when the customer signs it.
+  condition String?        @db.VarChar
   /// What was wrong with the sample when handed over.
   condition_note String?   @db.Text
   /// The handover record.
@@ -2512,7 +2512,7 @@ model HandoverRecordSample {
   /// The sample handed over.
   sample    Sample         @relation(fields: [sample_id], references: [id], onDelete: Restrict)
   /// What the physical samples are handed over in.
-  packaging_type PackagingType @relation(fields: [packaging_type_id], references: [id], onDelete: Restrict)
+  packaging_type PackagingType? @relation(fields: [packaging_type_id], references: [id], onDelete: Restrict)
 
   @@unique([record_id, sample_id])
   @@index([sample_id])

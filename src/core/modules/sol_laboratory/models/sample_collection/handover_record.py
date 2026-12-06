@@ -194,8 +194,11 @@ class HandoverRecord(models.Model, HandoverRecordBase):
         self.ensure_one()
         if self.status != "draft":
             raise UserError(self.env._("A signed handover record cannot be changed. Create a new record instead."))
-        if not self.sample_ids:
+        recorded = self.sample_ids.filtered("condition")
+        if not recorded:
             raise UserError(self.env._("Add the samples to handover record %s before signing it.", self.code))
+        for line in recorded.filtered(lambda line: not (line.quantity or "").strip()):
+            raise UserError(self.env._("Record the amount of %s handed over before signing.", line.sample_id.code))
         self._check_signing_allowed()
         self.check_access("write")
         staff = self._check_staff_may_sign()
@@ -240,6 +243,9 @@ class HandoverRecord(models.Model, HandoverRecordBase):
             partners=partner,
             attachments=pdf_attachment,
         )
+        # A sample staff did not record at the site was not handed over: it leaves the record and waits for another
+        # collection. Deleting clears the whole cache, so it runs after the PDF and the notice have read the customer.
+        (self.sample_ids - recorded).sudo().unlink()
         now = fields.Datetime.now()
         self.sudo().write(
             {
@@ -251,9 +257,9 @@ class HandoverRecord(models.Model, HandoverRecordBase):
         )
         # A sample collected at the customer's site and recorded there as unusable or insufficient is settled now.
         self.env[MODEL_SAMPLE]._settle_at_site(self.sample_ids)
-        # Handing over the rest of a received sample handed over short ends its collection once signed.
-        if self.sample_ids.sample_id.sudo().filtered("received_at"):
-            self.request_id._finish_collections()
+        # A record that leaves nothing to bring back ends its collection once signed: it handed over the rest of a
+        # received sample handed over short, or every sample it lists was settled at the site.
+        self.request_id._finish_collections()
 
     def _files_locked(self):
         """True when a record's signature and PDF can no longer change."""

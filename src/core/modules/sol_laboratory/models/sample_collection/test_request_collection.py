@@ -46,6 +46,8 @@ class TestRequestCollection(models.Model, TestRequestCollectionBase):
         can_open_trip_record = fields.Boolean(compute="_compute_collection_trip_actions")
         # True when the current user may confirm that the request's collected samples arrived at the laboratory.
         can_confirm_collection_arrival = fields.Boolean(compute="_compute_collection_trip_actions")
+        # True when the current user may record that their started collection of the request failed.
+        can_fail_collection = fields.Boolean(compute="_compute_collection_trip_actions")
 
     def _collection_tasks_by_request(self, tasks):
         """Return matching sample collection tasks indexed by request id."""
@@ -95,8 +97,9 @@ class TestRequestCollection(models.Model, TestRequestCollectionBase):
         for request in self:
             task = request._my_collection_task()
             request.can_start_collection = task.can_start
-            request.can_open_trip_record = task.is_collection and task.status == "in_progress"
+            request.can_open_trip_record = task.status == "in_progress" and task.can_open_trip_record
             request.can_confirm_collection_arrival = task.can_confirm_arrival
+            request.can_fail_collection = task.can_fail_collection
 
     def _my_collection_task(self):
         """The open collection task of the request that the current user claimed, which the request's form offers the
@@ -132,6 +135,9 @@ class TestRequestCollection(models.Model, TestRequestCollectionBase):
 
     def action_open_collection_arrival(self):
         return self._collection_trip_task().action_open_arrival()
+
+    def action_open_collection_failure(self):
+        return self._collection_trip_task().action_open_collection_failure()
 
     @api.depends(
         "report_recipient_id.name",
