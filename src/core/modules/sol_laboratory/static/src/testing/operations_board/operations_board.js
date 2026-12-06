@@ -311,7 +311,8 @@ export class OperationsBoard extends Component {
         kind: "booking",
         id: booking.id,
         testId: booking.test_id,
-        time: booking.startAt ? booking.startAt.toFormat("HH:mm") : "",
+        // A running booking can start on another day, which its time then names.
+        time: booking.startAt ? this.dayTime(booking.startAt) : "",
         title: `${booking.code} · ${booking.parameter}`,
         detail: [booking.machine, booking.method].filter(Boolean).join(" · "),
         ...this.bookingState(booking),
