@@ -2,6 +2,7 @@ from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.fields import Command
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_HANDOVER_RECORD,
@@ -133,6 +134,7 @@ class TaskCollectionTrip(models.Model, TaskCollectionTripBase):
                         "request_id": request.id,
                         "handed_over_by_name": contact.name or request.customer_id.display_name,
                         "received_by_id": task.assignee_id.id,
+                        "sample_ids": [Command.create({"sample_id": sample.id}) for sample in samples],
                     }
                 )
         return result
