@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_testing_lookup_list" model="ir.ui.view">
+        <field name="name">medilab.parameter.method.sample.type.sales.lookup.list</field>
+        <field name="model">medilab.parameter.method.sample.type</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false">
+                <field name="sample_type_id" />
+                <field name="parameter_id" />
+                <field name="parameter_method_id" />
+                <field name="department_id" />
+                <field name="is_accredited" />
+                <field name="is_default" />
+                <field name="unit_id" />
+                <field name="lod" optional="hide" />
+                <field name="loq" optional="hide" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_medilab_testing_lookup_search" model="ir.ui.view">
+        <field name="name">medilab.parameter.method.sample.type.sales.lookup.search</field>
+        <field name="model">medilab.parameter.method.sample.type</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="sample_type_id" />
+                <field name="parameter_id" />
+                <field name="parameter_method_id" />
+                <field name="department_id" />
+                <filter name="accredited" string="Accredited" domain="[('is_accredited', '=', True)]" />
+                <filter name="default_way" string="Default" domain="[('is_default', '=', True)]" />
+                <separator />
+                <filter name="in_house" string="In-house" domain="[('department_id', '!=', False)]" />
+                <filter name="subcontracted" string="Subcontracted" domain="[('department_id', '=', False)]" />
+                <filter name="group_by_sample_type" string="Sample Type" context="{'group_by': 'sample_type_id'}" />
+                <filter name="group_by_parameter" string="Parameter" context="{'group_by': 'parameter_id'}" />
+                <filter name="group_by_department" string="Department" context="{'group_by': 'department_id'}" />
+            </search>
+        </field>
+    </record>
+
+    <record id="action_medilab_testing_lookup" model="ir.actions.act_window">
+        <field name="name">Testing Lookup</field>
+        <field name="res_model">medilab.parameter.method.sample.type</field>
+        <field name="path">testing-lookup</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[('way_active', '=', True)]</field>
+        <field name="search_view_id" ref="view_medilab_testing_lookup_search" />
+        <field name="view_ids" eval="[Command.clear(), Command.create({'view_mode': 'list', 'view_id': ref('view_medilab_testing_lookup_list')})]" />
+    </record>
+</odoo>

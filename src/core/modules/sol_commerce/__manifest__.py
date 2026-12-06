@@ -54,6 +54,7 @@
         "views/pricing/subcontract_cost_views.xml",
         "views/pricing/tax_views.xml",
         "views/pricing/test_parameter_views.xml",
+        "views/pricing/testing_lookup_views.xml",
         "views/orders/expected_sampling_templates.xml",
         "views/orders/order_template_views.xml",
         "views/orders/order_template_save_views.xml",

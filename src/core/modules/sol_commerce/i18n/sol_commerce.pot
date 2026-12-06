@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 10:43+0000\n"
-"PO-Revision-Date: 2026-12-06 10:43+0000\n"
+"POT-Creation-Date: 2026-12-06 10:48+0000\n"
+"PO-Revision-Date: 2026-12-06 10:48+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -1156,6 +1156,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__accredited
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_testing_lookup_search
 msgid "Accredited"
 msgstr ""
 
@@ -2035,8 +2036,6 @@ msgid "Cash Flow"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.actions.act_url,name:sol_commerce.action_medilab_web_catalog
-#: model:ir.ui.menu,name:sol_commerce.menu_web_catalog
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_navigation
 msgid "Catalog"
@@ -3002,6 +3001,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_list
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_testing_lookup_search
 msgid "Default"
 msgstr ""
 
@@ -3122,6 +3122,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__department_id
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_testing_lookup_search
 msgid "Department"
 msgstr ""
 
@@ -4006,6 +4007,11 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "In the portal"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_testing_lookup_search
+msgid "In-house"
 msgstr ""
 
 #. module: sol_commerce
@@ -5471,6 +5477,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_service_package_search
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_testing_lookup_search
 msgid "Parameter"
 msgstr ""
 
@@ -7254,6 +7261,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__sample_type_id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_sampling__sample_type_id
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__sample_type_id
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_testing_lookup_search
 msgid "Sample Type"
 msgstr ""
 
@@ -7720,6 +7728,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__subcontracted
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_testing_lookup_search
 msgid "Subcontracted"
 msgstr ""
 
@@ -7914,6 +7923,12 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__testing_fields
 msgid "Testing Fields"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.actions.act_window,name:sol_commerce.action_medilab_testing_lookup
+#: model:ir.ui.menu,name:sol_commerce.menu_testing_lookup
+msgid "Testing Lookup"
 msgstr ""
 
 #. module: sol_commerce

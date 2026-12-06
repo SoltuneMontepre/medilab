@@ -2041,8 +2041,6 @@ msgid "Cash Flow"
 msgstr "Dòng Tiền"
 
 #. module: sol_commerce
-#: model:ir.actions.act_url,name:sol_commerce.action_medilab_web_catalog
-#: model:ir.ui.menu,name:sol_commerce.menu_web_catalog
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_navigation
 msgid "Catalog"
@@ -9629,3 +9627,14 @@ msgstr "Đang chờ %s hoàn thiện thiết lập."
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__way_setup_waiting
 msgid "Way Setup Waiting"
 msgstr "Đang Chờ Thiết Lập Cách Thử"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_testing_lookup_search
+msgid "In-house"
+msgstr "Nội bộ"
+
+#. module: sol_commerce
+#: model:ir.actions.act_window,name:sol_commerce.action_medilab_testing_lookup
+#: model:ir.ui.menu,name:sol_commerce.menu_testing_lookup
+msgid "Testing Lookup"
+msgstr "Tra cứu thử nghiệm"
