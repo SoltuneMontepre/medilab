@@ -724,24 +724,6 @@
             </xpath>
             <xpath expr="//page[@name='order_lines']" position="after">
                 <page string="Request Details" name="request_details">
-                    <group>
-                        <group string="On the Report">
-                            <field name="report_party_name" string="Name" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="report_party_address" string="Address" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="report_party_vat" string="Tax ID" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="report_party_contact" string="Contact" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="report_party_phone" string="Phone" widget="phone" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="report_party_email" string="E-mail" widget="email" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                        </group>
-                        <group string="On the Invoice">
-                            <field name="invoice_party_name" string="Name" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="invoice_party_address" string="Address" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="invoice_party_vat" string="Tax ID" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="invoice_party_contact" string="Contact" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="invoice_party_phone" string="Phone" widget="phone" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="invoice_party_email" string="E-mail" widget="email" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                        </group>
-                    </group>
                     <group string="Customer Request">
                         <group>
                             <field name="requested_date" readonly="1" />
@@ -760,19 +742,24 @@
                             <field name="customer_note" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                         </group>
                     </group>
-                    <separator string="Samples" />
-                    <field name="sample_ids" readonly="order_status in ('confirmed', 'completed', 'cancelled')">
-                        <list editable="bottom" create="false" delete="false">
-                            <field name="sample_type_id" readonly="1" />
-                            <field name="tested_summary" />
-                            <field name="name_vi" />
-                            <field name="name_en" />
-                            <field name="amount_vi" />
-                            <field name="amount_en" />
-                            <field name="regulation_id" readonly="1" />
-                            <field name="retention" />
-                        </list>
-                    </field>
+                    <group class="mt-4">
+                        <group string="On the Report">
+                            <field name="report_party_name" string="Name" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="report_party_address" string="Address" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="report_party_vat" string="Tax ID" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="report_party_contact" string="Contact" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="report_party_phone" string="Phone" widget="phone" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="report_party_email" string="E-mail" widget="email" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                        </group>
+                        <group string="On the Invoice">
+                            <field name="invoice_party_name" string="Name" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="invoice_party_address" string="Address" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="invoice_party_vat" string="Tax ID" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="invoice_party_contact" string="Contact" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="invoice_party_phone" string="Phone" widget="phone" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="invoice_party_email" string="E-mail" widget="email" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                        </group>
+                    </group>
                 </page>
                 <page string="Sample Collection" name="sample_collection" invisible="not collection_stage">
                     <group>

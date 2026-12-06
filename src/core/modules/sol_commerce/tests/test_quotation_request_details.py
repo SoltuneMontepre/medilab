@@ -1,6 +1,5 @@
 from odoo.exceptions import UserError
 from odoo.tests import Form, tagged
-from odoo.tests.form import O2MProxy
 
 from .order_case import OrderCase
 from odoo.addons.sol_commerce.constants.models import MODEL_QUOTATION_SEND
@@ -76,19 +75,22 @@ class TestQuotationRequestDetails(OrderCase):
 
     def test_the_customer_request_and_samples_are_kept_in_both_languages(self):
         order = self.make_quotable_order()
+        sample = order.sample_ids
+        sample.write(
+            {
+                "name_vi": "Nuoc khoang La Vie 500 mL, lo 2411",
+                "name_en": "La Vie mineral water 500 mL, lot 2411",
+                "amount_vi": "2 chai",
+                "amount_en": "2 bottles",
+            }
+        )
         form = self.order_form(order)
-        with assert_instance(form.sample_ids, O2MProxy).edit(0) as sample:
-            sample.name_vi = "Nuoc khoang La Vie 500 mL, lo 2411"
-            sample.name_en = "La Vie mineral water 500 mL, lot 2411"
-            sample.amount_vi = "2 chai"
-            sample.amount_en = "2 bottles"
         form.purpose = "Product declaration"
         form.printed_copies = 2
         form.save()
 
         self.send_dialog(order).save().action_send()
 
-        sample = order.sample_ids
         sample.invalidate_recordset()
         self.assertEqual(sample.with_context(lang="vi_VN").customer_sample_name, "Nuoc khoang La Vie 500 mL, lo 2411")
         self.assertEqual(sample.with_context(lang="en_US").customer_sample_name, "La Vie mineral water 500 mL, lot 2411")
