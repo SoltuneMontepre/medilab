@@ -38,7 +38,7 @@ def seed_handover_signatures(env):
         pdf, _report_type = env["ir.actions.report"]._render_qweb_pdf(HANDOVER_RECORD_REPORT, record.ids)
         document = record.attachment_id
         if document:
-            document.raw = pdf
+            document.write({"raw": pdf, "mimetype": "application/pdf"})
         else:
             document = attachments.create(
                 {
