@@ -13,6 +13,8 @@ from .mobile_phones import push_token
 from odoo.addons.sol_laboratory.constants.jobs import JOB_RUN_CONTEXT
 from odoo.addons.sol_laboratory.constants.models import MODEL_RES_CONFIG_SETTINGS
 from odoo.addons.sol_laboratory.constants.notifications import (
+    BREVO_CUSTOM_HEADER,
+    BREVO_NOTIFICATION_TAG,
     BREVO_SMTP_HOST,
     BREVO_SMTP_PASSWORD,
     BREVO_SMTP_PORT,
@@ -175,6 +177,7 @@ class TestNotifications(TransactionCase):
         self.assertEqual(self.env["medilab.job.item"].search_count([("item_key", "=", f"mail:{mail.id}")]), 1)
 
     def test_a_mandatory_email_retries_temporary_failures_then_marks_a_bounce(self):
+        self.user.notification_type = "email"
         task = self._task()
         message = self.env["mail.message"].raise_event(
             EVENT_TEST_REPORT_ISSUED, task, "mandatory-email-retries", "Body", partners=self.user.partner_id
@@ -204,6 +207,33 @@ class TestNotifications(TransactionCase):
 
         self.assertTrue(self.user.partner_id.email_bounced)
         self.assertEqual(notification.notification_status, "bounce")
+
+    def test_a_failed_email_leaves_the_inbox_notice_delivered(self):
+        message = self.env["mail.message"].raise_event(
+            EVENT_TEST_REPORT_ISSUED, self._task(), "inbox-email-fails", "Body", partners=self.user.partner_id
+        )
+        notification = message.notification_ids.filtered(lambda item: item.res_partner_id == self.user.partner_id)
+        self.assertEqual(notification.notification_type, "inbox")
+        item = self.env["medilab.job.item"].search([("item_key", "=", f"mail:{notification.mail_mail_id.id}")], limit=1)
+        retry_count = self.env[MODEL_RES_CONFIG_SETTINGS]._get_parameter("mandatory_email_retry_count")
+
+        def temporary_failure(mail, **kwargs):
+            mail.write({"state": "exception", "failure_type": "mail_smtp", "failure_reason": "SMTP unavailable"})
+
+        with patch("odoo.addons.mail.models.mail_mail.MailMail.send", temporary_failure):
+            for _attempt in range(retry_count + 1):
+                item.job_id._handle_notifications_email(item)
+        notification._apply_brevo_event(
+            {
+                "event": "hard_bounce",
+                "email": self.user.email,
+                BREVO_CUSTOM_HEADER: f"{BREVO_NOTIFICATION_TAG}{notification.id}",
+            }
+        )
+
+        self.assertTrue(self.user.partner_id.email_bounced)
+        self.assertEqual(notification.notification_status, "sent")
+        self.assertFalse(notification._filtered_for_web_client())
 
     def test_correcting_a_bounced_address_requires_confirmation(self):
         partner = self.env["res.partner"].create({"name": "Bounced customer", "email": "old@example.com"})

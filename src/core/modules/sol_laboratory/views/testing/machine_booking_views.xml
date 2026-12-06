@@ -160,7 +160,9 @@
                             />
                             <field name="method_id" />
                             <field name="person_id" />
-                            <field name="booked_by_id" placeholder="The plan" />
+                            <field name="booked_by_id" invisible="not booked_by_id" />
+                            <label for="booked_by_id" invisible="booked_by_id or status in ('proposed', 'cancelled')" />
+                            <div invisible="booked_by_id or status in ('proposed', 'cancelled')">The plan</div>
                             <field name="task_id" />
                         </group>
                         <group>

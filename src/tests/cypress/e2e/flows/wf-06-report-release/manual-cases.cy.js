@@ -4,7 +4,7 @@ import { step } from "../../../support/steps";
 import { callAs, callRefused, portalPostAs, refAs } from "../../../support/odoo";
 import { orderAt } from "../wf-01-order-to-test-request/setup";
 import { shownDate } from "../wf-05-outsourced-testing/setup";
-import { ADMIN, BY_EMAIL, BY_POST, DELIVERY_START, HEAD, LAB_HEAD, REISSUED, REPORT, STAFF, assignToTester, claimPosting, deliveryStarter, draftReport, reportHtml, reviewPdf, startDelivery, testingTasks } from "./setup";
+import { ADMIN, BY_EMAIL, BY_POST, DELIVERY_START, HEAD, LAB_HEAD, REISSUED, REPORT, STAFF, assignToTester, claimPosting, deliveryStarter, draftReport, reportHtml, reviewPdf, reviewPdfDownload, startDelivery, testingTasks } from "./setup";
 
 const ACTIONS = ".o_form_view .o_statusbar_buttons";
 const TESTER = "demo.tester";
@@ -110,9 +110,7 @@ function signFromReportsToSign(report) {
   cy.signInAs("lab_head");
   openMenu(MENU.laboratory, MENU.results, MENUS.reportsToSign);
   openRow(report.code);
-  cy.window().then((win) => cy.stub(win, "open").as("open"));
-  cy.contains(`${ACTIONS} button:visible`, "Review PDF").click();
-  cy.get("@open").should("have.been.called");
+  reviewPdfDownload(report);
   cy.signRecord("action_request_sign", { confirm: true });
 }
 

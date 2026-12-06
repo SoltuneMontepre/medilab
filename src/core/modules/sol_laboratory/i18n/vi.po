@@ -6036,6 +6036,7 @@ msgstr "Kinh độ"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__machine_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__machine_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__machine_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__booked_machine_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__machine_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__machine_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_search
@@ -20822,8 +20823,8 @@ msgstr "Hãy giao %s cho một thử nghiệm viên trước khi phê duyệt l�
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_approval.py:0
-msgid "%(booking)s is approved: it starts at %(start)s."
-msgstr "%(booking)s đã được phê duyệt: bắt đầu lúc %(start)s."
+msgid "The booking of %(booking)s is approved: it starts at %(start)s."
+msgstr "Lịch đặt của %(booking)s đã được phê duyệt: bắt đầu lúc %(start)s."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -20840,8 +20841,8 @@ msgstr "Hãy giao %s cho một người trước khi phê duyệt lịch đặt.
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task_assignment_notice.py:0
-msgid "%(person)s assigned you %(task)s."
-msgstr "%(person)s đã giao cho bạn %(task)s."
+msgid "%(task)s was assigned to you."
+msgstr "%(task)s đã được giao cho bạn."
 
 #. module: sol_laboratory
 #: model:mail.message.subtype,description:sol_laboratory.event_task_assigned
@@ -24737,8 +24738,8 @@ msgstr "Bạn không có chuyến lấy mẫu nào của %s để thực hiện.
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task_assignment_notice.py:0
-msgid "%(person)s assigned you %(task)s. Reason: %(reason)s"
-msgstr "%(person)s đã giao cho bạn %(task)s. Lý do: %(reason)s"
+msgid "%(task)s was assigned to you. Reason: %(reason)s"
+msgstr "%(task)s đã được giao cho bạn. Lý do: %(reason)s"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form

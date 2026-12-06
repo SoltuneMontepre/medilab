@@ -95,6 +95,18 @@ class TestPlanningBoard(SchedulingCase):
         self.assertEqual((booking.status, booking.person_id), ("scheduled", self.tester))
         self.assertEqual(self.row(self.data(self.head), self.test)["stage"], "scheduled")
 
+    def test_the_task_shows_the_slot_and_machine_its_booking_reserved(self):
+        task = self.testing_task(self.test, self.tester)
+        booking = self.test.booking_ids.filtered(lambda item: item.status == "scheduled")
+
+        mine = task.with_user(self.tester.user_id)
+        self.assertEqual(
+            (mine.planned_start, mine.planned_end, mine.booked_machine_id),
+            (booking.starts_at, booking.ends_at, booking.machine_id),
+        )
+        self.assertTrue(mine.booked_machine_id)
+        self.assertFalse(mine.proposed_start)
+
     def test_a_slot_the_tester_cannot_reserve_stays_a_request_for_the_head(self):
         self.test.due_date = MONDAY + timedelta(hours=2, minutes=30)
         self.testing_task(self.test, self.tester)

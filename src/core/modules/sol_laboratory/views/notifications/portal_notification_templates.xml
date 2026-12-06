@@ -61,7 +61,7 @@
                         </span>
                     </a>
                 </t>
-                <div class="d-flex flex-wrap gap-2 border-top p-2">
+                <div class="d-flex flex-wrap gap-2 border-top p-2 o_medilab_notification_footer">
                     <form t-if="bell['count']" action="/my/notifications/read" method="post">
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                         <input type="hidden" name="redirect" t-att-value="request.httprequest.full_path.rstrip('?')" />

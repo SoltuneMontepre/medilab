@@ -50,7 +50,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_approval.py:0
-msgid "%(booking)s is approved: it starts at %(start)s."
+msgid "The booking of %(booking)s is approved: it starts at %(start)s."
 msgstr ""
 
 #. module: sol_laboratory
@@ -288,13 +288,13 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task_assignment_notice.py:0
-msgid "%(person)s assigned you %(task)s."
+msgid "%(task)s was assigned to you."
 msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task_assignment_notice.py:0
-msgid "%(person)s assigned you %(task)s. Reason: %(reason)s"
+msgid "%(task)s was assigned to you. Reason: %(reason)s"
 msgstr ""
 
 #. module: sol_laboratory
@@ -11693,6 +11693,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__machine_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__machine_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__machine_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__booked_machine_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__machine_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_book_machine__machine_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_search
