@@ -6,8 +6,8 @@ from odoo.addons.sol_onboarding.constants.onboarding import KIND_SCOPE_LINE, STA
 
 
 def migrate(cr, version):
-    """Read the limit of the scope lines staged before limits had rows."""
+    """Read the limit of the scope lines, and score the suggested matches, staged before both were kept."""
     env = api.Environment(cr, SUPERUSER_ID, {})
-    env[MODEL_ONBOARDING_STAGED_RECORD].search(
-        [("kind", "=", KIND_SCOPE_LINE), ("state", "=", STAGED_TO_REVIEW)]
-    )._rebuild_limits()
+    to_review = env[MODEL_ONBOARDING_STAGED_RECORD].search([("state", "=", STAGED_TO_REVIEW)])
+    to_review.filtered(lambda record: record.kind == KIND_SCOPE_LINE)._rebuild_limits()
+    to_review.filtered("match_suggested")._match()

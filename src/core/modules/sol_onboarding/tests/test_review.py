@@ -1,8 +1,10 @@
 from datetime import date, datetime
+from pathlib import Path
 
 from lxml import etree
 
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.modules.module import load_script
 from odoo.tests import tagged
 from odoo.tools.safe_eval import safe_eval
 
@@ -17,7 +19,12 @@ from odoo.addons.sol_onboarding.constants.models import (
     MODEL_ONBOARDING_SNAPSHOT,
     MODEL_ONBOARDING_STAGED_RECORD,
 )
-from odoo.addons.sol_onboarding.constants.onboarding import KIND_CERTIFICATE, KIND_SAMPLE_TYPE, KIND_TESTING_METHOD
+from odoo.addons.sol_onboarding.constants.onboarding import (
+    KIND_CERTIFICATE,
+    KIND_SAMPLE_TYPE,
+    KIND_SCOPE_LINE,
+    KIND_TESTING_METHOD,
+)
 from odoo.addons.sol_onboarding.models.onboarding.onboarding_staged_record_acceptance import LABORATORY_KEYS
 from odoo.addons.sol_onboarding.services.adapters.base import Fetched, StagedValues
 from odoo.addons.sol_onboarding.tests.onboarding_case import OnboardingCase
@@ -240,3 +247,93 @@ class TestReview(OnboardingCase):
         shown = {kind for kind in LABORATORY_KEYS if not safe_eval(code.get("invisible"), {"kind": kind})}
 
         self.assertEqual(shown, {kind for kind, keys in LABORATORY_KEYS.items() if "code" in keys})
+
+    def petrol(self, name="Petrol x"):
+        """A staged sample type whose name only suggests the Laboratory sample type Petrol."""
+        self.env[MODEL_SAMPLE_TYPE].search([("name", "=", "Petrol")]) or self.env[MODEL_SAMPLE_TYPE].create(
+            {"name": "Petrol"}
+        )
+        return self.sample(name)
+
+    def line_of(self, sample_type):
+        fetched = Fetched("https://lab.example/a", "html", b"<p>A</p>", datetime(2026, 10, 21, 8, 0, 0))
+        snapshot = self.env[MODEL_ONBOARDING_SNAPSHOT]._keep(self.collection_run, self.source, fetched)
+        values = {
+            "method_key": "",
+            "sample_type_key": sample_type.external_key,
+            "test_vi": "",
+            "test_name": "T",
+            "limit": "",
+        }
+        item = StagedValues(KIND_SCOPE_LINE, f"line {sample_type.external_key}", values, "vi_VN")
+        return self.records._stage(snapshot, [item])
+
+    def test_a_suggested_match_says_how_similar_it_is(self):
+        staged = self.petrol()
+
+        self.assertTrue(staged.match_suggested)
+        self.assertTrue(0 < staged.match_score < 1)
+        self.assertEqual(staged.match_note, f'{round(staged.match_score * 100)}% similar to "Petrol"')
+
+    def test_a_code_match_scores_one_and_says_nothing(self):
+        field = self.env[MODEL_TESTING_FIELD].create({"code": "ZZSCORE", "name": "Score field"})
+        self.env[MODEL_TESTING_METHOD].create({"field_id": field.id, "code": "TCVN 9991:2011", "name": "Score"})
+
+        staged = self.stage(KIND_TESTING_METHOD, code="TCVN 9991:2011", name="Score", field_key="x")
+
+        self.assertEqual((staged.match_score, staged.match_note, staged.match_suggested), (1.0, False, False))
+
+    def test_matches_are_confirmed_in_bulk(self):
+        staged = self.petrol() | self.petrol("Petrol yy")
+
+        staged.with_user(self.admin).action_confirm_matches()
+
+        self.assertEqual(staged.mapped("match_suggested"), [False, False])
+        self.assertTrue(all(staged.mapped("record_id")))
+
+    def test_matches_are_cleared_in_bulk(self):
+        staged = self.petrol() | self.petrol("Petrol yy")
+
+        staged.with_user(self.admin).action_clear_matches()
+
+        self.assertEqual(
+            [(record.match_suggested, record.record_id, record.action) for record in staged], [(False, 0, "create")] * 2
+        )
+
+    def test_scope_lines_confirm_and_clear_the_matches_of_their_needs(self):
+        confirmed, cleared = self.petrol(), self.petrol("Petrol yy")
+
+        self.line_of(confirmed).with_user(self.admin).action_confirm_matches()
+        self.line_of(cleared).with_user(self.admin).action_clear_matches()
+
+        self.assertEqual((confirmed.match_suggested, bool(confirmed.record_id)), (False, True))
+        self.assertEqual((cleared.match_suggested, cleared.record_id, cleared.action), (False, 0, "create"))
+
+    def test_records_not_to_review_keep_their_suggested_match(self):
+        staged = self.petrol()
+        staged.state = "rejected"
+
+        staged.with_user(self.admin).action_confirm_matches()
+
+        self.assertTrue(staged.match_suggested)
+
+    def test_without_the_edit_permission_matches_stay_suggested(self):
+        staged = self.petrol()
+
+        with self.assertRaises(AccessError):
+            staged.with_user(self.reader).action_confirm_matches()
+        with self.assertRaises(AccessError):
+            staged.with_user(self.reader).action_clear_matches()
+        self.assertTrue(staged.match_suggested)
+
+    def test_upgrading_scores_the_suggested_matches_staged_before(self):
+        staged = self.petrol()
+        staged.match_score = 0
+        self.env.flush_all()
+
+        script = Path(__file__).resolve().parents[1] / "migrations" / "20.0.1.1.0" / "post-migrate.py"
+        load_script(str(script), "staged_scores_post").migrate(self.env.cr, "20.0.1.0.0")
+        self.env.invalidate_all()
+
+        self.assertTrue(0 < staged.match_score < 1)
+        self.assertTrue(staged.match_suggested)

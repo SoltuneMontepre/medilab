@@ -23,6 +23,11 @@ msgid "%(record)s needs these values first: %(values)s."
 msgstr ""
 
 #. module: sol_onboarding
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_review.py:0
+msgid "%(score)s%% similar to \"%(name)s\""
+msgstr ""
+
+#. module: sol_onboarding
 #. odoo-python
 #: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_acceptance.py:0
 msgid "%s have suggested matches to confirm or clear"
@@ -244,6 +249,12 @@ msgid "Choose an organisation, a sector or a scope file to collect for."
 msgstr ""
 
 #. module: sol_onboarding
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_list
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_list
+msgid "Clear matches"
+msgstr ""
+
+#. module: sol_onboarding
 #. odoo-python
 #: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_review.py:0
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_accept__code
@@ -310,6 +321,12 @@ msgstr ""
 #. module: sol_onboarding
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
 msgid "Confirm match"
+msgstr ""
+
+#. module: sol_onboarding
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_list
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_list
+msgid "Confirm matches"
 msgstr ""
 
 #. module: sol_onboarding
@@ -639,6 +656,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__match_ref
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
 msgid "Match"
+msgstr ""
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__match_score
+msgid "Match Score"
 msgstr ""
 
 #. module: sol_onboarding
@@ -1368,6 +1390,11 @@ msgstr ""
 #. module: sol_onboarding
 #: model_terms:ir.actions.act_window,help:sol_onboarding.action_medilab_onboarding_run
 msgid "What the run finds waits under Staged Records until you accept it."
+msgstr ""
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__match_note
+msgid "Why Matched"
 msgstr ""
 
 #. module: sol_onboarding

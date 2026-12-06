@@ -205,6 +205,8 @@ model OnboardingStagedRecord {
   record_id        Int?
   /// True when the match is a name match the administrator has not confirmed.
   match_suggested  Boolean                  @default(false)
+  /// How similar the matched record's name is, from 0 to 1; 1 for a code or same-name match.
+  match_score      Float?
   /// Status: to_review, accepted, rejected or superseded.
   state            String                   @default("to_review") @db.VarChar
   /// Why the administrator rejected it.

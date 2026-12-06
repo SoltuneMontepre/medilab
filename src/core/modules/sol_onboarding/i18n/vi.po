@@ -24,6 +24,11 @@ msgid "%(record)s needs these values first: %(values)s."
 msgstr "%(record)s cần nhập trước các giá trị: %(values)s."
 
 #. module: sol_onboarding
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_review.py:0
+msgid "%(score)s%% similar to \"%(name)s\""
+msgstr "Giống \"%(name)s\" %(score)s%%"
+
+#. module: sol_onboarding
 #. odoo-python
 #: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_acceptance.py:0
 msgid "%s have suggested matches to confirm or clear"
@@ -245,6 +250,12 @@ msgid "Choose an organisation, a sector or a scope file to collect for."
 msgstr "Hãy chọn tổ chức, ngành hoặc tệp phạm vi công nhận cần thu thập."
 
 #. module: sol_onboarding
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_list
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_list
+msgid "Clear matches"
+msgstr "Bỏ khớp"
+
+#. module: sol_onboarding
 #. odoo-python
 #: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_review.py:0
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_accept__code
@@ -314,6 +325,12 @@ msgstr "Cài đặt cấu hình"
 #. module: sol_onboarding
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
 msgid "Confirm match"
+msgstr "Xác nhận khớp"
+
+#. module: sol_onboarding
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_list
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_list
+msgid "Confirm matches"
 msgstr "Xác nhận khớp"
 
 #. module: sol_onboarding
@@ -644,6 +661,11 @@ msgstr "Cần nhóm chính"
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
 msgid "Match"
 msgstr "Khớp với"
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__match_score
+msgid "Match Score"
+msgstr "Điểm khớp"
 
 #. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__line_material
@@ -1375,6 +1397,11 @@ msgstr "Cách Thử"
 #: model_terms:ir.actions.act_window,help:sol_onboarding.action_medilab_onboarding_run
 msgid "What the run finds waits under Staged Records until you accept it."
 msgstr "Những gì lượt thu thập tìm được sẽ chờ ở mục Bản ghi chờ duyệt cho đến khi bạn chấp nhận."
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__match_note
+msgid "Why Matched"
+msgstr "Lý do khớp"
 
 #. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__suggestion_note

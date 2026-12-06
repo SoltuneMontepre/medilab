@@ -18,6 +18,18 @@
                         string="Reject"
                         groups="sol_laboratory.group_permission_onboarding_staged_record_edit_all"
                     />
+                    <button
+                        name="action_confirm_matches"
+                        type="object"
+                        string="Confirm matches"
+                        groups="sol_laboratory.group_permission_onboarding_staged_record_edit_all"
+                    />
+                    <button
+                        name="action_clear_matches"
+                        type="object"
+                        string="Clear matches"
+                        groups="sol_laboratory.group_permission_onboarding_staged_record_edit_all"
+                    />
                 </header>
                 <field name="kind" />
                 <field name="external_key" />
@@ -32,6 +44,7 @@
                     decoration-muted="state == 'superseded'"
                 />
                 <field name="match_suggested" string="Suggested" />
+                <field name="match_note" optional="show" />
                 <field name="page_url" widget="url" />
                 <field name="error" />
             </list>
@@ -69,6 +82,18 @@
                         name="%(action_medilab_onboarding_reject)d"
                         type="action"
                         string="Reject"
+                        groups="sol_laboratory.group_permission_onboarding_staged_record_edit_all"
+                    />
+                    <button
+                        name="action_confirm_matches"
+                        type="object"
+                        string="Confirm matches"
+                        groups="sol_laboratory.group_permission_onboarding_staged_record_edit_all"
+                    />
+                    <button
+                        name="action_clear_matches"
+                        type="object"
+                        string="Clear matches"
                         groups="sol_laboratory.group_permission_onboarding_staged_record_edit_all"
                     />
                 </header>
@@ -231,6 +256,7 @@
                             <field name="action" readonly="1" />
                             <field name="match_ref" readonly="state != 'to_review'" />
                             <field name="match_suggested" invisible="1" />
+                            <field name="match_note" invisible="not match_note" />
                         </group>
                         <group invisible="not match_suggested or state != 'to_review'">
                             <button
