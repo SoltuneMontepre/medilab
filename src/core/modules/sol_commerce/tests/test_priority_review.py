@@ -109,6 +109,13 @@ class TestPriorityReview(OrderCase):
         self.assertEqual((order.priority_request, order.priority_approval_path), ("accepted", "lab_head_review"))
         self.assertEqual(order.priority_approved_by_id, self.lab_head)
 
+    def test_a_pending_review_tells_sales_that_the_quotation_waits_for_the_decision(self):
+        order = self.priority_order()
+        self.ask(order, IMPACT_SAFE)
+
+        self.assertEqual(order.priority_next, "wait")
+        self.assertIn("the quotation can be sent once you accept or decline the request", order.priority_outcome)
+
     def test_a_risk_to_other_customers_needs_the_head_of_laboratory(self):
         order = self.priority_order()
         review = self.ask(order, IMPACT_RISK)
