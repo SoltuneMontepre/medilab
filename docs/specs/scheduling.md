@@ -1,6 +1,6 @@
 # Scheduling
 
-Stories: US-T01, US-T02, US-T03, US-T19, US-T20, US-T21, US-T31, US-T32, US-T33, US-HD03, US-HD04, US-HD05, US-HD09, US-HD12, US-HD14, US-HD19, US-HD20, US-HD21, US-HD22, US-HD23, US-HD24, US-LH04, US-LH10, US-LH11, US-LH12, US-S26
+Stories: US-T01, US-T02, US-T03, US-T19, US-T20, US-T21, US-T31, US-T32, US-T33, US-HD03, US-HD04, US-HD05, US-HD09, US-HD12, US-HD14, US-HD19, US-HD20, US-HD21, US-HD22, US-HD23, US-HD24, US-LH04, US-LH10, US-LH11, US-LH12, US-LH16, US-LH17, US-AD42, US-S26
 
 ## Goal
 
@@ -62,7 +62,7 @@ The tester reschedules a missed booking, or the head does for the department: th
 
 ### Plan
 
-Each department has a proposed plan: the system places every received, not-started sample test of the department in a proposed booking with its required resources, and a sample test whose interrupted result the head assessed as needing a retest, by the method of the interrupted measurement. While its testing task is unassigned, a proposed booking has no tester: the plan checks that an authorized tester of the department is free, without naming one. The plan is recalculated when work arrives, a booking changes, a resource becomes unavailable, the Lab Head changes who may test a parameter or a customer date changes. Assigning a testing task sends the `task.assigned` notification to the tester, which claiming does not. Once the task is assigned or claimed, the plan reserves the slot it found by the due date, and the tester is notified. Scheduled bookings move only through an approved plan revision or push-back.
+Each department has a proposed plan: the system places every received, not-started sample test of the department in a proposed booking with its required resources, and a sample test whose interrupted result the head assessed as needing a retest, by the method of the interrupted measurement. While its testing task is unassigned, a proposed booking has no tester: the plan checks that an authorized tester of the department is free, without naming one. The plan is recalculated when work arrives, a booking changes, a resource becomes unavailable, a machine changes as [Machine changes](#machine-changes) says, the Lab Head changes who may test a parameter or a customer date changes. Assigning a testing task sends the `task.assigned` notification to the tester, which claiming does not. Once the task is assigned or claimed, the plan reserves the slot it found by the due date, and the tester is notified. Scheduled bookings move only through an approved plan revision or push-back.
 
 The plan places sample tests one at a time in priority order, each in the earliest interval where every required resource is free, so the same inputs always give the same plan and each placement can be explained. While a testing task is unassigned, its slot holds one authorized tester of the department tentatively: the plan tries the department's people authorized for the parameter, in a fixed order, and holds the one whose slot finishes earliest for the rest of the calculation, without naming them on the booking. Two unassigned tests therefore never count on one tester at the same time, and a test no authorized tester can take by its internal due date has no slot. Pinned bookings are placed first, where the head put them. A proposed booking its tester or the head put in a slot by hand, which needs its task to have a tester, is pinned as well: it keeps that slot and machine until it is approved, returned to the plan or its task gets another tester. Approving a booking unpins it.
 
@@ -227,6 +227,14 @@ Each check lists the changes: the order's own slots, each test placed later with
 
 The head records planned OverTime for a tester, an outside-hours interval and a reason; the tester can then be booked in that interval. The scheduler never creates, moves or recalculates OverTime: moving or cancelling a booking leaves it for the head to change. OverTime extends only the tester's availability; machines and locations keep their own. Only planned OverTime is recorded, not actual hours or payroll.
 
+### Machine changes
+
+| Rule | Description |
+| --- | --- |
+| Recalculating | Adding a machine in use with testing methods, linking a machine to a method, changing a link's machine, method, duration or capacity, removing a link, changing a machine's status, archiving or restoring it, changing its maintenance interval, and recording, changing or deleting a calibration, a maintenance or a service with downtime recalculate the plans of the departments that have an in-house way of testing by one of the machine's methods or an open booking on the machine or its methods, and of no other department. A machine saved with its links and services recalculates them once. |
+| What follows | Scheduled bookings the machine can no longer take return to the plan first, as [Interruptions](#interruptions) says. The plan then places waiting and urgent tests on the machine and reserves the slot of a test that has its tester, and the at-risk, outsourcing and tester-not-free flags and the plan revisions follow, as after any recalculation. |
+| Sales | Draft and sent orders answer Can be performed and In time on the changed machines at once, and a draft's expected return date is worked out again when one of its ways uses the methods. A waiting priority review is checked again when the Head of Laboratory approves it. |
+
 ### Warnings
 
 The calibration, maintenance and recent-repair warning windows are three independent settings, each 7 days by default. They warn when planning or starting within the window and never allow a blocked booking. A booking warns when it ends within the calibration window before the end of its machine's calibration date or within the maintenance window before the end of its maintenance due date, and when it starts within the recent-repair window after the day of the machine's latest repair; the booking's form shows the warning. A window of 0 days turns its warning off. Returning a machine to in use after a repair requires a calibration or maintenance record dated after the repair.
@@ -274,9 +282,26 @@ The Schedule menu and the Tasks app show the **Planning Board** to those who edi
 | Assign suggested | The head previews every unassigned test with a suggested tester and its slot, unticks any, and assigns the rest at once. A test whose suggestion changed or that got a tester meanwhile is skipped with why; each assignment reserves its slot when it is free. Nothing is assigned without the head confirming. |
 | Requests | A slot a tester asked for and could not reserve is listed as a request, with Approve request in its details. |
 | No department | For the Lab Head, an open test whose parameter has no way of testing in any department for its sample's type is listed apart. The Lab Head routes it by choosing an in-house way, whose department then queues it once it receives the sample. |
-| Needs attention | A test at risk, without a slot before its due date, whose tester is not free, whose booking missed its start or ran past its end is listed apart with why, and offers only the ways out the user may take: for urgent work, push back the day; book another machine or tester, plan OverTime for its tester, mark it urgent, change its internal due date, outsource it, or return a pinned booking to the plan; for a missed start, reschedule; for a measurement past its end, keep the machine until a reported end. |
+| Needs attention | A test at risk, without a slot before its due date, whose tester is not free, whose booking missed its start or ran past its end is listed apart with why and its [bottleneck](#bottlenecks), and offers only the ways out the user may take: for urgent work, push back the day; book another machine or tester, plan OverTime for its tester, mark it urgent, change its internal due date, outsource it, or return a pinned booking to the plan; for a full schedule, plan OverTime, add a machine, or for urgent work preempt a lower-priority booking, as [Bottlenecks](#bottlenecks) says; for a missed start, reschedule; for a measurement past its end, keep the machine until a reported end. |
 | Details | Selecting a test or a booking shows its sample, parameter, method, machine, tester, slot, due date and priority with its reason, and the actions above that apply to it. |
 | Live | The board reads the department's plan at one moment, again every minute and after each change it opens. It stores nothing. |
+
+### Bottlenecks
+
+A test at risk, suggested for outsourcing or whose tester is not free shows what keeps it from a slot that finishes by its internal due date, on its form and on the planning board, in its card and its details. It is worked out when it is read, by the [placement rule](#placement-rule), and is not stored. A running test, one past its due date, one that has such a slot and one nobody of its department may test show none. The first that applies, in this order:
+
+| Bottleneck | When |
+| --- | --- |
+| No usable machine | No machine linked to the methods of its ways is in use, calibrated and not overdue for maintenance, and none of its ways needs no machine. |
+| Machine schedule full | No such machine has a slot that ends by the due date at any hour, around the bookings and the slots the plan gave the department's other tests. |
+| Room unavailable | A machine has such a slot, but a bookable location of its steps is taken or unavailable in every one. |
+| Testers' hours full | Machines and rooms have such a slot, but the test's tester, or for a test without one every authorized person of the department, has no working time or OverTime free in it. |
+
+| Way out | Who and when |
+| --- | --- |
+| Plan OverTime | Whoever may record OverTime, for a full schedule: testers' hours, machine schedule or room. It opens OverTime for the test's tester, the tester the plan holds for it, or else the first person of the department authorized for its parameter; saving it recalculates the plan, which places the test when its machine and rooms have room in the OverTime. |
+| Add machine | Whoever may create machines, and the Lab Head, when no machine is usable or the machine schedule is full. It opens the machines of the test's methods, where a new machine comes linked to the method for the duration its other machines take; saving one recalculates the plans as [Machine changes](#machine-changes) says. |
+| Preempt lower-priority booking | The Lab Head, for urgent work with a full schedule. It opens the dialog that gives the urgent test the slot of a lower-priority booking that has not started on a machine or tester it can use. |
 
 ### Pushing back the day
 

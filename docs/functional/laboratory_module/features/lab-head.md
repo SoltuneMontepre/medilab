@@ -17,6 +17,8 @@ The lab head configures parameter authorizations, reviews laboratory-wide testin
 - **US-LH10** As a lab head, I want one live board of the whole laboratory, with each department's load today, so that I see where the laboratory needs help.
 - **US-LH11** As a lab head, I want every machine's live status, the laboratory's workload on one timeline and each plan revision's moves before and after, so that I balance the machines and approve moves knowing what they change.
 - **US-LH12** As a lab head, I want to plan any department's queue on its planning board, and route a test no department tests, so that its work is assigned and scheduled when its head of department is away and no test waits unseen.
+- **US-LH16** As a lab head, I want to see what keeps an urgent or at-risk test from finishing in time, whether no usable machine, a full machine schedule, an unavailable room or the testers' hours, so that I know which resource to free.
+- **US-LH17** As a lab head, I want to plan OverTime, add a machine or preempt a lower-priority booking from a test whose schedule is full, so that urgent work finishes in time.
 
 ## II. Feature details
 
@@ -168,6 +170,23 @@ Acceptance criteria:
 
 - Choosing another department shows its queue, machines and testers only.
 - A routed test goes to the department of the chosen way and is queued there once that department receives the sample; a head of department cannot route a test.
+
+### 9. Full schedule (US-LH16, US-LH17)
+
+Follows [Bottlenecks](../../../specs/scheduling.md#bottlenecks) and [Machine changes](../../../specs/scheduling.md#machine-changes).
+
+| Rule | Description |
+| --- | --- |
+| Bottleneck | A test at risk, without a slot by its due date or whose tester is not free names what keeps it: no usable machine, the machine schedule full, a room unavailable or the testers' hours full, on its form and on the planning board. |
+| Plan OverTime | For a full schedule, OverTime opens for the test's tester, the tester the plan holds for it, or the first person of the department authorized for it; saving it recalculates the plan at once. |
+| Add machine | When no machine is usable or the machine schedule is full, the machines of the test's method open, where the Lab Head records a calibration or adds a machine linked to the method. Saving it recalculates the plans that use the method. |
+| Preempt | For urgent work with a full schedule, only the Lab Head gives the test the slot of a lower-priority booking that has not started. |
+
+Acceptance criteria:
+
+- An urgent or at-risk test without a slot in time shows its bottleneck on the sample test form and in the planning board's card and details.
+- From a full-schedule urgent test the Lab Head sees and opens Plan OverTime, Add machine and Preempt lower-priority booking; a head of department does not see Preempt, nor Add machine without the right to create machines.
+- Saving OverTime from the board recalculates the department's plan and places the urgent test when its machine has room in the OverTime.
 
 ## III. Related documents
 

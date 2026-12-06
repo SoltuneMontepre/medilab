@@ -2,6 +2,7 @@ from . import (
     cancellation_request,
     committed_date_change,
     customer_sales_terms,
+    machine_booking_replan,
     order_sample,
     order_sample_statement,
     order_template,

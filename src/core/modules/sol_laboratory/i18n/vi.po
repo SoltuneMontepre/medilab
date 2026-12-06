@@ -961,6 +961,12 @@ msgstr ""
 "nghiệm %(code)s."
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Add machine"
+msgstr "Thêm máy"
+
+#. module: sol_laboratory
 #: model:medilab.permission,name:sol_laboratory.permission_laboratory_folder_member_create_all
 msgid "Add members to any laboratory folder"
 msgstr "Thêm thành viên vào mọi thư mục phòng thí nghiệm"
@@ -1667,6 +1673,11 @@ msgstr "Vị trí được đặt"
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "Booked ×%s"
 msgstr "Đã đặt ×%s"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__schedule_bottleneck
+msgid "Bottleneck"
+msgstr "Điểm nghẽn lịch"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__message_bounce
@@ -6015,6 +6026,13 @@ msgstr "Lịch máy"
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_test__schedule_bottleneck__machine_capacity_full
+msgid "Machine schedule full"
+msgstr "Lịch máy đã kín"
+
+#. module: sol_laboratory
+#. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_machine
 #: model:ir.ui.menu,name:sol_laboratory.menu_machine
@@ -6586,6 +6604,13 @@ msgstr ""
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 msgid "No test matches."
 msgstr "Không có chỉ tiêu phù hợp."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_test__schedule_bottleneck__no_usable_machine
+msgid "No usable machine"
+msgstr "Không có máy dùng được"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -8359,6 +8384,18 @@ msgid "Post Test Requirements"
 msgstr "Yêu cầu sau thử nghiệm"
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/planning_board_bottleneck.py:0
+msgid "Preempt Lower-Priority Booking"
+msgstr "Chiếm lịch đặt máy có ưu tiên thấp hơn"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Preempt lower-priority booking"
+msgstr "Chiếm lịch đặt máy có ưu tiên thấp hơn"
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.res_config_settings_view_form
 msgid ""
 "Prefix and length of the codes given to parameters, groups, sample types, "
@@ -9444,6 +9481,13 @@ msgid "Roles"
 msgstr "Vai Trò"
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_test__schedule_bottleneck__room_unavailable
+msgid "Room unavailable"
+msgstr "Phòng không dùng được"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_folder__root
 msgid "Root"
 msgstr "Tên gốc"
@@ -10329,6 +10373,13 @@ msgstr ""
 msgid ""
 "Test request %(code)s needs at least one sample before it can be confirmed."
 msgstr "Yêu cầu thử nghiệm %(code)s cần ít nhất một mẫu trước khi xác nhận."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_test__schedule_bottleneck__tester_hours_full
+msgid "Testers' hours full"
+msgstr "Giờ của thử nghiệm viên đã kín"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -18859,6 +18910,12 @@ msgid "Invalidated Reason"
 msgstr "Lý Do Hết Hiệu Lực"
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/planning_board_bottleneck.py:0
+msgid "Machines for %s"
+msgstr "Máy cho %s"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_report_template_version__made_available_at
 msgid "Made Available At"
 msgstr "Đưa Vào Dùng Lúc"
@@ -21011,6 +21068,11 @@ msgstr "%(booking)s sẽ dời sang %(start)s."
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_due_date_change_form
 msgid "The laboratory cannot meet this date."
 msgstr "Phòng thí nghiệm không thể đáp ứng ngày này."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "<span>What keeps this test from finishing by its due date:</span>"
+msgstr "<span>Điều khiến chỉ tiêu này không hoàn thành kịp hạn:</span>"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_due_date_change_form
@@ -24869,6 +24931,7 @@ msgstr "Đã ghim: %s"
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: code:addons/sol_laboratory/models/testing/planning_board_bottleneck.py:0
 msgid "Plan OverTime"
 msgstr "Lên lịch Làm Thêm Giờ"
 
@@ -24967,12 +25030,14 @@ msgstr "Lịch đặt này không thuộc phòng ban bạn lập kế hoạch."
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
+#: code:addons/sol_laboratory/models/testing/planning_board_bottleneck.py:0
 msgid "This test is not in a department you plan."
 msgstr "Chỉ tiêu này không thuộc phòng ban bạn lập kế hoạch."
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
+#: code:addons/sol_laboratory/models/testing/planning_board_bottleneck.py:0
 msgid "This way out is not open for %s any more."
 msgstr "Hướng xử lý này không còn áp dụng cho %s."
 
