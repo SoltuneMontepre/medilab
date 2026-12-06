@@ -141,6 +141,7 @@ class TestTestResultEntry(PlanProposesOnly, ResultCase):
         second = self.enter(value=0.009)
 
         self.assertEqual(first.search([("sample_test_id", "=", self.test.id)]).ids, [second.id, first.id])
+        self.assertEqual((first.version, second.version), (1, 2))
         self.assertFalse(first.is_reported)
         self.assertTrue(second.is_reported)
         with self.assertRaises(UserError):

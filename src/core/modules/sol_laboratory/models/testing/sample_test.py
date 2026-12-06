@@ -665,9 +665,9 @@ class SampleTest(models.Model, SampleTestBase):
         tests.sample_id._follow_tests()
 
     def _release_bookings(self):
-        """The tests leave the machines: their bookings not started are cancelled and their departments' plans
-        recalculated. A measurement already started keeps its place on the machine until its end."""
-        bookings = self.sudo().booking_ids._open().filtered(lambda booking: booking.status != "in_progress")
+        """The tests leave the machines: their open bookings are cancelled and their departments' plans
+        recalculated. Bookings sharing the machine interval continue."""
+        bookings = self.sudo().booking_ids._open()
         if bookings:
             bookings._set({"status": "cancelled"})
             bookings._plan(bookings.department_id)

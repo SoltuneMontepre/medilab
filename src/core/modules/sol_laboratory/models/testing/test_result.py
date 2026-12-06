@@ -391,6 +391,7 @@ class TestResult(models.Model, TestResultBase):
 
     @api.model_create_multi
     def create(self, vals_list):
+        next_versions = {}
         for vals in vals_list:
             if not self.env.su:
                 for name in SYSTEM_FIELDS:
@@ -403,7 +404,10 @@ class TestResult(models.Model, TestResultBase):
             if refusal:
                 raise UserError(refusal)
             test = test.sudo()
-            # A retest becomes the reported result; the earlier ones stay on record.
+            # A retest becomes the reported result and increments version; the earlier ones stay on record.
+            next_version = next_versions.get(test.id) or (max(test.result_ids.mapped("version"), default=0) + 1)
+            next_versions[test.id] = next_version + 1
+            vals["version"] = next_version
             vals["is_reported"] = True
             reported = test.result_ids.filtered("is_reported")
             reported.is_reported = False

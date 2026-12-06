@@ -21,7 +21,7 @@ class TestSampleTestCancellation(ResultCase):
 
         self.assertEqual(self.test.status, "assigned")
 
-    def test_cancelling_cancels_the_task_keeps_the_running_booking_and_keeps_the_reason_on_the_request(self):
+    def test_cancelling_cancels_the_task_and_the_running_booking_and_keeps_the_reason_on_the_request(self):
         booking = self.schedule(self.test, self.tester)
         self.as_person(booking, self.tester).action_start()
 
@@ -31,7 +31,7 @@ class TestSampleTestCancellation(ResultCase):
         self.assertEqual(self.test.cancel_reason, REASON)
         self.assertEqual(self.test.cancelled_by_id, self.head)
         self.assertEqual(self.task.status, "cancelled")
-        self.assertEqual(booking.status, "in_progress")
+        self.assertEqual(booking.status, "cancelled")
         self.assertEqual(self.request.cancelled_test_ids, self.test)
 
     def test_only_the_department_testing_it_cancels_a_test(self):
