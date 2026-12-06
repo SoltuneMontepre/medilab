@@ -221,6 +221,7 @@ The script stops without writing when the tables are inconsistent, feature and d
 - TC-F16-02 Rule: The customer confirms the actual samples and signs the handover record before labels are printed; signing stores the signature, time and device and e-mails the PDF.
 - TC-F16-03 Exception: A signed handover record cannot be edited; a correction is a new record.
 - TC-F16-04 Exception: A sample handed over short stays listed on the next handover record of its request, even once received, until the missing samples are handed over.
+- TC-F16-05 Exception: A listed sample the customer does not hand over is marked so with a reason; the customer cannot sign while a listed sample is neither recorded nor marked, and the signed record prints the reason.
 
 ### F-17 Reception, labels and department handover
 

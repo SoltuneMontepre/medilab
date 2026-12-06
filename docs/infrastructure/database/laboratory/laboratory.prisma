@@ -2483,7 +2483,7 @@ model HandoverRecord {
   @@map("medilab_handover_record")
 }
 
-/// Links a handover record to the samples it lists, with what was actually handed over against what was expected. Unique on (record_id, sample_id); at least one actual sample.
+/// Links a handover record to the samples it lists, with what was actually handed over against what was expected. Unique on (record_id, sample_id); at least one actual sample unless the sample was not handed over.
 model HandoverRecordSample {
   /// Row identifier.
   id        Int            @id @default(autoincrement())
@@ -2503,10 +2503,14 @@ model HandoverRecordSample {
   physical_state String?   @db.VarChar
   /// What the physical samples are handed over in; empty until staff record the sample at the site.
   packaging_type_id Int?
-  /// good, unusable or insufficient, as handed over; empty until staff record the sample at the site, and a line left empty leaves the record when the customer signs it.
+  /// good, unusable or insufficient, as handed over; empty until staff record the sample at the site, and for a sample not handed over.
   condition String?        @db.VarChar
   /// What was wrong with the sample when handed over.
   condition_note String?   @db.Text
+  /// Whether the customer handed the sample over; false when staff marked it not handed over at the site.
+  handed_over Boolean      @default(true)
+  /// Why the customer did not hand the sample over; empty when they did.
+  not_handed_over_reason String? @db.Text
   /// The handover record.
   record    HandoverRecord @relation(fields: [record_id], references: [id], onDelete: Cascade)
   /// The sample handed over.

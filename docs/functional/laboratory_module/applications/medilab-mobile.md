@@ -89,18 +89,18 @@ Conversations follow [SH-12](../../shared.md#sh-12-conversations).
 | Approving     | A head of department sees the results of their department waiting for their signature, and signs or rejects one with a reason, following [Samples and results](../features/head-of-department.md#2-samples-and-results-us-hd06-to-us-hd09). |
 | Read only     | A result that is approved, or waiting for someone else's signature, is shown and cannot be changed. |
 
-## Collecting and receiving samples (US-SD04, US-SD05, US-SD16 to US-SD19)
+## Collecting and receiving samples (US-SD04, US-SD05, US-SD16 to US-SD19, US-SD21)
 
 A collection at the customer's site is done on the phone from start to arrival; only printing the labels needs a computer.
 
 | Rule             | Description |
 | ---------------- | ----------- |
-| Collection tasks | Sample delivery staff see their collection tasks with their time and place, following [Collecting samples](../features/sample-delivery-staff.md#1-collecting-samples-us-sd01-to-us-sd05-us-sd16-to-us-sd18). |
+| Collection tasks | Sample delivery staff see their collection tasks with their time and place, following [Collecting samples](../features/sample-delivery-staff.md#1-collecting-samples-us-sd01-to-us-sd05-us-sd16-to-us-sd18-us-sd21). |
 | Start collection | **Start collection** on a claimed task, pressed when leaving for the site, sets the request's expected samples to collecting. |
-| At the site      | For each sample of the task's request, staff see the samples expected with the container and amount each needs, and enter its physical state, the number of physical samples handed over, their packaging chosen from a dropdown of packaging types, such as bottle, jar or bag, and its condition (good, unusable or insufficient) with a note. They type no amount or unit. These fill the draft handover record with the same fields the web's record has. |
+| At the site      | For each sample of the task's request, staff see the samples expected with the container and amount each needs, and enter its physical state, the number of physical samples handed over, their packaging chosen from a dropdown of packaging types, such as bottle, jar or bag, and its condition (good, unusable or insufficient) with a note. They type no amount or unit. These fill the draft handover record with the same fields the web's record has. A sample the customer does not hand over is marked **Not handed over** with a reason instead. |
 | Photos           | Photos taken with the camera when a sample is collected or received are attached to the sample. Testers never see them. |
 | Handover record  | Sample delivery staff open the draft handover record of the request and give the phone to the customer. The app shows the record as the PDF that will be issued, in the customer's language, with what was just entered; **Sign** is enabled once the customer has scrolled to its end. The customer signs by hand on the screen and confirms. The staff member's own stored signature is added for their side. The signatures, the time and the phone are recorded, and the signed PDF, the one that was shown, is emailed to the customer. A signed record is only shown. |
-| Samples arrived  | **Samples arrived** on the task, pressed back at the laboratory, receives the samples the signed record lists in good condition; staff may enter where they are stored. It ends the trip: the task is done, and the samples no signed record lists go back to expected. It is refused while the record is unsigned. |
+| Samples arrived  | **Samples arrived** on the task, pressed back at the laboratory, receives the samples the signed record lists in good condition; staff may enter where they are stored. It ends the trip: the task is done, and the samples no signed record hands over go back to expected. It is refused while the record is unsigned. |
 | Ending the trip  | A collection task offers no **Mark done**, on the task or in the Tasks tab. When the customer hands nothing over, staff press **Collection failed** and give a reason, while the trip has no signed record: the samples go back to expected, the draft record is deleted, the task is cancelled and the order's salesperson is notified. |
 | The record       | The task opens its trip's handover record while it is a draft and once it is signed, so staff always reach the signed record from the task. |
 | Correcting       | While the trip's samples have not arrived, the staff member who took them corrects a signed record of the trip with **Correct**: a new draft record lists the same samples with what the signed one holds, staff change what was wrong, and the customer reads and signs it as the first. Once signed it replaces the corrected record for its samples; the corrected record is kept and only shown. |
@@ -145,9 +145,10 @@ A collection at the customer's site is done on the phone from start to arrival; 
 - A photo taken on the phone appears on the sample on the web and not to testers.
 - A handover record signed on the phone records the phone and emails the PDF; it cannot be changed afterwards.
 - Starting a collection on the phone shows its samples as collecting on the web; confirming the arrival shows them as received, with the sample counts, packaging and conditions entered at the site.
-- The customer cannot sign a handover record on the phone before its PDF has been shown to its end.
+- The customer cannot sign a handover record on the phone before its PDF has been shown to its end, nor while a listed sample is neither recorded nor marked not handed over.
+- Marking a sample not handed over without a reason is refused; with one, the signed record prints it with its reason, and the order's salesperson is notified.
 - Confirming the arrival of a collection whose handover record is unsigned is refused with a message.
-- Neither a collection task nor its card in the Tasks tab offers **Mark done**; confirming the arrival marks it done and puts the samples no signed record lists back to expected.
+- Neither a collection task nor its card in the Tasks tab offers **Mark done**; confirming the arrival marks it done and puts the samples no signed record hands over back to expected.
 - **Collection failed** without a reason is refused; with one, before the record is signed, the samples show as expected on the web and the order's salesperson is notified. After the record is signed, it is not offered.
 - A collection task whose record is signed still opens the record, read-only.
 - At the site, the app asks for the number of physical samples and a packaging type from the dropdown, shows the expected container and amount, and has no field for an amount or a unit.

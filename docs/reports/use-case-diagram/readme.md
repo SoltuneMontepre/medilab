@@ -92,7 +92,7 @@ The script stops without writing when the tables are inconsistent. It prints the
 | Confirm Orders |  |  | [Sales §4](../../functional/ecommerce_module/features/sales.md#4-confirmation-us-s12-us-s15) |
 | Confirm Order | Confirm Orders | US-S12 |  |
 | Start Sample Collection | Confirm Orders | US-S15 |  |
-| Handle Cancellations |  |  | [Sales §5](../../functional/ecommerce_module/features/sales.md#5-cancellation-us-s16-us-s17) |
+| Handle Cancellations |  |  | [Sales §5](../../functional/ecommerce_module/features/sales.md#5-cancellation-us-s16-us-s17-us-s29) |
 | Review Cancellation Requests | Handle Cancellations | US-S16 |  |
 | Cancel Order | Handle Cancellations | US-S17 |  |
 | Follow Up Orders |  |  | [Sales §6](../../functional/ecommerce_module/features/sales.md#6-follow-up-and-analytics-us-s18-us-s19) |
@@ -111,7 +111,7 @@ The Head of Sales has no user stories yet; each use case names the rule it comes
 | Approve Quotation Above Threshold | Approve Quotations |  | [Sales §2](../../functional/ecommerce_module/features/sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22-us-s27) |
 | Send Quotation Without Advance | Approve Quotations |  | [Sales §2](../../functional/ecommerce_module/features/sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22-us-s27) |
 | Allow Ordering on Credit |  |  | [Sales §4](../../functional/ecommerce_module/features/sales.md#4-confirmation-us-s12-us-s15) |
-| Approve Cancellation After Collection |  |  | [Sales §5](../../functional/ecommerce_module/features/sales.md#5-cancellation-us-s16-us-s17) |
+| Approve Cancellation After Collection |  |  | [Sales §5](../../functional/ecommerce_module/features/sales.md#5-cancellation-us-s16-us-s17-us-s29) |
 | Recover Mismatched Templates |  |  | [Sales §2](../../functional/ecommerce_module/features/sales.md#2-quotation-us-s05-to-us-s10-us-s21-us-s22-us-s27), [E-commerce Administrator §3](../../functional/ecommerce_module/features/admin.md#3-order-templates) |
 
 ### System
@@ -211,7 +211,7 @@ Notifications (US-C07, US-C18) repeats stories of Account and profile and of Tra
 
 | Use case | Part of | Stories | Source |
 | --- | --- | --- | --- |
-| Collect Samples |  |  | [Sample Delivery Staff §1](../../functional/laboratory_module/features/sample-delivery-staff.md#1-collecting-samples-us-sd01-to-us-sd05-us-sd16-to-us-sd18) |
+| Collect Samples |  |  | [Sample Delivery Staff §1](../../functional/laboratory_module/features/sample-delivery-staff.md#1-collecting-samples-us-sd01-to-us-sd05-us-sd16-to-us-sd18-us-sd21) |
 | View Collection Tasks | Collect Samples | US-SD01 |  |
 | Complete Collection | Collect Samples | US-SD03 |  |
 | Photograph Samples | Collect Samples | US-SD04 |  |

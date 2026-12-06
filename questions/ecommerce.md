@@ -66,3 +66,6 @@
 
 - [Sales](../docs/functional/ecommerce_module/features/sales.md)
 - [Accountant](../docs/functional/ecommerce_module/features/accountant.md)
+- **Approving a cancelled sample.** **Cancel sample** cancels a sample the customer did not hand over at a collection. Sales cancels alone before an order's samples are collected, and through a change request the Head of Sales approves afterwards; the cancelled sample was never collected, but others of the order may have been. Who decides? Proposed answer, not decided: Sales alone, since the sample never reached the laboratory. (blocks US-S29)
+- **Keeping the price of a cancelled sample.** Cancelling a sample without changing the price leaves the customer paying for a sample that is not tested. Does Sales need the customer's agreement, recorded on the order, before keeping the price? (blocks US-S29)
+- **Cancelling the last sample.** When every sample still to be tested is cancelled, is the order cancelled with it, or does **Cancel sample** refuse the order's last sample? Proposed answer, not decided: it refuses it, and Sales cancels the order instead. (blocks US-S29)
