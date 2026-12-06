@@ -544,4 +544,28 @@
         <field name="test_ids" eval="[Command.create({'parameter_id': ref('demo_test_parameter_ph')})]" />
         <field name="label_printed_at" eval="DateTime.now().strftime('%Y-%m-%d %H:%M:%S')" />
     </record>
+    <!-- Incubating on INC-02 while INC-01 is repaired, so the urgent sample below finds no incubator free in time. -->
+    <record id="demo_sample_coliforms_incubating" model="medilab.sample">
+        <field name="request_id" ref="demo_test_request_reception" />
+        <field name="customer_sample_name">Nước uống đóng chai Vĩnh Hảo 500 mL, lô 2431</field>
+        <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
+        <field name="physical_state">liquid</field>
+        <field name="status">testing</field>
+        <field name="received_at" eval="(DateTime.now() - relativedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')" />
+        <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
+        <field name="received_quantity">2 bottles</field>
+        <field name="condition">good</field>
+    </record>
+    <record id="demo_sample_coliforms_urgent" model="medilab.sample">
+        <field name="request_id" ref="demo_test_request_reception" />
+        <field name="customer_sample_name">Nước uống đóng chai Vĩnh Hảo 500 mL, lô 2432</field>
+        <field name="sample_type_id" ref="demo_sample_type_bottled_water" />
+        <field name="physical_state">liquid</field>
+        <field name="status">in_department</field>
+        <field name="received_at" eval="(DateTime.now() - relativedelta(hours=2)).strftime('%Y-%m-%d %H:%M:%S')" />
+        <field name="received_by_id" ref="demo_person_sample_delivery_staff" />
+        <field name="received_quantity">2 bottles</field>
+        <field name="condition">good</field>
+        <field name="label_printed_at" eval="DateTime.now().strftime('%Y-%m-%d %H:%M:%S')" />
+    </record>
 </odoo>

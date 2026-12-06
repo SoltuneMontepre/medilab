@@ -1467,6 +1467,11 @@ msgid "<span>Version</span>"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "<span>What keeps this test from finishing by its due date:</span>"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_due_date_change_form
 msgid "<strong>Earliest feasible date:</strong>"
 msgstr ""
@@ -2712,6 +2717,12 @@ msgstr ""
 msgid ""
 "Add at least one parameter to %(samples)s before confirming test request "
 "%(code)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Add machine"
 msgstr ""
 
 #. module: sol_laboratory
@@ -4223,6 +4234,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
 msgid "Bottled drinking water 500 mL, lot 1001"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__schedule_bottleneck
+msgid "Bottleneck"
 msgstr ""
 
 #. module: sol_laboratory
@@ -11715,6 +11731,13 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_test__schedule_bottleneck__machine_capacity_full
+msgid "Machine schedule full"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_machine
 #: model:ir.ui.menu,name:sol_laboratory.menu_machine
@@ -11725,6 +11748,12 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.ui.menu,name:sol_laboratory.menu_master_data_machines
 msgid "Machines and Chemicals"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/planning_board_bottleneck.py:0
+msgid "Machines for %s"
 msgstr ""
 
 #. module: sol_laboratory
@@ -12848,6 +12877,13 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_report_page
 msgid "No test report matches this address."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_test__schedule_bottleneck__no_usable_machine
+msgid "No usable machine"
 msgstr ""
 
 #. module: sol_laboratory
@@ -16726,6 +16762,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: code:addons/sol_laboratory/models/testing/planning_board_bottleneck.py:0
 msgid "Plan OverTime"
 msgstr ""
 
@@ -16847,6 +16884,18 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_mail_mail__posted_by_device_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_mail_message__posted_by_device_id
 msgid "Posted By Device"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/planning_board_bottleneck.py:0
+msgid "Preempt Lower-Priority Booking"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Preempt lower-priority booking"
 msgstr ""
 
 #. module: sol_laboratory
@@ -18945,6 +18994,13 @@ msgid "Room Bookings"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_test__schedule_bottleneck__room_unavailable
+msgid "Room unavailable"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_folder__root
 msgid "Root"
 msgstr ""
@@ -21007,6 +21063,13 @@ msgstr ""
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 msgid "Testers"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_test__schedule_bottleneck__tester_hours_full
+msgid "Testers' hours full"
 msgstr ""
 
 #. module: sol_laboratory
@@ -23170,6 +23233,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
+#: code:addons/sol_laboratory/models/testing/planning_board_bottleneck.py:0
 msgid "This test is not in a department you plan."
 msgstr ""
 
@@ -23219,6 +23283,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
+#: code:addons/sol_laboratory/models/testing/planning_board_bottleneck.py:0
 msgid "This way out is not open for %s any more."
 msgstr ""
 

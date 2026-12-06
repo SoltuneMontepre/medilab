@@ -259,7 +259,7 @@ Follows [Planning board](../../../specs/scheduling.md#planning-board).
 | Assigning | The head previews the suggested testers with their slots and assigns those they keep at once; nothing is assigned without that confirmation. |
 | Requests | The head approves or refuses a slot a tester asked for and could not reserve, or a move of a reserved booking, changing the due date first when the slot ends after it, and allows or refuses a push-back that moves the department's bookings. |
 | Push back | For an urgent test, the head pushes back the rest of a machine's day by some minutes. |
-| Ways out | A test at risk or without a slot shows why and the ways out the head may take. |
+| Ways out | A test at risk or without a slot shows why, its [bottleneck](../../../specs/scheduling.md#bottlenecks) and the ways out the head may take, such as planning OverTime for a full schedule even before the test has a tester. |
 
 Acceptance criteria:
 

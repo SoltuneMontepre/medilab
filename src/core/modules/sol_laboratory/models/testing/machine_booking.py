@@ -711,8 +711,8 @@ class MachineBooking(models.Model, MachineBookingBase):
 
     @api.model
     def _requeue(self, machines):
-        """Return the scheduled bookings that end after their machine stops being fit to use to the plan, then
-        recalculate every plan, since any of them may now use or lose the machines."""
+        """Return the scheduled bookings that end after their machine stops being fit to use to the plan, without
+        recalculating it: _replan_for_methods recalculates the plans that use the machines."""
         late = self.browse()
         for machine in machines:
             late |= self.sudo().search(
@@ -723,7 +723,6 @@ class MachineBooking(models.Model, MachineBookingBase):
                 ]
             )
         late._set({"status": "proposed", "starts_at": False, "ends_at": False})
-        self._plan(self.sudo().search([("status", "=", "proposed")]).department_id)
 
     @api.model
     def _follow_assignment(self, tasks):
@@ -786,20 +785,23 @@ class MachineBooking(models.Model, MachineBookingBase):
         not_after = due_date or test.due_date or now + timedelta(days=HORIZON_DAYS)
         if not_after <= now:
             return None
-        sample = test.sudo().sample_id
-        domain = Domain("parameter_id", "=", test.parameter_id.id) & Domain(
-            "applicability_ids.sample_type_id", "=", sample.sample_type_id.id
+        working = {person.id: self._working_time(person, _round_up(now), not_after) for person in people}
+        return self._choose_slot(
+            self._slot_options(test, department, method),
+            people,
+            not_after,
+            sample=test.sudo().sample_id,
+            planned=planned,
+            ignore=ignore,
+            working=working,
+            join_by=not_after if join else None,
         )
-        domain &= Domain("department_id", "=", department.id) if department else Domain("department_id", "!=", False)
-        if test.accepted_method_id:
-            domain &= Domain("id", "=", test.accepted_method_id.id)
-        if method:
-            domain &= Domain("method_id", "=", method.id)
-        # A retest runs by the testing method of the earlier measurement.
-        measured = test.sudo().result_ids.booking_id.method_id
-        if measured:
-            domain &= Domain("method_id", "in", measured.ids)
-        ways = self.env[MODEL_PARAMETER_METHOD].sudo().search(domain)
+
+    @api.model
+    def _slot_options(self, test, department, method=None):
+        """The ways of testing the test can be placed by, each as (way, machine, minutes, rooms): on each machine linked
+        to the way's method, or without a machine for the way's own duration when the method has none."""
+        ways = self._slot_ways(test, department, method)
         links = self.env[MODEL_MACHINE_METHOD].sudo().search([("method_id", "in", ways.method_id.ids)])
         # Links come in machine order, so of two machines that finish together the first one wins.
         options = [
@@ -814,17 +816,26 @@ class MachineBooking(models.Model, MachineBookingBase):
             if way.duration_minutes and way.method_id not in links.method_id
         ]
         rooms = {way: self._room_steps(way) for way in ways}
-        working = {person.id: self._working_time(person, _round_up(now), not_after) for person in people}
-        return self._choose_slot(
-            [(way, machine, minutes, rooms[way]) for way, machine, minutes in options],
-            people,
-            not_after,
-            sample=sample,
-            planned=planned,
-            ignore=ignore,
-            working=working,
-            join_by=not_after if join else None,
+        return [(way, machine, minutes, rooms[way]) for way, machine, minutes in options]
+
+    @api.model
+    def _slot_ways(self, test, department, method=None):
+        """The department's ways of testing the test's parameter that apply to the sample's type, or only the way the
+        customer accepted, of the method when one is given and of the earlier measurement's for a retest."""
+        sample = test.sudo().sample_id
+        domain = Domain("parameter_id", "=", test.parameter_id.id) & Domain(
+            "applicability_ids.sample_type_id", "=", sample.sample_type_id.id
         )
+        domain &= Domain("department_id", "=", department.id) if department else Domain("department_id", "!=", False)
+        if test.accepted_method_id:
+            domain &= Domain("id", "=", test.accepted_method_id.id)
+        if method:
+            domain &= Domain("method_id", "=", method.id)
+        # A retest runs by the testing method of the earlier measurement.
+        measured = test.sudo().result_ids.booking_id.method_id
+        if measured:
+            domain &= Domain("method_id", "in", measured.ids)
+        return self.env[MODEL_PARAMETER_METHOD].sudo().search(domain)
 
     @api.model
     def _get_simulation_preload(self) -> SimulationPreload | None:

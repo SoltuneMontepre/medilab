@@ -250,10 +250,23 @@ export class PlanningBoard extends Component {
     return labels[test.attention] || "";
   }
 
+  // What keeps a test without a slot in time from one.
+  bottleneckLabel(test) {
+    const labels = {
+      no_usable_machine: _t("No usable machine"),
+      tester_hours_full: _t("Testers' hours full"),
+      machine_capacity_full: _t("Machine schedule full"),
+      room_unavailable: _t("Room unavailable"),
+    };
+    return labels[test.bottleneck] || "";
+  }
+
   wayOutLabel(way) {
     const labels = {
       book: _t("Book another machine or tester"),
       overtime: _t("Plan OverTime"),
+      add_machine: _t("Add machine"),
+      preempt: _t("Preempt lower-priority booking"),
       urgent: _t("Mark urgent"),
       due_date: _t("Change due date"),
       outsource: _t("Outsource"),
@@ -792,6 +805,7 @@ export class PlanningBoard extends Component {
         { key: "refusal", label: _t("Waiting"), value: test.refusal },
       ].filter((fact) => fact.value),
       attention: this.attentionLabel(test),
+      bottleneck: this.bottleneckLabel(test),
       ways: test.ways_out.map((way) => ({ key: way, label: this.wayOutLabel(way), run: () => this.wayOut(test, way) })),
       actions,
     };

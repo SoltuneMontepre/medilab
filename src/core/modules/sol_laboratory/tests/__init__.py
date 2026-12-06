@@ -310,6 +310,7 @@ from . import (
     test_saved_documents,
     test_schedule_access_matrix,
     test_schedule_assignment_rules,
+    test_schedule_bottlenecks,
     test_schedule_diff,
     test_schedule_integrity,
     test_schedule_invariants,

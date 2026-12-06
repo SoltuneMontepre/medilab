@@ -105,6 +105,10 @@
                         The assigned tester has no free time before the due date. The head of department can assign the test to another tester or plan OverTime for them.
                     </div>
                     <field name="tester_not_free" invisible="1" />
+                    <div class="alert alert-warning d-flex gap-1" role="alert" invisible="not schedule_bottleneck">
+                        <span>What keeps this test from finishing by its due date:</span>
+                        <field name="schedule_bottleneck" class="fw-bold" readonly="1" />
+                    </div>
                     <div
                         class="alert alert-warning"
                         role="alert"

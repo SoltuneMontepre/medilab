@@ -17,11 +17,16 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERMISSION_MIXIN,
     MODEL_SAMPLE,
 )
+from odoo.addons.sol_laboratory.constants.scheduling import REPLAN_DEFERRED_CONTEXT, REPLAN_DEFERRED_TOKEN
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_machine as MachineBase
 else:
     MachineBase = object
+
+# Fields whose change decides which tests the machine can take: its fitness to use, its maintenance schedule, the methods
+# it runs and its services.
+REPLAN_FIELDS = {"status", "active", "maintenance_interval_days", "method_ids", "service_ids"}
 
 
 # Máy
@@ -99,11 +104,24 @@ class Machine(models.Model, MachineBase):
                     )
                 )
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        machines = super(Machine, self._replan_deferred()).create(vals_list).with_env(self.env)
+        ready = machines.sudo().filtered(lambda machine: machine.status == "in_use" and machine.method_ids)
+        if ready:
+            self.env[MODEL_MACHINE_BOOKING]._replan_for_methods(ready.method_ids.method_id, ready)
+        return machines
+
     def write(self, vals):
-        result = super().write(vals)
-        if {"status", "active"} & set(vals):
-            self.env[MODEL_MACHINE_BOOKING]._requeue(self)
+        methods = self.sudo().method_ids.method_id
+        result = super(Machine, self._replan_deferred()).write(vals)
+        if REPLAN_FIELDS & set(vals):
+            self.env[MODEL_MACHINE_BOOKING]._replan_for_methods(methods | self.sudo().method_ids.method_id, self)
         return result
+
+    def _replan_deferred(self):
+        # The links and services saved with the machine wait for the machine's own recalculation.
+        return self.with_context(**{REPLAN_DEFERRED_CONTEXT: REPLAN_DEFERRED_TOKEN})
 
     def _done_services(self):
         """The services done, latest first; of one day, the one recorded last first."""

@@ -192,4 +192,18 @@
         <field name="ends_at" eval="(DateTime.now() + relativedelta(days=2, hour=5, minute=0, second=0)).strftime('%Y-%m-%d %H:%M:%S')" />
         <field name="status">cancelled</field>
     </record>
+    <record id="demo_machine_booking_coliforms_incubating" model="medilab.machine.booking">
+        <field name="machine_id" ref="demo_machine_incubator_2" />
+        <field name="sample_test_id" ref="demo_sample_test_coliforms_incubating" />
+        <field name="task_id" ref="demo_task_sample_test_coliforms_incubating" />
+        <field name="person_id" ref="demo_person_microbiology_tester" />
+        <field name="starts_at" eval="(DateTime.now() - relativedelta(hours=1, minute=0, second=0)).strftime('%Y-%m-%d %H:%M:%S')" />
+        <field name="ends_at" eval="(DateTime.now() + relativedelta(hours=23, minute=0, second=0)).strftime('%Y-%m-%d %H:%M:%S')" />
+        <field name="status">in_progress</field>
+    </record>
+    <!-- Receiving it recalculates Microbiology's plan, which finds no incubator free before the urgent test's due date. -->
+    <record id="demo_sample_handover_coliforms_urgent" model="medilab.sample.handover">
+        <field name="received_at" eval="DateTime.now().strftime('%Y-%m-%d %H:%M:%S')" />
+        <field name="received_by_id" ref="demo_person_head_of_microbiology" />
+    </record>
 </odoo>

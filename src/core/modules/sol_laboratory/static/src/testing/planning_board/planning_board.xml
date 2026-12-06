@@ -59,6 +59,7 @@
                     <span t-if="test.priority === 'urgent'" class="o_plan_tag o_plan_tone_danger" t-att-title="test.urgent_reason">Urgent</span>
                     <span t-attf-class="o_plan_tag o_plan_tone_{{due.tone}}" t-att-title="due.title" t-out="due.text"/>
                     <span t-if="test.at_risk" class="o_plan_tag o_plan_tone_warning">At risk</span>
+                    <span t-if="test.bottleneck" class="o_plan_tag o_plan_tone_danger" t-att-data-bottleneck="test.bottleneck" t-out="this.bottleneckLabel(test)"/>
                 </div>
                 <div t-attf-class="o_plan_card_stage o_plan_text_{{stage.tone}}">
                     <i class="oi" t-att-data-icon="stage.icon" aria-hidden="true"/>
@@ -173,6 +174,7 @@
                 <div class="o_plan_card_tags">
                     <span t-attf-class="o_plan_tag o_plan_tone_{{detail.priority.tone}}" t-out="detail.priority.text"/>
                     <span t-if="detail.atRisk" class="o_plan_tag o_plan_tone_warning">At risk</span>
+                    <span t-if="detail.bottleneck" class="o_plan_tag o_plan_tone_danger" t-out="detail.bottleneck"/>
                 </div>
                 <p t-attf-class="o_plan_card_stage o_plan_text_{{detail.stage.tone}}">
                     <i class="oi" t-att-data-icon="detail.stage.icon" aria-hidden="true"/> <t t-out="detail.stage.text"/>
