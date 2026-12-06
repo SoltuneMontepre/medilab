@@ -80,15 +80,10 @@ class TestCollectionTrip(RequestCase):
         return self.task._trip_record().with_user(self.staff.user_id)
 
     def record(self, record, sample, **values):
-        record.write(
-            {
-                "sample_ids": [
-                    Command.create(
-                        {"sample_id": sample.id, "quantity": "2 bottles of 1 L", "condition": "good", **values}
-                    )
-                ]
-            }
-        )
+        payload = {"quantity": "2 bottles of 1 L", "condition": "good", **values}
+        line = record.sample_ids.filtered(lambda row: row.sample_id == sample)
+        command = Command.update(line.id, payload) if line else Command.create({"sample_id": sample.id, **payload})
+        record.write({"sample_ids": [command]})
 
     def arrive(self, storage=None):
         return self.task.with_user(self.staff.user_id).action_confirm_arrival(storage)
@@ -100,7 +95,7 @@ class TestCollectionTrip(RequestCase):
         self.assertEqual(set(self.request.sample_ids.mapped("status")), {"collecting"})
         self.assertEqual((record.status, record.received_by_id), ("draft", self.staff))
         self.assertEqual(record.request_id, self.request)
-        self.assertFalse(record.sample_ids)
+        self.assertEqual(record.sample_ids.sample_id, self.request.sample_ids)
         self.assertTrue(self.task.with_user(self.staff.user_id).can_confirm_arrival)
 
     def test_a_sample_brought_to_the_laboratory_is_received_without_ever_collecting(self):
