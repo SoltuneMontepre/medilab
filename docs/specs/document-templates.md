@@ -71,7 +71,7 @@ A customer signs in the field, so a failed conversion does not refuse the signat
 | `request_code` | The test request's code | No |
 | `handed_over_at` | When the samples were handed over, in the laboratory's time zone | No |
 | `handed_over_by`, `received_by` | The customer's person who handed over and the staff member who received | No |
-| `samples` | A ruled table with numbered rows: sample, expected and actual samples, amount, excess material, condition and note; a paragraph of its own | Yes |
+| `samples` | A ruled table with numbered rows: sample, expected and actual samples, packaging, condition and note; a paragraph of its own | Yes |
 | `signatures` | Both parties side by side: who handed over, with the picture of the customer's signature in the room to sign, and who received; a paragraph of its own | Yes |
 
 The signature prints only as a PNG or JPEG picture in the body of the document, scaled into a room of 50 by 20 mm; in a header or a footer, or when it is no such picture, the room stays empty.

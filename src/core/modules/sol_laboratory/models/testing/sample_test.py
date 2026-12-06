@@ -292,7 +292,10 @@ class SampleTest(models.Model, SampleTestBase):
     @api.depends("parameter_method_id", "parameter_id", "sample_id.sample_type_id")
     def _compute_way_id(self):
         for test in self:
-            test.way_id = test.parameter_method_id or test.parameter_id._default_way(test.sudo().sample_id.sample_type_id)
+            test.way_id = (
+                test.parameter_method_id
+                or (test.parameter_id._default_way(test.sudo().sample_id.sample_type_id) if test.parameter_id else False)
+            )
 
     @api.depends(
         "result_ids.value_display", "result_ids.is_replaced", "result_ids.limit_display", "result_ids.outside_limit"

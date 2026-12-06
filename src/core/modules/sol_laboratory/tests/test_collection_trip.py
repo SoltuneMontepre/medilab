@@ -212,6 +212,7 @@ class TestCollectionTrip(RequestCase):
         self.assertTrue(as_staff.can_confirm_collection_arrival)
         record = as_staff.action_open_trip_record()
         self.assertEqual((record["res_model"], record["res_id"]), (MODEL_HANDOVER_RECORD, self.task._trip_record().id))
+        self.assertEqual(self.task._trip_record().sample_ids.sample_id, self.request.sample_ids)
         arrival = as_staff.action_open_collection_arrival()
         self.assertEqual(
             (arrival["res_model"], arrival["context"]), (MODEL_SAMPLE_ARRIVAL, {"default_task_id": self.task.id})
