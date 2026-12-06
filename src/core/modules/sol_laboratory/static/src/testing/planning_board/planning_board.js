@@ -697,7 +697,8 @@ export class PlanningBoard extends Component {
       verdict: known ? known.verdict : _t("Checking…"),
     };
     if (!this.verdicts.has(key)) {
-      this.checkPull(key, run.bookingIds, row.id, start);
+      // A failed check is forgotten, so hovering the slot again asks again.
+      this.checkPull(key, run.bookingIds, row.id, start).catch(() => this.verdicts.delete(key));
     }
   }
 
