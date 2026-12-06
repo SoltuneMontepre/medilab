@@ -429,6 +429,11 @@ class MachineBooking(models.Model, MachineBookingBase):
         self.ensure_one()
         if self.status not in ACTIVE_STATUSES:
             return self.browse()
+        return self._interval_mates()
+
+    def _interval_mates(self):
+        """The other active or done bookings of the booking's interval, whatever its own status."""
+        self.ensure_one()
         domain = (
             Domain("id", "!=", self.id)
             & Domain("status", "in", SHARING_STATUSES)
@@ -464,11 +469,13 @@ class MachineBooking(models.Model, MachineBookingBase):
         person = self.env[MODEL_PERSON]._current()
         self.filtered(lambda booking: not person or booking.person_id != person)._check_permission("edit")
 
-    def _slot_availability(self, start, length, not_after, rooms, way, sample, machine=None, planned=None):
+    def _slot_availability(self, start, length, not_after, rooms, way, sample, machine=None, planned=None, ignore=None):
         """Find a move's next slot on the booking's machine, or the given one, around the planned proposals, and
-        identify the first independently unavailable resource."""
+        identify the first independently unavailable resource. The bookings ignored, the booking itself by default,
+        hold nothing."""
         self.ensure_one()
         machine = self.machine_id if machine is None else machine
+        ignore = self if ignore is None else ignore
         person = self.person_id
         working = self._working_time(person, start, not_after)
         starts_at = self._free_slot(
@@ -477,7 +484,7 @@ class MachineBooking(models.Model, MachineBookingBase):
             person,
             not_after,
             start,
-            self,
+            ignore,
             working=working,
             planned=planned,
             rooms=rooms,
@@ -491,7 +498,7 @@ class MachineBooking(models.Model, MachineBookingBase):
             return SlotAvailability(starts_at, SlotConflict("tester", person.display_name))
 
         without_rooms = self._free_slot(
-            machine, length, person, not_after, start, self, working=working, way=way, sample=sample, planned=planned
+            machine, length, person, not_after, start, ignore, working=working, way=way, sample=sample, planned=planned
         )
         empty_machine = self.env[MODEL_MACHINE].browse()
         empty_person = self.env[MODEL_PERSON].browse()
@@ -503,7 +510,7 @@ class MachineBooking(models.Model, MachineBookingBase):
                     empty_person,
                     not_after,
                     start,
-                    self,
+                    ignore,
                     working=working,
                     planned=planned,
                     rooms=(room,),
@@ -517,7 +524,7 @@ class MachineBooking(models.Model, MachineBookingBase):
             empty_person,
             not_after,
             start,
-            self,
+            ignore,
             working=working,
             planned=planned,
             way=way,
@@ -527,7 +534,7 @@ class MachineBooking(models.Model, MachineBookingBase):
             return SlotAvailability(starts_at, SlotConflict("machine", machine.display_name))
 
         person_slot = self._free_slot(
-            empty_machine, length, person, not_after, start, self, working=working, planned=planned
+            empty_machine, length, person, not_after, start, ignore, working=working, planned=planned
         )
         if person_slot != start:
             return SlotAvailability(starts_at, SlotConflict("tester", person.display_name))

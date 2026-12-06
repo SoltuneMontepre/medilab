@@ -62,6 +62,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/plan_revision_move.py:0
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
 msgid "%(booking)s moved from %(old)s to %(new)s."
 msgstr ""
 
@@ -185,6 +186,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
 msgid "%(machine)s is not linked to %(method)s, the method of %(booking)s."
 msgstr ""
 
@@ -5018,6 +5020,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
 msgid "Choose a machine for %s."
 msgstr ""
 
@@ -8512,7 +8515,9 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#. odoo-python
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
 msgid "Ends after its due date"
 msgstr ""
 
@@ -9271,11 +9276,13 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#. odoo-python
 #: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine__availability_state__available
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
 msgid "Free"
 msgstr ""
 
@@ -10722,7 +10729,9 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#. odoo-python
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
 msgid "Joins the run: %(samples)s of %(capacity)s samples"
 msgstr ""
 
@@ -18671,6 +18680,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#. odoo-javascript
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__result_display
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__value_display
@@ -18678,7 +18688,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__result_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-#. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 msgid "Result"
@@ -21891,6 +21900,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking.py:0
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
 msgid "The interval of %(booking)s is full: it holds %(capacity)s samples."
 msgstr ""
 
@@ -25650,4 +25660,60 @@ msgstr ""
 msgid ""
 "The requested slot ends after the internal due date: approving it puts the "
 "test at risk."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
+msgid ""
+"%s has started or is not scheduled; only a booking that has not started "
+"moves."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
+msgid "%s moves only to an earlier start; a plan revision moves it later."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Checking…"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
+msgid "Choose a scheduled booking to move."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
+msgid "Choose a start that has not passed."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__finished_at
+msgid "Finished At"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Finished at %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
+msgid ""
+"Only the Lab Head moves a scheduled booking or run on the planning board."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
+msgid "The bookings moved together must share one run."
 msgstr ""

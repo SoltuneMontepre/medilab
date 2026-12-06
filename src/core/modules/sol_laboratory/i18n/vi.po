@@ -4375,11 +4375,13 @@ msgstr "Công thức"
 
 #. module: sol_laboratory
 #. odoo-javascript
+#. odoo-python
 #: code:addons/sol_laboratory/static/src/testing/booking_preview/booking_preview.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_machine__availability_state__available
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
 msgid "Free"
 msgstr "Trống"
 
@@ -19719,6 +19721,7 @@ msgstr "Quyền: machine.method.edit.all"
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking.py:0
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
 msgid "The interval of %(booking)s is full: it holds %(capacity)s samples."
 msgstr "Khung giờ của %(booking)s đã đầy: chỉ chứa %(capacity)s mẫu."
 
@@ -20900,6 +20903,7 @@ msgstr "Quyền: xem mọi yêu cầu thanh toán"
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/plan_revision_move.py:0
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
 msgid "%(booking)s moved from %(old)s to %(new)s."
 msgstr "%(booking)s được dời từ %(old)s sang %(new)s."
 
@@ -22522,6 +22526,7 @@ msgstr "%(machine)s không gắn với phương pháp thử của %(booking)s."
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
 msgid "Choose a machine for %s."
 msgstr "Chọn máy cho %s."
 
@@ -24850,6 +24855,7 @@ msgstr "Đã lưu tuỳ chọn của bạn. Tuỳ chọn áp dụng cho các th�
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
 msgid "%(machine)s is not linked to %(method)s, the method of %(booking)s."
 msgstr ""
 "%(machine)s không được liên kết với %(method)s, phương pháp của %(booking)s."
@@ -24934,7 +24940,9 @@ msgstr "Hạn hôm nay %s"
 
 #. module: sol_laboratory
 #. odoo-javascript
+#. odoo-python
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
 msgid "Ends after its due date"
 msgstr "Kết thúc sau hạn hoàn thành"
 
@@ -24952,7 +24960,9 @@ msgstr "Thử nghiệm viên được giao không rảnh kịp; người khác t
 
 #. module: sol_laboratory
 #. odoo-javascript
+#. odoo-python
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
 msgid "Joins the run: %(samples)s of %(capacity)s samples"
 msgstr "Ghép vào lượt chạy: %(samples)s trên %(capacity)s mẫu"
 
@@ -26372,3 +26382,59 @@ msgid ""
 msgstr ""
 "Khung giờ xin dời kết thúc sau hạn hoàn thành nội bộ: duyệt sẽ khiến phép "
 "thử có nguy cơ trễ hạn."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
+msgid ""
+"%s has started or is not scheduled; only a booking that has not started "
+"moves."
+msgstr "%s đã bắt đầu hoặc chưa được xếp lịch; chỉ lịch đặt máy chưa bắt đầu mới được dời."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
+msgid "%s moves only to an earlier start; a plan revision moves it later."
+msgstr "%s chỉ được dời lên giờ bắt đầu sớm hơn; phương án xếp lại lịch mới dời nó muộn hơn."
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Checking…"
+msgstr "Đang kiểm tra…"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
+msgid "Choose a scheduled booking to move."
+msgstr "Chọn một lịch đặt máy đã xếp lịch để dời."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
+msgid "Choose a start that has not passed."
+msgstr "Chọn giờ bắt đầu chưa qua."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__finished_at
+msgid "Finished At"
+msgstr "Hoàn Thành Lúc"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Finished at %s"
+msgstr "Hoàn thành lúc %s"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
+msgid ""
+"Only the Lab Head moves a scheduled booking or run on the planning board."
+msgstr "Chỉ Trưởng phòng thí nghiệm mới dời lịch đặt máy hoặc lượt chạy đã xếp lịch trên bảng lập kế hoạch."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_pull.py:0
+msgid "The bookings moved together must share one run."
+msgstr "Các lịch đặt máy được dời cùng nhau phải thuộc cùng một lượt chạy."

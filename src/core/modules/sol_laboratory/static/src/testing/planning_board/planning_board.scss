@@ -538,6 +538,12 @@ $plan-tones: (
     background: rgba($ml-danger, 0.15);
 }
 
+// While the server checks the slot a dragged run would take.
+.o_plan_ghost_wait {
+    border-color: $ml-border-control;
+    background: rgba($ml-secondary, 0.1);
+}
+
 .o_plan_ghost_label {
     position: absolute;
     bottom: calc(100% + 6px);
