@@ -208,7 +208,7 @@ classDiagram
         +status: Selection
         +condition: Selection
         +received_at: Datetime
-        +received_quantity: Char
+        +received_count: Integer
         +storage_location: Char
         +retained_until: Date
         +action_receive()
