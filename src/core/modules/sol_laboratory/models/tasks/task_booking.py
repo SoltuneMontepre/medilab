@@ -52,6 +52,12 @@ class TaskBooking(models.Model, TaskBookingBase):
         bookings = self.sudo().booking_ids.filtered(lambda booking: booking.status == "proposed")[:1]
         return self.env[MODEL_MACHINE_BOOKING].browse(bookings.ids)
 
+    def action_start(self):
+        """Starting a testing task starts its scheduled bookings, and with them its sample test, sample and request."""
+        started = super().action_start()
+        self._own_tasks().booking_ids.filtered(lambda booking: booking.status == "scheduled").action_start()
+        return started
+
     def action_book_machine(self):
         self.ensure_one()
         booking = self._proposed_booking()
