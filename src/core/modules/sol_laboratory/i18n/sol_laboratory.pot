@@ -42,7 +42,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_approval.py:0
-msgid "%(booking)s is approved: it starts at %(start)s."
+msgid "The booking of %(booking)s is approved: it starts at %(start)s."
 msgstr ""
 
 #. module: sol_laboratory
@@ -266,13 +266,13 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task_assignment_notice.py:0
-msgid "%(person)s assigned you %(task)s."
+msgid "%(task)s was assigned to you."
 msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task_assignment_notice.py:0
-msgid "%(person)s assigned you %(task)s. Reason: %(reason)s"
+msgid "%(task)s was assigned to you. Reason: %(reason)s"
 msgstr ""
 
 #. module: sol_laboratory
