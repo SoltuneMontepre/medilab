@@ -365,8 +365,8 @@ $plan-tones: (
 .o_plan_gantt_name {
     position: sticky;
     left: 0;
-    z-index: 3;
-    background: inherit;
+    z-index: 2;
+    background: $ml-surface;
     box-shadow: 1px 0 0 $ml-border;
 }
 
@@ -381,7 +381,7 @@ $plan-tones: (
 .o_plan_gantt_corner {
     position: sticky;
     left: 0;
-    z-index: 2;
+    z-index: 4;
     background: $ml-surface;
     align-self: end;
     padding: 0.25rem 0.5rem;
