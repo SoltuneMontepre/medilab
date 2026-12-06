@@ -299,17 +299,18 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
                 for parameter in line._parameters()
             ]
             refusals = [refusal for refusal in refusals if isinstance(refusal, str) and refusal]
-            way = line.parameter_method_id.sudo().with_context(**{WAY_BY_METHOD: True}) if check_ways else False
-            blocked = way and way._blocked_reason(sample_type)
-            if blocked and not refusals:
-                refusals.append(
-                    self.env._(
-                        "%(way)s cannot be chosen on %(sample_type)s: %(reason)s",
-                        way=way.display_name,
-                        sample_type=sample_type.display_name,
-                        reason=blocked,
+            if check_ways:
+                way = line.parameter_method_id.sudo().with_context(**{WAY_BY_METHOD: True})
+                blocked = way and way._blocked_reason(sample_type)
+                if blocked and not refusals:
+                    refusals.append(
+                        self.env._(
+                            "%(way)s cannot be chosen on %(sample_type)s: %(reason)s",
+                            way=way.display_name,
+                            sample_type=sample_type.display_name,
+                            reason=blocked,
+                        )
                     )
-                )
             if refusals:
                 raise ValidationError(" ".join(refusals))
 
