@@ -95,17 +95,12 @@ class SaleOrderRequestDetails(models.Model, SaleOrderRequestDetailsBase):
     def create(self, vals_list):
         orders = super().create(vals_list)
         orders._ensure_request_parties()
-        for order in orders.filtered(lambda order: order.state == "draft"):
-            order._assign_samples()
         return orders
 
     def write(self, vals):
         res = super().write(vals)
         if "customer_id" in vals or "partner_id" in vals:
             self._ensure_request_parties()
-        if "order_line" in vals:
-            for order in self.filtered(lambda order: order.state == "draft"):
-                order._assign_samples()
         return res
 
     def action_send_quotation(self):

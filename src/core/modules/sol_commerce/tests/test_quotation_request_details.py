@@ -76,6 +76,7 @@ class TestQuotationRequestDetails(OrderCase):
 
     def test_the_customer_request_and_samples_are_kept_in_both_languages(self):
         order = self.make_quotable_order()
+        order._assign_samples()
         sample = order.sample_ids
         sample.write(
             {
@@ -103,6 +104,7 @@ class TestQuotationRequestDetails(OrderCase):
 
     def test_the_testing_fields_regulation_and_retention_are_shown(self):
         order = self.make_quotable_order()
+        order._assign_samples()
 
         form = self.order_form(order)
 
