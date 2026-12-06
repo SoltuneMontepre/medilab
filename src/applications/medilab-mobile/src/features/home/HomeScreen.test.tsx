@@ -3,22 +3,22 @@ import { router } from "expo-router";
 
 import { PersonProvider } from "../../person";
 import { fakeMediLab, kept, refusal } from "../../testing/fakeMediLab";
-import { GREETING, day, home, person, task } from "../../testing/home";
+import { GREETING, day, dayTask, home, person } from "../../testing/home";
 import { renderApp } from "../../testing/renderApp";
 import { HomeScreen } from "./HomeScreen";
 
 jest.mock("../../config", () => ({ serverUrl: "https://lab.example" }));
 jest.mock("expo-router", () => ({ router: { push: jest.fn() }, useFocusEffect: jest.fn() }));
 
-const UNDER_WAY = task({ id: 9, name: "Update the chemical waste log", status: "in_progress" });
-const GIVEN = task({ id: 8, name: "Calibrate the pH meter", status: "assigned" });
-const PLANNED = task({
+const UNDER_WAY = dayTask({ id: 9, name: "Update the chemical waste log", status: "in_progress" });
+const GIVEN = dayTask({ id: 8, name: "Calibrate the pH meter", status: "assigned" });
+const PLANNED = dayTask({
   id: 10,
   name: "Internal audit briefing",
   planned_start: "2026-11-10T03:00:00+00:00",
   planned_end: "2026-11-10T04:00:00+00:00",
 });
-const QUEUED = task({
+const QUEUED = dayTask({
   id: 11,
   name: "Lead (Pb)",
   status: "open",
@@ -70,15 +70,24 @@ describe("HomeScreen", () => {
   });
 
   it("offers on each next task the action the web's day offers", async () => {
-    fakeMediLab(...home({ next_up: [GIVEN, UNDER_WAY, task({ id: 12, status: "in_progress", closed_by_system: true })] }));
+    fakeMediLab(...home({ next_up: [GIVEN, UNDER_WAY, dayTask({ id: 12, status: "in_progress", closed_by_system: true })] }));
     await renderApp();
 
     expect(await screen.findByRole("button", { name: "Bắt đầu" })).toBeOnTheScreen();
     expect(screen.getAllByRole("button", { name: "Đánh dấu xong" })).toHaveLength(1);
   });
 
+  it("offers no mark done on a collection under way, which ends on arrival or as a failed collection", async () => {
+    const collecting = dayTask({ id: 13, name: "Lấy mẫu: S00120", status: "in_progress" });
+    fakeMediLab(...home({ next_up: [{ ...collecting, actions: { ...collecting.actions, done: false, fail: true } }] }));
+    await renderApp();
+
+    expect(await screen.findByRole("button", { name: /^Lấy mẫu: S00120/ })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Đánh dấu xong" })).toBeNull();
+  });
+
   it("shows a task planned today once, on the timeline with its action", async () => {
-    const planned = task({ ...PLANNED, status: "in_progress" });
+    const planned = dayTask({ ...PLANNED, status: "in_progress", actions: { ...PLANNED.actions, start: false, done: true } });
     fakeMediLab(...home({ next_up: [planned], planned_today: [planned] }));
     await renderApp();
 

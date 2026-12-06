@@ -1311,9 +1311,10 @@ paths:
       summary: Confirms that the samples of the person's started collection arrived at the laboratory.
       description: |
         Receives the collecting samples a signed handover record lists in good condition, with the state, amount and
-        condition note the record holds and the storage place given. Refused with `action_refused` while no handover
-        record of them is signed, for a task that is not a started collection, or for a person who may not record the
-        receipt of samples.
+        condition note the record holds and the storage place given, marks the task done and puts the trip's samples
+        that no signed record lists back to expected. Refused with `action_refused` while no handover record of the
+        trip is signed, for a task that is not a started collection, or for a person who may not record the receipt
+        of samples.
       requestBody:
         required: false
         content:
@@ -1343,6 +1344,49 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
+  /tasks/{task_id}/collection-failed:
+    parameters:
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: recordCollectionFailed
+      tags: [Tasks]
+      summary: Ends the person's started collection as failed, with the reason the customer handed nothing over.
+      description: |
+        Puts the trip's samples back to expected, deletes its draft handover record, cancels the task with the reason
+        in `cancel_reason` and notifies the order's salesperson. Refused with `action_refused` for a blank reason, for
+        a task that is not the person's started collection, and once the customer signed a handover record of the
+        trip.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CollectionFailed"
+      responses:
+        "200":
+          description: The task, cancelled with its reason.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskDetail"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "409":
+          $ref: "#/components/responses/ActionRefused"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
   /tasks/{task_id}/done:
     parameters:
       - name: task_id
@@ -1354,7 +1398,9 @@ paths:
       operationId: finishTask
       tags: [Tasks]
       summary: Marks done a task created by hand and assigned to the person.
-      description: A task the system closes once its work is done is refused with `action_refused`.
+      description: >-
+        A task the system closes once its work is done, and a collection task, which ends on its samples' arrival or
+        as a failed collection, are refused with `action_refused`.
       responses:
         "200":
           description: The task, done.
@@ -4347,16 +4393,25 @@ components:
           description: The next open tasks to do, overdue first.
           type: array
           items:
-            $ref: "#/components/schemas/Task"
+            $ref: "#/components/schemas/DayTask"
         planned_today:
           type: array
           items:
-            $ref: "#/components/schemas/Task"
+            $ref: "#/components/schemas/DayTask"
         claimable:
           description: The first tasks waiting in the person's queues.
           type: array
           items:
-            $ref: "#/components/schemas/Task"
+            $ref: "#/components/schemas/DayTask"
+    DayTask:
+      description: A task of the day, with the actions `getTask` gives it, so the day offers none its screen hides.
+      allOf:
+        - $ref: "#/components/schemas/Task"
+        - type: object
+          required: [actions]
+          properties:
+            actions:
+              $ref: "#/components/schemas/TaskActions"
     TaskList:
       type: object
       additionalProperties: false
@@ -4460,12 +4515,15 @@ components:
       allOf:
         - $ref: "#/components/schemas/Task"
         - type: object
-          required: [note, reassign_reason, assigned_by, steps, samples, actions]
+          required: [note, reassign_reason, cancel_reason, assigned_by, steps, samples, actions]
           properties:
             note:
               type: string
             reassign_reason:
               description: Why the task was last moved to another person or department.
+              type: string
+            cancel_reason:
+              description: Why the task was cancelled, such as a failed collection; empty when it was not.
               type: string
             assigned_by:
               type: string
@@ -4481,9 +4539,13 @@ components:
                 $ref: "#/components/schemas/CollectionSample"
             handover_record_id:
               description: >-
-                The draft handover record a started collection fills at the customer's site; null for any other task and
-                before the collection starts.
+                The handover record of a started collection: the draft staff fill at the customer's site, or once the
+                customer signed it, the latest signed record of the trip; null for any other task and before the
+                collection starts.
               type: [integer, "null"]
+            handover_record_signed:
+              description: Whether the customer signed the handover record `handover_record_id` names.
+              type: boolean
             actions:
               $ref: "#/components/schemas/TaskActions"
     CollectionSample:
@@ -4530,18 +4592,24 @@ components:
       description: The actions the web's form shows the person on the task.
       type: object
       additionalProperties: false
-      required: [claim, start, done, assign, arrive]
+      required: [claim, start, done, assign, arrive, fail]
       properties:
         claim:
           type: boolean
         start:
           type: boolean
         done:
+          description: Whether the person may mark the task done; never for a collection task.
           type: boolean
         assign:
           type: boolean
         arrive:
           description: Whether the person may confirm that the samples of their started collection arrived.
+          type: boolean
+        fail:
+          description: >-
+            Whether the person may record that their started collection failed: no handover record of the trip is
+            signed.
           type: boolean
     NewTask:
       type: object
@@ -5179,15 +5247,20 @@ components:
             - $ref: "#/components/schemas/PhysicalState"
             - type: "null"
         quantity:
-          description: The amount handed over, such as "2 bottles of 1 L".
+          description: The amount handed over, such as "2 bottles of 1 L"; empty when not recorded.
           type: string
         excess_material:
           type: string
         condition:
-          description: The condition as handed over, in the person's language.
+          description: The condition as handed over, in the person's language; empty when not recorded.
           type: string
         condition_code:
-          $ref: "#/components/schemas/SampleCondition"
+          description: >-
+            The condition recorded at the site; null when not recorded. A sample not recorded when the customer signs
+            is left off the record and waits for another collection.
+          oneOf:
+            - $ref: "#/components/schemas/SampleCondition"
+            - type: "null"
         condition_note:
           type: string
     PhysicalState:
@@ -5233,6 +5306,15 @@ components:
           description: Where the samples are stored in the central store, such as "Fridge 2, shelf B".
           type: [string, "null"]
           maxLength: 200
+    CollectionFailed:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason:
+          description: Why the customer handed nothing over, such as nobody being at the site; a blank one is refused.
+          type: string
+          maxLength: 2000
     HandoverPreview:
       type: object
       additionalProperties: false

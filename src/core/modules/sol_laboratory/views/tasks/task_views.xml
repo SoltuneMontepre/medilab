@@ -95,6 +95,8 @@
                     <field name="is_collection" invisible="1" />
                     <field name="can_confirm_arrival" invisible="1" />
                     <field name="awaits_arrival" invisible="1" />
+                    <field name="can_open_trip_record" invisible="1" />
+                    <field name="can_fail_collection" invisible="1" />
                     <button name="action_claim" type="object" string="Claim" class="btn-primary" invisible="not in_my_queue" />
                     <button
                         name="action_start"
@@ -123,7 +125,7 @@
                         type="object"
                         string="Mark Done"
                         class="btn-success"
-                        invisible="not is_mine or closed_by_system or awaits_arrival or status not in ('assigned', 'in_progress')"
+                        invisible="not is_mine or closed_by_system or is_collection or status not in ('assigned', 'in_progress')"
                     />
                     <button name="action_book_machine" type="object" string="Book Machine" invisible="not can_book_machine" />
                     <button name="action_book_machine" type="object" string="Book Machine" invisible="not can_propose_booking" />
@@ -131,7 +133,14 @@
                         name="action_open_trip_record"
                         type="object"
                         string="Handover Record"
-                        invisible="not is_collection or not is_mine or status != 'in_progress'"
+                        invisible="not can_open_trip_record"
+                    />
+                    <button
+                        name="action_open_collection_failure"
+                        type="object"
+                        string="Collection Failed"
+                        class="btn-danger"
+                        invisible="not can_fail_collection"
                     />
                     <button
                         name="%(action_medilab_task_reassign)d"
@@ -201,6 +210,7 @@
                             </div>
                         </group>
                         <field name="reassign_reason" colspan="2" invisible="not reassign_reason" />
+                        <field name="cancel_reason" colspan="2" invisible="not cancel_reason" />
                         <field name="note" colspan="2" nolabel="1" placeholder="Details of the work" readonly="not can_edit" />
                         <field name="document_model" invisible="1" />
                         <field name="document_id" invisible="1" />

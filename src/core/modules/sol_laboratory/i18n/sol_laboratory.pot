@@ -4471,6 +4471,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_open_trip_record
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__can_open_trip_record
 msgid "Can Open Trip Record"
 msgstr ""
 
@@ -4559,6 +4560,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__cancel_reason
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__cancel_reason
 msgid "Cancel Reason"
 msgstr ""
 
@@ -6075,6 +6077,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -6192,6 +6195,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__create_date
 msgid "Created on"
 msgstr ""
 
@@ -7073,6 +7077,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_period_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_user_link_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_delivery_start_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_collection_failure_form
 msgid "Discard"
 msgstr ""
 
@@ -7341,6 +7346,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -9958,6 +9964,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__id
 msgid "ID"
 msgstr ""
 
@@ -11079,6 +11086,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -11196,6 +11204,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -17725,6 +17734,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__reason
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__reason
 msgid "Reason"
 msgstr ""
 
@@ -20697,6 +20707,7 @@ msgstr ""
 #: model:ir.model,name:sol_laboratory.model_medilab_task
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__task_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__task_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__task_id
 msgid "Task"
 msgstr ""
 
@@ -25321,4 +25332,70 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size_display
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size_display
 msgid "Size"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_trip.py:0
+msgid ""
+"%s ends when its samples arrive, with Samples Arrived, or as a failed "
+"collection."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__can_fail_collection
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_fail_collection
+msgid "Can Fail Collection"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_failure.py:0
+#: model:ir.model,name:sol_laboratory.model_medilab_collection_failure
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+msgid "Collection Failed"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_failure.py:0
+msgid "Give the reason the collection failed."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_collection_failure_form
+msgid "Nobody was at the site; the samples were not ready."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_collection_failure_form
+msgid "Record Failed Collection"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+msgid "Record the amount of %s handed over before signing."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_failure.py:0
+msgid "Start the collection of %s before recording that it failed."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_collection_failure.py:0
+msgid ""
+"The customer signed a handover record of %s: confirm the samples' arrival "
+"with Samples Arrived instead."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_collection_failure_form
+msgid ""
+"The samples of the trip are expected again, its draft handover record is deleted and the order's\n"
+"                    salesperson is told to arrange another collection."
 msgstr ""

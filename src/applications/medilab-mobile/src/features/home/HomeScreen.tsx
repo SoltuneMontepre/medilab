@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { UnreachableError, type Task, type TaskDay } from "../../api";
+import { UnreachableError, type DayTask, type Task, type TaskDay } from "../../api";
 import { useBadges } from "../../badges";
 import { useReloadOnReturn } from "../../focus";
 import { failed, useLoad } from "../../load";
@@ -31,13 +31,13 @@ interface Next {
   tone: Tone;
 }
 
-/** The action the web's dashboard offers on a task of the person: starting it once it is theirs, and marking it done
- * while it is under way, unless the system closes it. */
-function nextAction(task: Task): Next | null {
-  if (task.status === "assigned") {
+/** The action the task's own screen offers to move it forward: starting it once it is theirs, and marking it done while
+ * it is under way, which a task the system closes, such as a collection, never offers. */
+function nextAction(task: DayTask): Next | null {
+  if (task.status === "assigned" && task.actions.start) {
     return { action: "start", tone: "primary" };
   }
-  if (task.status === "in_progress" && !task.closed_by_system) {
+  if (task.status === "in_progress" && task.actions.done) {
     return { action: "done", tone: "success" };
   }
   return null;
@@ -122,7 +122,7 @@ function Day({
   // A task planned today shows on the timeline with its action, not again among the next tasks.
   const planned = new Set(day.planned_today.map((task) => task.id));
   const nextUp = day.next_up.filter((task) => !planned.has(task.id));
-  const action = (task: Task) => {
+  const action = (task: DayTask) => {
     const next = nextAction(task);
     return {
       action: next && { label: t(ACTION_LABELS[next.action]), tone: next.tone },
