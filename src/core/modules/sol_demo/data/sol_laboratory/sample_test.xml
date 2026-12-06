@@ -188,4 +188,39 @@
         <field name="cancelled_by_id" ref="demo_person_head_of_department" />
         <field name="cancelled_at" eval="(DateTime.now() - relativedelta(hours=3)).strftime('%Y-%m-%d %H:%M:%S')" />
     </record>
+    <record id="demo_sample_test_coliforms_incubating" model="medilab.sample.test">
+        <field name="sample_id" ref="demo_sample_coliforms_incubating" />
+        <field name="parameter_id" ref="demo_test_parameter_coliforms" />
+        <field name="status">testing</field>
+        <field name="parameter_method_id" ref="demo_parameter_method_coliforms_membrane" />
+    </record>
+    <!-- Urgent, but INC-02 incubates the sample above until tomorrow and INC-01 is under repair, so the Planning Board
+         names the full machine schedule as its bottleneck. -->
+    <record id="demo_sample_test_coliforms_urgent" model="medilab.sample.test">
+        <field name="sample_id" ref="demo_sample_coliforms_urgent" />
+        <field name="parameter_id" ref="demo_test_parameter_coliforms" />
+        <field name="status">assigned</field>
+        <field name="due_date" eval="(DateTime.now() + relativedelta(hours=30)).strftime('%Y-%m-%d %H:%M:%S')" />
+        <field name="marked_urgent" eval="True" />
+        <field name="urgent_reason">Nhà máy cần kết quả để xuất lô hàng.</field>
+        <field name="marked_urgent_by_id" ref="demo_person_microbiology_tester" />
+    </record>
+    <record id="demo_sample_test_nitrite_early" model="medilab.sample.test">
+        <field name="sample_id" ref="demo_sample_nitrite_early" />
+        <field name="parameter_id" ref="demo_test_parameter_nitrite" />
+        <field name="status">testing</field>
+        <field name="parameter_method_id" ref="demo_parameter_method_nitrite_spectrometry" />
+    </record>
+    <record id="demo_sample_test_nitrite_run_1" model="medilab.sample.test">
+        <field name="sample_id" ref="demo_sample_nitrite_run_1" />
+        <field name="parameter_id" ref="demo_test_parameter_nitrite" />
+        <field name="status">assigned</field>
+        <field name="parameter_method_id" ref="demo_parameter_method_nitrite_spectrometry" />
+    </record>
+    <record id="demo_sample_test_nitrite_run_2" model="medilab.sample.test">
+        <field name="sample_id" ref="demo_sample_nitrite_run_2" />
+        <field name="parameter_id" ref="demo_test_parameter_nitrite" />
+        <field name="status">assigned</field>
+        <field name="parameter_method_id" ref="demo_parameter_method_nitrite_spectrometry" />
+    </record>
 </odoo>

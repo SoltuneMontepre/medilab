@@ -107,14 +107,6 @@ class TestPlanningBoard(SchedulingCase):
         self.assertTrue(mine.booked_machine_id)
         self.assertFalse(mine.proposed_start)
 
-    def test_a_tester_books_a_free_slot_directly(self):
-        self.testing_task(self.test, self.tester)
-        booking = self.test.booking_ids.filtered(lambda item: item.status == "scheduled")
-
-        booking.with_user(self.tester.user_id)._book(LATER, self.fast)
-
-        self.assertEqual((booking.status, booking.starts_at, booking.booked_by_id), ("scheduled", LATER, self.tester))
-
     def test_a_slot_the_tester_cannot_reserve_stays_a_request_for_the_head(self):
         self.test.due_date = MONDAY + timedelta(hours=2, minutes=30)
         self.testing_task(self.test, self.tester)
@@ -127,47 +119,10 @@ class TestPlanningBoard(SchedulingCase):
         self.assertEqual((booking.status, booking.starts_at), ("proposed", LATER))
         self.assertEqual(self.row(self.data(self.head), self.test)["stage"], "to_approve")
 
-    def test_a_tester_keeps_their_slot_while_a_move_waits_for_the_head(self):
-        self.test.due_date = MONDAY + timedelta(hours=2, minutes=30)
-        self.testing_task(self.test, self.tester)
-        booking = self.test.booking_ids.filtered(lambda item: item.status == "scheduled")
-        kept = (booking.starts_at, booking.machine_id)
-        preview = (
-            self.env[MODEL_MACHINE_BOOKING_BOOK]
-            .with_user(self.tester.user_id)
-            .get_preview(booking.id, self.fast.id, self.tester.id, fields.Datetime.to_string(LATER))
-        )
-        self.assertIn("You keep", preview["approval"])
-
-        booking.with_user(self.tester.user_id)._book(LATER, self.fast)
-
-        self.assertEqual((booking.status, booking.starts_at, booking.machine_id), ("scheduled", *kept))
-        self.assertEqual((booking.requested_start, booking.requested_machine_id), (LATER, self.fast))
-        self.assertEqual(self.row(self.data(self.head), self.test)["stage"], "to_approve")
-        # The slot ends after the due date, so the head gives the test more time before approving it.
-        with self.assertRaisesRegex(UserError, "before its due date"):
-            booking.with_user(self.head.user_id).action_approve_move()
-        self.test.sudo().due_date = MONDAY + timedelta(hours=6)
-        booking.with_user(self.head.user_id).action_approve_move()
-        self.assertEqual((booking.status, booking.starts_at), ("scheduled", LATER))
-        self.assertFalse(booking.has_move_request)
-
-    def test_a_refused_move_leaves_the_booking_where_it_was(self):
-        self.test.due_date = MONDAY + timedelta(hours=2, minutes=30)
-        self.testing_task(self.test, self.tester)
-        booking = self.test.booking_ids.filtered(lambda item: item.status == "scheduled")
-        start = booking.starts_at
-        booking.with_user(self.tester.user_id)._book(LATER, self.fast)
-
-        booking.with_user(self.head.user_id).action_refuse_move()
-
-        self.assertEqual((booking.status, booking.starts_at), ("scheduled", start))
-        self.assertFalse(booking.has_move_request)
-
     def test_the_task_links_its_request_and_every_booking_attempt(self):
         task = self.testing_task(self.test, self.tester)
         first = self.test.booking_ids.filtered(lambda item: item.status == "scheduled")
-        first.with_user(self.tester.user_id)._book(LATER, self.fast)
+        first.with_user(self.head.user_id)._book(LATER, self.fast)
 
         self.assertEqual(task.sample_test_id, self.test)
         self.assertEqual(task.test_request_id, self.test.sample_id.request_id)

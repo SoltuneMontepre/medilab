@@ -18,7 +18,8 @@ if TYPE_CHECKING:
 else:
     MachineServiceBase = object
 
-# Fields that change when the machine can be booked: its calibration validity and the downtime of its services.
+# Fields that change when the machine can be booked: its calibration validity, its maintenance and the downtime of its
+# services.
 SCHEDULING_FIELDS = {"machine_id", "kind", "service_date", "next_due_date", "downtime_start", "downtime_end"}
 
 
@@ -91,15 +92,17 @@ class MachineService(models.Model, MachineServiceBase):
         return result
 
     def _scheduling_machines(self):
-        return self.filtered(lambda service: service.kind == "calibration" or bool(service.downtime_start)).machine_id
+        return self.filtered(
+            lambda service: service.kind in ("calibration", "maintenance") or bool(service.downtime_start)
+        ).machine_id
 
     @api.model
     def _requeue_bookings(self, machines):
-        # A calibration record can bring the calibration due date forward, past which the machine takes no bookings,
-        # and a downtime takes the machine from the bookings it overlaps.
+        # A calibration record moves the calibration due date, past which the machine takes no bookings; a done
+        # maintenance ends an overdue maintenance, which blocks new bookings; a downtime takes the machine from the
+        # bookings it overlaps.
         if machines:
-            machines.flush_recordset(["next_calibration_date", "next_maintenance_date"])
-            self.env[MODEL_MACHINE_BOOKING]._requeue(machines)
+            self.env[MODEL_MACHINE_BOOKING]._replan_for_methods(machines.sudo().method_ids.method_id, machines)
 
     def _in_use_domain(self):
         # Service records are history and never keep a machine in use.

@@ -33,6 +33,8 @@ FOLDER_ADMINISTRATION_GROUP = "sol_laboratory.group_permission_laboratory_folder
 CUSTOMER_EDITOR_GROUP = "sol_laboratory.group_permission_customer_edit_all"
 # People who assign the tasks of every department also claim the testing tasks of every department.
 TASK_EDITOR_GROUP = "sol_laboratory.group_permission_task_edit_all"
+# People who edit the bookings of every department, the Lab Head, decide the moves testers ask for.
+BOOKING_EDITOR_ALL_GROUP = "sol_laboratory.group_permission_machine_booking_edit_all"
 SAMPLE_LABEL_REPORT = "sol_laboratory.action_report_sample_label"
 HANDOVER_RECORD_REPORT = "sol_laboratory.action_report_handover_record"
 SUBCONTRACT_DISPATCH_REPORT = "sol_laboratory.action_report_subcontract_dispatch"

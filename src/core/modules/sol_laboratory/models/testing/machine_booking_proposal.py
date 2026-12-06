@@ -66,20 +66,22 @@ class MachineBookingProposal(models.Model, MachineBookingProposalBase):
         if self.status not in ("proposed", "scheduled"):
             raise UserError(self.env._("Only a booking that has not started takes a slot of your choice."))
 
-    def _book(self, start, machine):
+    def _book(self, start, machine, move_reason=None):
         """Book the booking at start on the machine for its tester at once: a free slot by the due date needs nobody's
         approval. Its tester books their own; a head books, or books again, any of the department's, which overrides
-        the tester's slot. A scheduled booking that has not started is booked again; its tester keeps it where it is while
-        a move only the head may reserve waits. When a tester's slot cannot be reserved by itself, such as one ending
-        after the due date, it stays a request the head decides, who is told."""
+        the tester's slot. A scheduled booking that has not started is booked again by a head; its tester only asks the
+        Lab Head to move it, with a reason, and keeps it where it is meanwhile. When a tester's slot cannot be reserved
+        by itself, such as one ending after the due date, it stays a request the head decides, who is told."""
         self.ensure_one()
         self._check_adjustable()
         self._check_bookable_again()
         if self.status == "scheduled" and not self.can_book:
-            self._move_reserved(start, machine)
+            self._request_move(start, machine, move_reason)
             return
         if self.status == "scheduled":
-            self._set({"status": "proposed", "requested_start": False, "requested_machine_id": False})
+            self._set(
+                {"status": "proposed", "requested_start": False, "requested_machine_id": False, "move_reason": False}
+            )
         if self.can_book:
             self._propose(start, machine, replan=False)
             self.action_approve()
@@ -102,6 +104,16 @@ class MachineBookingProposal(models.Model, MachineBookingProposalBase):
         self._check_adjustable()
         if self.status != "proposed":
             raise UserError(self.env._("Only a proposed booking takes a slot of your choice."))
+        start, length = self._check_slot(start, machine)
+        self._set({"machine_id": machine.id, "starts_at": start, "ends_at": start + length, "is_pinned": True})
+        if replan:
+            self._plan(self.sudo().department_id)
+
+    def _check_slot(self, start, machine):
+        """Refuse a slot from start on the machine that is not linked to the booking's testing method, or where its
+        tester, the machine or its rooms are not free around the other pinned proposals. Returns the start rounded up to
+        a slot and the slot's length."""
+        self.ensure_one()
         if not start:
             raise UserError(self.env._("Choose when %s starts.", self.display_name))
         # The slot is checked against its tester's time, so a task nobody holds yet is placed by the plan.
@@ -149,17 +161,15 @@ class MachineBookingProposal(models.Model, MachineBookingProposalBase):
                 start, length, horizon, rooms, way, sample, machine=machine, planned=pinned
             ),
         )
-        self._set({"machine_id": machine.id, "starts_at": start, "ends_at": start + length, "is_pinned": True})
-        if replan:
-            self._plan(department)
+        return start, length
 
-    def _notify_proposed(self, start=None, machine=None):
-        """Tell the head of the booking's department that its tester asks for a slot that needs approval: the booking's
-        own, or the one a reserved booking asks to move to."""
+    def _notify_proposed(self):
+        """Tell the head of the booking's department that its tester asks for the booking's slot, which needs
+        approval."""
         self.ensure_one()
         booking = self.sudo()
-        start = start or booking.starts_at
-        machine = machine or booking.machine_id
+        start = booking.starts_at
+        machine = booking.machine_id
         head = booking.department_id.manager_id.user_id
         if not head or head == self.env.user:
             return

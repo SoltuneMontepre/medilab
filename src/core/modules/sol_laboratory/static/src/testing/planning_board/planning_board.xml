@@ -59,6 +59,7 @@
                     <span t-if="test.priority === 'urgent'" class="o_plan_tag o_plan_tone_danger" t-att-title="test.urgent_reason">Urgent</span>
                     <span t-attf-class="o_plan_tag o_plan_tone_{{due.tone}}" t-att-title="due.title" t-out="due.text"/>
                     <span t-if="test.at_risk" class="o_plan_tag o_plan_tone_warning">At risk</span>
+                    <span t-if="test.bottleneck" class="o_plan_tag o_plan_tone_danger" t-att-data-bottleneck="test.bottleneck" t-out="this.bottleneckLabel(test)"/>
                 </div>
                 <div t-attf-class="o_plan_card_stage o_plan_text_{{stage.tone}}">
                     <i class="oi" t-att-data-icon="stage.icon" aria-hidden="true"/>
@@ -118,7 +119,7 @@
                         <span t-foreach="row.shades" t-as="shade" t-key="shade.key" t-att-class="row.shadeClass" t-att-style="shade.style" t-att-title="shade.title"/>
                         <t t-foreach="row.bars" t-as="bar" t-key="bar.key">
                             <button t-if="bar.own" type="button" t-att-class="'o_plan_bar ' + bar.tone" t-att-style="bar.style" t-att-title="bar.title"
-                                t-att-draggable="bar.draggable ? 'true' : 'false'" t-on-dragstart="(event) => this.onDragStart(event, bar.testId)" t-on-dragend="() => this.onDragEnd()"
+                                t-att-draggable="bar.draggable ? 'true' : 'false'" t-on-dragstart="(event) => bar.pullable ? this.onPullStart(event, bar) : this.onDragStart(event, bar.testId)" t-on-dragend="() => this.onDragEnd()"
                                 t-on-click="() => this.select('booking', bar.id)">
                                 <i t-if="bar.tone.includes('o_plan_bar_pinned')" class="oi" data-icon="push_pin" aria-label="Pinned"/>
                                 <span class="text-truncate" t-out="bar.label"/>
@@ -173,6 +174,7 @@
                 <div class="o_plan_card_tags">
                     <span t-attf-class="o_plan_tag o_plan_tone_{{detail.priority.tone}}" t-out="detail.priority.text"/>
                     <span t-if="detail.atRisk" class="o_plan_tag o_plan_tone_warning">At risk</span>
+                    <span t-if="detail.bottleneck" class="o_plan_tag o_plan_tone_danger" t-out="detail.bottleneck"/>
                 </div>
                 <p t-attf-class="o_plan_card_stage o_plan_text_{{detail.stage.tone}}">
                     <i class="oi" t-att-data-icon="detail.stage.icon" aria-hidden="true"/> <t t-out="detail.stage.text"/>
@@ -190,8 +192,19 @@
                 </section>
             </div>
             <footer class="o_plan_drawer_foot">
-                <button t-foreach="detail.actions" t-as="action" t-key="action.key" type="button"
-                    t-att-class="action.primary ? 'btn btn-primary' : 'btn btn-secondary'" t-on-click="action.run" t-out="action.label"/>
+                <div t-if="detail.actions.length" class="o_plan_drawer_actions">
+                    <button t-foreach="detail.actions" t-as="action" t-key="action.key" type="button"
+                        t-att-class="'btn btn-' + (action.tone || (action.primary ? 'primary' : 'secondary'))" t-on-click="action.run">
+                        <i t-if="action.icon" class="oi" t-att-data-icon="action.icon" aria-hidden="true"/>
+                        <span t-out="action.label"/>
+                    </button>
+                </div>
+                <div class="o_plan_drawer_links">
+                    <button t-foreach="detail.links" t-as="link" t-key="link.key" type="button" class="btn btn-link" t-on-click="link.run">
+                        <span t-out="link.label"/>
+                        <i class="oi" data-icon="open_in_new" aria-hidden="true"/>
+                    </button>
+                </div>
             </footer>
         </aside>
     </t>
@@ -218,8 +231,10 @@
                 </label>
             </div>
             <footer class="o_plan_drawer_foot">
-                <button type="button" class="btn btn-primary" t-att-disabled="!this.state.assigning.rows.some((row) => row.chosen)" t-on-click="() => this.confirmAssigning()">Assign</button>
-                <button type="button" class="btn btn-secondary" t-on-click="() => this.state.assigning = null">Discard</button>
+                <div class="o_plan_drawer_actions">
+                    <button type="button" class="btn btn-primary" t-att-disabled="!this.state.assigning.rows.some((row) => row.chosen)" t-on-click="() => this.confirmAssigning()">Assign</button>
+                    <button type="button" class="btn btn-secondary" t-on-click="() => this.state.assigning = null">Discard</button>
+                </div>
             </footer>
         </aside>
     </t>

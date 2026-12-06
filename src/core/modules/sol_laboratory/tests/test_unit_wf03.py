@@ -493,7 +493,7 @@ class TestUnitWf03(PlanProposesOnly, ScheduleInvariantsCase, LocationCase):
         self.assertEqual((task.planned_start, task.planned_end), (MONDAY, MONDAY + RUN))
         self.assertFalse(self.notices(APPROVED_EVENT, booking)[0])
 
-    def test_a_tester_cannot_move_their_booking_onto_another_booking_of_the_machine(self):
+    def test_the_head_cannot_move_a_booking_onto_another_booking_of_the_machine(self):
         booking = self.booked()
         other_test = self.new_test()
         other = self.booked(other_test, self.other_tester)
@@ -505,7 +505,7 @@ class TestUnitWf03(PlanProposesOnly, ScheduleInvariantsCase, LocationCase):
             UserError,
             f"^{escaped(self.fast.display_name)} is not free for {escaped(booking.display_name)} at that time. The earliest free time is .+$",
         ):
-            booking.with_user(self.tester.user_id).write({"starts_at": other.starts_at + SLOT})
+            booking.with_user(self.head.user_id).write({"starts_at": other.starts_at + SLOT})
 
         self.assertEqual(self.graph(tests), before)
 
@@ -537,7 +537,7 @@ class TestUnitWf03(PlanProposesOnly, ScheduleInvariantsCase, LocationCase):
 
         self.assertEqual(self.graph(self.test), before)
 
-    def test_a_tester_cannot_move_their_booking_outside_working_hours_without_overtime(self):
+    def test_the_head_cannot_move_a_booking_outside_working_hours_without_overtime(self):
         booking = self.booked()
         before = self.graph(self.test)
 
@@ -545,11 +545,11 @@ class TestUnitWf03(PlanProposesOnly, ScheduleInvariantsCase, LocationCase):
             UserError,
             f"^{escaped(self.tester.display_name)} is not free for {escaped(booking.display_name)} at that time. The earliest free time is .+$",
         ):
-            booking.with_user(self.tester.user_id).write({"starts_at": EVENING})
+            booking.with_user(self.head.user_id).write({"starts_at": EVENING})
 
         self.assertEqual(self.graph(self.test), before)
 
-    def test_a_tester_moves_their_booking_into_recorded_overtime_with_all_its_reservations(self):
+    def test_the_head_moves_a_booking_into_recorded_overtime_with_all_its_reservations(self):
         booking = self.booked()
         overtime = self.as_person(self.env[MODEL_OVERTIME], self.head).create(
             {
@@ -562,14 +562,14 @@ class TestUnitWf03(PlanProposesOnly, ScheduleInvariantsCase, LocationCase):
         recorded = overtime.read(["person_id", "starts_at", "ends_at", "reason", "write_date"])
         rooms = [(room.start - booking.starts_at, room.stop - room.start) for room in booking.room_event_ids]
 
-        booking.with_user(self.tester.user_id).write({"starts_at": EVENING})
+        booking.with_user(self.head.user_id).write({"starts_at": EVENING})
 
         self.assertEqual((booking.status, booking.starts_at, booking.ends_at), ("scheduled", EVENING, EVENING + RUN))
         event = booking.calendar_event_id
         self.assertEqual((event.start, event.stop), (EVENING, EVENING + RUN))
         self.assertEqual([(room.start - EVENING, room.stop - room.start) for room in booking.room_event_ids], rooms)
         self.assertEqual((booking.task_id.planned_start, booking.task_id.planned_end), (EVENING, EVENING + RUN))
-        self.assertFalse(booking.is_pinned)
+        self.assertTrue(booking.is_pinned)
         self.assertEqual(overtime.read(["person_id", "starts_at", "ends_at", "reason", "write_date"]), recorded)
         self.assert_schedule_invariants(self.test)
 
