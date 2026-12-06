@@ -722,7 +722,7 @@
             <xpath expr="//page[@name='order_lines']" position="attributes">
                 <attribute name="string">Expected Samples</attribute>
             </xpath>
-            <xpath expr="//page[@name='order_lines']" position="after">
+            <xpath expr="//page[@name='order_lines']" position="before">
                 <page string="Request Details" name="request_details">
                     <group string="Customer Request">
                         <group>
@@ -761,6 +761,8 @@
                         </group>
                     </group>
                 </page>
+            </xpath>
+            <xpath expr="//page[@name='order_lines']" position="after">
                 <page string="Sample Collection" name="sample_collection" invisible="not collection_stage">
                     <group>
                         <group>
