@@ -212,7 +212,7 @@
         <field name="received_quantity">1 bottle of 500 mL</field>
         <field name="condition">unusable</field>
         <field name="condition_note">The bottle cracked and the sample leaked.</field>
-        <field name="test_ids" eval="[Command.create({'parameter_id': ref('demo_test_parameter_ph')})]" />
+        <field name="test_ids" eval="[Command.create({'parameter_id': ref('demo_test_parameter_ph'), 'status': 'cancelled'})]" />
     </record>
     <record id="demo_sample_reception_insufficient" model="medilab.sample">
         <field name="request_id" ref="demo_test_request_reception" />

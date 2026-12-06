@@ -25,8 +25,8 @@ class SampleCollectionTrip(models.Model, SampleCollectionTripBase):
         self.sudo().filtered(lambda sample: sample.status == "expected").write({"status": "collecting"})
 
     def _settle_at_site(self, lines):
-        """Reject the collecting samples the signed record lists as unusable and put those it lists as insufficient on
-        hold, with the amount, state and note recorded at the site; neither is received."""
+        """Reject the collecting samples the signed record lists as unusable, cancelling their tests, and put those it
+        lists as insufficient on hold, with the amount, state and note recorded at the site; neither is received."""
         for line in lines.sudo().filtered(lambda line: line.condition != "good"):
             sample = line.sample_id
             if sample.status != "collecting":
@@ -42,6 +42,8 @@ class SampleCollectionTrip(models.Model, SampleCollectionTripBase):
             )
             if line.condition == "insufficient":
                 sample._tell_department_heads()
+            else:
+                sample.test_ids._cancel()
 
     def _check_may_receive(self):
         """Refuse a person who may neither edit samples nor record their receipt."""
