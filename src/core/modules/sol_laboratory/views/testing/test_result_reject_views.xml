@@ -5,8 +5,9 @@
         <field name="model">medilab.test.result.reject</field>
         <field name="arch" type="xml">
             <form>
+                <p class="text-muted">Rejecting this result keeps it on record and reopens testing.</p>
                 <group>
-                    <field name="result_id" invisible="1" />
+                    <field name="result_id" readonly="1" options="{'no_open': True}" />
                     <field name="reason" />
                 </group>
                 <footer>

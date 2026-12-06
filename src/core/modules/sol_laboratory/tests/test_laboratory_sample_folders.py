@@ -145,3 +145,10 @@ class TestLaboratorySampleFolders(LaboratoryFilesCase, RequestCase):
 
         self.assertIn('name="action_create_laboratory_folders"', arch)
         self.assertIn('name="action_open_laboratory_folders"', arch)
+
+    def test_only_the_department_head_with_permission_sees_create_laboratory_folders(self):
+        self.assertTrue(self.sample.with_user(self.head).can_create_laboratory_folders)
+        self.assertFalse(self.sample.with_user(self.tester).can_create_laboratory_folders)
+
+        self.sample.sudo().write({"status": "cancelled"})
+        self.assertFalse(self.sample.with_user(self.head).can_create_laboratory_folders)

@@ -43,8 +43,8 @@
     </template>
 
     <template id="quotation_page" name="Quotation">
+        <t t-set="title" t-value="quotation.code" />
         <t t-call="portal.frontend_layout">
-            <t t-set="title" t-value="quotation.code" />
             <t t-set="statuses" t-value="dict(quotation._fields['status']._description_selection(quotation.env))" />
             <t t-set="quotation_classes" t-value="{'sent': 'text-bg-warning', 'accepted': 'text-bg-success', 'declined': 'text-bg-danger', 'expired': 'text-bg-danger', 'replaced': 'text-bg-light border'}" />
             <t t-set="show_discount" t-value="any(lines.mapped('discount'))" />
@@ -121,9 +121,8 @@
                                         </tr>
                                     </tbody>
                                     <tfoot>
-                                        <t t-if="not revising" t-call="sol_commerce.quoted_totals">
-                                            <t t-set="colspan" t-value="4 if show_discount else 3" />
-                                        </t>
+                                        <t t-set="colspan" t-value="4 if show_discount else 3" />
+                                        <t t-if="not revising" t-call="sol_commerce.quoted_totals" />
                                         <tr t-else="">
                                             <th t-att-colspan="4 if show_discount else 3">Total including VAT</th>
                                             <th class="text-end text-nowrap" t-out="quotation.amount_total" t-options="{'widget': 'monetary', 'display_currency': quotation.currency_id}" />
@@ -151,11 +150,11 @@
                                 <h2 id="medilab_quotation_decline_title" class="h5 mb-0">Decline quotation</h2>
                             </div>
                             <div class="card-body">
-                                <form t-att-action="'/orders/%s/quotation/decline' % order.id" method="post">
+                                <form t-att-action="'/orders/%s/quotation/decline' % order.id" method="post" onsubmit="return confirm('Decline this quotation?');">
                                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                                     <input type="hidden" name="quotation_id" t-att-value="quotation.id" />
                                     <div class="mb-3">
-                                        <label for="quotation_decline_reason" class="form-label small text-muted">Reason</label>
+                                        <label for="quotation_decline_reason" class="form-label small text-muted">Reason</label><span class="text-danger ms-1" t-translation="off">*</span>
                                         <textarea id="quotation_decline_reason" name="reason" class="form-control" rows="3" placeholder="Reason" required="required" />
                                     </div>
                                     <button type="submit" class="btn btn-danger"><i class="oi me-1" data-icon="close" aria-hidden="true" />Decline quotation</button>

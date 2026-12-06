@@ -279,7 +279,7 @@
                                         <div class="text-muted">
                                             <field name="action" />
                                             ·
-                                            <field name="document_model" />
+                                            <field name="document_name" />
                                         </div>
                                         <field name="change_ids" widget="many2many_tags" />
                                         <field name="note" class="text-muted" />

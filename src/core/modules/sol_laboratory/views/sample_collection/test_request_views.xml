@@ -256,7 +256,7 @@
                                     <field name="create_date" string="Date" />
                                     <field name="user_id" />
                                     <field name="action" />
-                                    <field name="document_model" />
+                                    <field name="document_name" />
                                     <field name="change_ids" widget="many2many_tags" />
                                     <field name="note" />
                                 </list>

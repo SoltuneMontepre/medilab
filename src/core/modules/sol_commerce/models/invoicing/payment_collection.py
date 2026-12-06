@@ -178,12 +178,18 @@ class PaymentCollection(models.TransientModel, PaymentCollectionBase):
             qr_b64 = bank.build_qr_code_base64(
                 amount, memo, False, order.currency_id, order.partner_id, silent_errors=True
             )
+            qr_b64_text = qr_b64.decode("ascii") if isinstance(qr_b64, bytes) else qr_b64
+            qr_src = (
+                qr_b64_text
+                if qr_b64_text and qr_b64_text.startswith("data:")
+                else f"data:image/png;base64,{qr_b64_text}"
+            )
             qr_img = (
                 Markup(
-                    '<img src="data:image/png;base64,%s" alt="Bank QR" class="img-fluid mb-2" style="max-width: 180px;" />'
+                    '<img src="%s" alt="Bank QR" class="img-fluid mb-2" style="max-width: 180px;" />'
                 )
-                % qr_b64
-                if qr_b64
+                % qr_src
+                if qr_b64_text
                 else Markup("")
             )
             holder = bank.holder_name or order.company_id.name

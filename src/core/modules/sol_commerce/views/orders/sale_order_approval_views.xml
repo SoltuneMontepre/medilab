@@ -94,7 +94,7 @@
                     type="object"
                     string="Withdraw signature"
                     class="btn-secondary"
-                    invisible="not approval_can_withdraw"
+                    invisible="not approval_can_withdraw or quotation_approval == 'rejected'"
                 />
             </xpath>
             <xpath expr="//div[hasclass('oe_title')]//field[@name='quotation_follow_up']/.." position="after">
@@ -107,7 +107,7 @@
                         decoration-success="quotation_approval == 'approved'"
                         decoration-danger="quotation_approval == 'rejected'"
                     />
-                    <span class="d-inline-flex align-items-center gap-1 text-muted" invisible="not approval_waiting_for">
+                    <span class="d-inline-flex align-items-center gap-1 text-muted" invisible="not approval_waiting_for or quotation_approval not in ('needed', 'requested')">
                         waiting for <field name="approval_waiting_for" class="text-muted" />
                     </span>
                 </div>
