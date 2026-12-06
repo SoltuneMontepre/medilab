@@ -17,4 +17,4 @@ resources:
   - network-policy.yaml
 images:
   - name: ghcr.io/soltunemontepre/medilab
-    newTag: sha-d9080f763e3f6ec484ddd807bc49c5bbd4bdb684
+    newTag: sha-5e1d5fee9f222994b97ae61a2cb179ead5456359
