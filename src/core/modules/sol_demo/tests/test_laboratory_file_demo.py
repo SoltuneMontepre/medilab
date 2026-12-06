@@ -96,7 +96,8 @@ class TestLaboratoryFileDemo(TransactionCase):
         )
         for session in sessions:
             with self.subTest(session=session.id):
-                self.assertLessEqual(session.create_date, assert_instance(session.last_activity_at, datetime))
+                opened = assert_instance(session.create_date, datetime)
+                self.assertLessEqual(opened, assert_instance(session.last_activity_at, datetime))
 
     def test_the_uploads_of_the_testers_computers_are_in_each_state_a_computer_reads(self):
         uploads = self.env[MODEL_LABORATORY_UPLOAD].sudo().search([("idempotency_key", "=like", "demo-%")])
