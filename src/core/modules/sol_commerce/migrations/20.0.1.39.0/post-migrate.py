@@ -1,18 +1,19 @@
 from odoo import api
 from odoo.api import SUPERUSER_ID
 
+from odoo.addons.sol_laboratory.constants.models import MODEL_IR_UI_VIEW
 from odoo.addons.sol_laboratory.constants.portal import SETTINGS_PAGE
 from odoo.addons.sol_laboratory.services.translations import reload_vietnamese
 
 CHANGED = [
-    ("ir.ui.view", "catalog_page"),
-    ("ir.ui.view", "customer_account"),
-    ("ir.ui.view", "portal_my_details_customer"),
-    ("ir.ui.view", "account_navigation"),
-    ("ir.ui.view", "account_language_settings"),
-    ("ir.ui.view", "account_profile_fields"),
-    ("ir.ui.view", "account_profile_footer"),
-    ("ir.ui.view", "portal_notification_preferences_form"),
+    (MODEL_IR_UI_VIEW, "catalog_page"),
+    (MODEL_IR_UI_VIEW, "customer_account"),
+    (MODEL_IR_UI_VIEW, "portal_my_details_customer"),
+    (MODEL_IR_UI_VIEW, "account_navigation"),
+    (MODEL_IR_UI_VIEW, "account_language_settings"),
+    (MODEL_IR_UI_VIEW, "account_profile_fields"),
+    (MODEL_IR_UI_VIEW, "account_profile_footer"),
+    (MODEL_IR_UI_VIEW, "portal_notification_preferences_form"),
 ]
 NOTIFICATION_ENTRY = "sol_commerce.portal_entry_notifications"
 

@@ -1,11 +1,12 @@
+from odoo.addons.sol_laboratory.constants.models import MODEL_IR_UI_VIEW
 from odoo.addons.sol_laboratory.services.translations import reload_vietnamese
 
 CHANGED = [
-    ("ir.ui.view", "portal_notifications"),
-    ("ir.ui.view", "notification_bell"),
-    ("ir.ui.view", "notification_summary"),
-    ("ir.ui.view", "portal_settings"),
-    ("ir.ui.view", "portal_subcontractor_preferences"),
+    (MODEL_IR_UI_VIEW, "portal_notifications"),
+    (MODEL_IR_UI_VIEW, "notification_bell"),
+    (MODEL_IR_UI_VIEW, "notification_summary"),
+    (MODEL_IR_UI_VIEW, "portal_settings"),
+    (MODEL_IR_UI_VIEW, "portal_subcontractor_preferences"),
 ]
 
 
