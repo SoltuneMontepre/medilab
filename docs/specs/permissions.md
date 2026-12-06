@@ -143,7 +143,7 @@ The permission groups below gate fields in the interface. Field names are the te
 | ---------- | ------------------------------ |
 | `customer.edit.all` | `citizen_id` |
 | `expected_sampling.read.all` | `amount`, `container_type`, `expected_sample_count`, `expected_sampling_ids`, `group_number`, `method_ids`, `preservation`, `unit_id` |
-| `handover_record_sample.read.all` | `actual_count`, `condition`, `excess_material`, `expected_count`, `extra_count`, `handover_line_ids`, `missing_count`, `quantity`, `record_id` |
+| `handover_record_sample.read.all` | `actual_count`, `condition`, `expected_count`, `extra_count`, `handover_line_ids`, `missing_count`, `packaging_type_id`, `record_id` |
 | `laboratory_file_version.read.all` | `docx_version_id`, `preview_docx_version_id` |
 | `laboratory_folder.create.all` | `laboratory_folder_count` |
 | `laboratory_folder.edit.all` | `owner_id` |
