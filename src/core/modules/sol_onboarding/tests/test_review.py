@@ -23,8 +23,11 @@ from odoo.addons.sol_onboarding.constants.onboarding import (
     KIND_CERTIFICATE,
     KIND_SAMPLE_TYPE,
     KIND_SCOPE_LINE,
+    KIND_TEST_PARAMETER,
+    KIND_TESTING_FIELD,
     KIND_TESTING_METHOD,
 )
+from odoo.addons.sol_onboarding.constants.xml_ids import SCOPE_LINE_FORM_VIEW
 from odoo.addons.sol_onboarding.models.onboarding.onboarding_staged_record_acceptance import LABORATORY_KEYS
 from odoo.addons.sol_onboarding.services.adapters.base import Fetched, StagedValues
 from odoo.addons.sol_onboarding.tests.onboarding_case import OnboardingCase
@@ -337,3 +340,57 @@ class TestReview(OnboardingCase):
 
         self.assertTrue(0 < staged.match_score < 1)
         self.assertTrue(staged.match_suggested)
+
+    def vilas_line(self):
+        """A scope line staged as a BoA list stages one, with its certificate, field, method, material and parameter."""
+        fetched = Fetched("https://lab.example/a", "html", b"<p>A</p>", datetime(2026, 10, 21, 8, 0, 0))
+        snapshot = self.env[MODEL_ONBOARDING_SNAPSHOT]._keep(self.collection_run, self.source, fetched)
+        certificate = (KIND_CERTIFICATE, "VILAS 9823")
+        line = {
+            "method_key": "VILAS 9823: ZZ 9823-1",
+            "sample_type_key": "zz form water",
+            "test_vi": "Xác định độ cứng",
+            "test_name": "Determination of hardness",
+            "limit": "0,5 mg/L",
+        }
+        items = [
+            StagedValues(KIND_CERTIFICATE, certificate[1], {"code": certificate[1], "issuing_body": "BoA"}, "en_US"),
+            StagedValues(KIND_TESTING_FIELD, "Hóa học", {"code": "", "name": "Chemistry ZZ form"}, "en_US"),
+            StagedValues(
+                KIND_TESTING_METHOD,
+                line["method_key"],
+                {"code": "ZZ 9823-1", "name": "Hardness", "field_key": "Hóa học"},
+                "en_US",
+                parent=certificate,
+            ),
+            StagedValues(KIND_SAMPLE_TYPE, "zz form water", {"name": "ZZ form water", "name_vi": "Nước ZZ"}, "en_US"),
+            StagedValues(KIND_TEST_PARAMETER, "hardness zz", {"name": "Hardness ZZ", "name_vi": "Độ cứng ZZ"}, "en_US"),
+            StagedValues(
+                KIND_SCOPE_LINE,
+                "VILAS 9823: ZZ 9823-1: ZZ form water: Determination of hardness",
+                line,
+                "en_US",
+                parent=certificate,
+                links=((KIND_TEST_PARAMETER, "hardness zz"),),
+            ),
+        ]
+        staged = self.records._stage(snapshot, items)
+        return staged.filtered(lambda record: record.kind == KIND_SCOPE_LINE)
+
+    def test_scope_lines_open_in_their_review_form(self):
+        line = self.vilas_line()
+
+        views = line.parent_id.action_open_scope_lines()["views"]
+
+        self.assertEqual(views[1], (self.env.ref(SCOPE_LINE_FORM_VIEW).id, "form"))
+
+    def test_the_review_form_shows_the_row_of_the_list(self):
+        line = self.vilas_line()
+
+        self.assertEqual(
+            (line.line_certificate, line.line_field, line.line_material_vi, line.line_test_vi),
+            ("VILAS 9823", "Chemistry ZZ form", "Nước ZZ", "Xác định độ cứng"),
+        )
+        self.assertEqual(
+            sorted(line.need_ids.mapped("kind")), [KIND_SAMPLE_TYPE, KIND_TEST_PARAMETER, KIND_TESTING_METHOD]
+        )

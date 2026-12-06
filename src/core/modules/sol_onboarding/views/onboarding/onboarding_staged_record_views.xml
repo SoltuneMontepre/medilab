@@ -126,6 +126,106 @@
         </field>
     </record>
 
+    <record id="view_medilab_onboarding_staged_record_scope_line_form" model="ir.ui.view">
+        <field name="name">medilab.onboarding.staged.record.scope.line.form</field>
+        <field name="model">medilab.onboarding.staged.record</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <form duplicate="0" create="0" delete="0">
+                <header>
+                    <button
+                        name="action_accept"
+                        type="object"
+                        string="Accept"
+                        class="btn-primary"
+                        invisible="state != 'to_review'"
+                        groups="sol_laboratory.group_permission_onboarding_staged_record_edit_all"
+                    />
+                    <button
+                        name="%(action_medilab_onboarding_reject)d"
+                        type="action"
+                        string="Reject"
+                        invisible="state != 'to_review'"
+                        groups="sol_laboratory.group_permission_onboarding_staged_record_edit_all"
+                    />
+                    <button
+                        name="action_reopen"
+                        type="object"
+                        string="Reopen"
+                        invisible="state != 'rejected'"
+                        groups="sol_laboratory.group_permission_onboarding_staged_record_edit_all"
+                    />
+                    <field name="state" widget="statusbar" statusbar_visible="to_review,accepted" />
+                </header>
+                <sheet>
+                    <group>
+                        <group string="From the list">
+                            <field name="line_certificate" />
+                            <field name="line_field" />
+                            <field name="line_material" />
+                            <field name="line_material_vi" />
+                            <field name="line_test_name" />
+                            <field name="line_test_vi" />
+                            <field name="line_limit" />
+                            <field name="line_method" />
+                            <field name="page_url" widget="url" text="Open PDF" />
+                        </group>
+                        <group string="Staged">
+                            <field name="need_ids" nolabel="1" colspan="2">
+                                <list create="0" delete="0" edit="0">
+                                    <field name="kind" />
+                                    <field name="display_value" />
+                                    <field name="action" />
+                                    <field name="match_note" />
+                                    <field name="match_suggested" column_invisible="1" />
+                                    <field name="state" column_invisible="1" />
+                                    <button
+                                        name="action_confirm_match"
+                                        type="object"
+                                        string="Confirm"
+                                        icon="fa-check"
+                                        invisible="not match_suggested or state != 'to_review'"
+                                        groups="sol_laboratory.group_permission_onboarding_staged_record_edit_all"
+                                    />
+                                    <button
+                                        name="action_clear_matches"
+                                        type="object"
+                                        string="Clear"
+                                        icon="fa-times"
+                                        invisible="not match_suggested or state != 'to_review'"
+                                        groups="sol_laboratory.group_permission_onboarding_staged_record_edit_all"
+                                    />
+                                </list>
+                            </field>
+                            <field
+                                name="parameter_record_ids"
+                                widget="many2many_tags"
+                                readonly="state != 'to_review'"
+                                options="{'no_create': True}"
+                            />
+                            <field name="extra_parameter_ids" widget="many2many_tags" readonly="state != 'to_review'" />
+                            <field name="extra_sample_type_ids" widget="many2many_tags" readonly="state != 'to_review'" />
+                            <field name="suggestion_note" readonly="1" />
+                            <field name="department_id" readonly="state != 'to_review'" options="{'no_create': True}" />
+                            <field name="unit_id" readonly="state != 'to_review'" options="{'no_create': True}" />
+                            <field name="limit_ids" nolabel="1" colspan="2" readonly="state != 'to_review'">
+                                <list editable="bottom" create="0" delete="0">
+                                    <field name="parameter_name" readonly="1" />
+                                    <field name="unit_text" readonly="1" />
+                                    <field name="unit_id" options="{'no_create': True}" />
+                                    <field name="lod" />
+                                    <field name="loq" />
+                                    <field name="edited" readonly="1" />
+                                </list>
+                            </field>
+                            <field name="error" invisible="not error" />
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
     <record id="view_medilab_onboarding_staged_record_form" model="ir.ui.view">
         <field name="name">medilab.onboarding.staged.record.form</field>
         <field name="model">medilab.onboarding.staged.record</field>
