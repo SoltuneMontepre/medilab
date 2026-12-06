@@ -217,6 +217,10 @@ model OnboardingStagedRecord {
   reviewed_at      DateTime?                @db.Timestamp(6)
   /// Where the suggested parameters of a scope line come from: rules or ai; empty on other kinds.
   suggested_by     String?                  @db.VarChar
+  /// What the rules did, or why the AI chose, to suggest the parameters of a scope line.
+  suggestion_note  String?                  @db.VarChar
+  /// Unit of the limit rows of a scope line that have none.
+  unit_id          Int?
   /// The source.
   source           OnboardingSource         @relation(fields: [source_id], references: [id], onDelete: Restrict)
   /// The run.
@@ -239,11 +243,42 @@ model OnboardingStagedRecord {
   extra_parameters OnboardingStagedRecordTestParameter[]
   /// Laboratory sample types the administrator picks for a scope line, besides the one of its material.
   extra_sample_types OnboardingStagedRecordSampleType[]
+  /// The unit.
+  unit             MeasurementUnit?         @relation(fields: [unit_id], references: [id], onDelete: SetNull)
+  /// Unit, LOD and LOQ of each parameter of a scope line.
+  limits           OnboardingStagedLimit[]
 
   @@index([source_id, kind, external_key])
   @@index([state])
   @@index([record_model, record_id])
   @@map("medilab_onboarding_staged_record")
+}
+
+/// Links a staged scope line to the unit, LOD and LOQ of one of its parameters.
+model OnboardingStagedLimit {
+  /// Row identifier.
+  id             Int                    @id @default(autoincrement())
+  /// Staged scope line the row is a value of.
+  line_id        Int
+  /// English name of the parameter the row is for, staged or picked.
+  parameter_name String                 @db.VarChar
+  /// Unit as the list gives it.
+  unit_text      String?                @db.VarChar
+  /// Laboratory unit, matched or picked.
+  unit_id        Int?
+  /// Limit of detection; empty when the limit gives none.
+  lod            Decimal?               @db.Decimal
+  /// Limit of quantitation; empty when the limit gives none.
+  loq            Decimal?               @db.Decimal
+  /// True once the administrator changes the row, so a rebuild keeps it.
+  edited         Boolean                @default(false)
+  /// The scope line.
+  line           OnboardingStagedRecord @relation(fields: [line_id], references: [id], onDelete: Cascade)
+  /// The unit.
+  unit           MeasurementUnit?       @relation(fields: [unit_id], references: [id], onDelete: SetNull)
+
+  @@index([line_id])
+  @@map("medilab_onboarding_staged_limit")
 }
 
 /// Links a scope line to the staged test parameters it covers.
@@ -312,6 +347,18 @@ model SampleType {
   onboarding_picks OnboardingStagedRecordSampleType[]
 
   @@map("medilab_sample_type")
+}
+
+/// Laboratory's measurement unit, shown with the columns this module uses.
+model MeasurementUnit {
+  /// Row identifier.
+  id                     Int                      @id @default(autoincrement())
+  /// Scope lines whose rows without a unit take it.
+  onboarding_scope_lines OnboardingStagedRecord[]
+  /// Limit rows in the unit.
+  onboarding_limits      OnboardingStagedLimit[]
+
+  @@map("medilab_measurement_unit")
 }
 
 /// Odoo's user table, shown with the columns this module uses.
