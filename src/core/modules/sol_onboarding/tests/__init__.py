@@ -17,6 +17,7 @@ from . import (
     test_review,
     test_runs,
     test_scope_file,
+    test_scope_limit,
     test_scope_table,
     test_sectors,
     test_source_access,
