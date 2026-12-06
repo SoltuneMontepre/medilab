@@ -4,10 +4,13 @@ from odoo.tools import SQL
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_DEPARTMENT,
+    MODEL_MACHINE_METHOD,
     MODEL_MEASUREMENT_UNIT,
+    MODEL_PARAMETER_AUTHORIZATION,
     MODEL_PARAMETER_GROUP,
     MODEL_PARAMETER_METHOD,
     MODEL_PARAMETER_METHOD_SAMPLE_TYPE,
+    MODEL_PERSON,
     MODEL_SAMPLING_REQUIREMENT,
     MODEL_TEST_PARAMETER,
     MODEL_TESTING_FIELD,
@@ -18,6 +21,8 @@ from odoo.addons.sol_laboratory.services.record_id import persisted_id, persiste
 
 # Working days results of the case's ways of testing take from sample receipt.
 STANDARD_TURNAROUND = 5
+# Minutes a test of an in-house way the case offers takes when no machine runs its method.
+WAY_DURATION = 60
 # Unit of the sampling requirements the case states, apart from the unit its ways of testing report in.
 SAMPLING_UNIT = "Bottle (sampling)"
 
@@ -50,14 +55,15 @@ class MasterDataCase(TransactionCase):
     def offer(cls, parameter, sample_type, way=None, **vals):
         """Make a way of testing of the parameter apply to the sample type in the case's unit: the given way, or else the
         parameter's first, created in the case's department when it has none. The first way offered on a sample type
-        becomes its default. A way without a standard turnaround gets the case's, and a method stating no sample to
-        collect for the sample type states one bottle."""
+        becomes its default. A way without a standard turnaround gets the case's, an in-house way is set up so its tests
+        can be scheduled, and a method stating no sample to collect for the sample type states one bottle."""
         if not way:
             way = parameter.method_ids[:1] or cls.env[MODEL_PARAMETER_METHOD].create(
                 {"parameter_id": parameter.id, "method_id": cls.method.id, "department_id": cls.department.id}
             )
         if not way.turnaround_days:
             way.turnaround_days = STANDARD_TURNAROUND
+        cls.set_up(way)
         cls.require_sampling(way.method_id, sample_type)
         return cls.env[MODEL_PARAMETER_METHOD_SAMPLE_TYPE].create(
             {
@@ -68,6 +74,26 @@ class MasterDataCase(TransactionCase):
                 **vals,
             }
         )
+
+    @classmethod
+    def set_up(cls, way):
+        """Give an in-house way what its tests need to be scheduled, unless it has it: the case's duration when no
+        machine runs its method, and a person of its department authorized for its parameter."""
+        if way.subcontractor_id:
+            return
+        if not way.duration_minutes and not cls.env[MODEL_MACHINE_METHOD].search_count(
+            [("method_id", "=", way.method_id.id)]
+        ):
+            way.duration_minutes = WAY_DURATION
+        authorizations = cls.env[MODEL_PARAMETER_AUTHORIZATION]
+        authorized = authorizations.search([("parameter_id", "=", way.parameter_id.id)]).person_id
+        if authorized.filtered(lambda person: person.department_id == way.department_id):
+            return
+        people = cls.env[MODEL_PERSON]
+        analyst = people.search([("department_id", "=", way.department_id.id)], limit=1) or people.create(
+            {"name": f"Analyst of {way.department_id.name}", "department_id": way.department_id.id}
+        )
+        authorizations.create({"person_id": analyst.id, "parameter_id": way.parameter_id.id})
 
     @classmethod
     def require_sampling(cls, method, sample_type, **vals):

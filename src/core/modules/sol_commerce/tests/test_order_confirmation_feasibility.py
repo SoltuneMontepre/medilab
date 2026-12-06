@@ -15,6 +15,7 @@ from odoo.addons.sol_commerce.constants.settings import (
 from odoo.addons.sol_laboratory.constants.feasibility import (
     ANSWER_NO,
     ANSWER_UNKNOWN,
+    REASON_CANNOT_PERFORM_YET,
     REASON_NOT_BEFORE_DATE,
     REASON_SUBCONTRACTOR_UNAVAILABLE,
 )
@@ -26,8 +27,10 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERSON,
     MODEL_RES_CONFIG_SETTINGS,
     MODEL_SAMPLE_TEST,
+    MODEL_TASK,
     MODEL_TEST_REQUEST,
 )
+from odoo.addons.sol_laboratory.constants.tasks import WAY_SETUP_ACTION
 from odoo.addons.sol_laboratory.models.testing.machine_booking import _slot_length
 from odoo.addons.sol_laboratory.tests.scheduling_case import calibrated
 
@@ -131,6 +134,63 @@ class TestOrderConfirmationFeasibility(OrderCase):
         self.assertIn("No suitable equipment", str(refusal.exception))
         self.assertEqual(order.order_status, "claimed")
 
+    def unauthorize(self):
+        """Nobody may test the parameter any longer."""
+        self.env[MODEL_PARAMETER_AUTHORIZATION].search([("parameter_id", "=", self.parameter.id)]).unlink()
+
+    def test_an_order_confirmed_despite_a_test_nobody_may_do_keeps_what_exactly_is_missing(self):
+        self.setting(CONFIRMATION_WARN)
+        order = self.paid_order()
+        self.unauthorize()
+
+        self.confirm(order)
+
+        seen = order.with_user(self.sales)
+        self.assertEqual(seen.confirmation_warning, REASON_CANNOT_PERFORM_YET)
+        self.assertIn("Nobody in the testing department is authorized", seen.confirmation_warning_causes)
+        self.assertNotIn(self.parameter.display_name, seen.confirmation_warning_causes)
+        self.assertTrue(seen.way_setup_needed)
+
+    def test_a_refusal_says_what_exactly_keeps_the_laboratory_from_the_order(self):
+        self.setting(CONFIRMATION_REFUSE)
+        order = self.paid_order()
+        self.unauthorize()
+
+        with self.assertRaises(UserError) as refusal:
+            self.confirm(order)
+
+        message = str(refusal.exception)
+        self.assertIn("Nobody in the testing department is authorized", message)
+        self.assertNotIn(self.parameter.display_name, message)
+        self.assertNotIn(self.chemist.name, message)
+
+    def test_asking_the_head_gives_the_department_one_setup_task_closed_once_someone_is_authorized(self):
+        self.setting(CONFIRMATION_WARN)
+        order = self.paid_order()
+        self.unauthorize()
+        self.confirm(order)
+
+        order.with_user(self.sales).action_ask_way_setup()
+        self.assertFalse(order.way_setup_needed)
+        self.assertIn(self.department.display_name, order.way_setup_waiting)
+        with self.assertRaises(UserError):
+            order.with_user(self.sales).action_ask_way_setup()
+
+        tasks = self.env[MODEL_TASK].search([("action", "=", WAY_SETUP_ACTION), ("document_id", "=", self.pair.id)])
+        self.assertEqual(len(tasks), 1)
+        self.assertEqual(tasks.department_id, self.department)
+        self.assertIn("Nobody of", tasks.note)
+        self.assertIn(order.name, tasks.note)
+
+        self.env[MODEL_PARAMETER_AUTHORIZATION].create(
+            {"person_id": self.chemist.id, "parameter_id": self.parameter.id}
+        )
+
+        self.assertEqual(tasks.status, "done")
+        order.with_user(self.sales).action_check_feasibility_again()
+        self.assertFalse(order.with_user(self.sales).confirmation_warning)
+        self.assertFalse(order.with_user(self.sales).confirmation_warning_causes)
+
     def test_a_subcontractor_unavailable_after_sending_only_warns_under_the_refusing_setting(self):
         self.setting(CONFIRMATION_REFUSE)
         order = self.paid_order()
@@ -232,7 +292,7 @@ class TestOrderConfirmationFeasibility(OrderCase):
         warned = self.paid_order()
         self.take_machine(MONDAY, MONDAY + timedelta(days=30))
         self.confirm(warned)
-        self.env[MODEL_PARAMETER_AUTHORIZATION].search([("person_id", "=", self.chemist.id)]).unlink()
+        self.env[MODEL_PARAMETER_AUTHORIZATION].search([("parameter_id", "=", self.parameter.id)]).unlink()
 
         review = self.env["sale.order"]._feasibility_review()
 

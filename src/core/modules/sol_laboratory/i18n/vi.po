@@ -26029,3 +26029,50 @@ msgstr "Từ chối kết quả này sẽ giữ lại bản ghi và mở lại t
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size_display
 msgid "Size"
 msgstr "Kích thước"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method_setup.py:0
+msgid "%s cannot be scheduled for now:"
+msgstr "%s chưa thể lên lịch lúc này:"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method_feasibility.py:0
+msgid "%s has not set how long it takes, and no machine runs its method, so it cannot be scheduled."
+msgstr "%s chưa đặt thời gian thực hiện và không có máy nào chạy phương pháp của cách thử này, nên chưa thể lên lịch."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid "A way of testing on the order does not apply to its sample type."
+msgstr "Một cách thử trong đơn hàng không áp dụng cho loại mẫu của nó."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid "Nobody in the testing department is authorized for a test of the order yet."
+msgstr "Chưa có ai trong bộ phận thử nghiệm được phân quyền cho một phép thử của đơn hàng."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid "A test of the order has no testing time set yet, so it cannot be scheduled."
+msgstr "Một phép thử của đơn hàng chưa được đặt thời gian thực hiện, chưa thể lên lịch."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid "No machine for a test of the order is in use with a valid calibration."
+msgstr "Không có máy nào cho một phép thử của đơn hàng đang hoạt động và còn hạn hiệu chuẩn."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid "The subcontractor of a test is archived or its accreditation has expired."
+msgstr "Thầu phụ của một phép thử đã ngừng hoạt động hoặc hết hạn công nhận."
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_way_setup
+msgid "Way of testing setup"
+msgstr "Hoàn thiện thiết lập cách thử"

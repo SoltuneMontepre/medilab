@@ -35,6 +35,7 @@ from . import (
     sale_order_discount,
     sale_order_document,
     sale_order_feasibility,
+    sale_order_feasibility_actions,
     sale_order_freeze,
     sale_order_line,
     sale_order_line_accreditation,

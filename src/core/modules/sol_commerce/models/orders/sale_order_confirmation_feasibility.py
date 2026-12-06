@@ -53,6 +53,8 @@ class SaleOrderConfirmationFeasibility(models.Model, SaleOrderConfirmationFeasib
         confirmation_warning = fields.Selection(
             REASON_GROUPS, string="Confirmed Despite", readonly=True, copy=False, groups="base.group_user"
         )
+        # What exactly kept the laboratory from performing the order when it was confirmed, one sentence a line.
+        confirmation_warning_causes = fields.Text(readonly=True, copy=False, groups="base.group_user")
 
     def _lock_laboratory_departments(self):
         """Lock the departments that test the orders in-house, so that two orders checked at the same time on the same
@@ -69,23 +71,26 @@ class SaleOrderConfirmationFeasibility(models.Model, SaleOrderConfirmationFeasib
         became unavailable after the quotation was sent, it is, and the order keeps the reason group."""
         self.ensure_one()
         answers = self._feasibility_answers()
-        if answers["can_perform"] != ANSWER_YES:
-            code = answers["can_perform_reason"]
-        elif answers["in_time"] != ANSWER_YES:
-            code = answers["in_time_reason"]
-        else:
-            self.sudo().confirmation_warning = False
-            return
-        if self._confirmation_refuses() and code not in WARNING_ONLY_REASONS:
+        code, causes = self._feasibility_warning(answers)
+        if code and self._confirmation_refuses() and code not in WARNING_ONLY_REASONS:
             reason = self.env[MODEL_TEST_REQUEST].sudo()._feasibility_reason_text(code, answers.get("earliest_date"))
             raise UserError(
                 self.env._(
                     "%(order)s cannot be confirmed: %(reason)s Revise the quotation with the customer.",
                     order=self.name,
-                    reason=reason,
+                    reason="\n".join(filter(None, (reason, causes))),
                 )
             )
-        self.sudo().confirmation_warning = code
+        self.sudo().write({"confirmation_warning": code, "confirmation_warning_causes": causes})
+
+    def _feasibility_warning(self, answers):
+        """The reason group of the first answer that is not yes, and the causes of Can be performed as Sales reads
+        them; False for both when both answers are yes."""
+        if answers["can_perform"] != ANSWER_YES:
+            return answers["can_perform_reason"], self._causes_text(answers.get("can_perform_causes"))
+        if answers["in_time"] != ANSWER_YES:
+            return answers["in_time_reason"], False
+        return False, False
 
     def _confirmation_refuses(self):
         """True when confirming refuses an order the laboratory can no longer perform in time."""
@@ -108,7 +113,7 @@ class SaleOrderConfirmationFeasibility(models.Model, SaleOrderConfirmationFeasib
         blocked = [(way, reasons) for way, reasons in blocked if reasons]
         lines = [f"In-house ways offered that cannot be performed now: {len(blocked)}"]
         for way, reasons in blocked:
-            messages = "; ".join(message for _code, message in reasons)
+            messages = "; ".join(message for _code, _cause, message in reasons)
             lines.append(f"  {way.display_name} [{way.department_id.display_name}]: {messages}")
         orders = (
             self.sudo()
