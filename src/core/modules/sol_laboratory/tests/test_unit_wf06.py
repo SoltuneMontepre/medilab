@@ -297,8 +297,8 @@ class TestUnitWf06(HttpCase, SigningCase, ChangeRequestCase, AuditLookup):
         form = self.as_person(self.env[MODEL_TEST_REPORT_REJECT], self.lab_head).get_views([(False, "form")])
 
         arch = etree.fromstring(form["views"]["form"]["arch"])
-        [field] = arch.xpath("//field[@name='result_ids']")
-        self.assertEqual(field.get("required"), "1")
+        required = [field.get("required") for field in arch.iter("field") if field.get("name") == "result_ids"]
+        self.assertEqual(required, ["1"])
 
     def test_a_head_of_department_cannot_reject_the_report(self):
         lead = self.complete()

@@ -464,10 +464,23 @@ export class PlanningBoard extends Component {
     return { done: _t("Done"), cancelled: _t("Cancelled") }[status] || _t("Booked");
   }
 
+  // A bar too short for the whole sample code starts with its last part, so the truncated label still tells it apart.
+  barLabel(items, narrow) {
+    const booking = items[0];
+    const code = narrow ? booking.code.split(".").pop() : booking.code;
+    let label = this.state.mode === "machines" ? `${code} · ${booking.parameter}` : `${code} · ${booking.machine || booking.method}`;
+    if (items.length > 1 || (this.state.mode === "machines" && booking.capacity > 1)) {
+      const samples = new Set(items.map((item) => item.sample_id)).size;
+      label = _t("%(method)s · %(samples)s/%(capacity)s", { method: booking.method, samples, capacity: booking.capacity });
+    }
+    if (!booking.holds) {
+      return label;
+    }
+    return booking.holdAt === OPEN_END ? _t("Kept until it ends · %s", label) : _t("Kept until %(end)s · %(label)s", { end: this.dayTime(booking.holdAt), label });
+  }
+
   bar(bar, scale) {
     const style = `left: ${bar.start}%; width: ${Math.max(bar.end - bar.start, 0.6)}%; top: ${bar.lane * LANE_HEIGHT + 4}px`;
-    // A bar too short for the whole sample code starts with its last part, so the truncated label still tells it apart.
-    const narrow = ((bar.end - bar.start) / 100) * scale.trackPixels < NARROW_BAR_PIXELS;
     if (bar.other) {
       return { key: `o${bar.other.id}`, own: false, label: bar.other.holds ? _t("Other department, kept past its end") : this.otherLabel(bar.other.status), title: [this.span(bar.other.startAt, bar.other.endAt), bar.other.department].join("\n"), style };
     }
@@ -482,17 +495,11 @@ export class PlanningBoard extends Component {
     if (booking.pinned) {
       tone += " o_plan_bar_pinned";
     }
-    const who = (item) => (item.held ? _t("%s (held by the plan)", item.person) : item.person);
-    const code = narrow ? booking.code.split(".").pop() : booking.code;
-    let label = this.state.mode === "machines" ? `${code} · ${booking.parameter}` : `${code} · ${booking.machine || booking.method}`;
-    const samples = new Set(items.map((item) => item.sample_id)).size;
-    if (items.length > 1 || (this.state.mode === "machines" && booking.capacity > 1)) {
-      label = _t("%(method)s · %(samples)s/%(capacity)s", { method: booking.method, samples, capacity: booking.capacity });
-    }
     if (booking.holds) {
       tone += " o_plan_bar_overrun";
-      label = booking.holdAt === OPEN_END ? _t("Kept until it ends · %s", label) : _t("Kept until %(end)s · %(label)s", { end: this.dayTime(booking.holdAt), label });
     }
+    const who = (item) => (item.held ? _t("%s (held by the plan)", item.person) : item.person);
+    const narrow = ((bar.end - bar.start) / 100) * scale.trackPixels < NARROW_BAR_PIXELS;
     // The Lab Head moves a scheduled booking, or a whole run, that has not started to an earlier start on its machines.
     const pullable =
       this.data.is_lab_head && this.state.mode === "machines" && items.every((item) => item.status === "scheduled") && booking.startAt > this.now;
@@ -504,7 +511,7 @@ export class PlanningBoard extends Component {
       bookingIds: items.map((item) => item.id),
       pullable,
       draggable: booking.status === "proposed" || pullable,
-      label,
+      label: this.barLabel(items, narrow),
       title: [
         this.span(booking.startAt, booking.endAt),
         booking.method,
