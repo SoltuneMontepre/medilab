@@ -192,8 +192,19 @@
                 </section>
             </div>
             <footer class="o_plan_drawer_foot">
-                <button t-foreach="detail.actions" t-as="action" t-key="action.key" type="button"
-                    t-att-class="'btn btn-' + (action.tone || (action.primary ? 'primary' : 'secondary'))" t-on-click="action.run" t-out="action.label"/>
+                <div t-if="detail.actions.length" class="o_plan_drawer_actions">
+                    <button t-foreach="detail.actions" t-as="action" t-key="action.key" type="button"
+                        t-att-class="'btn btn-' + (action.tone || (action.primary ? 'primary' : 'secondary'))" t-on-click="action.run">
+                        <i t-if="action.icon" class="oi" t-att-data-icon="action.icon" aria-hidden="true"/>
+                        <span t-out="action.label"/>
+                    </button>
+                </div>
+                <div class="o_plan_drawer_links">
+                    <button t-foreach="detail.links" t-as="link" t-key="link.key" type="button" class="btn btn-link" t-on-click="link.run">
+                        <span t-out="link.label"/>
+                        <i class="oi" data-icon="open_in_new" aria-hidden="true"/>
+                    </button>
+                </div>
             </footer>
         </aside>
     </t>
@@ -220,8 +231,10 @@
                 </label>
             </div>
             <footer class="o_plan_drawer_foot">
-                <button type="button" class="btn btn-primary" t-att-disabled="!this.state.assigning.rows.some((row) => row.chosen)" t-on-click="() => this.confirmAssigning()">Assign</button>
-                <button type="button" class="btn btn-secondary" t-on-click="() => this.state.assigning = null">Discard</button>
+                <div class="o_plan_drawer_actions">
+                    <button type="button" class="btn btn-primary" t-att-disabled="!this.state.assigning.rows.some((row) => row.chosen)" t-on-click="() => this.confirmAssigning()">Assign</button>
+                    <button type="button" class="btn btn-secondary" t-on-click="() => this.state.assigning = null">Discard</button>
+                </div>
             </footer>
         </aside>
     </t>

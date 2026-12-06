@@ -890,26 +890,27 @@ export class PlanningBoard extends Component {
     const actions = [];
     const notStarted = test.booking_status === "scheduled" && test.startAt && test.startAt > this.now;
     if (!test.tester_id && test.suggested_tester_id && test.stage !== "waiting_sample") {
-      actions.push({ key: "assign", label: _t("Assign %s", test.suggested_tester), primary: true, run: () => this.openAssigning([test]) });
+      actions.push({ key: "assign", label: _t("Assign %s", test.suggested_tester), icon: "person_add", primary: true, run: () => this.openAssigning([test]) });
     }
     if (test.can_decide_move) {
-      actions.push({ key: "approve", label: _t("Approve move"), tone: "success", run: () => this.approve(test.booking_id, "action_approve_move") });
-      actions.push({ key: "refuse", label: _t("Refuse move"), tone: "danger", run: () => this.approve(test.booking_id, "action_refuse_move") });
+      actions.push({ key: "approve", label: _t("Approve move"), icon: "check", tone: "success", run: () => this.approve(test.booking_id, "action_approve_move") });
+      actions.push({ key: "refuse", label: _t("Refuse move"), icon: "close", tone: "outline-danger", run: () => this.approve(test.booking_id, "action_refuse_move") });
     } else if (test.stage === "to_approve") {
-      actions.push({ key: "approve", label: _t("Approve request"), primary: true, run: () => this.approve(test.booking_id) });
+      actions.push({ key: "approve", label: _t("Approve request"), icon: "check", primary: true, run: () => this.approve(test.booking_id) });
     }
     if (test.booking_status === "proposed" || notStarted) {
-      actions.push({ key: "book", label: test.tester_id ? _t("Book Machine") : _t("Assign and book"), primary: test.stage !== "to_approve", run: () => this.book(test.booking_id) });
+      actions.push({ key: "book", label: test.tester_id ? _t("Book Machine") : _t("Assign and book"), icon: "event_available", primary: test.stage !== "to_approve", run: () => this.book(test.booking_id) });
       if (test.pinned) {
-        actions.push({ key: "return", label: _t("Return to plan"), run: () => this.returnToPlan(test.booking_id) });
+        actions.push({ key: "return", label: _t("Return to plan"), icon: "undo", run: () => this.returnToPlan(test.booking_id) });
       }
     }
     if (notStarted && this.data.can_preempt) {
-      actions.push({ key: "preempt", label: _t("Preempt booking"), tone: "danger", run: () => this.preempt(test.booking_id) });
+      actions.push({ key: "preempt", label: _t("Preempt booking"), icon: "event_busy", tone: "outline-danger", run: () => this.preempt(test.booking_id) });
     }
-    actions.push({ key: "test", label: _t("Open test"), run: () => this.openRecord(TEST_MODEL, test.id) });
+    // The records behind the test open from quiet links under the actions.
+    const links = [{ key: "test", label: _t("Open test"), run: () => this.openRecord(TEST_MODEL, test.id) }];
     if (test.booking_id) {
-      actions.push({ key: "booking", label: _t("Open booking"), run: () => this.openRecord(BOOKING_MODEL, test.booking_id) });
+      links.push({ key: "booking", label: _t("Open booking"), run: () => this.openRecord(BOOKING_MODEL, test.booking_id) });
     }
     return {
       title: test.code,
@@ -937,6 +938,7 @@ export class PlanningBoard extends Component {
       bottleneck: this.bottleneckLabel(test),
       ways: test.ways_out.map((way) => ({ key: way, label: this.wayOutLabel(way), run: () => this.wayOut(test, way) })),
       actions,
+      links,
     };
   }
 
@@ -958,7 +960,8 @@ export class PlanningBoard extends Component {
       ].filter((fact) => fact.value),
       attention: "",
       ways: [],
-      actions: [{ key: "booking", label: _t("Open booking"), primary: true, run: () => this.openRecord(BOOKING_MODEL, booking.id) }],
+      actions: [],
+      links: [{ key: "booking", label: _t("Open booking"), run: () => this.openRecord(BOOKING_MODEL, booking.id) }],
     };
   }
 }
