@@ -44,6 +44,7 @@
                     decoration-danger="quotation_follow_up in ('declined', 'expired')"
                 />
                 <field name="submitted_at" />
+                <field name="committed_date" optional="show" />
                 <field name="currency_id" column_invisible="1" />
                 <field name="catalog_total" />
             </list>
@@ -726,19 +727,17 @@
                 <page string="Request Details" name="request_details">
                     <group string="Customer Request">
                         <group>
-                            <field name="requested_date" readonly="1" />
-                            <field name="testing_speed" readonly="1" />
-                            <field name="testing_speed_note" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="testing_fields" readonly="1" />
                             <field name="purpose" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="return_untested" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="testing_speed_note" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="return_untested" widget="boolean_toggle" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="return_note" invisible="not return_untested" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                         </group>
                         <group>
                             <field name="report_language" required="1" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="delivery_method" required="1" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="delivery_address" invisible="delivery_method == 'in_person'" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="printed_copies" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="printed_copies" style="max-width: 7rem;" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="customer_note" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                         </group>
                     </group>
@@ -1063,10 +1062,12 @@
                 <filter name="quotation_expired" string="Quotation expired" domain="[('quotation_follow_up', '=', 'expired')]" />
                 <separator />
                 <filter name="date_order" string="Order date" date="date_order" />
+                <filter name="committed_date" string="Expected return date" date="committed_date" />
                 <group>
                     <filter name="group_user" string="Salesperson" context="{'group_by': 'user_id'}" />
                     <filter name="group_pipeline_stage" string="Pipeline stage" context="{'group_by': 'pipeline_stage'}" />
                     <filter name="group_date_order" string="Order date" context="{'group_by': 'date_order:month'}" />
+                    <filter name="group_committed_date" string="Expected return date" context="{'group_by': 'committed_date:day'}" />
                 </group>
             </search>
         </field>

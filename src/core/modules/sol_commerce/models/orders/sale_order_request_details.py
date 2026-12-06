@@ -82,7 +82,10 @@ class SaleOrderRequestDetails(models.Model, SaleOrderRequestDetailsBase):
         for order in self:
             order.testing_speed = "priority" if order.priority else "standard"
 
-    @api.depends("order_line.parameter_method_id.method_id.field_id")
+    @api.depends(
+        "order_line.parameter_method_id.method_id.field_id",
+        "product_line_ids.parameter_method_id.method_id.field_id",
+    )
     def _compute_testing_fields(self):
         for order in self:
             fields_ = order.order_line._way_lines().parameter_method_id.method_id.field_id
