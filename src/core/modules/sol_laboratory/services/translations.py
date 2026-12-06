@@ -13,6 +13,7 @@ TRANSLATED_COLUMNS = {
     "ir.model.fields": ("ir_model_fields", ("field_description", "help")),
     "ir.model.fields.selection": ("ir_model_fields_selection", ("name",)),
     "ir.ui.view": ("ir_ui_view", ("arch_db",)),
+    "mail.message.subtype": ("mail_message_subtype", ("name", "description")),
 }
 
 

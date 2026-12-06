@@ -115,7 +115,7 @@ class TestStepRoomBookings(PlanProposesOnly, SchedulingCase, LocationCase):
     def test_moving_a_booking_moves_its_room_bookings(self):
         booking = self.scheduled()
         later = MONDAY + timedelta(hours=1)
-        booking.with_user(self.tester.user_id).write({"starts_at": later})
+        booking.with_user(self.head.user_id).write({"starts_at": later})
         self.assertEqual(
             self.room_times(booking),
             [(self.weigh, later, later + 2 * SLOT), (self.digest, later + 4 * SLOT, later + 7 * SLOT)],
@@ -125,7 +125,7 @@ class TestStepRoomBookings(PlanProposesOnly, SchedulingCase, LocationCase):
         booking = self.scheduled()
         self.book(self.room, MONDAY + timedelta(hours=3), hours=1)
         with self.assertRaises(UserError):
-            booking.with_user(self.tester.user_id).write({"starts_at": MONDAY + timedelta(hours=2)})
+            booking.with_user(self.head.user_id).write({"starts_at": MONDAY + timedelta(hours=2)})
 
     def test_moving_a_booking_names_the_room_that_blocks_it(self):
         booking = self.scheduled()
@@ -133,7 +133,7 @@ class TestStepRoomBookings(PlanProposesOnly, SchedulingCase, LocationCase):
         self.book(self.room, later, hours=1)
 
         with self.assertRaisesRegex(UserError, f"{self.room.display_name} is not free for"):
-            booking.with_user(self.tester.user_id).write({"starts_at": later})
+            booking.with_user(self.head.user_id).write({"starts_at": later})
 
     def test_cancelling_a_booking_cancels_its_room_bookings(self):
         booking = self.scheduled()

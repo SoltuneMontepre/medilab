@@ -103,7 +103,9 @@ class TestScheduleStateMachine(PlanProposesOnly, ScheduleInvariantsCase):
 
     def act(self, booking, action):
         if action == "move":
-            booking.write({"starts_at": MOVED_TO})
+            # A tester only asks the Lab Head to move a reserved booking; the head moves it.
+            mover = booking.with_user(self.head.user_id) if booking.status == "scheduled" else booking
+            mover.write({"starts_at": MOVED_TO})
         elif action == "approve":
             booking.with_user(self.head.user_id).action_approve()
         else:

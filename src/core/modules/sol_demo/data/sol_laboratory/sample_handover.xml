@@ -31,4 +31,9 @@
         <field name="sample_id" ref="demo_sample_lead_due_soon" />
         <field name="department_id" ref="demo_hr_department_chemistry" />
     </record>
+    <!-- Microbiology receives it in machine_booking.xml, once INC-02's booking exists. -->
+    <record id="demo_sample_handover_coliforms_urgent" model="medilab.sample.handover">
+        <field name="sample_id" ref="demo_sample_coliforms_urgent" />
+        <field name="department_id" ref="demo_hr_department_microbiology" />
+    </record>
 </odoo>
