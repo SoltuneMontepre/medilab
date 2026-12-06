@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Command
+from odoo.tools import format_list
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_MIXIN,
@@ -196,6 +197,15 @@ class HandoverRecord(models.Model, HandoverRecordBase):
             raise UserError(self.env._("A signed handover record cannot be changed. Create a new record instead."))
         if not self.sample_ids:
             raise UserError(self.env._("Add the samples to handover record %s before signing it.", self.code))
+        unrecorded = self.sample_ids.filtered(lambda line: not line.condition)
+        if unrecorded:
+            raise UserError(
+                self.env._(
+                    "Record the condition of %(samples)s on handover record %(record)s before signing it.",
+                    samples=format_list(self.env, unrecorded.sample_id.mapped("code")),
+                    record=self.code,
+                )
+            )
         self._check_signing_allowed()
         self.check_access("write")
         staff = self._check_staff_may_sign()

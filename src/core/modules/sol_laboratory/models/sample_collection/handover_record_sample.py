@@ -56,12 +56,12 @@ class HandoverRecordSample(models.Model, HandoverRecordSampleBase):
         # Whether the sample handed over is solid, liquid, gas or semi-solid, as staff see it at the customer's site.
         physical_state = fields.Selection(PHYSICAL_STATES)
         # Amount handed over, such as "2 bottles of 1 L".
-        quantity = fields.Char(string="Amount", required=True)
+        quantity = fields.Char(string="Amount")
         # Material handed over beyond what testing needs, such as "300 mL more than required"; it adds no test and
         # stays with the sample.
         excess_material = fields.Char(string="Excess Material")
-        # Condition as handed over: good, unusable or insufficient.
-        condition = fields.Selection(CONDITIONS, required=True)
+        # Condition as handed over: good, unusable or insufficient; empty until staff record the sample at the site.
+        condition = fields.Selection(CONDITIONS)
         # What was wrong with the sample when handed over.
         condition_note = fields.Text(string="Condition Note")
 

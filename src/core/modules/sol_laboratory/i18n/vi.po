@@ -12836,6 +12836,12 @@ msgstr "Thêm mẫu vào biên bản giao nhận mẫu %s trước khi ký."
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+msgid "Record the condition of %(samples)s on handover record %(record)s before signing it."
+msgstr "Ghi nhận tình trạng của %(samples)s trên biên bản giao nhận mẫu %(record)s trước khi ký."
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__amount
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__quantity

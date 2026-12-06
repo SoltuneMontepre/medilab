@@ -26,6 +26,7 @@ STAFF_PERMISSIONS = (
     "handover_record_sample_read_all",
     "handover_record_sample_create_all",
     "handover_record_sample_edit_all",
+    "handover_record_sample_delete_all",
 )
 
 
@@ -80,15 +81,17 @@ class TestCollectionTrip(RequestCase):
         return self.task._trip_record().with_user(self.staff.user_id)
 
     def record(self, record, sample, **values):
-        record.write(
-            {
-                "sample_ids": [
-                    Command.create(
-                        {"sample_id": sample.id, "quantity": "2 bottles of 1 L", "condition": "good", **values}
-                    )
-                ]
-            }
-        )
+        values = {"quantity": "2 bottles of 1 L", "condition": "good", **values}
+        line = record.sample_ids.filtered(lambda line: line.sample_id == sample)
+        if line:
+            line.write(values)
+        else:
+            record.write({"sample_ids": [Command.create({"sample_id": sample.id, **values})]})
+
+    def sign(self, record):
+        """Have the customer sign once staff removed the samples not handed over."""
+        record.sample_ids.filtered(lambda line: not line.condition).unlink()
+        sign_shown(record, SIGNATURE_PNG)
 
     def arrive(self, storage=None):
         return self.task.with_user(self.staff.user_id).action_confirm_arrival(storage)
@@ -100,7 +103,8 @@ class TestCollectionTrip(RequestCase):
         self.assertEqual(set(self.request.sample_ids.mapped("status")), {"collecting"})
         self.assertEqual((record.status, record.received_by_id), ("draft", self.staff))
         self.assertEqual(record.request_id, self.request)
-        self.assertFalse(record.sample_ids)
+        self.assertEqual(record.sample_ids.sample_id, self.request.sample_ids)
+        self.assertFalse(record.sample_ids.filtered("condition"))
         self.assertTrue(self.task.with_user(self.staff.user_id).can_confirm_arrival)
 
     def test_a_sample_brought_to_the_laboratory_is_received_without_ever_collecting(self):
@@ -109,6 +113,15 @@ class TestCollectionTrip(RequestCase):
 
         self.assertEqual(self.sample.status, "received")
         self.assertEqual(self.second.status, "collecting")
+
+    def test_the_customer_signs_only_once_every_listed_sample_is_recorded(self):
+        record = self.start()
+        self.record(record, self.sample, physical_state="liquid")
+
+        with self.assertRaisesRegex(UserError, "Record the condition of"):
+            sign_shown(record, SIGNATURE_PNG)
+
+        self.assertEqual(record.status, "draft")
 
     def test_confirming_the_arrival_before_the_record_is_signed_is_refused(self):
         record = self.start()
@@ -122,7 +135,7 @@ class TestCollectionTrip(RequestCase):
     def test_the_arrival_receives_the_signed_samples_with_the_record_values_and_the_storage_place(self):
         record = self.start()
         self.record(record, self.sample, physical_state="liquid", quantity="3 bottles of 1 L", condition_note="Cold")
-        sign_shown(record, SIGNATURE_PNG)
+        self.sign(record)
 
         received = self.arrive("Fridge 2, shelf B")
 
@@ -143,7 +156,7 @@ class TestCollectionTrip(RequestCase):
         record = self.start()
         self.record(record, self.sample, physical_state="liquid")
         self.record(record, self.second, physical_state="liquid")
-        sign_shown(record, SIGNATURE_PNG)
+        self.sign(record)
 
         self.env[MODEL_SAMPLE_ARRIVAL].with_user(self.staff.user_id).create({"task_id": self.task.id}).action_confirm()
 
@@ -155,7 +168,7 @@ class TestCollectionTrip(RequestCase):
         self.record(record, self.sample, physical_state="liquid", condition="unusable", condition_note="Leaked")
         self.record(record, self.second, condition="insufficient", condition_note="Half a bottle", quantity="500 mL")
 
-        sign_shown(record, SIGNATURE_PNG)
+        self.sign(record)
 
         self.assertEqual((self.sample.status, self.sample.condition_note), ("rejected", "Leaked"))
         self.assertEqual((self.second.status, self.second.received_quantity), ("on_hold", "500 mL"))
@@ -167,7 +180,7 @@ class TestCollectionTrip(RequestCase):
         self.sample.physical_state = False
         record = self.start()
         self.record(record, self.sample)
-        sign_shown(record, SIGNATURE_PNG)
+        self.sign(record)
 
         with self.assertRaisesRegex(UserError, "solid, liquid, gas or semi-solid"):
             self.arrive()
@@ -175,7 +188,7 @@ class TestCollectionTrip(RequestCase):
     def test_only_the_assignee_who_may_receive_samples_confirms_the_arrival(self):
         record = self.start()
         self.record(record, self.sample, physical_state="liquid")
-        sign_shown(record, SIGNATURE_PNG)
+        self.sign(record)
         other = self.person("Tran Van Binh", "binh.trip", STAFF_PERMISSIONS)
 
         with self.assertRaises((AccessError, UserError)):
@@ -188,12 +201,12 @@ class TestCollectionTrip(RequestCase):
         self.assertEqual(self.sample.status, "collecting")
 
     def test_a_new_record_lists_the_collecting_samples_still_to_hand_over(self):
-        self.start()
+        self.start().sample_ids.filtered(lambda line: line.sample_id == self.second).unlink()
         record = self.env[MODEL_HANDOVER_RECORD].new({"request_id": self.request.id})
 
         record._onchange_request_id()
 
-        self.assertEqual(record.sample_ids.sample_id, self.request.sample_ids)
+        self.assertEqual(record.sample_ids.sample_id, self.second)
 
     def test_the_request_the_collection_task_opens_offers_its_collector_the_trip_actions(self):
         as_staff = self.request.with_user(self.staff.user_id)
@@ -251,7 +264,7 @@ class TestCollectionTrip(RequestCase):
     def test_marking_the_trip_done_is_refused_while_signed_samples_wait_for_their_arrival(self):
         record = self.start()
         self.record(record, self.sample, physical_state="liquid")
-        sign_shown(record, SIGNATURE_PNG)
+        self.sign(record)
         task = self.task.with_user(self.staff.user_id)
 
         self.assertTrue(task.awaits_arrival)
@@ -264,7 +277,7 @@ class TestCollectionTrip(RequestCase):
     def test_marking_the_trip_done_puts_the_samples_not_handed_over_back_to_expected(self):
         record = self.start()
         self.record(record, self.sample, physical_state="liquid")
-        sign_shown(record, SIGNATURE_PNG)
+        self.sign(record)
         self.arrive()
         task = self.task.with_user(self.staff.user_id)
         self.assertFalse(task.awaits_arrival)
@@ -277,7 +290,7 @@ class TestCollectionTrip(RequestCase):
     def test_cancelling_the_trip_follows_the_same_rules_as_marking_it_done(self):
         record = self.start()
         self.record(record, self.sample, physical_state="liquid")
-        sign_shown(record, SIGNATURE_PNG)
+        self.sign(record)
 
         with self.assertRaisesRegex(UserError, "Samples Arrived"):
             self.task.action_cancel()
@@ -295,7 +308,7 @@ class TestCollectionTrip(RequestCase):
         record = self.start()
         self.record(record, self.sample, physical_state="liquid", actual_count=1)
         self.record(record, self.second, physical_state="liquid")
-        sign_shown(record, SIGNATURE_PNG)
+        self.sign(record)
         self.arrive()
 
         self.assertEqual((self.sample.status, self.sample.missing_count), ("received", 1))
@@ -308,7 +321,7 @@ class TestCollectionTrip(RequestCase):
         self.record(second_record, self.sample, quantity="1 bottle of 1 L")
         self.assertEqual(second_record.sample_ids.expected_count, 1)
 
-        sign_shown(second_record, SIGNATURE_PNG)
+        self.sign(second_record)
 
         self.assertEqual(self.sample.missing_count, 0)
         self.assertEqual(later.status, "done")

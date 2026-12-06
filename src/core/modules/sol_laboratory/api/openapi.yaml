@@ -5179,15 +5179,18 @@ components:
             - $ref: "#/components/schemas/PhysicalState"
             - type: "null"
         quantity:
-          description: The amount handed over, such as "2 bottles of 1 L".
+          description: The amount handed over, such as "2 bottles of 1 L"; empty when not recorded.
           type: string
         excess_material:
           type: string
         condition:
-          description: The condition as handed over, in the person's language.
+          description: The condition as handed over, in the person's language; empty until recorded at the site.
           type: string
         condition_code:
-          $ref: "#/components/schemas/SampleCondition"
+          description: The condition recorded at the site; null until recorded.
+          oneOf:
+            - $ref: "#/components/schemas/SampleCondition"
+            - type: "null"
         condition_note:
           type: string
     PhysicalState:
@@ -5207,7 +5210,7 @@ components:
             - $ref: "#/components/schemas/PhysicalState"
             - type: "null"
         quantity:
-          description: The amount handed over, such as "2 bottles of 1 L".
+          description: The amount handed over, such as "2 bottles of 1 L"; empty when not recorded.
           type: string
           maxLength: 200
           pattern: "\\S"

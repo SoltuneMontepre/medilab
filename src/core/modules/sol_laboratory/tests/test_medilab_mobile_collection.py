@@ -73,6 +73,8 @@ class TestMedilabMobileCollection(PhoneCalls, RequestCase):
         )
 
     def sign(self, record_id):
+        """Have the customer sign on the phone once staff removed on the web the samples not handed over."""
+        self.env[MODEL_HANDOVER_RECORD].browse(record_id).sample_ids.filtered(lambda line: not line.condition).unlink()
         self.answered(self.confirm_signing(self.staff))
         preview = self.answered(self.on_phone(self.staff, "GET", f"/handover-records/{record_id}/preview"))
         body = {"signature": base64.b64encode(SIGNATURE).decode(), "confirmed": True, "preview_token": preview["token"]}
@@ -97,7 +99,7 @@ class TestMedilabMobileCollection(PhoneCalls, RequestCase):
         task = self.answered(self.on_phone(self.staff, "GET", f"/tasks/{self.task.id}"))
 
         self.assertTrue(record["can_record"])
-        [line] = changed["samples"]
+        [line] = [line for line in changed["samples"] if line["sample_id"] == self.sample.id]
         self.assertEqual(
             (line["sample_id"], line["physical_state_code"], line["quantity"], line["condition_code"]),
             (self.sample.id, "liquid", "3 bottles of 1 L", "good"),

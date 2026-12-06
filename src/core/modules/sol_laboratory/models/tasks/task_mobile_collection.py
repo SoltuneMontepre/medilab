@@ -40,7 +40,7 @@ class TaskCollectionMobile(models.Model, TaskCollectionMobileBase):
                 "sampling_location": sample.sampling_location_id.display_name or "",
                 "status": sample.status,
                 "status_label": statuses.get(sample.status or "", ""),
-                "recorded": sample.id in entered,
+                "recorded": bool(sample.id in entered and entered[sample.id].condition),
                 "missing_count": sample.missing_count,
             }
             for sample in samples

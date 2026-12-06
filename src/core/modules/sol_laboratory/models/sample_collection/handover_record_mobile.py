@@ -79,6 +79,7 @@ class HandoverRecordMobile(models.Model, HandoverRecordMobileBase):
             "can_record": self.status == "draft" and bool(self._filtered_access("write")),
             "can_sign": self.status == "draft"
             and bool(self.sample_ids)
+            and all(self.sample_ids.mapped("condition"))
             and not self.signing_notice
             and bool(self._filtered_access("write"))
             and named.received_by_id == self.env[MODEL_PERSON]._current(),

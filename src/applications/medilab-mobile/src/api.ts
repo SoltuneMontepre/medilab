@@ -452,7 +452,7 @@ export interface HandoverRecordSample {
   quantity: string;
   excess_material: string;
   condition: string;
-  condition_code: SampleCondition;
+  condition_code: SampleCondition | null;
   condition_note: string;
 }
 
