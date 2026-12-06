@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from odoo import fields
 from odoo.fields import Command
+from odoo.tools import SQL
 
 from .demo_laboratory_content import content_writer, xlsx_content
 from odoo.addons.sol_laboratory.constants.laboratory_files import MEMBER_ROLE
@@ -34,7 +35,12 @@ def seed_laboratory_editing(env):
     )
 
     expired = sessions.with_user(chemistry_tester)._join_or_open(file.with_user(chemistry_tester))
-    expired.sudo().last_activity_at = fields.Datetime.now() - timedelta(hours=IDLE_HOURS)
+    idle_since = fields.Datetime.now() - timedelta(hours=IDLE_HOURS)
+    expired.sudo().last_activity_at = idle_since
+    # Opened when its last activity was, as no session is opened in the past.
+    env.cr.execute(
+        SQL("UPDATE medilab_laboratory_editing_session SET create_date = %s WHERE id = %s", idle_since, expired.id)
+    )
     opened = sessions.with_user(tester)._join_or_open(file.with_user(tester))
 
     env["ir.model.data"]._update_xmlids(

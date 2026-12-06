@@ -142,6 +142,14 @@ class HandoverRecord(models.Model, HandoverRecordBase):
         samples = self.request_id.sample_ids.filtered(lambda sample: sample._awaits_handover(self))
         self.sample_ids = [Command.clear()] + [Command.create({"sample_id": sample.id}) for sample in samples]
 
+    def _list_samples(self, samples):
+        """Add a line for each of the samples the draft record does not list yet, for staff to record at the
+        customer's site."""
+        self.ensure_one()
+        unlisted = samples - self.sample_ids.sample_id
+        if unlisted:
+            self.write({"sample_ids": [Command.create({"sample_id": sample.id}) for sample in unlisted]})
+
     @api.depends("signature_attachment_id", "staff_signature_attachment_id")
     def _compute_signature_images(self):
         for record in self:

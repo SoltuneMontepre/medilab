@@ -103,6 +103,24 @@ class TestCollectionTrip(RequestCase):
         self.assertFalse(any(record.sample_ids.mapped("condition")))
         self.assertTrue(self.task.with_user(self.staff.user_id).can_confirm_arrival)
 
+    def test_starting_the_trip_lists_its_samples_on_the_draft_record_the_collector_already_has(self):
+        draft = self.env[MODEL_HANDOVER_RECORD].create(
+            {
+                "request_id": self.request.id,
+                "handed_over_by_name": "Nguyen Thi Lan",
+                "received_by_id": self.staff.id,
+            }
+        )
+        self.record(draft, self.sample, physical_state="liquid", quantity="1 bottle of 1 L")
+
+        record = self.start()
+
+        self.assertEqual(record, draft)
+        self.assertEqual(record.sample_ids.sample_id, self.request.sample_ids)
+        recorded = record.sample_ids.filtered(lambda line: line.sample_id == self.sample)
+        self.assertEqual((recorded.quantity, recorded.condition), ("1 bottle of 1 L", "good"))
+        self.assertFalse((record.sample_ids - recorded).condition)
+
     def test_a_sample_not_recorded_at_the_site_leaves_the_record_when_the_customer_signs(self):
         record = self.start()
         self.record(record, self.sample, physical_state="liquid")
