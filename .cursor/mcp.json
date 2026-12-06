@@ -107,7 +107,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@drawio/mcp@1.6.1"
+        "@drawio/mcp@1.13.1"
       ]
     }
   }

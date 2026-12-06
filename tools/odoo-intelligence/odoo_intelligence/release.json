@@ -1,27 +1,27 @@
 {
-  "version": "1.6.0",
+  "version": "1.6.2",
   "odoo_revision": "7434faa93558d4f46fdda77acd1be4dfc663ea7c",
   "assets": {
     "config_schema.json": "334edbcb987efe495fbf852fb6e75732c241747447489df2199c0a869cbfc846",
-    "odoo-alpine-aarch64-1.6.0.tar.gz": "c94e77c2044785a0bd1b66eb7a10097efb8b803e32ebe7384ce2716eb61e0046",
-    "odoo-alpine-x86_64-1.6.0.tar.gz": "960b4b37cf8f3c02d49bb892499b70c4180f5c5ea3682ca549022091c226a5a3",
-    "odoo-darwin-aarch64-1.6.0.tar.gz": "f96790d68e059071dafc1412d308b385a2f196a50be45f3e49300ed51918e644",
-    "odoo-darwin-x86_64-1.6.0.tar.gz": "6ac8f0ea0f3f6e8a07ab2c00352b18bf6cd1ad02b8edf9464f85d4f7779e7ede",
-    "odoo-linux-aarch64-1.6.0.tar.gz": "e58d06913f1be1b1355f48756760d51d26bdf775c6d6b5a03a485732a9bb952f",
-    "odoo-linux-x86_64-1.6.0.tar.gz": "4424663a03a8433de60e822694e5532bd48bee41229344dfc0c7aaa95fe4b37b",
-    "odoo-win32-aarch64-1.6.0.zip": "e4c17433ca8d66bef9b268757832b89d8ce5e174e8f532b7f7d7a7ae95344685",
-    "odoo-win32-x86_64-1.6.0.zip": "ec48964218fd33541cbfa87886afc7bbc60b727dfa5a838a8afd8d45fa220d3c",
-    "typeshed.zip": "f95e220274f29452ee02204b1b44f2645cb2050839b02ca40b3971aa89bbcf02"
+    "odoo-alpine-aarch64-1.6.2.tar.gz": "34122dab681870f095a302a6a00efc84547032a149a19514384cba316da998d3",
+    "odoo-alpine-x86_64-1.6.2.tar.gz": "304b575f1abd1089bbde4dab4521085cfadb7c2e3d43180d5d569d77113e70af",
+    "odoo-darwin-aarch64-1.6.2.tar.gz": "3ca40c7ea2fee89d0d0f227ae1f9a0e959185a25f151216c73e9ebbc8d195d46",
+    "odoo-darwin-x86_64-1.6.2.tar.gz": "aac270be8637bdeaf5d3404f6a9a22394232047763ca8d237670a3623df14613",
+    "odoo-linux-aarch64-1.6.2.tar.gz": "a8dce03bad3fced7df581755aa242784dc1f94826b54a7afaa2e41afb13bf6a3",
+    "odoo-linux-x86_64-1.6.2.tar.gz": "e30e34fb5da6c34417d8eeedcfc219693c7d7758e082ab53adfd9b0782a30a35",
+    "odoo-win32-aarch64-1.6.2.zip": "35f331d8723ebe6855e5a9b55ac11476ab2c4e2a390dc946d3b6c9edfb2bb18d",
+    "odoo-win32-x86_64-1.6.2.zip": "36f861547b00efc21ea10e45deb381ea194231451c139d4e19c0b9d359a8bee9",
+    "typeshed.zip": "5663999aad033c50c032ae933e3d44ca165191dcefac548472f3ad772d271197"
   },
   "editor_assets": {
-    "odoo-alpine-arm64-1.6.0.vsix": "66205891126c00d7eff4615fe77f4e31b15d748598d4bf446a817773e34b9718",
-    "odoo-alpine-x64-1.6.0.vsix": "656b51c3ebb34dfcfdc8aa5022bf4b91cb7f35196a58cbe5831386656396d77b",
-    "odoo-darwin-arm64-1.6.0.vsix": "76a6094395d7580e72c6d2c5b81c3824fda98f21a2e5a0d6ca9744b3db233104",
-    "odoo-darwin-x64-1.6.0.vsix": "472070e3718888ea789117116882dfca23f89cf620225e4f65c6368410aeda6b",
-    "odoo-linux-arm64-1.6.0.vsix": "628310410b4e67ad6f4759c3d8031a72c42d530b18cc331d6cb11aea31bd02f5",
-    "odoo-linux-x64-1.6.0.vsix": "f23152ad75b8b8cd2614664fd2141c5e0744154ae1a2c27168a57871887090ce",
-    "odoo-win32-arm64-1.6.0.vsix": "726f939af6d361ab6a13a5cffc3f47270ae67b533fa33e36313b3e8cc0b9d5cd",
-    "odoo-win32-x64-1.6.0.vsix": "2aba42b877f79db231d96788edf8a292333136e4007140174afeefd9788ec1d4"
+    "odoo-alpine-arm64-1.6.2.vsix": "3ce5fa369f5f384e1b01c069174967e30050020e9b97454f2846194be4024b0b",
+    "odoo-alpine-x64-1.6.2.vsix": "d98ac89fe8e0e316179ac5f93baee25012ee23dc2d4db8470d904451d352652b",
+    "odoo-darwin-arm64-1.6.2.vsix": "5c35e599cd4720e5c31a23d266bd91e4395488346fc325d2d02630bec204e1b5",
+    "odoo-darwin-x64-1.6.2.vsix": "4893630fdbbab82bd70e48f11a4cd58c74d6f35b724c009bc7fa90f1d0788042",
+    "odoo-linux-arm64-1.6.2.vsix": "a4b602702bacae03d02b8c914154c36e5ea088b6ebb70f4f5c5fe15d5caccd58",
+    "odoo-linux-x64-1.6.2.vsix": "51c3233f2f3f6537109eb05698924ecf103ac632fb2ff7794f2c2dff3ca8560a",
+    "odoo-win32-arm64-1.6.2.vsix": "3a0a69c9dd67201a4fb0b75ae9241553f35fd31a9042d5a6c625391ed64a767e",
+    "odoo-win32-x64-1.6.2.vsix": "e80d7d42565dc44a6903fc563b147087aa79b26a3d9536a41f7a6df6df2d8c6d"
   },
   "terraform": {
     "version": "1.15.8",

@@ -6,7 +6,7 @@ Claude Code, Codex CLI, Cursor editor and Cursor Agent should resolve Odoo model
 
 ## Design
 
-Use official OdooLS 1.6.0 for Python and XML intelligence. Download the server and its matching typeshed from the official release, verify SHA-256 digests, and install into a versioned directory inside `.local/odoo-intelligence`. Keep Odoo source at the repository's pinned Odoo 20 revision in a separate tooling mirror, including all Community addons. This mirror must not alter the source used by Pyright.
+Use official OdooLS 1.6.2 for Python and XML intelligence. Download the server and its matching typeshed from the official release, verify SHA-256 digests, and install into a versioned directory inside `.local/odoo-intelligence`. Keep Odoo source at the repository's pinned Odoo 20 revision in a separate tooling mirror, including all Community addons. This mirror must not alter the source used by Pyright.
 
 Expose definition, references, hover, completion, document symbols and published diagnostics through a read-only stdio MCP server. Requests use relative paths and zero-based UTF-16 positions. Reject paths outside the worktree and unsupported requests. The bridge must wait for indexing, handle OdooLS client requests, bound response waits, return server errors honestly, and stop only its own child process on disconnect. Diagnostics include freshness information; an empty or unavailable diagnostic response is not a clean validation result.
 
@@ -27,4 +27,4 @@ Verification reports distinguish verified, unsupported and unverified functional
 - [Python conventions](../conventions/python.md)
 - [Taskfile conventions](../conventions/taskfiles.md)
 - [Git conventions](../conventions/git.md)
-- [OdooLS release](https://github.com/odoo/odoo-ls/releases/tag/1.6.0)
+- [OdooLS release](https://github.com/odoo/odoo-ls/releases/tag/1.6.2)

@@ -10,7 +10,7 @@ task ai:test
 task ai:verify
 ```
 
-Setup requires Git, uv and Node.js with npx. It creates the locked Python 3.13 environment in `tools/odoo-intelligence/.venv`, installs official OdooLS 1.6.0 with its matching typeshed, and fetches the repository-pinned Odoo 20 source. Release checksums are recorded in `tools/odoo-intelligence/odoo_intelligence/release.json` and checked before extraction. Terraform 1.15.8, matching `infra/terraform.tf`, is installed locally for Serena's Terraform server. Setup does not replace global tools, edit global client settings, initialize Terraform or change a database.
+Setup requires Git, uv and Node.js with npx. It creates the locked Python 3.13 environment in `tools/odoo-intelligence/.venv`, installs official OdooLS 1.6.2 with its matching typeshed, and fetches the repository-pinned Odoo 20 source. Release checksums are recorded in `tools/odoo-intelligence/odoo_intelligence/release.json` and checked before extraction. Terraform 1.15.8, matching `infra/terraform.tf`, is installed locally for Serena's Terraform server. Setup does not replace global tools, edit global client settings, initialize Terraform or change a database.
 
 The Odoo mirror lives in `.local/odoo-intelligence/odoo-source`. It includes all Community addons, internal Odoo addons and the five MediLab addons under `src/core/modules`. It is separate from `.local/odoo-source`, which `task dev:odoo-source` prepares for Pyright. An incomplete or mismatched tooling mirror must be moved aside before reinstalling; setup does not overwrite it.
 
@@ -102,7 +102,7 @@ task ai:cursor-setup
 cursor --new-window --user-data-dir "$PWD/.local/cursor/user-data" --extensions-dir "$PWD/.local/cursor/extensions" "$PWD"
 ```
 
-The installer downloads the official platform-specific 1.6.0 VSIX, verifies its checksum, and installs it into this worktree's profile. It bundles its own matching OdooLS and typeshed. The extension requires a VS Code API version of at least 1.125.0. Pylance, formatters and JavaScript services remain configured. Workspace settings suppress the extension's offers to disable Python/JavaScript services.
+The installer downloads the official platform-specific 1.6.2 VSIX, verifies its checksum, and installs it into this worktree's profile. It bundles its own matching OdooLS and typeshed. The extension requires a VS Code API version of at least 1.125.0. Pylance, formatters and JavaScript services remain configured. Workspace settings suppress the extension's offers to disable Python/JavaScript services.
 
 ## Verification
 
@@ -144,7 +144,7 @@ The probe writes `.local/verification/cursor-editor.json`. It quits its test win
 - [Testing](../conventions/testing.md)
 - [Taskfile conventions](../conventions/taskfiles.md)
 - [Issue #104](https://github.com/SoltuneMontepre/medilab/issues/104)
-- [Official OdooLS release](https://github.com/odoo/odoo-ls/releases/tag/1.6.0)
+- [Official OdooLS release](https://github.com/odoo/odoo-ls/releases/tag/1.6.2)
 - [OdooLS configuration](https://github.com/odoo/odoo-ls/wiki/3.-Configuration-files)
 - [Official Odoo extension](https://github.com/odoo/odoo-vscode)
 - [Claude Code MCP](https://code.claude.com/docs/en/mcp)
