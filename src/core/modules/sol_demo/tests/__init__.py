@@ -3,6 +3,7 @@ from . import (
     test_demo_binary_data,
     test_demo_bootstrap,
     test_demo_catalog_migration,
+    test_demo_collection_trip,
     test_demo_contacts,
     test_demo_data_convention,
     test_demo_delivery_permissions,
