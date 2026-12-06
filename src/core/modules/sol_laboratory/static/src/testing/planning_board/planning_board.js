@@ -390,11 +390,15 @@ export class PlanningBoard extends Component {
     const byMachine = this.state.mode === "machines";
     const sources = byMachine ? this.data.machines : this.data.people;
     return sources.map((source) => {
-      const own = bookings.filter((booking) => (byMachine ? booking.machine_id : booking.person_id) === source.id);
-      // On a machine, the scheduled bookings of one run, sharing its method and interval, are one bar.
+      // Cancelled bookings come last, so the booking that took a cancelled one's slot keeps the first lane.
+      const own = bookings
+        .filter((booking) => (byMachine ? booking.machine_id : booking.person_id) === source.id)
+        .sort((a, b) => (a.status === "cancelled") - (b.status === "cancelled"));
+      // On a machine, the scheduled bookings of one run, sharing its method and interval, are one bar; a cancelled
+      // booking stays apart from the run that took its slot.
       const groups = new Map();
       for (const booking of own) {
-        const key = byMachine && booking.status !== "proposed" ? `${booking.method_id}|${booking.start}|${booking.end}` : `b${booking.id}`;
+        const key = byMachine && booking.status !== "proposed" ? `${booking.method_id}|${booking.start}|${booking.end}|${booking.status === "cancelled"}` : `b${booking.id}`;
         if (!groups.has(key)) {
           groups.set(key, { items: [], start: scale.position(booking.startAt), end: scale.position(booking.holdAt) });
         }
