@@ -18,7 +18,13 @@ msgstr ""
 #. module: sol_onboarding
 #. odoo-python
 #: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_acceptance.py:0
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_limits.py:0
 msgid "%(record)s needs these values first: %(values)s."
+msgstr ""
+
+#. module: sol_onboarding
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_review.py:0
+msgid "%(score)s%% similar to \"%(name)s\""
 msgstr ""
 
 #. module: sol_onboarding
@@ -31,6 +37,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_acceptance.py:0
 msgid "%s need a parameter and a sample type"
+msgstr ""
+
+#. module: sol_onboarding
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_acceptance.py:0
+msgid "%s need a unit or a department"
 msgstr ""
 
 #. module: sol_onboarding
@@ -106,6 +117,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_list
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_list
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_form
 msgid "Accept"
 msgstr ""
 
@@ -211,6 +223,7 @@ msgstr ""
 
 #. module: sol_onboarding
 #: model:ir.model.fields.selection,name:sol_onboarding.selection__medilab_onboarding_staged_record__kind__certificate
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__line_certificate
 msgid "Certificate"
 msgstr ""
 
@@ -235,6 +248,17 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_onboarding/models/onboarding/onboarding_run.py:0
 msgid "Choose an organisation, a sector or a scope file to collect for."
+msgstr ""
+
+#. module: sol_onboarding
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_form
+msgid "Clear"
+msgstr ""
+
+#. module: sol_onboarding
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_list
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_list
+msgid "Clear matches"
 msgstr ""
 
 #. module: sol_onboarding
@@ -302,8 +326,19 @@ msgid "Config Settings"
 msgstr ""
 
 #. module: sol_onboarding
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_form
+msgid "Confirm"
+msgstr ""
+
+#. module: sol_onboarding
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
 msgid "Confirm match"
+msgstr ""
+
+#. module: sol_onboarding
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_list
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_list
+msgid "Confirm matches"
 msgstr ""
 
 #. module: sol_onboarding
@@ -354,6 +389,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_snapshot__create_uid
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_source__create_uid
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__create_uid
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -366,6 +402,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_snapshot__create_date
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_source__create_date
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__create_date
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__create_date
 msgid "Created on"
 msgstr ""
 
@@ -404,6 +441,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_testing_field__display_name
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_testing_method__display_name
 #: model:ir.model.fields,field_description:sol_onboarding.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -425,6 +463,11 @@ msgstr ""
 #. module: sol_onboarding
 #: model:medilab.permission,name:sol_onboarding.permission_onboarding_staged_record_edit_all
 msgid "Edit staged records"
+msgstr ""
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__edited
+msgid "Edited"
 msgstr ""
 
 #. module: sol_onboarding
@@ -480,6 +523,11 @@ msgid "Food"
 msgstr ""
 
 #. module: sol_onboarding
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_form
+msgid "From the list"
+msgstr ""
+
+#. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_source__host
 msgid "Host"
 msgstr ""
@@ -503,6 +551,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_testing_field__id
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_testing_method__id
 #: model:ir.model.fields,field_description:sol_onboarding.field_res_config_settings__id
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__id
 msgid "ID"
 msgstr ""
 
@@ -528,6 +577,16 @@ msgid ""
 msgstr ""
 
 #. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__lod
+msgid "LOD"
+msgstr ""
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__loq
+msgid "LOQ"
+msgstr ""
+
+#. module: sol_onboarding
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__lang
 msgid "Language"
 msgstr ""
@@ -546,6 +605,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_snapshot__write_uid
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_source__write_uid
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__write_uid
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -558,6 +618,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_snapshot__write_date
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_source__write_date
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__write_date
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -566,6 +627,17 @@ msgstr ""
 #: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_review.py:0
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__line_limit
 msgid "Limit"
+msgstr ""
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__limit_ids
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
+msgid "Limits"
+msgstr ""
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__line_id
+msgid "Line"
 msgstr ""
 
 #. module: sol_onboarding
@@ -601,6 +673,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__match_ref
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
 msgid "Match"
+msgstr ""
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__match_score
+msgid "Match Score"
 msgstr ""
 
 #. module: sol_onboarding
@@ -681,6 +758,11 @@ msgid "Onboarding Source"
 msgstr ""
 
 #. module: sol_onboarding
+#: model:ir.model,name:sol_onboarding.model_medilab_onboarding_staged_limit
+msgid "Onboarding Staged Limit"
+msgstr ""
+
+#. module: sol_onboarding
 #: model:ir.actions.server,name:sol_onboarding.ir_cron_onboarding_crawl_ir_actions_server
 #: model:medilab.scheduled.job,name:sol_onboarding.scheduled_job_onboarding_crawl
 msgid "Onboarding crawl"
@@ -726,6 +808,11 @@ msgstr ""
 #: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_review.py:0
 msgid ""
 "Only staged records to review can be rejected or have their match confirmed."
+msgstr ""
+
+#. module: sol_onboarding
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_form
+msgid "Open PDF"
 msgstr ""
 
 #. module: sol_onboarding
@@ -798,6 +885,11 @@ msgid "Pages Skipped"
 msgstr ""
 
 #. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__parameter_name
+msgid "Parameter"
+msgstr ""
+
+#. module: sol_onboarding
 #. odoo-python
 #: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_review.py:0
 msgid "Parameter Key"
@@ -816,6 +908,11 @@ msgstr ""
 #. module: sol_onboarding
 #: model:medilab.onboarding.sector,name:sol_onboarding.sector_pharmaceuticals
 msgid "Pharmaceuticals"
+msgstr ""
+
+#. module: sol_onboarding
+#: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_limits.py:0
+msgid "Pick the unit of %(parameter)s on %(line)s."
 msgstr ""
 
 #. module: sol_onboarding
@@ -874,6 +971,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_list
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_list
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_form
 msgid "Reject"
 msgstr ""
 
@@ -897,6 +995,7 @@ msgstr ""
 
 #. module: sol_onboarding
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_form
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_form
 msgid "Reopen"
 msgstr ""
 
@@ -1048,6 +1147,11 @@ msgid "Stage Laboratory master data collected from trusted public sources"
 msgstr ""
 
 #. module: sol_onboarding
+#: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_staged_record_scope_line_form
+msgid "Staged"
+msgstr ""
+
+#. module: sol_onboarding
 #: model:ir.model,name:sol_onboarding.model_medilab_onboarding_staged_record
 msgid "Staged Record"
 msgstr ""
@@ -1059,6 +1163,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_run__staged_record_ids
 #: model:ir.ui.menu,name:sol_onboarding.menu_onboarding_staged_record
 #: model_terms:ir.ui.view,arch_db:sol_onboarding.view_medilab_onboarding_run_form
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__need_ids
 msgid "Staged Records"
 msgstr ""
 
@@ -1149,6 +1254,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_accept__field_id
 #: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__field_id
 #: model:ir.model.fields.selection,name:sol_onboarding.selection__medilab_onboarding_staged_record__kind__testing_field
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__line_field
 msgid "Testing Field"
 msgstr ""
 
@@ -1256,6 +1362,17 @@ msgid "To Review"
 msgstr ""
 
 #. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__unit_id
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__unit_id
+msgid "Unit"
+msgstr ""
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_limit__unit_text
+msgid "Unit Text"
+msgstr ""
+
+#. module: sol_onboarding
 #: model:ir.model.fields.selection,name:sol_onboarding.selection__medilab_onboarding_staged_record__action__update
 msgid "Update"
 msgstr ""
@@ -1285,6 +1402,11 @@ msgid "Values"
 msgstr ""
 
 #. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__line_material_vi
+msgid "Vietnamese Material"
+msgstr ""
+
+#. module: sol_onboarding
 #. odoo-python
 #: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_review.py:0
 msgid "Vietnamese Name"
@@ -1293,6 +1415,7 @@ msgstr ""
 #. module: sol_onboarding
 #. odoo-python
 #: code:addons/sol_onboarding/models/onboarding/onboarding_staged_record_review.py:0
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__line_test_vi
 msgid "Vietnamese Test Name"
 msgstr ""
 
@@ -1304,6 +1427,16 @@ msgstr ""
 #. module: sol_onboarding
 #: model_terms:ir.actions.act_window,help:sol_onboarding.action_medilab_onboarding_run
 msgid "What the run finds waits under Staged Records until you accept it."
+msgstr ""
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__match_note
+msgid "Why Matched"
+msgstr ""
+
+#. module: sol_onboarding
+#: model:ir.model.fields,field_description:sol_onboarding.field_medilab_onboarding_staged_record__suggestion_note
+msgid "Why Suggested"
 msgstr ""
 
 #. module: sol_onboarding

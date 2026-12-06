@@ -100,12 +100,15 @@ class OnboardingStagedRecordAcceptance(models.Model, OnboardingStagedRecordAccep
         ).child_ids.filtered(lambda child: child.kind == KIND_SCOPE_LINE and child.state == STAGED_TO_REVIEW)
         incomplete = staying.filtered(lambda line: not line.scope_line_complete)
         unconfirmed = (staying - incomplete).filtered(lambda line: line._unconfirmed_needs())
-        refused = staying - incomplete - unconfirmed
+        unready = (staying - incomplete - unconfirmed).filtered(lambda line: line._misses_way_values())
+        refused = staying - incomplete - unconfirmed - unready
         reasons = []
         if incomplete:
             reasons.append(self.env._("%s need a parameter and a sample type", len(incomplete)))
         if unconfirmed:
             reasons.append(self.env._("%s have suggested matches to confirm or clear", len(unconfirmed)))
+        if unready:
+            reasons.append(self.env._("%s need a unit or a department", len(unready)))
         if refused:
             reasons.append(self.env._("%s were refused, each with its message", len(refused)))
         return self.env._("Scope lines stay to review: %s.", format_list(self.env, reasons)) if reasons else ""
@@ -351,6 +354,8 @@ class OnboardingStagedRecordAcceptance(models.Model, OnboardingStagedRecordAccep
                 method._own_missing_values() and not method._field_named() for method in self._scope_methods()
             )
             return ["field_id"] if fieldless and not self.field_id else []
+        if self.kind == KIND_SCOPE_LINE:
+            return ["department_id"] if self.scope_line_complete and self._misses_department() else []
         if self.action != ACTION_CREATE:
             return []
         needs = self._needs()
@@ -371,11 +376,12 @@ class OnboardingStagedRecordAcceptance(models.Model, OnboardingStagedRecordAccep
         return dict(missing)
 
     def _asked_values(self) -> dict:
-        """The missing values the accept window asks; a value each record needs its own of only when one misses it."""
+        """The missing values the accept window asks; a value each record needs its own of only when one misses it. Scope
+        lines share the department of the ways of testing they create, so it is asked once for all of them."""
         return {
             key: records
             for key, records in self._missing_values().items()
-            if len(records) == 1 or key not in ONE_RECORD_KEYS
+            if len(records) == 1 or key not in ONE_RECORD_KEYS or set(records.mapped("kind")) == {KIND_SCOPE_LINE}
         }
 
     def _needed_records(self):

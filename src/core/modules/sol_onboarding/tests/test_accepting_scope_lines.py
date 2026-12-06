@@ -6,11 +6,17 @@ from odoo.tests import tagged
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ACCREDITATION_CERTIFICATE,
     MODEL_ACCREDITATION_SCOPE_LINE,
+    MODEL_DEPARTMENT,
+    MODEL_MEASUREMENT_UNIT,
     MODEL_PARAMETER_GROUP,
+    MODEL_PARAMETER_METHOD,
+    MODEL_PARAMETER_METHOD_SAMPLE_TYPE,
     MODEL_SAMPLE_TYPE,
+    MODEL_SUBCONTRACTOR,
     MODEL_TEST_PARAMETER,
     MODEL_TESTING_FIELD,
     MODEL_TESTING_METHOD,
+    MODEL_UNIT_CATEGORY,
 )
 from odoo.addons.sol_onboarding.constants.models import (
     MODEL_ONBOARDING_ACCEPT,
@@ -27,6 +33,7 @@ from odoo.addons.sol_onboarding.constants.onboarding import (
     SUGGESTED_RULES,
 )
 from odoo.addons.sol_onboarding.services.adapters.base import Fetched, StagedValues
+from odoo.addons.sol_onboarding.services.scope_limit import unit_key
 from odoo.addons.sol_onboarding.tests.onboarding_case import OnboardingCase
 
 CERTIFICATE_CODE = "VILAS 9821"
@@ -50,14 +57,20 @@ class TestAcceptingScopeLines(OnboardingCase):
         super().setUpClass()
         cls.field = cls.env[MODEL_TESTING_FIELD].create({"code": "ZZSCOPEFLD", "name": "Scope line field"})
         cls.group = cls.env[MODEL_PARAMETER_GROUP].create({"name": "Scope line group"})
+        cls.department = cls.env[MODEL_DEPARTMENT].create({"name": "Scope line department"})
+        category = cls.env[MODEL_UNIT_CATEGORY].create({"name": "Scope line category"})
+        cls.unit = cls.env[MODEL_MEASUREMENT_UNIT].create({"name": "zz-line-unit", "category_id": category.id})
+        cls.percent = cls.env[MODEL_MEASUREMENT_UNIT].create({"name": "zz-percent", "category_id": category.id})
+        cls.mg_kg = cls.env[MODEL_MEASUREMENT_UNIT].create({"name": "MG/KG", "category_id": category.id})
 
     def setUp(self):
         super().setUp()
         self.collection_run = self.env[MODEL_ONBOARDING_RUN].create({"requested_by_id": self.admin.id})
 
-    def stage(self, rows=ROWS, **certificate_values):
+    def stage(self, rows=ROWS, limit="", ready=True, **certificate_values):
         """Stage the rows as a BoA list does: the certificate, a method per row, the material's sample type, the
-        suggested parameters and a scope line per row. Returns the staged certificate and its scope lines."""
+        suggested parameters and a scope line per row with the limit. A ready line has a department and a unit. Returns
+        the staged certificate and its scope lines."""
         parent = (KIND_CERTIFICATE, CERTIFICATE_CODE)
         material_key = MATERIAL.lower()
         certificate_values = {"code": CERTIFICATE_CODE, "issuing_body": "BoA", **certificate_values}
@@ -80,7 +93,7 @@ class TestAcceptingScopeLines(OnboardingCase):
                 "sample_type_key": material_key,
                 "test_vi": "",
                 "test_name": test_name,
-                "limit": "",
+                "limit": limit,
             }
             lines.append(
                 StagedValues(
@@ -98,10 +111,10 @@ class TestAcceptingScopeLines(OnboardingCase):
         staged = self.env[MODEL_ONBOARDING_STAGED_RECORD]._stage(snapshot, [*items, *lines])
         # As the AI leaves a rules suggestion it replaced.
         staged.filtered(lambda record: record.external_key == REJECTED_KEY).state = "rejected"
-        return (
-            staged.filtered(lambda record: record.kind == KIND_CERTIFICATE),
-            staged.filtered(lambda record: record.kind == KIND_SCOPE_LINE),
-        )
+        lines = staged.filtered(lambda record: record.kind == KIND_SCOPE_LINE)
+        if ready:
+            lines.write({"department_id": self.department.id, "unit_id": self.unit.id})
+        return staged.filtered(lambda record: record.kind == KIND_CERTIFICATE), lines
 
     def wizard(self, action, **values):
         return self.env[MODEL_ONBOARDING_ACCEPT].with_user(self.admin).with_context(**action["context"]).create(values)
@@ -115,6 +128,26 @@ class TestAcceptingScopeLines(OnboardingCase):
         return self.env[MODEL_TEST_PARAMETER].create(
             {"name": name, "main_group_id": self.group.id, "group_ids": [self.group.id]}
         )
+
+    def laboratory_needs(self):
+        """The Laboratory parameter, method and sample type of the first row."""
+        method = self.env[MODEL_TESTING_METHOD].create(
+            {"code": "ZZ 9821-1", "name": "Determination of freezing point", "field_id": self.field.id}
+        )
+        sample_type = self.env[MODEL_SAMPLE_TYPE].create({"name": MATERIAL})
+        return self.lab_parameter("Freezing point"), method, sample_type
+
+    def ways(self, parameter):
+        return self.env[MODEL_PARAMETER_METHOD].search([("parameter_id", "=", parameter.id)])
+
+    def applicabilities(self, parameter):
+        return self.env[MODEL_PARAMETER_METHOD_SAMPLE_TYPE].search([("parameter_id", "=", parameter.id)])
+
+    def accept_certificate(self, certificate):
+        action = certificate.with_user(self.admin).action_accept()
+        if action.get("res_model") == MODEL_ONBOARDING_ACCEPT:
+            action = self.wizard(action, field_id=self.field.id, main_group_id=self.group.id).action_confirm()
+        return action
 
     def count_certificate_accepts(self):
         """Count the calls that accept a staged certificate, which still run."""
@@ -352,3 +385,145 @@ class TestAcceptingScopeLines(OnboardingCase):
         self.assertEqual(line.sample_type_ids.with_context(lang="vi_VN").name, MATERIAL_VI)
         self.assertEqual(line.parameter_ids.with_context(lang="en_US").name, "Freezing point")
         self.assertEqual(line.parameter_ids.with_context(lang="vi_VN").name, "Nhiệt độ kết tinh")
+
+    def test_accepting_a_line_writes_its_way_and_applicability(self):
+        certificate, lines = self.stage(ROWS[:1], limit="0,60 mg/kg")
+
+        self.accept_certificate(certificate)
+
+        self.assertEqual(lines.state, "accepted")
+        parameter = self.lab_certificate(certificate).scope_line_ids.parameter_ids
+        way = self.ways(parameter)
+        self.assertEqual(
+            (way.method_id.code, way.department_id, way.subcontractor_id, way.active),
+            ("ZZ 9821-1", self.department, self.env[MODEL_SUBCONTRACTOR], True),
+        )
+        applicability = self.applicabilities(parameter)
+        self.assertEqual(
+            (applicability.parameter_method_id, applicability.sample_type_id.name, applicability.is_default),
+            (way, MATERIAL, True),
+        )
+        self.assertEqual((unit_key(applicability.unit_id.name), applicability.loq), ("mg/kg", 0.6))
+        self.assertFalse(applicability.lod)
+
+    def test_an_existing_way_and_applicability_are_kept(self):
+        parameter, method, sample_type = self.laboratory_needs()
+        other = self.env[MODEL_DEPARTMENT].create({"name": "Other department"})
+        way = self.env[MODEL_PARAMETER_METHOD].create(
+            {"parameter_id": parameter.id, "method_id": method.id, "department_id": other.id}
+        )
+        applicability = self.env[MODEL_PARAMETER_METHOD_SAMPLE_TYPE].create(
+            {
+                "parameter_method_id": way.id,
+                "sample_type_id": sample_type.id,
+                "unit_id": self.percent.id,
+                "is_default": True,
+            }
+        )
+        certificate, lines = self.stage(ROWS[:1], limit="0,60 mg/kg")
+
+        self.accept_certificate(certificate)
+
+        self.assertEqual(lines.state, "accepted")
+        self.assertEqual(self.ways(parameter), way)
+        self.assertEqual(self.applicabilities(parameter), applicability)
+        self.assertEqual(applicability.unit_id, self.percent)
+
+    def test_a_subcontracted_way_is_not_reused(self):
+        parameter, method, _sample_type = self.laboratory_needs()
+        subcontractor = self.env[MODEL_SUBCONTRACTOR].create({"name": "Scope subcontractor"})
+        subcontracted = self.env[MODEL_PARAMETER_METHOD].create(
+            {"parameter_id": parameter.id, "method_id": method.id, "subcontractor_id": subcontractor.id}
+        )
+        certificate, _lines = self.stage(ROWS[:1])
+
+        self.accept_certificate(certificate)
+
+        in_house = self.ways(parameter) - subcontracted
+        self.assertEqual(in_house.department_id, self.department)
+
+    def test_a_second_default_is_not_created(self):
+        parameter, _method, sample_type = self.laboratory_needs()
+        elsewhere = self.env[MODEL_TESTING_METHOD].create(
+            {"code": "ZZ 9821-9", "name": "Another method", "field_id": self.field.id}
+        )
+        way = self.env[MODEL_PARAMETER_METHOD].create(
+            {"parameter_id": parameter.id, "method_id": elsewhere.id, "department_id": self.department.id}
+        )
+        default = self.env[MODEL_PARAMETER_METHOD_SAMPLE_TYPE].create(
+            {
+                "parameter_method_id": way.id,
+                "sample_type_id": sample_type.id,
+                "unit_id": self.percent.id,
+                "is_default": True,
+            }
+        )
+        certificate, _lines = self.stage(ROWS[:1])
+
+        self.accept_certificate(certificate)
+
+        created = self.applicabilities(parameter) - default
+        self.assertEqual((created.unit_id, created.is_default, default.is_default), (self.unit, False, True))
+
+    def test_a_line_without_a_unit_is_refused_with_its_needs(self):
+        certificate, lines = self.stage(ROWS[:1], limit="0,60", ready=False)
+        lines.department_id = self.department
+
+        result = self.accept_certificate(certificate)
+
+        self.assertEqual(result["params"]["message"], "Scope lines stay to review: 1 need a unit or a department.")
+        self.assertEqual(lines.state, "to_review")
+        self.assertEqual(lines.error, f"Pick the unit of Freezing point on {lines._describe()}.")
+        self.assertEqual(lines.parameter_record_ids.state, "to_review")
+        self.assertFalse(self.env[MODEL_TEST_PARAMETER].search([("name", "=", "Freezing point")]))
+
+    def test_a_line_whose_ways_exist_needs_no_department(self):
+        parameter, method, sample_type = self.laboratory_needs()
+        self.env[MODEL_PARAMETER_METHOD].create(
+            {"parameter_id": parameter.id, "method_id": method.id, "department_id": self.department.id}
+        )
+        _certificate, lines = self.stage(ROWS[:1], ready=False)
+        lines.unit_id = self.unit
+
+        result = lines.with_user(self.admin).action_accept()
+
+        self.assertEqual(result["params"]["type"], "success")
+        self.assertEqual(lines.state, "accepted")
+        self.assertEqual(self.applicabilities(parameter).sample_type_id, sample_type)
+
+    def test_lines_missing_the_department_are_asked_it_once(self):
+        _certificate, lines = self.stage(ROWS[:2], ready=False)
+        lines.unit_id = self.unit
+
+        action = lines.with_user(self.admin).action_accept()
+
+        wizard = self.wizard(
+            action, field_id=self.field.id, main_group_id=self.group.id, department_id=self.department.id
+        )
+        self.assertTrue(wizard.department_needed)
+        wizard.action_confirm()
+        self.assertEqual(lines.mapped("state"), ["accepted"] * 2)
+        self.assertEqual(lines.department_id, self.department)
+        ways = self.env[MODEL_PARAMETER_METHOD].search([("method_id.code", "like", "ZZ 9821-")])
+        self.assertEqual((len(ways), ways.department_id), (2, self.department))
+
+    def test_a_lod_greater_than_the_loq_refuses_the_whole_line(self):
+        certificate, lines = self.stage(ROWS[:1], limit="0,60 mg/kg")
+        lines.limit_ids.write({"lod": 5.0, "loq": 1.0})
+
+        self.accept_certificate(certificate)
+
+        self.assertEqual(lines.state, "to_review")
+        self.assertIn("LOD cannot be greater than LOQ.", lines.error)
+        self.assertFalse(self.env[MODEL_TEST_PARAMETER].search([("name", "=", "Freezing point")]))
+        self.assertFalse(self.env[MODEL_PARAMETER_METHOD].search([("method_id.code", "=", "ZZ 9821-1")]))
+
+    def test_lines_with_the_same_parameter_method_and_sample_type_share_one_way(self):
+        rows = (ROWS[0], ("ZZ 9821-1", "Freezing point by automatic apparatus", ROWS[0][2]))
+        certificate, lines = self.stage(rows, limit="0,60 mg/kg")
+
+        self.accept_certificate(certificate)
+
+        self.assertEqual(lines.mapped("state"), ["accepted"] * 2)
+        parameter = self.env[MODEL_TEST_PARAMETER].search([("name", "=", "Freezing point")])
+        self.assertEqual((len(self.ways(parameter)), len(self.applicabilities(parameter))), (1, 1))
