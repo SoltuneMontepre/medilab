@@ -288,7 +288,7 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
             )
             line.default_way_notice = " ".join(notice for notice in notices if isinstance(notice, str)) or False
 
-    def _check_offered_on_sample(self):
+    def _check_offered_on_sample(self, check_ways=True):
         """Refuse a parameter its sample type cannot be ordered on, or a way of testing that cannot be chosen there. It
         is checked when the line is ordered, not when a stored field is recomputed, since availability changes after an
         order is placed."""
@@ -299,7 +299,7 @@ class SaleOrderLine(models.Model, SaleOrderLineBase):
                 for parameter in line._parameters()
             ]
             refusals = [refusal for refusal in refusals if isinstance(refusal, str) and refusal]
-            way = line.parameter_method_id.sudo().with_context(**{WAY_BY_METHOD: True})
+            way = line.parameter_method_id.sudo().with_context(**{WAY_BY_METHOD: True}) if check_ways else False
             blocked = way and way._blocked_reason(sample_type)
             if blocked and not refusals:
                 refusals.append(

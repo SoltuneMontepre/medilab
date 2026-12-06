@@ -719,9 +719,9 @@ class SaleOrder(models.Model, SaleOrderBase):
         missing = self._quotation_missing_field_errors(lines)
         if missing:
             raise UserError("\n".join(missing))
-        self.order_line._way_lines()._check_ways_can_be_sent()
         # The catalog may have stopped offering a parameter on a sample type since the line got its sample type.
-        lines._check_offered_on_sample()
+        lines._check_offered_on_sample(check_ways=False)
+        self.order_line._way_lines()._check_ways_can_be_sent()
         latest = self._latest_quotation()
         if latest.status == QUOTATION_REPLACED:
             raise UserError(self.env._("A replaced quotation cannot be sent. Send the current revision instead."))

@@ -64,6 +64,7 @@ class SchedulingCase(RequestCase, PeopleCase):
             ),
         )
         (cls.tester | cls.other_tester | cls.head).tz = "UTC"
+        cls.env[MODEL_PARAMETER_AUTHORIZATION].search([("parameter_id", "=", cls.parameter.id)]).unlink()
         cls.authorize(cls.tester | cls.other_tester | cls.head, cls.parameter)
         cls.test = cls.sample.test_ids
 
