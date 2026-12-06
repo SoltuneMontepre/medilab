@@ -676,6 +676,11 @@ export class PlanningBoard extends Component {
     await this.load();
   }
 
+  async preempt(bookingId) {
+    const action = await this.orm.call(BOOKING_MODEL, "action_preempt", [[bookingId]]);
+    await this.action.doAction(action, { onClose: () => this.load() });
+  }
+
   stamp(value) {
     return value ? this.dayTime(parse(value)) : "";
   }
@@ -768,6 +773,9 @@ export class PlanningBoard extends Component {
       if (test.pinned) {
         actions.push({ key: "return", label: _t("Return to plan"), run: () => this.returnToPlan(test.booking_id) });
       }
+    }
+    if (notStarted && this.data.can_preempt) {
+      actions.push({ key: "preempt", label: _t("Preempt booking"), danger: true, run: () => this.preempt(test.booking_id) });
     }
     actions.push({ key: "test", label: _t("Open test"), run: () => this.openRecord(TEST_MODEL, test.id) });
     if (test.booking_id) {

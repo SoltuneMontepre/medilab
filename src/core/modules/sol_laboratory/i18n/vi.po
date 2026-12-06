@@ -28,6 +28,16 @@ msgid "# Vendor Bills"
 msgstr "# Hóa đơn mua hàng"
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
+msgid ""
+"%(booking)s at %(start)s was cancelled to make room for higher-priority "
+"work: %(reason)s. The plan books the test again."
+msgstr ""
+"%(booking)s lúc %(start)s đã bị hủy để nhường chỗ cho việc ưu tiên hơn: "
+"%(reason)s. Kế hoạch sẽ xếp lịch lại cho chỉ tiêu."
+
+#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/views/trend/trend_renderer.js:0
 msgid "%(change)s vs %(period)s"
@@ -1088,6 +1098,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__allowed_country_state_ids
 msgid "Allowed Country State"
 msgstr "Tỉnh/thành được phép"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__allowed_test_ids
+msgid "Allowed Test"
+msgstr "Chỉ Tiêu Được Phép"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -2540,6 +2555,7 @@ msgstr "Tạo từ máy tính"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__create_uid
 msgid "Created by"
 msgstr "Người tạo"
 
@@ -2657,6 +2673,7 @@ msgstr "Người tạo"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__create_date
 msgid "Created on"
 msgstr "Ngày tạo"
 
@@ -3181,6 +3198,7 @@ msgstr "Cấp dưới trực tiếp"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_statistic_period_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_user_link_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_delivery_start_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_preempt_form
 msgid "Discard"
 msgstr "Hủy"
 
@@ -3379,6 +3397,7 @@ msgstr "Hiển thị báo cáo PDF mẫu hóa đơn"
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
 
@@ -4313,6 +4332,11 @@ msgid "Followers (Partners)"
 msgstr "Người theo dõi (liên hệ)"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__priority_test_id
+msgid "For Test"
+msgstr "Cho Chỉ Tiêu"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__sample_form
 msgid "Form"
 msgstr "Dạng mẫu"
@@ -4801,6 +4825,7 @@ msgstr "Hr trạng thái hiện diện"
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__id
 msgid "ID"
 msgstr "ID"
 
@@ -5649,6 +5674,7 @@ msgstr "Hoạt động gần nhất"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__write_uid
 msgid "Last Updated by"
 msgstr "Cập nhật lần cuối bởi"
 
@@ -5766,6 +5792,7 @@ msgstr "Cập nhật lần cuối bởi"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__write_date
 msgid "Last Updated on"
 msgstr "Cập nhật lần cuối vào"
 
@@ -8758,6 +8785,7 @@ msgstr "Xem quy tắc đồng bộ của mọi thư mục phòng thí nghiệm"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__reason
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result_reject__reason
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__reason
 msgid "Reason"
 msgstr "Lý do"
 
@@ -10407,6 +10435,15 @@ msgid ""
 msgstr ""
 "Mã quốc gia ISO gồm hai ký tự. \n"
 "Bạn có thể dùng trường này để tìm kiếm nhanh."
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_machine_booking_preempted
+msgid ""
+"The Lab Head cancelled a booking of your task to make room for higher-"
+"priority work"
+msgstr ""
+"Trưởng phòng thí nghiệm đã hủy một lịch đặt của nhiệm vụ của bạn để nhường "
+"chỗ cho việc ưu tiên hơn"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -13526,6 +13563,13 @@ msgid "Only a scheduled booking can be started."
 msgstr "Chỉ lịch đặt máy đã xếp lịch mới có thể bắt đầu."
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
+msgid ""
+"Only a scheduled booking that has not started can be preempted, not %s."
+msgstr "Chỉ lịch đặt đã xếp và chưa bắt đầu mới được nhường, không phải %s."
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 msgid "Outsourcing"
 msgstr "Gửi thầu phụ"
@@ -14713,6 +14757,12 @@ msgstr "Chỉ giao được phiếu kết quả đã phát hành và chưa giao:
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 msgid "Only results printed on the report can be checked again."
 msgstr "Chỉ kiểm tra lại được các kết quả in trên phiếu."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
+msgid "Only the Lab Head preempts a booking."
+msgstr "Chỉ Trưởng Phòng Thí Nghiệm mới được nhường lịch đặt."
 
 #. module: sol_laboratory
 #: model:res.groups,name:sol_laboratory.group_permission_test_report_read_all
@@ -17014,6 +17064,17 @@ msgid "The body of this route is JSON."
 msgstr "Nội dung yêu cầu của đường dẫn này phải là JSON."
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_preempt_form
+msgid ""
+"The booking is cancelled at once, even when its test then misses its date. "
+"Its test stays open and the plan books it again; Sales is asked to agree a "
+"later date with the customer when needed."
+msgstr ""
+"Lịch đặt bị hủy ngay, kể cả khi chỉ tiêu của lịch vì thế bị trễ hạn. Chỉ "
+"tiêu vẫn mở và kế hoạch xếp lịch lại; bộ phận kinh doanh được yêu cầu thống "
+"nhất ngày muộn hơn với khách hàng khi cần."
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/services/laboratory_api.py:0
 msgid "The request cannot be done: %s"
@@ -17590,6 +17651,12 @@ msgstr "Không có phiếu gửi đã nhận nào đang chờ kết quả."
 #: code:addons/sol_laboratory/models/testing/sample_test.py:0
 msgid "Give a reason for outsourcing the test straight away."
 msgstr "Nhập lý do gửi thầu phụ ngay chỉ tiêu."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
+msgid "Give a reason for preempting the booking."
+msgstr "Nhập lý do nhường lịch đặt."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -19425,6 +19492,15 @@ msgstr "Chỉ điện thoại đã đăng nhập Medilab Mobile mới làm đư�
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
+msgid ""
+"Only a preemption records who preempted a booking, when, why and for what."
+msgstr ""
+"Chỉ thao tác nhường lịch mới ghi nhận ai đã nhường lịch đặt, khi nào, vì sao"
+" và cho việc gì."
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/laboratory_files/laboratory_device.py:0
 msgid "Only the laboratory's staff sign in on Medilab Mobile."
 msgstr "Chỉ nhân viên phòng thí nghiệm mới đăng nhập được Medilab Mobile."
@@ -19621,6 +19697,7 @@ msgstr "Số giờ đặt máy"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__booking_id
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_testing_statistic__kind__booking
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__booking_id
 msgid "Booking"
 msgstr "Đặt máy"
 
@@ -20337,6 +20414,11 @@ msgid "Machine booking overran"
 msgstr "Lịch đặt máy quá giờ"
 
 #. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_machine_booking_preempted
+msgid "Machine booking preempted"
+msgstr "Lịch đặt máy bị nhường cho việc ưu tiên"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_config_settings__maintenance_warning_days
 msgid "Maintenance Warning (days)"
 msgstr "Cảnh Báo Bảo Trì (ngày)"
@@ -20602,6 +20684,12 @@ msgstr "Hãy giao %s cho một thử nghiệm viên trước khi phê duyệt l�
 #: code:addons/sol_laboratory/models/testing/machine_booking_approval.py:0
 msgid "%(booking)s is approved: it starts at %(start)s."
 msgstr "%(booking)s đã được phê duyệt: bắt đầu lúc %(start)s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
+msgid "%(booking)s is not of a lower priority than %(test)s."
+msgstr "%(booking)s không có mức ưu tiên thấp hơn %(test)s."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -23935,6 +24023,11 @@ msgid "Why the measurement runs on"
 msgstr "Lý do phép đo kéo dài"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_preempt_form
+msgid "Why the slot goes to other work"
+msgstr "Lý do nhường khung giờ cho việc khác"
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_conditions.py:0
 msgid "At risk: %(holder)s is behind schedule on %(machine)s."
@@ -24467,6 +24560,11 @@ msgstr "Có Thể Xác Nhận Mẫu Đã Về"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_open_trip_record
 msgid "Can Open Trip Record"
 msgstr "Có Thể Mở Biên Bản Của Chuyến Lấy Mẫu"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__can_preempt
+msgid "Can Preempt"
+msgstr "Có Thể Nhường Lịch"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_start_collection
@@ -25020,6 +25118,13 @@ msgstr "%(booking)s vẫn không có chỗ lúc %(time)s."
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
+msgid "%(booking)s uses no machine or tester %(test)s can use."
+msgstr ""
+"%(booking)s không dùng máy hay thử nghiệm viên nào mà %(test)s có thể dùng."
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_push.py:0
 msgid "%s is not linked to the urgent test's method."
 msgstr "%s không liên kết với phương pháp của chỉ tiêu khẩn."
@@ -25041,6 +25146,11 @@ msgstr "%s sẽ kết thúc sau hạn hoàn thành."
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 msgid "Allow"
 msgstr "Cho phép"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__allowed_booking_ids
+msgid "Allowed Booking"
+msgstr "Lịch Đặt Được Phép"
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -25792,6 +25902,60 @@ msgstr "Địa chỉ bưu điện: %s"
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_report__delivery_stage__posting
 msgid "Posting"
 msgstr "Đang gửi bưu điện"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/machine_booking_preemption.py:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form_preemption
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_preempt_form
+msgid "Preempt Booking"
+msgstr "Nhường Lịch Đặt"
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_machine_booking_preempt
+msgid "Preempt a Booking"
+msgstr "Nhường Một Lịch Đặt"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+msgid "Preempt booking"
+msgstr "Nhường lịch đặt"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form_preemption
+msgid "Preempted"
+msgstr "Đã nhường lịch"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__preempted_at
+msgid "Preempted At"
+msgstr "Thời Điểm Nhường Lịch"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__preempted_by_id
+msgid "Preempted By"
+msgstr "Người Nhường Lịch"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__preempted_earliest_date
+msgid "Preempted Earliest Date"
+msgstr "Ngày Trả Sớm Nhất Sau Nhường Lịch"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__preempted_for_test_id
+msgid "Preempted For"
+msgstr "Nhường Cho"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__preempted_test_count
+msgid "Preempted Test Count"
+msgstr "Số Chỉ Tiêu Bị Nhường Lịch"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__preempted_reason
+msgid "Preemption Reason"
+msgstr "Lý Do Nhường Lịch"
 
 #. module: sol_laboratory
 #. odoo-python

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_machine_booking_preempt_form" model="ir.ui.view">
+        <field name="name">medilab.machine.booking.preempt.form</field>
+        <field name="model">medilab.machine.booking.preempt</field>
+        <field name="arch" type="xml">
+            <form>
+                <div class="alert alert-warning" role="alert">
+                    The booking is cancelled at once, even when its test then misses its date. Its test stays open and the plan books it again; Sales is asked to agree a later date with the customer when needed.
+                </div>
+                <group>
+                    <field name="allowed_booking_ids" invisible="1" />
+                    <field name="allowed_test_ids" invisible="1" />
+                    <field name="booking_id" options="{'no_create': True}" />
+                    <field name="priority_test_id" options="{'no_create': True}" />
+                    <field name="reason" placeholder="Why the slot goes to other work" />
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Preempt Booking" class="btn-danger" />
+                    <button special="cancel" string="Discard" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,6 +1,6 @@
 # Scheduling
 
-Stories: US-T01, US-T02, US-T03, US-T19, US-T20, US-T21, US-T31, US-T32, US-T33, US-HD03, US-HD04, US-HD05, US-HD09, US-HD12, US-HD14, US-HD19, US-HD20, US-HD21, US-HD22, US-HD23, US-HD24, US-LH04, US-LH10, US-LH11, US-LH12, US-S26
+Stories: US-T01, US-T02, US-T03, US-T19, US-T20, US-T21, US-T31, US-T32, US-T33, US-HD03, US-HD04, US-HD05, US-HD09, US-HD12, US-HD14, US-HD19, US-HD20, US-HD21, US-HD22, US-HD23, US-HD24, US-LH04, US-LH10, US-LH11, US-LH12, US-LH15, US-S26
 
 ## Goal
 
@@ -289,6 +289,19 @@ A head fits urgent work in on a machine by pushing back the rest of its day, whe
 | Allowing | The push-back is a plan revision of the kind push-back. The head of each department whose bookings move allows its moves, or the Lab Head any of them; a head allows their own department's moves when asking. Each other head is told with `plan_revision.push_back`. Refusing leaves every booking where it is. |
 | Applying | Once every move is allowed, the bookings move together or not at all, as any plan revision, each tester is told with `machine_booking.moved`, and the urgent test is reserved at its start. While a push-back is open, the department's plan proposes no other revision and combines no runs. |
 
+### Preempting a booking
+
+The Lab Head gives the slot of a lower-priority booking to higher-priority work at once, even when the test of that booking then misses its expected return date, and hands the customer's follow-up to Sales. A plan revision instead holds back a move that would pass a due date until the customer agrees.
+
+| Rule | Description |
+| --- | --- |
+| Who | Only the Lab Head, who edits the bookings of every department, preempts a booking, with **Preempt Booking** on the booking's form or in its details on the planning board. Nobody else sees the action. |
+| What | A scheduled booking that has not started. A running, done, proposed or cancelled booking is refused. The Lab Head gives a reason, and may name the test the slot is for: one of a higher priority class than the booking's test, and the booking then uses a machine linked to a method of that test's ways or a tester authorized for its parameter. A booking whose test is not of a lower priority class than the named test is refused. |
+| Freeing | Only the booking is cancelled, recording who preempted it, when, why and for which test. Its machine place, its tester's calendar event and the reservations of its step locations are freed at once; its sample test and order stay open. |
+| Plan | The plans of the booking's department and of the named test's department are recalculated at once: waiting urgent work takes the freed slot as it would any free slot, and the named test's own scheduled bookings that start later go back to the plan first so that it can take it, and the displaced test is placed again, or stays without a slot and is flagged at risk when none finishes by its internal due date. |
+| Tester | The booking's tester is told with the mandatory `machine_booking.preempted` notification, naming the booking, its start and the reason. |
+| Sales | The test request and its order show how many of their open tests lost their booking this way and are at risk of missing their internal due date, and the earliest return date the laboratory can give: the day the last of them finishes, in its slot or in the earliest free slot for its tester with nothing scheduled moved, plus the safety margin. The order's salesperson is told on the order once, when the preemption puts the expected return date at risk, instead of the usual at-risk notice. Never a machine, a tester, a parameter or a time of day. The warning clears once a later expected return date, or new capacity such as OverTime, brings the tests back in time. |
+
 ### Data
 
 The tables are drawn in [laboratory.prisma](../infrastructure/database/laboratory/laboratory.prisma). A department's plan is its proposed bookings and has no table of its own. Whether a machine is busy is worked out from its bookings in progress, including one past its end, and is not stored. A sample test's arrival is when its department received the sample, and its planned finish is the end of its booking.
@@ -297,7 +310,7 @@ The tables are drawn in [laboratory.prisma](../infrastructure/database/laborator
 | --- | --- |
 | `medilab_machine_method` | A machine linked to a testing method, with the booking duration and the capacity in samples |
 | `medilab_parameter_method` | The duration and capacity of a way whose method has no machine |
-| `medilab_machine_booking` | A booking: its sample test, method, tester, interval, machine when needed, state and pinned flag, the authorized tester a proposed slot of an unassigned task holds, when the plan last moved its proposed slot with the start it had before, for a measurement past its end its overrun state, estimated end and note, who reserved it and when, and the start and machine its tester asks to move it to |
+| `medilab_machine_booking` | A booking: its sample test, method, tester, interval, machine when needed, state and pinned flag, the authorized tester a proposed slot of an unassigned task holds, when the plan last moved its proposed slot with the start it had before, for a measurement past its end its overrun state, estimated end and note, who reserved it and when, and the start and machine its tester asks to move it to, and for a booking the Lab Head preempted, who did it, when, why and for which test |
 | `calendar_event` | The tester's event of a scheduled booking, and a reservation of each bookable step location |
 | `medilab_plan_revision`, `medilab_plan_revision_move` | A plan revision of a department, whether it makes room for urgent work or combines runs, the runs it saves and whether its calculation continues; each booking it moves, holds back or finds in conflict, with the previous and the new machine and interval, the approving head and the move's state |
 | `medilab_parameter_authorization` | The parameters the Lab Head authorized each person to test |

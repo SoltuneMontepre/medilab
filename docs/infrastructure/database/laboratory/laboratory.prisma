@@ -1286,7 +1286,9 @@ model SampleTest {
   /// Results of the test, the latest entered first.
   results             TestResult[]
   /// Machine bookings for the test.
-  bookings            MachineBooking[]
+  bookings            MachineBooking[] @relation("BookingSampleTest")
+  /// Bookings the Lab Head preempted to make room for the test.
+  preempted_bookings  MachineBooking[] @relation("BookingPreemptedFor")
   /// Dispatches that send the test to a subcontractor.
   dispatches          SubcontractDispatchTest[]
 
@@ -1460,6 +1462,8 @@ model Person {
   held_bookings MachineBooking[] @relation("BookingHeldTester")
   /// Machine bookings the person reserved.
   reserved_bookings MachineBooking[] @relation("BookingBookedBy")
+  /// Machine bookings the person preempted as Lab Head.
+  preempted_bookings MachineBooking[] @relation("BookingPreemptedBy")
   /// Samples the person received.
   received_samples Sample[]       @relation("SampleReceiver")
   /// Samples the person asked to be collected again.
@@ -2186,6 +2190,14 @@ model MachineBooking {
   requested_start  DateTime?
   /// Machine of that slot.
   requested_machine_id Int?
+  /// The Lab Head who preempted the booking.
+  preempted_by_id  Int?
+  /// When the booking was preempted.
+  preempted_at     DateTime?
+  /// Why the Lab Head preempted the booking.
+  preempted_reason String?
+  /// The higher-priority sample test the booking made room for; empty when the Lab Head named none.
+  preempted_for_test_id Int?
   /// The calendar event showing a scheduled booking on the person's schedule, with its reminder; empty while the booking is proposed.
   calendar_event_id Int?     @unique
   /// The calendar event of the booking.
@@ -2193,7 +2205,7 @@ model MachineBooking {
   /// The machine booked.
   machine          Machine?   @relation("BookingMachine", fields: [machine_id], references: [id], onDelete: Restrict)
   /// The sample test booked.
-  sample_test      SampleTest @relation(fields: [sample_test_id], references: [id], onDelete: Restrict)
+  sample_test      SampleTest @relation("BookingSampleTest", fields: [sample_test_id], references: [id], onDelete: Restrict)
   /// The testing method of the sample test's way.
   method           TestingMethod @relation(fields: [method_id], references: [id], onDelete: Restrict)
   /// The testing task the booking belongs to.
@@ -2208,6 +2220,10 @@ model MachineBooking {
   booked_by        Person?    @relation("BookingBookedBy", fields: [booked_by_id], references: [id], onDelete: SetNull)
   /// Machine the tester asks to move the booking to.
   requested_machine Machine?  @relation("BookingRequestedMachine", fields: [requested_machine_id], references: [id], onDelete: SetNull)
+  /// The Lab Head who preempted the booking.
+  preempted_by     Person?    @relation("BookingPreemptedBy", fields: [preempted_by_id], references: [id], onDelete: SetNull)
+  /// The sample test the booking made room for.
+  preempted_for_test SampleTest? @relation("BookingPreemptedFor", fields: [preempted_for_test_id], references: [id], onDelete: SetNull)
   /// Calendar events booking the locations of the method's steps for this booking.
   room_events      CalendarEvent[] @relation("BookingRoomEvents")
   /// Results measured in the booking.

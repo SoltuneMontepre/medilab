@@ -17,6 +17,7 @@ The lab head configures parameter authorizations, reviews laboratory-wide testin
 - **US-LH10** As a lab head, I want one live board of the whole laboratory, with each department's load today, so that I see where the laboratory needs help.
 - **US-LH11** As a lab head, I want every machine's live status, the laboratory's workload on one timeline and each plan revision's moves before and after, so that I balance the machines and approve moves knowing what they change.
 - **US-LH12** As a lab head, I want to plan any department's queue on its planning board, and route a test no department tests, so that its work is assigned and scheduled when its head of department is away and no test waits unseen.
+- **US-LH15** As a lab head, I want to preempt a lower-priority booking that has not started, with a reason, so that urgent work takes its slot at once and Sales follows up the customer whose date it puts at risk.
 
 ## II. Feature details
 
@@ -168,6 +169,24 @@ Acceptance criteria:
 
 - Choosing another department shows its queue, machines and testers only.
 - A routed test goes to the department of the chosen way and is queued there once that department receives the sample; a head of department cannot route a test.
+
+### 9. Preempting a booking (US-LH15)
+
+Follows [Preempting a booking](../../../specs/scheduling.md#preempting-a-booking).
+
+| Rule | Description |
+| --- | --- |
+| Preempt Booking | On a scheduled booking that has not started, from its form or its details on the planning board, the Lab Head gives a reason and may name the higher-priority test the slot is for. The booking is cancelled at once, even when its test then misses its expected return date. |
+| Checks | A running, done, proposed or cancelled booking, a missing reason, or a booking whose test is not of a lower priority class than the named test is refused. |
+| What follows | Only the booking is cancelled: its test and order stay open. Its machine, tester and rooms are freed, the plans are recalculated so the waiting urgent work takes the slot, the displaced test is placed again or flagged at risk, and its tester is told. Sales sees on the order how many tests were displaced and the earliest return date, and agrees a later date with the customer. |
+
+Acceptance criteria:
+
+- Only the Lab Head sees and confirms Preempt Booking; a head of department, a tester and Sales are refused.
+- Preempting without a reason, a running booking, or a booking of an equal or higher priority than the named test is refused.
+- Preempting cancels only the booking, frees its machine, tester and rooms, lets the urgent test take the slot, even when it already holds a later one, and tells the displaced tester.
+- When the displaced test can no longer finish by its internal due date, its order shows how many tests were displaced and the earliest return date, and tells its salesperson, without a machine, tester, parameter or time of day.
+- A later expected return date, or new capacity that brings the test back in time, clears the order's warning.
 
 ## III. Related documents
 

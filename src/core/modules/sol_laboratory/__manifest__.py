@@ -121,6 +121,8 @@
         "views/testing/sample_test_route_views.xml",
         "views/testing/machine_booking_overrun_estimate_views.xml",
         "views/testing/machine_booking_views.xml",
+        "views/testing/machine_booking_preempt_views.xml",
+        "views/testing/machine_booking_preemption_views.xml",
         "views/testing/operations_board_views.xml",
         "views/testing/planning_board_views.xml",
         "views/testing/overtime_views.xml",

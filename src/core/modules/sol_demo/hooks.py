@@ -55,6 +55,7 @@ def seed_demo(env):
     from .demo_phones import seed_phones
     from .demo_plan_revisions import seed_machine_maintenance, seed_plan_revisions
     from .demo_portal_bell import seed_portal_bell
+    from .demo_preemptions import seed_preemptions
     from .demo_priority_reviews import seed_priority_reviews
     from .demo_quotations import seed_dates, seed_quotations, seed_request_details, seed_sampling, seed_selected_ways
     from .demo_report_delivery import seed_report_deliveries
@@ -115,6 +116,7 @@ def seed_demo(env):
     seed_plan_revisions(env)
     seed_priority_reviews(env)
     seed_machine_maintenance(env)
+    seed_preemptions(env)
     seed_request_orders(env)
     seed_order_payments(env)
     seed_document_templates(env)
