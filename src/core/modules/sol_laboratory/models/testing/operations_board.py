@@ -176,7 +176,10 @@ class OperationsBoard(models.AbstractModel, OperationsBoardBase):
         )[:LIST_LIMIT]
         rows = []
         for test in tests:
-            booking = test.booking_ids.filtered(lambda item: item.status in OPEN_BOOKING_STATUSES)[:1]
+            booking = (
+                test.booking_ids.filtered(lambda item: item.status in OPEN_BOOKING_STATUSES)[:1]
+                or test.booking_ids.filtered(lambda item: item.status == "done").sorted("starts_at")[-1:]
+            )
             latest = test.result_ids.sorted("id")[-1:]
             mine = self.env[MODEL_SAMPLE_TEST].browse(test.ids)
             rows.append(

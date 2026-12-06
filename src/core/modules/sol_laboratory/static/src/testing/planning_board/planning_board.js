@@ -375,10 +375,11 @@ export class PlanningBoard extends Component {
     const sources = byMachine ? this.data.machines : this.data.people;
     return sources.map((source) => {
       const own = bookings.filter((booking) => (byMachine ? booking.machine_id : booking.person_id) === source.id);
-      // On a machine, the scheduled bookings of one run, sharing its method and interval, are one bar.
+      // On a machine, active or done bookings of one shared run (capacity > 1, same method, status, and interval) are one bar.
       const groups = new Map();
       for (const booking of own) {
-        const key = byMachine && booking.status !== "proposed" ? `${booking.method_id}|${booking.start}|${booking.end}` : `b${booking.id}`;
+        const shareable = byMachine && booking.capacity > 1 && ["scheduled", "in_progress", "done"].includes(booking.status);
+        const key = shareable ? `${booking.status}|${booking.method_id}|${booking.start}|${booking.end}` : `b${booking.id}`;
         if (!groups.has(key)) {
           groups.set(key, { items: [], start: scale.position(booking.startAt), end: scale.position(booking.holdAt) });
         }

@@ -183,7 +183,9 @@ class PlanningBoard(models.AbstractModel, PlanningBoardBase):
             )
         )
         tests = self.env[MODEL_SAMPLE_TEST].sudo().browse(tasks.mapped("document_id")).exists()
-        tests = tests.filtered(lambda test: test.status in ("waiting", "assigned", "testing"))
+        tests = tests.filtered(
+            lambda test: test.status in ("waiting", "assigned") or (test.status == "testing" and bool(test.booking_ids._open()))
+        )
         keys = tests._plan_keys(department)
 
         def order(test):
