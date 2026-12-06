@@ -25957,6 +25957,55 @@ msgstr ""
 "hẹn"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__can_create_laboratory_folders
+msgid "Can Create Laboratory Folders"
+msgstr "Có thể tạo thư mục phòng thí nghiệm"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_cancel_form
+msgid "Cancelling this test removes it from testing and excludes it from the report."
+msgstr "Hủy chỉ tiêu này sẽ loại bỏ khỏi quá trình thử nghiệm và không đưa vào phiếu kết quả."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "Confirm that sufficient sample has been received?"
+msgstr "Xác nhận đã nhận đủ mẫu?"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form_laboratory_folders
+msgid "Create the Raw Data and Results folders for this sample?"
+msgstr "Tạo thư mục Dữ liệu thô và Kết quả cho mẫu này?"
+
+#. module: sol_laboratory
+#: model_terms:ir.actions.act_window,help:sol_laboratory.action_medilab_plan_revision
+msgid "No plan revisions"
+msgstr "Chưa có điều chỉnh kế hoạch"
+
+#. module: sol_laboratory
+#: model_terms:ir.actions.act_window,help:sol_laboratory.action_medilab_plan_revision
+msgid "Plan revisions appear here when urgent work or combined runs propose moving scheduled bookings."
+msgstr "Các điều chỉnh kế hoạch sẽ xuất hiện tại đây khi công việc khẩn cấp hoặc gộp lượt chạy đề xuất dời lịch đặt máy."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "Reject this unusable sample and cancel its tests? This cannot be undone."
+msgstr "Từ chối mẫu không sử dụng được này và hủy các chỉ tiêu của mẫu? Thao tác này không thể hoàn tác."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_reject_form
+msgid "Rejecting this result keeps it on record and reopens testing."
+msgstr "Từ chối kết quả này sẽ giữ lại bản ghi và mở lại thử nghiệm."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_content__size
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size_display
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size_display
+msgid "Size"
+msgstr "Kích thước"
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_move_request.py:0
 msgid "%(person)s asks to move %(booking)s to %(start)s: %(reason)s"

@@ -10,7 +10,7 @@
                 <field name="path" />
                 <field name="folder_id" />
                 <field name="current_number" />
-                <field name="current_size" />
+                <field name="current_size_display" />
                 <field name="current_user_id" widget="many2one_avatar_user" optional="show" />
                 <field name="write_date" string="Last Saved" optional="show" />
             </list>
@@ -32,7 +32,7 @@
                             <field name="current_number" />
                         </group>
                         <group name="current_version">
-                            <field name="current_size" />
+                            <field name="current_size_display" />
                             <field name="current_user_id" widget="many2one_avatar_user" />
                         </group>
                     </group>
@@ -44,7 +44,7 @@
                                     <field name="source" widget="badge" decoration-warning="source == 'conflict'" />
                                     <field name="user_id" widget="many2one_avatar_user" />
                                     <field name="device_id" />
-                                    <field name="size" />
+                                    <field name="size_display" />
                                     <field name="create_date" string="Saved On" />
                                     <field name="sha256" optional="hide" />
                                 </list>

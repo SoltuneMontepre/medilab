@@ -82,9 +82,13 @@ class MachineBookingProposal(models.Model, MachineBookingProposalBase):
             self._set(
                 {"status": "proposed", "requested_start": False, "requested_machine_id": False, "move_reason": False}
             )
-        self._propose(start, machine)
         if self.can_book:
+            self._propose(start, machine, replan=False)
             self.action_approve()
+            self._plan(self.sudo().department_id)
+            return
+        self._propose(start, machine)
+        if self.status != "proposed":
             return
         try:
             with self.env.cr.savepoint():
@@ -92,7 +96,7 @@ class MachineBookingProposal(models.Model, MachineBookingProposalBase):
         except UserError:
             self._notify_proposed()
 
-    def _propose(self, start, machine):
+    def _propose(self, start, machine, *, replan=True):
         """Put the proposed booking at start on the machine, linked to its testing method, where its tester, the machine
         and its rooms are free around the other pinned proposals. The plan keeps it there, pinned, until it is approved
         or returned to the plan."""
@@ -102,7 +106,8 @@ class MachineBookingProposal(models.Model, MachineBookingProposalBase):
             raise UserError(self.env._("Only a proposed booking takes a slot of your choice."))
         start, length = self._check_slot(start, machine)
         self._set({"machine_id": machine.id, "starts_at": start, "ends_at": start + length, "is_pinned": True})
-        self._plan(self.sudo().department_id)
+        if replan:
+            self._plan(self.sudo().department_id)
 
     def _check_slot(self, start, machine):
         """Refuse a slot from start on the machine that is not linked to the booking's testing method, or where its

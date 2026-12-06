@@ -5,8 +5,9 @@
         <field name="model">medilab.sample.test.cancel</field>
         <field name="arch" type="xml">
             <form>
+                <p class="text-muted">Cancelling this test removes it from testing and excludes it from the report.</p>
                 <group>
-                    <field name="sample_test_id" invisible="1" />
+                    <field name="sample_test_id" readonly="1" options="{'no_open': True}" />
                     <field name="reason" />
                 </group>
                 <footer>

@@ -58,7 +58,7 @@
                     <dt t-if="payment_request.deadline" class="col-7 fw-normal text-muted">Payment deadline</dt>
                     <dd t-if="payment_request.deadline" class="col-5 text-end"><span t-field="payment_request.deadline" /></dd>
                 </dl>
-                <p t-if="payment_request.pending_amount" class="alert alert-success mt-3 mb-0">We have received your payment.</p>
+                <p t-if="payment_request.pending_amount" class="alert alert-info mt-3 mb-0">Your payment has been submitted and is awaiting verification.</p>
                 <form t-if="payment_request._takes_payments() and not payment_request.pending_amount" t-attf-action="/orders/#{order.id}/payment-requests/#{payment_request.id}/pay" method="post" class="mt-3 pt-3 border-top">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                     <p class="small text-muted mb-3">You pay the amount still needed. To pay in another way, talk to your salesperson first.</p>

@@ -38,6 +38,8 @@ class SampleLaboratoryFolders(models.Model, SampleLaboratoryFoldersBase):
         laboratory_folder_count = fields.Integer(compute="_compute_laboratory_folder_count")
         # True while the sample lacks its raw-data or result folder, whoever can see them.
         laboratory_folders_missing = fields.Boolean(compute="_compute_laboratory_folders_missing")
+        # True when the current user is allowed to create the sample's missing folders from this form.
+        can_create_laboratory_folders = fields.Boolean(compute="_compute_can_create_laboratory_folders")
 
     @api.depends_context("uid")
     def _compute_laboratory_folder_count(self):
@@ -54,6 +56,22 @@ class SampleLaboratoryFolders(models.Model, SampleLaboratoryFoldersBase):
         complete = {sample for sample, count in groups if count == len(SAMPLE_FOLDER_CATEGORIES)}
         for sample in self:
             sample.laboratory_folders_missing = sample not in complete
+
+    @api.depends("laboratory_folders_missing", "status")
+    @api.depends_context("uid")
+    def _compute_can_create_laboratory_folders(self):
+        try:
+            self.env[MODEL_LABORATORY_FOLDER]._check_laboratory_files_permission()
+            has_permission = True
+        except (UserError, LaboratoryFileError):
+            has_permission = False
+        for sample in self:
+            sample.can_create_laboratory_folders = bool(
+                has_permission
+                and sample.laboratory_folders_missing
+                and sample.status != "cancelled"
+                and self.env.user in sample.sudo()._test_departments().manager_id.user_id
+            )
 
     def action_create_laboratory_folders(self):
         """Add the raw-data and result folders the sample does not have yet, owned by the person who creates them."""

@@ -267,3 +267,8 @@ header#top .navbar-dark .nav-link {
         box-shadow: $ml-focus-ring;
     }
 }
+
+select.form-select {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+}
