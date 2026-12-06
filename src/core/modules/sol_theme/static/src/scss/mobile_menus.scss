@@ -132,15 +132,6 @@ $ml-drawer-control-size: 2.75rem;
     .ml_mobile_section_group + .ml_mobile_section_group {
         border-top: 1px solid $ml-border;
     }
-    .ml_mobile_section_link {
-        justify-content: space-between;
-
-        &[aria-current="page"] {
-            color: $ml-primary !important;
-            background: $ml-primary-light;
-            font-weight: 600;
-        }
-    }
     .ml_mobile_apps_grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));

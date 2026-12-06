@@ -58,8 +58,8 @@ The customer is an external user of the laboratory. A customer has an account li
   - Four figures, each opening its page: **Orders in progress** (submitted, quoted, waiting or testing), **Test reports**, **Still owed** (open balance payment requests and the invoices' amount owed, in the company's currency) and **Open support requests**. An overdue invoice is a row of Needs your action, with no warning above the overview.
   - **Recent orders**: the 5 latest orders as in My orders, with the parameters, the status and the expected return date unless cancelled, and **View all**, which opens My orders.
 - The panel shows the name, company, address, phone and e-mail, the customer code and the salesperson of the customer's latest order with one, with their phone and e-mail, and links to edit the information, the addresses, Connection & Security and the notification preferences. A portal user who is not a customer sees cards of their documents instead of the overview.
-- The account page shows the contact details and the tax code in Odoo's form, beside a panel in the look of the portal home's: the logo, the customer code, an individual's citizen ID, the language, and links to the addresses, a business's contacts, the notification preferences and **My orders**. It shows no order history. Neither it nor the address form asks for Odoo's additional identifiers or an electronic invoice format.
-- The customer switches language from the language menu in the portal header or the Language field of the account page ([SH-08](../../shared.md#sh-08-multiple-languages)). Both show the language of the page. The page reloads in that language, and a signed-in customer's choice is saved as their contact's language, so e-mails and documents follow it. A visitor who is not signed in keeps the choice in the browser.
+- Account has **Profile**, **Addresses**, **Contacts** and **Settings** sections. Contacts is available to businesses only. Profile groups contact, tax and identity information and shows the customer's logo beside their name, with **Change logo**, a preview before upload and **Remove the logo**. It links to **My orders**. Settings holds the language, the link to Connection & Security and notification preferences. Neither the profile nor the address form asks for additional identifiers or an electronic invoice format.
+- The customer switches language from the language menu in the portal header or the Language field in **Account → Settings** ([SH-08](../../shared.md#sh-08-multiple-languages)). The page reloads in that language, and a signed-in customer's choice is saved as their contact's language, so e-mails and documents follow it. A visitor who is not signed in keeps the choice in the browser.
 - Order history is a single list of every quotation and order of the customer, with a customer-facing status: Draft for the cart, Submitted once sent to sales, Quoted once a quotation is sent, then the labels of [Tracking and results](#4-tracking-and-results-us-c18-us-c19).
 - Each row of the order history names the order's first parameters and packages and its date, submitted or created. The list is paged, newest first, on its own **My orders** page (`/orders`), which links to the catalog and offers no other catalog action.
 - Filters above the order history narrow it before it is counted and paged, so the pager counts only the matching orders. **Status** picks one customer-facing status and reads "All statuses" in grey when none is picked, as the catalog filters do. **Search** finds the text in the order number or in the name of a parameter or package the customer ordered; the parameters inside a package are not searched. The filters apply together when the customer chooses **Filter**, which returns to the first page.
@@ -93,7 +93,7 @@ A business customer can register the people of their company as **contacts** on 
 
 #### Notification preferences (US-C07)
 
-The customer decides **what** they are told about and **where**.
+The customer decides **what** they are told about and **where** in **Account → Settings**. The notification list and the bell link to these settings.
 
 | Choice        | Options                                                                                                               |
 | ------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -128,11 +128,11 @@ Acceptance criteria:
 
 The customer builds an order from the test catalog, like a cart. The unit of selection is the **parameter** (test) or a **service package**: the customer searches the catalog and adds the parameters or packages they need to the cart. Sample types and other catalog categories are **filters** that narrow the catalog, not things the customer has to pick first. The total price is shown while composing.
 
-Catalog filters. A list filter with nothing picked reads "All sample types" or "All parameter groups" in grey; in its open list that option means any value.
+The catalog puts search above the sample type, parameter group and price filters. Sample type and parameter group open searchable lists; sample types show their parent–child hierarchy. Keyboard navigation supports choosing an option and closing the list. A filter with nothing picked reads "All sample types" or "All parameter groups" in grey; in its open list that option means any value. **Search** or Enter in the search field applies all conditions together. **Clear the filters** returns to the full catalog.
 
 - Sample type
 - Parameter group
-- Free-text search on the parameter name
+- Free-text search on the parameter or package name
 - Price range
 - AI suggested based on the customer's description of the sample and the parameters they have already selected
 
@@ -291,7 +291,7 @@ The customer receives one notification per event, through the channels chosen in
 
 The results of an order are released on the order, to the order's contact, once for each issued report.
 
-A notice of a mandatory event always stays visible in the portal of the contact it was sent to, whatever happens to its email ([SH-11](../../shared.md#sh-11-schedules-and-reminders)). The portal lists the contact's notices, newest first, with a mark on those not yet opened; opening one shows its subject, date and text. A notice without a subject of its own, such as a payment receipt, is titled with its event in the customer's language. When an email to the customer bounces and Sales corrects the address, the new address receives a confirmation link; emails resume once the customer opens it, and until then the customer gets notices in the portal only.
+A notice of a mandatory event always stays visible in the portal of the contact it was sent to, whatever happens to its email ([SH-11](../../shared.md#sh-11-schedules-and-reminders)). The portal lists the contact's notices, newest first, with **All** and **Unread** filters. Each row shows the event, the document's code or subject and the date, without repeating the subject when it is the event name. Unread notices are marked consistently with the bell. Opening one shows its subject, date and text. A notice without a subject of its own, such as a payment receipt, is titled with its event in the customer's language. When an email to the customer bounces and Sales corrects the address, the new address receives a confirmation link; emails resume once the customer opens it, and until then the customer gets notices in the portal only.
 
 The bell in the portal header follows the portal bell of [SH-11](../../shared.md#sh-11-schedules-and-reminders): its badge counts the contact's notices not yet read, its list shows the 8 newest with **Mark all as read** and **See all**, and choosing a notice opens the order, quotation, invoice, support request or test reports it is about. **See all** opens the list of every notice, which the account page also links to.
 
@@ -300,7 +300,7 @@ Acceptance criteria:
 - A signed-in customer sees the bell on every portal page, with a badge counting their unread notices and no badge when there is none.
 - Choosing an unread notice about an order opens that order's page and lowers the count by one.
 - A notice about a test report opens the test reports page; one whose document has no portal page opens the notice.
-- **Mark all as read** empties the badge and records no first-open time: a notice not yet opened keeps its mark in the list of every notice.
+- **Mark all as read** empties the badge and the Unread filter, removes the unread marks in the list, and records no first-open time. The notices remain in All.
 - A customer never sees, counts or opens another contact's or another customer's notice.
 
 ### 6. Support and feedback (US-C20, US-C21)

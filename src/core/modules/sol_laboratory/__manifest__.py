@@ -1,6 +1,6 @@
 {
     "name": "Medilab - Laboratory",
-    "version": "20.0.1.92.0",
+    "version": "20.0.1.93.0",
     "summary": "Laboratory testing core: test catalog, parameters, samples, results and machines.",
     "category": "Services/Laboratory",
     "author": "Soltune Montepre",
@@ -112,6 +112,7 @@
         "views/notifications/notification_email_templates.xml",
         "views/notifications/notification_views.xml",
         "views/notifications/portal_notification_templates.xml",
+        "views/notifications/portal_settings_templates.xml",
         "views/notifications/portal_subcontractor_preference_templates.xml",
         "views/testing/change_request_raise_views.xml",
         "views/testing/change_request_reject_views.xml",

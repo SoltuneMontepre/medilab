@@ -1,0 +1,148 @@
+.o_medilab_account_tabs {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    padding: 0.5rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius-lg;
+    background: $ml-surface;
+    box-shadow: $ml-shadow-sm;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+
+    .nav-link {
+        padding: 0.65rem 1rem;
+        margin: 0;
+        border: 0;
+        border-radius: $ml-radius;
+        color: $ml-text-muted;
+
+        &:hover { color: $ml-text; background: $ml-bg; }
+        &.active, &[aria-current="page"] {
+            background: $ml-primary-light;
+            color: $ml-text;
+            font-weight: 600;
+        }
+    }
+}
+
+.o_medilab_profile_header {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius-lg;
+    background: $ml-surface;
+    box-shadow: $ml-shadow-sm;
+
+    h1 { font-size: 1.75rem; }
+}
+
+.o_medilab_profile_identity { display: flex; align-items: flex-start; gap: 1.25rem; min-width: 0; }
+.o_medilab_profile_logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 5.5rem;
+    height: 5.5rem;
+    padding: 0.5rem;
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius;
+    background: $ml-surface;
+    color: $ml-primary;
+    img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    > .oi { font-size: 2rem; }
+}
+
+.o_medilab_profile_facts {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.375rem 1rem;
+    font-size: $ml-font-size-sm;
+    dt { color: $ml-text-muted; font-weight: 400; }
+    dd { margin: 0; overflow-wrap: anywhere; }
+}
+
+.o_medilab_logo_actions { flex: 0 1 20rem; }
+.o_medilab_logo_form input:focus-visible + label { box-shadow: $ml-focus-ring; }
+
+.o_medilab_account_form {
+    padding: 1.5rem;
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius-lg;
+    background: $ml-surface;
+    box-shadow: $ml-shadow-sm;
+}
+
+.o_medilab_settings_section {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+    > form { flex: 0 1 24rem; }
+    .btn { flex-shrink: 0; white-space: nowrap; }
+    .form-select { min-width: 0; }
+}
+
+.o_medilab_preferences_section {
+    padding: 1.25rem;
+    scroll-margin-top: 1rem;
+    .table-responsive { border: 1px solid $ml-border; border-radius: $ml-radius; margin-bottom: 1rem; }
+}
+
+.o_portal .o_portal_addresses {
+    max-width: none;
+
+    .o_portal_address_list {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem !important;
+
+        @include media-breakpoint-up(md) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+}
+
+.o_medilab_address_form h3 {
+    font-size: 1.75rem;
+    margin-bottom: 1.5rem !important;
+}
+
+.o_medilab_preferences_table {
+    margin-bottom: 0;
+    th, td { padding: 0.875rem 1rem; }
+    th:not(:first-child), td:not(:first-child) { text-align: center; }
+    td:first-child { min-width: 13rem; }
+    td:has(select) { min-width: 16rem; text-align: start; }
+    .form-check-input { float: none; margin: 0; }
+    tbody tr:last-child td { border-bottom: 0; }
+    th { white-space: nowrap; }
+}
+
+@include media-breakpoint-down(sm) {
+    .o_medilab_profile_header, .o_medilab_account_form { padding: 1rem; }
+    .o_medilab_profile_header h1 { font-size: 1.5rem; }
+    .o_medilab_address_form h3 { font-size: 1.5rem; }
+    .o_medilab_profile_logo { flex-basis: 4rem; height: 4rem; }
+    .o_medilab_profile_identity { gap: 0.875rem; }
+    .o_medilab_profile_facts { grid-template-columns: 1fr; gap: 0.125rem; dd { margin-bottom: 0.375rem; } }
+    .o_medilab_preferences_table {
+        &, tbody { display: block; }
+        thead { display: none; }
+        tr { display: grid; grid-template-columns: 1fr 1fr; padding-block: 0.75rem; }
+        tr + tr { border-top: 1px solid $ml-border; }
+        td { min-width: 0 !important; border: 0; padding: 0.5rem 1rem; text-align: start !important; }
+        td:first-child, td:has(select) { grid-column: 1 / -1; }
+        td:first-child { font-weight: 500; }
+        label { display: inline-flex; gap: 0.5rem; align-items: center; }
+    }
+}

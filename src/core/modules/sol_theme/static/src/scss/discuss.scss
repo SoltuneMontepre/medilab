@@ -48,24 +48,6 @@
     color: $ml-text-muted;
 }
 
-.o-mail-Composer-inputContainer {
-    background: $ml-surface !important;
-    border-color: $ml-border !important;
-
-    &:has(.o-mail-Composer-input:focus) {
-        border-color: rgba($ml-primary, 0.4) !important;
-        box-shadow: $ml-focus-ring;
-    }
-}
-
-.o-mail-Composer-input {
-    color: $ml-text;
-
-    &::placeholder {
-        color: $ml-text-muted;
-    }
-}
-
 .o-mail-Chatter {
     background: $ml-surface;
     border: 1px solid $ml-border;

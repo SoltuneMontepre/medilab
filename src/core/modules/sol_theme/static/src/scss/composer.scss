@@ -1,0 +1,61 @@
+.o-mail-Composer-inputContainer {
+    background: $ml-surface !important;
+    border-color: $ml-border !important;
+
+    &:has(.o-mail-Composer-input:focus) {
+        border-color: $input-focus-border-color !important;
+        box-shadow: $input-focus-box-shadow;
+    }
+}
+
+.o-mail-Composer-input {
+    color: $ml-text;
+
+    &::placeholder {
+        color: $ml-text-muted;
+    }
+}
+
+.o-mail-Chatter .o-mail-Composer {
+    padding: 0.75rem;
+    column-gap: 0.5rem;
+    row-gap: 0.5rem;
+
+    .o-mail-Composer-inputContainer {
+        min-height: 7rem;
+        border: 1px solid $ml-border-control !important;
+        border-radius: $ml-radius !important;
+
+        &:focus-within {
+            border-color: $ml-primary !important;
+            box-shadow: $input-focus-box-shadow;
+        }
+    }
+
+    .o-mail-Composer-inputStyle {
+        min-height: 7rem;
+        padding: 0.75rem !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        outline: none;
+        line-height: $ml-line-height-body;
+
+        &::placeholder {
+            white-space: pre-wrap;
+            color: $ml-text-muted;
+            opacity: 1;
+        }
+    }
+
+    .o-mail-Composer-footer > .d-flex {
+        flex-wrap: wrap;
+        row-gap: 0.5rem;
+
+        > .pt-1 {
+            margin-top: 0 !important;
+            padding-top: 0 !important;
+        }
+    }
+}

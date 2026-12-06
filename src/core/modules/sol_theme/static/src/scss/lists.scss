@@ -1,3 +1,29 @@
+@media screen {
+    .o_list_renderer .o_list_table th.o_list_actions_header:has(.o_optional_columns) {
+        // Odoo reserves 12px plus cell padding for the actions column, including empty lists.
+        padding-inline: calc((#{$ml-control-height} - 12px) / 2 + 0.25rem) !important;
+
+        .o_optional_columns {
+            display: flex;
+            justify-content: center;
+
+            .btn {
+                --ml-control-padding-x: 0;
+                --ml-control-padding-y: 0;
+                flex: 0 0 $ml-control-height;
+                width: $ml-control-height;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+
+                .o_optional_columns_dropdown_toggle {
+                    flex-shrink: 0;
+                }
+            }
+        }
+    }
+}
+
 .o_list_view {
     .o_content,
     &.o_action {
@@ -59,13 +85,6 @@
                 }
             }
 
-            .o_list_record_remove,
-            .o_list_controller,
-            .o_list_actions_header {
-                width: 2.5rem !important;
-                min-width: 2.5rem !important;
-            }
-
             thead {
                 background: $ml-bg;
                 border-bottom: 1px solid $ml-border !important;
@@ -110,8 +129,8 @@
                         }
 
                         &:focus {
-                            border-color: rgba($ml-primary, 0.45) !important;
-                            box-shadow: $ml-focus-ring !important;
+                            border-color: $input-focus-border-color !important;
+                            box-shadow: $input-focus-box-shadow !important;
                             outline: none;
                         }
                     }
@@ -167,17 +186,54 @@
                 }
 
                 tr.o_group_header {
+                    height: calc(#{$ml-control-height} + 0.25rem);
+
                     > th,
                     > td {
-                        background: $ml-bg !important;
+                        background: $ml-surface !important;
                         color: $ml-text;
                         font-weight: 600;
+                        vertical-align: middle !important;
                         border-bottom: 1px solid $ml-border !important;
+                    }
+
+                    &:hover > th,
+                    &:hover > td { background: $ml-bg !important; }
+
+                    .o_group_name {
+                        font-size: $ml-font-size-base !important;
+                        font-weight: 600 !important;
+                    }
+
+                    .o_group_caret + span > .text-muted {
+                        display: inline-flex;
+                        align-items: center;
+                        padding: 0.125rem 0.5rem;
+                        margin-inline: 0.75rem 0 !important;
+                        border-radius: $ml-radius-pill;
+                        background: $ml-bg;
+                        color: $ml-text-muted !important;
+                        font-size: $ml-font-size-xs;
+                        font-weight: 500;
+                        line-height: $ml-line-height-control;
+                        vertical-align: middle;
+                    }
+
+                    .o_group_config .btn {
+                        --ml-control-height: #{$ml-control-height-sm};
+                        --ml-control-padding-x: 0;
+                        --ml-control-padding-y: 0;
+                        width: $ml-control-height-sm;
+                        min-width: $ml-control-height-sm;
+                        margin: 0.25rem !important;
+                        border-radius: $ml-radius-sm;
                     }
                 }
             }
 
             tfoot {
+                > tr:has(> td:only-child:empty) { display: none; }
+
                 > tr > td {
                     background: $ml-bg !important;
                     color: $ml-text-muted !important;
@@ -280,7 +336,6 @@
 
 .o_list_renderer {
     .o_list_record_selector {
-        width: 2.75rem !important;
         max-width: 2.75rem !important;
         white-space: nowrap;
         padding-inline-end: 0 !important;
@@ -493,8 +548,8 @@
         background-color: $ml-surface !important;
 
         &:focus {
-            border-color: rgba($ml-primary, 0.45) !important;
-            box-shadow: $ml-focus-ring !important;
+            border-color: $input-focus-border-color !important;
+            box-shadow: $input-focus-box-shadow !important;
         }
     }
 
@@ -535,15 +590,16 @@
 
         &.selected {
             background-color: $ml-primary-light;
-            color: $ml-primary-dark;
+            color: $ml-text;
             font-weight: 600;
         }
     }
 
     .o_ml_list_sort_item_label {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        flex: 1;
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
 
     .o_ml_list_sort_item_icon {

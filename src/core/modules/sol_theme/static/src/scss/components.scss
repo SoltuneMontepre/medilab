@@ -1,0 +1,308 @@
+@mixin ml-control-size {
+    font-size: var(--ml-control-font-size, #{$ml-font-size-base}) !important;
+    line-height: $ml-line-height-control;
+    min-height: var(--ml-control-height, #{$ml-control-height});
+    padding: var(--ml-control-padding-y, #{$ml-control-padding-y}) var(--ml-control-padding-x, #{$ml-control-padding-x}) !important;
+}
+
+@each $name, $value in $o-btns-bs-override {
+    .btn-#{$name} {
+        @include button-variant(
+            map-get($value, background), map-get($value, border), map-get($value, color),
+            map-get($value, hover-background), map-get($value, hover-border), map-get($value, hover-color),
+            map-get($value, active-background), map-get($value, active-border), map-get($value, active-color)
+        );
+    }
+}
+
+@mixin ml-disabled-control {
+    color: $ml-text-muted !important;
+    background-color: $ml-bg !important;
+    border-color: $ml-border-control !important;
+    box-shadow: none !important;
+}
+
+@mixin ml-invalid-control {
+    color: $ml-text !important;
+    border-color: $ml-danger !important;
+    background-color: $ml-danger-soft !important;
+    &:hover:not(:disabled):not(:focus) { border-color: $ml-danger !important; }
+}
+
+@mixin ml-invalid-control-focus {
+    border-color: $ml-danger !important;
+    box-shadow: inset 0 0 0 1px $ml-danger !important;
+    background-color: $ml-surface !important;
+}
+
+@mixin ml-input-box {
+    @include ml-control-size;
+    border: 1px solid $ml-border-control !important;
+    border-radius: $ml-radius !important;
+    background-color: $ml-surface !important;
+    color: $ml-text;
+    font-weight: 400;
+    box-shadow: none !important;
+    width: 100%;
+    transition: border-color $ml-duration $ml-ease, box-shadow $ml-duration $ml-ease;
+    &.form-select { padding-inline-end: 2rem !important; }
+
+    &::placeholder { color: $ml-text-muted; opacity: 1; }
+    &:hover:not(:disabled):not(:focus) { border-color: $ml-text-muted !important; }
+    &:focus, &:focus-visible, &:focus-within {
+        border-color: $input-focus-border-color !important;
+        box-shadow: $input-focus-box-shadow !important;
+        outline: none;
+    }
+    &:disabled { @include ml-disabled-control; }
+}
+
+@mixin ml-menu-surface {
+    border: 1px solid $ml-border !important;
+    border-radius: $ml-radius !important;
+    box-shadow: $ml-shadow !important;
+    background: $ml-surface !important;
+    color: $ml-text;
+    padding: $ml-menu-padding;
+}
+
+@mixin ml-related-action-highlight {
+    background: $ml-primary-light !important;
+    border-color: rgba($ml-primary, 0.25) !important;
+}
+
+@mixin ml-outlined-action {
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius-sm !important;
+    border-color: $ml-border !important;
+    background: $ml-surface !important;
+    height: $ml-control-height !important;
+    min-height: $ml-control-height;
+    padding: 0.35rem 0.625rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.5rem;
+    white-space: nowrap;
+    box-shadow: none;
+
+    &:hover, &.focus, &.active, &.selected, &[aria-selected="true"], &[aria-current="page"], &[aria-expanded="true"] {
+        @include ml-related-action-highlight;
+    }
+}
+
+@mixin ml-outlined-menu-item {
+    @include ml-outlined-action;
+    position: relative;
+    display: flex !important;
+    justify-content: flex-start;
+    height: auto !important;
+    min-width: 0;
+    width: auto;
+    margin-block: 0.25rem;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    text-align: start;
+    font-size: $ml-font-size-sm;
+    font-weight: 500;
+    line-height: $ml-line-height-control;
+    color: $ml-text;
+
+    &.selected, &.active, &[aria-checked="true"] {
+        @include ml-related-action-highlight;
+        color: $ml-text !important;
+        font-weight: 600;
+    }
+}
+
+@mixin ml-menu-item {
+    border-radius: $ml-radius-sm;
+    color: $ml-text;
+    font-size: $ml-font-size-base;
+    line-height: $ml-line-height-body;
+    padding: var(--dropdown-item-padding-y, #{$ml-menu-item-padding-y}) var(--dropdown-item-padding-x, #{$ml-menu-item-padding-x});
+    &:hover, &:focus, &.focus, &.active, &.selected, &.show, &[aria-expanded="true"], &.ui-state-active {
+        background-color: $ml-primary-light !important;
+        color: $ml-text !important;
+    }
+    &.disabled, &:disabled {
+        color: $ml-text-muted !important;
+        background: transparent !important;
+        cursor: default;
+    }
+}
+
+@mixin ml-field-label {
+    color: $ml-text-secondary !important;
+    font-size: $ml-font-size-base !important;
+    font-weight: 500 !important;
+    letter-spacing: normal;
+    line-height: $ml-line-height-control;
+}
+
+.form-label, .col-form-label { @include ml-field-label; }
+
+.form-control:not(.o_searchview),
+.form-select {
+    min-height: var(--ml-control-height, #{$ml-control-height});
+    &:hover:not(:disabled):not(:focus) { border-color: $ml-text-muted; }
+}
+
+.form-control:disabled, .form-select:disabled { @include ml-disabled-control; }
+
+.o_select_menu .o_select_menu_toggler {
+    @include ml-input-box;
+    align-items: center;
+}
+
+.o_select_menu_toggler {
+    padding-inline-end: 2rem !important;
+}
+
+.o_select_menu .o_select_menu_caret { visibility: visible; }
+
+.o_select_menu button .o_select_menu_caret {
+    top: 50%;
+    bottom: auto;
+    right: $ml-control-padding-x;
+    display: flex;
+    align-items: center;
+    line-height: 1;
+    transform: translateY(-50%);
+}
+
+.o_select_menu_menu {
+    --SelectMenu-padding: #{$ml-menu-padding} #{$ml-control-padding-x};
+    --SelectMenuItem-margin-y: 0;
+
+    .o_select_menu-choices {
+        padding: $ml-menu-padding $ml-control-padding-x !important;
+    }
+}
+
+.o_select_menu_menu .o_select_menu_searchbox {
+    padding: $ml-menu-padding $ml-control-padding-x !important;
+    &::before { left: $ml-control-padding-x; }
+}
+
+.o_select_menu_searchbox {
+    border-bottom: 1px solid $ml-border;
+    &:focus-within { border-bottom-color: $ml-primary; }
+    .o_select_menu_input {
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        outline: none;
+    }
+}
+
+.btn:where(:not(.btn-link):not(.o_select_menu_toggler)) {
+    @include ml-control-size;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    border-radius: $ml-radius;
+    font-weight: 500;
+}
+
+.btn-sm, .form-control-sm, .form-select-sm, .input-group-sm {
+    --ml-control-font-size: #{$ml-font-size-sm};
+    --ml-control-height: #{$ml-control-height-sm};
+    --ml-control-padding-y: 0.25rem;
+    --ml-control-padding-x: 0.5rem;
+}
+
+.btn-lg, .form-control-lg, .form-select-lg, .input-group-lg {
+    --ml-control-font-size: #{$ml-font-size-md};
+    --ml-control-height: #{$ml-control-height-lg};
+    --ml-control-padding-y: 0.5rem;
+    --ml-control-padding-x: 1rem;
+}
+
+.form-control.is-invalid, .form-select.is-invalid,
+.was-validated .form-control:invalid, .was-validated .form-select:invalid,
+.o_field_invalid .o_input {
+    @include ml-invalid-control;
+    &:focus, &:focus-within { @include ml-invalid-control-focus; }
+}
+
+.form-check-input {
+    border-color: $ml-border-control;
+    &:checked { background-color: $ml-primary; border-color: $ml-primary; }
+    &:focus { border-color: rgba($ml-primary, 0.45); box-shadow: $ml-focus-ring; }
+}
+
+.o_datetime_picker_header {
+    gap: 0.25rem;
+
+    .o_previous,
+    .o_next {
+        flex: none;
+        width: $ml-control-height;
+        min-width: $ml-control-height;
+        padding-inline: 0 !important;
+    }
+}
+
+.dropdown-menu:not(.o_bottom_sheet):not(.o_bottom_sheet_body),
+.o-dropdown--menu:not(.o_bottom_sheet):not(.o_bottom_sheet_body),
+.o-autocomplete--dropdown-menu {
+    @include ml-menu-surface;
+    .dropdown-item:not(input):not(textarea), .o-dropdown-item, .ui-menu-item-wrapper { @include ml-menu-item; }
+}
+
+.o-dropdown--menu:not(.o_select_menu_menu):not(.o_bottom_sheet_body):has(.dropdown-item.selected) {
+    .dropdown-item { padding-inline-start: calc(var(--dropdown-item-padding-x, #{$ml-menu-item-padding-x}) + 1em + #{$ml-menu-padding}); }
+    .dropdown-item.selected {
+        position: relative;
+        &::before {
+            left: $ml-menu-padding;
+            top: 50%;
+            margin: 0;
+            line-height: 1;
+            transform: translateY(-50%);
+        }
+    }
+}
+
+.nav-tabs {
+    border-bottom: 1px solid $ml-border;
+    gap: 0.25rem;
+    .nav-link {
+        border: none;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+        margin-bottom: -1px;
+        margin-inline-end: 1.5rem;
+        padding: 0.65rem 0;
+        color: $ml-text-muted;
+        background: transparent;
+        font-size: $ml-font-size-base;
+        font-weight: 500;
+        line-height: $ml-line-height-body;
+        transition: $ml-transition;
+        &:focus-visible { outline-offset: -2px; }
+        &:hover { color: $ml-text; border-bottom-color: $ml-border-strong; background: transparent; }
+        &.active, &[aria-current="page"] {
+            &, &:hover, &:focus, &:focus-visible, &:active {
+                color: $ml-primary;
+                border-bottom-color: $ml-primary;
+                background: transparent;
+                font-weight: 600;
+            }
+        }
+    }
+    > .nav-link:last-child, > .nav-item:last-child .nav-link { margin-inline-end: 0; }
+}
+
+.btn, .nav-link, .dropdown-item:not(input):not(textarea), .o-dropdown-item {
+    &:focus-visible { outline: 2px solid $ml-accent; outline-offset: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn, .form-control, .form-select, .nav-link, .dropdown-item {
+        transition: none !important;
+        transform: none !important;
+    }
+}
