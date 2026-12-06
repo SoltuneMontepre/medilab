@@ -729,22 +729,21 @@
                         <group>
                             <field name="testing_fields" readonly="1" />
                             <field name="purpose" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="testing_speed_note" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="return_untested" widget="boolean_toggle" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="return_note" invisible="not return_untested" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="return_untested" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="return_note" invisible="not return_untested" required="return_untested" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                         </group>
                         <group>
                             <field name="report_language" required="1" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="delivery_method" required="1" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="delivery_address" invisible="delivery_method == 'in_person'" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="delivery_address" invisible="delivery_method == 'in_person'" required="delivery_method != 'in_person'" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="printed_copies" style="max-width: 7rem;" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="customer_note" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                         </group>
                     </group>
                     <group class="mt-4">
                         <group string="On the Report">
-                            <field name="report_party_name" string="Name" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="report_party_address" string="Address" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="report_party_name" string="Name" required="1" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="report_party_address" string="Address" required="1" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="report_party_vat" string="Tax ID" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="report_party_contact" string="Contact" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="report_party_phone" string="Phone" widget="phone" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
