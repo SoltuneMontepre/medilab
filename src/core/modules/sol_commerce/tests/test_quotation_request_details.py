@@ -20,7 +20,8 @@ class TestQuotationRequestDetails(OrderCase):
     def test_send_quotation_dialog_keeps_financial_fields_only(self):
         order = self.make_quotable_order()
 
-        wizard = self.send_dialog(order)
+        self.send_dialog(order)
+        wizard_fields = self.env[MODEL_QUOTATION_SEND]._fields
 
         for removed in (
             "report_party_name",
@@ -30,7 +31,7 @@ class TestQuotationRequestDetails(OrderCase):
             "report_language",
             "sample_ids",
         ):
-            self.assertNotIn(removed, wizard._fields)
+            self.assertNotIn(removed, wizard_fields)
 
     def test_both_parties_start_from_the_customer(self):
         order = self.make_quotable_order()

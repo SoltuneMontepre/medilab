@@ -237,7 +237,7 @@ class TestOrderForm(OrderCase):
 
     def test_notebook_leads_with_lines_collection_samples_and_revisions(self):
         pages = [page.get("name") for page in self._nodes("//notebook/page")]
-        self.assertEqual(pages[:4], ["order_lines", "sample_collection", "samples", "revisions"])
+        self.assertEqual(pages[:5], ["request_details", "order_lines", "sample_collection", "samples", "revisions"])
 
     def test_salesperson_sits_with_the_order_dates(self):
         self.assertTrue(self._nodes("//group[@name='order_details']/field[@name='user_id']"))

@@ -742,8 +742,8 @@
                     </group>
                     <group class="mt-4">
                         <group string="On the Report">
-                            <field name="report_party_name" string="Name" required="1" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
-                            <field name="report_party_address" string="Address" required="1" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="report_party_name" string="Name" required="id" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
+                            <field name="report_party_address" string="Address" required="id" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="report_party_vat" string="Tax ID" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="report_party_contact" string="Contact" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />
                             <field name="report_party_phone" string="Phone" widget="phone" readonly="order_status in ('confirmed', 'completed', 'cancelled')" />

@@ -3,6 +3,7 @@
     <record id="view_medilab_testing_lookup_list" model="ir.ui.view">
         <field name="name">medilab.parameter.method.sample.type.sales.lookup.list</field>
         <field name="model">medilab.parameter.method.sample.type</field>
+        <field name="priority" eval="99" />
         <field name="arch" type="xml">
             <list create="false" edit="false" delete="false">
                 <field name="sample_type_id" />
@@ -21,6 +22,7 @@
     <record id="view_medilab_testing_lookup_search" model="ir.ui.view">
         <field name="name">medilab.parameter.method.sample.type.sales.lookup.search</field>
         <field name="model">medilab.parameter.method.sample.type</field>
+        <field name="priority" eval="99" />
         <field name="arch" type="xml">
             <search>
                 <field name="sample_type_id" />

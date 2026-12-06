@@ -9638,3 +9638,14 @@ msgstr "Nội bộ"
 #: model:ir.ui.menu,name:sol_commerce.menu_testing_lookup
 msgid "Testing Lookup"
 msgstr "Tra cứu thử nghiệm"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid ""
+"<span class=\"o_medilab_priority_card_icon o_medilab_tone_warning\">\n"
+"                        <i class=\"oi\" data-icon=\"warning\" title=\"Warning\" aria-hidden=\"true\"/>\n"
+"                    </span>"
+msgstr ""
+"<span class=\"o_medilab_priority_card_icon o_medilab_tone_warning\">\n"
+"                        <i class=\"oi\" data-icon=\"warning\" title=\"Cảnh báo\" aria-hidden=\"true\"/>\n"
+"                    </span>"
