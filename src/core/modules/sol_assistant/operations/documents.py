@@ -1,6 +1,6 @@
 """The assistant's list and read of every document type the declared table of read_specs names: one pair of
-operations per type, each with the type's fixed fields and filters. No operation takes a model, a domain or a field
-list."""
+operations per type, each with the type's fixed fields and filters, unless an operation module declares that list
+or read by hand. No operation takes a model, a domain or a field list."""
 
 from odoo.tools.translate import LazyTranslate
 
@@ -12,7 +12,7 @@ from odoo.addons.sol_assistant.services.document_reads import (
     read_record,
     read_schema,
 )
-from odoo.addons.sol_assistant.services.operations import assistant_operation
+from odoo.addons.sol_assistant.services.operations import assistant_operation, declared_operations
 from odoo.addons.sol_assistant.services.read_specs import DOCUMENT_TYPES, LIST, READ
 from odoo.addons.sol_assistant.services.records import listed
 
@@ -36,8 +36,9 @@ def list_description(spec):
 
 
 def declare(spec):
-    """Register the type's list and read."""
-    if LIST in spec.operations:
+    """Register the type's list and read, except one an operation module already declares by hand."""
+    declared = declared_operations()
+    if LIST in spec.operations and f"{spec.name}.list" not in declared:
 
         @assistant_operation(
             f"{spec.name}.list",
@@ -53,7 +54,7 @@ def declare(spec):
         def list_documents(env, arguments):
             return list_records(env, spec, arguments)
 
-    if READ in spec.operations:
+    if READ in spec.operations and f"{spec.name}.read" not in declared:
 
         @assistant_operation(
             f"{spec.name}.read",

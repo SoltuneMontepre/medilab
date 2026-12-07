@@ -10,7 +10,6 @@ from . import (
     customers,
     dispatch_changes,
     dispatches,
-    documents,
     files,
     guide,
     handover_records,
@@ -62,3 +61,6 @@ from . import (
     today,
     workload,
 )
+
+# isort: split
+from . import documents
