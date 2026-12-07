@@ -313,17 +313,20 @@ class SaleOrderPriorityReview(models.Model, SaleOrderPriorityReviewBase):
     def _priority_promised_date(self, result, review):
         """The date accepting the request promises from a new check and the approved review, if any: the requested
         date when it fits the schedule, or when the Head of Laboratory approved it and the schedule is no worse; the
-        approved later date of a request that cannot be met while the new check still reaches it. False otherwise."""
+        approved later date of a request that cannot be met while the new check still cannot meet the requested date
+        and reaches the approved one. False otherwise, as when the requested date can now be met by moving work the
+        Head of Laboratory did not see."""
         self.ensure_one()
         if result["impact"] == IMPACT_NONE:
             return self.requested_date
         if not review or self._priority_signature() != self.priority_signature:
             return False
         approved_impact = self.priority_impact or IMPACT_INFEASIBLE
-        if result["impact"] != IMPACT_INFEASIBLE:
-            return self.requested_date if IMPACTS.index(result["impact"]) <= IMPACTS.index(approved_impact) else False
+        if approved_impact != IMPACT_INFEASIBLE:
+            no_worse = IMPACTS.index(result["impact"]) <= IMPACTS.index(approved_impact)
+            return self.requested_date if no_worse else False
         reached = result["date"] and review.earliest_date and result["date"] <= review.earliest_date
-        return review.earliest_date if approved_impact == IMPACT_INFEASIBLE and reached else False
+        return review.earliest_date if result["impact"] == IMPACT_INFEASIBLE and reached else False
 
     def action_decline_priority(self):
         """Decline the priority request; the schedule stays as it is and the surcharge goes."""

@@ -172,6 +172,53 @@ class TestPriorityReview(OrderCase):
         self.assertEqual(order.priority_request, "requested")
         self.assertEqual((order.priority_review_status, order.priority_earliest_date), (False, self.later(order, 3)))
 
+    def test_an_approved_request_that_cannot_be_met_keeps_the_approved_date_when_the_check_improves(self):
+        order, _review, later = self.approved_infeasible()
+
+        with self.outcome(order, IMPACT_INFEASIBLE, day=self.later(order, 1)):
+            order.with_user(self.sales).action_accept_priority()
+
+        self.assertEqual((order.priority_request, order.committed_date), ("accepted", later))
+
+    def test_an_approved_request_that_cannot_be_met_is_checked_again_when_the_requested_date_moves_work(self):
+        order, _review, _later = self.approved_infeasible()
+
+        with self.outcome(order, IMPACT_RISK):
+            order.with_user(self.sales).action_accept_priority()
+
+        self.assertEqual(order.priority_request, "requested")
+        self.assertEqual(
+            (order.priority_impact, order.priority_review_status, order.priority_next), (IMPACT_RISK, False, "review")
+        )
+
+    def test_an_approved_request_that_cannot_be_met_is_accepted_for_the_requested_date_when_it_fits(self):
+        order, _review, _later = self.approved_infeasible()
+
+        with self.outcome(order, IMPACT_NONE):
+            order.with_user(self.sales).action_accept_priority()
+
+        self.assertEqual((order.priority_request, order.committed_date), ("accepted", order.requested_date))
+
+    def test_an_approved_request_that_cannot_be_met_is_refused_without_a_date(self):
+        order, _review, _later = self.approved_infeasible()
+
+        with patch.object(
+            SaleOrderPriorityReview,
+            "_priority_assessment",
+            return_value={"impact": IMPACT_INFEASIBLE, "date": False, "reason": "lab_data_incomplete", "rows": []},
+        ):
+            order.with_user(self.sales).action_accept_priority()
+
+        self.assertEqual((order.priority_request, order.priority_earliest_date), ("requested", False))
+
+    def test_the_approval_of_a_request_that_cannot_be_met_names_both_dates_to_sales(self):
+        order, _review, _later = self.approved_infeasible()
+
+        note = order.message_ids.filtered(lambda message: "instead of" in (message.body or ""))[:1]
+
+        self.assertTrue(note)
+        self.assertEqual(note.partner_ids, order.user_id.partner_id)
+
     def test_approving_a_request_that_cannot_be_met_checks_its_date_again(self):
         order = self.priority_order()
         review = self.ask(order, IMPACT_INFEASIBLE, self.later(order))
@@ -188,6 +235,31 @@ class TestPriorityReview(OrderCase):
         order.sudo().priority_checked_on = fields.Date.context_today(order) - timedelta(days=1)
 
         self.assertEqual((order.priority_stale, order.priority_next), (True, "check"))
+
+    def test_a_check_with_no_day_is_checked_again(self):
+        order = self.priority_order()
+        self.check(order, IMPACT_SAFE)
+
+        order.sudo().priority_checked_on = False
+
+        self.assertEqual(order.priority_next, "check")
+
+    def test_an_approval_keeps_its_check_from_an_earlier_day(self):
+        order, _review, _later = self.approved_infeasible()
+
+        order.sudo().priority_checked_on = fields.Date.context_today(order) - timedelta(days=1)
+
+        self.assertEqual(order.priority_next, "accept")
+
+    def test_a_refusal_from_an_earlier_day_is_checked_again(self):
+        order = self.priority_order()
+        review = self.ask(order, IMPACT_INFEASIBLE, self.later(order))
+        review.decision_note = "The GC runs are full this week."
+        review.with_user(self.lab_head).action_refuse()
+
+        order.sudo().priority_checked_on = fields.Date.context_today(order) - timedelta(days=1)
+
+        self.assertEqual(order.priority_next, "check")
 
     def test_a_review_keeps_its_check_from_an_earlier_day(self):
         order = self.priority_order()
