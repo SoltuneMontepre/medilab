@@ -9,6 +9,7 @@ Its task type routes a new task to a person or to the queue of a department or r
 
 ## Words people use
 
+- **Nhiệm vụ**, **công việc** and **đầu việc** all mean a task.
 - **Queue** (hàng đợi): the unassigned tasks of a department or role that its people can claim. **Unclaimed** means still in a queue.
 - **Claim** (nhận, nhận việc): take a task from a queue; a task already claimed cannot be claimed again.
 - **To-do list** (việc cần làm): a person's open tasks, soonest deadline first.

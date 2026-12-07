@@ -1,6 +1,6 @@
 # Orders and quotations
 
-E-commerce is the customer portal with its public catalog and cart, and the customers, orders, quotations, payment requests, invoices, payments, support and cancellation requests, and sales and finance analytics behind it. It works in Odoo's Sales and Accounting apps. With E-commerce, every test request comes from an order Sales confirmed.
+Customers order tests on the portal, with its public catalog and cart, or through Sales. Every test request comes from an order Sales confirmed.
 
 - **Order** (đơn hàng): a customer's order for tests; a draft on the portal is the cart. Statuses: draft, submitted, claimed, confirmed, completed (when its report is issued); or cancelled.
 - **Quotation** (báo giá), number such as `0001 26/BG-VTT`, numbered again each year: the priced offer Sales sends. Statuses: draft, sent, accepted; or declined, expired (payment deadline passed) or revised (replaced by a new version). Paying the advance in full accepts it; there is no customer signature.
@@ -23,5 +23,6 @@ Only Sales changes an expected return date, with the customer's agreement. A cha
 
 ## Words people use
 
-- **Đơn hàng**: an order. **Giỏ hàng**: the cart. **Báo giá**: a quotation.
+- **Đơn hàng** and **đơn đặt hàng** both mean an order. **Giỏ hàng**: the cart.
+- **Báo giá**, **bảng báo giá** and **phiếu báo giá** all mean a quotation.
 - **Unclaimed** orders wait in the Sales queue, oldest first. The sales pipeline (phễu bán hàng) counts orders by stage: unclaimed, draft, sent and unpaid, accepted, confirmed.

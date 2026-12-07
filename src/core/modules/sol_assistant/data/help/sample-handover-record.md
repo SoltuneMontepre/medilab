@@ -1,5 +1,5 @@
 # What is the sample handover record and how does the customer sign it?
-Keywords: handover record, sample handover, customer signature, sign handover, correct handover record, Have the Customer Sign, biên bản giao nhận mẫu, giao nhận mẫu, chữ ký khách hàng, ký biên bản
+Keywords: handover record, sample handover, customer signature, sign handover, correct handover record, Have the Customer Sign, biên bản giao nhận mẫu, biên bản bàn giao mẫu, biên bản giao mẫu, giao nhận mẫu, chữ ký khách hàng, ký biên bản
 The handover record (biên bản giao nhận mẫu) is the proof of what the customer handed over. It records the staff member, the appointment and collection time, the actual samples and their packaging, their conditions, differences from the order, the customer's signature and the signature of the staff member who took the samples.
 
 To have it signed:

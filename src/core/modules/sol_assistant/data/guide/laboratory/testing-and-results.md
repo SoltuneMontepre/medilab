@@ -14,7 +14,8 @@ Medilab Sync keeps the laboratory's files in step with the laboratory's computer
 
 ## Words people use
 
-- **Kết quả** is a result; a test report is a phiếu kết quả.
+- **Kết quả**, **kết quả thử nghiệm** and **kết quả kiểm nghiệm** all mean a result; a test report is a phiếu kết quả.
+- **Chỉ tiêu của mẫu** and **phép thử** both mean a sample test.
 - **Retest** (thử lại): a new result of the same sample test after a rejected or interrupted one.
 - **Interrupted result**: the data a booking recorded before a fault ended it.
 - **Testing statistics** (thống kê thử nghiệm): the measures of a period by department and person: completed sample tests, the share completed on time, receipt-to-approval time, overdue sample tests, retests and booked workload.

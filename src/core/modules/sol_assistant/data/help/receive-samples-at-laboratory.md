@@ -1,5 +1,5 @@
 # How do I receive samples at the laboratory?
-Keywords: receive sample, sample receipt, reception, counter, unusable sample, insufficient sample, reject sample, put on hold, central store, tiếp nhận mẫu, nhận mẫu, mẫu không đạt, mẫu không đủ, kho tổng, mã PTN
+Keywords: receive sample, sample receipt, reception, counter, unusable sample, insufficient sample, reject sample, put on hold, central store, tiếp nhận mẫu, nhận mẫu, mẫu không đạt, mẫu không đủ, mã PTN
 A sample the customer brings is received at the counter as below. A sample collected at the customer's site is received by **Samples arrived** at the end of the collection trip instead.
 
 You can receive the samples of a test request only once the request is confirmed and the order has no payment hold. Until then the samples wait at reception, and the sample says why and offers no Receive, Reject, Put On Hold or Receive More. With E-commerce, every test request comes from an order Sales confirmed; the system confirms it, not sample delivery staff.

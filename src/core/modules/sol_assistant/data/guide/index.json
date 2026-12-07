@@ -2,7 +2,7 @@
   "tokens": "characters divided by four",
   "core": {
     "file": "core.md",
-    "tokens": 407
+    "tokens": 393
   },
   "categories": [
     {
@@ -277,6 +277,10 @@
         "deadline",
         "nhiệm vụ",
         "nhiem vu",
+        "công việc",
+        "cong viec",
+        "đầu việc",
+        "dau viec",
         "loại nhiệm vụ",
         "loai nhiem vu",
         "hàng đợi",
@@ -287,8 +291,7 @@
         "viec can lam",
         "quá hạn",
         "qua han",
-        "hạn",
-        "han"
+        "hạn"
       ],
       "roles": [
         "sample delivery staff",
@@ -296,7 +299,7 @@
         "head of department",
         "lab head"
       ],
-      "tokens": 308
+      "tokens": 324
     },
     {
       "id": "requests-and-samples",
@@ -326,10 +329,17 @@
         "retention",
         "yêu cầu thử nghiệm",
         "yeu cau thu nghiem",
+        "phiếu yêu cầu thử nghiệm",
+        "phieu yeu cau thu nghiem",
         "phiếu yêu cầu",
         "phieu yeu cau",
+        "đơn thử nghiệm",
+        "don thu nghiem",
         "mẫu",
-        "mau",
+        "mẫu thử",
+        "mau thu",
+        "mẫu kiểm nghiệm",
+        "mau kiem nghiem",
         "mã PTN",
         "ma PTN"
       ],
@@ -338,7 +348,7 @@
         "head of department",
         "tester"
       ],
-      "tokens": 366
+      "tokens": 378
     },
     {
       "id": "reception-and-handover",
@@ -377,6 +387,10 @@
         "sample return",
         "biên bản giao nhận mẫu",
         "bien ban giao nhan mau",
+        "biên bản bàn giao mẫu",
+        "bien ban ban giao mau",
+        "biên bản giao mẫu",
+        "bien ban giao mau",
         "lấy mẫu",
         "lay mau",
         "nhận mẫu",
@@ -390,7 +404,7 @@
         "sample delivery staff",
         "head of department"
       ],
-      "tokens": 428
+      "tokens": 446
     },
     {
       "id": "testing-and-results",
@@ -427,10 +441,14 @@
         "statistics",
         "chỉ tiêu của mẫu",
         "chi tieu cua mau",
+        "phép thử",
+        "phep thu",
         "kết quả",
         "ket qua",
         "kết quả thử nghiệm",
         "ket qua thu nghiem",
+        "kết quả kiểm nghiệm",
+        "ket qua kiem nghiem",
         "duyệt kết quả",
         "duyet ket qua",
         "thử lại",
@@ -443,7 +461,7 @@
         "head of department",
         "lab head"
       ],
-      "tokens": 508
+      "tokens": 538
     },
     {
       "id": "scheduling-and-machines",
@@ -482,7 +500,6 @@
         "preempt",
         "push back",
         "máy",
-        "may",
         "vị trí",
         "vi tri",
         "lịch đặt máy",
@@ -639,21 +656,30 @@
         "change request",
         "phiếu kết quả",
         "phieu ket qua",
+        "phiếu kết quả thử nghiệm",
+        "phieu ket qua thu nghiem",
+        "phiếu trả kết quả",
+        "phieu tra ket qua",
+        "báo cáo kết quả",
+        "bao cao ket qua",
+        "báo cáo thử nghiệm",
+        "bao cao thu nghiem",
         "ký",
-        "ky",
         "duyệt",
         "duyet",
         "từ chối",
         "tu choi",
         "yêu cầu thay đổi",
-        "yeu cau thay doi"
+        "yeu cau thay doi",
+        "yêu cầu sửa",
+        "yeu cau sua"
       ],
       "roles": [
         "lab head",
         "head of department",
         "sample delivery staff"
       ],
-      "tokens": 576
+      "tokens": 621
     },
     {
       "id": "people-and-permissions",
@@ -687,7 +713,6 @@
         "phòng ban",
         "phong ban",
         "tổ",
-        "to",
         "quyền",
         "quyen",
         "vai trò",
@@ -737,10 +762,16 @@
         "Head of Sales",
         "đơn hàng",
         "don hang",
+        "đơn đặt hàng",
+        "don dat hang",
         "giỏ hàng",
         "gio hang",
         "báo giá",
         "bao gia",
+        "bảng báo giá",
+        "bang bao gia",
+        "phiếu báo giá",
+        "phieu bao gia",
         "phễu bán hàng",
         "pheu ban hang",
         "nhân viên kinh doanh",
@@ -753,7 +784,7 @@
         "head of sales",
         "customer"
       ],
-      "tokens": 596
+      "tokens": 567
     },
     {
       "id": "invoices-and-payments",
@@ -888,7 +919,6 @@
         "yêu cầu hủy",
         "yeu cau huy",
         "hủy",
-        "huy",
         "yêu cầu hỗ trợ",
         "yeu cau ho tro",
         "hỗ trợ",
@@ -977,7 +1007,6 @@
       "keywords": [
         "lab head",
         "ký",
-        "ky",
         "sign",
         "phiếu kết quả",
         "phieu ket qua",
@@ -1119,7 +1148,7 @@
         "quyen",
         "permission"
       ],
-      "tokens": 388
+      "tokens": 380
     }
   ]
 }

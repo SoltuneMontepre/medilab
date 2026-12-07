@@ -14,5 +14,6 @@ Sample delivery staff bring a customer's samples into the laboratory and to the 
 
 ## Words people use
 
+- **Biên bản giao nhận mẫu**, **biên bản bàn giao mẫu** and **biên bản giao mẫu** all mean the handover record.
 - **Collect again**: collecting more of an insufficient sample, or of one whose delivery to a subcontractor failed.
-- **Central store**: the storage place where a received sample waits until it is handed to its departments; staff may name it on the sample. The system keeps no stock of samples.
+- **Central store**: the storage place where a received sample waits until it is handed to its departments; staff may name it on the sample.

@@ -4,7 +4,7 @@ The overview is the page the Reports app opens on. It shows first the work that 
 
 **Work due first.** Three figures open the overview: what is overdue, due today and due in the next three days, by your own day. Each is totalled across the sections that have a deadline and split into each section's count. A record whose deadline passed yesterday counts as overdue today without any change to it.
 
-**Sections.** Each installed module adds the sections of its documents. Laboratory adds test requests, samples, sample tests and handovers; E-commerce adds orders and invoices. Without E-commerce there is no order or invoice section.
+**Sections.** Test requests, samples, sample tests, handovers, orders and invoices each have a section.
 
 **Status bar.** Each section shows its total and its records by status as one bar, each status a segment as long as its count, in the order the document moves through them. Below the bar each status is named with its count, also when the count is zero. Colours follow the meaning: waiting is yellow, in progress blue, done green, cancelled, rejected or blocked red, draft or reversed grey.
 

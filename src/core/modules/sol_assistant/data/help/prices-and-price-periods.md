@@ -1,5 +1,5 @@
 # How are parameter prices, price periods and taxes set?
-Keywords: price, price period, parameter price, package price, tax, tax rate, VAT, KCT, subcontractor cost, giá chỉ tiêu, giá theo kỳ, đơn giá, bảng giá, gói dịch vụ, thuế, thuế suất, chi phí thầu phụ, quản trị viên
+Keywords: price, price period, parameter price, package price, tax, tax rate, thuế VAT, KCT, subcontractor cost, giá chỉ tiêu, giá theo kỳ, đơn giá, bảng giá, gói dịch vụ, thuế, thuế suất, chi phí thầu phụ, quản trị viên
 The administrator maintains prices and taxes. All prices are in VND and exclude VAT.
 
 **Parameter prices.** A parameter has one price, the same whichever method tests it, whichever sample type it is tested on and whether a subcontractor tests it. Parameter groups set no price. There are no customer price lists; special prices are discounts Sales gives on the quotation.

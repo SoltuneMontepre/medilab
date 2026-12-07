@@ -68,7 +68,8 @@
       "sources": [
         "docs/functional/laboratory_module/features/head-of-department.md",
         "docs/functional/laboratory_module/features/lab-head.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "approve-plan-revision.md",
@@ -90,7 +91,8 @@
       "sources": [
         "docs/functional/laboratory_module/features/head-of-department.md",
         "docs/business/testing-schedule.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "approve-proposed-booking.md",
@@ -111,7 +113,8 @@
       "sources": [
         "docs/functional/laboratory_module/features/head-of-department.md",
         "docs/business/testing-schedule.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "archive-or-delete.md",
@@ -134,7 +137,8 @@
       "sources": [
         "docs/business/archiving-and-deleting.md",
         "docs/security/readme.md"
-      ]
+      ],
+      "module": "shared"
     },
     {
       "file": "assign-testing-tasks.md",
@@ -157,15 +161,14 @@
       "sources": [
         "docs/functional/laboratory_module/features/head-of-department.md",
         "docs/functional/laboratory_module/features/lab-head.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "assistant.md",
       "title": "What is the assistant and what can it do?",
       "keywords": [
         "assistant",
-        "AI",
-        "chat",
         "modes",
         "read only",
         "ask first",
@@ -187,7 +190,8 @@
       ],
       "sources": [
         "docs/functional/shared.md"
-      ]
+      ],
+      "module": "shared"
     },
     {
       "file": "book-machine-for-tester.md",
@@ -208,7 +212,8 @@
       "sources": [
         "docs/functional/laboratory_module/features/head-of-department.md",
         "docs/functional/laboratory_module/features/lab-head.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "book-or-cancel-my-booking.md",
@@ -229,7 +234,8 @@
       ],
       "sources": [
         "docs/functional/laboratory_module/features/tester.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "booking-disruptions.md",
@@ -254,7 +260,8 @@
       "sources": [
         "docs/functional/laboratory_module/features/head-of-department.md",
         "docs/business/testing-schedule.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "carry-samples-to-subcontractor.md",
@@ -275,7 +282,8 @@
       ],
       "sources": [
         "docs/functional/laboratory_module/features/sample-delivery-staff.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "change-requests.md",
@@ -293,13 +301,15 @@
         "rejected",
         "applied",
         "yêu cầu thay đổi",
+        "yêu cầu sửa",
         "phiên bản",
         "sửa chứng từ đã ký"
       ],
       "sources": [
         "docs/functional/shared.md",
         "docs/business/approval-and-signing-chain.md"
-      ]
+      ],
+      "module": "shared"
     },
     {
       "file": "change-the-expected-return-date.md",
@@ -367,7 +377,8 @@
       ],
       "sources": [
         "docs/functional/laboratory_module/features/tester.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "collect-samples-at-customer.md",
@@ -390,7 +401,8 @@
       ],
       "sources": [
         "docs/functional/laboratory_module/features/sample-delivery-staff.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "complete-request-details.md",
@@ -446,7 +458,6 @@
       "title": "How do conversations and messages work?",
       "keywords": [
         "conversation",
-        "chat",
         "message",
         "Discuss",
         "direct message",
@@ -466,7 +477,8 @@
       ],
       "sources": [
         "docs/functional/shared.md"
-      ]
+      ],
+      "module": "shared"
     },
     {
       "file": "create-an-order-for-a-customer.md",
@@ -508,7 +520,8 @@
       ],
       "sources": [
         "docs/functional/laboratory_module/features/lab-head.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "deliver-report-in-person-or-by-post.md",
@@ -531,7 +544,8 @@
       ],
       "sources": [
         "docs/functional/laboratory_module/features/sample-delivery-staff.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "discounts-and-approval-thresholds.md",
@@ -577,7 +591,8 @@
       ],
       "sources": [
         "docs/functional/shared.md"
-      ]
+      ],
+      "module": "shared"
     },
     {
       "file": "document-templates.md",
@@ -597,7 +612,8 @@
       ],
       "sources": [
         "docs/functional/laboratory_module/features/admin.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "enter-subcontractor-results.md",
@@ -620,7 +636,8 @@
       "sources": [
         "docs/functional/laboratory_module/features/subcontractor.md",
         "docs/functional/laboratory_module/features/tester.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "enter-test-result.md",
@@ -647,7 +664,8 @@
       ],
       "sources": [
         "docs/functional/laboratory_module/features/tester.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "hand-samples-to-departments.md",
@@ -666,7 +684,8 @@
       ],
       "sources": [
         "docs/functional/laboratory_module/features/sample-delivery-staff.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "handle-a-cancellation-request.md",
@@ -739,7 +758,8 @@
       "sources": [
         "docs/business/testing-schedule.md",
         "docs/glossaries.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "invoices-and-adjustment-invoices.md",
@@ -794,7 +814,8 @@
       "sources": [
         "docs/functional/laboratory_module/features/admin.md",
         "docs/business/testing-schedule.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "missing-and-extra-samples.md",
@@ -814,7 +835,8 @@
       ],
       "sources": [
         "docs/functional/laboratory_module/features/sample-delivery-staff.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "move-or-cancel-booking.md",
@@ -836,7 +858,8 @@
       "sources": [
         "docs/functional/laboratory_module/features/head-of-department.md",
         "docs/business/testing-schedule.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "my-testing-schedule.md",
@@ -861,7 +884,8 @@
       ],
       "sources": [
         "docs/functional/laboratory_module/features/tester.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "notification-preferences.md",
@@ -886,7 +910,8 @@
       ],
       "sources": [
         "docs/functional/shared.md"
-      ]
+      ],
+      "module": "shared"
     },
     {
       "file": "notifications.md",
@@ -911,7 +936,8 @@
       ],
       "sources": [
         "docs/functional/shared.md"
-      ]
+      ],
+      "module": "shared"
     },
     {
       "file": "order-on-credit.md",
@@ -940,6 +966,28 @@
       "module": "sol_commerce"
     },
     {
+      "file": "order.md",
+      "title": "What is an order and how does it move?",
+      "keywords": [
+        "order",
+        "order status",
+        "unclaimed order",
+        "claimed order",
+        "confirmed order",
+        "completed order",
+        "cancelled order",
+        "đơn hàng",
+        "đơn đặt hàng",
+        "trạng thái đơn hàng",
+        "giỏ hàng"
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/business/sales-order-and-customer-order.md"
+      ],
+      "module": "sol_commerce"
+    },
+    {
       "file": "overview-page.md",
       "title": "What is the overview page?",
       "keywords": [
@@ -960,7 +1008,8 @@
       ],
       "sources": [
         "docs/functional/shared.md"
-      ]
+      ],
+      "module": "shared"
     },
     {
       "file": "parameter-authorization.md",
@@ -980,7 +1029,8 @@
       "sources": [
         "docs/functional/laboratory_module/features/lab-head.md",
         "docs/business/testing-schedule.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "permissions-and-visibility.md",
@@ -1007,7 +1057,8 @@
       "sources": [
         "docs/security/readme.md",
         "docs/functional/shared.md"
-      ]
+      ],
+      "module": "shared"
     },
     {
       "file": "preempt-booking.md",
@@ -1028,7 +1079,8 @@
       ],
       "sources": [
         "docs/functional/laboratory_module/features/lab-head.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "prices-and-price-periods.md",
@@ -1040,7 +1092,7 @@
         "package price",
         "tax",
         "tax rate",
-        "VAT",
+        "thuế VAT",
         "KCT",
         "subcontractor cost",
         "giá chỉ tiêu",
@@ -1076,7 +1128,8 @@
       ],
       "sources": [
         "docs/functional/laboratory_module/features/sample-delivery-staff.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "priority-reviews.md",
@@ -1096,7 +1149,8 @@
       ],
       "sources": [
         "docs/functional/laboratory_module/features/lab-head.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "queues-and-claiming.md",
@@ -1120,7 +1174,30 @@
       "sources": [
         "docs/functional/shared.md",
         "docs/business/module-boundaries.md"
-      ]
+      ],
+      "module": "shared"
+    },
+    {
+      "file": "quotation.md",
+      "title": "What is a quotation and how does it move?",
+      "keywords": [
+        "quotation",
+        "quotation number",
+        "quotation status",
+        "sent quotation",
+        "accepted quotation",
+        "expired quotation",
+        "revised quotation",
+        "báo giá",
+        "bảng báo giá",
+        "phiếu báo giá",
+        "trạng thái báo giá"
+      ],
+      "sources": [
+        "docs/functional/ecommerce_module/features/sales.md",
+        "docs/business/payment-and-quotation.md"
+      ],
+      "module": "sol_commerce"
     },
     {
       "file": "receive-samples-at-laboratory.md",
@@ -1139,12 +1216,12 @@
         "nhận mẫu",
         "mẫu không đạt",
         "mẫu không đủ",
-        "kho tổng",
         "mã PTN"
       ],
       "sources": [
         "docs/functional/laboratory_module/features/sample-delivery-staff.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "reconcile-a-payos-day.md",
@@ -1215,7 +1292,8 @@
       ],
       "sources": [
         "docs/functional/laboratory_module/features/tester.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "retest-after-rejected-result.md",
@@ -1233,7 +1311,8 @@
       ],
       "sources": [
         "docs/functional/laboratory_module/features/tester.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "return-samples-to-customer.md",
@@ -1252,7 +1331,8 @@
       ],
       "sources": [
         "docs/functional/laboratory_module/features/sample-delivery-staff.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "revise-a-quotation.md",
@@ -1302,7 +1382,8 @@
       ],
       "sources": [
         "docs/functional/laboratory_module/features/admin.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "sample-handover-record.md",
@@ -1315,13 +1396,61 @@
         "correct handover record",
         "Have the Customer Sign",
         "biên bản giao nhận mẫu",
+        "biên bản bàn giao mẫu",
+        "biên bản giao mẫu",
         "giao nhận mẫu",
         "chữ ký khách hàng",
         "ký biên bản"
       ],
       "sources": [
         "docs/functional/laboratory_module/features/sample-delivery-staff.md"
-      ]
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "sample-test.md",
+      "title": "What is a sample test and how does it move?",
+      "keywords": [
+        "sample test",
+        "sample test status",
+        "way of testing",
+        "outsourced test",
+        "cancel test",
+        "chỉ tiêu của mẫu",
+        "phép thử",
+        "trạng thái chỉ tiêu",
+        "cách thử",
+        "gửi thầu phụ"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/overview.md",
+        "docs/glossaries.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "sample.md",
+      "title": "What is a sample and how does it move?",
+      "keywords": [
+        "sample",
+        "lab code",
+        "sample status",
+        "sample on hold",
+        "retained sample",
+        "disposed sample",
+        "mẫu",
+        "mẫu thử",
+        "mẫu kiểm nghiệm",
+        "mã PTN",
+        "trạng thái mẫu",
+        "lưu mẫu",
+        "hủy mẫu"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/overview.md",
+        "docs/glossaries.md"
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "schedules-and-reminders.md",
@@ -1345,7 +1474,8 @@
       ],
       "sources": [
         "docs/functional/shared.md"
-      ]
+      ],
+      "module": "shared"
     },
     {
       "file": "send-a-quotation.md",
@@ -1393,7 +1523,8 @@
       "sources": [
         "docs/functional/shared.md",
         "docs/business/approval-and-signing-chain.md"
-      ]
+      ],
+      "module": "shared"
     },
     {
       "file": "sign-test-report.md",
@@ -1417,7 +1548,8 @@
       ],
       "sources": [
         "docs/functional/laboratory_module/features/lab-head.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "signing-chain.md",
@@ -1444,7 +1576,8 @@
       "sources": [
         "docs/business/approval-and-signing-chain.md",
         "docs/functional/shared.md"
-      ]
+      ],
+      "module": "shared"
     },
     {
       "file": "start-report-delivery.md",
@@ -1484,13 +1617,16 @@
         "move task",
         "reason",
         "nhiệm vụ",
+        "công việc",
+        "đầu việc",
         "loại nhiệm vụ",
         "giao việc",
         "chuyển nhiệm vụ"
       ],
       "sources": [
         "docs/functional/shared.md"
-      ]
+      ],
+      "module": "shared"
     },
     {
       "file": "test-at-risk.md",
@@ -1515,7 +1651,76 @@
       "sources": [
         "docs/functional/laboratory_module/features/head-of-department.md",
         "docs/business/testing-schedule.md"
-      ]
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "test-report.md",
+      "title": "What is a test report and how does it move?",
+      "keywords": [
+        "test report",
+        "report number",
+        "report status",
+        "issued report",
+        "replaced report",
+        "report delivery",
+        "phiếu kết quả",
+        "phiếu kết quả thử nghiệm",
+        "phiếu trả kết quả",
+        "báo cáo kết quả",
+        "báo cáo thử nghiệm",
+        "số phiếu kết quả"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/overview.md",
+        "docs/glossaries.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "test-request.md",
+      "title": "What is a test request and how does it move?",
+      "keywords": [
+        "test request",
+        "request code",
+        "request status",
+        "test request status",
+        "phiếu yêu cầu thử nghiệm",
+        "yêu cầu thử nghiệm",
+        "phiếu yêu cầu",
+        "đơn thử nghiệm",
+        "mã yêu cầu",
+        "trạng thái yêu cầu"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/overview.md",
+        "docs/glossaries.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
+      "file": "test-result.md",
+      "title": "What is a result and how does it move?",
+      "keywords": [
+        "result",
+        "test result",
+        "enter result",
+        "send for approval",
+        "approve result",
+        "reject result",
+        "retest",
+        "interrupted result",
+        "kết quả",
+        "kết quả thử nghiệm",
+        "kết quả kiểm nghiệm",
+        "duyệt kết quả",
+        "thử lại"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/overview.md",
+        "docs/functional/laboratory_module/features/tester.md"
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "testing-statistics.md",
@@ -1540,7 +1745,8 @@
       "sources": [
         "docs/functional/laboratory_module/features/head-of-department.md",
         "docs/functional/laboratory_module/features/lab-head.md"
-      ]
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "to-do-list.md",
@@ -1566,7 +1772,8 @@
       ],
       "sources": [
         "docs/functional/shared.md"
-      ]
+      ],
+      "module": "shared"
     },
     {
       "file": "withdraw-or-reject-a-signature.md",
@@ -1589,7 +1796,8 @@
       "sources": [
         "docs/functional/shared.md",
         "docs/business/approval-and-signing-chain.md"
-      ]
+      ],
+      "module": "shared"
     }
   ]
 }

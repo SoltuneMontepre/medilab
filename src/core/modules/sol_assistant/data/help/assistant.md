@@ -1,5 +1,5 @@
 # What is the assistant and what can it do?
-Keywords: assistant, AI, chat, modes, read only, ask first, act, do it, wait, tag, @, conversation history, daily limit, assistant log, trợ lý, trợ lý AI, chế độ, chỉ đọc, hỏi trước, thực hiện, cuộc trò chuyện với trợ lý
+Keywords: assistant, modes, read only, ask first, act, do it, wait, tag, @, conversation history, daily limit, assistant log, trợ lý, trợ lý AI, chế độ, chỉ đọc, hỏi trước, thực hiện, cuộc trò chuyện với trợ lý
 The assistant is a panel beside every screen of the application, on the web and on Medilab Mobile. Every person of the laboratory with an internal user can ask it about their work and have it act for them.
 
 **It acts as you.** It reads and acts with your permissions, departments and teams, never more. What the system refuses you, it refuses the assistant.

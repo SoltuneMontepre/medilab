@@ -1,6 +1,6 @@
 # MediLab
 
-MediLab is a laboratory management system on Odoo 20 Community. One installation serves one testing laboratory, in food, cosmetics, pharmaceuticals and environment. It tests samples by the method the customer agreed, such as a TCVN method, and returns the measured results in a signed test report. Comparison with a regulation such as QCVN is optional, only for the parameters the customer asked to compare. People work on the web and on Medilab Mobile, the phone app.
+MediLab is the management system of a testing laboratory, in food, cosmetics, pharmaceuticals and environment. It tests samples by the method the customer agreed, such as a TCVN method, and returns the measured results in a signed test report. Comparison with a regulation such as QCVN is optional, only for the parameters the customer asked to compare. People work on the web and on Medilab Mobile, the phone app.
 
 What a person sees and may do follows their permissions, their department and their team.
 

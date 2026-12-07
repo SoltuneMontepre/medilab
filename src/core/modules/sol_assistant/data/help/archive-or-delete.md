@@ -12,8 +12,6 @@ Archiving and deleting are the two ways a record stops being used.
 
 **Settings without history.** Records that no document keeps a reference to, such as roles, are not archived. They are deleted once nothing refers to them.
 
-**Never deleted.** A signed document cannot be edited, archived or deleted. Signatures, results, people who have signed a document, test parameters, parameter and method pairs, subcontractors, stock items and suppliers are never deleted. Audit entries are never deleted by anyone.
-
-Which document types can be archived and which can be deleted is stated for each module's administrator.
+**Never deleted.** A signed document cannot be edited, archived or deleted. Signatures, results, people who have signed a document, test parameters, parameter and method pairs and subcontractors are never deleted. Audit entries are never deleted by anyone.
 
 Source: docs/business/archiving-and-deleting.md, docs/security/readme.md

@@ -1,5 +1,5 @@
 # How do conversations and messages work?
-Keywords: conversation, chat, message, Discuss, direct message, group, chatter, mention, attachment, file, photo, mute, cuộc trò chuyện, tin nhắn, nhắn tin, nhóm, tệp đính kèm, nhắc tên
+Keywords: conversation, message, Discuss, direct message, group, chatter, mention, attachment, file, photo, mute, cuộc trò chuyện, tin nhắn, nhắn tin, nhóm, tệp đính kèm, nhắc tên
 People of the laboratory write to each other in conversations, and about a document in its chatter, on the web and on Medilab Mobile.
 
 **Conversations.** A conversation is either a direct conversation between two people, or a group conversation with a name and members. On the web, conversations are in Odoo's Discuss app. Files and photos sent in a message are kept as its attachments.

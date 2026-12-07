@@ -5,11 +5,12 @@
 
 ## Flow
 
-1. Without E-commerce, staff create and confirm the test request directly.
+1. A test request is created and confirmed by staff, or from an order Sales confirmed.
 2. The samples are collected or received, labelled and handed to the departments that test them.
 3. A kept sample is retained for its sample type's retention period, then disposed of by a tester; a sample that is not kept is disposed of after its report.
 
 ## Words people use
 
-- **Yêu cầu thử nghiệm** is a test request. **Phiếu yêu cầu cấp** is a stock requisition of Inventory, which is out of scope for now: its menus are hidden.
+- **Phiếu yêu cầu thử nghiệm**, **yêu cầu thử nghiệm**, **phiếu yêu cầu** and **đơn thử nghiệm** all mean the test request.
+- **Mẫu**, **mẫu thử** and **mẫu kiểm nghiệm** all mean the sample.
 - **Mã PTN** is a sample's lab code.

@@ -1,6 +1,6 @@
 # What is a task?
-Keywords: task, tasks, task type, waiting work, assigned, in progress, done, cancelled, reassign, move task, reason, nhiệm vụ, loại nhiệm vụ, giao việc, chuyển nhiệm vụ
-A task is work waiting for someone, with a deadline. Every step of a module that waits on a person is a task, so nothing waits where nobody sees it. A task has its own chatter and attachments, and it is assigned to one internal user.
+Keywords: task, tasks, task type, waiting work, assigned, in progress, done, cancelled, reassign, move task, reason, nhiệm vụ, công việc, đầu việc, loại nhiệm vụ, giao việc, chuyển nhiệm vụ
+A task is work waiting for someone, with a deadline. Every step that waits on a person is a task, so nothing waits where nobody sees it. A task has its own chatter and attachments, and it is assigned to one internal user.
 
 **Task types.** Each kind of task, such as sample collection, testing a parameter or signing a document, is a task type. A task type says what creates its tasks, where new tasks go and the default deadline when the document gives none. Administrators choose where new tasks go and the default deadline.
 

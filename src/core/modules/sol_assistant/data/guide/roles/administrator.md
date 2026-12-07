@@ -1,11 +1,11 @@
 # Administrator
 
-The administrator (quản trị viên) holds every permission on every record of every module and keeps the system's data and settings. The global rules still hold: a signed document cannot be edited, archived or deleted.
+The administrator (quản trị viên) holds every permission on every record and keeps the system's data and settings. The global rules still hold: a signed document cannot be edited, archived or deleted.
 
 ## Day to day
 
 - Maintains the master data: units, sample types, parameters, methods and ways of testing, regulations, accreditation, locations, machines with their calibration and maintenance, chemicals and subcontractors.
-- With E-commerce, sets parameter prices for their periods, taxes, subcontractor costs, service packages and the priority order settings.
+- Sets parameter prices for their periods, taxes, subcontractor costs, service packages and the priority order settings.
 - Maintains departments, teams and people, groups permissions into roles and assigns them, and keeps each document type's approval chain.
 - Chooses where each task type's tasks go and their default deadline.
 - Edits and versions the templates of test reports, handover records, dispatches, quotations, invoices, receipts and reconciliation days.

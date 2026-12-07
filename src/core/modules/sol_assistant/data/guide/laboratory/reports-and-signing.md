@@ -17,5 +17,6 @@ A signature needs the person's signature image and a signing confirmation: a cur
 
 ## Words people use
 
-- **Phiếu kết quả** is a test report. The Reports app holds analyses, not test reports.
+- **Phiếu kết quả**, **phiếu kết quả thử nghiệm**, **phiếu trả kết quả**, **báo cáo kết quả** and **báo cáo thử nghiệm** all mean the test report. The Reports app holds analyses, not test reports.
 - **Duyệt** (approve) and **ký** (sign) are the same act in MediLab; **từ chối** is to reject, with a reason.
+- **Yêu cầu thay đổi** and **yêu cầu sửa** both mean a change request.
