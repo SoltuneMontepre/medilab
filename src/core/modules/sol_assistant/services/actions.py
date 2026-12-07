@@ -136,6 +136,19 @@ def locked(env, action_id):
     return action
 
 
+def made_values(person, operation, arguments, result):
+    """What an action keeps once it is made: the records it created or changed, and the system's sentence that says
+    so. An operation's confirmation is its text, or a sentence of `confirmations.sentence`, whose records are kept
+    with the others so they show as chips."""
+    documents = documents_of(operation.records(person, arguments, result) if operation.records else [])
+    confirmation = operation.confirmation(person, arguments, result)
+    if isinstance(confirmation, dict):
+        named = [{"model": chip["model"], "id": chip["id"]} for chip in confirmation["records"]]
+        documents += [document for document in named if document not in documents]
+        confirmation = confirmation["text"]
+    return {"documents": documents, "confirmation": confirmation or ""}
+
+
 def run(env, action_id, check_summary=False, acknowledged=None):
     """Make the action, once: one that is no longer open is left as it is. With `check_summary`, a change whose
     summary differs from the one shown, such as after someone else changed the record, is shown again instead, its
@@ -169,9 +182,8 @@ def run(env, action_id, check_summary=False, acknowledged=None):
     try:
         with env.cr.savepoint():
             result = as_json(operation.run(person, action.arguments))
-            documents = documents_of(operation.records(person, action.arguments, result) if operation.records else [])
-            confirmation = operation.confirmation(person, action.arguments, result)
-        action.write({"state": ACTION_DONE, "result": result, "documents": documents, "confirmation": confirmation})
+            made = made_values(person, operation, action.arguments, result)
+        action.write({"state": ACTION_DONE, "result": result, **made})
     except REFUSALS as refusal:
         action.write({"state": ACTION_REFUSED, "result": refused_result(env, refusal)})
     except Exception:
@@ -226,9 +238,7 @@ def end_signing(env, action_id):
         return action
     person = env(context={**env.context, ACTION_CONTEXT: action.id})
     result = action.result or {}
-    documents = documents_of(operation.records(person, action.arguments, result) if operation.records else [])
-    confirmation = operation.confirmation(person, action.arguments, result)
-    action.write({"state": ACTION_DONE, "documents": documents, "confirmation": confirmation})
+    action.write({"state": ACTION_DONE, **made_values(person, operation, action.arguments, result)})
     return action
 
 

@@ -27,7 +27,7 @@ Handler = Callable[[Environment, dict], Any]
 Tier = str | Callable[[Environment, dict], str]
 Availability = Callable[[Environment], bool]
 Records = Callable[[Environment, dict, Any], list]
-Confirmation = Callable[[Environment, dict, Any], str]
+Confirmation = Callable[[Environment, dict, Any], str | dict]
 
 NAME = re.compile(OPERATION_NAME_PATTERN)
 JSON_TYPES = {
@@ -126,7 +126,8 @@ def assistant_operation(
     `available` says whether it exists in a database, such as installed(), and leaves it out of the others; `records`
     gives, from the arguments and the answer, the records the answer is about, which the panel shows as chips;
     `confirmation`, for an operation that changes something, the sentence that says it was done, worded from the
-    arguments and the result in the person's language."""
+    arguments and the result in the person's language, as text or as `parts.confirmations.sentence()` gives it with
+    the records it names."""
     if not NAME.fullmatch(name):
         raise ValueError(f"Operation name {name!r} is not <document type>.<verb>.")
     if not (callable(tier) or tier in TIERS):
