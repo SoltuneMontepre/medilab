@@ -39,6 +39,7 @@ src/tests/
         theme/navbar-more-menu/
         theme/audit-log-panel/
         theme/responsive-web/
+        theme/shared-controls/
         laboratory/unlinked-users/
         laboratory/shared-intervals/
         ecommerce/mandatory-notices/

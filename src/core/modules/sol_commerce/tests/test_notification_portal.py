@@ -40,18 +40,21 @@ class TestNotificationPortal(HttpCase):
 
     def save(self, **fields):
         self.authenticate("hoa.portal", "hoa.portal")
-        page = self.url_open("/my/notifications")
+        page = self.url_open("/my/settings")
         found = re.search(r'name="csrf_token" value="([^"]+)"', page.text)
         self.assertIsNotNone(found)
         token = found.group(1) if found else ""
-        return self.url_open("/my/notifications", data={"csrf_token": token, **fields})
+        return self.url_open("/my/settings", data={"csrf_token": token, **fields})
 
-    def test_the_page_lists_the_events_to_choose_from(self):
+    def test_settings_lists_preferences_and_the_notification_list_links_to_them(self):
         self.authenticate("hoa.portal", "hoa.portal")
-        page = self.url_open("/my/notifications")
+        page = self.url_open("/my/settings")
         self.assertEqual(page.status_code, 200)
         self.assertIn("event-quotation.sent", page.text)
         self.assertIn("event-invoice.sent", page.text)
+        notices = self.url_open("/my/notifications")
+        self.assertNotIn('id="notification-preferences"', notices.text)
+        self.assertIn("/my/settings#notification-preferences", notices.text)
 
     def test_saving_turns_a_channel_off_for_the_next_notification(self):
         response = self.save(**{"order.updated:popup": "on"})
@@ -101,6 +104,6 @@ class TestNotificationPortal(HttpCase):
 
         self.assertEqual(page.status_code, 200)
         self.assertIn("No notifications yet.", page.text)
-        self.assertNotIn("notification-preferences", page.text)
+        self.assertNotIn('id="notification-preferences"', page.text)
         self.assertNotIn("saved=1", saved.url)
         self.assertFalse(self.env["medilab.notification.preference"].search([("user_id", "=", user.id)]))

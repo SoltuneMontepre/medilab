@@ -458,7 +458,7 @@ model SaleOrder {
   source            String                @db.VarChar
   /// draft, submitted, claimed, confirmed, completed or cancelled.
   order_status      String                @db.VarChar
-  /// unpaid, paid, declined or expired: where the latest quotation stands, kept on the order for filtering; empty when none was sent.
+  /// unpaid, paid, accepted, declined, expired or revising: where the latest quotation stands, kept on the order for filtering; empty when none was sent.
   quotation_follow_up String?            @db.VarChar
   /// When the customer submitted the order.
   submitted_at      DateTime?

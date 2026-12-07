@@ -42,6 +42,7 @@
                     decoration-success="quotation_follow_up in ('paid', 'accepted')"
                     decoration-warning="quotation_follow_up == 'unpaid'"
                     decoration-danger="quotation_follow_up in ('declined', 'expired')"
+                    decoration-info="quotation_follow_up == 'revising'"
                 />
                 <field name="submitted_at" />
                 <field name="committed_date" optional="show" />
@@ -128,7 +129,7 @@
                     string="Send quotation"
                     class="btn-primary"
                     context="{'medilab_quotation_dialog': True}"
-                    invisible="order_status in ('draft', 'submitted', 'confirmed', 'completed', 'cancelled') or quotation_follow_up in ('unpaid', 'paid', 'accepted') and state != 'draft' or state == 'draft' and priority_request == 'requested'"
+                    invisible="order_status in ('draft', 'submitted', 'confirmed', 'completed', 'cancelled') or quotation_follow_up and state != 'draft' or state == 'draft' and priority_request == 'requested'"
                 />
                 <button
                     name="action_confirm_order"
@@ -343,6 +344,7 @@
                             decoration-warning="quotation_follow_up == 'unpaid'"
                             decoration-success="quotation_follow_up in ('paid', 'accepted')"
                             decoration-danger="quotation_follow_up in ('declined', 'expired')"
+                            decoration-info="quotation_follow_up == 'revising'"
                         />
                     </div>
                     <div class="d-flex align-items-center gap-2" invisible="state == 'draft'">

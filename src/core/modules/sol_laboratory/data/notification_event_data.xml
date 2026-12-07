@@ -33,6 +33,17 @@
         <field name="enabled" eval="True" />
     </record>
 
+    <record id="event_task_queued" model="mail.message.subtype">
+        <field name="name">Task waiting in your queue</field>
+        <field name="description">A new task waits in the queue of a role you hold</field>
+        <field name="code">task.queued</field>
+        <field name="res_model">medilab.task</field>
+        <field name="internal" eval="True" />
+        <field name="default" eval="False" />
+        <field name="mandatory" eval="False" />
+        <field name="enabled" eval="True" />
+    </record>
+
     <record id="event_machine_booking_approved" model="mail.message.subtype">
         <field name="name">Machine booking approved</field>
         <field name="description">The head of department approved a booking of your task</field>

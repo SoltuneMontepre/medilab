@@ -1,0 +1,42 @@
+.o-dropdown--menu:is(.o_field_selection_menu, .o-autocomplete--dropdown-menu) {
+    &:not(.o_bottom_sheet):not(.o_bottom_sheet_body) {
+        border-color: $input-focus-border-color !important;
+    }
+}
+
+.o-dropdown--menu:is(.lh-base, :has(> .o_menu_item)) .dropdown-item:not(input):not(textarea):not(select) {
+    @include ml-outlined-menu-item;
+
+    > .text-truncate {
+        min-width: 0;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+    }
+}
+
+.o-dropdown--menu:is(.lh-base, :has(> .o_menu_item)) {
+    .dropdown-item.o-dropdown {
+        width: 100%;
+    }
+
+    .dropdown-item:where(.active, .selected) {
+        padding-inline-end: 2rem !important;
+    }
+
+    .dropdown-item.active:not(.dropdown-item_active_noarrow)::before,
+    .dropdown-item.selected:not(.dropdown-item_active_noarrow)::before {
+        left: auto !important;
+        right: 0.625rem;
+        top: 50% !important;
+        margin: 0;
+        line-height: 1;
+        transform: translateY(-50%) !important;
+        color: $ml-text !important;
+    }
+
+    .dropdown-item.disabled,
+    .dropdown-item:disabled {
+        color: $ml-text-muted !important;
+        background: $ml-bg !important;
+    }
+}

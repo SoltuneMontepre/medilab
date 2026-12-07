@@ -3,15 +3,34 @@
     <template id="portal_notifications" name="Notifications">
         <t t-call="portal.portal_layout">
             <t t-set="additional_title">Notifications</t>
-            <h3>Notifications</h3>
-            <p class="text-muted" t-if="not notifications">No notifications yet.</p>
-            <ul class="list-group" id="portal-notifications" t-if="notifications">
-                <li class="list-group-item" t-foreach="notifications" t-as="notification" t-att-id="'notification-%s' % notification.id">
-                    <a t-att-href="'/my/notifications/%s' % notification.id">
-                        <strong t-out="notification._portal_title()" />
+            <div class="o_medilab_page_heading">
+                <h1 class="mb-0">Notifications</h1>
+                <div class="d-flex flex-wrap gap-2">
+                    <form t-if="unread_count" action="/my/notifications/read" method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                        <input type="hidden" name="redirect" t-att-value="'/my/notifications?filterby=%s' % filterby" />
+                        <button type="submit" class="btn btn-secondary"><i class="oi me-1" data-icon="done_all" aria-hidden="true" />Mark all as read</button>
+                    </form>
+                    <a href="/my/settings#notification-preferences" class="btn btn-secondary"><i class="oi me-1" data-icon="settings" aria-hidden="true" />Notification settings</a>
+                </div>
+            </div>
+            <nav class="nav nav-pills o_medilab_account_tabs mb-4" aria-label="Notification filters">
+                <a href="/my/notifications" t-attf-class="nav-link #{'active' if filterby == 'all' else ''}" t-att-aria-current="'page' if filterby == 'all' else None">All</a>
+                <a href="/my/notifications?filterby=unread" t-attf-class="nav-link #{'active' if filterby == 'unread' else ''}" t-att-aria-current="'page' if filterby == 'unread' else None">Unread <span class="o_medilab_section_count" t-out="unread_count" /></a>
+            </nav>
+            <div class="card o_medilab_empty_state" t-if="not notifications">
+                <i class="oi" data-icon="notifications_none" aria-hidden="true" />
+                <p t-if="filterby == 'unread'">You have no unread notifications.</p>
+                <p t-else="">No notifications yet.</p>
+            </div>
+            <ul class="card list-unstyled o_medilab_notifications" id="portal-notifications" t-if="notifications">
+                <li t-foreach="notifications" t-as="notification" t-att-id="'notification-%s' % notification.id">
+                    <a t-att-href="'/my/notifications/%s' % notification.id" t-attf-class="o_medilab_notification_item #{'is-unread' if notification._portal_unread() else ''}">
+                        <span class="o_medilab_notice_icon"><i class="oi" data-icon="notifications" aria-hidden="true" /></span>
+                        <t t-call="sol_laboratory.notification_summary" notice="notification" />
+                        <span t-if="notification._portal_unread()" class="o_medilab_notification_dot bg-primary rounded-circle flex-shrink-0"><span class="visually-hidden">Unread</span></span>
+                        <i class="oi text-muted" data-icon="chevron_right" aria-hidden="true" />
                     </a>
-                    <span class="badge text-bg-primary ms-1" t-if="not notification.portal_seen_at">New</span>
-                    <span class="text-muted d-block" t-field="notification.mail_message_id.date" />
                 </li>
             </ul>
             <div t-if="pager['page_count'] &gt; 1" class="mt-3">
@@ -20,16 +39,30 @@
         </t>
     </template>
 
+    <template id="notification_summary" name="Notification summary">
+        <t t-set="event_name" t-value="notice.mail_message_id.subtype_id.name" />
+        <t t-set="notice_title" t-value="notice._portal_title()" />
+        <span class="o_medilab_notification_summary">
+            <span class="d-block o_medilab_notification_subject">
+                <t t-out="notice_title if event_name and notice_title.casefold().startswith(event_name.casefold()) else (event_name or notice_title)" />
+                <span t-if="event_name and not notice_title.casefold().startswith(event_name.casefold())" class="fw-normal"> · <t t-out="notice_title" /></span>
+            </span>
+            <small class="text-muted fw-normal"><t t-set="reference" t-value="notice._portal_reference()" /><span t-if="reference" class="o_medilab_notification_reference" t-out="reference" /><span t-field="notice.mail_message_id.date" /></small>
+        </span>
+    </template>
+
     <template id="portal_notification" name="Notification">
         <t t-call="portal.portal_layout">
             <t t-set="additional_title">Notification</t>
-            <h3 id="notification-subject" t-out="notification._portal_title()" />
-            <p class="text-muted" t-field="message.date" />
+            <article class="card card-body">
+            <h1 class="h3 mb-3 text-break" id="notification-subject" t-out="notification._portal_title()" />
+            <p class="text-muted"><t t-set="reference" t-value="notification._portal_reference()" /><span t-if="reference" class="o_medilab_notification_reference" t-out="reference" /><span t-field="message.date" /></p>
             <div id="notification-body" t-out="message.reader_body or message.body" />
             <div class="d-flex flex-wrap gap-2 mt-3">
                 <a t-if="document_url" t-att-href="document_url" class="btn btn-primary" id="notification-document"><i class="oi me-1" data-icon="arrow_forward" aria-hidden="true" />Open document</a>
                 <a href="/my/notifications" class="btn btn-secondary"><i class="oi me-1" data-icon="arrow_back" aria-hidden="true" />Back to notifications</a>
             </div>
+            </article>
         </t>
     </template>
 
@@ -45,29 +78,32 @@
         <li t-if="bell" class="nav-item dropdown o_medilab_notification_bell">
             <a href="#" class="nav-link position-relative" data-bs-toggle="dropdown" role="button" aria-expanded="false" title="Notifications" aria-label="Notifications">
                 <i class="oi" data-icon="notifications" aria-hidden="true" />
-                <span t-if="bell['count']" class="badge rounded-pill text-bg-danger position-absolute top-0 end-0 o_medilab_notification_count" t-out="bell['count'] if bell['count'] &lt; 100 else '99+'" />
+                <span t-if="bell['count']" class="badge rounded-pill text-bg-danger position-absolute o_medilab_notification_count" t-out="bell['count'] if bell['count'] &lt; 100 else '99+'" />
             </a>
             <div class="dropdown-menu dropdown-menu-end py-0 o_medilab_notification_menu" role="menu">
+                <div class="o_medilab_notification_menu_header">
+                    <span class="fw-semibold">Notifications</span>
+                    <a href="/my/settings#notification-preferences" class="btn btn-secondary btn-sm" title="Notification settings" aria-label="Notification settings"><i class="oi" data-icon="settings" aria-hidden="true" /></a>
+                </div>
+                <div class="o_medilab_notification_items">
                 <p t-if="not bell['notices']" class="dropdown-item-text text-muted my-2">No notifications yet.</p>
                 <t t-foreach="bell['notices']" t-as="notice">
                     <t t-set="unread" t-value="notice._portal_unread()" />
-                    <a role="menuitem" t-att-href="'/my/notifications/%s/open' % notice.id" t-att-id="'bell-notification-%s' % notice.id" t-attf-class="dropdown-item d-flex align-items-start gap-2 py-2 text-wrap #{'fw-semibold' if unread else ''}">
+                    <a role="menuitem" t-att-href="'/my/notifications/%s/open' % notice.id" t-att-id="'bell-notification-%s' % notice.id" t-attf-class="dropdown-item o_medilab_notification_item #{'is-unread' if unread else ''}">
                         <span t-attf-class="o_medilab_notification_dot rounded-circle flex-shrink-0 mt-2 #{'bg-primary' if unread else ''}">
                             <span t-if="unread" class="visually-hidden">Unread</span>
                         </span>
-                        <span class="min-w-0">
-                            <span class="d-block" t-out="notice._portal_title()" />
-                            <small class="text-muted fw-normal" t-field="notice.mail_message_id.date" />
-                        </span>
+                        <t t-call="sol_laboratory.notification_summary" />
                     </a>
                 </t>
-                <div class="d-flex flex-wrap gap-2 border-top p-2 o_medilab_notification_footer">
+                </div>
+                <div class="o_medilab_notification_menu_footer">
                     <form t-if="bell['count']" action="/my/notifications/read" method="post">
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                         <input type="hidden" name="redirect" t-att-value="request.httprequest.full_path.rstrip('?')" />
-                        <button type="submit" class="btn btn-secondary btn-sm" id="notification-bell-read"><i class="oi me-1" data-icon="check" aria-hidden="true" />Mark all as read</button>
+                        <button type="submit" class="btn btn-secondary" id="notification-bell-read"><i class="oi me-1" data-icon="done_all" aria-hidden="true" />Mark all as read</button>
                     </form>
-                    <a href="/my/notifications" class="btn btn-secondary btn-sm ms-auto" id="notification-bell-all"><i class="oi me-1" data-icon="format_list_bulleted" aria-hidden="true" />See all</a>
+                    <a href="/my/notifications" class="btn btn-secondary ms-auto" id="notification-bell-all"><i class="oi me-1" data-icon="format_list_bulleted" aria-hidden="true" />See all</a>
                 </div>
             </div>
         </li>

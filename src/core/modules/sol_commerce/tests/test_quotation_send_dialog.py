@@ -40,6 +40,26 @@ class TestQuotationSendDialog(OrderCase):
 
         self.assertEqual(order._latest_quotation().status, "sent")
 
+    def test_the_dialog_does_not_open_before_the_order_has_its_pickup_day(self):
+        order = self.make_quotable_order()
+        order.expected_collection_date = False
+
+        with self.assertRaisesRegex(UserError, "Give the expected pickup day before sending the quotation."):
+            order.with_user(self.sales).with_context(medilab_quotation_dialog=True).action_send_quotation()
+
+    def test_a_revision_is_due_the_configured_days_after_it_is_sent(self):
+        order = self.make_quotable_order()
+        self.dialog(order).save().action_send()
+        first_deadline = order.payment_deadline
+        order.with_user(self.sales).action_revise_quotation()
+
+        with self.mock_datetime_and_now(fields.Datetime.now() + timedelta(hours=1)):
+            deadline = self.dialog(order).payment_deadline
+
+        assert isinstance(deadline, datetime)
+        assert isinstance(first_deadline, datetime)
+        self.assertGreater(deadline, first_deadline)
+
     def test_the_expected_return_date_counts_from_the_pickup_day(self):
         order = self.make_quotable_order()
         pickup = date.today() + timedelta(days=21)

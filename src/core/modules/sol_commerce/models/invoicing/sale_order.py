@@ -347,8 +347,10 @@ class SaleOrder(models.Model, SaleOrderBase):
     def _create_collection_invoice(self, request, amount):
         """Invoice a verified payment, deducting all installments when the balance is settled."""
         self.ensure_one()
+        # The salesperson is told the payment is verified; Odoo would also tell them a draft invoice was assigned to them.
+        order = self.with_context(mail_auto_subscribe_no_notify=True)
         closing = request.kind == "balance" and self.currency_id.compare_amounts(amount, request.remaining_amount) >= 0
-        invoices = self._draft_final_invoice() if closing else self._draft_installment_invoice(amount)
+        invoices = order._draft_final_invoice() if closing else order._draft_installment_invoice(amount)
         invoices.with_context(**{AUTO_POST_CONTEXT: True}).write(
             {
                 "invoice_kind": "advance" if request.kind == "advance" else "final",

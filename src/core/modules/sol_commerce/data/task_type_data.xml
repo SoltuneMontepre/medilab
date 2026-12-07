@@ -35,6 +35,33 @@
         <field name="action">follow_up</field>
         <field name="route">person</field>
     </record>
+    <record id="task_type_quotation_revision" model="medilab.task.type">
+        <field name="code">quotation_revision</field>
+        <field name="name">Quotation revision</field>
+        <field name="trigger">quotation_declined</field>
+        <field name="document_model">sale.order</field>
+        <field name="action">revise</field>
+        <field name="route">person</field>
+        <field name="deadline_hours">24</field>
+    </record>
+    <record id="task_type_order_confirmation" model="medilab.task.type">
+        <field name="code">order_confirmation</field>
+        <field name="name">Order confirmation</field>
+        <field name="trigger">quotation_accepted</field>
+        <field name="document_model">sale.order</field>
+        <field name="action">confirm_order</field>
+        <field name="route">person</field>
+        <field name="deadline_hours">24</field>
+    </record>
+    <record id="task_type_collection_start" model="medilab.task.type">
+        <field name="code">collection_start</field>
+        <field name="name">Sample collection start</field>
+        <field name="trigger">order_confirmed</field>
+        <field name="document_model">sale.order</field>
+        <field name="action">start_collection</field>
+        <field name="route">person</field>
+        <field name="deadline_hours">24</field>
+    </record>
     <record id="task_type_invoice_posting" model="medilab.task.type">
         <field name="code">invoice_posting</field>
         <field name="name">Invoice posting</field>
