@@ -18,6 +18,7 @@ from odoo.addons.sol_laboratory.constants.notifications import (
     EVENT_TEST_REPORT_PICKUP,
     EVENT_TEST_REPORT_PICKUP_EXPECTED,
     EVENT_TEST_REPORT_TO_DELIVER,
+    EVENT_TEST_REPORT_TO_POST,
 )
 from odoo.addons.sol_laboratory.constants.settings import PICKUP_REMINDER_HOURS
 from odoo.addons.sol_laboratory.constants.tasks import (
@@ -340,8 +341,23 @@ class TestReportSending(models.Model, TestReportSendingBase):
             lines.append(env._("Postal address: %s", self.delivery_note))
             return "\n".join(lines)
 
-        self.env[MODEL_TASK]._create_for_event(
+        tasks = self.env[MODEL_TASK]._create_for_event(
             REPORT_POST_TRIGGER, document=self, note=in_every_language(self.env, note)
+        )
+        people = self.env[MODEL_PERSON]
+        for task in tasks:
+            people |= task.assignee_id or self._role_holders(task.type_id)
+        self.env[MODEL_MAIL_MESSAGE].raise_event(
+            EVENT_TEST_REPORT_TO_POST,
+            self.sudo(),
+            f"test_report:{self.id}:to_post",
+            lambda env: env._(
+                "Report %(report)s of %(customer)s is ready to post.",
+                report=self.code,
+                customer=self.request_id.customer_id.name,
+            ),
+            subject=self.code,
+            partners=people.user_id.partner_id,
         )
 
     def _notify_pickup(self, reminder=False):

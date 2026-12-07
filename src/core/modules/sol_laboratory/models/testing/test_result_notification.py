@@ -3,8 +3,12 @@ from typing import TYPE_CHECKING
 from odoo import models
 
 from odoo.addons.sol_laboratory.constants.approvals import STATE_NONE, STATE_REQUESTED
-from odoo.addons.sol_laboratory.constants.models import MODEL_MAIL_MESSAGE, MODEL_TEST_RESULT
-from odoo.addons.sol_laboratory.constants.notifications import EVENT_TEST_RESULT_SENT
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_MAIL_MESSAGE,
+    MODEL_MAIL_MESSAGE_SUBTYPE,
+    MODEL_TEST_RESULT,
+)
+from odoo.addons.sol_laboratory.constants.notifications import EVENT_TEST_RESULT_REJECTED, EVENT_TEST_RESULT_SENT
 from odoo.addons.sol_laboratory.models.sample_collection.subcontract_dispatch import SENT_STATUSES
 
 if TYPE_CHECKING:
@@ -45,16 +49,22 @@ class TestResultNotification(models.Model, TestResultNotificationBase):
         self.ensure_one()
         result = self.sudo()
 
-        def subject(env):
+        def reference(env):
             return result.with_context(lang=env.lang)._email_reference()
 
         if kind == "rejected":
             given = reason if reason is not None else result._approval_rejection_reason()
+            event = self.env[MODEL_MAIL_MESSAGE_SUBTYPE]._event(EVENT_TEST_RESULT_REJECTED)
+
+            def rejected_subject(env):
+                title = event.with_env(env).name if event else env._("Test result rejected")
+                return f"{title} – {reference(env)}"
+
             return (
-                lambda env: env._("Result %(result)s was rejected: %(reason)s", result=subject(env), reason=given),
-                subject,
+                lambda env: env._("Result %(result)s was rejected: %(reason)s", result=reference(env), reason=given),
+                rejected_subject,
             )
-        return lambda env: env._("Result %s was sent for approval.", subject(env)), subject
+        return lambda env: env._("Result %s was sent for approval.", reference(env)), reference
 
     def _portal_notice_url(self):
         """A notice about a result, such as its rejection, opens the page of the latest dispatch its test was sent in, in

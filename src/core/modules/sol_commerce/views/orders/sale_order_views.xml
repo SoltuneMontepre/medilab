@@ -595,12 +595,12 @@
             <xpath expr="//field[@name='order_line']/kanban/control/create[@name='add_note_control']" position="replace" />
             <xpath expr="//field[@name='order_line']/kanban/control/button[@name='action_add_from_catalog']" position="replace" />
             <xpath expr="//div[@name='so_button_below_order_lines']/widget[@name='combo_menu']" position="replace" />
-            <!-- Discounts are given before the quotation is sent, by whoever may change the order. -->
+            <!-- Discounts are given before the quotation is sent, once the order is saved, by whoever may change it. -->
             <xpath expr="//div[@name='so_button_below_order_lines']/button[@name='action_open_discount_wizard'][not(@disabled)]" position="attributes">
-                <attribute name="invisible">locked or state != 'draft' or not order_can_edit</attribute>
+                <attribute name="invisible">not id or locked or state != 'draft' or not order_can_edit</attribute>
             </xpath>
             <xpath expr="//div[@name='so_button_below_order_lines']/widget[@name='discount_menu']" position="attributes">
-                <attribute name="invisible">locked or state != 'draft' or not order_can_edit</attribute>
+                <attribute name="invisible">not id or locked or state != 'draft' or not order_can_edit</attribute>
             </xpath>
             <!-- Prices are whole đồng and lines are counted in whole units; package parts carry neither their own price,
                  quantity nor drag handle. -->

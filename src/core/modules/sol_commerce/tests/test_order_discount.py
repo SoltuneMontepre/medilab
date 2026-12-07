@@ -57,7 +57,7 @@ class TestOrderDiscount(OrderCase):
         button = buttons[0]
         assert isinstance(button, etree._Element)
 
-        self.assertEqual(button.get("invisible"), "locked or state != 'draft' or not order_can_edit")
+        self.assertEqual(button.get("invisible"), "not id or locked or state != 'draft' or not order_can_edit")
 
     def test_a_salesperson_gives_a_line_a_discount(self):
         order = self.make_quotable_order()

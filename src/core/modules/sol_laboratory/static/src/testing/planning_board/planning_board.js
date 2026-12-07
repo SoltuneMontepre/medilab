@@ -47,6 +47,8 @@ export class PlanningBoard extends Component {
   setup() {
     this.orm = useService("orm");
     this.action = useService("action");
+    this.alive = true;
+    this.reloadOnClose = (closeParams) => (!closeParams?.noReload && this.alive ? this.load() : undefined);
     this.state = proxy({
       data: null,
       departmentId: false,
@@ -74,33 +76,31 @@ export class PlanningBoard extends Component {
       document.addEventListener("keydown", this.onKeydown);
     });
     onWillUnmount(() => {
+      this.alive = false;
       clearInterval(this.refresh);
       document.removeEventListener("keydown", this.onKeydown);
     });
   }
 
   async load() {
+    if (!this.alive) {
+      return;
+    }
     const today = DateTime.local().startOf("day");
     const data = await this.orm.call(PLANNING_MODEL, "get_planning_data", [], {
       department_id: this.state.departmentId,
       start: today.plus({ days: this.state.offset }).toISODate(),
       days: RANGE_DAYS[this.state.range],
     });
+    if (!this.alive) {
+      return;
+    }
     if (!data.allowed) {
       await this.action.doAction(FALLBACK_ACTION, { stackPosition: "replaceCurrentAction" });
       return;
     }
     for (const item of [...data.bookings, ...data.others, ...data.queue, ...data.unrouted]) {
-      item.startAt = parse(item.start);
-      item.endAt = parse(item.end);
-      item.dueAt = parse(item.due);
-      // A measurement past its end holds the machine only when its tester or head asked for it: until the end they
-      // gave, or open-ended when they gave none. Otherwise the machine is free at the end of its slot.
-      const estimated = parse(item.estimated_end);
-      // A measurement finished early frees its machine from when it finished.
-      item.finishedAt = parse(item.finished);
-      const freed = item.finishedAt && item.finishedAt < item.endAt ? item.finishedAt : item.endAt;
-      item.holdAt = item.holds ? (estimated && estimated > item.endAt ? estimated : OPEN_END) : freed;
+      this._hydrateItem(item);
     }
     for (const item of data.queue) {
       item.previousAt = parse(item.previous_start);
@@ -113,6 +113,19 @@ export class PlanningBoard extends Component {
     }
     this.state.departmentId = data.department.id;
     this.state.data = data;
+  }
+
+  _hydrateItem(item) {
+    item.startAt = parse(item.start);
+    item.endAt = parse(item.end);
+    item.dueAt = parse(item.due);
+    // A measurement past its end holds the machine only when its tester or head asked for it: until the end they
+    // gave, or open-ended when they gave none. Otherwise the machine is free at the end of its slot.
+    const estimated = parse(item.estimated_end);
+    // A measurement finished early frees its machine from when it finished.
+    item.finishedAt = parse(item.finished);
+    const freed = item.finishedAt && item.finishedAt < item.endAt ? item.finishedAt : item.endAt;
+    item.holdAt = item.holds ? (estimated && estimated > item.endAt ? estimated : OPEN_END) : freed;
   }
 
   get data() {
@@ -793,7 +806,7 @@ export class PlanningBoard extends Component {
 
   async book(bookingId, slot = {}) {
     const action = await this.orm.call(PLANNING_MODEL, "action_book_slot", [bookingId], slot);
-    await this.action.doAction(action, { onClose: () => this.load() });
+    await this.action.doAction(action, { onClose: this.reloadOnClose });
   }
 
   // The server checks the slot again and moves every booking of the run, or none.
@@ -808,16 +821,23 @@ export class PlanningBoard extends Component {
   async wayOut(test, way) {
     const action = await this.orm.call(PLANNING_MODEL, "action_way_out", [test.id, way]);
     if (action) {
-      await this.action.doAction(action, { onClose: () => this.load() });
+      await this.action.doAction(action, { onClose: this.reloadOnClose });
     } else {
       await this.load();
+    }
+  }
+
+  async planOvertime(personId = null) {
+    const action = await this.orm.call(PLANNING_MODEL, "action_plan_overtime", personId ? [personId] : []);
+    if (action) {
+      await this.action.doAction(action, { onClose: () => this.load() });
     }
   }
 
   async approve(bookingId, method = "action_approve") {
     const action = await this.orm.call(BOOKING_MODEL, method, [[bookingId]]);
     if (action && action.type) {
-      await this.action.doAction(action, { onClose: () => this.load() });
+      await this.action.doAction(action, { onClose: this.reloadOnClose });
     } else {
       await this.load();
     }
@@ -830,7 +850,7 @@ export class PlanningBoard extends Component {
 
   async preempt(bookingId) {
     const action = await this.orm.call(BOOKING_MODEL, "action_preempt", [[bookingId]]);
-    await this.action.doAction(action, { onClose: () => this.load() });
+    await this.action.doAction(action, { onClose: this.reloadOnClose });
   }
 
   stamp(value) {
@@ -864,7 +884,7 @@ export class PlanningBoard extends Component {
 
   async routeTest(test) {
     const action = await this.orm.call(PLANNING_MODEL, "action_route_test", [test.id]);
-    await this.action.doAction(action, { onClose: () => this.load() });
+    await this.action.doAction(action, { onClose: this.reloadOnClose });
   }
 
   async decideRequest(request, approve) {
@@ -873,7 +893,7 @@ export class PlanningBoard extends Component {
   }
 
   async openRecord(model, id) {
-    await this.action.doAction({ type: "ir.actions.act_window", res_model: model, res_id: id, views: [[false, "form"]] }, { onClose: () => this.load() });
+    await this.action.doAction({ type: "ir.actions.act_window", res_model: model, res_id: id, views: [[false, "form"]] }, { onClose: this.reloadOnClose });
   }
 
   // Details

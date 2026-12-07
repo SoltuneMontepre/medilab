@@ -60,7 +60,7 @@ class TaskQueueNotice(models.Model, TaskQueueNoticeBase):
         if self.department_id:
             people = people.search([("department_id", "=", self.department_id.id)])
         elif self.type_id.route == "role":
-            people = self.type_id.role_id.person_ids
+            people = self.role_id.person_ids
         elif self.type_id.route == "administrator":
             people = self.env.ref(ADMINISTRATOR_ROLE).sudo().person_ids
         return people.filtered(lambda person: person.active and bool(person.user_id))

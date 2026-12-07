@@ -15,6 +15,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_CODE_MIXIN,
     MODEL_DEPARTMENT,
     MODEL_EXPECTED_SAMPLING,
+    MODEL_HANDOVER_RECORD,
     MODEL_IR_ATTACHMENT,
     MODEL_LOCATION,
     MODEL_LOCK_MIXIN,
@@ -521,23 +522,30 @@ class Sample(models.Model, SampleBase):
             self._record_receipt()
         elif condition == "insufficient":
             self._tell_department_heads()
+            self.request_id._close_counter_reception_if_done()
         elif condition == "unusable":
             self.sudo().test_ids._cancel()
+            self.request_id._close_counter_reception_if_done()
 
     def _record_receipt(self):
         """Record who received the samples and when, the first time they arrive in good condition; their requests and
         testing work follow."""
+        receiver = self._current_person()
         unreceived = self.filtered(lambda sample: not sample.received_at)
         if unreceived:
-            unreceived._write_receipt(
-                {"received_at": fields.Datetime.now(), "received_by_id": self._current_person().id}
-            )
-        # Receiving the sample is the permission that matters; its request follows with full rights.
+            unreceived._write_receipt({"received_at": fields.Datetime.now(), "received_by_id": receiver.id})
+        # Counter-received samples without a signed handover record get a pre-filled draft record automatically.
         for request in self.request_id.sudo():
+            unsigned = self.sudo().filtered(
+                lambda sample, req=request: sample.request_id == req and not sample._signed_handover_lines()
+            )
+            if unsigned:
+                self.env[MODEL_HANDOVER_RECORD].sudo()._ensure_counter_handover(request, unsigned, receiver=receiver)
             if "sample_received" in request._next_statuses():
                 request._set_status("sample_received")
         self.request_id._commit_on_receipt()
         self.request_id._finish_collections()
+        self.request_id._close_counter_reception_if_done()
 
     def _check_arrival(self, count, packaging_type):
         """Refuse a receipt without the number of physical samples that arrived or what they came in."""

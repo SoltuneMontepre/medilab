@@ -1016,6 +1016,12 @@ msgstr "%s đang giữ máy."
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test.py:0
+msgid "%s is already in an active dispatch."
+msgstr "%s đã nằm trong một phiếu gửi thầu phụ đang hoạt động."
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/system/user_link.py:0
 msgid "%s is already linked to a person."
 msgstr "%s đã được gắn với một nhân sự."
@@ -1163,6 +1169,12 @@ msgstr "%s không còn bị khóa; bạn có thể chỉnh sửa."
 #: code:addons/sol_laboratory/models/tasks/task.py:0
 msgid "%s is not open."
 msgstr "%s không còn mở."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test.py:0
+msgid "%s is not outsourced to a subcontractor."
+msgstr "%s chưa được gửi thầu phụ."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -2001,6 +2013,11 @@ msgstr "Yêu cầu thay đổi bạn tạo đã bị từ chối"
 msgid "A completed or cancelled sample's folders are read-only."
 msgstr ""
 "Thư mục của mẫu đã hoàn thành hoặc đã hủy chỉ được đọc, không thay đổi."
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_test_request_counter_reception
+msgid "A confirmed test request awaits sample drop-off at the laboratory"
+msgstr "Yêu cầu thử nghiệm đã xác nhận đang chờ nhận mẫu tại phòng thí nghiệm"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -2842,6 +2859,11 @@ msgstr "Phiếu kết quả được gửi email cho người nhận"
 #: model:mail.message.subtype,description:sol_laboratory.event_test_report_to_deliver
 msgid "A test report is issued and its delivery waits for you to start it"
 msgstr "Phiếu kết quả đã phát hành và chờ bạn bắt đầu giao"
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_test_report_to_post
+msgid "A test report is queued for postal delivery"
+msgstr "Phiếu kết quả đang chờ gửi qua bưu điện"
 
 #. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_test_report_version_unique
@@ -5220,6 +5242,7 @@ msgstr "Có thể xác nhận mẫu đã về"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_confirm_collection_arrival
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__can_confirm_collection_arrival
 msgid "Can Confirm Collection Arrival"
 msgstr "Có Thể Xác Nhận Mẫu Đã Về"
 
@@ -5261,6 +5284,7 @@ msgstr "Có thể nhập kết quả"
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__can_fail_collection
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_fail_collection
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__can_fail_collection
 msgid "Can Fail Collection"
 msgstr "Có Thể Ghi Nhận Lấy Mẫu Thất Bại"
 
@@ -5286,8 +5310,9 @@ msgid "Can Open Collection Tasks"
 msgstr "Có Thể Mở Nhiệm Vụ Lấy Mẫu"
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__can_open_trip_record
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_open_trip_record
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__can_open_trip_record
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__can_open_trip_record
 msgid "Can Open Trip Record"
 msgstr "Có Thể Mở Biên Bản Của Chuyến Lấy Mẫu"
 
@@ -5368,6 +5393,7 @@ msgstr "Được bắt đầu"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_start_collection
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__can_start_collection
 msgid "Can Start Collection"
 msgstr "Có Thể Bắt Đầu Đi Lấy Mẫu"
 
@@ -5571,6 +5597,17 @@ msgstr "Do tôi vận chuyển"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_form
 msgid "Carrier"
 msgstr "Vận chuyển"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_task.py:0
+msgid "Carry dispatch %(code)s to %(subcontractor)s"
+msgstr "Mang phiếu gửi %(code)s tới %(subcontractor)s"
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_subcontract_dispatch
+msgid "Carry subcontract dispatch"
+msgstr "Mang phiếu gửi thầu phụ"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__category_id
@@ -6227,10 +6264,11 @@ msgstr "Lịch Hẹn Lấy Mẫu"
 #. odoo-javascript
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task_collection_failure.py:0
-#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
 #: model:ir.model,name:sol_laboratory.model_medilab_collection_failure
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
 msgid "Collection Failed"
 msgstr "Lấy mẫu thất bại"
 
@@ -6723,6 +6761,11 @@ msgstr "Tính là"
 #: model:ir.model.fields,help:sol_laboratory.field_medilab_subcontractor__message_bounce
 msgid "Counter of the number of bounced emails for this contact"
 msgstr "Số email gửi đến liên hệ này bị trả lại"
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_test_request_counter_reception
+msgid "Counter reception expected"
+msgstr "Chờ nhận mẫu tại phòng thí nghiệm"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__country_id
@@ -10984,7 +11027,6 @@ msgstr "Thời điểm bàn giao"
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: code:addons/sol_laboratory/models/testing/report_template.py:0
-#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
 #: model:ir.actions.report,name:sol_laboratory.action_report_handover_record
 #: model:ir.model,name:sol_laboratory.model_medilab_handover_record
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__record_id
@@ -10992,6 +11034,8 @@ msgstr "Thời điểm bàn giao"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
 msgid "Handover Record"
 msgstr "Biên Bản Giao Nhận Mẫu"
 
@@ -14201,6 +14245,12 @@ msgid "Negative Results"
 msgstr "Cho phép kết quả âm"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "New Dispatch"
+msgstr "Phiếu gửi mới"
+
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__ends_at
 msgid "New End"
 msgstr "Kết Thúc Mới"
@@ -15670,9 +15720,14 @@ msgstr "Chỉ nội dung đang chờ mới có thể thất bại."
 
 #. module: sol_laboratory
 #: model:ir.model.fields,help:sol_laboratory.field_res_config_settings__sample_delivery_role_id
-msgid "Only people holding this role can carry a dispatch to a subcontractor."
+msgid ""
+"Only people holding this role can carry a dispatch to a subcontractor. Carry "
+"and sample reception tasks go to this role unless the administrator routed "
+"their task type elsewhere."
 msgstr ""
-"Chỉ người giữ vai trò này mới được mang phiếu gửi thầu phụ đến thầu phụ."
+"Chỉ người giữ vai trò này mới được mang phiếu gửi thầu phụ đến thầu phụ. "
+"Nhiệm vụ mang phiếu gửi và nhận mẫu giao cho vai trò này, trừ khi quản trị viên "
+"đã đổi nơi nhận của loại nhiệm vụ."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -20826,6 +20881,13 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
+#, python-format
+msgid "Report %(report)s of %(customer)s is ready to post."
+msgstr "Phiếu kết quả %(report)s của %(customer)s đã sẵn sàng gửi bưu điện."
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_delivery_start.py:0
 msgid "Report %s is e-mailed to its recipient and marked sent."
 msgstr "Phiếu %s đã được gửi email cho người nhận và đánh dấu đã gửi."
@@ -20977,6 +21039,11 @@ msgstr "Mẫu phiếu kết quả chỉ được chỉnh sửa trực tuyến."
 #: model:mail.message.subtype,name:sol_laboratory.event_test_report_to_deliver
 msgid "Report to deliver"
 msgstr "Phiếu cần giao"
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_test_report_to_post
+msgid "Report to post"
+msgstr "Phiếu kết quả cần gửi bưu điện"
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__status__reported
@@ -21367,13 +21434,6 @@ msgid "Retired"
 msgstr "Ngừng sử dụng"
 
 #. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-msgid "Retract"
-msgstr "Rút lại"
-
-#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_item_form
@@ -21518,6 +21578,7 @@ msgstr "Rủi ro"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_folder_member__role
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__role_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role_grant__role_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__role_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_type__role_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.verify_page
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_signature_list
@@ -21994,6 +22055,11 @@ msgid "Sample insufficient"
 msgstr "Mẫu không đủ lượng"
 
 #. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_sample_reception
+msgid "Sample reception"
+msgstr "Tiếp nhận mẫu"
+
+#. module: sol_laboratory
 #: model:medilab.task.type,name:sol_laboratory.task_type_sample_retention
 msgid "Sample retention"
 msgstr "Lưu mẫu"
@@ -22085,10 +22151,11 @@ msgstr "Mẫu"
 #. odoo-javascript
 #. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task_collection_trip.py:0
-#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
 #: model:ir.model,name:sol_laboratory.model_medilab_sample_arrival
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+#: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_drawer.xml:0
 msgid "Samples Arrived"
 msgstr "Mẫu đã về đến đơn vị"
 
@@ -23073,9 +23140,10 @@ msgstr "Bắt đầu"
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/tasks/task_workspace.py:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+#: code:addons/sol_laboratory/models/tasks/task_workspace.py:0
 msgid "Start Collection"
 msgstr "Bắt đầu đi lấy mẫu"
 
@@ -23306,6 +23374,7 @@ msgstr "Phiếu Gửi Thầu Phụ"
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_subcontract_dispatch
 #: model:ir.ui.menu,name:sol_laboratory.menu_subcontract_dispatch
+#: model:ir.ui.menu,name:sol_laboratory.menu_task_subcontract_dispatch
 msgid "Subcontract Dispatches"
 msgstr "Phiếu Gửi Thầu Phụ"
 
@@ -23797,6 +23866,17 @@ msgid ""
 msgstr "Yêu cầu thử nghiệm %(code)s cần ít nhất một mẫu trước khi xác nhận."
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_collection.py:0
+#, python-format
+msgid "Test request %(code)s of %(customer)s awaits counter sample reception."
+msgstr ""
+"Yêu cầu thử nghiệm %(code)s của %(customer)s đang chờ tiếp nhận mẫu tại "
+"phòng thí nghiệm."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_notification.py:0
 #: model:mail.message.subtype,name:sol_laboratory.event_test_result_rejected
 msgid "Test result rejected"
 msgstr "Kết quả thử nghiệm bị từ chối"
@@ -27804,7 +27884,10 @@ msgid "Windows"
 msgstr "Windows"
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_check.py:0
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_audit_entry__action__withdraw
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
 msgid "Withdraw"
 msgstr "Rút Lại"
 
@@ -28149,6 +28232,13 @@ msgstr "Bạn không được tạo nhiệm vụ."
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_mobile.py:0
 msgid "You may not have handover record %s signed."
 msgstr "Bạn không được cho ký biên bản giao nhận mẫu %s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
+msgid "You may not record planned OverTime."
+msgstr "Bạn không có quyền lập kế hoạch tăng ca."
+
 
 #. module: sol_laboratory
 #. odoo-python

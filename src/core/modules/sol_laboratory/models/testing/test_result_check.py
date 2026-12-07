@@ -134,7 +134,7 @@ class TestResultCheck(models.Model, TestResultCheckBase):
         self._approval_check_withdraw()
         effect = self.env._("Retracting withdraws your signature, returns the result to draft and reopens testing.")
         return self.env[MODEL_WORKFLOW_CONFIRMATION]._open(
-            self.env._("Retract"),
+            self.env._("Withdraw"),
             f"{self._review_measurement()}\n\n{effect}",
             result_id=persisted_id(self),
             warning=self.check_warning,

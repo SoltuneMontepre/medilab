@@ -92,7 +92,7 @@
                     <button
                         name="action_withdraw"
                         type="object"
-                        string="Retract"
+                        string="Withdraw"
                         class="btn-secondary"
                         context="{'review_retraction': True}"
                         invisible="not approval_can_withdraw or status != 'requested'"
