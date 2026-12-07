@@ -12,11 +12,13 @@ import { styles as shared } from "../../styles";
 import { colors, radius, space } from "../../theme";
 import { ActionProblem } from "../connection/ActionProblem";
 import { LoadNotice } from "../connection/LoadNotice";
-import { ActionBar } from "../shared/ActionBar";
+import { handoverRecordPath, sampleAtSitePath } from "../documents/documentPath";
+import { ActionBar, type BarAction } from "../shared/ActionBar";
 import { BottomSheet } from "../shared/BottomSheet";
 import { Button } from "../shared/Button";
 import { Facts } from "../shared/Facts";
 import { Icon } from "../shared/Icon";
+import { LinkRow } from "../shared/LinkRow";
 import { RecordHead } from "../shared/RecordHead";
 import { Screen } from "../shared/Screen";
 import { Sheet } from "../shared/Sheet";
@@ -129,6 +131,16 @@ export function HandoverRecordScreen() {
     });
   }
 
+  // The correction is a draft of its own, which the customer reads and signs as the first.
+  function correct() {
+    void run(async () => {
+      const draft = await call<HandoverRecord>(`/handover-records/${encodeURIComponent(id)}/correct`, { method: "POST" });
+      if (draft) {
+        router.push(handoverRecordPath(draft.id));
+      }
+    });
+  }
+
   async function confirm() {
     if (!shown) {
       return;
@@ -142,29 +154,36 @@ export function HandoverRecordScreen() {
   const record = load.state === "ready" ? load.value : null;
   const waiting = kept.state === "ready" && !signed ? kept.value : null;
   const offersSigning = step === "reading" && !!record?.can_sign && !waiting;
+  const actions: BarAction[] = [];
+  if (offersSigning) {
+    actions.push({
+      key: "sign",
+      label: t("handover.sign"),
+      tone: "primary",
+      icon: "draw-pen",
+      testID: "handover-sign",
+      disabled: !readToEnd || !shown,
+      onPress: startSigning,
+    });
+  }
+  if (step === "reading" && record?.can_correct) {
+    actions.push({
+      key: "correct",
+      label: t("handover.correct"),
+      tone: "primary",
+      icon: "pencil-outline",
+      testID: "handover-correct",
+      disabled: busy,
+      onPress: correct,
+    });
+  }
   return (
     <Screen
       title={record?.code ?? t("handover.title")}
       scrollEnabled={step !== "signing"}
       footer={
         record && (
-          <ActionBar
-            actions={
-              offersSigning
-                ? [
-                    {
-                      key: "sign",
-                      label: t("handover.sign"),
-                      tone: "primary",
-                      icon: "draw-pen",
-                      testID: "handover-sign",
-                      disabled: !readToEnd || !shown,
-                      onPress: startSigning,
-                    },
-                  ]
-                : []
-            }
-          >
+          <ActionBar actions={actions}>
             <ActionProblem problem={problem?.load ?? null} gone={t("handover.gone")} onRetry={() => problem?.retry()} />
           </ActionBar>
         )
@@ -296,6 +315,7 @@ const Details = memo(function Details({ record }: Readonly<{ record: HandoverRec
             ["handover.handedOverBy", record.handed_over_by],
             ["handover.handedOverAt", formatMoment(record.handed_over_at, language)],
             ["handover.receivedBy", record.received_by],
+            ["handover.corrects", record.corrected_record?.code ?? ""],
             ["handover.signedAt", record.signed_at ? formatMoment(record.signed_at, language) : ""],
             ["handover.signedDevice", record.signed_device],
           ]}
@@ -304,6 +324,14 @@ const Details = memo(function Details({ record }: Readonly<{ record: HandoverRec
       <Sheet title={t("handover.samples")}>
         {record.samples.map((sample, index) => (
           <View key={sample.code} style={[styles.sample, index > 0 && styles.divided]}>
+            {record.can_record && !!record.corrected_record && (
+              <LinkRow
+                icon="test-tube"
+                label={t("task.recordAtSite", { code: sample.code })}
+                testID={`handover-sample-${sample.sample_id}`}
+                onPress={() => router.push(sampleAtSitePath(record.id, { id: sample.sample_id, code: sample.code }))}
+              />
+            )}
             <Text style={shared.label}>{[sample.code, sample.customer_sample_name].filter(Boolean).join(" – ")}</Text>
             <Text style={shared.text}>{[sample.sample_type, sample.physical_state, sample.packaging_type, sample.condition].filter(Boolean).join(" · ")}</Text>
             <Text style={shared.detail}>

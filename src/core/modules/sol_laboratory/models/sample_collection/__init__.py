@@ -3,6 +3,7 @@ from . import (
     department_handover,
     expected_sampling,
     handover_record,
+    handover_record_correction,
     handover_record_document,
     handover_record_mobile,
     handover_record_preview,

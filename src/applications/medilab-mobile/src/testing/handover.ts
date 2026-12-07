@@ -33,6 +33,8 @@ export function draftRecord(values: Partial<HandoverRecord> = {}): HandoverRecor
     ],
     can_record: true,
     can_sign: true,
+    corrected_record: null,
+    can_correct: false,
     ...values,
   };
 }

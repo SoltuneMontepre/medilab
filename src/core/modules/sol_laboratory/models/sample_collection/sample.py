@@ -200,7 +200,8 @@ class Sample(models.Model, SampleBase):
             copy=False,
             ondelete="restrict",
         )
-        # True when the sample can be asked for again: insufficient on arrival, or its subcontract delivery failed.
+        # True when the current user may ask for the sample again: they head a department that tests it, and it is
+        # insufficient on arrival or its subcontract delivery failed.
         can_collect_again = fields.Boolean(compute="_compute_can_collect_again")
         # Last day the sample is kept: the report date plus the sample type's retention days.
         retained_until = fields.Date(readonly=True, copy=False)
@@ -258,9 +259,12 @@ class Sample(models.Model, SampleBase):
             sample.expected_sample_count = sample.expected_sampling_ids._expected_count()
 
     @api.depends("status", "recollection_requested_at", "test_ids.status", "test_ids.dispatch_ids.status")
+    @api.depends_context("uid")
     def _compute_can_collect_again(self):
         for sample in self:
-            sample.can_collect_again = sample._collectable_again()
+            sample.can_collect_again = (
+                sample._collectable_again() and sample._heads_testing_department() and sample._has_permission("edit")
+            )
 
     @api.depends("request_id.status")
     def _compute_receipt_notice(self):
@@ -611,8 +615,7 @@ class Sample(models.Model, SampleBase):
                         sample.code,
                     )
                 )
-            # The head of a department is its manager.
-            if not self.env.su and self.env.user not in sample.sudo()._test_departments().manager_id.user_id:
+            if not sample._heads_testing_department():
                 raise UserError(
                     self.env._(
                         "Only the head of a department that tests %s asks for it to be collected again.", sample.code
@@ -638,6 +641,11 @@ class Sample(models.Model, SampleBase):
                     "note": sample.request_id.customer_id.partner_id._display_address(),
                 }
             )
+
+    def _heads_testing_department(self):
+        """True when the current user heads a department that tests the sample: a department's head is its manager."""
+        self.ensure_one()
+        return self.env.su or self.env.user in self.sudo()._test_departments().manager_id.user_id
 
     def _collectable_again(self):
         """True when the sample is on hold after arriving insufficient, or received with a failed subcontract delivery

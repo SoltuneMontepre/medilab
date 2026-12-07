@@ -313,6 +313,81 @@ describe("WF-02 Sample reception and handover", () => {
     });
   });
 
+  it("TC-WF02-E10 corrects on the phone a signed handover record of a trip not yet arrived, and the arrival receives what the correction holds", () => {
+    orderCollectionTask().then(({ request, task }) => {
+      callAs(STAFF, "medilab.task", "action_claim", [[task.id]]);
+      callAs(STAFF, "medilab.task", "action_start", [[task.id]]);
+      signedInPhone(STAFF).then((key) => {
+        // Records every sample of the trip at the site in the physical state and number of bottles given, and has the
+        // customer sign.
+        const recordAndSign = (recordId, state, count) => {
+          refAs(STAFF, BOTTLE).then(({ id: bottle }) => {
+            for (const each of request.samples) {
+              onPhone(key, "PUT", `/handover-records/${recordId}/samples/${each.id}`, {
+                physical_state: state,
+                actual_count: count,
+                packaging_type_id: bottle,
+                condition: "good",
+              })
+                .its("status")
+                .should("eq", 200);
+            }
+          });
+          onPhone(key, "GET", `/handover-records/${recordId}/preview`).then(({ body: preview }) =>
+            onPhone(key, "POST", `/handover-records/${recordId}/sign`, { signature: PNG, confirmed: true, preview_token: preview.token })
+              .its("body.status")
+              .should("eq", "signed"),
+          );
+        };
+        confirmSigningOnPhone(key);
+        onPhone(key, "GET", `/tasks/${task.id}`).then(({ body: started }) => {
+          const recordId = started.handover_record_id;
+          step("The customer signs the handover record, which wrongly records the samples as solid");
+          recordAndSign(recordId, "solid", 1);
+
+          step("Staff correct the signed record on the phone, record the samples again and the customer signs the correction");
+          onPhone(key, "GET", `/handover-records/${recordId}`).its("body.can_correct").should("eq", true);
+          onPhone(key, "POST", `/handover-records/${recordId}/correct`).then(({ status, body: correction }) => {
+            expect(status).to.eq(200);
+            expect(correction.status).to.eq("draft");
+            expect(correction.corrected_record.id).to.eq(recordId);
+            expect(correction.samples.map((line) => [line.physical_state_code, line.actual_count, line.packaging_type])).to.deep.equal(
+              request.samples.map(() => ["solid", 1, "Bottle"]),
+            );
+            recordAndSign(correction.id, "liquid", 2);
+
+            step("The web shows the signed correction naming the record it corrects, which stays signed and unchanged");
+            cy.signInAs("sample_delivery_staff");
+            openMenu(MENU.laboratory, MENU.samples, MENU.handoverRecords);
+            openRow(correction.code);
+            cy.get(".o_field_widget[name=status] .o_arrow_button_current").should("contain", "Signed");
+            cy.get(".o_field_widget[name=corrected_record_id]").should("contain", correction.corrected_record.code);
+            cy.get(".o_field_widget[name=corrected_record_id] a").click();
+            cy.get(".o_field_widget[name=correction_id]").should("contain", correction.code);
+            cy.get(".o_field_widget[name=status] .o_arrow_button_current").should("contain", "Signed");
+            cy.readRecord({ model: "medilab.handover.record", id: recordId }, ["sample_ids"]).then(({ sample_ids }) =>
+              callAs(STAFF, "medilab.handover.record.sample", "read", [sample_ids, ["physical_state"]]).should((lines) =>
+                expect(lines.map((line) => line.physical_state)).to.deep.equal(request.samples.map(() => "solid")),
+              ),
+            );
+            cy.get(".o_statusbar_buttons button[name=action_correct]").should("not.exist");
+
+            step("Back at the laboratory, the arrival receives the samples as the correction records them");
+            onPhone(key, "POST", `/tasks/${task.id}/samples-arrived`, { storage_location: "Tủ lạnh 2" }).its("status").should("eq", 200);
+            for (const each of request.samples) {
+              cy.readRecord(each, ["status", "physical_state", "received_count"]).should("include", {
+                status: "received",
+                physical_state: "liquid",
+                received_count: 2,
+              });
+            }
+            onPhone(key, "GET", `/handover-records/${correction.id}`).its("body.can_correct").should("eq", false);
+          });
+        });
+      });
+    });
+  });
+
   it("TC-F16-01 shows a planned collection task on the staff's schedule and to-do list, and reminds them before it starts", () => {
     staffRequest().then((request) => {
       // Inside the default reminder lead of 15 minutes.

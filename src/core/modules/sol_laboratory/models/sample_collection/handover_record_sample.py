@@ -93,9 +93,15 @@ class HandoverRecordSample(models.Model, HandoverRecordSampleBase):
             line.expected_sampling = line.sample_id.sudo().expected_sampling_ids._describe()
 
     def _handed_over_before(self):
-        """Physical samples of the line's sample that records signed before the line's record handed over."""
+        """Physical samples of the line's sample that records signed before the line's record handed over. A record the
+        line's record corrects handed over nothing more: the correction replaces it."""
         self.ensure_one()
-        earlier = self.sample_id.sudo()._signed_handover_lines().filtered(lambda other: other._signed_before(self))
+        corrected = self.record_id._corrected_records()
+        earlier = (
+            self.sample_id.sudo()
+            ._signed_handover_lines()
+            .filtered(lambda other: other._signed_before(self) and other.record_id not in corrected)
+        )
         return sum(earlier.mapped("actual_count"))
 
     def _signed_before(self, line):
@@ -139,3 +145,15 @@ class HandoverRecordSample(models.Model, HandoverRecordSampleBase):
     def _check_draft(self, records):
         if any(record.status == "signed" for record in records):
             raise UserError(self.env._("Samples on a signed handover record cannot be changed."))
+
+    def _not_replaced(self):
+        """The lines whose sample no signed correction of their record lists: a correction replaces the record it
+        corrects for its samples."""
+        return self.filtered(
+            lambda line: (
+                line.sample_id
+                not in line.record_id.sudo()
+                .correction_ids.filtered(lambda correction: correction.status == "signed")
+                .sample_ids.sample_id
+            )
+        )

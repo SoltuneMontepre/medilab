@@ -33,6 +33,7 @@
                         class="btn-primary"
                         invisible="status != 'draft' or not sample_ids or not id or signing_notice"
                     />
+                    <button name="action_correct" type="object" string="Correct" invisible="not can_correct" />
                     <button name="action_download" type="object" string="Download PDF" invisible="not attachment_id" />
                     <field name="status" widget="statusbar" statusbar_visible="draft,signed" />
                 </header>
@@ -50,6 +51,8 @@
                             <field name="handed_over_at" readonly="status == 'signed'" />
                             <field name="handed_over_by_name" readonly="status == 'signed'" />
                             <field name="received_by_id" readonly="status == 'signed'" />
+                            <field name="corrected_record_id" invisible="not corrected_record_id" />
+                            <field name="correction_id" invisible="not correction_id" />
                         </group>
                         <group>
                             <field name="signed_at" />

@@ -89,7 +89,21 @@ class HandoverRecordMobile(models.Model, HandoverRecordMobileBase):
             and not self.signing_notice
             and bool(self._filtered_access("write"))
             and named.received_by_id == self.env[MODEL_PERSON]._current(),
+            "corrected_record": {"id": named.corrected_record_id.id, "code": named.corrected_record_id.code}
+            if named.corrected_record_id
+            else None,
+            "can_correct": self.can_correct,
         }
+
+    def _correct_from_phone(self):
+        """The draft record that corrects the signed record, as action_correct() opens it. A person who may not create
+        records with their samples is refused as without the permission."""
+        self.ensure_one()
+        if not self._may_create_correction():
+            raise LaboratoryFileError(
+                PERMISSION_DENIED, self.env._("You may not correct handover record %s.", self.code)
+            )
+        return self._correct()
 
     def _record_at_site_from_phone(self, sample_id, values):
         """Record what staff see of a sample of the record's request at the customer's site: its physical state, the
