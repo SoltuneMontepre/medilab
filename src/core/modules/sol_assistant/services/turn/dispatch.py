@@ -12,6 +12,7 @@ from odoo.addons.sol_assistant.constants.operations import TIER_READ, TIER_SIGN,
 from odoo.addons.sol_assistant.services import actions
 from odoo.addons.sol_assistant.services.actions import REFUSALS, as_json, refusal_text
 from odoo.addons.sol_assistant.services.operations import check_arguments
+from odoo.addons.sol_assistant.services.parts import precheck
 from odoo.addons.sol_assistant.services.records import documents_of
 from odoo.addons.sol_assistant.services.times import localized
 
@@ -88,7 +89,10 @@ def dispatch(environment, offered, call, scope):
                 return refused(call, env._("This conversation is in Read only, so nothing is changed."))
             if tier == TIER_SIGN:
                 return refused(call, env._("Signing is done on the document, by the person."))
-            summary = as_json(operation.summary(env, call["arguments"]))
+            # A change the person may not make now keeps no action and shows no card.
+            summary, reason = precheck.checked(env, operation, call["arguments"])
+            if reason:
+                return refused(call, reason)
         except REFUSALS as refusal:
             return refused(call, refusal_text(refusal))
         except Exception:

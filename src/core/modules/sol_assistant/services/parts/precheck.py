@@ -1,19 +1,38 @@
 """Whether the person may make a change now, asked before its card is shown."""
 
-from odoo.addons.sol_assistant.services.actions import REFUSALS, refusal_text
+from odoo.addons.sol_assistant.services.actions import REFUSALS, as_json, refusal_text
 from odoo.addons.sol_assistant.services.operations import check_arguments
 
 
 class Undone(Exception):
-    """Ends the savepoint of a check, so that nothing the summary wrote is kept."""
+    """Ends the savepoint of a check, so that nothing the summary wrote is kept; it carries the summary worked out."""
+
+    def __init__(self, summary=None):
+        super().__init__()
+        self.summary = summary
 
 
 def worked_out(env, operation, arguments):
-    """Check the arguments and work the summary out, then end the savepoint around the call."""
+    """Check the arguments and work the summary out, as plain values, then end the savepoint around the call."""
     check_arguments(env, operation.input_schema, arguments)
-    if operation.summary:
-        operation.summary(env, arguments)
-    raise Undone
+    raise Undone(as_json(operation.summary(env, arguments)) if operation.summary else None)
+
+
+def checked(env, operation, arguments):
+    """The change's summary and None when the person may make it now, else None and the plain reason they may not;
+    the summary is worked out once, in a savepoint that is always rolled back.
+
+    checked(env, declared_operations()["task.update"], {"task_id": 7, "name": ""})
+    # (None, "A task's name cannot be empty.")
+    """
+    try:
+        with env.cr.savepoint():
+            worked_out(env, operation, arguments)
+    except Undone as undone:
+        return undone.summary, None
+    except REFUSALS as refusal:
+        return None, refusal_text(refusal)
+    return None, None
 
 
 def allowed(env, operation, arguments):
@@ -25,10 +44,4 @@ def allowed(env, operation, arguments):
     allowed(env, declared_operations()["task.update"], {"task_id": 7, "name": ""})
     # "A task's name cannot be empty."
     """
-    try:
-        with env.cr.savepoint():
-            worked_out(env, operation, arguments)
-    except Undone:
-        return None
-    except REFUSALS as refusal:
-        return refusal_text(refusal)
+    return checked(env, operation, arguments)[1]
