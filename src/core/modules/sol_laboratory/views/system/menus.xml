@@ -211,6 +211,7 @@
         </menuitem>
         <menuitem id="menu_master_data_sample_types" name="Sample Type Catalog" sequence="12">
             <menuitem id="menu_sample_type" action="action_medilab_sample_type" sequence="10" />
+            <menuitem id="menu_packaging_type" action="action_medilab_packaging_type" sequence="20" />
         </menuitem>
         <menuitem id="menu_master_data_methods" name="Testing Method Catalog" sequence="14">
             <menuitem id="menu_testing_method" action="action_medilab_testing_method" sequence="10" />

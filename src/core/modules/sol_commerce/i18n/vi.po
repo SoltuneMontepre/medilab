@@ -1465,11 +1465,6 @@ msgid "Allow Credit"
 msgstr "Cho phép ghi nợ"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
-msgid "Already applied to the order"
-msgstr "Đã áp dụng cho đơn hàng"
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "Always sent"
 msgstr "Luôn được gửi"
@@ -3152,6 +3147,7 @@ msgstr "Phiếu Gửi Thầu Phụ"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_committed_date_change__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_customer_sales_terms__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_invoice_adjustment__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_machine_booking__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_notification_contact__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_template__display_name
@@ -7652,8 +7648,12 @@ msgstr ""
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
-msgid "The Head of Laboratory is checking whether %s can be met."
-msgstr "Trưởng phòng thí nghiệm đang xem có kịp ngày %s không."
+msgid ""
+"The Head of Laboratory is checking whether %s can be met; the quotation can "
+"be sent once you accept or decline the request."
+msgstr ""
+"Trưởng phòng thí nghiệm đang xem có kịp ngày %s không; báo giá được gửi sau "
+"khi bạn chấp nhận hoặc từ chối yêu cầu."
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.res_config_settings_view_form
@@ -9380,11 +9380,6 @@ msgstr "Ghi chú lấy mẫu"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 msgid "We are verifying your payment."
 msgstr "Chúng tôi đang xác minh khoản thanh toán của bạn."
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
-msgid "We have received your payment."
-msgstr "Chúng tôi đã nhận được khoản thanh toán của bạn."
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary

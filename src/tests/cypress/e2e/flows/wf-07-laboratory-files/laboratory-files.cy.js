@@ -106,6 +106,7 @@ describe("WF-07 laboratory files", () => {
       cy.openRecord({ model: "medilab.sample", id: sample.id });
       cy.get("button[name=action_open_laboratory_folders]").should("not.exist");
       cy.get("button[name=action_create_laboratory_folders]").click();
+      confirmDialog();
 
       cy.contains(".o_data_row", `${sample.code} Raw Data`).should("be.visible");
       cy.contains(".o_data_row", `${sample.code} Results`).should("be.visible");

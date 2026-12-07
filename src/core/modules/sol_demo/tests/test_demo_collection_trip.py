@@ -18,7 +18,7 @@ class TestDemoCollectionTrip(TransactionCase):
             record.sample_ids.sample_id, record.request_id.sample_ids.filtered(lambda s: s.status == "collecting")
         )
         unrecorded = record.sample_ids.filtered(lambda line: line.sample_id == large)
-        self.assertEqual((unrecorded.quantity, unrecorded.condition), (False, False))
+        self.assertFalse(unrecorded.packaging_type_id or unrecorded.condition)
 
     def test_listing_the_trip_samples_again_changes_nothing(self):
         record = reference_as(self.env[MODEL_HANDOVER_RECORD], "sol_demo.demo_handover_record_collecting")

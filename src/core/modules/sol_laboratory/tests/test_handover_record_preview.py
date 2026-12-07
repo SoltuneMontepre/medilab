@@ -31,7 +31,7 @@ class TestHandoverRecordPreview(RequestCase):
         # The test server renders the report without wkhtmltopdf; it is the record's printed layout all the same.
         self.assertIn(assert_instance(self.record.code, str).encode(), pdf)
         self.assertEqual(self.record._preview_token(), token)
-        self.record.sample_ids.quantity = "3 bottles"
+        self.record.sample_ids.packaging_type_id = self.env.ref("sol_laboratory.packaging_type_jar")
         self.assertNotEqual(self.record._preview_token(), token)
         with self.assertRaisesRegex(UserError, "changed after it was shown"):
             self.record._preview_pdf(token)

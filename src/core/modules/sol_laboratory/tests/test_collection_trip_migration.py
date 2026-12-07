@@ -50,7 +50,11 @@ class TestCollectionTripMigration(RequestCase):
             task.with_user(cls.staff.user_id).action_start()
         record = cls.signed_task._trip_record()
         record.sample_ids.filtered(lambda line: line.sample_id == cls.sample).write(
-            {"physical_state": "liquid", "quantity": "2 L", "condition": "good"}
+            {
+                "physical_state": "liquid",
+                "packaging_type_id": cls.env.ref("sol_laboratory.packaging_type_bottle").id,
+                "condition": "good",
+            }
         )
         sign_shown(record.with_user(cls.staff.user_id), SIGNATURE_PNG)
         # What finishing a collection left before its arrival was required.

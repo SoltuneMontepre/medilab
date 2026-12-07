@@ -1279,12 +1279,6 @@ msgid "12 Nguyen Hue, District 1, Ho Chi Minh City"
 msgstr ""
 
 #. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
-msgid "2 bottles of 500 mL"
-msgstr ""
-
-#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
@@ -2638,6 +2632,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_laboratory_file_lock__status__active
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_document_lock_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_lock_search
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_packaging_type__active
 msgid "Active"
 msgstr ""
 
@@ -2934,21 +2929,10 @@ msgid "Always sent"
 msgstr ""
 
 #. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__amount
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__quantity
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_requirement__amount
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_snapshot_mixin__amount
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 msgid "Amount"
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_report.py:0
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__received_quantity
-msgid "Amount Received"
 msgstr ""
 
 #. module: sol_laboratory
@@ -3487,6 +3471,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_method_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_unit_category_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_unit_category_search
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_packaging_type_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_packaging_type_search
 msgid "Archived"
 msgstr ""
 
@@ -6034,6 +6020,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_reject__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_chemical__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_committed_date_change__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover__create_uid
@@ -6064,6 +6051,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__create_uid
@@ -6073,6 +6061,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_preference__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_packaging_type__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_authorization__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_group__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method__create_uid
@@ -6120,6 +6109,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_draft__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__create_uid
@@ -6133,9 +6123,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_uid
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__create_uid
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__create_uid
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -6154,6 +6141,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_reject__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_chemical__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_committed_date_change__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover__create_date
@@ -6184,6 +6172,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__create_date
@@ -6193,6 +6182,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_preference__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_packaging_type__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_authorization__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_group__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method__create_date
@@ -6240,6 +6230,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_draft__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__create_date
@@ -6253,9 +6244,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_date
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__create_date
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__create_date
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__create_date
 msgid "Created on"
 msgstr ""
 
@@ -7286,6 +7274,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_chatter_mixin__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_chemical__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_code_mixin__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_committed_date_change__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_contact_mixin__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__display_name
@@ -7323,6 +7312,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__display_name
@@ -7330,8 +7321,10 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_my_signature__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_preference__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_operations_board__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overview__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_packaging_type__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_authorization__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_group__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method__display_name
@@ -7341,6 +7334,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_planning_board__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_push_delivery__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_quality_registration__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__display_name
@@ -7359,6 +7353,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_cancel__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_due_date_change__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_outsource__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_urgent_mark__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_type__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_requirement__display_name
@@ -7379,6 +7374,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_parameter__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_draft__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__display_name
@@ -7403,14 +7400,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__display_name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__display_name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_operations_board__display_name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_planning_board__display_name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__display_name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__display_name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__display_name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__display_name
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -8280,6 +8269,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__lock_message
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method_step__lock_message
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__lock_message
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_packaging_type__lock_message
 msgid "Editing Lock"
 msgstr ""
 
@@ -8609,24 +8599,6 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/sample.py:0
-msgid "Enter the amount received and the condition of %s."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/sample.py:0
-msgid "Enter the amount received for %s."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/sample.py:0
-msgid "Enter the amount received."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
 #: code:addons/sol_laboratory/models/system/my_signature.py:0
 #: code:addons/sol_laboratory/models/system/signing_confirmation.py:0
 msgid "Enter the code your signing authenticator shows now."
@@ -8644,13 +8616,6 @@ msgid ""
 "Enter the employee's National Identification Number issued by the government"
 " (e.g., Aadhaar, SIN, NIN). This is used for official records and statutory "
 "compliance."
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
-msgid ""
-"Enter the physical state, the amount received and the condition under "
-"Receipt, then press Receive."
 msgstr ""
 
 #. module: sol_laboratory
@@ -8817,14 +8782,6 @@ msgid "Example sample delivery staff"
 msgstr ""
 
 #. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__excess_material
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
-msgid "Excess Material"
-msgstr ""
-
-#. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__status__expected
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_search
 msgid "Expected"
@@ -8860,6 +8817,7 @@ msgstr ""
 #: model:ir.model,name:sol_laboratory.model_medilab_expected_sampling
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__expected_sampling_ids
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__expected_sampling
 msgid "Expected Sampling"
 msgstr ""
 
@@ -8958,13 +8916,6 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__extra_count
 msgid "Extra Samples"
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__returnable__extras
-#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_return__kind__extras
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_return_search
-msgid "Extra Samples and Excess Material"
 msgstr ""
 
 #. module: sol_laboratory
@@ -9928,6 +9879,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_chatter_mixin__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_chemical__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_code_mixin__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_committed_date_change__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_contact_mixin__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__id
@@ -9965,6 +9917,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_measurement_unit__id
@@ -9972,8 +9926,10 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_my_signature__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_preference__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_operations_board__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overview__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_packaging_type__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_authorization__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_group__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method__id
@@ -9983,6 +9939,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_planning_board__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_push_delivery__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_quality_registration__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__id
@@ -10001,6 +9958,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_cancel__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_due_date_change__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_outsource__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_urgent_mark__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_type__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_requirement__id
@@ -10021,6 +9979,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_parameter__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_draft__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__id
@@ -10045,14 +10005,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_operations_board__id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_planning_board__id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__id
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__id
 msgid "ID"
 msgstr ""
 
@@ -11077,6 +11029,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_reject__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_chemical__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_committed_date_change__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover__write_uid
@@ -11107,6 +11060,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__write_uid
@@ -11116,6 +11070,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_preference__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_packaging_type__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_authorization__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_group__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method__write_uid
@@ -11163,6 +11118,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_draft__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__write_uid
@@ -11176,9 +11132,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_uid
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__write_uid
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__write_uid
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -11197,6 +11150,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_raise__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_change_request_reject__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_chemical__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_committed_date_change__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_customer__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover__write_date
@@ -11227,6 +11181,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_book__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_move_refuse__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_overrun_estimate__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_push__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_method__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_service__write_date
@@ -11236,6 +11191,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_event_recipient__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_notification_preference__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_overtime__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_packaging_type__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_authorization__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_group__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method__write_date
@@ -11283,6 +11239,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_candidate__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_deliver__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_draft__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_reject__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_template_change__write_date
@@ -11296,9 +11253,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_statistic_period__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_date
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__write_date
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__write_date
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -11663,6 +11617,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_partner__log_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__log_ids
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_run_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_packaging_type__log_ids
 msgid "Log"
 msgstr ""
 
@@ -12507,6 +12462,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_parameter_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_field_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_method_search
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_packaging_type__name
 msgid "Name"
 msgstr ""
 
@@ -14130,6 +14086,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_request__delivery_method__other
+#: model:medilab.packaging.type,name:sol_laboratory.packaging_type_other
 msgid "Other"
 msgstr ""
 
@@ -19347,12 +19304,6 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/sample_return.py:0
-msgid "Sample %s keeps no extra samples or excess material."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/sample.py:0
 msgid ""
 "Sample %s needs a disposal method, on the sample or on its sample type."
@@ -19911,6 +19862,7 @@ msgstr ""
 #: model:ir.model,name:sol_laboratory.model_ir_sequence
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_approval_level__sequence
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_report_template__sequence
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_packaging_type__sequence
 msgid "Sequence"
 msgstr ""
 
@@ -20381,12 +20333,6 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
-msgid "Record the amount of %s handed over before signing."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task_collection_failure.py:0
 msgid "Start the collection of %s before recording that it failed."
 msgstr ""
@@ -20404,6 +20350,160 @@ msgstr ""
 msgid ""
 "The samples of the trip are expected again, its draft handover record is deleted and the order's\n"
 "                    salesperson is told to arrange another collection."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_packaging_type_archive_all
+msgid "Archive packaging types"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.packaging.type,name:sol_laboratory.packaging_type_bag
+msgid "Bag"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
+#: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
+#: model:medilab.packaging.type,name:sol_laboratory.packaging_type_bottle
+msgid "Bottle"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.packaging.type,name:sol_laboratory.packaging_type_box
+msgid "Box"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_mobile.py:0
+msgid "Choose a packaging type from the list for %s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+msgid "Choose the packaging of %s handed over before signing."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample.py:0
+msgid "Choose the packaging the samples arrived in."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_packaging_type_create_all
+msgid "Create packaging types"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_packaging_type_delete_all
+msgid "Delete packaging types"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_packaging_type_edit_all
+msgid "Edit packaging types"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample.py:0
+msgid ""
+"Enter the number of physical samples received for %s and their packaging."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample.py:0
+msgid ""
+"Enter the number of physical samples received, their packaging and the "
+"condition of %s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample.py:0
+msgid "Enter the number of physical samples received."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid ""
+"Enter the physical state, the number of physical samples received, their packaging and the\n"
+"                        condition under Receipt, then press Receive."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__returnable__extras
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_return__kind__extras
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_return_search
+msgid "Extra Sample"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.packaging.type,name:sol_laboratory.packaging_type_jar
+msgid "Jar"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__packaging_type_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__packaging_type_id
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
+msgid "Packaging"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_packaging_type
+msgid "Packaging Type"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_packaging_type
+#: model:ir.ui.menu,name:sol_laboratory.menu_packaging_type
+msgid "Packaging Types"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_packaging_type_archive_all
+msgid "Permission: packaging.type.archive.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_packaging_type_create_all
+msgid "Permission: packaging.type.create.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_packaging_type_delete_all
+msgid "Permission: packaging.type.delete.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_packaging_type_edit_all
+msgid "Permission: packaging.type.edit.all"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__received_count
+msgid "Received Samples"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_return.py:0
+msgid "Sample %s keeps no extra samples."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_return_form
+msgid "Such as 1 extra 500 mL bottle"
 msgstr ""
 
 #. module: sol_laboratory
@@ -20814,11 +20914,6 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_job_run__status__succeeded
 msgid "Succeeded"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_return_form
-msgid "Such as 1 extra 500 mL bottle and 300 mL of excess material"
 msgstr ""
 
 #. module: sol_laboratory
@@ -24422,6 +24517,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__lock_watched
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method_step__lock_watched
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__lock_watched
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_packaging_type__lock_watched
 msgid "Watching Lock"
 msgstr ""
 
@@ -24943,11 +25039,6 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 msgid "e.g. 1 L glass bottle"
-msgstr ""
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
-msgid "e.g. 2 bottles of 1 L"
 msgstr ""
 
 #. module: sol_laboratory
@@ -25866,4 +25957,71 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/preempt_preview/preempt_preview.xml:0
 msgid "later bookings not shown"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__can_correct
+msgid "Can Correct"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_handover_record_form
+msgid "Correct"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__correction_id
+msgid "Corrected By"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__correction_ids
+msgid "Corrections"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__corrected_record_id
+msgid "Corrects"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_correction.py:0
+msgid ""
+"Handover record %(record)s is corrected by %(correction)s; correct that "
+"record instead."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_correction.py:0
+msgid ""
+"Handover record %s is corrected only while its samples are still on your "
+"started collection."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_correction.py:0
+msgid "Only a signed handover record is corrected; change the draft instead."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_correction.py:0
+msgid ""
+"Only the staff member who took the samples corrects handover record %s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_mobile.py:0
+msgid "You may not ask for %s to be collected again."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_correction.py:0
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_mobile.py:0
+msgid "You may not correct handover record %s."
 msgstr ""

@@ -65,6 +65,7 @@ from . import (
     test_order_ways,
     test_payment_collection_preview,
     test_payment_receipt_template,
+    test_payment_request_portal,
     test_payment_request_reviews,
     test_payments,
     test_payos,

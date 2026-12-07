@@ -69,9 +69,18 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
     def as_tai(self, records):
         return records.with_user(self.tai.user_id)
 
-    def enter_receipt(self, quantity, condition, condition_note=False):
+    def enter_receipt(self, count, condition, condition_note=False):
+        """Enter the receipt of the sample: its physical samples, in bottles once counted, and its condition."""
         sample = self.as_tai(self.sample)
-        sample.write({"received_quantity": quantity, "condition": condition, "condition_note": condition_note})
+        packaging = self.env.ref("sol_laboratory.packaging_type_bottle") if count else False
+        sample.write(
+            {
+                "received_count": count,
+                "packaging_type_id": packaging and packaging.id,
+                "condition": condition,
+                "condition_note": condition_note,
+            }
+        )
         return sample
 
     def queued_testing_tasks(self, sample):
@@ -103,7 +112,7 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
         self.assertEqual(refusal.exception.args[0], message)
 
     def test_a_good_sample_is_received_with_its_receiver_and_an_audit_entry_and_queued_in_chemistry(self):
-        sample = self.enter_receipt("500 ml", "good")
+        sample = self.enter_receipt(1, "good")
 
         sample.action_receive_entered()
 
@@ -127,25 +136,27 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
         self.assertIn("received_by_id", changes)
 
     def test_receiving_a_sample_without_its_condition_is_refused(self):
-        sample = self.enter_receipt("500 ml", False)
+        sample = self.enter_receipt(1, False)
 
         self.assertRefused(
-            f"Enter the amount received and the condition of {sample.code}.", sample.action_receive_entered
+            f"Enter the number of physical samples received, their packaging and the condition of {sample.code}.",
+            sample.action_receive_entered,
         )
         self.assertEqual(sample.status, "expected")
         self.assertFalse(sample.received_at)
 
-    def test_receiving_a_sample_without_its_amount_is_refused(self):
+    def test_receiving_a_sample_without_its_count_and_packaging_is_refused(self):
         sample = self.enter_receipt(False, "good")
 
         self.assertRefused(
-            f"Enter the amount received and the condition of {sample.code}.", sample.action_receive_entered
+            f"Enter the number of physical samples received, their packaging and the condition of {sample.code}.",
+            sample.action_receive_entered,
         )
         self.assertEqual(sample.status, "expected")
         self.assertFalse(sample.received_at)
 
     def test_a_sample_already_received_cannot_be_received_again(self):
-        sample = self.enter_receipt("500 ml", "good")
+        sample = self.enter_receipt(1, "good")
         sample.action_receive_entered()
         received = (sample.received_at, sample.received_by_id)
 
@@ -161,7 +172,14 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
 
         for condition, note in (("good", False), ("unusable", "The bottle leaked"), ("insufficient", False)):
             with self.subTest(condition=condition):
-                sample.write({"received_quantity": "500 ml", "condition": condition, "condition_note": note})
+                sample.write(
+                    {
+                        "received_count": 1,
+                        "packaging_type_id": self.env.ref("sol_laboratory.packaging_type_bottle").id,
+                        "condition": condition,
+                        "condition_note": note,
+                    }
+                )
 
                 self.assertRefused(refusal, sample.action_receive_entered)
                 self.assertEqual(sample.status, "expected")
@@ -177,9 +195,18 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
 
     def test_more_sample_of_a_draft_request_is_not_received(self):
         request = self.create_request()
-        request.sample_ids.write({"status": "on_hold", "condition": "insufficient", "received_quantity": "50 ml"})
+        request.sample_ids.write(
+            {
+                "status": "on_hold",
+                "condition": "insufficient",
+                "received_count": 1,
+                "packaging_type_id": self.env.ref("sol_laboratory.packaging_type_bottle").id,
+            }
+        )
         sample = self.as_tai(request.sample_ids)
-        sample.write({"received_quantity": "500 ml"})
+        sample.write(
+            {"received_count": 1, "packaging_type_id": self.env.ref("sol_laboratory.packaging_type_bottle").id}
+        )
 
         self.assertRefused(
             f"The samples of test request {request.code} are received once it is confirmed.",
@@ -217,7 +244,13 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
                 "handed_over_by_name": "Tran Van Khach",
                 "received_by_id": self.tai.id,
                 "sample_ids": [
-                    Command.create({"sample_id": request.sample_ids.id, "quantity": "500 ml", "condition": "good"})
+                    Command.create(
+                        {
+                            "sample_id": request.sample_ids.id,
+                            "packaging_type_id": self.env.ref("sol_laboratory.packaging_type_bottle").id,
+                            "condition": "good",
+                        }
+                    )
                 ]
                 if lines
                 else [],
@@ -272,7 +305,7 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
         )
         self.offer(coliforms, self.sample_type, way)
         self.env[MODEL_SAMPLE_TEST].create({"sample_id": self.sample.id, "parameter_id": coliforms.id})
-        sample = self.enter_receipt("500 ml", "good")
+        sample = self.enter_receipt(1, "good")
         sample.action_receive_entered()
         self.hand_over(sample)
         microbiologist = phone_person(self.env, "Tran Thi Binh", "binh.micro", microbiology, SCANNER_PERMISSIONS)
@@ -300,14 +333,16 @@ class TestUnitWf02(AuditLookup, PhoneCalls, RequestCase):
 
     def test_more_sample_received_after_collecting_again_closes_the_collection_and_is_queued_in_chemistry(self):
         head = self.head_of(self.department)
-        sample = self.enter_receipt("50 ml", "insufficient")
+        sample = self.enter_receipt(1, "insufficient")
         sample.action_receive_entered()
         sample.with_user(head.user_id).action_request_recollection()
         code, tests = sample.code, sample.test_ids
         collection = self.collection_tasks(sample)
         self.assertEqual(collection.name, f"Collect {code} again")
 
-        sample.write({"received_quantity": "500 ml"})
+        sample.write(
+            {"received_count": 1, "packaging_type_id": self.env.ref("sol_laboratory.packaging_type_bottle").id}
+        )
         sample.action_receive_more_entered()
 
         self.assertEqual(sample.status, "received")

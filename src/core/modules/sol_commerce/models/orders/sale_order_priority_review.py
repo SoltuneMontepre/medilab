@@ -118,7 +118,15 @@ class SaleOrderPriorityReview(models.Model, SaleOrderPriorityReviewBase):
         if not impact or self.priority_stale:
             return _("Check the schedule to see whether the laboratory can meet %s.", requested), "warning", "check"
         if status == REVIEW_PENDING:
-            return _("The Head of Laboratory is checking whether %s can be met.", requested), "warning", "wait"
+            return (
+                _(
+                    "The Head of Laboratory is checking whether %s can be met; the quotation can be sent once you "
+                    "accept or decline the request.",
+                    requested,
+                ),
+                "warning",
+                "wait",
+            )
         if status == REVIEW_APPROVED:
             return _("The Head of Laboratory approved %s; accept or decline it.", requested), "success", "accept"
         if status == REVIEW_REFUSED:

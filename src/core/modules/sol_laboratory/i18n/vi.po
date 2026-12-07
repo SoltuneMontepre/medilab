@@ -429,12 +429,6 @@ msgid "'Label %s' % object.code"
 msgstr "'Tem %s' % object.code"
 
 #. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
-msgid "2 bottles of 500 mL"
-msgstr "2 chai 500 mL"
-
-#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
@@ -4050,15 +4044,6 @@ msgstr ""
 "Nhập số Chứng minh nhân dâncủa nhân viên do chính phủ cấp (ví dụ: Aadhaar, "
 "SIN, NIN). Thông tin này được sử dụng cho hồ sơ chính thức và tuân thủ pháp "
 "lý."
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
-msgid ""
-"Enter the physical state, the amount received and the condition under "
-"Receipt, then press Receive."
-msgstr ""
-"Nhập trạng thái vật lý, lượng mẫu nhận và tình trạng mẫu ở mục Tiếp nhận, "
-"rồi bấm Tiếp nhận."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -10077,12 +10062,6 @@ msgstr "Ghi nhận lấy mẫu thất bại"
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
-msgid "Record the amount of %s handed over before signing."
-msgstr "Hãy ghi lượng mẫu %s đã giao nhận trước khi ký."
-
-#. module: sol_laboratory
-#. odoo-python
 #: code:addons/sol_laboratory/models/tasks/task_collection_failure.py:0
 msgid "Start the collection of %s before recording that it failed."
 msgstr "Hãy bắt đầu đi lấy mẫu cho %s trước khi ghi nhận lấy mẫu thất bại."
@@ -10101,6 +10080,227 @@ msgid ""
 "The samples of the trip are expected again, its draft handover record is deleted and the order's\n"
 "                    salesperson is told to arrange another collection."
 msgstr "Các mẫu của chuyến lại chờ được lấy, biên bản giao nhận mẫu nháp của chuyến bị xóa và nhân viên kinh doanh của đơn hàng được báo để sắp xếp lần lấy mẫu khác."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__can_correct
+msgid "Can Correct"
+msgstr "Có Thể Sửa Biên Bản"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_handover_record_form
+msgid "Correct"
+msgstr "Sửa biên bản"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__correction_id
+msgid "Corrected By"
+msgstr "Được Sửa Bởi"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__correction_ids
+msgid "Corrections"
+msgstr "Các Biên Bản Sửa"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__corrected_record_id
+msgid "Corrects"
+msgstr "Sửa Biên Bản"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_correction.py:0
+msgid ""
+"Handover record %(record)s is corrected by %(correction)s; correct that "
+"record instead."
+msgstr "Biên bản giao nhận mẫu %(record)s đã được sửa bằng %(correction)s; hãy sửa biên bản đó."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_correction.py:0
+msgid ""
+"Handover record %s is corrected only while its samples are still on your "
+"started collection."
+msgstr "Chỉ sửa được biên bản giao nhận mẫu %s khi mẫu của biên bản vẫn đang trong chuyến lấy mẫu bạn đã bắt đầu."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_correction.py:0
+msgid "Only a signed handover record is corrected; change the draft instead."
+msgstr "Chỉ biên bản giao nhận mẫu đã ký mới cần sửa; hãy sửa trực tiếp bản nháp."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_correction.py:0
+msgid ""
+"Only the staff member who took the samples corrects handover record %s."
+msgstr "Chỉ nhân viên đã nhận mẫu mới được sửa biên bản giao nhận mẫu %s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_mobile.py:0
+msgid "You may not ask for %s to be collected again."
+msgstr "Bạn không được yêu cầu lấy lại mẫu %s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_correction.py:0
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_mobile.py:0
+msgid "You may not correct handover record %s."
+msgstr "Bạn không được sửa biên bản giao nhận mẫu %s."
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_packaging_type_archive_all
+msgid "Archive packaging types"
+msgstr "Lưu trữ loại bao bì"
+
+#. module: sol_laboratory
+#: model:medilab.packaging.type,name:sol_laboratory.packaging_type_bag
+msgid "Bag"
+msgstr "Bịch"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
+#: code:addons/sol_laboratory/models/testing/test_report_preparation.py:0
+#: model:medilab.packaging.type,name:sol_laboratory.packaging_type_bottle
+msgid "Bottle"
+msgstr "Chai"
+
+#. module: sol_laboratory
+#: model:medilab.packaging.type,name:sol_laboratory.packaging_type_box
+msgid "Box"
+msgstr "Hộp"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_mobile.py:0
+msgid "Choose a packaging type from the list for %s."
+msgstr "Hãy chọn loại bao bì của %s từ danh sách."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+msgid "Choose the packaging of %s handed over before signing."
+msgstr "Hãy chọn bao bì của mẫu %s đã giao nhận trước khi ký."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample.py:0
+msgid "Choose the packaging the samples arrived in."
+msgstr "Hãy chọn bao bì của mẫu khi nhận."
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_packaging_type_create_all
+msgid "Create packaging types"
+msgstr "Tạo loại bao bì"
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_packaging_type_delete_all
+msgid "Delete packaging types"
+msgstr "Xóa loại bao bì"
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_packaging_type_edit_all
+msgid "Edit packaging types"
+msgstr "Sửa loại bao bì"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample.py:0
+msgid ""
+"Enter the number of physical samples received for %s and their packaging."
+msgstr "Nhập số mẫu nhận của %s và bao bì của mẫu."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample.py:0
+msgid ""
+"Enter the number of physical samples received, their packaging and the "
+"condition of %s."
+msgstr "Nhập số mẫu nhận, bao bì và tình trạng của %s."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample.py:0
+msgid "Enter the number of physical samples received."
+msgstr "Nhập số mẫu nhận."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid ""
+"Enter the physical state, the number of physical samples received, their packaging and the\n"
+"                        condition under Receipt, then press Receive."
+msgstr "Nhập trạng thái vật lý, số mẫu nhận, bao bì và tình trạng mẫu ở mục Tiếp nhận, rồi bấm Tiếp nhận."
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__returnable__extras
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_return__kind__extras
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_return_search
+msgid "Extra Sample"
+msgstr "Mẫu Thừa"
+
+#. module: sol_laboratory
+#: model:medilab.packaging.type,name:sol_laboratory.packaging_type_jar
+msgid "Jar"
+msgstr "Lọ"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__packaging_type_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__packaging_type_id
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
+msgid "Packaging"
+msgstr "Bao bì"
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_packaging_type
+msgid "Packaging Type"
+msgstr "Loại Bao Bì"
+
+#. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_packaging_type
+#: model:ir.ui.menu,name:sol_laboratory.menu_packaging_type
+msgid "Packaging Types"
+msgstr "Loại Bao Bì"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_packaging_type_archive_all
+msgid "Permission: packaging.type.archive.all"
+msgstr "Quyền: packaging.type.archive.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_packaging_type_create_all
+msgid "Permission: packaging.type.create.all"
+msgstr "Quyền: packaging.type.create.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_packaging_type_delete_all
+msgid "Permission: packaging.type.delete.all"
+msgstr "Quyền: packaging.type.delete.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_packaging_type_edit_all
+msgid "Permission: packaging.type.edit.all"
+msgstr "Quyền: packaging.type.edit.all"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_report.py:0
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__received_count
+msgid "Received Samples"
+msgstr "Số Mẫu Nhận"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_return.py:0
+msgid "Sample %s keeps no extra samples."
+msgstr "Mẫu %s không có mẫu thừa."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_return_form
+msgid "Such as 1 extra 500 mL bottle"
+msgstr "Ví dụ: 1 chai 500 mL thừa"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__skill_ids
@@ -13012,22 +13212,11 @@ msgid "Add the samples to handover record %s before signing it."
 msgstr "Thêm mẫu vào biên bản giao nhận mẫu %s trước khi ký."
 
 #. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__amount
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__quantity
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_requirement__amount
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_snapshot_mixin__amount
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
 msgid "Amount"
 msgstr "Lượng mẫu"
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/testing/test_report.py:0
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__received_quantity
-msgid "Amount Received"
-msgstr "Lượng mẫu nhận"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -13133,24 +13322,6 @@ msgstr "Sửa bàn giao mẫu"
 #: model:medilab.permission,name:sol_laboratory.permission_sample_handover_edit_own_department
 msgid "Edit sample handovers of their department"
 msgstr "Sửa bàn giao mẫu của phòng ban mình"
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/sample.py:0
-msgid "Enter the amount received and the condition of %s."
-msgstr "Nhập lượng mẫu nhận và tình trạng của %s."
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/sample.py:0
-msgid "Enter the amount received for %s."
-msgstr "Nhập lượng mẫu nhận của %s."
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/sample.py:0
-msgid "Enter the amount received."
-msgstr "Nhập lượng mẫu nhận."
 
 #. module: sol_laboratory
 #. odoo-python
@@ -21375,24 +21546,9 @@ msgid "Create sample returns"
 msgstr "Tạo bản ghi trả mẫu"
 
 #. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__excess_material
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
-msgid "Excess Material"
-msgstr "Lượng Mẫu Dư"
-
-#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__extra_count
 msgid "Extra Samples"
 msgstr "Số Mẫu Thừa"
-
-#. module: sol_laboratory
-#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample__returnable__extras
-#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_sample_return__kind__extras
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_return_search
-msgid "Extra Samples and Excess Material"
-msgstr "Mẫu Thừa và Lượng Mẫu Dư"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__missing_count
@@ -21508,12 +21664,6 @@ msgid "Sample %s is no longer kept, so nothing of it can be returned."
 msgstr "Mẫu %s không còn được lưu giữ nên không còn gì để trả."
 
 #. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/sample_return.py:0
-msgid "Sample %s keeps no extra samples or excess material."
-msgstr "Mẫu %s không có mẫu thừa hay lượng mẫu dư."
-
-#. module: sol_laboratory
 #: model:ir.model,name:sol_laboratory.model_medilab_sample_return
 msgid "Sample Return"
 msgstr "Trả Mẫu"
@@ -21523,11 +21673,6 @@ msgstr "Trả Mẫu"
 #: model:ir.ui.menu,name:sol_laboratory.menu_sample_return
 msgid "Sample Returns"
 msgstr "Trả Mẫu"
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_return_form
-msgid "Such as 1 extra 500 mL bottle and 300 mL of excess material"
-msgstr "Ví dụ: 1 chai 500 mL thừa và 300 mL mẫu dư"
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_handover_record_sample__condition__unusable
@@ -23810,11 +23955,6 @@ msgstr ""
 #: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
 msgid "%s has no way of testing yet, so it cannot be booked."
 msgstr "%s chưa có cách thử nên chưa đặt lịch được."
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
-msgid "e.g. 2 bottles of 1 L"
-msgstr "VD: 2 chai 1 L"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
