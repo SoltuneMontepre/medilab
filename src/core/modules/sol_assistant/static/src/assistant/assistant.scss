@@ -554,6 +554,55 @@ $o-assistant-status-tones: (
     max-width: 100%;
 }
 
+// Where on the screens the person does what the assistant cannot: what they want, the record, the steps there, why
+// they cannot do it now, and Show me.
+.o_assistant_guide {
+    display: flex;
+    flex-direction: column;
+    gap: $o-assistant-space-2;
+    padding: $o-assistant-space-3;
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius-surface;
+    background: $white;
+
+    .o_assistant_guide_head {
+        display: flex;
+        align-items: center;
+        gap: $o-assistant-space-2;
+        min-width: 0;
+        font-weight: 600;
+        --oi-font-size: 18px;
+    }
+
+    .o_assistant_guide_record {
+        color: $ml-text-muted;
+        font-size: $ml-font-size-xs;
+    }
+
+    .o_assistant_guide_steps {
+        display: flex;
+        flex-direction: column;
+        gap: $o-assistant-space-1;
+        margin: 0;
+        padding-left: $o-assistant-space-4;
+    }
+
+    .o_assistant_guide_blocked {
+        display: flex;
+        align-items: center;
+        gap: $o-assistant-space-1;
+        color: darken($ml-warning, 14%);
+        --oi-font-size: 16px;
+    }
+}
+
+// The place Show me brought into view on the main screen, lit for a moment.
+.o_assistant_spotlight {
+    outline: 2px solid $ml-primary;
+    outline-offset: 2px;
+    border-radius: $ml-radius-control;
+}
+
 // A question, then its answers right under it: Yes and No or values as buttons in a wrapping row, or the records to
 // choose from as full-width rows, each with a radio mark, its name, a muted detail and an icon that opens it, then
 // None of these.

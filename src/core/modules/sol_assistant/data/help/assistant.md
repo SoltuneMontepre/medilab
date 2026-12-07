@@ -14,6 +14,8 @@ In every mode it asks you to confirm a change that affects someone else, such as
 
 **It never signs.** For signing or approving, it prepares the document and opens its signing dialog, where you sign yourself. Rejecting and withdrawing stay with you on the document.
 
+**What it cannot do.** When it cannot do something for you, it shows where you do it: the steps on the screen and **Show me**, which opens the screen and points to the place.
+
 **Context.** The record you have open is attached to your next message as a tag; you can remove it. On a list, up to 20 selected records are attached. Type `@` to tag a record or a person.
 
 **Conversations.** Your history lists your conversations newest first, to open, continue, rename or delete. Only you read them. They are removed after 90 days by default.

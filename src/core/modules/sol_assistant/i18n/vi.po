@@ -3772,3 +3772,33 @@ msgstr "Màn hình bảng không có bản ghi: hãy bỏ bản ghi ra."
 #: code:addons/sol_assistant/static/src/assistant/history/history.xml:0
 msgid "My assistant log"
 msgstr "Nhật ký trợ lý của tôi"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/guide/guide.xml:0
+msgid "Show me"
+msgstr "Chỉ cho tôi"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/guide/guide.js:0
+msgid "None of your menus opens this screen."
+msgstr "Không menu nào của bạn mở màn hình này."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/guide/guide.js:0
+msgid "Your screen does not show this."
+msgstr "Màn hình của bạn không hiển thị mục này."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/guide/guide.js:0
+msgid "This is not shown in the record's current status."
+msgstr "Mục này không hiển thị ở trạng thái hiện tại của bản ghi."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/guide/guide.js:0
+msgid "You cannot change this now."
+msgstr "Bạn không thể thay đổi mục này lúc này."

@@ -33,6 +33,7 @@
                 </ul>
             </div>
             <AssistantAction t-elif="block.action" action="block.action"/>
+            <AssistantGuide t-elif="block.guide" guide="block.guide"/>
             <AssistantQuestion t-elif="block.question" question="block.question" reply="reply"/>
             <MarkdownText t-else="" text="block.text" records="block.records" statuses="this.props.records"/>
         </t>

@@ -3774,3 +3774,33 @@ msgstr ""
 #: code:addons/sol_assistant/static/src/assistant/history/history.xml:0
 msgid "My assistant log"
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/guide/guide.xml:0
+msgid "Show me"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/guide/guide.js:0
+msgid "None of your menus opens this screen."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/guide/guide.js:0
+msgid "Your screen does not show this."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/guide/guide.js:0
+msgid "This is not shown in the record's current status."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/guide/guide.js:0
+msgid "You cannot change this now."
+msgstr ""
