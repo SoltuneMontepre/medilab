@@ -11,6 +11,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TASK_TYPE,
 )
 from odoo.addons.sol_laboratory.constants.notifications import EVENT_TASK_REMINDER
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 
 @tagged("post_install", "-at_install")
@@ -94,7 +95,7 @@ class TestBackofficeBell(TransactionCase):
 
     def test_opening_a_notice_marks_it_read_and_opens_its_document(self):
         notice = self.raise_notice(self.staff)
-        action = notice.with_user(self.staff).open_bell_notice()
+        action = assert_instance(notice.with_user(self.staff).open_bell_notice(), dict)
         self.assertTrue(notice.is_read)
         self.assertEqual((action["res_model"], action["res_id"]), (MODEL_TASK, self.task.id))
 
