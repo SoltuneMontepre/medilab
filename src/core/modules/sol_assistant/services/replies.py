@@ -33,12 +33,7 @@ def replayed(env, messages):
         if message.role == ROLE_PERSON:
             images = [{"id": image.id, "name": image.name} for image in message.image_ids.sorted("id")]
             at = fields.Datetime.to_string(message.create_date)
-            action = message.action_id
-            label = ""
-            if action:
-                operation = operations.get(action.operation)
-                label = operation.label_in(env) if operation else action.operation
-            replay.append(events.person(message.id, message.text or "", images, at, label))
+            replay.append(events.person(message.id, message.text or "", images, at, message.action_id.id))
             replying = False
             continue
         if message.role == ROLE_OPERATION:

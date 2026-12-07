@@ -9,10 +9,10 @@ STEP_DONE = "done"
 STEP_REFUSED = "refused"
 
 
-def person(message_id, text, images, at, decided=""):
-    """A message of the person, with its images as id and name, and when it was sent, in UTC; `decided` is the label
-    of the change they made with Do it, for the message that goes on with the turn after it."""
-    return {"type": "person", "id": message_id, "text": text, "images": images, "at": at, "decided": decided}
+def person(message_id, text, images, at, action_id=False):
+    """A message of the person, with its images as id and name, and when it was sent, in UTC; `action` is the id of
+    the change they made with Do it, for the message that goes on with the turn after it."""
+    return {"type": "person", "id": message_id, "text": text, "images": images, "at": at, "action": action_id}
 
 
 def reply(message_id, at):

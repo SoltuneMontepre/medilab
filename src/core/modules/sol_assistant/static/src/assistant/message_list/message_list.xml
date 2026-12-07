@@ -15,17 +15,11 @@
         <div t-elif="!this.props.conversation?.messages?.length" class="text-muted o_assistant_empty">
             Ask about your tasks and your day, such as “What should I do first today?”
         </div>
-        <div t-foreach="this.props.loading ? [] : (this.props.conversation?.messages or [])" t-as="message" t-key="message.id"
-             t-attf-class="o_assistant_message o_assistant_message_#{message.role} mb-3">
-            <div t-if="message.decided" class="o_assistant_decided d-flex align-items-center justify-content-end gap-1 small text-muted">
-                <i class="oi text-success" data-icon="check" role="img" aria-label="Done"/>
-                <span>Do it</span>
-                <span>·</span>
-                <span t-out="message.decided"/>
-                <span class="o_assistant_time ms-1" t-out="this.timeOf(message.at)"/>
-            </div>
-            <t t-elif="message.role === 'person'">
-                <div t-if="message.images?.length" class="o_assistant_images d-flex flex-wrap justify-content-end gap-1 mb-1">
+        <div t-foreach="this.entries" t-as="entry" t-key="entry.message.id"
+             t-attf-class="o_assistant_message o_assistant_message_#{entry.message.role} #{entry.continued ? 'o_assistant_continued' : ''}">
+            <t t-set="message" t-value="entry.message"/>
+            <t t-if="message.role === 'person'">
+                <div t-if="message.images?.length" class="o_assistant_images d-flex flex-wrap justify-content-end gap-1">
                     <a t-foreach="message.images" t-as="image" t-key="image.id or image.url" t-att-href="image.url or ('/web/image/' + image.id)" target="_blank" t-att-title="image.name">
                         <img class="o_assistant_image rounded border" t-att-src="image.url or ('/web/image/' + image.id)" t-att-alt="image.name"/>
                     </a>
@@ -33,15 +27,14 @@
                 <div t-if="message.text" class="o_assistant_text" t-out="message.text"/>
                 <div class="o_assistant_time" t-out="this.timeOf(message.at)"/>
             </t>
-            <t t-else="">
-                <div class="d-flex gap-2">
-                    <span class="o_assistant_avatar"><t t-call="sol_assistant.Sparkle"/></span>
-                    <div class="flex-grow-1 min-w-0">
-                        <AssistantReply reply="message" records="this.records"/>
-                        <div t-if="!message.phase" class="o_assistant_time" t-out="this.timeOf(message.at)"/>
-                    </div>
+            <div t-else="" class="d-flex gap-2">
+                <span t-if="entry.continued" class="o_assistant_avatar o_assistant_avatar_space"/>
+                <span t-else="" class="o_assistant_avatar"><t t-call="sol_assistant.Sparkle"/></span>
+                <div class="flex-grow-1 min-w-0">
+                    <AssistantReply reply="message" records="this.records" shown="entry.shown"/>
+                    <div t-if="!message.phase and entry.timed" class="o_assistant_time" t-out="this.timeOf(message.at)"/>
                 </div>
-            </t>
+            </div>
         </div>
         <div t-ref="this.end"/>
     </div>

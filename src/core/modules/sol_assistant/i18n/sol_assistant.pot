@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 17:24+0000\n"
-"PO-Revision-Date: 2026-12-07 17:24+0000\n"
+"POT-Creation-Date: 2026-12-07 17:34+0000\n"
+"PO-Revision-Date: 2026-12-07 17:34+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -353,7 +353,6 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
-#: code:addons/sol_assistant/static/src/assistant/message_list/message_list.xml:0
 msgid "Do it"
 msgstr ""
 
@@ -365,10 +364,15 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/action/action.js:0
-#: code:addons/sol_assistant/static/src/assistant/message_list/message_list.xml:0
 #: code:addons/sol_assistant/static/src/assistant/reply/reply.xml:0
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__done
 msgid "Done"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
+msgid "Done by you"
 msgstr ""
 
 #. module: sol_assistant
@@ -885,6 +889,12 @@ msgstr ""
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__tokens
 msgid "Tokens"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
+msgid "Tried by you"
 msgstr ""
 
 #. module: sol_assistant

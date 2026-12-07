@@ -1,10 +1,11 @@
 import { Component, signal, t, useEffect, useProps } from "@odoo/owl";
 
-import { deserializeDateTime } from "@web/core/l10n/dates";
-
 import { AssistantReply } from "../reply/reply";
+import { timeOf } from "../times";
 
-const { DateTime } = luxon;
+function holdsAction(reply, actionId) {
+  return Boolean(reply?.parts?.some((part) => part.action?.id === actionId));
+}
 
 // The messages of the open conversation, kept scrolled to the latest as the reply streams.
 export class AssistantMessageList extends Component {
@@ -13,6 +14,7 @@ export class AssistantMessageList extends Component {
   props = useProps({ conversation: t.object().optional(), loading: t.boolean().optional(false) });
 
   end = signal.ref();
+  timeOf = timeOf;
 
   setup() {
     useEffect(() => {
@@ -30,15 +32,25 @@ export class AssistantMessageList extends Component {
     return Object.values(this.props.conversation?.records || {});
   }
 
-  // When a message was sent: its time today, else its day and time.
-  timeOf(at) {
-    if (!at) {
-      return "";
-    }
-    const moment = deserializeDateTime(at);
-    if (moment.hasSame(DateTime.now(), "day")) {
-      return moment.toLocaleString(DateTime.TIME_SIMPLE);
-    }
-    return moment.toLocaleString({ day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  // The messages as shown. The person's message of a Do it is left out, its card shows it; the reply that goes on after
+  // it reads as the end of the reply that showed the card, which then shows no time of its own.
+  get entries() {
+    const messages = this.props.loading ? [] : this.props.conversation?.messages || [];
+    const entries = [];
+    messages.forEach((message, index) => {
+      if (message.action) {
+        return;
+      }
+      const before = messages[index - 1];
+      const after = messages[index + 1];
+      const continued = Boolean(before?.action) && holdsAction(messages[index - 2], before.action);
+      entries.push({
+        message,
+        continued,
+        shown: continued ? before.decided?.records || [] : [],
+        timed: !(after?.action && holdsAction(message, after.action)),
+      });
+    });
+    return entries;
   }
 }

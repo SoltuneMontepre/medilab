@@ -1,13 +1,85 @@
-import { Component, t, useProps } from "@odoo/owl";
+import { Component, proxy, t, useProps } from "@odoo/owl";
 
 import { AssistantAction } from "../action/action";
 import { MarkdownText } from "../markdown_text/markdown_text";
 import { AssistantPlan } from "../plan/plan";
+import { recordKey } from "../records";
 
-// The assistant's reply to a message: its plan, its texts, the steps it ran and the changes it proposed in order, and its state while it
-// streams.
+// Consecutive steps that do the same thing, as one step with a count; it runs while one of them runs.
+function grouped(steps) {
+  const groups = [];
+  for (const step of steps) {
+    const last = groups.at(-1);
+    if (last?.label === step.label) {
+      last.count += 1;
+      last.states.push(step.state);
+    } else {
+      groups.push({ id: step.id, label: step.label, count: 1, states: [step.state] });
+    }
+  }
+  return groups.map(({ states, ...group }) => ({
+    ...group,
+    state: states.includes("running") ? "running" : states.includes("refused") ? "refused" : "done",
+  }));
+}
+
+// The assistant's reply to a message: its plan, its texts, the steps it ran and the changes it proposed in order, and its
+// state while it streams. A text written while a change waited for Do it is left out once the person made it, and a record
+// a card shows is not shown again as a chip in the texts after it.
 export class AssistantReply extends Component {
   static template = "sol_assistant.AssistantReply";
   static components = { AssistantAction, AssistantPlan, MarkdownText };
-  props = useProps({ reply: t.object(), records: t.array().optional([]) });
+  props = useProps({ reply: t.object(), records: t.array().optional([]), shown: t.array().optional([]) });
+
+  setup() {
+    this.local = proxy({ open: [] });
+  }
+
+  get blocks() {
+    const parts = this.props.reply.parts;
+    const shown = new Set(this.props.shown.map(recordKey));
+    const blocks = [];
+    let stale = false;
+    parts.forEach((part, index) => {
+      if (part.action) {
+        blocks.push({ key: index, action: part.action });
+        for (const record of part.action.records || []) {
+          shown.add(recordKey(record));
+        }
+        stale = Boolean(part.action.decidedAt);
+      } else if (part.steps) {
+        const steps = grouped(part.steps);
+        blocks.push({
+          key: index,
+          steps,
+          refused: steps.some((step) => step.state === "refused"),
+          summary: steps.map((step) => this.stepLabel(step)).join(" · "),
+        });
+        stale = false;
+      } else if (!stale) {
+        const records = shown.size
+          ? this.props.records.filter((record) => !shown.has(recordKey(record)))
+          : this.props.records;
+        blocks.push({ key: index, text: part.text, last: index === parts.length - 1, records });
+      }
+    });
+    return blocks;
+  }
+
+  stepLabel(step) {
+    return step.count > 1 ? `${step.label} ×${step.count}` : step.label;
+  }
+
+  isOpen(key) {
+    return this.local.open.includes(key);
+  }
+
+  toggle(key) {
+    const index = this.local.open.indexOf(key);
+    if (index === -1) {
+      this.local.open.push(key);
+    } else {
+      this.local.open.splice(index, 1);
+    }
+  }
 }

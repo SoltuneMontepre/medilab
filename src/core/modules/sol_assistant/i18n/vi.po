@@ -323,7 +323,7 @@ msgstr "Tên hiển thị"
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0 code:addons/sol_assistant/static/src/assistant/message_list/message_list.xml:0
+#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
 msgid "Do it"
 msgstr "Thực hiện"
 
@@ -334,9 +334,15 @@ msgstr "Tài liệu"
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/action/action.js:0 code:addons/sol_assistant/static/src/assistant/message_list/message_list.xml:0 code:addons/sol_assistant/static/src/assistant/reply/reply.xml:0 model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__done
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0 code:addons/sol_assistant/static/src/assistant/reply/reply.xml:0 model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__done
 msgid "Done"
 msgstr "Hoàn thành"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
+msgid "Done by you"
+msgstr "Bạn đã thực hiện"
 
 #. module: sol_assistant
 #. odoo-javascript
@@ -818,6 +824,12 @@ msgstr "Chờ xác nhận"
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__tokens
 msgid "Tokens"
 msgstr "Token"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
+msgid "Tried by you"
+msgstr "Bạn đã thử thực hiện"
 
 #. module: sol_assistant
 #. odoo-javascript

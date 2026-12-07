@@ -103,5 +103,32 @@ export function withChips(html, records) {
       .join("");
     node.replaceWith(holder.content);
   }
+  for (const chip of [...root.querySelectorAll(".o_assistant_chip")]) {
+    keepWithNextWord(chip);
+  }
   return root.innerHTML;
+}
+
+// A chip, a mark written against it such as an opening quote, and the word after it, kept on one line, so a chip never
+// ends a line alone.
+function keepWithNextWord(chip) {
+  const previous = chip.previousSibling;
+  const next = chip.nextSibling;
+  const mark = previous?.nodeType === Node.TEXT_NODE && previous.textContent.match(/\S+$/);
+  const word = next?.nodeType === Node.TEXT_NODE && next.textContent.match(/^(\S*\s+\S+|\S+)/);
+  if (!mark && !word) {
+    return;
+  }
+  const kept = document.createElement("span");
+  kept.className = "o_assistant_chip_kept";
+  chip.replaceWith(kept);
+  if (mark) {
+    previous.textContent = previous.textContent.slice(0, -mark[0].length);
+    kept.append(mark[0]);
+  }
+  kept.append(chip);
+  if (word) {
+    next.textContent = next.textContent.slice(word[0].length);
+    kept.append(word[0]);
+  }
 }

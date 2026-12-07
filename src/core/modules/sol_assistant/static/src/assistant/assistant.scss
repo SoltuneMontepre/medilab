@@ -1,4 +1,9 @@
 $o-assistant-width: 400px;
+// The panel's one spacing scale.
+$o-assistant-space-1: 4px;
+$o-assistant-space-2: 8px;
+$o-assistant-space-3: 12px;
+$o-assistant-space-4: 16px;
 
 .o_assistant_panel {
     position: fixed;
@@ -36,8 +41,17 @@ $o-assistant-width: 400px;
     overflow-wrap: anywhere;
 }
 
-// The person's message is a bubble on the right as wide as its words; the assistant's reply is plain text beside its
-// sparkle. Each shows when it was sent below it.
+// Messages sit 16px apart; a reply that goes on after Do it sits as a block of the reply above it. The person's message
+// is a bubble on the right as wide as its words; the assistant's reply is plain text beside its sparkle. Each shows when
+// it was sent below its last block.
+.o_assistant_message + .o_assistant_message {
+    margin-top: $o-assistant-space-4;
+
+    &.o_assistant_continued {
+        margin-top: $o-assistant-space-2;
+    }
+}
+
 .o_assistant_message_person {
     display: flex;
     flex-direction: column;
@@ -48,14 +62,18 @@ $o-assistant-width: 400px;
         white-space: pre-wrap;
         background: rgba($primary, 0.1);
         border-radius: 1.1rem 1.1rem 0.3rem 1.1rem;
-        padding: map-get($spacers, 2) 0.85rem;
+        padding: $o-assistant-space-2 $o-assistant-space-3;
+    }
+
+    .o_assistant_images {
+        margin-bottom: $o-assistant-space-1;
     }
 }
 
 .o_assistant_time {
-    margin-top: 2px;
-    font-size: $font-size-sm * 0.85;
-    color: $text-muted;
+    margin-top: $o-assistant-space-1;
+    font-size: $ml-font-size-xs;
+    color: $ml-text-muted;
 }
 
 .o_assistant_avatar {
@@ -72,26 +90,46 @@ $o-assistant-width: 400px;
         width: 16px;
         height: 16px;
     }
+
+    &.o_assistant_avatar_space {
+        visibility: hidden;
+    }
 }
 
+// The blocks of a reply, its plan, texts, steps and cards, share one left edge and one width, 8px apart.
 .o_assistant_reply {
-    padding-top: 3px;
+    padding-top: $o-assistant-space-1;
 
     > * + * {
-        margin-top: map-get($spacers, 2);
+        margin-top: $o-assistant-space-2;
     }
 
     .o_assistant_text {
         p,
         ul,
         ol,
-        pre {
-            margin-bottom: map-get($spacers, 2);
+        pre,
+        blockquote,
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            margin: 0 0 $o-assistant-space-2;
+        }
+
+        li + li {
+            margin-top: $o-assistant-space-1;
         }
 
         ul,
         ol {
-            padding-left: 1.25rem;
+            padding-left: $o-assistant-space-4 + $o-assistant-space-1;
+        }
+
+        > :first-child {
+            margin-top: 0;
         }
 
         > :last-child {
@@ -99,28 +137,74 @@ $o-assistant-width: 400px;
         }
 
         pre {
-            padding: map-get($spacers, 2);
+            padding: $o-assistant-space-2;
             background: $gray-100;
-            border-radius: $border-radius;
+            border-radius: $ml-radius-control;
             white-space: pre-wrap;
         }
     }
 }
 
-// What the assistant does, as a checklist of steps.
+.o_assistant_step {
+    display: flex;
+    align-items: center;
+    gap: $o-assistant-space-2;
+    min-width: 0;
+    --oi-font-size: 16px;
+
+    .oi {
+        flex-shrink: 0;
+    }
+}
+
+// The steps the assistant runs, in a box while the reply is written.
 .o_assistant_steps {
     margin: 0;
-    padding: map-get($spacers, 1) map-get($spacers, 2);
+    padding: $o-assistant-space-1 $o-assistant-space-2;
     list-style: none;
+    font-size: $ml-font-size-sm;
     background: $gray-100;
-    border-radius: $border-radius;
+    border-radius: $ml-radius-control;
 
-    .o_assistant_step {
+    .o_assistant_step + .o_assistant_step {
+        margin-top: $o-assistant-space-1;
+    }
+}
+
+// The steps of a finished reply, as one muted line that shows them when clicked.
+.o_assistant_steps_done {
+    font-size: $ml-font-size-sm;
+    color: $ml-text-muted;
+
+    .o_assistant_steps_line {
         display: flex;
         align-items: center;
-        gap: map-get($spacers, 2);
-        padding: 2px 0;
+        gap: $o-assistant-space-2;
+        max-width: 100%;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        text-align: left;
         --oi-font-size: 16px;
+
+        .oi {
+            flex-shrink: 0;
+        }
+
+        &:hover {
+            color: $body-color;
+        }
+    }
+
+    .o_assistant_steps_list {
+        margin: $o-assistant-space-1 0 0;
+        padding: 0;
+        list-style: none;
+
+        .o_assistant_step + .o_assistant_step {
+            margin-top: $o-assistant-space-1;
+        }
     }
 }
 
@@ -271,41 +355,86 @@ $o-assistant-width: 400px;
     }
 }
 
-// A change the assistant proposes or made, as a card with what it changes.
+// A change the assistant proposes or made, as a card: its icon, label and state in one row, then what it changes, the
+// records as chips, its buttons and who made it, 8px apart.
 .o_assistant_action {
-    padding: map-get($spacers, 2) map-get($spacers, 3);
-    border: $border-width solid $border-color;
-    border-radius: $border-radius-lg;
+    display: flex;
+    flex-direction: column;
+    gap: $o-assistant-space-2;
+    padding: $o-assistant-space-3;
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius-surface;
     background: $white;
-    --oi-font-size: 18px;
 
-    &.o_assistant_action_proposed {
-        border-color: rgba($warning, 0.6);
+    .o_assistant_action_head {
+        display: flex;
+        align-items: center;
+        gap: $o-assistant-space-2;
+        min-width: 0;
+        --oi-font-size: 18px;
+
+        .oi {
+            flex-shrink: 0;
+        }
+
+        .badge {
+            flex-shrink: 0;
+            margin-left: auto;
+        }
+    }
+
+    .o_assistant_action_label {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: $font-weight-semibold;
     }
 
     .o_assistant_changes {
         display: grid;
         grid-template-columns: auto 1fr;
-        column-gap: map-get($spacers, 3);
-        row-gap: 2px;
+        column-gap: $o-assistant-space-3;
+        row-gap: $o-assistant-space-1;
+        margin: 0;
         --oi-font-size: 14px;
+
+        dd {
+            margin: 0;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
     }
 
     .o_assistant_before {
         text-decoration: line-through;
     }
+
+    .o_assistant_chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $o-assistant-space-1;
+    }
+
+    .o_assistant_action_by {
+        font-size: $ml-font-size-xs;
+        color: $ml-text-muted;
+    }
 }
 
 // The assistant's plan: completed steps grey with a check, the current one marked, the others with a dashed circle.
 .o_assistant_plan {
-    padding: map-get($spacers, 2) map-get($spacers, 3);
-    border: $border-width solid $border-color;
-    border-radius: $border-radius-lg;
+    padding: $o-assistant-space-3;
+    border: 1px solid $ml-border;
+    border-radius: $ml-radius-surface;
     background: $gray-100;
 
     .o_assistant_plan_step {
-        padding: 2px 0;
         --oi-font-size: 18px;
+
+        & + .o_assistant_plan_step {
+            margin-top: $o-assistant-space-1;
+        }
     }
 
     .o_assistant_plan_completed {
@@ -330,13 +459,18 @@ $o-assistant-width: 400px;
     }
 }
 
-// A record as a chip: its type's icon, its code or name and its status. It sits in a line of text as a word does.
+// A record as a chip: its type's icon, its code or name cut to the chip's width, and its status as a small badge. It
+// sits on the line's baseline as a word does, and keeps the word after it on its line.
+.o_assistant_chip_kept {
+    white-space: nowrap;
+}
+
 .o_assistant_chip {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
-    max-width: 100%;
-    padding: 0 0.45rem;
+    gap: $o-assistant-space-1;
+    max-width: #{"min(100%, 15rem)"};
+    padding: 0 $o-assistant-space-2;
     border: $border-width solid rgba($primary, 0.25);
     border-radius: $border-radius-pill;
     background: rgba($primary, 0.06);
@@ -354,21 +488,31 @@ $o-assistant-width: 400px;
     }
 
     .oi {
+        flex-shrink: 0;
         color: $primary;
     }
 
     .o_assistant_chip_label {
+        // The chip's baseline is its label's, so it sits on the line of the text around it.
+        align-self: baseline;
+        min-width: 0;
         font-weight: $font-weight-semibold;
         overflow: hidden;
         text-overflow: ellipsis;
     }
 
     .o_assistant_chip_status {
-        color: $text-muted;
-
-        &::before {
-            content: "·";
-            margin-right: 0.25rem;
-        }
+        flex-shrink: 0;
+        margin-right: -$o-assistant-space-1;
+        padding: 0 $o-assistant-space-1;
+        border-radius: $ml-radius-pill;
+        background: rgba($primary, 0.1);
+        color: $ml-text-muted;
+        font-size: $ml-font-size-xs;
+        line-height: 1.4;
     }
+}
+
+.o_assistant_action .o_assistant_chip {
+    max-width: 100%;
 }

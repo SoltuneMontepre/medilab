@@ -1,21 +1,36 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <templates xml:space="preserve">
 
+<t t-name="sol_assistant.AssistantStep">
+    <li t-attf-class="o_assistant_step o_assistant_step_#{step.state}">
+        <i t-if="step.state === 'running'" class="oi oi-spin text-primary" data-icon="progress_activity" role="img" aria-label="Running"/>
+        <i t-elif="step.state === 'refused'" class="oi text-warning" data-icon="block" role="img" aria-label="Refused"/>
+        <i t-else="" class="oi text-success" data-icon="check_circle" role="img" aria-label="Done"/>
+        <span t-attf-class="text-truncate #{step.state === 'running' ? 'o_assistant_shimmer' : step.state === 'refused' ? 'text-decoration-line-through' : ''}" t-out="this.stepLabel(step)"/>
+    </li>
+</t>
+
 <t t-name="sol_assistant.AssistantReply">
     <t t-set="reply" t-value="this.props.reply"/>
     <div class="o_assistant_reply">
         <AssistantPlan t-if="reply.plan.length" steps="reply.plan" streaming="!!reply.phase"/>
-        <t t-foreach="reply.parts" t-as="part" t-key="part_index">
-            <ul t-if="part.steps" class="o_assistant_steps small">
-                <li t-foreach="part.steps" t-as="step" t-key="step.id" t-attf-class="o_assistant_step o_assistant_step_#{step.state}">
-                    <i t-if="step.state === 'running'" class="oi oi-spin text-primary" data-icon="progress_activity" role="img" aria-label="Running"/>
-                    <i t-elif="step.state === 'refused'" class="oi text-warning" data-icon="block" role="img" aria-label="Refused"/>
-                    <i t-else="" class="oi text-success" data-icon="check_circle" role="img" aria-label="Done"/>
-                    <span t-attf-class="#{step.state === 'running' ? 'o_assistant_shimmer' : step.state === 'refused' ? 'text-muted text-decoration-line-through' : ''}" t-out="step.label"/>
-                </li>
+        <t t-foreach="this.blocks" t-as="block" t-key="block.key">
+            <ul t-if="block.steps and reply.phase" class="o_assistant_steps">
+                <t t-foreach="block.steps" t-as="step" t-key="step.id"><t t-call="sol_assistant.AssistantStep"/></t>
             </ul>
-            <AssistantAction t-elif="part.action" action="part.action"/>
-            <MarkdownText t-else="" text="part.text" streaming="reply.phase === 'writing' and part_last" records="this.props.records"/>
+            <div t-elif="block.steps" class="o_assistant_steps_done">
+                <button type="button" class="o_assistant_steps_line" t-att-aria-expanded="this.isOpen(block.key) ? 'true' : 'false'" t-on-click="() => this.toggle(block.key)">
+                    <i t-if="block.refused" class="oi text-warning" data-icon="block" role="img" aria-label="Refused"/>
+                    <i t-else="" class="oi" data-icon="check_circle" role="img" aria-label="Done"/>
+                    <span class="text-truncate" t-out="block.summary"/>
+                    <i class="oi" t-att-data-icon="this.isOpen(block.key) ? 'expand_less' : 'expand_more'" aria-hidden="true"/>
+                </button>
+                <ul t-if="this.isOpen(block.key)" class="o_assistant_steps_list">
+                    <t t-foreach="block.steps" t-as="step" t-key="step.id"><t t-call="sol_assistant.AssistantStep"/></t>
+                </ul>
+            </div>
+            <AssistantAction t-elif="block.action" action="block.action"/>
+            <MarkdownText t-else="" text="block.text" streaming="reply.phase === 'writing' and block.last" records="block.records"/>
         </t>
         <div t-if="reply.phase === 'thinking'" class="o_assistant_thinking d-flex align-items-center gap-2 small">
             <i class="oi oi-spin text-primary" data-icon="progress_activity" role="img" aria-label="Thinking"/>

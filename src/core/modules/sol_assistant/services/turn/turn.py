@@ -34,7 +34,7 @@ from odoo.addons.sol_assistant.services.bedrock_client import (
     BedrockClient,
 )
 from odoo.addons.sol_assistant.services.instructions import RULES, turn_context
-from odoo.addons.sol_assistant.services.operations import declared_operations, offered_operations
+from odoo.addons.sol_assistant.services.operations import offered_operations
 from odoo.addons.sol_assistant.services.records import chips, kept_records
 from odoo.addons.sol_assistant.services.turn import events
 from odoo.addons.sol_assistant.services.turn.dispatch import CallScope, dispatch
@@ -127,17 +127,11 @@ class Turn:
                 {"conversation_id": conversation.id, "role": ROLE_PERSON, "action_id": action.id}
             )
             at = fields.Datetime.to_string(message.create_date)
-            operation = self.operation_label(env, action.operation)
             return [
                 *decided,
-                events.person(message.id, "", [], at, operation),
+                events.person(message.id, "", [], at, action.id),
                 events.reply(f"reply-{message.id}", at),
             ], True
-
-    @staticmethod
-    def operation_label(env, name):
-        operation = declared_operations().get(name)
-        return operation.label_in(env) if operation else name
 
     def start(self):
         """Check the message and the limits and keep the message, before anything is sent; then read the

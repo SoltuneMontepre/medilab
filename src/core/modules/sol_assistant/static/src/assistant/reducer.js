@@ -2,7 +2,7 @@
 // conversation is opened. A reply holds its plan, the checklist of a request of several steps, and its parts, its texts,
 // lists of steps and actions in order. Its phase, while it streams, is thinking until words or a step come, reading while a
 // step runs, then writing. The conversation keeps the records the answers and the actions gave, by model and id, which its
-// texts show as chips.
+// texts show as chips. The person's message that makes a change with Do it is not shown: its card shows when they made it.
 
 import { recordKey } from "./records";
 
@@ -34,16 +34,22 @@ function findStep(reply, id) {
 export function reduce(conversation, event) {
   const reply = lastReply(conversation);
   switch (event.type) {
-    case "person":
+    case "person": {
+      const decided = event.action ? findAction(conversation, event.action) : null;
+      if (decided) {
+        decided.decidedAt = event.at;
+      }
       conversation.messages.push({
         id: event.id,
         role: "person",
         text: event.text,
         images: event.images,
         at: event.at,
-        decided: event.decided || "",
+        action: event.action || false,
+        decided,
       });
       break;
+    }
     case "reply":
       conversation.messages.push({
         id: event.id,

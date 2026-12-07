@@ -5,9 +5,10 @@ import { useService } from "@web/core/utils/hooks";
 
 import { openRecord } from "../records";
 import { RecordChip } from "../record_chip/record_chip";
+import { timeOf } from "../times";
 
 // A change the assistant proposes or made: what it changes, its state, Do it and Wait while the person decides, a spinner
-// while it is made, then the records it created or changed as chips.
+// while it is made, then the records it created or changed as chips and when the person made it.
 export class AssistantAction extends Component {
   static template = "sol_assistant.AssistantAction";
   static components = { RecordChip };
@@ -33,6 +34,15 @@ export class AssistantAction extends Component {
 
   get state() {
     return this.states[this.action.state] || { label: this.action.state, tone: "text-bg-light" };
+  }
+
+  // Who made the change and when, for one the person made with Do it.
+  get decided() {
+    if (!this.action.decidedAt) {
+      return "";
+    }
+    const by = this.action.state === "done" ? _t("Done by you") : _t("Tried by you");
+    return `${by} · ${timeOf(this.action.decidedAt)}`;
   }
 
   get open() {

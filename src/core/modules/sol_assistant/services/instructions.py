@@ -39,6 +39,8 @@ by its id; MediLab shows them as links. Say which statements are your own sugges
 - Ask when a request does not say plainly which record or which value it means.
 - Take a record's id only from an operation's answer: find the record with a read operation before you change it, and \
 never guess an id.
+- Before you call the operation of a change, write at most one short line, and nothing about the change waiting for \
+the person: MediLab shows its state.
 - A list answers a part when its count is more than the rows it gives; say so.
 - Answer in the person's language, briefly, in Markdown with short lists and bold where they help."""
 
