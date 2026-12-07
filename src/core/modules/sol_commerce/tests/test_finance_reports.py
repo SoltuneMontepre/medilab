@@ -261,4 +261,6 @@ class TestFinanceReports(InvoicingCase, PricingCase):
         # Prices and customer sales terms are in Odoo's Sales app; no E-commerce app is left.
         self.assertFalse(self.env.ref("sol_commerce.menu_commerce_root", raise_if_not_found=False))
         for name in ("prices", "customer_sales_terms"):
-            self.assertEqual(self.env.ref(f"sol_commerce.menu_{name}").parent_id, self.env.ref("sale.sale_menu_root"))
+            self.assertEqual(
+                self.env.ref(f"sol_commerce.menu_{name}")["parent_id"], self.env.ref("sale.sale_menu_root")
+            )
