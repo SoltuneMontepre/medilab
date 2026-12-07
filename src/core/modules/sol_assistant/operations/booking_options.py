@@ -109,16 +109,16 @@ def booking_options(env, arguments):
     person = booking.person_id
     if arguments.get("person_id"):
         person = env[MODEL_PERSON].browse(arguments["person_id"])
-        if person not in dialog.authorized_person_ids:
+        if person not in dialog.authorized_person_ids._origin:
             raise OperationRefused(
                 env._(
                     "That person is not authorized to test %(booking)s in its department; who is: %(people)s.",
                     booking=booking.display_name,
-                    people=", ".join(dialog.authorized_person_ids.mapped("name")) or env._("nobody yet"),
+                    people=", ".join(dialog.authorized_person_ids._origin.mapped("name")) or env._("nobody yet"),
                 )
             )
     start = local_utc(env, arguments["start"], env._("The start")) if arguments.get("start") else fields.Datetime.now()
-    machines = dialog.available_machine_ids or env[MODEL_MACHINE]
+    machines = dialog.available_machine_ids._origin or env[MODEL_MACHINE]
     slots = []
     if person:
         slots = [earliest(env, booking, machine, person, start) for machine in machines] or [
@@ -129,8 +129,12 @@ def booking_options(env, arguments):
         "booking": booking.display_name,
         "due": booking.sample_test_id.due_date and spoken_time(env, booking.sample_test_id.due_date),
         "tester": person.name or "",
-        "authorized": [{"id": item.id, "name": item.name} for item in dialog.authorized_person_ids] if plans else [],
-        "machines": [{"id": machine.id, "name": machine.display_name} for machine in dialog.available_machine_ids],
+        "authorized": [{"id": item.id, "name": item.name} for item in dialog.authorized_person_ids._origin]
+        if plans
+        else [],
+        "machines": [
+            {"id": machine.id, "name": machine.display_name} for machine in dialog.available_machine_ids._origin
+        ],
         "slots": slots,
         "note": "" if person else env._("Name a tester to see the earliest free starts."),
     }

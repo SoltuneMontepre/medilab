@@ -269,12 +269,12 @@ def booking_slot(env, arguments):
     machine = booking.machine_id
     if arguments.get("machine_id"):
         machine = env[MODEL_MACHINE].browse(arguments["machine_id"])
-        if machine not in wizard.available_machine_ids:
+        if machine not in wizard.available_machine_ids._origin:
             raise OperationRefused(
                 env._(
                     "That machine is not linked to the testing method of %(booking)s; it can use %(machines)s.",
                     booking=booking.display_name,
-                    machines=", ".join(wizard.available_machine_ids.mapped("display_name")),
+                    machines=", ".join(wizard.available_machine_ids._origin.mapped("display_name")),
                 )
             )
     sudo = booking.sudo()

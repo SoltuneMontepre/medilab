@@ -62,8 +62,10 @@ def sample_tasks(env, arguments):
         "reason": (arguments.get("reason") or "").strip() or False,
     }
     dialog = dialogs.new(values)
-    if dialog.authorization_required and assignee not in dialog.authorized_person_ids:
-        offered = dialog.authorized_person_ids.filtered(lambda person: person.department_id == dialog.department_id)
+    if dialog.authorization_required and assignee not in dialog.authorized_person_ids._origin:
+        offered = dialog.authorized_person_ids._origin.filtered(
+            lambda person: person.department_id == dialog.department_id
+        )
         raise OperationRefused(
             env._(
                 "%(person)s is not authorized for every test of the sample; who is: %(people)s.",
