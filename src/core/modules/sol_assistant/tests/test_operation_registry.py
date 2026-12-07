@@ -45,7 +45,7 @@ class OperationRegistryTest(TransactionCase):
         with self.assertRaises(ValueError):
             assistant_operation("task.check", "Check.", SCHEMA, None)
         with self.assertRaises(ValueError):
-            assistant_operation("task.assign", "Assign.", SCHEMA, TIER_WRITE)
+            assistant_operation("test.change", "Assign.", SCHEMA, TIER_WRITE)
         self.assertNotIn("task.check", declared_operations())
 
     def test_an_operation_never_runs_with_full_rights(self):
@@ -73,10 +73,10 @@ class OperationRegistryTest(TransactionCase):
             return {}
 
         with patch.dict(operations._OPERATIONS):
-            assistant_operation("task.assign", "Assign.", SCHEMA, TIER_WRITE, summary=assign)(assign)
+            assistant_operation("test.change", "Assign.", SCHEMA, TIER_WRITE, summary=assign)(assign)
             try:
-                self.assertNotIn("task.assign", operations.offered_operations(self.env, "read_only"))
-                self.assertIn("task.assign", operations.offered_operations(self.env, "act"))
+                self.assertNotIn("test.change", operations.offered_operations(self.env, "read_only"))
+                self.assertIn("test.change", operations.offered_operations(self.env, "act"))
                 self.assertEqual(declared_operations()["task.read"].tier, TIER_READ)
             finally:
                 declared_operations.cache_clear()

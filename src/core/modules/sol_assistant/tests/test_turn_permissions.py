@@ -49,10 +49,10 @@ class TurnPermissionsTest(AssistantCase):
 
         with patch.dict(operations._OPERATIONS):
             assistant_operation(
-                "task.assign", "Assign.", {"type": "object", "properties": {}}, TIER_WRITE, summary=assign
+                "test.change", "Assign.", {"type": "object", "properties": {}}, TIER_WRITE, summary=assign
             )(assign)
             try:
-                client = StubClient(calling(("task.assign", {})))
+                client = StubClient(calling(("test.change", {})))
                 events, conversation = self.run_turn(self.tester, client)
             finally:
                 declared_operations.cache_clear()
