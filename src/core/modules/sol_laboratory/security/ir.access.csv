@@ -64,6 +64,9 @@ access_medilab_push_delivery_user,medilab.push.delivery user,medilab.push.delive
 access_medilab_push_delivery_system,medilab.push.delivery system,medilab.push.delivery,base.group_system,crud,
 access_medilab_sample_scan_user,medilab.sample.scan user,medilab.sample.scan,base.group_user,crud,
 access_medilab_sample_arrival_user,medilab.sample.arrival user,medilab.sample.arrival,base.group_user,crud,
+access_medilab_sample_receive_more_user,medilab.sample.receive.more user,medilab.sample.receive.more,base.group_user,crud,
+access_medilab_test_request_cancellation_user,medilab.test.request.cancellation user,medilab.test.request.cancellation,base.group_user,crud,
+access_medilab_collection_start_user,medilab.collection.start user,medilab.collection.start,base.group_user,crud,
 access_medilab_department_handover_user,medilab.department.handover user,medilab.department.handover,base.group_user,crud,
 access_medilab_handover_record_signing_user,medilab.handover.record.signing user,medilab.handover.record.signing,base.group_user,crud,
 access_medilab_machine_booking_person,medilab.machine.booking person,medilab.machine.booking,base.group_user,ru,"[('person_id.user_id', '=', user.id)]"

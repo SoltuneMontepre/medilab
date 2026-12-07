@@ -14,6 +14,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_ROLE,
     MODEL_SAMPLE,
     MODEL_SAMPLE_HANDOVER,
+    MODEL_SAMPLE_RECEIVE_MORE,
     MODEL_SAMPLE_TEST,
     MODEL_SUBCONTRACTOR,
     MODEL_TASK,
@@ -130,6 +131,27 @@ class TestSampleReception(RequestCase):
         self.assertEqual(sample.storage_location, "Fridge 2")
         self.assertEqual(sample.received_by_id, self.receptionist)
 
+    def test_receive_more_previews_the_receipt_and_requires_sufficient_material(self):
+        sample = self.receive(1, "insufficient").with_user(self.receptionist.user_id)
+        action = sample.action_open_receive_more()
+        self.assertEqual(action["res_model"], MODEL_SAMPLE_RECEIVE_MORE)
+        wizard = (
+            self.env[MODEL_SAMPLE_RECEIVE_MORE]
+            .with_user(self.receptionist.user_id)
+            .with_context(**action["context"])
+            .create({"received_count": 3})
+        )
+
+        self.assertEqual(wizard.sample_id, sample)
+        self.assertEqual((sample.received_count, sample.condition, sample.status), (1, "insufficient", "on_hold"))
+        with self.assertRaisesRegex(UserError, "Confirm that the sample is now sufficient"):
+            wizard.action_confirm()
+        wizard.sufficient = True
+        wizard.action_confirm()
+
+        self.assertEqual((sample.received_count, sample.condition, sample.status), (3, "good", "received"))
+        self.assertEqual(sample.packaging_type_id, self.bottle)
+
     def test_receptionist_cannot_write_other_sample_fields_or_forge_receipt(self):
         sample = self.sample.with_user(self.receptionist.user_id)
         for values in (
@@ -158,7 +180,7 @@ class TestSampleReception(RequestCase):
 
         self.assertNotEqual(arch.get("edit"), "False")
         self.assertTrue(arch.xpath(".//button[@name='action_receive_entered']"))
-        self.assertTrue(arch.xpath(".//button[@name='action_receive_more_entered']"))
+        self.assertTrue(arch.xpath(".//button[@name='action_open_receive_more']"))
         self.assertFalse(arch.xpath(".//button[@name='action_dispose']"))
         self.assertEqual(arch.xpath("string(.//field[@name='note']/@readonly)"), "1")
         self.assertEqual(sample.lock_take(), {"taken": True})

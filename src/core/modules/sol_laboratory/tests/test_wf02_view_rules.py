@@ -32,8 +32,7 @@ class TestWf02ViewRules(TransactionCase):
 
     def test_starting_collection_requires_confirmation(self):
         arch = self.view_arch("view_medilab_task_form")
-        button = self.element(arch, ".//button[@name='action_start'][@string='Start Collection']")
-        self.assertTrue(button.get("confirm"))
+        self.element(arch, ".//button[@name='action_open_start_collection'][@string='Start Collection']")
         samples = self.element(arch, ".//page[@name='collection_samples']//field[@name='collection_sample_ids']")
         self.assertEqual(
             [field.get("name") for field in samples.findall("./list/field")],
@@ -43,10 +42,9 @@ class TestWf02ViewRules(TransactionCase):
     def test_arrival_confirmation_shows_sample_outcomes_and_statuses(self):
         arch = self.view_arch("view_medilab_sample_arrival_form")
         expected = {
-            "receiving_sample_ids": [
-                "code",
-                "status",
-                "received_count",
+            "receiving_line_ids": [
+                "sample_id",
+                "actual_count",
                 "packaging_type_id",
                 "physical_state",
                 "condition",
@@ -64,8 +62,10 @@ class TestWf02ViewRules(TransactionCase):
 
     def test_request_cancel_confirms_its_cascade(self):
         arch = self.view_arch("view_medilab_test_request_form")
-        button = self.element(arch, ".//button[@name='action_cancel']")
-        self.assertIn("All its samples and sample tests will be cancelled.", button.get("confirm", ""))
+        self.element(arch, ".//button[@name='action_open_request_cancellation']")
+        preview = self.view_arch("view_medilab_test_request_cancellation_form")
+        sample_list = self.element(preview, ".//field[@name='sample_ids']/list")
+        self.assertEqual([node.get("name") for node in sample_list.iter("field")], ["code", "sample_type_id", "status"])
 
     def test_audit_views_keep_technical_document_ids_internal(self):
         for xml_id in ("view_medilab_audit_entry_list", "view_medilab_audit_entry_form"):

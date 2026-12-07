@@ -25,6 +25,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_REGULATION,
     MODEL_SAMPLE,
     MODEL_SAMPLE_HANDOVER,
+    MODEL_SAMPLE_RECEIVE_MORE,
     MODEL_SAMPLE_TEST,
     MODEL_SAMPLE_TYPE,
     MODEL_TASK,
@@ -136,6 +137,8 @@ class Sample(models.Model, SampleBase):
         regulation_id = fields.Many2one(MODEL_REGULATION, ondelete="restrict", index="btree_not_null")
         # True when the sample's request comes from an order, so its type, regulation and tests stay as agreed.
         agreed_on_order = fields.Boolean(related="request_id.from_order")
+        # True while the test request has no agreed details to preserve.
+        request_in_draft = fields.Boolean(compute="_compute_request_in_draft")
         # Why the sample keeps a regulation that is no longer in force; empty while it is.
         regulation_notice = fields.Char(compute="_compute_regulation_notice")
         # Free notes about the sample.
@@ -147,12 +150,12 @@ class Sample(models.Model, SampleBase):
                 ("collecting", "Collecting"),
                 ("received", "Received at Laboratory"),
                 ("in_department", "In Department"),
-                ("on_hold", "On Hold"),
-                ("rejected", "Rejected"),
                 ("testing", "Testing"),
                 ("awaiting_approval", "Awaiting Approval"),
                 ("completed", "Completed"),
                 ("reported", "Reported"),
+                ("on_hold", "On Hold"),
+                ("rejected", "Rejected"),
                 ("retained", "Retained"),
                 ("disposed", "Disposed"),
                 ("returned", "Returned"),
@@ -219,8 +222,8 @@ class Sample(models.Model, SampleBase):
         handover_ids = fields.One2many(MODEL_SAMPLE_HANDOVER, "sample_id", string="Handovers")
         # True while a department that tests the sample has no handover of it yet.
         awaiting_handover = fields.Boolean(compute="_compute_handover_progress")
-        # Departments the sample is handed over to that have not recorded its receipt yet.
-        delivering_to = fields.Char(compute="_compute_handover_progress")
+        # Notice naming the departments that have not recorded receipt of the handover.
+        handover_notice = fields.Char(compute="_compute_handover_progress")
         # The departments that test the sample, each of which it is handed over to.
         test_department_ids = fields.Many2many(
             MODEL_DEPARTMENT, string="Testing Departments", compute="_compute_test_department_ids", compute_sudo=True
@@ -242,6 +245,12 @@ class Sample(models.Model, SampleBase):
         )
 
     _code_unique = models.Constraint("UNIQUE(code)", "The lab code of a sample must be unique.")
+
+    @api.depends("request_id.status")
+    def _compute_request_in_draft(self):
+        for sample in self:
+            request = sample.request_id.sudo()
+            sample.request_in_draft = not request or request.status == "draft"
 
     @api.depends("regulation_id.valid_until")
     def _compute_regulation_notice(self):
@@ -555,10 +564,13 @@ class Sample(models.Model, SampleBase):
                 sample.storage_location,
             )
 
-    def action_receive_more(self, count, packaging_type, storage_location=None):
+    def _check_receive_more_allowed(self):
         self._check_receipt_allowed()
         if any(sample.status != "on_hold" for sample in self):
             raise UserError(self.env._("Only a sample on hold can receive more sample."))
+
+    def action_receive_more(self, count, packaging_type, storage_location=None):
+        self._check_receive_more_allowed()
         self._check_arrival(count, packaging_type)
         vals = {
             "status": "received",
@@ -576,6 +588,24 @@ class Sample(models.Model, SampleBase):
         # A sample collected again after a failed subcontract delivery goes back to testing when its tests had started.
         samples = self.sudo() if self._has_intake_only_access() else self
         samples._follow_tests()
+
+    def action_open_receive_more(self):
+        self.ensure_one()
+        self.check_access("read")
+        self._check_receive_more_allowed()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Receive More"),
+            "res_model": MODEL_SAMPLE_RECEIVE_MORE,
+            "view_mode": "form",
+            "target": "new",
+            "context": {
+                "default_sample_id": self.id,
+                "default_received_count": self.received_count,
+                "default_packaging_type_id": self.packaging_type_id.id,
+                "default_storage_location": self.storage_location,
+            },
+        }
 
     def action_receive_more_entered(self):
         for sample in self:
@@ -802,12 +832,16 @@ class Sample(models.Model, SampleBase):
         }
 
     @api.depends("handover_ids.status", "test_ids.parameter_method_id")
+    @api.depends_context("lang")
     def _compute_handover_progress(self):
         for sample in self:
             handovers = sample.sudo().handover_ids
             sample.awaiting_handover = bool(sample.sudo()._test_departments() - handovers.department_id)
             delivering = handovers.filtered(lambda handover: handover.status == "delivering")
-            sample.delivering_to = format_list(self.env, delivering.department_id.mapped("name")).strip()
+            departments = format_list(self.env, delivering.department_id.mapped("name")).strip()
+            sample.handover_notice = (
+                self.env._("Waiting for %s to receive the sample.", departments) if departments else False
+            )
 
     def _test_departments(self):
         self.ensure_one()

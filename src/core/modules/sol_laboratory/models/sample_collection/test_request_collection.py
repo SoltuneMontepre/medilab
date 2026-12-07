@@ -127,6 +127,9 @@ class TestRequestCollection(models.Model, TestRequestCollectionBase):
             raise UserError(self.env._("You have no collection of %s to carry out.", self.code))
         return task
 
+    def action_open_start_collection(self):
+        return self._collection_trip_task().action_open_start_collection()
+
     def action_start_collection(self):
         self._collection_trip_task().action_start()
 

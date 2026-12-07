@@ -281,11 +281,10 @@
                     />
                     <!-- Pressed when leaving for the customer's site: the expected samples become collecting. -->
                     <button
-                        name="action_start"
+                        name="action_open_start_collection"
                         type="object"
                         string="Start Collection"
                         class="btn-primary"
-                        confirm="Start collecting the samples shown here?"
                         invisible="not can_start or not is_collection"
                     />
                     <button

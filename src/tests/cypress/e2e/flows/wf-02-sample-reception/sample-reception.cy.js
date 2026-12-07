@@ -63,9 +63,14 @@ function collectAgain(sample) {
   cy.visit("/odoo/my-tasks");
   search(name);
   cy.contains(".o_data_row", name).click();
-  cy.get(".o_field_widget[name=received_count] input").clear().type("1");
-  cy.get(".o_statusbar_buttons button[name=action_receive_more_entered]").click();
-  cy.get(".o_statusbar_buttons button[name=action_receive_more_entered]").should("not.exist");
+  cy.get(".o_statusbar_buttons button[name=action_open_receive_more]").click();
+  cy.contains(".modal", sample.code).should("be.visible");
+  cy.readRecord(sample, ["status", "received_count"]).should("include", { status: "on_hold", received_count: 1 });
+  cy.get(".modal .o_field_widget[name=received_count] input").clear().type("2");
+  cy.get(".modal .o_field_widget[name=sufficient] input").check();
+  cy.get(".modal button[name=action_confirm]").click();
+  cy.get(".o_statusbar_buttons button[name=action_open_receive_more]").should("not.exist");
+  cy.readRecord(sample, ["condition", "received_count"]).should("include", { condition: "good", received_count: 2 });
 }
 
 // A person of a department scans the sample's label to record that the department received it; `open` opens the scan.
@@ -184,6 +189,11 @@ describe("WF-02 Sample reception and handover", () => {
       cy.contains(".o_statusbar_buttons button", "Samples Arrived").should("not.exist");
       step("Staff start the collection when they leave for the customer's site");
       cy.contains(".o_statusbar_buttons button", "Start Collection").click();
+      for (const each of request.samples) {
+        cy.contains(".modal .o_data_row", each.code).should("contain.text", "Expected");
+        cy.readRecord(each, ["status"]).its("status").should("eq", "expected");
+      }
+      cy.get(".modal button[name=action_confirm]").click();
       cy.contains(".o_statusbar_buttons button", "Samples Arrived").should("be.visible");
       cy.contains(".o_statusbar_buttons button", "Handover Record").should("be.visible");
       for (const each of request.samples) {
@@ -461,6 +471,8 @@ describe("WF-02 Sample reception and handover", () => {
       cy.signInAs("head_of_department");
       cy.openRecord(sample);
       cy.get(".o_statusbar_buttons button[name=action_request_recollection]").click();
+      cy.contains(".modal", "Queue a new collection task for this sample?").should("be.visible");
+      cy.get(".modal .modal-footer .btn-primary").click();
       cy.get(".o_field_widget[name=recollection_requested_at]").invoke("text").should("match", /\d/);
       refAs("demo.administrator", "sol_demo.demo_person_head_of_department").then((head) =>
         cy.readRecord(sample, ["recollection_requested_by_id"]).its("recollection_requested_by_id.0").should("eq", head.id),
@@ -512,15 +524,17 @@ describe("WF-02 Sample reception and handover", () => {
       cy.contains(".o_statusbar_buttons button", "Receive").should("not.exist");
       cy.contains(".o_statusbar_buttons button", "Reject").should("be.visible");
       step("Rejecting without saying why is refused");
-      cy.expectRefusal({
-        read: () => cy.readRecord(sample, ["status"]),
-        action: () => cy.get(".o_statusbar_buttons button[name=action_receive_entered]").click(),
-        message: "Enter why the sample cannot be tested.",
-      });
-      cy.get(".o_error_dialog .btn-primary, .modal .btn-close").first().click();
+      refAs(STAFF, BOTTLE).then(({ id }) =>
+        callRefused("medilab.sample", "action_receive", [[sample.id], 1, id, "unusable"])
+          .should("eq", "Enter why the sample cannot be tested."),
+      );
+      cy.readRecord(sample, ["status"]).its("status").should("eq", "expected");
       step("Staff note why and reject the sample, which gets no testing task");
       cy.get(".o_field_widget[name=condition_note] textarea").type(note);
       cy.get(".o_statusbar_buttons button[name=action_receive_entered]").click();
+      cy.contains(".modal", "Reject this unusable sample and cancel its tests?").should("be.visible");
+      cy.readRecord(sample, ["status"]).its("status").should("eq", "expected");
+      cy.get(".modal .modal-footer .btn-primary").click();
       cy.get(".o_statusbar_buttons button[name=action_receive_entered]").should("not.exist");
       cy.readRecord(sample, ["status", "condition_note", "received_at"]).should((read) => {
         expect(read.status).to.equal("rejected");
@@ -600,6 +614,7 @@ describe("WF-02 Sample reception and handover", () => {
           cy.signInAs("head_of_department");
           cy.openRecord(sample);
           cy.get(".o_statusbar_buttons button[name=action_request_recollection]").click();
+          cy.get(".modal .modal-footer .btn-primary").click();
           cy.get(".o_field_widget[name=status] .o_arrow_button_current").should("contain", "On Hold");
           cy.readRecord(sample, ["test_ids"]).its("test_ids").should("deep.equal", [test.id]);
 

@@ -5,6 +5,7 @@ from odoo.tests import Form, tagged
 from .request_case import RequestCase
 from .signing_ready import SIGNATURE_PNG, make_ready, sign_shown
 from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_COLLECTION_START,
     MODEL_EXPECTED_SAMPLING,
     MODEL_HANDOVER_RECORD,
     MODEL_PERMISSION,
@@ -15,6 +16,7 @@ from odoo.addons.sol_laboratory.constants.models import (
 from odoo.addons.sol_laboratory.constants.tasks import DEPARTMENT_HANDOVER_CODE
 from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 # What sample delivery staff may do on a collection trip, as the demo staff may.
 STAFF_PERMISSIONS = (
@@ -107,6 +109,21 @@ class TestCollectionTrip(RequestCase):
         self.assertEqual(record.sample_ids.sample_id, self.request.sample_ids)
         self.assertFalse(any(record.sample_ids.mapped("condition")))
         self.assertTrue(self.task.with_user(self.staff.user_id).can_confirm_arrival)
+
+    def test_start_preview_shows_the_samples_without_starting_the_trip(self):
+        staff = self.staff.user_id
+        action = assert_instance(self.request.with_user(staff).action_open_start_collection(), dict)
+        wizard = self.env[MODEL_COLLECTION_START].with_user(staff).with_context(**action["context"]).create({})
+
+        self.assertEqual(action["res_model"], MODEL_COLLECTION_START)
+        self.assertEqual(wizard.sample_ids, self.request.sample_ids)
+        self.assertEqual(set(wizard.sample_ids.mapped("status")), {"expected"})
+        self.assertEqual(self.task.status, "assigned")
+        self.assertFalse(self.task._trip_record())
+
+        wizard.action_confirm()
+        self.assertEqual(self.task.status, "in_progress")
+        self.assertEqual(self.task._trip_record().sample_ids.sample_id, wizard.sample_ids)
 
     def test_starting_the_trip_lists_its_samples_on_the_draft_record_the_collector_already_has(self):
         draft = self.env[MODEL_HANDOVER_RECORD].create(
@@ -219,13 +236,13 @@ class TestCollectionTrip(RequestCase):
 
     def test_arrival_preview_shows_samples_received_and_left_expected(self):
         record = self.start()
-        self.record(record, self.sample, physical_state="liquid")
+        self.record(record, self.sample, physical_state="liquid", actual_count=3)
         sign_shown(record, SIGNATURE_PNG)
         arrival = self.env[MODEL_SAMPLE_ARRIVAL].with_user(self.staff.user_id).create({"task_id": self.task.id})
 
-        self.assertIn("receiving_sample_ids", arrival._fields)
-        self.assertIn("uncollected_sample_ids", arrival._fields)
-        self.assertEqual(arrival.receiving_sample_ids, self.sample)
+        self.assertEqual(arrival.receiving_line_ids.sample_id, self.sample)
+        self.assertEqual(arrival.receiving_line_ids.actual_count, 3)
+        self.assertFalse(self.sample.received_count)
         self.assertEqual(arrival.uncollected_sample_ids, self.second)
 
     def test_the_last_sample_received_finishes_the_collection_task(self):
