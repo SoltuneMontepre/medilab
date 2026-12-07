@@ -350,6 +350,92 @@
       "operation": ""
     },
     {
+      "id": "payment.delete",
+      "phrasings": {
+        "en": [
+          "delete a payment",
+          "remove the payment",
+          "cancel a payment",
+          "delete the pending payment"
+        ],
+        "vi": [
+          "xoá khoản thanh toán",
+          "xoa khoan thanh toan",
+          "hủy khoản thanh toán",
+          "huy khoan thanh toan",
+          "bỏ khoản thanh toán",
+          "bo khoan thanh toan"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant.",
+        "other": "MediLab keeps every payment: a draft is rejected with a reason, and a confirmed payment is corrected by an adjustment."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The payment is rejected or corrected, and stays in the list with what was decided.",
+      "by_state": [
+        {
+          "states": [
+            "draft"
+          ],
+          "instead": {
+            "en": "A draft payment is not deleted: the accountant rejects it with a reason, which cancels it and tells the salesperson.",
+            "vi": "Khoản thanh toán nháp không bị xoá: kế toán từ chối nó kèm lý do, việc này huỷ khoản thanh toán và báo cho nhân viên kinh doanh."
+          },
+          "operation": "payment.reject",
+          "target": {
+            "kind": "button",
+            "name": "%(sol_commerce.action_payment_reject)d"
+          }
+        },
+        {
+          "states": [
+            "paid",
+            "reconciled"
+          ],
+          "instead": {
+            "en": "A confirmed payment stays posted: the accountant records a correction as an adjustment of its invoice.",
+            "vi": "Khoản thanh toán đã xác nhận được giữ nguyên: kế toán ghi nhận phần sửa bằng một hóa đơn điều chỉnh."
+          },
+          "operation": "",
+          "target": {
+            "kind": "screen",
+            "action": "sol_commerce.action_medilab_invoice",
+            "name": "%(sol_commerce.action_medilab_invoice_adjustment)d"
+          }
+        },
+        {
+          "states": [
+            "canceled",
+            "rejected"
+          ],
+          "instead": {
+            "en": "A rejected payment stays as the record of the accountant's decision and its reason; there is nothing to delete.",
+            "vi": "Khoản thanh toán bị từ chối được giữ lại làm hồ sơ quyết định của kế toán và lý do; không có gì để xoá."
+          },
+          "operation": "",
+          "target": {
+            "kind": "field",
+            "name": "rejection_reason"
+          }
+        }
+      ],
+      "source": [
+        "docs/specs/payments.md",
+        "sol_commerce/models/invoicing/account_payment.py:unlink",
+        "sol_commerce/models/invoicing/account_payment.py:action_reject_payment"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
       "id": "payment.see_rejection_reason",
       "phrasings": {
         "en": [

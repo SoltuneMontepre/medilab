@@ -65,6 +65,7 @@ WINDOW_ACTION = "ir.actions.act_window"
 # registry is not hashable; a module upgrade builds a new one, which starts the database's forms again.
 _FORMS = {}
 _NAMES = re.compile(r"[A-Za-z_]\w*")
+_ACTION_NAME = re.compile(r"%\((.+)\)d")
 
 
 def screen_of(env, model):
@@ -213,7 +214,7 @@ def locate(env, model, target, record=None, subject=""):
 
     name = target.get("name", "")
     field = next((field for field in layout["fields"] if field["name"] == name), None)
-    button = next((button for button in layout["buttons"] if button["name"] == name), None)
+    button = next((button for button in layout["buttons"] if _is_button(button, name)), None)
     tab = next((tab for tab in layout["tabs"] if name in (tab["name"], tab["label"])), None)
     if kind in (TARGET_FIELD, None) and field:
         return _to_field(env, field, record, layout, screen, steps)
@@ -381,15 +382,19 @@ def _window_actions(env, model):
 def _menu_paths(env, action):
     """The menu paths that open the action and that the person sees, shortest first, each a list of the names of its
     menus in their language."""
-    # The menus are searched as the person, which leaves out those their groups and access hide.
+    # The menus are searched as the person, which leaves out those their groups and access hide. A menu shows only
+    # when every menu above it shows too: Odoo counts a menu visible under an app hidden from everyone, such as
+    # Invoicing, which the web client never reaches.
     menus = env["ir.ui.menu"].search([("action", "=", f"{action._name},{action.id}")])
+    visible = env["ir.ui.menu"]._visible_menu_ids()
     paths = []
     for menu in menus:
-        names = []
+        chain = []
         while menu:
-            names.insert(0, menu.name)
+            chain.insert(0, menu)
             menu = menu.parent_id
-        paths.append(names)
+        if all(item.id in visible for item in chain):
+            paths.append([item.name for item in chain])
     return sorted(paths, key=len)
 
 
@@ -585,6 +590,15 @@ def _button_label(node, described):
     if inner is not None and inner.get("name") in described:
         return inner.get("string") or described[inner.get("name")]["string"]
     return node.get("title") or node.get("aria-label") or node.get("name")
+
+
+def _is_button(button, name):
+    """Whether a name the how-to catalogue writes is the button: its method, or the action it opens as
+    %(module.action)d, which the stored view holds as the action's id. The module may be left out."""
+    if button["name"] == name:
+        return True
+    action = _ACTION_NAME.fullmatch(name)
+    return bool(action) and (button["runs"] == action[1] or button["runs"].endswith(f".{action[1]}"))
 
 
 def _runs(env, model, node):

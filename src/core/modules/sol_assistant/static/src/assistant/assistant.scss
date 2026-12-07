@@ -1005,8 +1005,8 @@ $o-assistant-status-tones: (
     }
 }
 
-// Where on the screens the person does what the assistant cannot: what they want, the record's chip, the steps there,
-// why they cannot do it now, and the button that opens the place.
+// Where on the screens the person does what the assistant cannot: what they want, the record's chip, what applies in
+// its state, the steps there, why they cannot do it now, and the button that opens the place.
 .o_assistant_guide {
     display: flex;
     flex-direction: column;
@@ -1031,6 +1031,10 @@ $o-assistant-status-tones: (
         gap: $o-assistant-space-1;
         margin: 0;
         padding-left: $o-assistant-space-4;
+    }
+
+    .o_assistant_guide_instead {
+        margin: 0;
     }
 
     .o_assistant_guide_blocked {

@@ -9,9 +9,10 @@ const FIND_FOR = 3000;
 const LIT_FOR = 2500;
 
 // Where on MediLab's screens the person does what the assistant cannot do for them: what they want, the record as its
-// chip, the steps there, why they cannot do it now when they cannot, and a button named by the record's type, such as
-// "Open the payment", which opens the screen beside the panel and brings the tab, field or button into view. A record
-// given without its type shows no chip and the button reads Show me, so a raw name is never shown alone.
+// chip, what applies to it in its state, the steps there, why they cannot do it now when they cannot, and a button
+// named by the record's type, such as "Open the payment", which opens the screen beside the panel and brings the tab,
+// field or button into view. A record given without its type shows no chip, and a place on another screen than the
+// record's opens that screen with Show me, so a raw name is never shown alone.
 export class AssistantGuide extends Component {
   static template = "sol_assistant.AssistantGuide";
   static components = { RecordChip };
@@ -26,7 +27,7 @@ export class AssistantGuide extends Component {
   }
 
   get showLabel() {
-    const type = this.guide.record?.type;
+    const type = this.guide.opens_record && this.guide.record?.type;
     return type ? _t("Open the %s", type.toLowerCase()) : _t("Show me");
   }
 
@@ -44,7 +45,7 @@ export class AssistantGuide extends Component {
   async show() {
     const guide = this.guide;
     const options = {};
-    if (guide.record) {
+    if (guide.record && guide.opens_record) {
       Object.assign(options, { viewType: "form", props: { resId: guide.record.id } });
     } else if (guide.url.endsWith("/new")) {
       options.viewType = "form";

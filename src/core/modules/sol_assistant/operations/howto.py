@@ -7,6 +7,7 @@ from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.sol_assistant.constants.guide import CATEGORY_ALWAYS
 from odoo.addons.sol_assistant.constants.operations import TIER_READ
+from odoo.addons.sol_assistant.constants.records import STATUS_FIELDS
 from odoo.addons.sol_assistant.constants.screens import GUIDE_STEPS, REASON_NO_SCREEN, STEP_MENU
 from odoo.addons.sol_assistant.services import howto, screens
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation, find_readable
@@ -22,7 +23,10 @@ _logger = logging.getLogger(__name__)
     "signing a report: the screen and record to open, the tab and field or button there, and two to four steps in "
     "their language. Pass the document type, the record when there is one, and what they want in their words. "
     "`found` is false when no how-to matches: then only the screen is given. `reachable` is false with a `reason` "
-    "when they cannot do it now: no_screen, hidden, not_now, read_only or unknown.",
+    "when they cannot do it now: no_screen, hidden, not_now, read_only or unknown. When what can be done depends on "
+    "the record's state, as for deleting, `instead` says what applies in the record's `state` and `operation` names "
+    "the operation that does it, when there is one; without a record `by_state` lists each state's. `opens_record` is "
+    "false when the place is on another screen than the record's.",
     {
         "type": "object",
         "properties": {
@@ -54,30 +58,37 @@ def where(env, arguments):
     if entry is None:
         _logger.info("Assistant how-to not found for %s, words: %s", document_type, ", ".join(words))
         return _screen_only(env, found, record, noun)
-    target = entry["target"]
+    branch = _branch(entry, record)
+    target = (branch or {}).get("target") or entry["target"]
     if model:
         located = screens.locate(env, model, target, record, noun)
     else:
         located = screens.locate_screen(env, target.get("action") or found["screen"]["action"], target.get("name", ""))
-    return _guide(env, entry, located, record, noun)
+    return _guide(env, entry, located, record, noun, branch)
 
 
-def _guide(env, entry, located, record, noun):
+def _guide(env, entry, located, record, noun, branch):
     focus = located["focus"]
     steps = located["steps"]
     if len(steps) > GUIDE_STEPS:
         steps = [step for step in steps if step["kind"] != STEP_MENU]
+    shown = _record(record, noun)
     return {
         "found": True,
         "how_to": entry["id"],
         "subject": _subject(env, entry),
         "result": entry["result"],
+        "state": shown["status"] if shown and branch else "",
+        "instead": branch["instead"][_language(env)] if branch else "",
+        "operation": branch.get("operation", "") if branch else entry.get("operation", ""),
+        "by_state": [] if record else [_said(env, branch) for branch in entry.get("by_state", ())],
         "who": entry["conditions"].get("who", ""),
         "reachable": located["reachable"],
         "reason": located["reason"],
         "action": focus["action"],
         "url": focus["url"],
-        "record": _record(record, noun),
+        "record": shown,
+        "opens_record": focus["record"] is not None,
         "tab": focus["tab"],
         "field": focus["field"],
         "button": focus["button"],
@@ -100,12 +111,17 @@ def _screen_only(env, found, record, noun):
         "how_to": "",
         "subject": screen["name"] if screen else "",
         "result": "",
+        "state": "",
+        "instead": "",
+        "operation": "",
+        "by_state": [],
         "who": "",
         "reachable": bool(screen),
         "reason": "" if screen else REASON_NO_SCREEN,
         "action": screen["action"] if screen else "",
         "url": url,
         "record": _record(record, noun),
+        "opens_record": record is not None and bool(screen),
         "tab": None,
         "field": None,
         "button": None,
@@ -119,8 +135,28 @@ def _language(env):
 
 
 def _subject(env, entry):
-    """What the person wants to do, as the entry's first phrasing in their language."""
-    return entry["phrasings"][_language(env)][0]
+    """What the person wants to do, as the entry's first phrasing in their language, as a title."""
+    phrasing = entry["phrasings"][_language(env)][0]
+    return phrasing[:1].upper() + phrasing[1:]
+
+
+def _branch(entry, record):
+    """The entry's branch for the record's current state, or None when the entry has none or there is no record.
+
+    Example: a draft payment and payment.delete give {"states": ["draft"], "instead": "Reject it with a reason...",
+    "operation": "payment.reject", ...}."""
+    if record is None or not entry.get("by_state"):
+        return None
+    state = next((record[name] for name in STATUS_FIELDS if name in record._fields), None)
+    return next((branch for branch in entry["by_state"] if state in branch["states"]), None)
+
+
+def _said(env, branch):
+    return {
+        "states": branch["states"],
+        "instead": branch["instead"][_language(env)],
+        "operation": branch.get("operation", ""),
+    }
 
 
 def _noun(env, found):

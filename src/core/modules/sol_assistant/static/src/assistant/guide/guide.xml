@@ -11,6 +11,7 @@
         <div t-if="guide.record?.type" class="o_assistant_chips">
             <RecordChip record="guide.record"/>
         </div>
+        <p t-if="guide.instead" class="o_assistant_guide_instead" t-out="guide.instead"/>
         <ol t-if="guide.steps.length" class="o_assistant_guide_steps">
             <li t-foreach="guide.steps" t-as="step" t-key="step_index" t-out="step.label"/>
         </ol>

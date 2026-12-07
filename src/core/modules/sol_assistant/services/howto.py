@@ -7,7 +7,12 @@ import math
 import re
 
 from odoo.addons.sol_assistant.constants.guide import INDEX_FILE, LEFT_OUT_MODULES
-from odoo.addons.sol_assistant.constants.screens import HOWTO_COMMON_WORDS, HOWTO_FOLDER, HOWTO_MATCH
+from odoo.addons.sol_assistant.constants.screens import (
+    HOWTO_COMMON_WORDS,
+    HOWTO_FOLDER,
+    HOWTO_MATCH,
+    HOWTO_REMOVE_WORDS,
+)
 from odoo.addons.sol_assistant.services.guide.index import read
 from odoo.addons.sol_assistant.services.guide.keywords import Words
 from odoo.addons.sol_assistant.services.lookup import fold
@@ -70,7 +75,8 @@ def match(found, text):
     """The entry of a catalogue that a request means, or None, and the catalogue's words found in the request. Each
     word weighs more the fewer entries use it, so that the document type's own name decides little. An entry scores
     the harmonic mean of how much of its closest phrasing the request has and how much of the request its phrasings
-    have."""
+    have. A request to delete, remove or cancel matches only an entry whose phrasings ask the same, and none rather
+    than the nearest other. A capitalised word after the first is a name, such as Huy, and never asks that."""
     entries = [(entry, [_words(fold(phrasing)) for phrasing in phrasings(entry)]) for entry in found["entries"]]
     used = {}
     for _entry, worded in entries:
@@ -78,12 +84,21 @@ def match(found, text):
             used[word] = used.get(word, 0) + 1
     weight = {word: math.log(1 + len(entries) / count) for word, count in used.items()}
     asked = _words(Words(text).folded) & used.keys()
+    removing = bool(_words(Words(_without_names(text)).folded) & HOWTO_REMOVE_WORDS)
     best, best_score = None, 0.0
     for entry, worded in entries:
+        if removing and not set().union(*worded) & HOWTO_REMOVE_WORDS:
+            continue
         score = _score(worded, asked, weight)
         if score > best_score:
             best, best_score = entry, score
     return (best if best_score >= HOWTO_MATCH else None), sorted(asked)
+
+
+def _without_names(text):
+    """The request without the capitalised words after its first, which name people, records and products."""
+    words = re.findall(r"\w+", text or "")
+    return " ".join(words[:1] + [word for word in words[1:] if not word[:1].isupper()])
 
 
 def _score(worded, asked, weight):
