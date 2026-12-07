@@ -247,6 +247,11 @@ describe("WF-02 Sample reception and handover", () => {
           step("Back at the laboratory, staff confirm the samples arrived and name where they are stored");
           cy.reload();
           cy.contains(".o_statusbar_buttons button", "Samples Arrived").click();
+          cy.contains(".modal .o_field_widget[name=receiving_line_ids] .o_data_row", sample.code).within(() => {
+            cy.get("td[name=actual_count]").should("have.text", "2");
+            cy.get("td[name=packaging_type_id]").should("contain.text", "Bottle");
+          });
+          cy.readRecord(sample, ["status", "received_count"]).should("include", { status: "collecting", received_count: 0 });
           cy.get(".modal .o_field_widget[name=storage_location] input").type("Tủ lạnh 2");
           cy.get(".modal button[name=action_confirm]").click();
           cy.get(".modal").should("not.exist");

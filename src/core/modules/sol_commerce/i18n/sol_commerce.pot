@@ -7629,6 +7629,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_search
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_search
+#: code:addons/sol_commerce/models/orders/sample_collection_start.py:0
 msgid "Status"
 msgstr ""
 
