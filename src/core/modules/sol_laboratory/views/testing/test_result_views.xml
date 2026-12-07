@@ -7,16 +7,16 @@
             <list create="0" delete="0" decoration-muted="not is_reported or is_replaced">
                 <field name="sample_id" width="200px" />
                 <field name="parameter_id" />
-                <field name="version" optional="show" />
+                <field name="version" optional="hide" />
                 <field name="is_replaced" column_invisible="1" />
                 <field name="value_display" decoration-danger="outside_limit" decoration-bf="outside_limit" />
                 <field name="unit_id" />
-                <field name="limit_display" string="Limit" optional="show" />
+                <field name="limit_display" string="Limit" optional="hide" />
                 <field name="outside_limit" column_invisible="1" />
                 <field name="conclusion" decoration-danger="conclusion == 'fail'" />
-                <field name="is_reported" optional="show" />
-                <field name="entered_by_id" />
-                <field name="entered_at" optional="show" />
+                <field name="is_reported" optional="hide" />
+                <field name="entered_by_id" optional="hide" />
+                <field name="entered_at" optional="hide" />
                 <field
                     name="status"
                     widget="badge"
@@ -55,6 +55,7 @@
                         type="object"
                         string="Send for Approval"
                         class="btn-primary"
+                        context="{'review_signature': True}"
                         invisible="status != 'none' or not is_reported or not approval_can_sign"
                     />
                     <button
@@ -62,6 +63,7 @@
                         type="object"
                         string="Approve"
                         class="btn-success"
+                        context="{'review_signature': True}"
                         invisible="status != 'requested' or not approval_can_sign"
                     />
                     <button
@@ -92,8 +94,8 @@
                         type="object"
                         string="Withdraw"
                         class="btn-secondary"
+                        context="{'review_retraction': True}"
                         invisible="not approval_can_withdraw or status != 'requested'"
-                        confirm="Take this result back to draft?"
                     />
                     <button
                         name="action_withdraw"
@@ -102,7 +104,7 @@
                         class="btn-secondary"
                         invisible="not approval_can_withdraw or status == 'requested'"
                     />
-                    <field name="status" widget="statusbar" statusbar_visible="none,requested,approved" />
+                    <field name="status" widget="statusbar" statusbar_visible="none,requested,approved,rejected" />
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
@@ -153,14 +155,17 @@
                     <div class="o_test_result_cards">
                     <div class="o_test_result_card o_test_result_entry">
                         <h2 class="o_test_result_card_title">Result</h2>
-                        <div class="o_test_result_inputs">
+                        <div class="o_test_result_inputs" invisible="status != 'none' or value_text">
                             <div class="o_test_result_value" invisible="value_text">
                                 <label for="value" />
                                 <field
                                     name="value"
                                     widget="nullable_float"
                                     options="{'decimals_field': 'value_decimals'}"
-                                    readonly="status != 'none'"
+                                    required="status == 'none' and not value_text"
+                                    decoration-danger="outside_limit"
+                                    decoration-warning="outside_usual_range and not outside_limit"
+                                    decoration-success="limit_display and not outside_limit and not outside_usual_range"
                                 />
                             </div>
                             <div class="o_test_result_unit" invisible="value_text">
@@ -172,9 +177,9 @@
                                 <field name="value_decimals" readonly="status != 'none'" />
                             </div>
                         </div>
-                        <div class="o_test_result_text">
+                        <div class="o_test_result_text" invisible="status != 'none'">
                             <label for="value_text" />
-                            <field name="value_text" readonly="status != 'none'" />
+                            <field name="value_text" />
                         </div>
                         <div class="o_test_result_text" invisible="not source_version_id" groups="sol_laboratory.group_permission_laboratory_folder_create_all">
                             <label for="source_version_id" />
@@ -188,6 +193,9 @@
                         <div class="alert alert-warning mb-0" role="status" invisible="not source_outdated" groups="sol_laboratory.group_permission_laboratory_folder_create_all">
                             The file the value was read from was saved again after the version read; check that the value still matches it.
                         </div>
+                        <p class="small text-muted mb-0 mt-2" invisible="status != 'none' or measurement_display">
+                            Enter the result as a number or as a text.
+                        </p>
                         <div
                             class="alert alert-info mb-0 d-flex flex-wrap align-items-center gap-2"
                             role="status"
@@ -202,11 +210,11 @@
                                 class="btn-secondary btn-sm"
                             />
                         </div>
-                        <div class="o_test_result_inputs o_test_result_display" invisible="not id">
-                            <div>
-                                <label for="value_display" />
+                        <div class="o_test_result_inputs o_test_result_display">
+                            <div invisible="status == 'none'">
+                                <label for="measurement_display" />
                                 <field
-                                    name="value_display"
+                                    name="measurement_display"
                                     decoration-danger="outside_limit"
                                     decoration-warning="outside_usual_range and not outside_limit"
                                     decoration-success="limit_display and not outside_limit and not outside_usual_range"
@@ -233,8 +241,19 @@
                             <field name="outside_usual_range" invisible="1" />
                             <field name="outside_limit" invisible="1" />
                         </div>
-                        <div class="alert alert-warning mb-0" role="status" invisible="not check_preview">
-                            <field name="check_preview" nolabel="1" />
+                        <div class="alert alert-warning mb-0 d-flex align-items-start gap-2" role="status" invisible="not check_preview">
+                            <i class="oi mt-1" data-icon="warning" title="Warning" aria-hidden="true" />
+                            <div>
+                                <strong>Check this value before sending. You may still send it.</strong>
+                                <field name="check_preview" nolabel="1" />
+                            </div>
+                        </div>
+                        <div class="alert alert-warning mb-0 d-flex align-items-start gap-2" role="status" invisible="status == 'none' or not check_warning">
+                            <i class="oi mt-1" data-icon="warning" title="Warning" aria-hidden="true" />
+                            <div>
+                                <strong>Warning recorded when sent</strong>
+                                <field name="check_warning" nolabel="1" />
+                            </div>
                         </div>
                         <div class="alert alert-danger mb-0" role="alert" invisible="status != 'rejected'">
                             <div class="d-flex flex-wrap align-items-baseline gap-1">

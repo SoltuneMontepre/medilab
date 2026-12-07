@@ -55,6 +55,16 @@
         width: 100%;
     }
 
+    .o_test_result_text .o-translate-button {
+        font-size: 0;
+
+        &::before {
+            content: "translate";
+            font: normal 1rem "Material Symbols Outlined", sans-serif;
+            font-feature-settings: "liga";
+        }
+    }
+
     .o_test_result_related,
     .o_test_result_entered {
         display: contents;
@@ -104,6 +114,13 @@
         @media (max-width: 767.98px) {
             grid-template-columns: minmax(0, 1fr);
         }
+    }
+
+    .o_test_result_display {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 1.25rem;
+        align-items: start;
     }
 
     .o_test_result_value .o_input {

@@ -2,8 +2,9 @@
 import { addLine, discardRefused, openTab, pick, save, saveAndWait } from "../../../support/form";
 import { callAs, callRefused, refAs, resolveRecord } from "../../../support/odoo";
 import { step } from "../../../support/steps";
+import { assignTests, confirmedOrder, readAs, receiveAndHandOver } from "../e2e-scenarios/setup";
 import { assignedSample } from "../wf-03-testing-scheduling/manual-setup";
-import { ADMINISTRATOR, book, releaseFixtures, resetFixtures } from "../wf-03-testing-scheduling/setup";
+import { ADMINISTRATOR, book, openBooking, ownTests, releaseFixtures, resetFixtures } from "../wf-03-testing-scheduling/setup";
 import { api, refused, signOutDevices } from "../wf-07-laboratory-files/device";
 import { downloaded, fileAt, fixture, upload } from "../wf-07-laboratory-files/files";
 import { runTag, sharedResultFolder } from "../wf-07-laboratory-files/setup";
@@ -12,11 +13,23 @@ import { HEAD, approvedResult, assignedTest, enteredResult, results, sentResult,
 const ACTIONS = ".o_form_view .o_statusbar_buttons";
 const QCVN_6_1 = "sol_demo.demo_regulation_qcvn_6_1";
 const METHOD = "sol_demo.demo_testing_method_smeww_3113b";
-const PREVIEW = "Check this value before sending it; you may still send it.";
+const PREVIEW = "Check this value before sending. You may still send it.";
 
 beforeEach(resetFixtures);
 afterEach(signOutDevices);
 afterEach(releaseFixtures);
+
+function assignedRegulatedLead() {
+  return confirmedOrder({ regulation: QCVN_6_1 }).then(({ request }) => {
+    const [sample] = request.samples;
+    const [test] = sample.tests;
+    ownTests([test.id]);
+    receiveAndHandOver(request, sample);
+    assignTests(sample.tests);
+    readAs(sample, ["customer_sample_name"]).then(({ customer_sample_name: name }) => Object.assign(sample, { name }));
+    return readAs(request, ["customer_id"]).then(({ customer_id: [, customer] }) => ({ ...sample, test, customer }));
+  });
+}
 
 // Enters a value, or a text with `text: true`, for the sample test through its form and saves the result.
 function enterResult(test, value, { text = false } = {}) {
@@ -186,9 +199,10 @@ describe("WF-04 manual test cases: result entry and approval", () => {
 describe("WF-04 manual test cases: unusual result warning", () => {
   it("MTC-WF04-022 warns of a result near the limit, sends it anyway and shows the head the warning", () => {
     const warning = "0.010 mg/L is within 10% of the regulation limit 0.010 mg/L.";
-    assignedSample({ regulation: QCVN_6_1 }).then((sample) => {
+    assignedRegulatedLead().then((sample) => {
       const { test } = sample;
-      book(test).its("status").should("eq", "scheduled");
+      openBooking(test).then((booking) => booking?.status === "scheduled" ? booking : book(test))
+        .its("status").should("eq", "scheduled");
       step("The tester starts the booking of the Lead (Pb) test");
       cy.signInAs("tester");
       cy.openRecord(test);
@@ -197,19 +211,32 @@ describe("WF-04 manual test cases: unusual result warning", () => {
       cy.get(".o_field_widget[name=booking_ids] .o_data_row button[name=action_done]").should("be.visible");
       step("The tester enters 0.010 as Pass, and the warning box shows before sending");
       cy.signRecord("action_enter_result");
+      cy.contains("Enter the result as a number or as a text.").should("be.visible");
+      cy.get(".o_field_widget[name=value]").should("have.class", "o_required_modifier");
+      cy.expectRefusal({
+        action: () => cy.get(".o_form_button_save").click(),
+        message: "Enter the result as a number or as a text.",
+        read: () => results(test),
+      });
+      cy.get(".o_error_dialog .btn-close").click();
       cy.get(".o_field_widget[name=value] input").clear().type("0.010").blur();
       cy.get(".o_field_widget[name=conclusion]").contains("label", "Pass").click();
       save();
       cy.contains(".o_form_view .alert-warning", PREVIEW).should("be.visible").and("contain", warning);
       step("The tester sends the result for approval");
-      cy.signRecord();
+      cy.signRecord("action_request_sign", {
+        beforeConfirm: () => {
+          cy.get(".modal:visible [name=review_summary]").should("contain", sample.code).and("contain", "0.010 mg/L");
+          cy.get(".modal:visible [name=review_warning]").should("contain", warning);
+        },
+      });
       cy.get(`${ACTIONS} button[name=action_withdraw]:visible`).should("exist");
       results(test).then(([result]) => {
         cy.readRecord(result, ["status", "conclusion"]).should("deep.include", { status: "requested", conclusion: "pass" });
         step("The head of department sees the warning it was sent with, then approves it");
         cy.signInAs("head_of_department");
         cy.openRecord(result);
-        cy.contains(".o_form_view .alert-warning", "Sent with a warning:")
+        cy.contains(".o_form_view .alert-warning", "Warning recorded when sent")
           .should("be.visible")
           .and("contain", warning)
           .and("not.contain", sample.code)

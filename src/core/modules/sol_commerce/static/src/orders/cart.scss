@@ -188,14 +188,10 @@
     outline-offset: 2px;
 }
 
-// The preferred day: a row of the coming working days, scrolled sideways on a narrow screen.
 .o_medilab_day_chips {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
-    padding-bottom: 0.25rem;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scrollbar-width: thin;
 }
 
 .o_medilab_day_chip {
@@ -213,7 +209,6 @@
     background: $white;
     line-height: 1.2;
     cursor: pointer;
-    scroll-snap-align: start;
 
     &:hover {
         border-color: $primary;
@@ -224,12 +219,6 @@
     border-color: $primary;
     background: $primary;
     color: $white;
-}
-
-.btn-check:disabled + .o_medilab_day_chip {
-    opacity: 0.4;
-    pointer-events: none;
-    text-decoration: line-through;
 }
 
 .btn-check:focus-visible + .o_medilab_day_chip {

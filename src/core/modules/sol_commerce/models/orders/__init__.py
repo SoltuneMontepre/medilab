@@ -63,6 +63,7 @@ from . import (
     sample_collection_start,
     sample_test_risk,
     scheduled_job_collection,
+    signing_confirmation,
     task,
     task_collection_failure,
     test_report,

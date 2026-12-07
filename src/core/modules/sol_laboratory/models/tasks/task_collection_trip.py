@@ -5,6 +5,7 @@ from odoo.exceptions import UserError
 from odoo.fields import Domain
 
 from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_COLLECTION_START,
     MODEL_HANDOVER_RECORD,
     MODEL_HANDOVER_RECORD_SAMPLE,
     MODEL_SAMPLE,
@@ -153,13 +154,30 @@ class TaskCollectionTrip(models.Model, TaskCollectionTripBase):
         """True once the customer signed a handover record of the trip."""
         return any(record.status == "signed" for record in self._trip_records())
 
+    def _samples_to_collect(self):
+        return self._collection_samples().filtered(
+            lambda sample: sample.status == "expected" or sample.missing_count > 0
+        )
+
+    def action_open_start_collection(self):
+        self.ensure_one()
+        task = self._own_tasks()
+        if not task._is_collection_trip():
+            return self.action_start()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Start Collection"),
+            "res_model": MODEL_COLLECTION_START,
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_task_id": self.id},
+        }
+
     def action_start(self):
         result = super().action_start()
         for task in self.sudo().filtered(lambda task: task._is_collection_trip()):
             # A sample handed over short is collected again without changing its status.
-            samples = task._collection_samples().filtered(
-                lambda sample: sample.status == "expected" or sample.missing_count > 0
-            )
+            samples = task._samples_to_collect()
             if not samples:
                 continue
             samples._start_collection()

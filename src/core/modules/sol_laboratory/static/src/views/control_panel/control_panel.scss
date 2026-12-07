@@ -1,6 +1,8 @@
 .o_control_panel .o_cp_switch_buttons_left {
     flex-shrink: 0;
     align-items: center;
+    flex-wrap: wrap;
+    max-width: 100%;
 
     .o_switch_view {
         display: inline-flex;
@@ -76,10 +78,10 @@
         gap: 0.5rem 0.75rem;
 
         .o_control_panel_breadcrumbs {
-            flex: 0 1 auto;
-            max-width: none;
+            flex: 0 0 auto;
+            max-width: 100%;
             min-width: 0;
-            flex-wrap: nowrap;
+            flex-wrap: wrap;
             align-items: center;
 
             .o_breadcrumb {

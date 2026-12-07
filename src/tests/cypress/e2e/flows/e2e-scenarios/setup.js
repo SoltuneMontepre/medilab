@@ -47,10 +47,17 @@ export const addBottledWater = helper("addBottledWater", function addBottledWate
 
 // A claimed portal order for one bottled water sample, whose quotation Sales sent: with a full advance paid by `method`,
 // or without an advance by the Head of Sales. `way` is the external ID of the way of testing Sales selects for lead.
-export const sentQuotation = helper("sentQuotation", function sentQuotation({ customer = CUSTOMERS.nuocSach, advance = true, method = "bank_transfer", way } = {}) {
+export const sentQuotation = helper("sentQuotation", function sentQuotation({ customer = CUSTOMERS.nuocSach, advance = true, method = "bank_transfer", way, regulation } = {}) {
   return orderAt("claimed", { customer, advance }).then((order) => {
     if (way) {
       refAs(SALES, way).then(({ id }) => pricedLines(order).then((ids) => callAs(SALES, "sale.order.line", "write", [ids, { parameter_method_id: id }])));
+    }
+    if (regulation) {
+      refAs(SALES, regulation).then(({ id }) =>
+        callAs(SALES, "medilab.order.sample", "search", [[["order_id", "=", order.id]]]).then((ids) =>
+          callAs(SALES, "medilab.order.sample", "write", [ids, { regulation_id: id }]),
+        ),
+      );
     }
     if (advance) {
       callAs(SALES, "sale.order", "write", [[order.id], { payment_method: method, advance_mode: "full" }]);

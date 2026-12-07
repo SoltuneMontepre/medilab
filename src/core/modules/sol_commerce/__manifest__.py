@@ -94,6 +94,7 @@
     "assets": {
         "web.assets_backend": [
             "sol_commerce/static/src/invoicing/accounting_overview/*",
+            "sol_commerce/static/src/invoicing/payment_form.js",
             "sol_commerce/static/src/views/html_record_link.js",
             "sol_commerce/static/src/views/html_record_link.xml",
             "sol_commerce/static/src/views/order_line_list.js",
@@ -114,6 +115,7 @@
             "sol_commerce/static/src/orders/portal_select/portal_select.xml",
             "sol_commerce/static/src/orders/portal_logo.js",
             "sol_commerce/static/src/orders/quantity_stepper.js",
+            "sol_commerce/static/src/orders/required_fields.js",
             "sol_commerce/static/src/orders/requested_date.js",
             "sol_commerce/static/src/orders/cart_details.js",
             "sol_commerce/static/src/orders/cart.scss",

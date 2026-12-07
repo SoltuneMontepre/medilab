@@ -522,6 +522,17 @@
     }
 }
 
+.o_ml_handover_samples:not(.o_readonly_modifier) th:is(
+    [data-name="physical_state"],
+    [data-name="actual_count"],
+    [data-name="packaging_type_id"],
+    [data-name="condition"]
+) > div:first-child::after {
+    content: "*";
+    color: $ml-danger;
+    margin-inline-start: 0.25rem;
+}
+
 .o_list_renderer .o_field_x2many_list_row_add .btn-link {
     display: inline-flex;
     align-items: center;

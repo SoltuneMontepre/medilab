@@ -51,16 +51,22 @@
                     <group>
                         <group>
                             <field name="request_id" readonly="status == 'signed'" options="{'no_create': True}" />
-                            <field name="handed_over_at" readonly="status == 'signed'" />
                             <field name="handed_over_by_name" readonly="status == 'signed'" />
-                            <field name="received_by_id" readonly="status == 'signed'" />
                             <field name="corrected_record_id" invisible="not corrected_record_id" />
                             <field name="correction_id" invisible="not correction_id" />
                         </group>
                         <group>
+                            <field name="handed_over_at" readonly="status == 'signed'" />
+                            <field name="received_by_id" readonly="status == 'signed'" />
+                        </group>
+                    </group>
+                    <group invisible="status == 'draft'">
+                        <group>
                             <field name="signed_at" />
                             <field name="signed_device_id" invisible="signed_browser" />
                             <field name="signed_browser" invisible="not signed_browser" />
+                        </group>
+                        <group>
                             <field name="sent_at" />
                             <field name="attachment_id" options="{'no_open': True}" />
                             <field name="signature_image" widget="image" options="{'size': [0, 90]}" invisible="not signature_image" />
@@ -71,7 +77,7 @@
                         <page string="Samples" name="samples">
                             <!-- Staff adjust the expected samples to what is actually handed over; the customer
                                  confirms it by signing. Extras add no test and stay with the sample. -->
-                            <field name="sample_ids" readonly="status == 'signed'">
+                            <field name="sample_ids" class="o_ml_handover_samples" readonly="status == 'signed'">
                                 <list editable="bottom">
                                     <field
                                         name="sample_id"

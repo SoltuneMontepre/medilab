@@ -128,7 +128,10 @@ describe("Order answers", () => {
         cy.signInAs("sales");
         cy.openRecord(order);
         cy.expectRefusal({
-          action: () => cy.get("button[name=action_confirm_order]").click(),
+          action: () => {
+            cy.get("button[name=action_confirm_order]").click();
+            cy.get(".modal-footer .btn-primary").click();
+          },
           message: "Hiện chưa có thiết bị phù hợp",
           read: () => orderStatus(order),
         });
@@ -146,7 +149,8 @@ describe("Order answers", () => {
         cy.signInAs("sales");
         cy.openRecord(order);
         cy.get("button[name=action_confirm_order]").click();
-        cy.contains(".text-warning", "Đã xác nhận dù phòng thí nghiệm trả lời").should("contain", "Chưa có thiết bị phù hợp");
+        cy.get(".modal-footer .btn-primary").click();
+        cy.contains(".o_medilab_priority_card_body", "Đã xác nhận dù phòng thí nghiệm trả lời").should("contain", "Chưa có thiết bị phù hợp");
         orderStatus(order).should("deep.include", { order_status: "confirmed", confirmation_warning: "no_equipment" });
       });
     });

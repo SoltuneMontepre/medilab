@@ -34,7 +34,6 @@
                         <group>
                             <field name="document_name" />
                             <field name="parent_model" invisible="not parent_model" />
-                            <field name="parent_id" invisible="not parent_id" />
                             <field name="note" />
                         </group>
                     </group>

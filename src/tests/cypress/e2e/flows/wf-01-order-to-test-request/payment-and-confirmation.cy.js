@@ -30,6 +30,7 @@ describe("WF-01 order confirmation and test request (F-10)", () => {
       cy.get(".o_statusbar_buttons button[name=action_start_sample_collection]").should("not.exist");
       callRefused("sale.order", "action_start_sample_collection", [[order.id]]).should("eq", "Đơn hàng phải được xác nhận trước khi thu mẫu.");
       cy.get(".o_statusbar_buttons button[name=action_confirm_order]:visible").click();
+      cy.get(".modal-footer .btn-primary").click();
       cy.get(".o_statusbar_buttons button[name=action_start_sample_collection]:visible").click();
       // The dialog starts with the agreed pickup day and the customer's address.
       cy.get(".modal .o_field_widget[name=address] textarea").invoke("val").should("not.be.empty");

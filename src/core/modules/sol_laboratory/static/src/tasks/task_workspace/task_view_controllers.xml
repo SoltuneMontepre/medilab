@@ -49,7 +49,7 @@
 
     <t t-name="sol_laboratory.TaskTimelineView" t-inherit="sol_laboratory.TimelineView" t-inherit-mode="primary">
         <xpath expr="//div[1]" position="attributes">
-            <attribute name="t-att-class">(this.props.className || '') + ' o_ml_task_view' + (this.drawer.taskId ? ' o_ml_tw_has_drawer' : '')</attribute>
+            <attribute name="t-att-class">(this.props.className || '') + ' o_ml_task_view o_ml_task_timeline' + (this.drawer.taskId ? ' o_ml_tw_has_drawer' : '')</attribute>
         </xpath>
         <xpath expr="//Layout" position="after">
             <t t-call="sol_laboratory.TaskViewDrawerHost"/>
