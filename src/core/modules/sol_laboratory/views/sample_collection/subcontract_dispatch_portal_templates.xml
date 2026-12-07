@@ -158,6 +158,53 @@
                         </tbody>
                     </table>
                 </div>
+                <section t-if="files" id="files" class="mt-4">
+                    <h2 class="h4">Files</h2>
+                    <p class="text-muted">The files you upload for a sample reach the laboratory's results of the sample. Only the files your people uploaded are listed.</p>
+                    <div t-foreach="files.items()" t-as="sample_files" class="card mb-3">
+                        <t t-set="sample" t-value="sample_files[0]" />
+                        <div class="card-header d-flex flex-wrap align-items-center gap-2">
+                            <span class="fw-semibold" t-out="sample.code" />
+                            <span class="text-muted" t-out="sample.sample_type_id.name" />
+                        </div>
+                        <ul t-if="sample_files[1]" class="list-group list-group-flush">
+                            <li t-foreach="sample_files[1]" t-as="version" class="list-group-item d-flex flex-wrap align-items-center gap-2">
+                                <i class="oi" data-icon="draft" aria-hidden="true" />
+                                <a
+                                    t-att-href="'/my/dispatches/%s/files/%s' % (dispatch.id, version.id)"
+                                    class="me-auto text-break"
+                                    t-out="version.file_id.path.split('/')[-1]"
+                                />
+                                <span class="text-muted small d-flex flex-wrap column-gap-3">
+                                    <span t-out="version.size_display" />
+                                    <span t-out="version.user_id.name" />
+                                    <span t-field="version.create_date" />
+                                </span>
+                            </li>
+                        </ul>
+                        <div t-else="" class="card-body text-muted py-2">No files uploaded yet.</div>
+                        <form
+                            t-if="dispatch.status == 'received'"
+                            t-att-action="'/my/dispatches/%s/files' % dispatch.id"
+                            method="post"
+                            enctype="multipart/form-data"
+                            class="card-footer d-flex flex-wrap align-items-center gap-2"
+                        >
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                            <input type="hidden" name="sample_id" t-att-value="sample.id" />
+                            <input
+                                type="file"
+                                name="files"
+                                multiple="multiple"
+                                required="required"
+                                class="form-control"
+                                style="max-width: 28rem"
+                                aria-label="Files to upload"
+                            />
+                            <button type="submit" class="btn btn-primary"><i class="oi me-1" data-icon="upload" aria-hidden="true" />Upload</button>
+                        </form>
+                    </div>
+                </section>
             </div>
         </t>
     </template>

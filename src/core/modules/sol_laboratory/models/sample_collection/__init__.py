@@ -35,6 +35,7 @@ from . import (
     subcontract_dispatch_delivery,
     subcontract_dispatch_document,
     subcontract_dispatch_failure,
+    subcontract_dispatch_files,
     subcontract_dispatch_handover,
     subcontract_dispatch_notice,
     subcontract_dispatch_overview,

@@ -45,6 +45,18 @@ class TestSubcontractorSelection(MasterDataCase):
             with self.subTest(subcontractor=subcontractor.name):
                 self.assertEqual(self.choose(subcontractor).subcontractor_id, subcontractor)
 
+    def test_a_subcontractor_lists_the_parameters_it_tests(self):
+        cadmium = self.create_parameter("Cadmium (Cd)", self.group)
+        lead = self.choose(self.accredited)
+        archived = self.env[MODEL_PARAMETER_METHOD].create(
+            {"parameter_id": cadmium.id, "method_id": self.method.id, "subcontractor_id": self.accredited.id}
+        )
+        archived.action_archive()
+
+        self.assertEqual(self.accredited.parameter_method_ids, lead)
+        self.assertEqual(self.accredited.parameter_method_ids.parameter_id, self.parameter)
+        self.assertFalse(self.unlimited.parameter_method_ids)
+
     def test_archived_subcontractor_is_refused_with_a_message_naming_it(self):
         with self.assertRaises(ValidationError) as refusal:
             self.choose(self.archived)

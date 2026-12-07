@@ -94,6 +94,7 @@ from . import (
     test_quotation_pdf,
     test_quotation_portal,
     test_quotation_portal_discount,
+    test_quotation_preview,
     test_quotation_request_details,
     test_quotation_send,
     test_quotation_send_dialog,
