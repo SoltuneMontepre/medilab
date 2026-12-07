@@ -11,7 +11,6 @@ import { useService } from "@web/core/utils/hooks";
 export class NotificationBell extends Component {
   static components = { Dropdown };
   static template = "sol_laboratory.NotificationBell";
-  static props = {};
 
   setup() {
     this.store = useService("mail.store");
