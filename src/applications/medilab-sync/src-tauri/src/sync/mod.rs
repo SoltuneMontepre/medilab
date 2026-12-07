@@ -23,3 +23,4 @@ pub mod status_events;
 pub mod test_server;
 #[cfg(test)]
 mod upload_tests;
+mod watcher;
