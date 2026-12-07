@@ -18,7 +18,7 @@ from pathlib import Path
 
 import odoo.modules.module
 from odoo import api
-from odoo.tests import test_cursor
+from odoo.tests import TransactionCase, test_cursor
 
 from . import cases as case_files
 from .adapter import STAGES, TurnAdapter, operation_names
@@ -35,11 +35,13 @@ def say(line=""):
     sys.stdout.flush()
 
 
-class _Replay:
-    """Stands for the running test that a test cursor asks for."""
+class _Replay(TransactionCase):
+    """Stands for the running test that a test cursor asks for; it is never run."""
 
-    canonical_tag = "assistant replay"
     test_cursor_lock_timeout = 120
+
+    def runTest(self):  # ruff: ignore[invalid-function-name]
+        """Never run."""
 
     def assertCanOpenTestCursor(self):  # ruff: ignore[invalid-function-name]
         return True
