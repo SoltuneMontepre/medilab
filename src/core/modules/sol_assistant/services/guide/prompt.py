@@ -5,7 +5,7 @@ areas."""
 from odoo.addons.sol_assistant.constants.guide import CATEGORY_ALWAYS
 from odoo.addons.sol_assistant.services.bedrock_client import tool_name
 from odoo.addons.sol_assistant.services.guide.index import categories, core, guide_text
-from odoo.addons.sol_assistant.services.instructions import RULES
+from odoo.addons.sol_assistant.services.instructions import GUIDE, RULES, marked
 from odoo.addons.sol_assistant.services.operations import declared_operations, installed
 
 CACHE_POINT = {"cache_point": True}
@@ -42,10 +42,10 @@ def capabilities(env):
 
 def system_blocks(env, selection):
     """The system prompt's blocks: what is the same for the whole database, a cache point, the role guides and the
-    areas' parts, and a cache point."""
+    areas' parts, and a cache point. The guide is marked as MediLab's data."""
     guide_core, _tokens = core()
-    blocks = [{"text": f"{RULES}\n\n{capabilities(env)}\n\n# The guide\n\n{guide_core}"}, CACHE_POINT]
+    blocks = [{"text": f"{RULES}\n\n{capabilities(env)}\n\n# The guide\n\n{marked(GUIDE, [guide_core])}"}, CACHE_POINT]
     parts = [*selection.role_parts(), *selection.area_parts()]
     if parts:
-        blocks += [{"text": "\n\n".join(guide_text(part["file"]) for part in parts)}, CACHE_POINT]
+        blocks += [{"text": marked(GUIDE, [guide_text(part["file"]) for part in parts])}, CACHE_POINT]
     return blocks
