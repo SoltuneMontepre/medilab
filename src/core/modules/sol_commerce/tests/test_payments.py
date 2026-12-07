@@ -386,7 +386,9 @@ class TestPayments(InvoicingCase):
 
     def test_payment_reject_wizard_rejects_the_draft_payment(self):
         payment = self.pay(1_000_000)
-        wizard = self.env["medilab.payment.reject"].create({"payment_id": payment.id, "reason": "Duplicate entry"})
+        action = payment.action_open_payment_rejection()
+        wizards = self.env["medilab.payment.reject"].with_context(**action["context"])
+        wizard = wizards.create({"reason": "Duplicate entry"})
 
         result = wizard.action_reject()
 

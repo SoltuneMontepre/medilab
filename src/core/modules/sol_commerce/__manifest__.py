@@ -93,6 +93,7 @@
     "assets": {
         "web.assets_backend": [
             "sol_commerce/static/src/invoicing/accounting_overview/*",
+            "sol_commerce/static/src/invoicing/payment_form.js",
             "sol_commerce/static/src/views/html_record_link.js",
             "sol_commerce/static/src/views/html_record_link.xml",
             "sol_commerce/static/src/views/order_line_list.js",

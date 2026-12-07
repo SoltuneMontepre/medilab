@@ -200,10 +200,13 @@ describe("SF-01 Invoicing and payment collection", () => {
         const payment = { model: "account.payment", id: paymentId };
         cy.signInAs("accountant");
         cy.openRecord(payment);
-        cy.get(".o_field_widget[name=rejection_reason] textarea").type(reason);
-        save();
-        cy.get(".o_statusbar_buttons button[name=action_reject_payment]:visible").click();
-        cy.get(".o_statusbar_buttons button[name=action_reject_payment]:visible").should("not.exist");
+        cy.contains(".o_statusbar_buttons button", "Reject").click();
+        cy.get(".modal:visible").within(() => {
+          cy.contains("The payment will be rejected and will leave the amount owed unchanged.").should("be.visible");
+          cy.get("[name=reason] textarea").type(reason);
+          cy.get("button[name=action_reject]").click();
+        });
+        cy.get(".modal:visible").should("not.exist");
         cy.readRecord(payment, ["state", "reviewed_by_id"]).should((read) => {
           expect(read.state).to.equal("canceled");
           expect(read.reviewed_by_id[1]).to.be.a("string").and.not.be.empty;

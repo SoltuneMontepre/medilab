@@ -15,6 +15,14 @@ else:
 class AccountPaymentEntry(models.Model, AccountPaymentBase):
     _inherit = MODEL_ACCOUNT_PAYMENT
 
+    def action_open_payment_rejection(self):
+        self.ensure_one()
+        self.check_access("write")
+        self._check_billing()
+        action = self.env["ir.actions.act_window"]._for_xml_id("sol_commerce.action_payment_reject")
+        action["context"] = {"default_payment_id": self.id}
+        return action
+
     @api.onchange("payment_request_id")
     def _onchange_payment_request_id(self):
         request = self.payment_request_id.sudo()
