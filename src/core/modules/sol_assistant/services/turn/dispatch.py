@@ -73,8 +73,10 @@ def explicit(arguments, scope):
     return named <= scope.known_ids
 
 
-def refused(call, message):
-    return {"id": call["id"], "operation": call["operation"], "refused": message}
+def refused(call, message, ask=None):
+    """The answer of a refused call; with `ask`, the question that settles the refusal, which MediLab asks the person."""
+    answer = {"id": call["id"], "operation": call["operation"], "refused": message}
+    return {**answer, "ask": ask} if ask else answer
 
 
 def signing_step_of(env, operation, arguments):
@@ -127,15 +129,15 @@ def dispatch(environment, offered, call, scope):
             if scope.mode == MODE_READ_ONLY:
                 return refused(call, env._("This conversation is in Read only, so nothing is changed."))
             # A change the person may not make now keeps no action and shows no card.
-            summary, reason = precheck.checked(env, operation, call["arguments"])
+            summary, reason, ask = precheck.checked(env, operation, call["arguments"])
             if reason:
-                return refused(call, reason)
+                return refused(call, reason, ask)
             if tier == TIER_SIGN:
                 data, step = signing_step_of(env, operation, call["arguments"])
                 if step is None:
                     return refused(call, env._("Signing is done on the document, by the person."))
         except REFUSALS as refusal:
-            return refused(call, refusal_text(refusal))
+            return refused(call, refusal_text(refusal), getattr(refusal, "ask", None))
         except Exception:
             error_id = uuid.uuid4().hex[:8]
             _logger.exception("Assistant operation %s failed, error %s", operation.name, error_id)

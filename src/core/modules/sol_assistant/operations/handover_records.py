@@ -7,6 +7,7 @@ from odoo.tools.translate import LazyTranslate
 from odoo.addons.sol_assistant.constants.operations import TIER_READ, TIER_WRITE
 from odoo.addons.sol_assistant.operations.samples import CATEGORY
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation, find_readable
+from odoo.addons.sol_assistant.services.questions import choice
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary, selection_label
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_HANDOVER_RECORD,
@@ -65,11 +66,10 @@ def packaging_named(env, name):
     wanted = (name or "").strip().casefold()
     found = types.filtered(lambda item: (item.name or "").strip().casefold() == wanted)
     if len(found) != 1:
+        names = [name for name in types.mapped("name") if name]
         raise OperationRefused(
-            env._(
-                "Ask the person which packaging the samples came in: %s.",
-                ", ".join(name for name in types.mapped("name") if name),
-            )
+            env._("Ask the person which packaging the samples came in: %s.", ", ".join(names)),
+            ask=choice(env._("Which packaging did the samples come in?"), names),
         )
     return found
 

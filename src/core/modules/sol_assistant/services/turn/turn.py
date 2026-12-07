@@ -57,7 +57,7 @@ from odoo.addons.sol_assistant.services.instructions import turn_context
 from odoo.addons.sol_assistant.services.language import ENGLISH, VIETNAMESE, language_of, latest_language, spoken_in
 from odoo.addons.sol_assistant.services.operations import declared_name, declared_operations, offered_operations
 from odoo.addons.sol_assistant.services.parts import resolve, shape, signing, understand
-from odoo.addons.sol_assistant.services.questions import question_of
+from odoo.addons.sol_assistant.services.questions import asked, question_of
 from odoo.addons.sol_assistant.services.records import chips, kept_records
 from odoo.addons.sol_assistant.services.turn import events, stages
 from odoo.addons.sol_assistant.services.turn.dispatch import CallScope, dispatch, refused
@@ -409,7 +409,6 @@ class Turn:
         """Ask the question Resolve found, as the answer of a question of its own, before the model is called: the
         turn ends with it, and the person's next message answers it."""
         found = self.resolved_question
-        call = {"id": resolve.QUESTION_ID, "operation": QUESTION_ASK, "arguments": {}}
         offered = [{"model": chip["model"], "id": chip["id"]} for chip in found["records"]]
         question = {
             "kind": found["kind"],
@@ -419,11 +418,17 @@ class Turn:
             "value": found["value"],
             "placeholder": found["placeholder"],
         }
-        answer = {"id": call["id"], "operation": QUESTION_ASK, "data": {"question": question}, "records": offered}
+        return self.medilab_asks(resolve.QUESTION_ID, {"question": question}, offered, found["records"])
+
+    def medilab_asks(self, call_id, data, offered=(), shown=()):
+        """Ask the person a question MediLab found, as the answer of a question call of its own, kept with the turn:
+        the turn ends with it, and the person's next message answers it."""
+        call = {"id": call_id, "operation": QUESTION_ASK, "arguments": {}}
+        answer = {"id": call_id, "operation": QUESTION_ASK, "data": data, "records": list(offered)}
         self.keep({"role": ROLE_ASSISTANT, "text": "", "calls": [call]})
         self.keep({"role": ROLE_OPERATION, "answers": [answer]})
         labels = self.labels.get(QUESTION_ASK, (QUESTION_ASK, QUESTION_ASK))
-        return events.call_answered(self.offered.get(QUESTION_ASK), call, labels, answer, found["records"])
+        return events.call_answered(self.offered.get(QUESTION_ASK), call, labels, answer, list(shown))
 
     def load(self, env, conversation):
         """Give the turn the guide and the operations of the conversation's areas, and keep the areas."""
@@ -593,6 +598,11 @@ class Turn:
                 _logger.info("Bedrock did not answer (%s), asking it once more", error.reason)
                 time.sleep(RETRY_PAUSE_SECONDS)
 
+    def help_answer(self, called):
+        """Whether a text answers how MediLab works: the turn called only the guide and help, and made no change, as
+        one that goes on after Do it did."""
+        return not self.facts.changed and called <= HELP_OPERATIONS
+
     def shape_facts(self, text, called):
         """What the reply's shape is held to: the person's request and language, and what the turn shows beside
         the text, with the operations of the round that wrote it."""
@@ -603,7 +613,7 @@ class Turn:
             interface_language=self.facts.interface_language,
             asked_detail=self.facts.asked_detail,
             asked_steps=self.facts.asked_steps,
-            help_answer=called <= HELP_OPERATIONS,
+            help_answer=self.help_answer(called),
             has_guide_block=GUIDE_WHERE in called,
             has_question_block=QUESTION_ASK in called,
             has_next_step=self.proposed or bool(lines and lines[-1].item),
@@ -644,12 +654,16 @@ class Turn:
             again.calls = [{**call, "operation": declared_name(call["operation"])} for call in again.calls]
             self.recalled = again
             return repaired_again, again.usage
-        return (repaired_again if rewritten.strip() else repaired), again.usage
+        shown = repaired_again if rewritten.strip() else repaired
+        if not shown:
+            # A question written in the text twice is shown as it is, rather than nothing.
+            shown = verify.checked(rewritten or text, self.facts, kept_rules=[verify.RULE_QUESTION])[1]
+        return shown, again.usage
 
     def reviewed(self, text, calls):
         """A help answer without the sentences the reviewer finds no source for, among the guide the turn was given
         and the answers of the conversation; any other text as it is."""
-        if not text or self.sender is None or calls or not self.facts.called <= HELP_OPERATIONS:
+        if not text or self.sender is None or calls or not self.help_answer(self.facts.called):
             return text
         failed = stages.unsupported(
             self.sender, self.models, text, stages.sources(self.guide, self.history), self.deadline
@@ -751,4 +765,10 @@ class Turn:
             with self.environment() as env:
                 card = actions.action_values(env, actions.linked(env, held))
             yield events.action(card)
-        return any(question_of(answer) for answer in answers)
+        if any(question_of(answer) for answer in answers):
+            return True
+        # A refusal that a choice of the person settles is asked by MediLab itself, as the model might not ask it.
+        if settling := next((answer for answer in answers if answer.get("ask")), None):
+            yield from self.medilab_asks(f"{settling['id']}_ask", asked(settling["ask"]))
+            return True
+        return False

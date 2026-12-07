@@ -1,7 +1,13 @@
 """The questions the assistant asks the person. A question is part of an operation's answer, which the turn sends as a
 question event with its answers and ends with; the person answers with one click or by writing."""
 
-from odoo.addons.sol_assistant.constants.questions import ASKED_NOTE, VALUE_TEXT
+from odoo.addons.sol_assistant.constants.questions import (
+    ASKED_NOTE,
+    QUESTION_OPTIONS,
+    QUESTION_VALUE,
+    QUESTION_VALUES,
+    VALUE_TEXT,
+)
 
 
 def question(kind, text, records=(), options=(), value=VALUE_TEXT, placeholder=""):
@@ -15,6 +21,15 @@ def question(kind, text, records=(), options=(), value=VALUE_TEXT, placeholder="
         "value": value,
         "placeholder": placeholder,
     }
+
+
+def choice(text, options):
+    """A question that asks the person to choose one of the options: as buttons for two to five, else as a value
+    they write."""
+    options = [option for option in options if option]
+    if 2 <= len(options) <= QUESTION_OPTIONS:
+        return question(QUESTION_VALUES, text, options=options)
+    return question(QUESTION_VALUE, text)
 
 
 def asked(found_question, note=ASKED_NOTE, **data):

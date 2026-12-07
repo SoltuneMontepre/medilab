@@ -1146,6 +1146,18 @@ msgstr "Việc này thuộc khu vực người dùng không làm việc, hoặc 
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/handover_records.py:0
+msgid "Which packaging did the samples come in?"
+msgstr "Mẫu được đựng trong bao bì nào?"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_handovers.py:0
+msgid "Which department takes the samples?"
+msgstr "Khoa nào nhận các mẫu này?"
+
+#. module: sol_assistant
+#. odoo-python
 #: code:addons/sol_assistant/services/actions.py:0
 msgid "This change is being made."
 msgstr "Thay đổi này đang được thực hiện."

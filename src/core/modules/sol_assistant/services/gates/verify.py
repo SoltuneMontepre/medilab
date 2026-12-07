@@ -325,8 +325,8 @@ def sentences(text):
     return lines
 
 
-def checked(text, facts):
-    """The rules the text breaks, and the text without the sentences that break one."""
+def checked(text, facts, kept_rules=()):
+    """The rules the text breaks, and the text without the sentences that break one, other than `kept_rules`."""
     lines = sentences(text)
     said = [sentence for _mark, parts in lines for sentence in parts]
     broken = set()
@@ -336,7 +336,7 @@ def checked(text, facts):
         for sentence in parts:
             rules = broken_rules(sentence, facts, first=sentence is said[0], last=sentence is said[-1])
             broken.update(rules)
-            if not rules:
+            if not set(rules) - set(kept_rules):
                 kept.append(sentence)
         if kept or not parts:
             kept_lines.append(mark + " ".join(kept))

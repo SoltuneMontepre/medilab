@@ -11,6 +11,7 @@ from odoo.addons.sol_assistant.operations.samples import CATEGORY, handed_on, la
 from odoo.addons.sol_assistant.services.actions import REFUSALS, refusal_text
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation, find_readable
 from odoo.addons.sol_assistant.services.parts.summaries import lines, with_warnings
+from odoo.addons.sol_assistant.services.questions import choice
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary, selection_label
 from odoo.addons.sol_assistant.services.times import localized
 from odoo.addons.sol_laboratory.constants.models import (
@@ -72,7 +73,8 @@ def handing_over(env, arguments):
             env._(
                 "Ask the person which department takes them: %s.",
                 ", ".join(offered.mapped("name")) or env._("no department tests all of these samples"),
-            )
+            ),
+            ask=choice(env._("Which department takes the samples?"), offered.mapped("name")) if offered else None,
         )
     return samples, department
 

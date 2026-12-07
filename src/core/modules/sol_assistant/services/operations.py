@@ -49,7 +49,12 @@ JSON_TYPES = {
 
 class OperationRefused(Exception):
     """An operation that cannot run with these arguments, such as a record the person may not read; the message is
-    given to the model and is in the person's language."""
+    given to the model and is in the person's language. `ask` is the question that settles it, such as a choice the
+    person makes, which MediLab asks them itself."""
+
+    def __init__(self, message, ask=None):
+        super().__init__(message)
+        self.ask = ask
 
 
 @dataclass(frozen=True)
