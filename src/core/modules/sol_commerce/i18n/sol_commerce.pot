@@ -1363,11 +1363,6 @@ msgid "Allow Credit"
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
-msgid "Already applied to the order"
-msgstr ""
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "Always sent"
 msgstr ""
@@ -7825,7 +7820,9 @@ msgstr ""
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_priority_review.py:0
-msgid "The Head of Laboratory is checking whether %s can be met."
+msgid ""
+"The Head of Laboratory is checking whether %s can be met; the quotation can "
+"be sent once you accept or decline the request."
 msgstr ""
 
 #. module: sol_commerce
@@ -8863,11 +8860,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "We are verifying your payment."
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
-msgid "We have received your payment."
 msgstr ""
 
 #. module: sol_commerce

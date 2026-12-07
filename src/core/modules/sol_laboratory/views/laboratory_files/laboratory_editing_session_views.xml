@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Sessions are opened from Medilab Sync and ended by the editing service; the back office reads them. -->
+<!-- Sessions are opened from Medilab Sync or a file's form and ended by the editing service; the back office reads
+     them. -->
 <odoo>
     <record id="view_medilab_laboratory_editing_session_list" model="ir.ui.view">
         <field name="name">medilab.laboratory.editing.session.list</field>
@@ -79,6 +80,18 @@
         <field name="model">medilab.laboratory.file</field>
         <field name="inherit_id" ref="view_medilab_laboratory_file_form" />
         <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <field name="can_edit_online" invisible="1" />
+                    <button
+                        name="action_open_editor"
+                        type="object"
+                        string="Edit Online"
+                        class="btn-primary"
+                        invisible="not can_edit_online"
+                    />
+                </header>
+            </xpath>
             <xpath expr="//page[@name='versions']" position="after">
                 <page string="Editing Sessions" name="editing_sessions" invisible="not editing_session_ids">
                     <field name="editing_session_ids">

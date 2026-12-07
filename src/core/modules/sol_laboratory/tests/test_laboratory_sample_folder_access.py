@@ -70,7 +70,7 @@ class TestLaboratorySampleFolderAccess(LaboratoryFilesCase, RequestCase):
                 self.assertRefused(FOLDER_SAMPLE_CLOSED, file.with_user(self.tester)._check_file_access, FILE_WRITE)
                 self.assertRefused(FOLDER_SAMPLE_CLOSED, self.save, file, "new results")
                 self.assertEqual(len(file.version_ids), 1)
-                self.assertEqual(file.with_user(self.tester).action_open()["view_mode"], "form")
+                self.assertFalse(file.with_user(self.tester).can_edit_online)
                 self.assertRefused(FOLDER_SAMPLE_CLOSED, lockable.with_user(self.tester)._lock)
                 lockable.with_user(self.tester)._unlock()
 

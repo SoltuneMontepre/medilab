@@ -70,8 +70,6 @@
                     <dd t-if="payment_request.advance_method" class="col-5 text-end"><span t-field="payment_request.advance_method" /></dd>
                     <dt class="col-7 fw-normal text-muted">Requested amount</dt>
                     <dd class="col-5 text-end" id="payment_request_amount"><span t-field="payment_request.amount" /></dd>
-                    <dt t-if="payment_request.carried_amount" class="col-7 fw-normal text-muted">Already applied to the order</dt>
-                    <dd t-if="payment_request.carried_amount" class="col-5 text-end"><span t-field="payment_request.carried_amount" /></dd>
                     <dt t-if="payment_request.verified_amount" class="col-7 fw-normal text-muted">Verified payments</dt>
                     <dd t-if="payment_request.verified_amount" class="col-5 text-end" id="payment_request_verified"><span t-field="payment_request.verified_amount" /></dd>
                     <dt t-if="payment_request.pending_amount" class="col-7 fw-normal text-muted">Pending verification</dt>

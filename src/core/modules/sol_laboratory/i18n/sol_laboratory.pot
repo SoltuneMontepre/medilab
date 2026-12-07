@@ -4461,6 +4461,11 @@ msgid "Can Confirm Arrival"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__can_edit_online
+msgid "Can Edit Online"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__can_confirm_collection_arrival
 msgid "Can Confirm Collection Arrival"
 msgstr ""
@@ -8186,6 +8191,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model:medilab.permission,name:sol_laboratory.permission_parameter_method_edit_own_department
 msgid "Edit ways of testing of their department"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_form_editing
+msgid "Edit Online"
 msgstr ""
 
 #. module: sol_laboratory

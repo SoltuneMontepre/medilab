@@ -94,13 +94,14 @@ class HandoverRecordPreview(models.Model, HandoverRecordPreviewBase):
 
     def action_open_customer_signing(self):
         """The web's signing screen: the record as its PDF, which the customer reads to its end before signing. The
-        staff member who took the samples confirms with a code of their signing authenticator first."""
+        staff member who took the samples confirms with a code of their signing authenticator first, which then opens
+        the screen."""
         self.ensure_one()
         self._check_signing_allowed()
         person = self._check_staff_ready()
         self._preview_pdf()
         if not person._signing_window_open():
-            return self.env[MODEL_SIGNING_CONFIRMATION].create({})._action()
+            return self.env[MODEL_SIGNING_CONFIRMATION]._open(self)
         signing = self.env[MODEL_HANDOVER_RECORD_SIGNING].create(
             {"record_id": self.id, "preview_token": self._preview_token()}
         )
