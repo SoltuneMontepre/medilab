@@ -76,7 +76,7 @@ class TestTestRequestPriorityAndCollection(RequestCase):
             {"planned_start": datetime(2026, 12, 1, 1), "planned_end": datetime(2026, 12, 1, 3)}
         )
 
-        self.assertTrue(task._appointment_display().endswith("08:00 AM – 10:00 AM"))
+        self.assertTrue((task._appointment_display() or "").endswith("08:00 AM – 10:00 AM"))
 
     def test_collection_section_calendar_note_sync_and_stat_button_access(self):
         collector = self.env[MODEL_PERSON].create({"name": "Tran Van Thu", "login": "thu.collector"})
