@@ -194,7 +194,7 @@ class SaleOrderApproval(models.Model, SaleOrderApprovalBase):
         approval."""
         self.ensure_one()
         role = self._approval_signing_level().role_id or task.type_id[:1].role_id
-        people = role.sudo().person_ids.filtered(lambda person: person.active and person.user_id)
+        people = role.sudo().person_ids.filtered(lambda person: bool(person.active and person.user_id))
         partners = people.user_id.partner_id - self.env.user.partner_id
         self.env[MODEL_MAIL_MESSAGE].raise_event(
             EVENT_QUOTATION_APPROVAL_REQUESTED,

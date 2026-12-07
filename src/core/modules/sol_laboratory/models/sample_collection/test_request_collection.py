@@ -185,7 +185,7 @@ class TestRequestCollection(models.Model, TestRequestCollectionBase):
             task = tasks._create_for_event(SAMPLE_RECEPTION_TRIGGER, document=request)
             task_type = task.type_id[:1]
             people = (
-                task_type.role_id.sudo().person_ids.filtered(lambda person: person.active and person.user_id)
+                task_type.role_id.sudo().person_ids.filtered(lambda person: bool(person.active and person.user_id))
                 if task_type.route == "role"
                 else task.assignee_id
             )

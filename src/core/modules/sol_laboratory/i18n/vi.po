@@ -15632,6 +15632,7 @@ msgstr "Đến Ngày"
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_audit_entry__action__withdraw
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
 msgid "Withdraw"
 msgstr "Rút Lại"
 
@@ -24032,11 +24033,6 @@ msgstr "Xem xét kết quả"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form_details
 msgid "Report Made Out To"
 msgstr "Báo cáo đứng tên"
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
-msgid "Retract"
-msgstr "Rút lại"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form

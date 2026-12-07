@@ -10111,10 +10111,6 @@ msgstr "%s chưa phải là khách hàng phòng thí nghiệm."
 msgid "A quotation needs your approval before it can be sent"
 msgstr "Báo giá cần bạn phê duyệt trước khi gửi"
 
-#: model:ir.model,name:sol_commerce.model_medilab_machine_booking
-msgid "Machine Booking"
-msgstr "Đặt lịch máy"
-
 #: code:addons/sol_commerce/models/orders/sale_order_approval.py:0
 msgid ""
 "Quotation %(order)s of %(customer)s needs your approval before it can be "
