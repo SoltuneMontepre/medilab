@@ -22,6 +22,7 @@ export const assistantApi = {
   waitAction: (actionId) => rpc("/sol_assistant/actions/wait", { action_id: actionId }),
   // The person's own actions in a state, of every conversation, each with its conversation's id and title.
   actions: (state) => rpc("/sol_assistant/actions", { state }),
+  cancelAction: (actionId) => rpc("/sol_assistant/actions/cancel", { action_id: actionId }),
 
   // Send a message with its images, given as files, and the records it names, given as chips; the response streams the
   // turn's events.

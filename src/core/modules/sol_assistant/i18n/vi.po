@@ -3899,3 +3899,9 @@ msgstr "Chỉ nhân sự của phòng thí nghiệm mới ký tài liệu."
 #: code:addons/sol_assistant/static/src/assistant/history/history.xml:0
 msgid "Waiting changes"
 msgstr "Thay đổi đang chờ"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/history/history.xml:0
+msgid "Cancel"
+msgstr "Hủy"

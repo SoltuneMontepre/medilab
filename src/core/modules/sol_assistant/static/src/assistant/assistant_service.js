@@ -62,6 +62,18 @@ export const assistantService = {
       await decide(card || item, "do");
     }
 
+    // Cancel a waiting change from the history; its card in an open conversation shows it cancelled.
+    async function cancelWaiting(item) {
+      const cancelled = await assistantApi.cancelAction(item.id);
+      state.waiting = state.waiting.filter((found) => found.id !== item.id);
+      const card = state.current?.messages
+        .flatMap((message) => message.parts || [])
+        .find((part) => part.action?.id === item.id)?.action;
+      if (card) {
+        Object.assign(card, cancelled);
+      }
+    }
+
     async function open(conversationId) {
       state.showHistory = false;
       state.error = "";
@@ -200,6 +212,7 @@ export const assistantService = {
       loadConversations,
       loadWaiting,
       doWaiting,
+      cancelWaiting,
       open,
       start,
       toggle,

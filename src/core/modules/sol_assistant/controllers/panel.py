@@ -3,6 +3,7 @@ from odoo.http import Controller, route
 from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_ACTION
 from odoo.addons.sol_assistant.controllers.laboratory_api_assistant import ACTIONS_LIMIT
 from odoo.addons.sol_assistant.services import actions
+from odoo.addons.sol_assistant.services.parts import action_cancel
 from odoo.addons.sol_laboratory.services.request_env import request_env
 
 
@@ -22,3 +23,9 @@ class AssistantPanelController(Controller):
             }
             for action in env[MODEL_ASSISTANT_ACTION].search(domain, limit=ACTIONS_LIMIT)
         ]
+
+    @route("/sol_assistant/actions/cancel", type="jsonrpc", auth="user")
+    def cancel_action(self, action_id):
+        """Cancel the person's own action they have not made yet; one in another state is given as it is."""
+        env = request_env()
+        return actions.action_values(env, action_cancel.cancel(env, int(action_id)))

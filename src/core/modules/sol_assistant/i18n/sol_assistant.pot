@@ -3901,3 +3901,9 @@ msgstr ""
 #: code:addons/sol_assistant/static/src/assistant/history/history.xml:0
 msgid "Waiting changes"
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/history/history.xml:0
+msgid "Cancel"
+msgstr ""
