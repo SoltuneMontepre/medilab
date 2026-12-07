@@ -228,7 +228,7 @@ class TestCollectionTrip(RequestCase):
     def test_a_sample_rejected_at_the_site_cancels_its_tests_and_a_held_one_keeps_them(self):
         record = self.start()
         self.record(record, self.sample, physical_state="liquid", condition="unusable", condition_note="Leaked")
-        self.record(record, self.second, condition="insufficient", condition_note="Half a bottle", quantity="500 mL")
+        self.record(record, self.second, condition="insufficient", condition_note="Half a bottle")
 
         sign_shown(record, SIGNATURE_PNG)
 
