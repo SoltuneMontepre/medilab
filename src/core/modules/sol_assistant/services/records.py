@@ -8,12 +8,14 @@ from odoo.addons.sol_assistant.constants.records import (
     RECORDS_PER_ANSWER,
     STATUS_FIELDS,
 )
+from odoo.addons.sol_assistant.services.parts.chips import detail, status_tone
 from odoo.addons.sol_assistant.services.summaries import selection_label
 from odoo.addons.sol_laboratory.services.document_code import document_code
 
 
 def chip(record):
-    """One record as a chip, in the person's language."""
+    """One record as a chip, in the person's language: its status with the tone its list colours it in, and the fact
+    that tells it from another of its kind, as the record's environment may read it."""
     status = next(
         (name for name in STATUS_FIELDS if name in record._fields and record._fields[name].type == "selection"), None
     )
@@ -26,6 +28,8 @@ def chip(record):
         "code": document_code(record),
         "name": record.display_name or "",
         "status": selection_label(record, status, record[status]) if status else "",
+        "status_tone": status_tone(record),
+        "detail": detail(record.env, record),
     }
 
 
