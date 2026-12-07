@@ -3131,18 +3131,6 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/planning_changes.py:0
-msgid "%(why)s The earliest free start there is %(when)s."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/planning_changes.py:0
-msgid "%(why)s No free start was found there in the next %(days)s days."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "%s Change the test's internal due date first, or choose an earlier start."
 msgstr ""
 
@@ -3403,18 +3391,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/planning_test_changes.py:0
 msgid "Cleared a due date"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/planning_test_changes.py:0
-msgid "Reading planned OverTime"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/planning_test_changes.py:0
-msgid "Read planned OverTime"
 msgstr ""
 
 #. module: sol_assistant
@@ -4525,97 +4501,97 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "Its samples go back to expected, its draft handover record is deleted and the order's salesperson is told."
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "Confirming the samples' arrival"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "Confirmed the samples' arrival"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "Recording a failed collection"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "Recorded a failed collection"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "Only the assignee of %s ends its collection."
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "%s is not a started sample collection; start it when you leave."
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "Have the customer sign the handover record of %s before confirming the samples' arrival."
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "The samples of %s are received at the laboratory and the collection is done."
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "The customer signed a handover record of %s: confirm the samples' arrival instead."
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "Ask the person why nothing was collected."
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "The collection %s is recorded as failed; its samples are expected again."
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "To receive"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "Still expected, for another collection: %s."
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "None"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 #: code:addons/sol_assistant/operations/sample_receipt.py:0
 msgid "Storage place"
 msgstr ""
@@ -4648,18 +4624,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/handover_records.py:0
 msgid "%(sample)s is recorded on %(record)s: %(count)s × %(packaging)s, %(condition)s."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/handover_records.py:0
-msgid "Reading handover records"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/handover_records.py:0
-msgid "Read handover records"
 msgstr ""
 
 #. module: sol_assistant
@@ -4881,30 +4845,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/samples.py:0
 msgid "Read samples"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/samples.py:0
-msgid "Reading a test request"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/samples.py:0
-msgid "Read a test request"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_handovers.py:0
-msgid "Reading handovers to departments"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_handovers.py:0
-msgid "Read handovers to departments"
 msgstr ""
 
 #. module: sol_assistant
@@ -6487,18 +6427,6 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/sample_returns.py:0
-msgid "Reading sample returns"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_returns.py:0
-msgid "Read sample returns"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_returns.py:0
 msgid "Returning a sample"
 msgstr ""
 
@@ -7452,4 +7380,46 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/files.py:0
 msgid "The PDF could not be read; it may be damaged or protected."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%s bookings move later; each still ends by its due date."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%(length)s run, ends %(end)s, so starts %(start)s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%(length)s run, starts %(start)s, so ends %(end)s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Working out the slot"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Worked out the slot"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Checking the slot"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Checked the slot"
 msgstr ""

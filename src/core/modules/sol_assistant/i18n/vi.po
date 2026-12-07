@@ -3129,18 +3129,6 @@ msgstr "%(booking)s đang được giao cho %(assignee)s; hãy hỏi người d�
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/planning_changes.py:0
-msgid "%(why)s The earliest free start there is %(when)s."
-msgstr "%(why)s Thời điểm bắt đầu còn trống sớm nhất ở đó là %(when)s."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/planning_changes.py:0
-msgid "%(why)s No free start was found there in the next %(days)s days."
-msgstr "%(why)s Không tìm thấy thời điểm bắt đầu còn trống ở đó trong %(days)s ngày tới."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "%s Change the test's internal due date first, or choose an earlier start."
 msgstr "%s Hãy đổi hạn nội bộ của chỉ tiêu trước, hoặc chọn thời điểm bắt đầu sớm hơn."
 
@@ -3402,18 +3390,6 @@ msgstr "Đang đưa hạn hoàn thành về tự động"
 #: code:addons/sol_assistant/operations/planning_test_changes.py:0
 msgid "Cleared a due date"
 msgstr "Đã đưa hạn hoàn thành về tự động"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/planning_test_changes.py:0
-msgid "Reading planned OverTime"
-msgstr "Đang đọc lịch làm thêm giờ"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/planning_test_changes.py:0
-msgid "Read planned OverTime"
-msgstr "Đã đọc lịch làm thêm giờ"
 
 #. module: sol_assistant
 #. odoo-python
@@ -4523,97 +4499,97 @@ msgstr "Mẫu %s không có chỉ tiêu nào của bạn."
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "Its samples go back to expected, its draft handover record is deleted and the order's salesperson is told."
 msgstr "Các mẫu trở về trạng thái đang chờ, biên bản giao nhận mẫu nháp bị xóa và nhân viên kinh doanh của đơn hàng được báo."
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "Confirming the samples' arrival"
 msgstr "Đang xác nhận mẫu đã về đến đơn vị"
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "Confirmed the samples' arrival"
 msgstr "Đã xác nhận mẫu đã về đến đơn vị"
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "Recording a failed collection"
 msgstr "Đang ghi nhận lấy mẫu thất bại"
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "Recorded a failed collection"
 msgstr "Đã ghi nhận lấy mẫu thất bại"
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "Only the assignee of %s ends its collection."
 msgstr "Chỉ người được giao %s mới kết thúc việc lấy mẫu."
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "%s is not a started sample collection; start it when you leave."
 msgstr "%s không phải việc lấy mẫu đã bắt đầu; hãy bắt đầu khi bạn lên đường."
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "Have the customer sign the handover record of %s before confirming the samples' arrival."
 msgstr "Hãy để khách hàng ký biên bản giao nhận mẫu của %s trước khi xác nhận mẫu đã về."
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "The samples of %s are received at the laboratory and the collection is done."
 msgstr "Các mẫu của %s đã về đến đơn vị và việc lấy mẫu đã hoàn thành."
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "The customer signed a handover record of %s: confirm the samples' arrival instead."
 msgstr "Khách hàng đã ký một biên bản giao nhận mẫu của %s: hãy xác nhận mẫu đã về đến đơn vị."
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "Ask the person why nothing was collected."
 msgstr "Hãy hỏi người dùng vì sao không lấy được mẫu."
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "The collection %s is recorded as failed; its samples are expected again."
 msgstr "Việc lấy mẫu %s được ghi nhận thất bại; các mẫu lại ở trạng thái đang chờ."
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "To receive"
 msgstr "Mẫu sẽ nhận"
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "Still expected, for another collection: %s."
 msgstr "Vẫn đang chờ, cho lần lấy mẫu khác: %s."
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 msgid "None"
 msgstr "Không có"
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/collections.py:0
+#: code:addons/sol_assistant/operations/sample_collections.py:0
 #: code:addons/sol_assistant/operations/sample_receipt.py:0
 msgid "Storage place"
 msgstr "Vị trí lưu mẫu"
@@ -4647,18 +4623,6 @@ msgstr "Đã đọc phiếu gửi thầu phụ"
 #: code:addons/sol_assistant/operations/handover_records.py:0
 msgid "%(sample)s is recorded on %(record)s: %(count)s × %(packaging)s, %(condition)s."
 msgstr "%(sample)s đã được ghi trên %(record)s: %(count)s × %(packaging)s, %(condition)s."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/handover_records.py:0
-msgid "Reading handover records"
-msgstr "Đang đọc các biên bản giao nhận mẫu"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/handover_records.py:0
-msgid "Read handover records"
-msgstr "Đã đọc các biên bản giao nhận mẫu"
 
 #. module: sol_assistant
 #. odoo-python
@@ -4880,30 +4844,6 @@ msgstr "Đang đọc danh sách mẫu"
 #: code:addons/sol_assistant/operations/samples.py:0
 msgid "Read samples"
 msgstr "Đã đọc danh sách mẫu"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/samples.py:0
-msgid "Reading a test request"
-msgstr "Đang đọc yêu cầu thử nghiệm"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/samples.py:0
-msgid "Read a test request"
-msgstr "Đã đọc yêu cầu thử nghiệm"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_handovers.py:0
-msgid "Reading handovers to departments"
-msgstr "Đang đọc các lần bàn giao tới phòng ban"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_handovers.py:0
-msgid "Read handovers to departments"
-msgstr "Đã đọc các lần bàn giao tới phòng ban"
 
 #. module: sol_assistant
 #. odoo-python
@@ -6553,18 +6493,6 @@ msgstr "Mẫu đã hủy không thể đổi lại."
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/sample_returns.py:0
-msgid "Reading sample returns"
-msgstr "Đang đọc các lần trả mẫu"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_returns.py:0
-msgid "Read sample returns"
-msgstr "Đã đọc các lần trả mẫu"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_returns.py:0
 msgid "Returning a sample"
 msgstr "Đang trả mẫu"
 
@@ -7519,3 +7447,45 @@ msgstr "Chỉ đọc được tệp PDF và tệp văn bản thuần; tệp này
 #: code:addons/sol_assistant/operations/files.py:0
 msgid "The PDF could not be read; it may be damaged or protected."
 msgstr "Không đọc được tệp PDF; tệp có thể bị hỏng hoặc được bảo vệ."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%s bookings move later; each still ends by its due date."
+msgstr "%s lịch đặt lùi lại; mỗi lịch vẫn kết thúc trước hạn của nó."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%(length)s run, ends %(end)s, so starts %(start)s"
+msgstr "Chạy %(length)s, kết thúc %(end)s, nên bắt đầu %(start)s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%(length)s run, starts %(start)s, so ends %(end)s"
+msgstr "Chạy %(length)s, bắt đầu %(start)s, nên kết thúc %(end)s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Working out the slot"
+msgstr "Đang tính khung giờ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Worked out the slot"
+msgstr "Đã tính khung giờ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Checking the slot"
+msgstr "Đang kiểm tra khung giờ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Checked the slot"
+msgstr "Đã kiểm tra khung giờ"

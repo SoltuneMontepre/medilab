@@ -6,7 +6,6 @@ from . import (
     change_request_raise,
     change_request_signing,
     change_requests,
-    collections,
     customers,
     dispatch_changes,
     dispatches,
@@ -42,6 +41,7 @@ from . import (
     report_template_changes,
     result_approval,
     results,
+    sample_collections,
     sample_disposal,
     sample_handovers,
     sample_receipt,
@@ -61,6 +61,3 @@ from . import (
     today,
     workload,
 )
-
-# isort: split
-from . import documents
