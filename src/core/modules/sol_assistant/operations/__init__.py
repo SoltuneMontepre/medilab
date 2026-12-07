@@ -61,3 +61,6 @@ from . import (
     today,
     workload,
 )
+
+# isort: split
+from . import documents
