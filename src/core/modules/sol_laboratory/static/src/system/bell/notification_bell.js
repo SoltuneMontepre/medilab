@@ -4,6 +4,7 @@ import { useDiscussSystray } from "@mail/utils/common/hooks";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { deserializeDateTime, formatDateTime } from "@web/core/l10n/dates";
+import { localization } from "@web/core/l10n/localization";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 
@@ -29,7 +30,7 @@ export class NotificationBell extends Component {
     const notices = await this.orm.silent.call("mail.notification", "get_bell_notices");
     this.state.notices = notices.map((notice) => ({
       ...notice,
-      when: notice.date ? formatDateTime(deserializeDateTime(notice.date), { showSeconds: false }) : "",
+      when: notice.date ? formatDateTime(deserializeDateTime(notice.date), { format: localization.dateTimeFormat.replace(/:ss/, "") }) : "",
     }));
     this.state.loaded = true;
   }
