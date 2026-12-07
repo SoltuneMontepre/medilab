@@ -349,13 +349,13 @@ Every date, slot, capacity and impact comes from the method the screen calls: th
 
 ### Routes
 
-The web's routes are `sol_assistant` controllers for signed-in internal users; the phone's are routes of the [laboratory files API](laboratory-files.md#laboratory-files-api), declared with `laboratory_api_route()` and `permission=False` and described in the OpenAPI document under the tag `assistant`.
+The web's routes are `sol_assistant` controllers for signed-in internal users; the phone's are routes of the [laboratory files API](laboratory-files.md#laboratory-files-api), declared with `laboratory_api_route()` and `permission=False` and described in the OpenAPI document under the tag `Assistant`.
 
 | Phone route | Does |
 | --- | --- |
 | `GET /assistant/conversations`, `POST /assistant/conversations` | Lists the person's conversations; starts one |
 | `GET`, `PATCH`, `DELETE /assistant/conversations/{conversation_id}` | Gives a conversation with its messages and actions; renames it or changes its mode; deletes it |
-| `POST /assistant/conversations/{conversation_id}/messages` | Sends a message with its references and answers the turn, once per `Idempotency-Key` |
+| `POST /assistant/conversations/{conversation_id}/messages` | Sends a message with its references and answers the turn's events, once per `Idempotency-Key` |
 | `GET /assistant/records?q=` | Finds the records the person may tag |
 | `POST /assistant/actions/{action_id}/do`, `/wait`, `/cancel` | Does an action, once per action; leaves it waiting; cancels it |
 | `GET /assistant/actions?state=` | Lists the person's actions, such as those waiting |
