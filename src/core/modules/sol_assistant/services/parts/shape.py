@@ -1,8 +1,8 @@
 """The shape of a reply, held to what makes it read at a glance: lists for what is listed, short prose and lists, no
-heading, nothing said about the exchange itself, nothing announced and left undone, the person's language without glosses, no inline code, no dash joining two
-clauses, a guide when the assistant cannot do something and a next step when the person does not know how. The checks
-read the text and the turn's facts only; no model is called. English and Vietnamese, with or without accents, are
-compared folded."""
+heading, nothing said about the exchange itself, nothing announced and left undone, the person's language without
+glosses, no inline code, no dash joining two clauses, a guide when the assistant cannot do something and a next step
+when the person does not know how. The checks read the text and the turn's facts only; no model is called. English and
+Vietnamese, with or without accents, are compared folded."""
 
 import re
 from dataclasses import dataclass
@@ -68,8 +68,8 @@ RULE_NOTES = {
     RULE_NEXT_STEP: "The person does not know how, and it ends without a next step: end with the first thing they do, "
     "ask with question_ask, or show where with guide.where.",
     RULE_DASH: "It joins two clauses with a dash: write them as two sentences.",
-    RULE_META: 'It answers a note or talks about the exchange itself, such as "You\'re right" or "Here is the corrected '
-    'version": say only what answers the person.',
+    RULE_META: 'It answers a note or talks about the exchange itself, such as "You\'re right" or "Here is the '
+    'corrected version": say only what answers the person.',
 }
 NOTE = (
     "This note is from MediLab's check of your last reply, not from the person. Do not answer it, thank for it or "
