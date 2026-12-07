@@ -167,13 +167,15 @@ export const assistantService = {
       return chips.map((chip) => byKey.get(recordKey(chip)) || chip);
     }
 
-    // After changes were made or refused, show their records as they are now, once for all of them: the open form
-    // of one of them reloads, or, when it has changes the person has not saved, its cards say so; a list, kanban or
-    // calendar of their document type reloads, which shows a record made too; and the message box's tags read again.
-    // A message already sent keeps its tags as they were.
+    // After changes were made or refused, show their records as they are now, once for all of them. Once one was made,
+    // the open form reloads whatever record it shows, since a change to one record changes others, such as a payment
+    // an order's balance; when it has changes the person has not saved, the cards of its record or document type say
+    // so. A list, kanban or calendar of their document type reloads, which shows a record made too; and the message
+    // box's tags read again. A message already sent keeps its tags as they were.
     async function showChanges(cards) {
       const records = cards.flatMap(cardRecords);
-      if (!records.length) {
+      const made = cards.some((card) => card.state === "done" || card.actions?.some((line) => line.state === "done"));
+      if (!records.length && !made) {
         return;
       }
       const keys = new Set(records.map(recordKey));
@@ -187,12 +189,18 @@ export const assistantService = {
             continue;
           }
           const root = view.form();
-          if (!root || root.isNew || !keys.has(recordKey({ model: view.model, id: root.resId }))) {
+          if (!root || root.isNew) {
+            continue;
+          }
+          const key = recordKey({ model: view.model, id: root.resId });
+          if (!made && !keys.has(key)) {
             continue;
           }
           if (await root.isDirty()) {
-            const key = recordKey({ model: view.model, id: root.resId });
-            for (const card of cards.filter((found) => cardRecords(found).some((record) => recordKey(record) === key))) {
+            const concerned = cards.filter((card) =>
+              cardRecords(card).some((record) => recordKey(record) === key || record.model === view.model)
+            );
+            for (const card of concerned) {
               card.unsavedPage = true;
               unsavedCards.push(card);
             }
