@@ -45,7 +45,8 @@ export class AssistantComposer extends Component {
     this.local = proxy({ draft: "", images: [], files: [], tagged: [], mention: null });
     this.search = useDebounced((query) => this.searchRecords(query), SEARCH_DELAY);
     useBus(this.assistant.bus, "records-changed", () => this.readTags());
-    this.limitPopover = usePopover(AssistantLimit, { position: "top" });
+    // Its right edge on the meter's, so it keeps off the window's edge beside the send button.
+    this.limitPopover = usePopover(AssistantLimit, { position: "top-end" });
     this.accepted = ACCEPTED;
     this.keptOnly = _t("Kept to attach to a record: the assistant does not read it.");
     this.modes = [

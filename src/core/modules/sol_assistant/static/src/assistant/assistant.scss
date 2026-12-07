@@ -1248,7 +1248,7 @@ $o-assistant-status-tones: (
 
     &.o_assistant_limit_popover {
         width: 280px;
-        max-width: 100%;
+        max-width: calc(100vw - #{2 * $o-assistant-space-4});
         font-size: $ml-font-size-sm;
     }
 
