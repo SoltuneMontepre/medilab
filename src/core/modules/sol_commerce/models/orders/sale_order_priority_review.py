@@ -323,6 +323,11 @@ class SaleOrderPriorityReview(models.Model, SaleOrderPriorityReviewBase):
             raise UserError(self.env._("Accept or decline the priority request before sending the quotation."))
         return super().action_send_quotation()
 
+    def _cancel_order(self):
+        result = super()._cancel_order()
+        self._priority_reviews()._cancel()
+        return result
+
     def _priority_reviews(self):
         return self.env[MODEL_PRIORITY_REVIEW].sudo().search([("order_id", "in", self.ids)])
 

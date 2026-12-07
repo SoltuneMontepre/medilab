@@ -2,27 +2,32 @@
 // and asks for a pickup address only when the laboratory picks the samples up.
 const SAVE_DELAY = 600;
 let pending = null;
-let saveController = null;
+let lastSaved = null;
+// Saves run one after another, so an earlier one never lands after a later one, and none is aborted.
+let saving = Promise.resolve();
 
-function cancelPendingSave() {
-  clearTimeout(pending);
-  pending = null;
-  if (saveController) {
-    saveController.abort();
-    saveController = null;
+async function postDetails(url, body) {
+  try {
+    const response = await fetch(url, { method: "POST", body, credentials: "same-origin" });
+    if (!response.ok) {
+      lastSaved = null;
+    }
+  } catch {
+    lastSaved = null;
   }
 }
 
 function saveDetails(form) {
-  cancelPendingSave();
+  clearTimeout(pending);
   pending = setTimeout(() => {
-    saveController = new AbortController();
-    void fetch(form.dataset.save, {
-      method: "POST",
-      body: new FormData(form),
-      credentials: "same-origin",
-      signal: saveController.signal,
-    }).catch(() => {});
+    pending = null;
+    const body = new FormData(form);
+    const content = new URLSearchParams(body).toString();
+    if (content === lastSaved) {
+      return;
+    }
+    lastSaved = content;
+    saving = saving.then(() => postDetails(form.dataset.save, body));
   }, SAVE_DELAY);
 }
 
@@ -62,7 +67,8 @@ document.addEventListener("change", (event) => {
 
 document.addEventListener("submit", (event) => {
   if (event.target.closest("form.o_medilab_details_form")) {
-    cancelPendingSave();
+    clearTimeout(pending);
+    pending = null;
   }
 });
 

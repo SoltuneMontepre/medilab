@@ -50,8 +50,8 @@ class SaleOrderCollection(models.Model, SaleOrderCollectionBase):
                 or (order.test_request_id and not order.expects_samples)
             )
 
-    def _quotation_missing_field_errors(self, lines):
-        missing = super()._quotation_missing_field_errors(lines)
+    def _quotation_order_errors(self, lines):
+        missing = super()._quotation_order_errors(lines)
         if not self.collection_method:
             missing.append(self.env._("Choose how the samples reach the laboratory."))
         elif self.collection_method == COLLECTION_PICKUP and not (self.collection_address or "").strip():

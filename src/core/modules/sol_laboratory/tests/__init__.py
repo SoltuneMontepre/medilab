@@ -76,6 +76,7 @@ from . import (
     test_handover_record_preview,
     test_handover_record_template,
     test_handover_record_web_signing,
+    test_handover_tasks,
     test_internal_users,
     test_interruptions,
     test_is_accredited,
@@ -400,5 +401,6 @@ from . import (
     test_user_timezone,
     test_viettel_sign_client,
     test_view_widgets,
+    test_way_setup,
     test_ways_of_testing_list,
 )

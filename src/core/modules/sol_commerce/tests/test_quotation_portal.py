@@ -39,6 +39,18 @@ class TestQuotationPortal(AuditLookup, HttpCase, OrderCase):
             allow_redirects=False,
         )
 
+    def test_declining_asks_for_confirmation_in_the_customers_language(self):
+        self.env["res.lang"]._activate_lang("vi_VN")
+        self.env["ir.module.module"]._load_module_terms(["sol_commerce"], ["vi_VN"], overwrite=True)
+        self.portal.lang = "vi_VN"
+
+        response = self.url_open(f"/vi/orders/{self.order.id}/quotation")
+        page = assert_instance(html.fromstring(response.text), html.HtmlElement)
+
+        form = page.xpath("//form[contains(@action, '/quotation/decline')]")
+        self.assertEqual([element.get("data-confirm") for element in form], ["Từ chối báo giá này?"])
+        self.assertEqual(form[0].get("onsubmit"), "return confirm(this.dataset.confirm);")
+
     def test_customer_opens_the_quotation(self):
         response = self.page()
 

@@ -2,8 +2,15 @@ from typing import TYPE_CHECKING
 
 from odoo import api, fields, models
 
-from odoo.addons.sol_laboratory.constants.models import MODEL_MAIL_MESSAGE, MODEL_MAIL_NOTIFICATION, MODEL_TASK
-from odoo.addons.sol_laboratory.constants.notifications import EVENT_TASK_ASSIGNED, EVENT_TASK_ROLE_UNSTAFFED
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_MAIL_MESSAGE,
+    MODEL_MAIL_NOTIFICATION,
+    MODEL_TASK,
+)
+from odoo.addons.sol_laboratory.constants.notifications import (
+    EVENT_TASK_ASSIGNED,
+    EVENT_TASK_ROLE_UNSTAFFED,
+)
 from odoo.addons.sol_laboratory.services.staff_language import staff_env
 
 if TYPE_CHECKING:

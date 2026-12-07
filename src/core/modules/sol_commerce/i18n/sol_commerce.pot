@@ -6,14 +6,22 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 05:58+0000\n"
-"PO-Revision-Date: 2026-12-07 05:58+0000\n"
+"POT-Creation-Date: 2026-12-07 06:22+0000\n"
+"PO-Revision-Date: 2026-12-07 06:22+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/account_payment_task.py:0
+msgid ""
+"%(accountant)s confirmed the payment of %(amount)s from %(customer)s for "
+"order %(order)s."
+msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
@@ -114,6 +122,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/pricing/tax.py:0
 msgid "%(tax)s has no rate on %(date)s."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_line.py:0
+msgid "%(way)s cannot be chosen on %(sample_type)s: %(reason)s"
 msgstr ""
 
 #. module: sol_commerce
@@ -358,6 +372,11 @@ msgid "<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>My or
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.account_security_layout
+msgid "<i class=\"oi me-1\" data-icon=\"arrow_back\" aria-hidden=\"true\"/>Settings"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_pending
 msgid "<i class=\"oi me-1\" data-icon=\"arrow_forward\" aria-hidden=\"true\"/>Continue"
 msgstr ""
@@ -445,8 +464,12 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_list
-#: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
 msgid "<i class=\"oi me-1\" data-icon=\"delete\" aria-hidden=\"true\"/>Remove"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
+msgid "<i class=\"oi me-1\" data-icon=\"delete\" aria-hidden=\"true\"/>Remove the logo"
 msgstr ""
 
 #. module: sol_commerce
@@ -465,7 +488,6 @@ msgid "<i class=\"oi me-1\" data-icon=\"edit\" aria-hidden=\"true\"/>Edit"
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_list
 msgid "<i class=\"oi me-1\" data-icon=\"filter_alt\" aria-hidden=\"true\"/>Filter"
 msgstr ""
@@ -486,6 +508,11 @@ msgid "<i class=\"oi me-1\" data-icon=\"person_add\" aria-hidden=\"true\"/>Add a
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.order_submitted
+msgid "<i class=\"oi me-1\" data-icon=\"receipt_long\" aria-hidden=\"true\"/>View order"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_payos_return
 msgid "<i class=\"oi me-1\" data-icon=\"refresh\" aria-hidden=\"true\"/>Check again"
 msgstr ""
@@ -497,6 +524,7 @@ msgid "<i class=\"oi me-1\" data-icon=\"repeat\" aria-hidden=\"true\"/>Reorder"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.account_language_settings
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
@@ -506,6 +534,11 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
 msgid "<i class=\"oi me-1\" data-icon=\"save\" aria-hidden=\"true\"/>Save as draft"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
+msgid "<i class=\"oi me-1\" data-icon=\"save\" aria-hidden=\"true\"/>Upload"
 msgstr ""
 
 #. module: sol_commerce
@@ -526,6 +559,11 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_list
 msgid "<i class=\"oi me-1\" data-icon=\"science\" aria-hidden=\"true\"/>Catalog"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
+msgid "<i class=\"oi me-1\" data-icon=\"search\" aria-hidden=\"true\"/>Search"
 msgstr ""
 
 #. module: sol_commerce
@@ -595,7 +633,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
-msgid "<i class=\"oi me-1\" data-icon=\"upload\" aria-hidden=\"true\"/>Upload"
+msgid "<i class=\"oi me-1\" data-icon=\"upload\" aria-hidden=\"true\"/>Change logo"
 msgstr ""
 
 #. module: sol_commerce
@@ -635,6 +673,11 @@ msgid "<small class=\"form-text text-muted\">Required for an individual.</small>
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
+msgid "<small class=\"text-muted d-block mt-2\">PNG or JPEG, up to 2 MB.</small>"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid ""
 "<span class=\"badge rounded-pill text-bg-warning\" invisible=\"not "
@@ -644,17 +687,32 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
-msgid "<span class=\"input-group-text\">Price</span>"
+msgid "<span class=\"d-none\" data-select-search=\"\">Search parameter groups</span>"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
+msgid "<span class=\"d-none\" data-select-search=\"\">Search sample types</span>"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
+msgid "<span class=\"d-sm-none small text-muted\">Sent to</span>"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
+msgid "<span class=\"d-sm-none\">Email</span>"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
+msgid "<span class=\"d-sm-none\">In the portal</span>"
 msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
 msgid "<span class=\"input-group-text\">–</span>"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
-msgid "<span class=\"input-group-text\">₫</span>"
 msgstr ""
 
 #. module: sol_commerce
@@ -680,6 +738,14 @@ msgid ""
 "                    </span>\n"
 "                    <span class=\"o_medilab_priority_card_icon o_medilab_tone_danger\" invisible=\"priority_outcome_tone != 'danger'\">\n"
 "                        <i class=\"oi\" data-icon=\"event_busy\" title=\"Cannot be met\" aria-hidden=\"true\"/>\n"
+"                    </span>"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid ""
+"<span class=\"o_medilab_priority_card_icon o_medilab_tone_warning\">\n"
+"                        <i class=\"oi\" data-icon=\"warning\" title=\"Warning\" aria-hidden=\"true\"/>\n"
 "                    </span>"
 msgstr ""
 
@@ -1123,8 +1189,14 @@ msgid "Access warning"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.account_navigation
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_navigation
 msgid "Account"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_my_details_customer
+msgid "Account Details"
 msgstr ""
 
 #. module: sol_commerce
@@ -1161,6 +1233,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__accredited
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_testing_lookup_search
 msgid "Accredited"
 msgstr ""
 
@@ -1228,13 +1301,15 @@ msgstr ""
 #: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__customer_address
+#: model_terms:ir.ui.view,arch_db:sol_commerce.account_profile_fields
 #: model_terms:ir.ui.view,arch_db:sol_commerce.signup_customer_fields
-#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "Address"
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
+#: model_terms:ir.ui.view,arch_db:sol_commerce.account_addresses_layout
+#: model_terms:ir.ui.view,arch_db:sol_commerce.account_navigation
 msgid "Addresses"
 msgstr ""
 
@@ -1679,6 +1754,11 @@ msgid "Ask Head of Laboratory"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Ask the head of department"
+msgstr ""
+
+#. module: sol_commerce
 #: model:portal.entry,description:sol_commerce.portal_entry_support
 msgid "Ask the laboratory for help and follow the conversation"
 msgstr ""
@@ -1687,6 +1767,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_pay
 msgid "Ask your salesperson for our bank account."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_feasibility_actions.py:0
+msgid "Asked %s to complete the setup of the order's tests."
 msgstr ""
 
 #. module: sol_commerce
@@ -1850,6 +1936,11 @@ msgid "Before the report"
 msgstr ""
 
 #. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__quotation_follow_up__revising
+msgid "Being revised"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__report_language__bilingual
 msgid "Bilingual"
 msgstr ""
@@ -1895,6 +1986,11 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__can_invoice_credit_order
 msgid "Can Invoice Credit Order"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__can_perform_causes
+msgid "Can Perform Causes"
 msgstr ""
 
 #. module: sol_commerce
@@ -2055,6 +2151,11 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_next__check
 msgid "Check"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Check again"
 msgstr ""
 
 #. module: sol_commerce
@@ -2232,6 +2333,7 @@ msgid "Claimed by staff"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_table
 msgid "Clear the filters"
 msgstr ""
@@ -2377,6 +2479,11 @@ msgid "Company day off"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.account_profile_fields
+msgid "Company details"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.signup_customer_fields
 msgid "Company name"
 msgstr ""
@@ -2421,6 +2528,11 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "Confirm order"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__confirmation_warning_causes
+msgid "Confirmation Warning Causes"
 msgstr ""
 
 #. module: sol_commerce
@@ -2473,15 +2585,20 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_sample_collection_start__contact_summary
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__partner_id
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
-#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_queue
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "Contact"
 msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__partner_is_company
 msgid "Contact Is a Company"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_my_details_customer
+msgid "Contact details"
 msgstr ""
 
 #. module: sol_commerce
@@ -2496,8 +2613,8 @@ msgid "Contact: %(name)s, %(phone)s"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.account_navigation
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_list
-#: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
 msgid "Contacts"
 msgstr ""
 
@@ -2743,7 +2860,6 @@ msgid "Customer Contact"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__customer_note
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__customer_note
 msgid "Customer Note"
 msgstr ""
@@ -2759,7 +2875,7 @@ msgid "Customer Portal URL"
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "Customer Request"
 msgstr ""
 
@@ -2964,6 +3080,11 @@ msgid "Decline the approval"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+msgid "Decline this quotation?"
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_cancellation_request__status__declined
 #: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_quotation__status__declined
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__approval_status__rejected
@@ -2982,6 +3103,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_list
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_testing_lookup_search
 msgid "Default"
 msgstr ""
 
@@ -3102,6 +3224,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review_move__department_id
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_testing_lookup_search
 msgid "Department"
 msgstr ""
 
@@ -3297,7 +3420,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__partner_email
-#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "E-mail"
 msgstr ""
 
@@ -3549,6 +3672,7 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_sample_collection_start__samples_summary_html
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__expected_sampling_html
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "Expected Samples"
 msgstr ""
 
@@ -3568,6 +3692,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_customer
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_search
 msgid "Expected return date"
 msgstr ""
 
@@ -3996,6 +4121,11 @@ msgid "In the portal"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_testing_lookup_search
+msgid "In-house"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_quantity
 msgid "Increase the quantity"
@@ -4016,6 +4146,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__downpayment_invoice_id
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_action
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_layout
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
 msgid "Invoice"
 msgstr ""
@@ -4081,32 +4212,32 @@ msgid "Invoice Number"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__invoice_party_address
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__invoice_party_address
 msgid "Invoice Party Address"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__invoice_party_contact
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__invoice_party_contact
 msgid "Invoice Party Contact"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__invoice_party_email
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__invoice_party_email
 msgid "Invoice Party E-mail"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__invoice_party_name
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__invoice_party_name
 msgid "Invoice Party Name"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__invoice_party_phone
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__invoice_party_phone
 msgid "Invoice Party Phone"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__invoice_party_vat
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__invoice_party_vat
 msgid "Invoice Party Tax ID"
 msgstr ""
 
@@ -4243,7 +4374,7 @@ msgid "Laboratory Status"
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
+#: model_terms:ir.ui.view,arch_db:sol_commerce.account_language_settings
 msgid "Language"
 msgstr ""
 
@@ -4558,11 +4689,15 @@ msgid "My account"
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_navigation
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_report_delivery_search
 msgid "My orders"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
+msgid "My orders <i class=\"oi\" data-icon=\"chevron_right\" aria-hidden=\"true\"/>"
 msgstr ""
 
 #. module: sol_commerce
@@ -4573,9 +4708,9 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_list
-#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_service_package_search
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_tax_search
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "Name"
 msgstr ""
 
@@ -4810,8 +4945,14 @@ msgid "Nothing is charged now. Sales sends you a quotation to accept and pay."
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_feasibility_actions.py:0
+msgid ""
+"Nothing of %s is left to ask: its ways are set up or their setup is asked."
+msgstr ""
+
+#. module: sol_commerce
 #: model:portal.entry,name:sol_commerce.portal_entry_notifications
-#: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_notification_preferences_form
 msgid "Notification preferences"
 msgstr ""
@@ -4878,13 +5019,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_account_bank_statement_line__invoice_party_id
 #: model:ir.model.fields,field_description:sol_commerce.field_account_move__invoice_party_id
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__invoice_party_id
-#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "On the Invoice"
 msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_party_id
-#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "On the Report"
 msgstr ""
 
@@ -5259,6 +5400,11 @@ msgid "Order cancellation"
 msgstr ""
 
 #. module: sol_commerce
+#: model:medilab.task.type,name:sol_commerce.task_type_order_confirmation
+msgid "Order confirmation"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_search
 msgid "Order date"
 msgstr ""
@@ -5402,11 +5548,6 @@ msgid "PDF"
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
-msgid "PNG or JPEG, up to 2 MB."
-msgstr ""
-
-#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_service_package_line__package_id
 msgid "Package"
 msgstr ""
@@ -5456,6 +5597,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_service_package_search
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_testing_lookup_search
 msgid "Parameter"
 msgstr ""
 
@@ -5488,6 +5630,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_service_package__line_ids
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_service_package_form
 msgid "Parameters"
 msgstr ""
@@ -5924,7 +6067,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.signup_customer_fields
-#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "Phone"
 msgstr ""
 
@@ -6069,11 +6212,6 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form
-msgid "Preview"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form
 msgid "Preview PDF"
 msgstr ""
 
@@ -6170,7 +6308,6 @@ msgid "Print quotations one at a time."
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__printed_copies
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__printed_copies
 msgid "Printed Copies"
 msgstr ""
@@ -6179,8 +6316,8 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_commerce/static/src/views/return_timeline.js:0
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__priority_badge
-#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_quotation_send__testing_speed__priority
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_badge__priority
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__testing_speed__priority
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_search
@@ -6311,12 +6448,17 @@ msgid "Products"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.account_navigation
+#: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
+msgid "Profile"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_list
 msgid "Progress"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__purpose
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__purpose
 msgid "Purpose of Testing"
 msgstr ""
@@ -6449,6 +6591,11 @@ msgstr ""
 #. module: sol_commerce
 #: model:medilab.task.type,name:sol_commerce.task_type_quotation_follow_up
 msgid "Quotation follow-up"
+msgstr ""
+
+#. module: sol_commerce
+#: model:medilab.task.type,name:sol_commerce.task_type_quotation_revision
+msgid "Quotation revision"
 msgstr ""
 
 #. module: sol_commerce
@@ -6921,13 +7068,11 @@ msgid "Report Action"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__delivery_method
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__delivery_method
 msgid "Report Delivery"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__delivery_address
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__delivery_address
 msgid "Report Delivery Address"
 msgstr ""
@@ -6938,38 +7083,37 @@ msgid "Report Delivery Status"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__report_language
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_language
 msgid "Report Language"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__report_party_address
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_party_address
 msgid "Report Party Address"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__report_party_contact
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_party_contact
 msgid "Report Party Contact"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__report_party_email
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_party_email
 msgid "Report Party E-mail"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__report_party_name
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_party_name
 msgid "Report Party Name"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__report_party_phone
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_party_phone
 msgid "Report Party Phone"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__report_party_vat
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_party_vat
 msgid "Report Party Tax ID"
 msgstr ""
 
@@ -6990,7 +7134,7 @@ msgid "Request"
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "Request Details"
 msgstr ""
 
@@ -7019,7 +7163,6 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_priority_review__requested_date
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__requested_date
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__requested_date
 msgid "Requested Date"
 msgstr ""
@@ -7080,7 +7223,6 @@ msgid "Return"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__return_note
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__return_note
 msgid "Return Note"
 msgstr ""
@@ -7091,7 +7233,6 @@ msgid "Return Timeline"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__return_untested
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__return_untested
 msgid "Return Untested Material"
 msgstr ""
@@ -7288,6 +7429,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__sample_type_id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_sampling__sample_type_id
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__sample_type_id
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_testing_lookup_search
 msgid "Sample Type"
 msgstr ""
 
@@ -7321,6 +7463,11 @@ msgid ""
 msgstr ""
 
 #. module: sol_commerce
+#: model:medilab.task.type,name:sol_commerce.task_type_collection_start
+msgid "Sample collection start"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sample_collection_start_form
 msgid ""
 "Sample delivery staff collect the samples at the time and place agreed with "
@@ -7350,9 +7497,7 @@ msgstr ""
 #. module: sol_commerce
 #. odoo-javascript
 #: code:addons/sol_commerce/static/src/views/return_timeline.js:0
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__sample_ids
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__sample_ids
-#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "Samples"
 msgstr ""
@@ -7402,10 +7547,14 @@ msgid "Samples: %s"
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_address_footer
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_approval_thresholds_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_template_save_form
 msgid "Save"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_address_footer
+msgid "Save Address"
 msgstr ""
 
 #. module: sol_commerce
@@ -7419,6 +7568,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_template_save_form
 msgid "Save as template"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_address_footer
+msgid "Save profile"
 msgstr ""
 
 #. module: sol_commerce
@@ -7465,7 +7619,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_page
-msgid "Search parameters"
+msgid "Search parameters or packages"
 msgstr ""
 
 #. module: sol_commerce
@@ -7585,6 +7739,11 @@ msgid ""
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.account_navigation
+msgid "Settings"
+msgstr ""
+
+#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_advance.py:0
 msgid "Settle the existing advance invoice before sending a revision."
@@ -7646,7 +7805,7 @@ msgid "Source Order"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_quotation_send__testing_speed__standard
+#: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__testing_speed__standard
 msgid "Standard"
 msgstr ""
 
@@ -7756,6 +7915,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__subcontracted
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_testing_lookup_search
 msgid "Subcontracted"
 msgstr ""
 
@@ -7855,7 +8015,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/invoice_document.py:0
 #: code:addons/sol_commerce/models/orders/sale_order_document.py:0
-#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
 msgid "Tax ID"
 msgstr ""
 
@@ -7875,8 +8035,15 @@ msgid "Tax Totals"
 msgstr ""
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.account_profile_fields
+#: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account
 #: model_terms:ir.ui.view,arch_db:sol_commerce.signup_customer_fields
 msgid "Tax code"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.account_profile_fields
+msgid "Tax information"
 msgstr ""
 
 #. module: sol_commerce
@@ -7948,9 +8115,14 @@ msgid "Testing"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__testing_fields
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__testing_fields
 msgid "Testing Fields"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.actions.act_window,name:sol_commerce.action_medilab_testing_lookup
+#: model:ir.ui.menu,name:sol_commerce.menu_testing_lookup
+msgid "Testing Lookup"
 msgstr ""
 
 #. module: sol_commerce
@@ -7959,12 +8131,11 @@ msgid "Testing Methods"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__testing_speed
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__testing_speed
 msgid "Testing Speed"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__testing_speed_note
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__testing_speed_note
 msgid "Testing Speed Note"
 msgstr ""
@@ -8213,6 +8384,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/sale_order.py:0
 msgid "The final invoice is created after testing for orders on credit."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_feasibility_actions.py:0
+msgid "The head of department has a task to complete the setup."
 msgstr ""
 
 #. module: sol_commerce
@@ -9068,6 +9245,12 @@ msgid "Waiting for"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_feasibility_actions.py:0
+msgid "Waiting for %s to complete the setup."
+msgstr ""
+
+#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__report_delivery_stage__waiting
 msgid "Waiting for Sales"
 msgstr ""
@@ -9096,6 +9279,16 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__res_config_settings__confirmation_feasibility__warn
 msgid "Warn"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__way_setup_needed
+msgid "Way Setup Needed"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__way_setup_waiting
+msgid "Way Setup Waiting"
 msgstr ""
 
 #. module: sol_commerce

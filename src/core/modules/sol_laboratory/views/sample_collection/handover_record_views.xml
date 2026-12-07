@@ -31,7 +31,7 @@
                         type="object"
                         string="Have the Customer Sign"
                         class="btn-primary"
-                        invisible="status != 'draft' or not sample_ids or not id or signing_notice"
+                        invisible="status != 'draft' or not id or signing_notice"
                     />
                     <button name="action_correct" type="object" string="Correct" invisible="not can_correct" />
                     <button name="action_download" type="object" string="Download PDF" invisible="not attachment_id" />
@@ -40,6 +40,9 @@
                 <sheet>
                     <div class="alert alert-warning" role="alert" invisible="status != 'draft' or not signing_notice">
                         <field name="signing_notice" />
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="not other_draft_notice">
+                        <field name="other_draft_notice" />
                     </div>
                     <div class="oe_title">
                         <label for="code" />
@@ -73,10 +76,11 @@
                                     <field
                                         name="sample_id"
                                         domain="[('request_id', '=', parent.request_id)]"
-                                        options="{'no_create': True}"
+                                        options="{'no_create': True, 'no_open': True}"
+                                        width="[150]"
                                     />
-                                    <field name="expected_sampling" optional="show" />
-                                    <field name="physical_state" />
+                                    <field name="expected_sampling" width="[150]" optional="show" />
+                                    <field name="physical_state" width="[110]" />
                                     <field name="expected_count" width="[120]" />
                                     <field name="actual_count" width="[120]" />
                                     <field name="extra_count" width="[120]" invisible="not expected_count" />
@@ -86,9 +90,14 @@
                                         decoration-warning="missing_count"
                                         invisible="not expected_count"
                                     />
-                                    <field name="packaging_type_id" required="condition" options="{'no_create': True, 'no_open': True}" />
-                                    <field name="condition" />
-                                    <field name="condition_note" />
+                                    <field
+                                        name="packaging_type_id"
+                                        required="condition"
+                                        options="{'no_create': True, 'no_open': True}"
+                                        width="[140]"
+                                    />
+                                    <field name="condition" width="[110]" />
+                                    <field name="condition_note" width="[160]" />
                                 </list>
                             </field>
                         </page>

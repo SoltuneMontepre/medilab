@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 05:55+0000\n"
-"PO-Revision-Date: 2026-12-07 05:55+0000\n"
+"POT-Creation-Date: 2026-12-07 06:22+0000\n"
+"PO-Revision-Date: 2026-12-07 06:22+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -124,6 +124,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
 msgid "%(customer)s collects report %(report)s at the laboratory on %(time)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_scan.py:0
+msgid "%(department)s already received %(sample)s on %(date)s (%(person)s)."
 msgstr ""
 
 #. module: sol_laboratory
@@ -323,6 +329,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/system/resource_calendar_leaves.py:0
 msgid "%(person)s is on leave from %(start)s to %(end)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+msgid ""
+"%(records)s, a draft of %(request)s, already lists its samples still to hand"
+" over: record them there."
 msgstr ""
 
 #. module: sol_laboratory
@@ -670,6 +684,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method_setup.py:0
+msgid "%s cannot be scheduled for now:"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_delivery.py:0
 msgid "%s cannot have been delivered before it was issued."
 msgstr ""
@@ -815,6 +835,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_proposal.py:0
 msgid "%s has no way of testing yet, so it cannot be booked."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method_feasibility.py:0
+msgid ""
+"%s has not set how long it takes, and no machine runs its method, so it "
+"cannot be scheduled."
 msgstr ""
 
 #. module: sol_laboratory
@@ -1214,6 +1242,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_queue_notice.py:0
+msgid "%s waits in your queue. Claim it to work on it."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/sample_test_eligibility.py:0
 msgid "%s waits until its department receives its sample."
 msgstr ""
@@ -1372,7 +1406,13 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
-msgid "<i class=\"oi me-1\" data-icon=\"check\" aria-hidden=\"true\"/>Mark all as read"
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+msgid "<i class=\"oi me-1\" data-icon=\"done_all\" aria-hidden=\"true\"/>Mark all as read"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_test_reports
+msgid "<i class=\"oi me-1\" data-icon=\"download\" aria-hidden=\"true\"/>Download"
 msgstr ""
 
 #. module: sol_laboratory
@@ -1388,6 +1428,13 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_settings
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"lock\" aria-hidden=\"true\"/>Connection "
+"&amp; Security"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 msgid "<i class=\"oi me-1\" data-icon=\"save\" aria-hidden=\"true\"/>Enter"
 msgstr ""
@@ -1395,6 +1442,13 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
 msgid "<i class=\"oi me-1\" data-icon=\"save\" aria-hidden=\"true\"/>Save"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"settings\" aria-"
+"hidden=\"true\"/>Notification settings"
 msgstr ""
 
 #. module: sol_laboratory
@@ -1467,6 +1521,21 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
+msgid "<span class=\"d-sm-none\">Email</span>"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
+msgid "<span class=\"d-sm-none\">In the portal</span>"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
+msgid "<span class=\"fw-semibold\">Notifications</span>"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_form
 msgid "<span class=\"fw-semibold\">Overrun</span>"
 msgstr ""
@@ -1511,6 +1580,11 @@ msgstr ""
 msgid ""
 "<span class=\"o_test_result_chip\" invisible=\"not "
 "is_replaced\">Replaced</span>"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+msgid "<span class=\"visually-hidden\">Unread</span>"
 msgstr ""
 
 #. module: sol_laboratory
@@ -2374,6 +2448,11 @@ msgid "A task type with this code already exists."
 msgstr ""
 
 #. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_task_queued
+msgid "A task waits in a queue you can claim it from"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:mail.message.subtype,description:sol_laboratory.event_task_assigned
 msgid "A task was assigned to you"
 msgstr ""
@@ -2428,6 +2507,13 @@ msgstr ""
 msgid ""
 "A test cannot be performed yet. Ask the head of department, or revise the "
 "quotation."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"A test of the order has no testing time set yet, so it cannot be scheduled."
 msgstr ""
 
 #. module: sol_laboratory
@@ -2544,6 +2630,12 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_parameter_method_capacity_positive
 msgid "A way of testing holds at least one sample."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid "A way of testing on the order does not apply to its sample type."
 msgstr ""
 
 #. module: sol_laboratory
@@ -2958,6 +3050,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
 msgid "All"
 msgstr ""
 
@@ -4710,6 +4803,11 @@ msgid "Can Propose Booking"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__can_receive
+msgid "Can Receive"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__can_record_delivery
 msgid "Can Record Delivery"
 msgstr ""
@@ -5843,6 +5941,11 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.laboratory_editor_page
 msgid "Connecting to the editor..."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_settings
+msgid "Connection &amp; Security"
 msgstr ""
 
 #. module: sol_laboratory
@@ -7338,8 +7441,18 @@ msgid "Department Queue"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_department_handover
+msgid "Department handover"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_task_type__route__department
 msgid "Department queue"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_department_receipt
+msgid "Department receipt"
 msgstr ""
 
 #. module: sol_laboratory
@@ -7973,7 +8086,6 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_audit_entry__action__download
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_test_reports
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_archive_file_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_archive_file_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_form
@@ -9986,9 +10098,16 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_handover_task.py:0
+msgid "Hand Over: %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__handed_over_at
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_handover_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_handover_list
 msgid "Handed Over At"
 msgstr ""
@@ -11041,6 +11160,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/master_data/parameter_method.py:0
+#: code:addons/sol_laboratory/models/master_data/parameter_method_feasibility.py:0
 msgid "It cannot be tested now."
 msgstr ""
 
@@ -11066,12 +11186,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/machine_booking_interruptions.py:0
 msgid "It is now planned from %s."
-msgstr ""
-
-#. module: sol_laboratory
-#. odoo-python
-#: code:addons/sol_laboratory/models/master_data/parameter_method_feasibility.py:0
-msgid "It needs no machine and has no duration yet."
 msgstr ""
 
 #. module: sol_laboratory
@@ -12379,6 +12493,11 @@ msgid "Makes room for urgent work: %s"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_settings
+msgid "Manage your password and account security."
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_person__parent_id
 msgid "Manager"
 msgstr ""
@@ -13058,11 +13177,6 @@ msgid "Negative Results"
 msgstr ""
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
-msgid "New"
-msgstr ""
-
-#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__ends_at
 msgid "New End"
 msgstr ""
@@ -13325,6 +13439,12 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid "No machine for a test of the order is in use with a valid calibration."
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_book_machine_form
 msgid ""
 "No machine linked to the testing method is fit to use and free from the "
@@ -13501,6 +13621,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 msgid "Nobody in the department is authorized for a parameter."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"Nobody in the testing department is authorized for a test of the order yet."
 msgstr ""
 
 #. module: sol_laboratory
@@ -13726,6 +13853,12 @@ msgid "Notification Preference"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/system/preferences/notification_preferences_menu.js:0
+msgid "Notification Preferences"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.actions.server,name:sol_laboratory.ir_cron_notifications_email_ir_actions_server
 #: model:medilab.scheduled.job,name:sol_laboratory.scheduled_job_notifications_email
 msgid "Notification email"
@@ -13738,8 +13871,12 @@ msgid "Notification events"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+msgid "Notification filters"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_notification_preference
-#: model:ir.ui.menu,name:sol_laboratory.menu_notification_preference
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
 msgid "Notification preferences"
 msgstr ""
@@ -13754,6 +13891,11 @@ msgstr ""
 #: model:ir.actions.server,name:sol_laboratory.ir_cron_notifications_remind_ir_actions_server
 #: model:medilab.scheduled.job,name:sol_laboratory.scheduled_job_notifications_remind
 msgid "Notification reminders"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
+msgid "Notification settings"
 msgstr ""
 
 #. module: sol_laboratory
@@ -14054,6 +14196,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
 msgid "Only a person can start a delivery."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_handover.py:0
+msgid "Only a person of %(department)s records that it received %(sample)s."
 msgstr ""
 
 #. module: sol_laboratory
@@ -14693,6 +14841,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_request__delivery_method__other
 #: model:medilab.packaging.type,name:sol_laboratory.packaging_type_other
 msgid "Other"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__other_draft_notice
+msgid "Other Draft Notice"
 msgstr ""
 
 #. module: sol_laboratory
@@ -18625,6 +18778,8 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_handover_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_handover_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_scan_form
 msgid "Receive"
 msgstr ""
@@ -18815,6 +18970,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
 msgid "Record number"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_preview.py:0
+msgid ""
+"Record the condition of the samples on handover record %s before showing it."
 msgstr ""
 
 #. module: sol_laboratory
@@ -20850,6 +21012,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_settings
 #: model:ir.ui.menu,name:sol_laboratory.menu_settings
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_settings
 msgid "Settings"
 msgstr ""
 
@@ -21790,6 +21953,11 @@ msgstr ""
 msgid ""
 "Task types come with the modules; only their route, role and default "
 "deadline can change."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_task_queued
+msgid "Task waiting in your queue"
 msgstr ""
 
 #. module: sol_laboratory
@@ -23765,6 +23933,13 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"The subcontractor of a test is archived or its accreditation has expired."
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_form
 msgid ""
 "The subcontractor's default contact person is archived: choose another on "
@@ -24778,6 +24953,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
 msgid "Unread"
 msgstr ""
 
@@ -25387,6 +25563,11 @@ msgid "Way of Testing"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_way_setup
+msgid "Way of testing setup"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_parameter__method_ids
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_parameter_form
 msgid "Ways of Testing"
@@ -25730,6 +25911,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/mixins/approval_mixin.py:0
 msgid "You have no signature on this document to withdraw."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+msgid "You have no unread notifications."
 msgstr ""
 
 #. module: sol_laboratory

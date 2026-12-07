@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
   box: {
     gap: space.md,
     padding: space.md,
-    borderRadius: radius.md,
+    borderRadius: radius.surface,
     borderWidth: 1,
     borderColor: colors.warning,
     backgroundColor: colors.warningSoft,

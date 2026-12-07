@@ -1049,6 +1049,7 @@ msgstr "Tuổi"
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
 msgid "All"
 msgstr "Tất cả"
 
@@ -3411,6 +3412,7 @@ msgstr "Hiển thị báo cáo PDF mẫu hóa đơn"
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_legal_record_file_mixin__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
@@ -3445,6 +3447,10 @@ msgstr "Đã hủy mẫu"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_document_lock_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_report_template_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__document_file
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_legal_record_file_mixin__document_file
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_quality_registration__document_file
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__document_file
 msgid "Document"
 msgstr "Chứng từ"
 
@@ -4840,6 +4846,7 @@ msgstr "Hr trạng thái hiện diện"
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report_delivery_start__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_legal_record_file_mixin__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking_preempt__id
 msgid "ID"
 msgstr "ID"
@@ -9893,6 +9900,7 @@ msgstr "Đặt giá trị lớn hơn 0,0 để kích hoạt kiểm tra hạn m�
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_settings
 #: model:ir.ui.menu,name:sol_laboratory.menu_settings
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_settings
 msgid "Settings"
 msgstr "Cài Đặt"
 
@@ -10013,13 +10021,6 @@ msgstr "Ký duyệt"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontractor__signup_type
 msgid "Signup Token Type"
 msgstr "Loại mã đăng ký"
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_content__size
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size
-msgid "Size"
-msgstr "Kích thước"
 
 #. module: sol_laboratory
 #. odoo-python
@@ -12252,7 +12253,6 @@ msgstr "Lần đẩy thông báo"
 
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_notification_preference
-#: model:ir.ui.menu,name:sol_laboratory.menu_notification_preference
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
 msgid "Notification preferences"
 msgstr "Tuỳ chọn thông báo"
@@ -13357,6 +13357,7 @@ msgstr "Tốt"
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__handed_over_at
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_handover_record_document
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_handover_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_handover_list
 msgid "Handed Over At"
 msgstr "Thời điểm giao"
@@ -13579,6 +13580,8 @@ msgstr "Tiếp nhận"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_handover_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_handover_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_scan_form
 msgid "Receive"
 msgstr "Tiếp nhận"
@@ -25064,6 +25067,7 @@ msgstr "Thời điểm đọc trên cổng thông tin"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
 msgid "Unread"
 msgstr "Chưa đọc"
 
@@ -26494,6 +26498,82 @@ msgid "Rejecting this result keeps it on record and reopens testing."
 msgstr "Từ chối kết quả này sẽ giữ lại bản ghi và mở lại thử nghiệm."
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+msgid "<i class=\"oi me-1\" data-icon=\"done_all\" aria-hidden=\"true\"/>Mark all as read"
+msgstr ""
+"<i class=\"oi me-1\" data-icon=\"done_all\" aria-hidden=\"true\"/>Đánh dấu "
+"tất cả đã đọc"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_settings
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"lock\" aria-hidden=\"true\"/>Connection "
+"&amp; Security"
+msgstr ""
+"<i class=\"oi me-1\" data-icon=\"lock\" aria-hidden=\"true\"/>Đăng nhập và "
+"bảo mật"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+msgid ""
+"<i class=\"oi me-1\" data-icon=\"settings\" aria-"
+"hidden=\"true\"/>Notification settings"
+msgstr ""
+"<i class=\"oi me-1\" data-icon=\"settings\" aria-hidden=\"true\"/>Cài đặt "
+"thông báo"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
+msgid "<span class=\"fw-semibold\">Notifications</span>"
+msgstr "<span class=\"fw-semibold\">Thông báo</span>"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+msgid "<span class=\"visually-hidden\">Unread</span>"
+msgstr "<span class=\"visually-hidden\">Chưa đọc</span>"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_settings
+msgid "Connection &amp; Security"
+msgstr "Đăng nhập và bảo mật"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_settings
+msgid "Manage your password and account security."
+msgstr "Quản lý mật khẩu và bảo mật tài khoản."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+msgid "Notification filters"
+msgstr "Bộ lọc thông báo"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
+msgid "Notification settings"
+msgstr "Cài đặt thông báo"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+msgid "You have no unread notifications."
+msgstr "Bạn đã đọc tất cả thông báo."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
+msgid "<span class=\"d-sm-none\">Email</span>"
+msgstr "<span class=\"d-sm-none\">Email</span>"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
+msgid "<span class=\"d-sm-none\">In the portal</span>"
+msgstr "<span class=\"d-sm-none\">Trên cổng thông tin</span>"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_test_reports
+msgid "<i class=\"oi me-1\" data-icon=\"download\" aria-hidden=\"true\"/>Download"
+msgstr "<i class=\"oi me-1\" data-icon=\"download\" aria-hidden=\"true\"/>Tải xuống"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_content__size
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size_display
@@ -26768,6 +26848,146 @@ msgstr "Lịch đặt máy khác"
 #: code:addons/sol_laboratory/static/src/testing/preempt_preview/preempt_preview.xml:0
 msgid "later bookings not shown"
 msgstr "lịch đặt máy sau đó không hiển thị"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_scan.py:0
+msgid "%(department)s already received %(sample)s on %(date)s (%(person)s)."
+msgstr "%(department)s đã nhận %(sample)s lúc %(date)s (%(person)s)."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record.py:0
+msgid ""
+"%(records)s, a draft of %(request)s, already lists its samples still to hand"
+" over: record them there."
+msgstr ""
+"%(records)s, biên bản nháp của %(request)s, đã liệt kê các mẫu còn chờ bàn "
+"giao: hãy ghi nhận mẫu tại đó."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_queue_notice.py:0
+msgid "%s waits in your queue. Claim it to work on it."
+msgstr "%s đang chờ trong hàng đợi của bạn. Hãy nhận việc để thực hiện."
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_task_queued
+msgid "A task waits in a queue you can claim it from"
+msgstr "Một nhiệm vụ đang chờ trong hàng đợi mà bạn có thể nhận"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__can_receive
+msgid "Can Receive"
+msgstr "Có thể tiếp nhận"
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_department_handover
+msgid "Department handover"
+msgstr "Bàn giao tới phòng ban"
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_department_receipt
+msgid "Department receipt"
+msgstr "Phòng ban tiếp nhận mẫu"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_handover_task.py:0
+msgid "Hand Over: %s"
+msgstr "Bàn giao: %s"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_handover.py:0
+msgid "Only a person of %(department)s records that it received %(sample)s."
+msgstr ""
+"Chỉ người thuộc %(department)s mới ghi nhận phòng ban đã nhận %(sample)s."
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record__other_draft_notice
+msgid "Other Draft Notice"
+msgstr "Thông báo biên bản nháp khác"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/system/preferences/notification_preferences_menu.js:0
+msgid "Notification Preferences"
+msgstr "Tuỳ chọn thông báo"
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_task_queued
+msgid "Task waiting in your queue"
+msgstr "Nhiệm vụ đang chờ trong hàng đợi của bạn"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/handover_record_preview.py:0
+msgid ""
+"Record the condition of the samples on handover record %s before showing it."
+msgstr ""
+"Hãy ghi nhận tình trạng mẫu trong biên bản giao nhận mẫu %s trước khi cho "
+"khách hàng xem."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method_setup.py:0
+msgid "%s cannot be scheduled for now:"
+msgstr "%s chưa thể lên lịch lúc này:"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/master_data/parameter_method_feasibility.py:0
+msgid ""
+"%s has not set how long it takes, and no machine runs its method, so it "
+"cannot be scheduled."
+msgstr ""
+"%s chưa đặt thời gian thực hiện và không có máy nào chạy phương pháp của "
+"cách thử này, nên chưa thể lên lịch."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid "A way of testing on the order does not apply to its sample type."
+msgstr "Một cách thử trong đơn hàng không áp dụng cho loại mẫu của nó."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"Nobody in the testing department is authorized for a test of the order yet."
+msgstr ""
+"Chưa có ai trong bộ phận thử nghiệm được phân quyền cho một phép thử của đơn"
+" hàng."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"A test of the order has no testing time set yet, so it cannot be scheduled."
+msgstr ""
+"Một phép thử của đơn hàng chưa được đặt thời gian thực hiện, chưa thể lên "
+"lịch."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid "No machine for a test of the order is in use with a valid calibration."
+msgstr ""
+"Không có máy nào cho một phép thử của đơn hàng đang hoạt động và còn hạn "
+"hiệu chuẩn."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/test_request_feasibility.py:0
+msgid ""
+"The subcontractor of a test is archived or its accreditation has expired."
+msgstr "Thầu phụ của một phép thử đã ngừng hoạt động hoặc hết hạn công nhận."
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_way_setup
+msgid "Way of testing setup"
+msgstr "Hoàn thiện thiết lập cách thử"
 
 #: model:mail.message.subtype,description:sol_laboratory.event_test_request_counter_reception
 msgid "A confirmed test request awaits sample drop-off at the laboratory"

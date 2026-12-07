@@ -203,13 +203,15 @@ class TestCustomerPortal(HttpCase, OrderCase):
 
         self.post("/catalog/add", {"product_tmpl_id": self.lead_product.id}, page="/catalog")
         self.assertRegex(self.url_open("/cart/details").text, rf'<option value="{lan.id}" selected')
-        self.post(
+        submitted = self.post(
             "/cart/submit",
             {"contact_id": self.contact.id, "collection_method": "pickup", "collection_address": "12 Le Loi"},
             page="/cart/details",
         )
         order = self.env["sale.order"].search([("customer_id", "=", self.customer.id)], order="id desc", limit=1)
         self.assertEqual((order.order_status, order.partner_id), ("submitted", self.contact))
+        link = re.search(r'<a[^>]*id="order_submitted_view"[^>]*>', submitted.text)
+        self.assertRegex(link.group(0) if link else "", rf'href="[^"]*/orders/{order.id}"')
 
         self.post(f"/my/contacts/{lan.id}/remove", {}, page="/my/contacts")
         self.assertFalse(lan.active)

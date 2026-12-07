@@ -51,6 +51,12 @@ class TestHandoverRecordPreview(RequestCase):
         self.assertEqual(self.record.status, "signed")
         self.assertTrue(self.record.attachment_id)
 
+    def test_the_preview_asks_for_the_condition_of_samples_listed_without_one(self):
+        self.record.sample_ids.condition = False
+
+        with self.assertRaisesRegex(UserError, "Record the condition of the samples"):
+            self.record._preview_pdf()
+
     def test_a_signed_record_is_only_shown(self):
         self.record.action_sign(SIGNATURE_PNG, self.record._preview_token())
 

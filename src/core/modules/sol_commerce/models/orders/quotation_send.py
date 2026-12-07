@@ -147,7 +147,8 @@ class QuotationSend(models.TransientModel, QuotationSendBase):
         if not order or "payment_deadline" not in fields_list:
             return values
         now = fields.Datetime.now()
-        deadline = order.payment_deadline
+        # A revision gives the customer the same days to pay from its own sending as the first quotation did.
+        deadline = False if order._latest_quotation() else order.payment_deadline
         if not deadline or deadline <= now:
             days = (
                 self.env["ir.config_parameter"]

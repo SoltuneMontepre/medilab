@@ -174,6 +174,14 @@ class TestPriorityReview(OrderCase):
         self.assertEqual(review.status, "cancelled")
         self.assertEqual((order.priority_impact, order.priority_next), (False, "check"))
 
+    def test_cancelling_the_order_cancels_a_waiting_review(self):
+        order = self.priority_order()
+        review = self.ask(order, IMPACT_SAFE)
+
+        order.with_user(self.sales).action_sales_cancel()
+
+        self.assertEqual(review.status, "cancelled")
+
     def test_declining_after_approval_removes_the_surcharge_and_moves_nothing(self):
         order = self.priority_order()
         review = self.ask(order, IMPACT_SAFE)
