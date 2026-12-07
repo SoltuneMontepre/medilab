@@ -4884,12 +4884,6 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/sample_handovers.py:0
-msgid "%(samples)s handed over to %(department)s; it is delivering until the department records its receipt."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/sample_handovers.py:0
 msgid "%(department)s already received %(sample)s."
 msgstr ""
 
@@ -7709,4 +7703,64 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/files.py:0
 msgid "The file is longer than this text: only its first %(given)s of %(total)s characters are given."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Receipt of the samples to confirm"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_handovers.py:0
+msgid "At most %s samples are handed over at once."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_handovers.py:0
+msgid "%(done)s of %(all)s samples handed over to %(department)s; they are delivering until it records its receipt."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Receiving samples"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Received samples"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Give each sample with its id, its number of physical samples and its packaging."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "At most %s samples are received at once."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "A sample is named twice."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "%(done)s of %(all)s samples are received at the laboratory."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "Samples to receive"
 msgstr ""
