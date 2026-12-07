@@ -93,11 +93,14 @@ def kept_to_sign(environment, scope, operation, call, data, step):
     """The answer of a sign call: its action kept signing with the step as its summary, or refused with what refuses
     the signature anyway."""
     with environment() as env:
-        action = actions.propose(
+        action, withdrawn = actions.propose(
             env, scope.conversation_id, scope.mode, operation, call, {"kind": SUMMARY_SIGN, **step}
         )
         values = actions.action_values(env, actions.keep_signing(env, action, step, data))
+        cards = [actions.action_values(env, card) for card in withdrawn]
     answer = {"id": call["id"], "operation": operation.name, "action": values}
+    if cards:
+        answer["withdrawn"] = cards
     if step["blocked"]:
         answer["refused"] = step["blocked"]
     else:
@@ -148,11 +151,14 @@ def dispatch(environment, offered, call, scope):
         return kept_to_sign(environment, scope, operation, call, data, step)
     at_once = scope.mode == MODE_ACT and tier == TIER_WRITE and explicit(call["arguments"], scope) and not to_tick
     with environment() as env:
-        action = actions.propose(env, scope.conversation_id, scope.mode, operation, call, summary)
+        action, withdrawn = actions.propose(env, scope.conversation_id, scope.mode, operation, call, summary)
         if at_once:
             action = actions.run(env, action.id)
         values = actions.action_values(env, action)
+        cards = [actions.action_values(env, card) for card in withdrawn]
     answer = {"id": call["id"], "operation": operation.name, "action": values}
+    if cards:
+        answer["withdrawn"] = cards
     if values["state"] == ACTION_DONE:
         answer["data"] = values["result"]
         answer["note"] = CONFIRMED_NOTE

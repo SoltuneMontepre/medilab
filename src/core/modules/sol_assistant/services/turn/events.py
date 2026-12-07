@@ -79,6 +79,11 @@ def action(values):
     return {"type": "action", "action": values}
 
 
+def withdrawn(values):
+    """A change of an earlier turn that a change of this turn replaces, so its card shows withdrawn where it is."""
+    return {"type": "action", "action": values, "decided": True}
+
+
 def sign(values):
     """A document the person signs in its own signing dialog, from a sign call's action, whose summary is the signing
     step: the client opens the dialog, or says what refuses the signature and what to set up first, and reports the

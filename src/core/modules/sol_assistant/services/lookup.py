@@ -24,7 +24,7 @@ from odoo.addons.sol_assistant.constants.lookup import (
 from odoo.addons.sol_assistant.constants.questions import QUESTION_RECORDS, QUESTION_VALUE, QUESTION_YES_NO
 from odoo.addons.sol_assistant.services.operations import OperationRefused
 from odoo.addons.sol_assistant.services.questions import asked, question
-from odoo.addons.sol_laboratory.constants.models import MODEL_DEPARTMENT, MODEL_PERSON, MODEL_TASK
+from odoo.addons.sol_laboratory.constants.models import MODEL_DEPARTMENT, MODEL_PERSON, MODEL_TASK, MODEL_TEST_REQUEST
 
 # A Telex tone key: after a vowel, or at the end of a word.
 TELEX_TONE = re.compile(r"(?<=[aeiouyw])[sfrxj]|(?<=\w)[sfrxj]$")
@@ -33,6 +33,7 @@ TELEX_HORN = re.compile(r"([aou])w")
 # A VNI tone or mark: digits after a vowel or d, or at the end of a word.
 VNI_KEYS = re.compile(r"(?<=[aeiouyd])[1-9]+|(?<=[a-z])[1-9]+(?=\s|$)")
 CODE_SEPARATORS = re.compile(r"[\s\-_./]")
+LIKE_WILDCARDS = re.compile(r"([%_\\])")
 
 
 def fold(text):
@@ -58,6 +59,11 @@ def readings(text):
 def code_key(text):
     """A code as it is compared: in upper case, without spaces or separators, O read as 0, and L and I as 1."""
     return CODE_SEPARATORS.sub("", (text or "").upper()).translate(CODE_LOOKALIKES)
+
+
+def letters(key):
+    """The letters of a code's key, such as P, T and N of PTN.26.12.0037."""
+    return {char for char in key if char.isalpha()}
 
 
 def ratio(first, second):
@@ -88,8 +94,9 @@ def score(text, read, code, name):
         key, known = code_key(text), code_key(code)
         if key == known:
             return 1.0
-        # Only a text with a digit is compared with codes as a code, so a name is not suggested a code.
-        if any(char.isdigit() for char in key):
+        # Only a text with a digit is compared with codes as a code, so a name is not suggested a code, and only with
+        # codes that have its letters, so an order's number is not suggested a sample's code.
+        if any(char.isdigit() for char in key) and letters(key) <= letters(known):
             best = max(best, ratio(key, known))
     return best
 
@@ -190,6 +197,19 @@ def not_found(env, kind, text):
     )
 
 
+def ordered(env, text):
+    """The test requests the order of that number was made for, as the person may read them; the order's number
+    names its test request also for a person who may not read orders."""
+    number = LIKE_WILDCARDS.sub(r"\\\1", text.strip())
+    requests = env[MODEL_TEST_REQUEST]
+    ids = set(requests.search([("order_number", "=ilike", number)]).ids)
+    order_model = LOOKUP_KINDS["order"][0]
+    if order_model in env and "test_request_id" in env[order_model]._fields:
+        # sudo: only the order of the number the person wrote is read, for the test request they may read.
+        ids |= set(env[order_model].sudo().search([("name", "=ilike", number)]).test_request_id.ids)
+    return requests.search([("id", "in", list(ids))]) if ids else requests
+
+
 def find(env, kind, text):
     """The record the text names, as found, when one matches clearly; otherwise the question of which record the
     person means, with the closest records as its choices, then the others alike, such as those sharing a word, or of
@@ -199,6 +219,8 @@ def find(env, kind, text):
     models = [model for model in LOOKUP_KINDS[kind] if model in env]
     if not models:
         raise OperationRefused(env._("There are no such records in this database."))
+    if kind == "test_request" and len(by_order := ordered(env, text)) == 1:
+        return {"found": {**described(by_order), "id": by_order.id}}
     found = sorted((pair for model in models for pair in scored(env, model, text)), key=lambda pair: -pair[0])
     if kind == "assignee":
         found = assignable(env, found)

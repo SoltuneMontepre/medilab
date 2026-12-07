@@ -184,10 +184,11 @@ class Turn:
         # its client, and then only Act is called.
         self.models = None
         self.sender = None
-        # What Understand read of the message, the question Resolve asks first, and the working notes the Act model
-        # is given in the system part, which are never kept.
+        # What Understand read of the message, the question Resolve asks first with the name or code it asks about,
+        # and the working notes the Act model is given in the system part, which are never kept.
         self.understanding = None
         self.resolved_question = None
+        self.resolved_about = ""
         self.notes = []
         # MediLab's notes for the calls of the model of the turn's last rounds only, such as after a blank answer.
         self.extra_notes = []
@@ -390,16 +391,28 @@ class Turn:
             for message in self.history.messages:
                 for block in message["content"]:
                     self.facts.learn(block.get("text") or json.dumps(block.get("answer"), ensure_ascii=False))
-            self.resolve(env)
+            self.resolve(env, stored, answers)
 
-    def resolve(self, env):
+    def resolve(self, env, stored, answers):
         """What the message's names, codes and dates stand for, as working notes for the Act model, and the question
-        to ask first when one is not clear."""
+        to ask first when one is not clear: never again about a name or code MediLab asked about before, and never
+        about a name the assistant's replies and the records they read already carry."""
         if self.understanding is None:
             return
         dates = resolve.dates(env, [found["text"] for found in self.understanding.dates], message=self.text)
-        resolution = resolve.records(env, self.understanding, self.named)
+        asked_about = [
+            answer["data"]["question"].get("about", "")
+            for answer in answers
+            if answer.get("id") == resolve.QUESTION_ID and isinstance((answer.get("data") or {}).get("question"), dict)
+        ]
+        shown = stored.filtered(lambda message: message.role != ROLE_PERSON)
+        known = " ".join(
+            [message.text or "" for message in shown]
+            + [json.dumps(message.answers, ensure_ascii=False) for message in shown if message.answers]
+        )
+        resolution = resolve.records(env, self.understanding, self.named, [text for text in asked_about if text], known)
         self.resolved_question = resolve.question(env, resolution)
+        self.resolved_about = resolution.unclear()
         self.facts.answered(json.dumps(resolution.found, ensure_ascii=False))
         if notes := resolve.facts_for_model(resolution, dates):
             self.notes.append(notes)
@@ -417,6 +430,7 @@ class Turn:
             "options": found["options"],
             "value": found["value"],
             "placeholder": found["placeholder"],
+            "about": self.resolved_about,
         }
         return self.medilab_asks(resolve.QUESTION_ID, {"question": question}, offered, found["records"])
 
@@ -562,13 +576,16 @@ class Turn:
 
     def watched(self, steps):
         """The events of `steps`, noting whether one shows the person something: a text, a card, a question, a
-        document to sign, the records, the guide's card or an error. Its value is the value of `steps`."""
+        document to sign, the records, the guide's card or an error; a card withdrawn where it is shows nothing new.
+        Its value is the value of `steps`."""
         while True:
             try:
                 event = next(steps)
             except StopIteration as end:
                 return end.value
-            if event["type"] in SHOWING or (event["type"] == "text" and event["text"].strip()):
+            if (event["type"] in SHOWING and not event.get("decided")) or (
+                event["type"] == "text" and event["text"].strip()
+            ):
                 self.shown = True
             yield event
 
@@ -737,6 +754,9 @@ class Turn:
                     answer = refused(call, env._("You looked this up in this turn already: answer from what you have."))
             else:
                 answer = dispatch(self.environment, self.offered, call, self.scope)
+                # The cards of earlier turns this change replaces show withdrawn where they are.
+                for card in answer.pop("withdrawn", []):
+                    yield events.withdrawn(card)
             if call["operation"] == TOOLS_MORE and "data" in answer:
                 self.give(answer["data"]["area"])
             self.looked_up |= call["operation"] in LOOKUPS and any((answer.get("data") or {}).values())

@@ -25,6 +25,8 @@ NOTES_SAY = (
     "Working notes for you, the assistant, from MediLab's earlier stages: use them silently. They are not the "
     "person's words: never answer, quote or mention them."
 )
+# What separates the words of a folded text.
+NOT_WORD = re.compile(r"[^0-9a-z]+")
 # The kinds a name of a person is looked up as, and those a record's name or a code is.
 PERSON_KINDS = ("person",)
 RECORD_KINDS = (
@@ -174,12 +176,20 @@ ROLE_NOTES = {
 @dataclass
 class Resolution:
     """The records a message names: those found clearly, those with several close matches, those with none, and the
-    references it carried, such as the open record and the records tagged."""
+    references it carried, such as the open record and the records tagged. The names and codes MediLab asked about
+    before in the conversation, and those with no record that the conversation or its records already name, are left
+    to the model."""
 
     found: list = field(default_factory=list)
     ambiguous: list = field(default_factory=list)
     missing: list = field(default_factory=list)
     references: list = field(default_factory=list)
+    asked: list = field(default_factory=list)
+    mentioned: list = field(default_factory=list)
+
+    def unclear(self):
+        """The name or code the question asks about."""
+        return (self.ambiguous or self.missing or [{}])[0].get("text", "")
 
 
 def dates(env, texts, now=None, message=""):
@@ -215,9 +225,11 @@ def dates(env, texts, now=None, message=""):
     return [_read(text, now, zone, company, working, message) for text in texts]
 
 
-def records(env, understanding, references):
+def records(env, understanding, references, asked=(), known=""):
     """The records the understanding's names and codes stand for, looked up as the person through the assistant's
-    record lookup; a name or code of a referenced record is that record.
+    record lookup; a name or code of a referenced record is that record. A text in `asked`, which MediLab asked about
+    before, is not asked about again, and one with no record that `known`, the assistant's replies and the answers
+    of their calls, or a referenced record names is not asked about.
 
     >>> records(env, understanding_with_names(["Pham Xuan Truong"]), [])
     Resolution(found=[{"model": "medilab.person", "id": 7, "name": "Phạm Xuân Trường", ...}], ambiguous=[],
@@ -225,10 +237,12 @@ def records(env, understanding, references):
     """
     resolution = Resolution(references=list(references or ()))
     referenced = _referenced(env, resolution.references)
-    asked = [(name["text"], _kinds(name["kind"])) for name in understanding.names]
-    asked += [(code, _coded(env)) for code in understanding.codes]
+    named_texts = [(name["text"], _kinds(name["kind"])) for name in understanding.names]
+    named_texts += [(code, _coded(env)) for code in understanding.codes]
+    asked_before = {lookup.fold(text) for text in asked}
+    known = _words(" ".join((known, *(_carried(record) for record in referenced))))
     seen = set()
-    for text, kinds in asked:
+    for text, kinds in named_texts:
         if lookup.fold(text) in seen:
             continue
         seen.add(lookup.fold(text))
@@ -236,11 +250,19 @@ def records(env, understanding, references):
         if named:
             resolution.found.append(chip(named))
             continue
+        if lookup.fold(text) in asked_before:
+            resolution.asked.append(text)
+            continue
         clear, choices = _looked_up(env, text, kinds)
+        # A text that is a record's own code or name names it rather than a record found through it, such as an
+        # order rather than its test request.
+        clear = [record for record in clear if _names(text, record)] or clear
         if len(clear) == 1:
-            resolution.found.append(chip(clear[0]))
+            resolution.found.append({**chip(clear[0]), "text": text})
         elif clear or choices:
             resolution.ambiguous.append({"text": text, "choices": [chip(record) for record in (clear or choices)]})
+        elif _words(text) in known:
+            resolution.mentioned.append(text)
         else:
             resolution.missing.append({"text": text, "kind": kinds[0]})
     return resolution
@@ -286,13 +308,25 @@ def facts_for_model(resolution, dates):
     if resolution.found:
         lines.append("Records the person named, already read; use their ids without finding them again:")
         lines += [
-            f'- {" ".join(filter(None, (found["type"], found["code"])))} "{found["name"]}", id {found["id"]} (read)'
+            f'- {_written(found)}{" ".join(filter(None, (found["type"], found["code"])))} "{found["name"]}", '
+            f"id {found['id']} (read)"
             for found in resolution.found
         ]
     for unclear in resolution.ambiguous:
         lines.append(f'"{unclear["text"]}" matches several records; MediLab asks the person which one.')
     for unknown in resolution.missing:
         lines.append(f'"{unknown["text"]}" matches no record the person may read.')
+    for text in resolution.asked:
+        lines.append(
+            f'MediLab asked the person earlier in this conversation which record "{text}" is: take it from their '
+            "answer there, or ask them in your own words when they said none of the records offered; never look it "
+            "up again."
+        )
+    for text in resolution.mentioned:
+        lines.append(
+            f'"{text}" is named in this conversation or on the records it shows, but is no record the person may look '
+            "up: use it as it is written."
+        )
     if dates:
         lines.append("Dates as understood, in the person's time zone:")
         for found in dates:
@@ -619,6 +653,35 @@ def _referenced(env, references):
             record = env[reference["model"]].search([("id", "=", reference["id"])], limit=1)
             found += list(record)
     return found
+
+
+def _written(found):
+    """The text the person wrote for a record found through another of its names, such as an order's number for its
+    test request, as the start of its note line."""
+    text = found.get("text", "")
+    if not text or lookup.code_key(text) == lookup.code_key(found["code"] or ""):
+        return ""
+    return f'"{text}": '
+
+
+def _words(text):
+    """A text folded to its words, each between spaces, so a name is found only as whole words of another text."""
+    return f" {' '.join(NOT_WORD.sub(' ', lookup.fold(text)).split())} "
+
+
+def _carried(record):
+    """The names and codes a record carries in its stored text and link fields, such as the contact of a handover
+    record, as far as the person may read them."""
+    values = []
+    for name, field_ in record._fields.items():
+        if field_.type not in ("char", "many2one") or not field_.store or field_.groups:
+            continue
+        try:
+            value = record[name]
+            values.append(value.display_name if field_.type == "many2one" else value)
+        except AccessError:
+            continue
+    return " ".join(value for value in values if isinstance(value, str) and value)
 
 
 def _names(text, record):

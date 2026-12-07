@@ -207,11 +207,61 @@ def skip(env, action_id):
     return action
 
 
+def record_arguments(arguments):
+    """The arguments of a call that name records, such as record_id or sample_ids."""
+    return {key: value for key, value in (arguments or {}).items() if key.endswith(("_id", "_ids")) and value}
+
+
+def asked_at(env, conversation_id):
+    """When the person sent the conversation's latest message, which started this turn."""
+    latest = env[MODEL_ASSISTANT_MESSAGE].search(
+        [("conversation_id", "=", conversation_id), ("role", "=", ROLE_PERSON)], order="id desc", limit=1
+    )
+    return latest.create_date
+
+
+def withdraw(env, conversation_id, operation, arguments):
+    """Withdraw the open changes of earlier turns that a change of this turn replaces: the same operation with the
+    same arguments, or on the same records, such as a sample recorded again after the person corrected it. Each is
+    cancelled with the open actions of its plan, as the plan no longer is what the person asked for. Gives the cards
+    withdrawn."""
+    started = asked_at(env, conversation_id)
+    if not started:
+        return stored(env)
+    records = record_arguments(arguments)
+    earlier = stored(env).search(
+        [
+            ("conversation_id", "=", conversation_id),
+            ("operation", "=", operation.name),
+            ("state", "in", list(ACTION_OPEN_STATES)),
+            ("create_date", "<", started),
+        ]
+    )
+    replaced = earlier.filtered(
+        lambda action: (
+            action.arguments_hash == arguments_hash(arguments)
+            or (records and record_arguments(action.arguments) == records)
+        )
+    )
+    cards = stored(env)
+    for action in replaced:
+        card = action.plan_id or action
+        for member in plan_of(card).filtered(lambda member: member.state in ACTION_OPEN_STATES):
+            member.state = ACTION_CANCELLED
+        cards |= card
+    return cards
+
+
 def propose(env, conversation_id, mode, operation, call, summary):
-    """Keep the action of a call before anything runs; a call already kept answers its action, and so does the same
-    change still open in the conversation, which is never proposed twice."""
+    """Keep the action of a call before anything runs, with the cards of earlier turns it replaces withdrawn. A call
+    already kept answers its action, and so does the same change proposed earlier in this turn, which is never
+    proposed twice."""
     actions = stored(env)
-    found = actions.search([("key", "=", call["id"])], limit=1) or actions.search(
+    found = actions.search([("key", "=", call["id"])], limit=1)
+    if found:
+        return found, actions
+    withdrawn = withdraw(env, conversation_id, operation, call["arguments"])
+    found = actions.search(
         [
             ("conversation_id", "=", conversation_id),
             ("operation", "=", operation.name),
@@ -221,8 +271,8 @@ def propose(env, conversation_id, mode, operation, call, summary):
         limit=1,
     )
     if found:
-        return found
-    return actions.create(
+        return found, withdrawn
+    action = actions.create(
         {
             "conversation_id": conversation_id,
             "user_id": env.uid,
@@ -235,6 +285,7 @@ def propose(env, conversation_id, mode, operation, call, summary):
             "key": call["id"],
         }
     )
+    return action, withdrawn
 
 
 def locked(env, action_id):
