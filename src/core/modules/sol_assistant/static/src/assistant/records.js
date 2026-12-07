@@ -9,12 +9,26 @@ export function recordKey(record) {
   return `${record.model}:${record.id}`;
 }
 
+// The meanings a status is drawn in, as the screens draw them; a status the server gave no meaning is grey.
+const TONES = new Set(["warning", "info", "success", "danger", "muted"]);
+
+function tone(record) {
+  return TONES.has(record.status_tone) ? record.status_tone : "muted";
+}
+
+// A status as a small chip in the colour of its meaning.
+export function statusHtml(label, meaning) {
+  return `<span class="o_assistant_status o_assistant_status_${meaning}">${escape(label)}</span>`;
+}
+
 // The chip's HTML; a click on it is given to openRecord by the element that shows it.
 export function chipHtml(record) {
   const title = [record.type, record.code && record.name !== record.code ? record.name : "", record.status]
     .filter(Boolean)
     .join(" · ");
-  const status = record.status ? `<span class="o_assistant_chip_status">${escape(record.status)}</span>` : "";
+  const status = record.status
+    ? `<span class="o_assistant_chip_status o_assistant_status_${tone(record)}">${escape(record.status)}</span>`
+    : "";
   return (
     `<a href="#" class="o_assistant_chip" data-model="${escape(record.model)}" data-id="${record.id}" title="${escape(title)}">` +
     `<i class="oi" data-icon="${escape(record.icon)}" role="img" aria-label="${escape(record.type)}"></i>` +
@@ -66,47 +80,92 @@ function namingTerms(records) {
   return terms;
 }
 
-// The HTML of a reply's text with the codes and names of the records the answers gave turned into chips. Words in a
-// link or a code block stay as they are; inline code that is only a code becomes its chip.
-export function withChips(html, records) {
-  const terms = namingTerms(records);
-  if (!terms.size) {
-    return html;
-  }
-  const words = [...terms.keys()].sort((a, b) => b.length - a.length).map(escapeRegExp);
-  const pattern = new RegExp(`(?<![\\p{L}\\p{N}_-])(${words.join("|")})(?![\\p{L}\\p{N}_])`, "giu");
-  const root = document.createElement("div");
-  root.innerHTML = html;
-  for (const code of [...root.querySelectorAll("code")]) {
-    const record = !code.closest("pre") && terms.get(code.textContent.trim().toLowerCase());
-    if (record) {
-      code.outerHTML = chipHtml(record);
+// The statuses the records gave, by their label as the person reads it, each with its meaning.
+function statusTerms(records) {
+  const statuses = new Map();
+  for (const record of records) {
+    if (record.status && !statuses.has(record.status)) {
+      statuses.set(record.status, tone(record));
     }
   }
+  return statuses;
+}
+
+// The words as whole words, the longest first.
+function wordPattern(words, flags) {
+  const sorted = [...words].sort((a, b) => b.length - a.length).map(escapeRegExp);
+  return new RegExp(`(?<![\\p{L}\\p{N}_-])(${sorted.join("|")})(?![\\p{L}\\p{N}_])`, flags);
+}
+
+// The text nodes a word of which may become a chip: those outside a link, a code block and a status chip.
+function freeTexts(root) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const texts = [];
   while (walker.nextNode()) {
     const node = walker.currentNode;
-    if (!node.parentElement.closest("a, pre, code") && !SKIPPED.has(node.parentElement.tagName)) {
+    if (!node.parentElement.closest("a, pre, code, .o_assistant_status") && !SKIPPED.has(node.parentElement.tagName)) {
       texts.push(node);
     }
   }
-  for (const node of texts) {
-    // Split by the pattern's group, the odd pieces are the words that name a record.
+  return texts;
+}
+
+// Each word the pattern finds in the free text nodes, replaced by the HTML drawn for it.
+function replaceWords(root, pattern, draw) {
+  for (const node of freeTexts(root)) {
+    // Split by the pattern's group, the odd pieces are the words found.
     const pieces = node.textContent.split(pattern);
     if (pieces.length === 1) {
       continue;
     }
     const holder = document.createElement("template");
-    holder.innerHTML = pieces
-      .map((piece, index) => (index % 2 ? chipHtml(terms.get(piece.toLowerCase())) : escape(piece)))
-      .join("");
+    holder.innerHTML = pieces.map((piece, index) => (index % 2 ? draw(piece) : escape(piece))).join("");
     node.replaceWith(holder.content);
   }
+}
+
+// The HTML of a reply's text with the codes and names of the records the answers gave turned into chips, and the
+// statuses the records gave, written as the person reads them, turned into status chips in the colour of their meaning.
+// Words in a link or a code block stay as they are; inline code that is only a code becomes its chip. A record's chip
+// leaves its status off when its line, such as an item of a list, shows that status as a chip.
+export function withChips(html, records, statusRecords = records) {
+  const terms = namingTerms(records);
+  const statuses = statusTerms(statusRecords);
+  if (!terms.size && !statuses.size) {
+    return html;
+  }
+  const root = document.createElement("div");
+  root.innerHTML = html;
+  if (terms.size) {
+    for (const code of [...root.querySelectorAll("code")]) {
+      const record = !code.closest("pre") && terms.get(code.textContent.trim().toLowerCase());
+      if (record) {
+        code.outerHTML = chipHtml(record);
+      }
+    }
+    replaceWords(root, wordPattern(terms.keys(), "giu"), (word) => chipHtml(terms.get(word.toLowerCase())));
+  }
+  if (statuses.size) {
+    // A status is found only as the records write it, so the same word in a sentence, such as "done", stays a word.
+    replaceWords(root, wordPattern(statuses.keys(), "gu"), (label) => statusHtml(label, statuses.get(label)));
+  }
   for (const chip of [...root.querySelectorAll(".o_assistant_chip")]) {
+    dropRepeatedStatus(chip);
     keepWithNextWord(chip);
   }
   return root.innerHTML;
+}
+
+// A record's status left off its chip when the chip's line shows the same status as a chip of its own.
+function dropRepeatedStatus(chip) {
+  const status = chip.querySelector(".o_assistant_chip_status");
+  const line = chip.parentElement.closest("li, p, h6, td") || chip.parentElement;
+  const repeated = [...line.querySelectorAll(".o_assistant_status")].some(
+    (found) => !found.closest(".o_assistant_chip") && found.textContent === status?.textContent,
+  );
+  if (status && repeated) {
+    status.remove();
+  }
 }
 
 // A chip, a mark written against it such as an opening quote, and the word after it, kept on one line, so a chip never

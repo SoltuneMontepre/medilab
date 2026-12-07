@@ -504,10 +504,36 @@ $o-assistant-space-4: 16px;
         margin-right: -$o-assistant-space-1;
         padding: 0 $o-assistant-space-1;
         border-radius: $ml-radius-pill;
-        background: rgba($primary, 0.1);
-        color: $ml-text-muted;
         font-size: $ml-font-size-xs;
         line-height: 1.4;
+    }
+}
+
+// A status as a small chip in the colour of its meaning, as the screens' statuses: waiting yellow, moving forward blue,
+// done green, stopped or refused red, anything else grey. Its label says the same, so the colour is never the only sign.
+.o_assistant_status {
+    display: inline-block;
+    padding: 0 $o-assistant-space-2;
+    border-radius: $ml-radius-pill;
+    font-size: $ml-font-size-xs;
+    font-weight: $font-weight-semibold;
+    line-height: 1.6;
+    vertical-align: baseline;
+    white-space: nowrap;
+}
+
+$o-assistant-status-tones: (
+    "warning": ($ml-warning-soft, darken($ml-warning, 14%)),
+    "info": ($ml-primary-light, $ml-primary),
+    "success": ($ml-success-soft, $ml-success),
+    "danger": ($ml-danger-soft, $ml-danger),
+    "muted": ($ml-secondary-light, $ml-text-muted),
+);
+
+@each $tone, $colors in $o-assistant-status-tones {
+    .o_assistant_status_#{$tone} {
+        background: nth($colors, 1);
+        color: nth($colors, 2);
     }
 }
 

@@ -34,7 +34,7 @@
             </div>
             <AssistantAction t-elif="block.action" action="block.action"/>
             <AssistantQuestion t-elif="block.question" question="block.question" reply="reply"/>
-            <MarkdownText t-else="" text="block.text" records="block.records"/>
+            <MarkdownText t-else="" text="block.text" records="block.records" statuses="this.props.records"/>
         </t>
         <div t-if="reply.phase === 'thinking'" class="o_assistant_thinking d-flex align-items-center gap-2 small">
             <i class="oi oi-spin text-primary" data-icon="progress_activity" role="img" aria-label="Thinking"/>
