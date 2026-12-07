@@ -6097,3 +6097,490 @@ msgstr ""
 #: code:addons/sol_assistant/operations/support.py:0
 msgid "Reply to %s"
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Its tests stay outsourced with no dispatch: put them in another dispatch afterwards."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Its tests stay outsourced, and the heads of their departments are told to ask for the samples again."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Completing a subcontract dispatch"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Completed a subcontract dispatch"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Sending a subcontract dispatch"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Sent a subcontract dispatch"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Taking a subcontract dispatch"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Took a subcontract dispatch"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Marking a subcontract dispatch received"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Marked a subcontract dispatch received"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Cancelling a subcontract dispatch"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Cancelled a subcontract dispatch"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Recording a failed delivery"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Recorded a failed delivery"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "%(dispatch)s is %(status)s, so this cannot be done with it."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "The date sent"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "The expected date"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Say what to change on %s: its carrier, its delivery service, its dates or its tests."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "The subcontractor's people are told, and its tests can no longer change."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "%(dispatch)s is sent to %(subcontractor)s; its results are expected back on %(day)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Only the sample delivery staff taking %s hand it over."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Ask the person for the tracking number %s gave the samples."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "The dispatch is sent from now on and the subcontractor's people are told."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "%(dispatch)s is on its way to %(subcontractor)s; its results are expected back on %(day)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "%(dispatch)s is received by %(subcontractor)s; its results can be entered."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "%s has tests with results, so it cannot be cancelled."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "%s is cancelled; its tests stay outsourced and wait for another dispatch."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Only the sample delivery staff taking %s, or a person who edits dispatches, records that its delivery failed."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Ask the person why the delivery failed."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "The failed delivery of %s is recorded; the dispatch is cancelled and the heads are told."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "%s must be written as YYYY-MM-DD."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Only sample delivery staff take a dispatch: %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "%(test)s is not an outsourced test of %(subcontractor)s that no dispatch holds."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "%(dispatch)s was changed; it cannot be sent yet: %(why)s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "%s was changed and can be sent now."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+msgid "Subcontractor"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Date sent"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Expected back"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Carried by"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Sample delivery staff"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Delivery service"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Tracking number"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Tests added"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Tests taken out"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "nobody holds that role yet"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Received on"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+msgid "Outsourcing a test"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+msgid "Outsourced a test"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+msgid "Ask the person which subcontracted way %(test)s goes through: %(ways)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+msgid "%(test)s is %(status)s; only a waiting or assigned test is outsourced."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+msgid "Its testing task is cancelled and it joins the subcontractor's draft dispatch."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+msgid "%(test)s is outsourced to %(subcontractor)s and is in dispatch %(dispatch)s, a draft to complete and send."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+msgid "%s is not suggested for outsourcing; ask the person why it goes to a subcontractor now."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+msgid "Only the department testing %s outsources it without a suggestion."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+msgid "It joins that subcontractor's draft dispatch."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+msgid "none exists for its parameter and method"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_disposal.py:0
+msgid "Disposing of a sample"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_disposal.py:0
+msgid "Disposed of a sample"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_disposal.py:0
+msgid "You may not dispose of %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_disposal.py:0
+msgid "%s is already disposed of; a disposed sample is not disposed of again."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_disposal.py:0
+msgid "%s cannot be disposed of yet: only a sample that is not kept, whose retention is over or whose test request was cancelled is."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_disposal.py:0
+msgid "%s has no disposal method, on the sample or on its sample type; ask the person how it is disposed of."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_disposal.py:0
+msgid "%(sample)s is disposed of: %(method)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_disposal.py:0
+msgid "Disposal method"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_disposal.py:0
+msgid "A disposed sample cannot be changed back."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "Reading sample returns"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "Read sample returns"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "Returning a sample"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "Returned a sample"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "You may not record the return of a sample."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "%s keeps no extra samples to return."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "Ask the person what was handed back."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "Ask the person who of the customer took it."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "The return of %(sample)s to %(person)s is recorded: %(what)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "%s is no longer kept, so nothing of it can be returned."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "%s is retained; a retained sample is returned only once its retention period is over."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "Returned"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "What was returned"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "Returned to"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "The sample's status does not change."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "A returned sample cannot be changed back."
+msgstr ""

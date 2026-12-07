@@ -6163,3 +6163,490 @@ msgstr "Người phụ trách"
 #: code:addons/sol_assistant/operations/support.py:0
 msgid "Reply to %s"
 msgstr "Trả lời %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Its tests stay outsourced with no dispatch: put them in another dispatch afterwards."
+msgstr "Các chỉ tiêu vẫn ở trạng thái gửi thầu phụ mà không có phiếu: sau đó hãy đưa chúng vào phiếu khác."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Its tests stay outsourced, and the heads of their departments are told to ask for the samples again."
+msgstr "Các chỉ tiêu vẫn ở trạng thái gửi thầu phụ, và trưởng các bộ phận được báo để yêu cầu lấy lại mẫu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Completing a subcontract dispatch"
+msgstr "Đang hoàn thiện phiếu gửi thầu phụ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Completed a subcontract dispatch"
+msgstr "Đã hoàn thiện phiếu gửi thầu phụ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Sending a subcontract dispatch"
+msgstr "Đang gửi phiếu gửi thầu phụ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Sent a subcontract dispatch"
+msgstr "Đã gửi phiếu gửi thầu phụ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Taking a subcontract dispatch"
+msgstr "Đang nhận mang phiếu gửi thầu phụ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Took a subcontract dispatch"
+msgstr "Đã nhận mang phiếu gửi thầu phụ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Marking a subcontract dispatch received"
+msgstr "Đang đánh dấu phiếu gửi thầu phụ đã nhận"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Marked a subcontract dispatch received"
+msgstr "Đã đánh dấu phiếu gửi thầu phụ đã nhận"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Cancelling a subcontract dispatch"
+msgstr "Đang hủy phiếu gửi thầu phụ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Cancelled a subcontract dispatch"
+msgstr "Đã hủy phiếu gửi thầu phụ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Recording a failed delivery"
+msgstr "Đang ghi nhận giao mẫu thất bại"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Recorded a failed delivery"
+msgstr "Đã ghi nhận giao mẫu thất bại"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "%(dispatch)s is %(status)s, so this cannot be done with it."
+msgstr "%(dispatch)s đang ở trạng thái %(status)s nên không thực hiện được việc này."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "The date sent"
+msgstr "Ngày gửi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "The expected date"
+msgstr "Ngày hẹn trả kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Say what to change on %s: its carrier, its delivery service, its dates or its tests."
+msgstr "Hãy cho biết cần đổi gì trên %s: người mang, dịch vụ chuyển phát, ngày hay các chỉ tiêu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "The subcontractor's people are told, and its tests can no longer change."
+msgstr "Người của thầu phụ được báo, và các chỉ tiêu của phiếu không đổi được nữa."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "%(dispatch)s is sent to %(subcontractor)s; its results are expected back on %(day)s."
+msgstr "%(dispatch)s đã được gửi cho %(subcontractor)s; kết quả hẹn trả vào %(day)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Only the sample delivery staff taking %s hand it over."
+msgstr "Chỉ nhân viên giao nhận mẫu mang %s mới bàn giao phiếu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Ask the person for the tracking number %s gave the samples."
+msgstr "Hãy hỏi người dùng mã vận đơn mà %s cấp cho mẫu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "The dispatch is sent from now on and the subcontractor's people are told."
+msgstr "Từ lúc này phiếu được coi là đã gửi và người của thầu phụ được báo."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "%(dispatch)s is on its way to %(subcontractor)s; its results are expected back on %(day)s."
+msgstr "%(dispatch)s đang trên đường tới %(subcontractor)s; kết quả hẹn trả vào %(day)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "%(dispatch)s is received by %(subcontractor)s; its results can be entered."
+msgstr "%(subcontractor)s đã nhận %(dispatch)s; có thể nhập kết quả."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "%s has tests with results, so it cannot be cancelled."
+msgstr "%s có chỉ tiêu đã có kết quả nên không hủy được."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "%s is cancelled; its tests stay outsourced and wait for another dispatch."
+msgstr "%s đã bị hủy; các chỉ tiêu vẫn ở trạng thái gửi thầu phụ và chờ phiếu khác."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Only the sample delivery staff taking %s, or a person who edits dispatches, records that its delivery failed."
+msgstr "Chỉ nhân viên giao nhận mẫu mang %s, hoặc người được sửa phiếu gửi thầu phụ, mới ghi nhận giao mẫu thất bại."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Ask the person why the delivery failed."
+msgstr "Hãy hỏi người dùng vì sao giao mẫu thất bại."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "The failed delivery of %s is recorded; the dispatch is cancelled and the heads are told."
+msgstr "Đã ghi nhận giao %s thất bại; phiếu bị hủy và các trưởng bộ phận được báo."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "%s must be written as YYYY-MM-DD."
+msgstr "%s phải được viết theo dạng YYYY-MM-DD."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Only sample delivery staff take a dispatch: %s."
+msgstr "Chỉ nhân viên giao nhận mẫu mới mang phiếu gửi thầu phụ: %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "%(test)s is not an outsourced test of %(subcontractor)s that no dispatch holds."
+msgstr "%(test)s không phải chỉ tiêu gửi thầu phụ của %(subcontractor)s chưa thuộc phiếu nào."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "%(dispatch)s was changed; it cannot be sent yet: %(why)s"
+msgstr "%(dispatch)s đã được thay đổi; chưa gửi được: %(why)s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "%s was changed and can be sent now."
+msgstr "%s đã được thay đổi và có thể gửi ngay."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+msgid "Subcontractor"
+msgstr "Thầu phụ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Date sent"
+msgstr "Ngày gửi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Expected back"
+msgstr "Ngày hẹn trả kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Carried by"
+msgstr "Người mang"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Sample delivery staff"
+msgstr "Nhân viên giao nhận mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Delivery service"
+msgstr "Dịch vụ chuyển phát"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Tracking number"
+msgstr "Mã vận đơn"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Tests added"
+msgstr "Chỉ tiêu thêm vào"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Tests taken out"
+msgstr "Chỉ tiêu lấy ra"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "nobody holds that role yet"
+msgstr "chưa ai giữ vai trò đó"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/dispatch_changes.py:0
+msgid "Received on"
+msgstr "Ngày nhận"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+msgid "Outsourcing a test"
+msgstr "Đang gửi thầu phụ chỉ tiêu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+msgid "Outsourced a test"
+msgstr "Đã gửi thầu phụ chỉ tiêu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+msgid "Ask the person which subcontracted way %(test)s goes through: %(ways)s."
+msgstr "Hãy hỏi người dùng %(test)s đi theo cách thử thầu phụ nào: %(ways)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+msgid "%(test)s is %(status)s; only a waiting or assigned test is outsourced."
+msgstr "%(test)s đang ở trạng thái %(status)s; chỉ chỉ tiêu đang chờ hoặc đã giao mới được gửi thầu phụ."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+msgid "Its testing task is cancelled and it joins the subcontractor's draft dispatch."
+msgstr "Công việc thử nghiệm của chỉ tiêu bị hủy và chỉ tiêu vào phiếu gửi thầu phụ nháp của thầu phụ."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+msgid "%(test)s is outsourced to %(subcontractor)s and is in dispatch %(dispatch)s, a draft to complete and send."
+msgstr "%(test)s đã được gửi thầu phụ cho %(subcontractor)s và nằm trong phiếu %(dispatch)s, bản nháp cần hoàn thiện và gửi."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+msgid "%s is not suggested for outsourcing; ask the person why it goes to a subcontractor now."
+msgstr "%s không được đề xuất gửi thầu phụ; hãy hỏi người dùng vì sao gửi thầu phụ ngay."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+msgid "Only the department testing %s outsources it without a suggestion."
+msgstr "Chỉ phòng ban thử %s mới gửi thầu phụ khi không có đề xuất."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+msgid "It joins that subcontractor's draft dispatch."
+msgstr "Chỉ tiêu vào phiếu gửi thầu phụ nháp của thầu phụ đó."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/outsourcing.py:0
+msgid "none exists for its parameter and method"
+msgstr "chưa có cách thử thầu phụ nào cho chỉ tiêu và phương pháp này"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_disposal.py:0
+msgid "Disposing of a sample"
+msgstr "Đang hủy mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_disposal.py:0
+msgid "Disposed of a sample"
+msgstr "Đã hủy mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_disposal.py:0
+msgid "You may not dispose of %s."
+msgstr "Bạn không được hủy mẫu %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_disposal.py:0
+msgid "%s is already disposed of; a disposed sample is not disposed of again."
+msgstr "%s đã được hủy; mẫu đã hủy không hủy lại."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_disposal.py:0
+msgid "%s cannot be disposed of yet: only a sample that is not kept, whose retention is over or whose test request was cancelled is."
+msgstr "%s chưa hủy được: chỉ hủy mẫu không lưu, mẫu đã hết hạn lưu hoặc mẫu của yêu cầu thử nghiệm đã hủy."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_disposal.py:0
+msgid "%s has no disposal method, on the sample or on its sample type; ask the person how it is disposed of."
+msgstr "%s chưa có cách hủy mẫu, trên mẫu lẫn trên loại mẫu; hãy hỏi người dùng mẫu được hủy bằng cách nào."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_disposal.py:0
+msgid "%(sample)s is disposed of: %(method)s."
+msgstr "%(sample)s đã được hủy: %(method)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_disposal.py:0
+msgid "Disposal method"
+msgstr "Cách hủy mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_disposal.py:0
+msgid "A disposed sample cannot be changed back."
+msgstr "Mẫu đã hủy không thể đổi lại."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "Reading sample returns"
+msgstr "Đang đọc các lần trả mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "Read sample returns"
+msgstr "Đã đọc các lần trả mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "Returning a sample"
+msgstr "Đang trả mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "Returned a sample"
+msgstr "Đã trả mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "You may not record the return of a sample."
+msgstr "Bạn không được ghi nhận trả mẫu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "%s keeps no extra samples to return."
+msgstr "%s không còn mẫu thừa để trả."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "Ask the person what was handed back."
+msgstr "Hãy hỏi người dùng đã trả lại những gì."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "Ask the person who of the customer took it."
+msgstr "Hãy hỏi người dùng ai bên khách hàng đã nhận lại."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "The return of %(sample)s to %(person)s is recorded: %(what)s."
+msgstr "Đã ghi nhận trả %(sample)s cho %(person)s: %(what)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "%s is no longer kept, so nothing of it can be returned."
+msgstr "%s không còn được lưu nên không trả lại được gì."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "%s is retained; a retained sample is returned only once its retention period is over."
+msgstr "%s đang được lưu; mẫu lưu chỉ được trả khi đã hết hạn lưu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "Returned"
+msgstr "Nội dung trả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "What was returned"
+msgstr "Những gì đã trả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "Returned to"
+msgstr "Người nhận lại"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "The sample's status does not change."
+msgstr "Trạng thái của mẫu không đổi."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_returns.py:0
+msgid "A returned sample cannot be changed back."
+msgstr "Mẫu đã trả không thể đổi lại."
