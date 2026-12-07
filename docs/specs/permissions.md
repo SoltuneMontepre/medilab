@@ -40,9 +40,12 @@ A permission is one action on one document type within one scope. Its code is de
 | Scope            | Domain of the access                                                                        |
 | ---------------- | ------------------------------------------------------------------------------------------- |
 | `all`            | every record: `[(1, '=', 1)]`                                                               |
+| `any_department` | records of any department: `[('department_id', '!=', False)]`                               |
 | `own_department` | `[('department_id', 'in', user.employee_id.department_id.ids)]`                             |
 | `own_team`       | `[('team_id', 'in', user.employee_id.person_team_id.ids)]`                                  |
 | `own`            | `[('user_id', '=', user.id)]`                                                               |
+
+The `any_department` scope holds every record that belongs to a department, without records that have none, such as tasks routed to commercial or accounting roles rather than to a department. It exists only for document types that have a `department_id` field.
 
 The own scope holds the records whose `user_id` is the user, such as the orders a salesperson owns. It exists only for document types that have a `user_id` field; a module ships it for a document type when a role may be limited to its own records, and a module may widen its access, as the unclaimed order queue does.
 

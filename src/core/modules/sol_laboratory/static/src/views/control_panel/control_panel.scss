@@ -1,29 +1,110 @@
 .o_control_panel .o_cp_switch_buttons_left {
     flex-shrink: 0;
-    margin-left: 0.75rem;
+    align-items: center;
 
     .o_switch_view {
         display: inline-flex;
         align-items: center;
-        gap: 0.35rem;
+        justify-content: center;
+        height: 2.25rem;
+        margin: 0;
+        gap: 0.32rem;
         white-space: nowrap;
+        padding-inline: 0.65rem;
+        font-size: 0.8125rem;
+        font-weight: 500;
     }
 }
 
-// The view switcher beside the title moves under it when the row is too narrow, so the search keeps its room.
-.o_control_panel .o_control_panel_breadcrumbs:has(.o_cp_switch_buttons_left) {
-    flex-wrap: wrap;
-    row-gap: 0.5rem;
-    min-width: min-content;
+.o_control_panel .o_ml_cp_group_btn {
+    display: inline-flex;
+    align-items: center;
+    height: 2.25rem;
+    gap: 0.32rem;
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding-inline: 0.65rem;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    background: $o-view-background-color;
+    border: 1px solid $border-color;
+    color: $o-gray-700;
 
-    .o_breadcrumb {
-        min-width: 0;
-        max-width: 100%;
+    .oi {
+        font-size: 0.9rem;
+    }
+
+    .o_ml_cp_caret {
+        font-size: 0.85rem;
+        opacity: 0.7;
+    }
+
+    strong {
+        font-weight: 600;
+        color: $o-action;
+    }
+
+    &.active,
+    &:hover {
+        border-color: rgba($o-action, 0.32);
+        background: rgba($o-action, 0.06);
+        color: $o-action;
     }
 }
 
+.o_ml_cp_group_menu {
+    min-width: 12.5rem;
+
+    .dropdown-item {
+        font-size: 0.825rem;
+
+        &.selected {
+            font-weight: 600;
+            color: $o-action;
+            background: rgba($o-action, 0.07);
+        }
+    }
+}
+
+// Keep title, actions, view switcher, group menu and search bar balanced without overlapping or clipping.
 @include media-breakpoint-up(lg) {
-    .o_control_panel .o_control_panel_main:has(.o_cp_switch_buttons_left) .o_control_panel_actions {
-        min-width: 20rem;
+    .o_control_panel .o_control_panel_main:has(.o_cp_switch_buttons_left) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.75rem;
+
+        .o_control_panel_breadcrumbs {
+            flex: 0 1 auto;
+            max-width: none;
+            min-width: 0;
+            flex-wrap: nowrap;
+            align-items: center;
+
+            .o_breadcrumb {
+                flex: 0 0 auto;
+                max-width: 14rem;
+                min-width: 0;
+            }
+        }
+
+        .o_control_panel_actions {
+            flex: 1 1 14rem;
+            min-width: 13rem;
+            max-width: none;
+        }
+
+        .o_control_panel_navigation {
+            flex: 0 0 auto;
+            max-width: none;
+        }
+    }
+}
+
+@include media-breakpoint-down(lg) {
+    .o_control_panel .o_control_panel_breadcrumbs:has(.o_cp_switch_buttons_left) {
+        flex-wrap: wrap;
+        row-gap: 0.4rem;
     }
 }
