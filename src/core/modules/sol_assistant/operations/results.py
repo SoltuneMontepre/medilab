@@ -20,7 +20,11 @@ from odoo.addons.sol_assistant.services.lookup import fold
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary, selection_label
 from odoo.addons.sol_laboratory.constants.approvals import STATE_NONE, STATE_REJECTED, STATE_REQUESTED
-from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE_TEST, MODEL_TEST_RESULT
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_PARAMETER_AUTHORIZATION,
+    MODEL_SAMPLE_TEST,
+    MODEL_TEST_RESULT,
+)
 
 # A number as a result form takes it: digits with one decimal comma or point, and a sign.
 NUMBER = re.compile(r"[+-]?\d+(?:[.,]\d+)?")
@@ -67,8 +71,23 @@ def changed_test(env, data):
     return env[MODEL_SAMPLE_TEST].browse(data["id"])
 
 
+def claim_refusal(env, test):
+    """Why the person may not claim the test's testing task, checked as claiming it checks, so no card offers it."""
+    task = test._testing_task()
+    if not task:
+        return env._("%s has no testing task to claim.", test.display_name)
+    if test.is_mine:
+        return env._("%s is already yours.", test.display_name)
+    if task.sudo().assignee_id or task.sudo().status != "open":
+        return env._("%s is already claimed.", test.display_name)
+    env[MODEL_PARAMETER_AUTHORIZATION]._check_authorized(me(env), test.parameter_id)
+    return env._("%s waits in a queue you do not belong to.", test.display_name)
+
+
 def claim_summary(env, arguments):
     test = test_of(env, arguments["sample_test_id"])
+    if not test.can_claim:
+        raise OperationRefused(claim_refusal(env, test))
     return fields_summary(test, [change(env._("Tester"), test.tester_id.name, me(env).name)])
 
 
@@ -254,21 +273,36 @@ def previewed(env, test, draft, values):
     return env[MODEL_TEST_RESULT].new({"sample_test_id": test.id, **values})
 
 
+def warning(text, acknowledge):
+    """A warning of a card; the person ticks one to acknowledge before Do it."""
+    return {"text": text, "acknowledge": acknowledge}
+
+
 def warnings_of(env, result, entry):
-    """What the result form would warn about: the sanity check, a value outside the limit assessed as a pass, a
-    missing limit, and a value below the LOD or LOQ whose suggested text is not used."""
-    found = list(result._check_warnings())
+    """What the result form would warn about: the sanity check and a value outside the limit assessed as a pass, which
+    the person acknowledges, and a missing limit and a value below the LOD or LOQ whose suggested text is not used,
+    which only inform."""
+    found = [warning(text, True) for text in result._check_warnings()]
     if result.conclusion == "pass" and not result.value_text and result._outside_limits():
-        found.append(env._("%s is outside the regulation limit, so it cannot pass.", result._shown_value()))
+        found.append(
+            warning(env._("%s is outside the regulation limit, so it cannot pass.", result._shown_value()), True)
+        )
     if result.comparison_requested and result.limit_missing:
-        found.append(env._("The regulation sets no limit for it on the sample's type: only insufficient basis."))
+        found.append(
+            warning(env._("The regulation sets no limit for it on the sample's type: only insufficient basis."), False)
+        )
     if result.value_suggestion and not entry.get("below_limit_text") and not result.value_text:
-        found.append(env._("The value is below a detection limit; the form suggests %s.", result.value_suggestion))
+        found.append(
+            warning(
+                env._("The value is below a detection limit; the form suggests %s.", result.value_suggestion), False
+            )
+        )
     return found
 
 
-def entry_changes(env, entry, test, several):
-    """The lines of the card for one entry: the result before and after, what was understood and the warnings."""
+def entry_card(env, entry, test):
+    """What the card shows of one entry: whether it changes a draft, the result before and after with what was
+    understood, and the warnings."""
     draft = draft_of(env, test)
     values = entry_values(env, entry, test, draft)
     result = previewed(env, test, draft, values)
@@ -280,38 +314,45 @@ def entry_changes(env, entry, test, several):
         shown = result.value_suggestion
     else:
         shown = result._mobile_value()
-    prefix = f"{test.parameter_id.display_name}: " if several else ""
     rejected = test._reported_result().filtered(lambda reported: reported.status == STATE_REJECTED)
-    before = draft._mobile_value() if draft else ""
-    lines = [
-        change(prefix + env._("Way of testing"), "", result.sudo().parameter_method_id.display_name),
-        rejected and change(prefix + env._("Rejected result"), rejected._mobile_value(), ""),
-        change(prefix + env._("Result"), before, shown),
+    changes = [
+        change(env._("Way of testing"), "", result.sudo().parameter_method_id.display_name),
+        rejected and change(env._("Rejected result"), rejected._mobile_value(), ""),
+        change(env._("Result"), draft._mobile_value() if draft else "", shown),
         "value" in entry
         and change(
-            prefix + env._("As written"),
+            env._("As written"),
             "",
             env._("%(written)s, %(decimals)s decimals", written=entry["value"], decimals=values["value_decimals"]),
         ),
-        result.comparison_requested and change(prefix + env._("Regulation limit"), "", result.limit_display),
+        result.comparison_requested and change(env._("Regulation limit"), "", result.limit_display),
         "conclusion" in entry
         and change(
-            prefix + env._("Conclusion"),
+            env._("Conclusion"),
             selection_label(draft, "conclusion", draft.conclusion) if draft else "",
             selection_label(result, "conclusion", entry["conclusion"]),
         ),
-        "started_at" in values and change(prefix + env._("Measured from"), "", spoken_time(env, values["started_at"])),
+        "started_at" in values and change(env._("Measured from"), "", spoken_time(env, values["started_at"])),
     ]
-    lines += [change(prefix + env._("Warning"), "", warning) for warning in warnings_of(env, result, entry)]
-    return lines
+    return bool(draft), [item for item in changes if item], warnings_of(env, result, entry)
 
 
 def enter_summary(env, arguments):
+    """One test's result as the record's changes; the tests of one sample as a line each, under the sample."""
     entries = checked_entries(env, arguments)
-    several = len(entries) > 1
-    lines = [line for entry, test in entries for line in entry_changes(env, entry, test, several)]
-    document = entries[0][1].sudo().sample_id.with_env(env) if several else entries[0][1]
-    return fields_summary(document, lines)
+    if len(entries) == 1:
+        test = entries[0][1]
+        _changed, changes, warnings = entry_card(env, *entries[0])
+        return {**fields_summary(test, changes), "warnings": warnings}
+    lines = []
+    warnings = []
+    for entry, test in entries:
+        changed, changes, found = entry_card(env, entry, test)
+        name = test.parameter_id.display_name
+        lines.append({"state": "changed" if changed else "added", "label": name, "changes": changes})
+        warnings += [{**item, "text": f"{name}: {item['text']}"} for item in found]
+    sample = entries[0][1].sudo().sample_id.with_env(env)
+    return {**fields_summary(sample, []), "lines": lines, "warnings": warnings}
 
 
 def entered(env, arguments, data):
@@ -390,7 +431,7 @@ def draft_to_send(env, arguments):
 
 def send_summary(env, arguments):
     test, result = draft_to_send(env, arguments)
-    return fields_summary(
+    summary = fields_summary(
         result,
         [
             change(env._("Sample test"), "", test.display_name),
@@ -402,9 +443,9 @@ def send_summary(env, arguments):
                 selection_label(result, "status", STATE_NONE),
                 selection_label(result, "status", STATE_REQUESTED),
             ),
-            *(change(env._("Warning"), "", warning) for warning in result._check_warnings()),
         ],
     )
+    return {**summary, "warnings": [warning(text, True) for text in result._check_warnings()]}
 
 
 def sent(env, arguments, data):

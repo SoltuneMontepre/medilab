@@ -2608,12 +2608,6 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/results.py:0
-msgid "Warning"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/results.py:0
 msgid "Sample test"
 msgstr ""
 
@@ -3912,4 +3906,28 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/guide/guide.js:0
 msgid "Open the %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%s has no testing task to claim."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%s is already yours."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%s is already claimed."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%s waits in a queue you do not belong to."
 msgstr ""

@@ -2606,12 +2606,6 @@ msgstr "%(written)s, %(decimals)s chữ số thập phân"
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/results.py:0
-msgid "Warning"
-msgstr "Cảnh báo"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/results.py:0
 msgid "Sample test"
 msgstr "Chỉ tiêu của mẫu"
 
@@ -3911,3 +3905,27 @@ msgstr "Hủy"
 #: code:addons/sol_assistant/static/src/assistant/guide/guide.js:0
 msgid "Open the %s"
 msgstr "Mở %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%s has no testing task to claim."
+msgstr "%s không có nhiệm vụ kiểm nghiệm để nhận."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%s is already yours."
+msgstr "%s đã là của bạn."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%s is already claimed."
+msgstr "%s đã có người nhận."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%s waits in a queue you do not belong to."
+msgstr "%s đang chờ trong hàng đợi mà bạn không thuộc về."
