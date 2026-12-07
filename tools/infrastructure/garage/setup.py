@@ -56,7 +56,7 @@ def put_cors(bucket):
     payload = hashlib.sha256(body).hexdigest()
     headers = {
         # PutBucketCors requires an MD5 of the body.
-        "content-md5": base64.b64encode(hashlib.md5(body).digest()).decode(),  # ruff: ignore[hashlib-insecure-hash-function]
+        "content-md5": base64.b64encode(hashlib.md5(body, usedforsecurity=False).digest()).decode(),
         "host": host,
         "x-amz-content-sha256": payload,
         "x-amz-date": stamp,
@@ -78,8 +78,8 @@ def put_cors(bucket):
         "Authorization",
         f"AWS4-HMAC-SHA256 Credential={ACCESS_KEY}/{scope}, SignedHeaders={signed}, Signature={signature}",
     )
-    with urllib.request.urlopen(request, timeout=10):
-        pass
+    with urllib.request.urlopen(request, timeout=10) as response:
+        response.read()
 
 
 def bucket_id(alias):

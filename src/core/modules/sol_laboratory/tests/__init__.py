@@ -295,6 +295,7 @@ from . import (
     test_request_simulation,
     test_result_assessment,
     test_result_file_reading,
+    test_result_files,
     test_result_machine_booking,
     test_result_sanity_check,
     test_result_snapshot_migration,
