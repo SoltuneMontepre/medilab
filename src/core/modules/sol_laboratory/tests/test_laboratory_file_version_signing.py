@@ -38,13 +38,13 @@ class TestLaboratoryFileVersionSigning(AuditLookup, LaboratorySigningCase):
         version = self.result_version()
         wizard = self.env["medilab.laboratory.file.version.reject"].with_user(self.head.user_id)
         view = etree.fromstring(wizard.get_view(view_type="form")["arch"])
-        fields = view.xpath("//field[@name='version_id']")
+        fields = view.findall(".//field[@name='version_id']")
 
         self.assertEqual(len(fields), 1)
         self.assertNotEqual(fields[0].get("invisible"), "1")
         self.assertEqual(fields[0].get("readonly"), "1")
-        self.assertIn(version.file_id.path, version.display_name)
-        self.assertIn(str(version.number), version.display_name)
+        self.assertIn(assert_instance(version.file_id.path, str), assert_instance(version.display_name, str))
+        self.assertIn(str(version.number), assert_instance(version.display_name, str))
 
     def test_signing_records_the_signer_the_version_and_its_hash(self):
         version = self.result_version()
