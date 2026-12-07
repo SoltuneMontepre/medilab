@@ -2290,3 +2290,537 @@ msgstr ""
 #: code:addons/sol_assistant/operations/priority.py:0
 msgid "Read a priority review"
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "Reading your sample tests"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "Read your sample tests"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "Reading a sample test"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "Read a sample test"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "%(code)s has no test named %(text)s. It has: %(names)s. Which one do you mean?"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "Finding sample tests"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "Found sample tests"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "Which test of %(code)s do you mean by %(text)s?"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "The parameter's name"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "%s must be written as YYYY-MM-DD HH:MM."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "Several samples have a lab code ending in %s. Which one do you mean?"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "I couldn't find sample %s among the tests you may read. Which lab code do you mean?"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "Lab code"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Saved as a draft to send for approval: %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Sign the result of %s in its signing dialog to send it for approval."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Claiming a sample test"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Claimed a sample test"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%s has no measurement of yours in progress."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Starting a measurement"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Started a measurement"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Finishing a measurement"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Finished a measurement"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Entering results"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Entered results"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "The result of %s was sent for approval."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Sending a result"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Sent a result"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%s is now yours."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%s has no scheduled booking of yours to start; entering its result starts it."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "The measurement of %s started."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "The measurement of %s is finished and its machine is free."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Give at least one result."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Enter the results of one sample at a time."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%s is not one number as the result form takes it: one decimal comma or point and no thousands separator. Ask the person to write it again."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "When the measurement started"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Give the result of %s as a number or a text."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%(test)s is entered in %(unit)s, not %(written)s. Ask the person for the value in %(unit)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%s is outside the regulation limit, so it cannot pass."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "The regulation sets no limit for it on the sample's type: only insufficient basis."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "The value is below a detection limit; the form suggests %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%s has no draft result to send."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "You may not send the result of %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "An interrupted result is sent only once the head of department assesses it as usable."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Machine"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Booking"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Each result names its sample test."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Give each sample test once, by an id from sample_test.find."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "You may not change the draft result of %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "No result can be entered for %s now."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%s is not below the LOD or LOQ, so the form suggests no text."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Way of testing"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%(written)s, %(decimals)s decimals"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Warning"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Sample test"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Rejected result"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "As written"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Regulation limit"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Conclusion"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Measured from"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%(booking)s waits for your head's approval for %(when)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%(booking)s is reported to end %(when)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Reading your bookings"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Read your bookings"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "The start"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Your request to move %(booking)s to %(when)s waits for the Lab Head; you keep its slot until then."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%(booking)s is booked on %(machine)s %(when)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Booking a machine"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Booked a machine"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%s is reported as running on with no estimated end."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Reporting an overrun"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Reported an overrun"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Rescheduling a booking"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Rescheduled a booking"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%s is not your booking."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%(why)s No free start was found in the next %(days)s days."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Moving a reserved booking asks the Lab Head, with a reason. Ask the person why."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Only a measurement of yours in progress past its end has an overrun to report."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "The estimated end"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Only a scheduled booking whose start has passed can be rescheduled."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "No slot is free for %(booking)s in the next %(days)s days; ask the head of the department."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%(booking)s now starts %(when)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "That machine is not linked to the testing method of %(booking)s; it can use %(machines)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%(why)s The earliest free start is %(when)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "The slot cannot be checked."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Start"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Slot"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Overrun"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Expected end"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Cannot be estimated yet"
+msgstr ""

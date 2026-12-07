@@ -1,4 +1,5 @@
 from . import (
+    bookings,
     guide,
     machines,
     order_changes,
@@ -9,6 +10,8 @@ from . import (
     priority,
     questions,
     records,
+    results,
+    sample_tests,
     task_assignment,
     task_changes,
     tasks,

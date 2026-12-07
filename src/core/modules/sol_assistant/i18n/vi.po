@@ -2288,3 +2288,537 @@ msgstr "Đang đọc xét duyệt đơn ưu tiên"
 #: code:addons/sol_assistant/operations/priority.py:0
 msgid "Read a priority review"
 msgstr "Đã đọc xét duyệt đơn ưu tiên"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "Reading your sample tests"
+msgstr "Đang đọc các chỉ tiêu của mẫu của bạn"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "Read your sample tests"
+msgstr "Đã đọc các chỉ tiêu của mẫu của bạn"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "Reading a sample test"
+msgstr "Đang đọc một chỉ tiêu của mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "Read a sample test"
+msgstr "Đã đọc một chỉ tiêu của mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "%(code)s has no test named %(text)s. It has: %(names)s. Which one do you mean?"
+msgstr "%(code)s không có chỉ tiêu nào tên %(text)s. Mẫu có: %(names)s. Bạn muốn nói chỉ tiêu nào?"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "Finding sample tests"
+msgstr "Đang tìm chỉ tiêu của mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "Found sample tests"
+msgstr "Đã tìm chỉ tiêu của mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "Which test of %(code)s do you mean by %(text)s?"
+msgstr "Bạn muốn nói chỉ tiêu nào của %(code)s khi ghi %(text)s?"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "The parameter's name"
+msgstr "Tên chỉ tiêu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "%s must be written as YYYY-MM-DD HH:MM."
+msgstr "%s phải được ghi theo dạng YYYY-MM-DD HH:MM."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "Several samples have a lab code ending in %s. Which one do you mean?"
+msgstr "Có nhiều mẫu có mã phòng thí nghiệm kết thúc bằng %s. Bạn muốn nói mẫu nào?"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "I couldn't find sample %s among the tests you may read. Which lab code do you mean?"
+msgstr "Không tìm thấy mẫu %s trong các chỉ tiêu bạn được xem. Bạn muốn nói mã phòng thí nghiệm nào?"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_tests.py:0
+msgid "Lab code"
+msgstr "Mã phòng thí nghiệm"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Saved as a draft to send for approval: %s."
+msgstr "Đã lưu nháp để gửi duyệt: %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Sign the result of %s in its signing dialog to send it for approval."
+msgstr "Hãy ký kết quả của %s trong hộp thoại ký để gửi duyệt."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Claiming a sample test"
+msgstr "Đang nhận chỉ tiêu của mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Claimed a sample test"
+msgstr "Đã nhận chỉ tiêu của mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%s has no measurement of yours in progress."
+msgstr "%s không có phép đo nào của bạn đang thực hiện."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Starting a measurement"
+msgstr "Đang bắt đầu phép đo"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Started a measurement"
+msgstr "Đã bắt đầu phép đo"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Finishing a measurement"
+msgstr "Đang kết thúc phép đo"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Finished a measurement"
+msgstr "Đã kết thúc phép đo"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Entering results"
+msgstr "Đang nhập kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Entered results"
+msgstr "Đã nhập kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "The result of %s was sent for approval."
+msgstr "Kết quả của %s đã được gửi duyệt."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Sending a result"
+msgstr "Đang gửi kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Sent a result"
+msgstr "Đã gửi kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%s is now yours."
+msgstr "%s giờ là của bạn."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%s has no scheduled booking of yours to start; entering its result starts it."
+msgstr "%s không có lịch đặt nào của bạn để bắt đầu; nhập kết quả sẽ bắt đầu chỉ tiêu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "The measurement of %s started."
+msgstr "Phép đo của %s đã bắt đầu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "The measurement of %s is finished and its machine is free."
+msgstr "Phép đo của %s đã kết thúc và máy đã trống."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Give at least one result."
+msgstr "Hãy cho ít nhất một kết quả."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Enter the results of one sample at a time."
+msgstr "Hãy nhập kết quả của từng mẫu một."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%s is not one number as the result form takes it: one decimal comma or point and no thousands separator. Ask the person to write it again."
+msgstr "%s không phải một số như biểu mẫu kết quả nhận: một dấu phẩy hoặc dấu chấm thập phân và không có dấu phân cách hàng nghìn. Hãy nhờ người dùng ghi lại."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "When the measurement started"
+msgstr "Thời điểm bắt đầu đo"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Give the result of %s as a number or a text."
+msgstr "Hãy cho kết quả của %s dưới dạng số hoặc chữ."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%(test)s is entered in %(unit)s, not %(written)s. Ask the person for the value in %(unit)s."
+msgstr "%(test)s được nhập theo %(unit)s, không phải %(written)s. Hãy hỏi người dùng giá trị theo %(unit)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%s is outside the regulation limit, so it cannot pass."
+msgstr "%s nằm ngoài giới hạn quy chuẩn nên không thể đạt."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "The regulation sets no limit for it on the sample's type: only insufficient basis."
+msgstr "Quy chuẩn không đặt giới hạn cho chỉ tiêu này với loại mẫu: chỉ có thể kết luận không đủ cơ sở."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "The value is below a detection limit; the form suggests %s."
+msgstr "Giá trị thấp hơn giới hạn phát hiện; biểu mẫu gợi ý %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%s has no draft result to send."
+msgstr "%s không có kết quả nháp để gửi."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "You may not send the result of %s."
+msgstr "Bạn không được gửi kết quả của %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "An interrupted result is sent only once the head of department assesses it as usable."
+msgstr "Kết quả bị gián đoạn chỉ được gửi khi trưởng phòng đánh giá là dùng được."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Machine"
+msgstr "Máy"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Booking"
+msgstr "Lịch đặt"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Each result names its sample test."
+msgstr "Mỗi kết quả phải nêu chỉ tiêu của mẫu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Give each sample test once, by an id from sample_test.find."
+msgstr "Hãy nêu mỗi chỉ tiêu của mẫu một lần, bằng một id từ sample_test.find."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "You may not change the draft result of %s."
+msgstr "Bạn không được sửa kết quả nháp của %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "No result can be entered for %s now."
+msgstr "Hiện chưa thể nhập kết quả cho %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%s is not below the LOD or LOQ, so the form suggests no text."
+msgstr "%s không thấp hơn LOD hoặc LOQ nên biểu mẫu không gợi ý chữ nào."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Way of testing"
+msgstr "Cách thử"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "%(written)s, %(decimals)s decimals"
+msgstr "%(written)s, %(decimals)s chữ số thập phân"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Warning"
+msgstr "Cảnh báo"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Sample test"
+msgstr "Chỉ tiêu của mẫu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Rejected result"
+msgstr "Kết quả bị từ chối"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "As written"
+msgstr "Như đã ghi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Regulation limit"
+msgstr "Giới hạn quy chuẩn"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Conclusion"
+msgstr "Kết luận"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/results.py:0
+msgid "Measured from"
+msgstr "Đo từ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%(booking)s waits for your head's approval for %(when)s."
+msgstr "%(booking)s đang chờ trưởng phòng duyệt cho %(when)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%(booking)s is reported to end %(when)s."
+msgstr "Đã báo %(booking)s kết thúc %(when)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Reading your bookings"
+msgstr "Đang đọc lịch đặt của bạn"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Read your bookings"
+msgstr "Đã đọc lịch đặt của bạn"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "The start"
+msgstr "Thời điểm bắt đầu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Your request to move %(booking)s to %(when)s waits for the Lab Head; you keep its slot until then."
+msgstr "Yêu cầu dời %(booking)s sang %(when)s đang chờ Trưởng phòng thí nghiệm; bạn vẫn giữ lịch cũ đến khi đó."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%(booking)s is booked on %(machine)s %(when)s."
+msgstr "%(booking)s đã được đặt trên %(machine)s %(when)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Booking a machine"
+msgstr "Đang đặt máy"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Booked a machine"
+msgstr "Đã đặt máy"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%s is reported as running on with no estimated end."
+msgstr "Đã báo %s đang đo kéo dài và chưa ước tính được giờ kết thúc."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Reporting an overrun"
+msgstr "Đang báo quá giờ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Reported an overrun"
+msgstr "Đã báo quá giờ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Rescheduling a booking"
+msgstr "Đang dời lịch đặt"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Rescheduled a booking"
+msgstr "Đã dời lịch đặt"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%s is not your booking."
+msgstr "%s không phải lịch đặt của bạn."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%(why)s No free start was found in the next %(days)s days."
+msgstr "%(why)s Không tìm thấy giờ trống nào trong %(days)s ngày tới."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Moving a reserved booking asks the Lab Head, with a reason. Ask the person why."
+msgstr "Dời một lịch đã giữ cần xin Trưởng phòng thí nghiệm, kèm lý do. Hãy hỏi người dùng lý do."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Only a measurement of yours in progress past its end has an overrun to report."
+msgstr "Chỉ phép đo của bạn đang thực hiện và đã quá giờ kết thúc mới có quá giờ để báo."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "The estimated end"
+msgstr "Giờ kết thúc ước tính"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Only a scheduled booking whose start has passed can be rescheduled."
+msgstr "Chỉ lịch đặt đã lên lịch và đã quá giờ bắt đầu mới dời được."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "No slot is free for %(booking)s in the next %(days)s days; ask the head of the department."
+msgstr "Không có giờ trống cho %(booking)s trong %(days)s ngày tới; hãy hỏi trưởng phòng."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%(booking)s now starts %(when)s."
+msgstr "%(booking)s giờ bắt đầu %(when)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "That machine is not linked to the testing method of %(booking)s; it can use %(machines)s."
+msgstr "Máy đó không gắn với phương pháp thử của %(booking)s; có thể dùng %(machines)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "%(why)s The earliest free start is %(when)s."
+msgstr "%(why)s Giờ trống sớm nhất là %(when)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "The slot cannot be checked."
+msgstr "Không kiểm tra được khung giờ."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Start"
+msgstr "Bắt đầu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Slot"
+msgstr "Khung giờ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Overrun"
+msgstr "Quá giờ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Expected end"
+msgstr "Dự kiến kết thúc"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/bookings.py:0
+msgid "Cannot be estimated yet"
+msgstr "Chưa ước tính được"
