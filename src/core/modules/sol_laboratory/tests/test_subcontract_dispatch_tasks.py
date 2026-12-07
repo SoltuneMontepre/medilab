@@ -8,6 +8,8 @@ from .scheduling_case import MONDAY
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_MAIL_MESSAGE,
     MODEL_PARAMETER_METHOD,
+    MODEL_RES_CONFIG_SETTINGS,
+    MODEL_ROLE,
     MODEL_SUBCONTRACT_DISPATCH,
     MODEL_TASK,
 )
@@ -135,3 +137,55 @@ class TestSubcontractDispatchTasks(DispatchCase):
         action = self.env.ref("sol_laboratory.action_medilab_subcontract_dispatch")
         children = self.env["ir.ui.menu"].sudo().search([("parent_id", "=", tasks_root.id)])
         self.assertIn(action, children.mapped("action"))
+
+    def test_department_and_person_routes_create_and_sync_carry_tasks(self):
+        self.dispatch_task_type.write({"route": "department"})
+        dept_dispatch = self.as_person(self.env[MODEL_SUBCONTRACT_DISPATCH], self.head).create(
+            {"subcontractor_id": self.southern.id}
+        )
+        dept_task = self.dispatch_tasks(dept_dispatch)
+        self.assertEqual(dept_task.status, "open")
+        self.assertEqual(dept_task.department_id, self.head.department_id)
+
+        self.dispatch_task_type.write({"route": "person"})
+        person_dispatch = self.as_person(self.env[MODEL_SUBCONTRACT_DISPATCH], self.head).create(
+            {"subcontractor_id": self.coastal.id}
+        )
+        person_task = self.dispatch_tasks(person_dispatch)
+        self.assertEqual(person_task.status, "assigned")
+        self.assertEqual(person_task.assignee_id, self.head)
+
+        self.as_person(person_dispatch, self.head).write({"courier_id": self.courier.id})
+        self.assertEqual(person_task.assignee_id, self.courier)
+        self.as_person(person_dispatch, self.head).write({"courier_id": False})
+        self.assertEqual(person_task.status, "assigned")
+        self.assertEqual(person_task.assignee_id, self.head)
+
+    def test_backfill_and_courier_change_handle_existing_draft_without_task(self):
+        dispatch = self.outsource()
+        self.dispatch_tasks(dispatch).sudo().unlink()
+        self.assertFalse(self.dispatch_tasks(dispatch))
+
+        self.as_person(dispatch, self.head).write({"courier_id": self.courier.id})
+
+        tasks = self.dispatch_tasks(dispatch)
+        self.assertEqual(len(tasks), 1)
+        self.assertEqual(tasks.status, "assigned")
+        self.assertEqual(tasks.assignee_id, self.courier)
+        self.assertEqual(dispatch._open_carry_task(), tasks)
+
+    def test_naming_the_delivery_role_routes_the_carry_task_type(self):
+        administrators = self.env.ref("sol_laboratory.role_administrator")
+        self.dispatch_task_type.write({"role_id": administrators.id})
+        carriers = self.env[MODEL_ROLE].create({"code": "carriers", "name": "Carriers"})
+
+        self.env[MODEL_RES_CONFIG_SETTINGS].create({"sample_delivery_role_id": carriers.id}).execute()
+        self.assertEqual(self.dispatch_task_type.role_id, carriers)
+
+        self.env[MODEL_RES_CONFIG_SETTINGS].create({"sample_delivery_role_id": self.delivery_role.id}).execute()
+        self.assertEqual(self.dispatch_task_type.role_id, self.delivery_role)
+
+        others = self.env[MODEL_ROLE].create({"code": "others", "name": "Others"})
+        self.dispatch_task_type.write({"role_id": others.id})
+        self.env[MODEL_RES_CONFIG_SETTINGS].create({"sample_delivery_role_id": carriers.id}).execute()
+        self.assertEqual(self.dispatch_task_type.role_id, others)

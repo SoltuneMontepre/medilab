@@ -15220,7 +15220,10 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,help:sol_laboratory.field_res_config_settings__sample_delivery_role_id
-msgid "Only people holding this role can carry a dispatch to a subcontractor."
+msgid ""
+"Only people holding this role can carry a dispatch to a subcontractor. Their "
+"carry tasks go to this role unless the administrator routed the task type "
+"elsewhere."
 msgstr ""
 
 #. module: sol_laboratory

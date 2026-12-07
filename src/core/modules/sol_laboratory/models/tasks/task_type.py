@@ -11,7 +11,8 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TASK,
     MODEL_TASK_TYPE,
 )
-from odoo.addons.sol_laboratory.constants.tasks import MANUAL_TRIGGER
+from odoo.addons.sol_laboratory.constants.tasks import MANUAL_TRIGGER, SAMPLE_DELIVERY_TASK_TYPES
+from odoo.addons.sol_laboratory.constants.xml_ids import ADMINISTRATOR_ROLE
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_task_type as TaskTypeBase
@@ -80,3 +81,15 @@ class TaskType(models.Model, TaskTypeBase):
         if vals.get("route", "role") != "role":
             vals = {**vals, "role_id": False}
         return super().write(vals)
+
+    @api.model
+    def _route_to_sample_delivery_role(self, role, previous=None):
+        """Route the sample delivery task types to role, except those the administrator routed elsewhere than the
+        administrators' role or the previous sample delivery staff role."""
+        if not role:
+            return
+        replaceable = self.env.ref(ADMINISTRATOR_ROLE) | (previous or self.env[MODEL_ROLE])
+        for xml_id in SAMPLE_DELIVERY_TASK_TYPES:
+            task_type = self.env.ref(xml_id, raise_if_not_found=False)
+            if task_type and task_type.route == "role" and task_type.role_id in replaceable:
+                task_type.sudo().write({"role_id": role.id})

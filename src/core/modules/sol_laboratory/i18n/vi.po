@@ -15665,9 +15665,14 @@ msgstr "Chỉ nội dung đang chờ mới có thể thất bại."
 
 #. module: sol_laboratory
 #: model:ir.model.fields,help:sol_laboratory.field_res_config_settings__sample_delivery_role_id
-msgid "Only people holding this role can carry a dispatch to a subcontractor."
+msgid ""
+"Only people holding this role can carry a dispatch to a subcontractor. Their "
+"carry tasks go to this role unless the administrator routed the task type "
+"elsewhere."
 msgstr ""
-"Chỉ người giữ vai trò này mới được mang phiếu gửi thầu phụ đến thầu phụ."
+"Chỉ người giữ vai trò này mới được mang phiếu gửi thầu phụ đến thầu phụ. "
+"Nhiệm vụ mang phiếu gửi của họ giao cho vai trò này, trừ khi quản trị viên đã "
+"đổi nơi nhận của loại nhiệm vụ."
 
 #. module: sol_laboratory
 #. odoo-python
