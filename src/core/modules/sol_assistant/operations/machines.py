@@ -21,17 +21,8 @@ STATUS_FILTERS = {
     "past_end": ("overrun",),
     "out_of_use": ("maintenance", "calibration_overdue", "under_repair", "retired"),
 }
-# What a card of the Machine Status screen shows.
-STATUS_FIELDS = (
-    "code",
-    "name",
-    "location_id",
-    "availability_state",
-    "current_run_summary",
-    "next_available_at",
-    "next_booking_at",
-    "service_warning",
-)
+# The live states, which the screen's own search of them gives only to a person who may see the live status.
+LIVE_STATES = tuple(state for states in STATUS_FILTERS.values() for state in states)
 # What the board shows of a booking in the person's scope; one outside it shows only when its machine is taken.
 RUN_FIELDS = (
     "id",
@@ -82,25 +73,26 @@ def page(rows):
 )
 def machine_status(env, arguments):
     machines = env[MODEL_MACHINE]
-    states = STATUS_FILTERS.get(arguments.get("state", ""))
-    domain = Domain("availability_state", "in", states) if states else Domain.TRUE
+    domain = Domain("availability_state", "in", STATUS_FILTERS.get(arguments.get("state", ""), LIVE_STATES))
     found = machines.search(domain, offset=arguments.get("offset", 0), limit=LIST_LIMIT)
-    rows = [
-        {
-            "id": row["id"],
-            "code": row["code"] or "",
-            "name": row["name"],
-            "location": row["location_id"][1] if row["location_id"] else "",
-            "state": row["availability_state"],
-            "state_label": selection_label(machines, "availability_state", row["availability_state"]),
-            "running_now": row["current_run_summary"] or "",
-            "free_from": row["availability_state"] != "available" and utc_time(row["next_available_at"]),
-            "next_run": utc_time(row["next_booking_at"]),
-            "service_warning": row["service_warning"] or "",
-        }
-        # Reading the fields refuses the live status to a person the screen hides it from.
-        for row in found.read(STATUS_FIELDS)
-    ]
+    lives = found._live_states()
+    rows = []
+    for machine in found:
+        live = lives[machine.id]
+        rows.append(
+            {
+                "id": machine.id,
+                "code": machine.code or "",
+                "name": machine.name,
+                "location": machine.location_id.display_name or "",
+                "state": live["state"],
+                "state_label": selection_label(machines, "availability_state", live["state"]),
+                "running_now": "; ".join(f"{run['method']} {run['samples']}/{run['capacity']}" for run in live["runs"]),
+                "free_from": live["state"] != "available" and utc_time(live["free_at"]),
+                "next_run": utc_time(live["next_booking"].starts_at),
+                "service_warning": machine.service_warning or "",
+            }
+        )
     return localized(env, {"count": machines.search_count(domain), "machines": rows})
 
 
