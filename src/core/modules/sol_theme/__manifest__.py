@@ -14,6 +14,8 @@
         "views/res_users_views.xml",
     ],
     "assets": {
+        "_sol_theme_controls": ["sol_theme/static/src/scss/components.scss"],
+        "_sol_theme_buttons": ["sol_theme/static/src/scss/buttons.scss"],
         "web._assets_primary_variables": [
             (
                 "before",
@@ -47,11 +49,11 @@
             "sol_theme/static/src/js/iconify_icons.js",
             "sol_theme/static/src/js/iconify_setup.js",
             "sol_theme/static/src/scss/icons.scss",
-            "sol_theme/static/src/scss/components.scss",
+            ("include", "_sol_theme_controls"),
             "sol_theme/static/src/scss/base.scss",
             "sol_theme/static/src/scss/navbar.scss",
             "sol_theme/static/src/scss/mobile_menus.scss",
-            "sol_theme/static/src/scss/buttons.scss",
+            ("include", "_sol_theme_buttons"),
             "sol_theme/static/src/scss/forms.scss",
             "sol_theme/static/src/scss/lists.scss",
             "sol_theme/static/src/scss/list_menus.scss",
@@ -92,8 +94,8 @@
             "sol_theme/static/src/xml/view_button.xml",
         ],
         "portal.assets_chatter_style": [
-            "sol_theme/static/src/scss/components.scss",
-            "sol_theme/static/src/scss/buttons.scss",
+            ("include", "_sol_theme_controls"),
+            ("include", "_sol_theme_buttons"),
             "sol_theme/static/src/scss/composer.scss",
         ],
         "web.assets_frontend": [
@@ -101,8 +103,8 @@
             "sol_theme/static/src/js/iconify_icons.js",
             "sol_theme/static/src/js/iconify_setup.js",
             "sol_theme/static/src/scss/icons.scss",
-            "sol_theme/static/src/scss/components.scss",
-            "sol_theme/static/src/scss/buttons.scss",
+            ("include", "_sol_theme_controls"),
+            ("include", "_sol_theme_buttons"),
             "sol_theme/static/src/scss/modals.scss",
             "sol_theme/static/src/scss/login.scss",
             "sol_theme/static/src/scss/portal.scss",
