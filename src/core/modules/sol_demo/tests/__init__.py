@@ -12,6 +12,7 @@ from . import (
     test_demo_handover_correction,
     test_demo_handover_counts_migration,
     test_demo_handover_expected_sampling,
+    test_demo_handover_signatures,
     test_demo_lab_head_permissions,
     test_demo_mandatory_notices,
     test_demo_notification_recipients,
