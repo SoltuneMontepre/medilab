@@ -2881,7 +2881,9 @@ msgstr ""
 "khi lưu trữ một thư mục, ngày lưu giữ được đặt sau số ngày này."
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__deadline
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 msgid "Deadline"
 msgstr "Hạn chót"
 
@@ -4413,6 +4415,24 @@ msgstr "Trống từ %s"
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 msgid "Free now"
 msgstr "Đang trống"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/system/bell/notification_bell.xml:0
+msgid "Mark all as read"
+msgstr "Đánh dấu tất cả đã đọc"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/system/bell/notification_bell.xml:0
+msgid "See all"
+msgstr "Xem tất cả"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/system/bell/notification_bell.xml:0
+msgid "You have no notifications."
+msgstr "Bạn chưa có thông báo nào."
 
 #. module: sol_laboratory
 #. odoo-javascript
@@ -14038,6 +14058,7 @@ msgstr "Máy đã có lịch đặt vào thời gian đó."
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/notifications/mail_notification.py:0
+#: code:addons/sol_laboratory/models/notifications/mail_notification_bell.py:0
 msgid "This notification belongs to someone else."
 msgstr "Thông báo này thuộc về người khác."
 
@@ -14658,7 +14679,7 @@ msgstr "Một chỉ tiêu của mẫu trong %s đã nằm trong phiếu gửi kh
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:0
 msgid "Add the sample tests to %s before sending it."
 msgstr "Thêm chỉ tiêu của mẫu vào %s trước khi gửi."
 
@@ -14745,13 +14766,13 @@ msgstr "Nhập kết quả dạng số hoặc dạng chữ."
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:0
 msgid "Enter the sample delivery staff or the delivery service taking %s."
 msgstr "Nhập nhân viên giao nhận mẫu hoặc dịch vụ giao hàng vận chuyển %s."
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:0
 msgid "Enter when the results of %s are expected back, not before it is sent."
 msgstr "Nhập ngày dự kiến nhận kết quả của %s, không sớm hơn ngày gửi."
 
@@ -14780,7 +14801,7 @@ msgstr "Phương pháp"
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:0
 msgid "Only a draft dispatch can be sent: %s"
 msgstr "Chỉ gửi được phiếu gửi nháp: %s"
 
@@ -14816,6 +14837,7 @@ msgstr "Chỉ phiếu đã gửi mới được đánh dấu đã nhận."
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_outsource_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_outsourcing_list
@@ -19928,6 +19950,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/notifications/mail_notification.py:0
+#: code:addons/sol_laboratory/models/notifications/mail_notification_bell.py:0
 msgid "This notification is no longer in your inbox."
 msgstr "Thông báo này không còn trong hộp thư của bạn."
 
@@ -20808,7 +20831,9 @@ msgid "Maintenance Warning (days)"
 msgstr "Cảnh Báo Bảo Trì (ngày)"
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_booking_search
+#: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
 msgid "Missed"
 msgstr "Bị lỡ"
 
@@ -22033,6 +22058,16 @@ msgid "Can Hand Over"
 msgstr "Có thể bàn giao"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__can_send
+msgid "Can Send"
+msgstr "Có thể gửi"
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__send_refusal
+msgid "Send Refusal"
+msgstr "Lý do chưa gửi được"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__can_move_subcontractor
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_outsource__moving
 msgid "Can Move Subcontractor"
@@ -22096,7 +22131,7 @@ msgstr "Phiếu gửi có thầu phụ hết hạn công nhận"
 
 #. module: sol_laboratory
 #. odoo-python
-#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:0
 msgid "Enter the tracking number the delivery service gave %s."
 msgstr "Hãy nhập mã vận đơn mà dịch vụ chuyển phát cấp cho %s."
 
@@ -22238,15 +22273,6 @@ msgid ""
 msgstr ""
 "Phiếu gửi được tính là đã gửi khi bạn nhận chuyển. Khi giao cho dịch vụ "
 "chuyển phát, hãy nhập tên dịch vụ và mã vận đơn."
-
-#. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_subcontract_dispatch_form
-msgid ""
-"The subcontractor's default contact person is archived: choose another on "
-"the subcontractor before sending the dispatch."
-msgstr ""
-"Người liên hệ mặc định của thầu phụ đã bị lưu trữ: hãy chọn người khác trên "
-"thầu phụ trước khi gửi phiếu gửi."
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__tracking_number
@@ -23691,6 +23717,7 @@ msgstr "%(method)s chưa có yêu cầu lấy mẫu cho %(sample_type)s."
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:0
 msgid "%s cannot be chosen: it is archived."
 msgstr "Không thể chọn %s: thầu phụ đã lưu trữ."
 
@@ -25109,8 +25136,10 @@ msgid "No notifications yet."
 msgstr "Chưa có thông báo."
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+#: code:addons/sol_laboratory/static/src/system/bell/notification_bell.xml:0
 msgid "Notifications"
 msgstr "Thông báo"
 
@@ -25120,8 +25149,10 @@ msgid "Portal Read At"
 msgstr "Thời điểm đọc trên cổng thông tin"
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
+#: code:addons/sol_laboratory/static/src/system/bell/notification_bell.xml:0
 msgid "Unread"
 msgstr "Chưa đọc"
 
