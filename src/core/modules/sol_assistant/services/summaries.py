@@ -1,6 +1,9 @@
 """The change an action would make, as the panel shows it before the person decides."""
 
 SUMMARY_FIELDS = "fields"
+LINE_ADDED = "added"
+LINE_CHANGED = "changed"
+LINE_REMOVED = "removed"
 
 
 def change(field, before, after):
@@ -8,10 +11,26 @@ def change(field, before, after):
     return {"field": field, "before": before or "", "after": after or ""}
 
 
-def fields_summary(record, changes):
-    """The values a change sets on a record, or on a new record when `record` is empty, each with its value before."""
+def line(state, label, changes):
+    """One line of the document, such as an order's, that the change adds, changes or removes, with its values."""
+    return {"state": state, "label": label, "changes": [item for item in changes if item]}
+
+
+def warning(text, acknowledge=False):
+    """What the person reads before the step; one to acknowledge keeps the step from being done until they tick it."""
+    return {"text": text, "acknowledge": acknowledge}
+
+
+def fields_summary(record, changes, lines=(), warnings=()):
+    """The values a change sets on a record, or on a new record when `record` is empty, each with its value before,
+    with the lines it adds, changes or removes and the warnings to read first."""
     document = {"model": record._name, "id": record.id, "name": record.display_name} if record else None
-    return {"kind": SUMMARY_FIELDS, "document": document, "changes": [item for item in changes if item]}
+    summary = {"kind": SUMMARY_FIELDS, "document": document, "changes": [item for item in changes if item]}
+    if lines:
+        summary["lines"] = list(lines)
+    if warnings:
+        summary["warnings"] = list(warnings)
+    return summary
 
 
 def selection_label(record, field_name, value):

@@ -1146,7 +1146,8 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/action/action.js:0 model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__waiting
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0 code:addons/sol_assistant/static/src/assistant/action/action.js:0 model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__waiting
 msgid "Waiting"
 msgstr ""
 
@@ -1784,7 +1785,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/order_changes.py:0
+#: code:addons/sol_assistant/operations/order_checks.py:0
 msgid "Only a confirmed order's expected return date is changed."
 msgstr ""
 
@@ -1802,7 +1803,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/order_changes.py:0
+#: code:addons/sol_assistant/operations/order_checks.py:0
 msgid "Ask the person why the order is cancelled."
 msgstr ""
 
@@ -4038,4 +4039,88 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/sign/sign.xml:0
 msgid "Open My Signature"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_checks.py:0
+msgid "You may not claim orders."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_checks.py:0
+msgid "Order %s is already claimed."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_checks.py:0
+msgid "Give a payment deadline that is still to come."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_checks.py:0
+msgid "A customer's written agreement is recorded only for a sent revision that previous payments cover."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_checks.py:0
+msgid "Ask the person where the customer agreed."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_checks.py:0
+msgid "Order %s cannot be cancelled."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_checks.py:0
+msgid "Order %s is locked; it is unlocked before it is cancelled."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_checks.py:0
+msgid "The priority request of order %s needs no review now."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_checks.py:0
+msgid "Order %s has no priority request to decline."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_checks.py:0
+msgid "Check the priority request first to know the earliest date."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_checks.py:0
+msgid "Both answers of order %s are yes; there is nothing to check again."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_changes.py:0
+msgid "%s The order is confirmed with this warning on it."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/payments.py:0
+msgid "Only a payment waiting for the accountant is confirmed or rejected."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/payments.py:0
+msgid "Order %s has no payment request or unpaid final invoice."
 msgstr ""

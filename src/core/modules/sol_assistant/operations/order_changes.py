@@ -1,6 +1,6 @@
 """The assistant's changes to E-commerce orders, made by the methods the order form's buttons and dialogs call. Creating
-or editing the person's own draft is a write; anything that reaches the customer, commits the laboratory or affects
-another person asks them first. A quotation that needs approval is signed on the order, by the person."""
+an order or editing a draft of the person's own is a write; every other change asks them first, and one the buttons
+would refuse is never offered. A quotation that needs approval is signed on the order, by the person."""
 
 from datetime import UTC, datetime, time
 from zoneinfo import ZoneInfo
@@ -13,13 +13,17 @@ from odoo.tools.translate import LazyTranslate
 from odoo.addons.sol_assistant.constants.commerce import (
     ADVANCE_MODES,
     BALANCE_DUE,
+    COLLECTION_METHODS,
     MODEL_COLLECTION_START,
     MODEL_ORDER,
+    MODEL_ORDER_LINE,
     MODEL_PRODUCT,
     MODEL_QUOTATION_SEND,
     PAYMENT_METHODS,
+    QUOTATION_DIALOG,
 )
 from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM, TIER_SIGN, TIER_WRITE
+from odoo.addons.sol_assistant.operations import order_checks
 from odoo.addons.sol_assistant.operations.orders import (
     customer_partner,
     label,
@@ -30,7 +34,16 @@ from odoo.addons.sol_assistant.operations.orders import (
 )
 from odoo.addons.sol_assistant.services.confirmations import spoken_time
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation, find_readable
-from odoo.addons.sol_assistant.services.summaries import change, fields_summary, selection_label
+from odoo.addons.sol_assistant.services.summaries import (
+    LINE_ADDED,
+    LINE_CHANGED,
+    LINE_REMOVED,
+    change,
+    fields_summary,
+    line,
+    selection_label,
+    warning,
+)
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_COMMITTED_DATE_CHANGE,
     MODEL_CUSTOMER,
@@ -42,8 +55,6 @@ _lt = LazyTranslate(__name__)
 
 # The group of the Head of Sales, who alone may send a quotation without an advance.
 ALL_ORDERS_GROUP = "sol_commerce.group_all_orders"
-# The context the order form's Send quotation button sets to check the order before its dialog opens.
-QUOTATION_DIALOG = "medilab_quotation_dialog"
 
 ORDER_ARGUMENTS = {
     "type": "object",
@@ -61,18 +72,25 @@ NEW_LINE = {
     },
     "required": ["item_id", "sample_type_id", "quantity"],
 }
-DATES = {
+DETAILS = {
     "requested_date": {"type": "string", "description": "YYYY-MM-DD, the date the customer wants the results"},
+    "collect_samples_at": {
+        "type": "string",
+        "enum": list(COLLECTION_METHODS),
+        "description": "drop_off: the customer brings the samples to the laboratory; pickup: they are picked up",
+    },
+    "pickup_address": {"type": "string", "description": "Where the samples are picked up, for a pickup"},
     "pickup_day": {"type": "string", "description": "YYYY-MM-DD, the day agreed for the samples to be picked up"},
 }
 NOT_GUESSED = (
-    " Ask the person for the customer, each item's sample type and quantity, and any date they did not give; never "
-    "fill one in."
+    " Ask the person for the customer, each item's sample type and quantity, how the samples reach the laboratory, "
+    "and any date or address they did not give; never fill one in."
 )
 
 
 def mine_or_confirm(env, arguments):
-    """A change to an order of the person's own is a write; to another person's order it asks them first."""
+    """A change to the lines or dates of a draft of the person's own is a write; to another person's order it asks
+    them first."""
     return TIER_WRITE if order_of(env, arguments).user_id == env.user else TIER_CONFIRM
 
 
@@ -106,19 +124,36 @@ def spoken_day(env, value):
     return format_date(env, value) if value else ""
 
 
-def dates_of(env, arguments):
-    """The order's dates the arguments set."""
+def details_of(env, arguments):
+    """The order's dates and sample collection the arguments set."""
     values = {}
     if "requested_date" in arguments:
         values["requested_date"] = date_of(env, arguments["requested_date"], "requested_date")
+    if "collect_samples_at" in arguments:
+        values["collection_method"] = arguments["collect_samples_at"]
+    if "pickup_address" in arguments:
+        values["collection_address"] = arguments["pickup_address"].strip()
     if "pickup_day" in arguments:
         values["expected_collection_date"] = date_of(env, arguments["pickup_day"], "pickup_day")
     return values
 
 
-def dates_summary(env, order, arguments):
-    values = dates_of(env, arguments)
+def order_field(env, name):
+    """An order's field as the order form labels it."""
+    return env[MODEL_ORDER]._fields[name].get_description(env)["string"]
+
+
+def details_summary(env, order, arguments):
+    values = details_of(env, arguments)
     return [
+        "collection_method" in values
+        and change(
+            order_field(env, "collection_method"),
+            label(order, "collection_method"),
+            selection_label(env[MODEL_ORDER], "collection_method", values["collection_method"]),
+        ),
+        "collection_address" in values
+        and change(order_field(env, "collection_address"), order.collection_address, values["collection_address"]),
         "requested_date" in values
         and change(
             env._("Requested date"), spoken_day(env, order.requested_date), spoken_day(env, values["requested_date"])
@@ -158,25 +193,44 @@ def line_values(env, line):
     return values
 
 
-def added(env, line):
-    """A new line as a change: what it orders, at today's catalog price, as the form shows it."""
-    item = item_of(env, line)
-    sample_type = find_readable(env, MODEL_SAMPLE_TYPE, line["sample_type_id"])
-    price = format_amount(env, item.list_price, item.currency_id)
-    return change(f"{item.display_name}, {sample_type.display_name}", "", f"{line['quantity']} × {price}")
+def line_field(env, name):
+    """An order line's field as the order form labels it."""
+    return env[MODEL_ORDER_LINE]._fields[name].get_description(env)["string"]
 
 
-def line_text(line):
-    """What an order line holds, with its price as the form shows it."""
-    way = line.parameter_method_id.display_name
-    text = (
-        f"{line.product_uom_qty:g} × {money(line.order_id, line.price_unit)}, {line.sample_type_id.display_name or ''}"
+def added(env, new):
+    """A new line: what it orders, on which sample type and how many, at today's catalog price, as the form shows
+    it."""
+    item = item_of(env, new)
+    return line(
+        LINE_ADDED,
+        item.display_name,
+        [
+            change(
+                line_field(env, "sample_type_id"),
+                "",
+                find_readable(env, MODEL_SAMPLE_TYPE, new["sample_type_id"]).display_name,
+            ),
+            change(line_field(env, "product_uom_qty"), "", str(new["quantity"])),
+            change(line_field(env, "price_unit"), "", format_amount(env, item.list_price, item.currency_id)),
+            new.get("way_id")
+            and change(
+                line_field(env, "parameter_method_id"),
+                "",
+                find_readable(env, MODEL_PARAMETER_METHOD, new["way_id"]).display_name,
+            ),
+        ],
     )
-    return f"{text}, {way}" if way else text
 
 
-def line_name(line):
-    return f"{line.product_id.display_name}, {line.sample_type_id.display_name or ''}"
+def line_name(order_line):
+    return f"{order_line.product_id.display_name}, {order_line.sample_type_id.display_name or ''}"
+
+
+def lines_given(env, arguments):
+    if not arguments["lines"]:
+        raise OperationRefused(env._("An order needs at least one parameter or package: ask the person which."))
+    return arguments["lines"]
 
 
 @assistant_operation(
@@ -189,19 +243,24 @@ def line_name(line):
         "properties": {
             "customer_id": {"type": "integer", "description": "The customer's id, from record.find of a customer"},
             "lines": {"type": "array", "items": NEW_LINE},
-            **DATES,
+            **DETAILS,
         },
         "required": ["customer_id", "lines"],
         "additionalProperties": False,
     },
     TIER_WRITE,
-    summary=lambda env, arguments: fields_summary(
-        env[MODEL_ORDER],
-        [
-            change(env._("Customer"), "", find_readable(env, MODEL_CUSTOMER, arguments["customer_id"]).display_name),
-            *(added(env, line) for line in arguments["lines"]),
-            *dates_summary(env, env[MODEL_ORDER], arguments),
-        ],
+    summary=lambda env, arguments: (
+        order_checks.may_create(env)
+        or fields_summary(
+            env[MODEL_ORDER],
+            [
+                change(
+                    env._("Customer"), "", find_readable(env, MODEL_CUSTOMER, arguments["customer_id"]).display_name
+                ),
+                *details_summary(env, env[MODEL_ORDER], arguments),
+            ],
+            lines=[added(env, new) for new in lines_given(env, arguments)],
+        )
     ),
     category="priority-orders",
     label=_lt("Creating an order"),
@@ -216,8 +275,7 @@ def line_name(line):
     ),
 )
 def create_order(env, arguments):
-    if not arguments["lines"]:
-        raise OperationRefused(env._("An order needs at least one parameter or package: ask the person which."))
+    lines = lines_given(env, arguments)
     partner = customer_partner(env, arguments["customer_id"])
     customer = find_readable(env, MODEL_CUSTOMER, arguments["customer_id"])
     order = (
@@ -227,8 +285,8 @@ def create_order(env, arguments):
             {
                 "customer_id": partner.id,
                 "partner_id": (customer.default_contact_id or partner).id,
-                "order_line": [Command.create(line_values(env, line)) for line in arguments["lines"]],
-                **dates_of(env, arguments),
+                "order_line": [Command.create(line_values(env, new)) for new in lines],
+                **details_of(env, arguments),
             }
         )
     )
@@ -244,7 +302,7 @@ def lines_of(env, order, ids):
     return lines.browse(ids)
 
 
-def changed_values(env, line, wanted):
+def changed_values(env, order_line, wanted):
     values = {}
     if "quantity" in wanted:
         values["product_uom_qty"] = wanted["quantity"]
@@ -255,37 +313,72 @@ def changed_values(env, line, wanted):
     return values
 
 
-def changed_text(env, line, wanted):
-    """What a changed line will hold."""
-    quantity = wanted.get("quantity", line.product_uom_qty)
-    sample_type = (
-        find_readable(env, MODEL_SAMPLE_TYPE, wanted["sample_type_id"])
-        if "sample_type_id" in wanted
-        else line.sample_type_id
+def changed(env, order_line, wanted):
+    """A changed line: each of its quantity, sample type and way of testing the change sets, before and after."""
+    return line(
+        LINE_CHANGED,
+        line_name(order_line),
+        [
+            "quantity" in wanted
+            and change(line_field(env, "product_uom_qty"), f"{order_line.product_uom_qty:g}", str(wanted["quantity"])),
+            "sample_type_id" in wanted
+            and change(
+                line_field(env, "sample_type_id"),
+                order_line.sample_type_id.display_name,
+                find_readable(env, MODEL_SAMPLE_TYPE, wanted["sample_type_id"]).display_name,
+            ),
+            "way_id" in wanted
+            and change(
+                line_field(env, "parameter_method_id"),
+                order_line.parameter_method_id.display_name,
+                find_readable(env, MODEL_PARAMETER_METHOD, wanted["way_id"]).display_name,
+            ),
+        ],
     )
-    way = (
-        find_readable(env, MODEL_PARAMETER_METHOD, wanted["way_id"]) if "way_id" in wanted else line.parameter_method_id
+
+
+def removed(env, order_line):
+    return line(
+        LINE_REMOVED,
+        line_name(order_line),
+        [
+            change(line_field(env, "product_uom_qty"), f"{order_line.product_uom_qty:g}", ""),
+            change(line_field(env, "price_unit"), money(order_line.order_id, order_line.price_unit), ""),
+        ],
     )
-    text = f"{quantity:g} × {money(line.order_id, line.price_unit)}, {sample_type.display_name or ''}"
-    return f"{text}, {way.display_name}" if way else text
+
+
+def update_values(env, order, arguments):
+    """The order's values the change writes, as the order form writes them."""
+    wanted = {item["line_id"]: item for item in arguments.get("change_lines", ())}
+    commands = [Command.create(line_values(env, new)) for new in arguments.get("add_lines", ())]
+    commands += [
+        Command.update(order_line.id, changed_values(env, order_line, wanted[order_line.id]))
+        for order_line in lines_of(env, order, list(wanted))
+    ]
+    commands += [
+        Command.delete(order_line.id) for order_line in lines_of(env, order, arguments.get("remove_line_ids", []))
+    ]
+    values = details_of(env, arguments)
+    if commands:
+        values["order_line"] = commands
+    if not values:
+        raise OperationRefused(env._("Nothing to change was given."))
+    return values
 
 
 def update_summary(env, arguments):
     order = order_of(env, arguments)
-    changed = {item["line_id"]: item for item in arguments.get("change_lines", ())}
+    values = update_values(env, order, arguments)
+    order_checks.rehearse(env, lambda: order.write(values))
+    wanted = {item["line_id"]: item for item in arguments.get("change_lines", ())}
     return fields_summary(
         order,
-        [
-            *(added(env, line) for line in arguments.get("add_lines", ())),
-            *(
-                change(line_name(line), line_text(line), changed_text(env, line, changed[line.id]))
-                for line in lines_of(env, order, list(changed))
-            ),
-            *(
-                change(line_name(line), line_text(line), "")
-                for line in lines_of(env, order, arguments.get("remove_line_ids", []))
-            ),
-            *dates_summary(env, order, arguments),
+        details_summary(env, order, arguments),
+        lines=[
+            *(added(env, new) for new in arguments.get("add_lines", ())),
+            *(changed(env, order_line, wanted[order_line.id]) for order_line in lines_of(env, order, list(wanted))),
+            *(removed(env, order_line) for order_line in lines_of(env, order, arguments.get("remove_line_ids", []))),
         ],
     )
 
@@ -293,8 +386,8 @@ def update_summary(env, arguments):
 @assistant_operation(
     "order.update",
     "Change a draft order, or a claimed order whose quotation is being revised: add parameters and packages found with "
-    "catalog.find, change a line's quantity, sample type or way of testing, remove lines, or set the requested date or "
-    "the pickup day. Lines are named by the ids order.read gives. A sent quotation is revised first with "
+    "catalog.find, change a line's quantity, sample type or way of testing, remove lines, or set the requested date, "
+    "how the samples reach the laboratory, the pickup address or the pickup day. Lines are named by the ids order.read gives. A sent quotation is revised first with "
     "order.revise." + NOT_GUESSED,
     {
         "type": "object",
@@ -315,7 +408,7 @@ def update_summary(env, arguments):
                 },
             },
             "remove_line_ids": {"type": "array", "items": {"type": "integer"}},
-            **DATES,
+            **DETAILS,
         },
         "required": ["order_id"],
         "additionalProperties": False,
@@ -335,42 +428,39 @@ def update_summary(env, arguments):
 )
 def update_order(env, arguments):
     order = order_of(env, arguments)
-    changed = {item["line_id"]: item for item in arguments.get("change_lines", ())}
-    commands = [Command.create(line_values(env, line)) for line in arguments.get("add_lines", ())]
-    commands += [
-        Command.update(line.id, changed_values(env, line, changed[line.id]))
-        for line in lines_of(env, order, list(changed))
-    ]
-    commands += [Command.delete(line.id) for line in lines_of(env, order, arguments.get("remove_line_ids", []))]
-    values = dates_of(env, arguments)
-    if commands:
-        values["order_line"] = commands
-    if not values:
-        raise OperationRefused(env._("Nothing to change was given."))
-    order.write(values)
+    order.write(update_values(env, order, arguments))
     return order_detail(order)
 
 
-def status_summary(env, arguments, after):
+def confirm_summary(env, arguments):
+    """The order's status once confirmed, with the laboratory's answer that does not refuse it, to acknowledge."""
     order = order_of(env, arguments)
-    return fields_summary(order, [change(env._("Status"), label(order, "order_status"), after)])
+    answer = order_checks.may_confirm(env, order)
+    return fields_summary(
+        order,
+        [change(env._("Status"), label(order, "order_status"), selection_label(order, "order_status", "confirmed"))],
+        warnings=answer and [warning(env._("%s The order is confirmed with this warning on it.", answer), True)],
+    )
 
 
 @assistant_operation(
     "order.claim",
     "Claim an unclaimed order of the Sales queue, so it becomes the person's to quote.",
     ORDER_ARGUMENTS,
-    TIER_WRITE,
-    summary=lambda env, arguments: fields_summary(
-        order_of(env, arguments),
-        [
-            change(env._("Salesperson"), order_of(env, arguments).user_id.name, env.user.name),
-            change(
-                env._("Status"),
-                label(order_of(env, arguments), "order_status"),
-                selection_label(order_of(env, arguments), "order_status", "claimed"),
-            ),
-        ],
+    TIER_CONFIRM,
+    summary=lambda env, arguments: (
+        order_checks.may_claim(env, order_of(env, arguments))
+        or fields_summary(
+            order_of(env, arguments),
+            [
+                change(env._("Salesperson"), order_of(env, arguments).user_id.name, env.user.name),
+                change(
+                    env._("Status"),
+                    label(order_of(env, arguments), "order_status"),
+                    selection_label(order_of(env, arguments), "order_status", "claimed"),
+                ),
+            ],
+        )
     ),
     category="priority-orders",
     label=_lt("Claiming an order"),
@@ -389,10 +479,17 @@ def claim_order(env, arguments):
     "order.revise",
     "Start a new revision of an order's sent quotation, so its lines and dates can be changed and the revision sent.",
     ORDER_ARGUMENTS,
-    mine_or_confirm,
-    summary=lambda env, arguments: fields_summary(
-        order_of(env, arguments),
-        [change(env._("Quotation"), label(order_of(env, arguments), "quotation_follow_up"), env._("Being revised"))],
+    TIER_CONFIRM,
+    summary=lambda env, arguments: (
+        order_checks.may_revise(env, order_of(env, arguments))
+        or fields_summary(
+            order_of(env, arguments),
+            [
+                change(
+                    env._("Quotation"), label(order_of(env, arguments), "quotation_follow_up"), env._("Being revised")
+                )
+            ],
+        )
     ),
     category="quotations-invoices",
     label=_lt("Revising a quotation"),
@@ -451,10 +548,12 @@ def payment_choices(env, order, arguments):
     return values
 
 
-def deadline_of(env, arguments):
-    """The payment deadline the person gave, at the end of that day in their time zone."""
+def deadline_of(env, order, arguments):
+    """The payment deadline the person gave, at the end of that day in their time zone, or else the one the Send
+    quotation dialog proposes."""
     if "payment_deadline" not in arguments:
-        return None
+        wizard = env[MODEL_QUOTATION_SEND].with_context(default_order_id=order.id)
+        return fields.Datetime.to_datetime(wizard.default_get(["order_id", "payment_deadline"]).get("payment_deadline"))
     day = date_of(env, arguments["payment_deadline"], "payment_deadline")
     zone = ZoneInfo(env.user.tz or env.company.tz or "UTC")
     return datetime.combine(day, time(23, 59), tzinfo=zone).astimezone(UTC).replace(tzinfo=None)
@@ -471,8 +570,8 @@ def payment_change(env, order, name, value):
 def send_summary(env, arguments):
     order = order_of(env, arguments)
     values = payment_choices(env, order, arguments)
-    wizard = env[MODEL_QUOTATION_SEND].with_context(default_order_id=order.id)
-    deadline = deadline_of(env, arguments) or wizard.default_get(["payment_deadline"]).get("payment_deadline")
+    deadline = deadline_of(env, order, arguments)
+    order_checks.may_send(env, order, values, deadline)
     return fields_summary(
         order,
         [
@@ -521,10 +620,7 @@ def send_quotation(env, arguments):
     values = payment_choices(env, order, arguments)
     # The button checks the order and dates it for today's prices before the dialog opens.
     order.with_context(**{QUOTATION_DIALOG: True}).action_send_quotation()
-    wizard_values = {"order_id": order.id, **values}
-    deadline = deadline_of(env, arguments)
-    if deadline:
-        wizard_values["payment_deadline"] = deadline
+    wizard_values = {"order_id": order.id, "payment_deadline": deadline_of(env, order, arguments), **values}
     wizard = env[MODEL_QUOTATION_SEND].with_context(default_order_id=order.id).create(wizard_values)
     wizard.action_send()
     return order_detail(order)
@@ -565,12 +661,15 @@ def request_approval(env, arguments):
         "additionalProperties": False,
     },
     TIER_CONFIRM,
-    summary=lambda env, arguments: fields_summary(
-        order_of(env, arguments),
-        [
-            change(env._("Quotation"), label(order_of(env, arguments), "quotation_follow_up"), env._("Accepted")),
-            change(env._("Customer's agreement"), "", arguments["reference"]),
-        ],
+    summary=lambda env, arguments: (
+        order_checks.may_record_agreement(env, order_of(env, arguments), arguments["reference"])
+        or fields_summary(
+            order_of(env, arguments),
+            [
+                change(env._("Quotation"), label(order_of(env, arguments), "quotation_follow_up"), env._("Accepted")),
+                change(env._("Customer's agreement"), "", arguments["reference"]),
+            ],
+        )
     ),
     category="quotations-invoices",
     label=_lt("Recording the customer's agreement"),
@@ -595,9 +694,7 @@ def record_agreement(env, arguments):
     "The laboratory's refusal is returned as it is.",
     ORDER_ARGUMENTS,
     TIER_CONFIRM,
-    summary=lambda env, arguments: status_summary(
-        env, arguments, selection_label(order_of(env, arguments), "order_status", "confirmed")
-    ),
+    summary=confirm_summary,
     category="priority-orders",
     label=_lt("Confirming an order"),
     done_label=_lt("Confirmed an order"),
@@ -630,16 +727,19 @@ def confirm_order(env, arguments):
         "additionalProperties": False,
     },
     TIER_CONFIRM,
-    summary=lambda env, arguments: fields_summary(
-        order_of(env, arguments),
-        [
-            change(
-                env._("Expected return date"),
-                spoken_day(env, order_of(env, arguments).committed_date),
-                spoken_day(env, date_of(env, arguments["new_date"], "new_date")),
-            ),
-            change(env._("Customer's confirmation"), "", arguments["customer_confirmation"]),
-        ],
+    summary=lambda env, arguments: (
+        order_checks.may_change_date(env, order_of(env, arguments))
+        or fields_summary(
+            order_of(env, arguments),
+            [
+                change(
+                    env._("Expected return date"),
+                    spoken_day(env, order_of(env, arguments).committed_date),
+                    spoken_day(env, date_of(env, arguments["new_date"], "new_date")),
+                ),
+                change(env._("Customer's confirmation"), "", arguments["customer_confirmation"]),
+            ],
+        )
     ),
     category="priority-orders",
     label=_lt("Changing an expected return date"),
@@ -654,8 +754,7 @@ def confirm_order(env, arguments):
 )
 def change_date(env, arguments):
     order = order_of(env, arguments)
-    if order.order_status != "confirmed" or not order.test_request_id:
-        raise OperationRefused(env._("Only a confirmed order's expected return date is changed."))
+    order_checks.may_change_date(env, order)
     env[MODEL_COMMITTED_DATE_CHANGE].create(
         {
             "request_id": order.test_request_id.id,
@@ -682,22 +781,25 @@ def change_date(env, arguments):
         "additionalProperties": False,
     },
     TIER_CONFIRM,
-    summary=lambda env, arguments: fields_summary(
-        order_of(env, arguments),
-        [
-            change(env._("Collection appointment"), "", arguments["appointment"]),
-            change(
-                env._("Collection address"),
-                "",
-                arguments.get("address")
-                or env[MODEL_COLLECTION_START]
-                .with_context(default_order_id=arguments["order_id"])
-                .default_get(["address"])
-                .get("address"),
-            ),
-            "duration_minutes" in arguments
-            and change(env._("Duration (minutes)"), "", str(arguments["duration_minutes"])),
-        ],
+    summary=lambda env, arguments: (
+        order_checks.may_start_collection(env, order_of(env, arguments))
+        or fields_summary(
+            order_of(env, arguments),
+            [
+                change(env._("Collection appointment"), "", spoken_time(env, moment_of(env, arguments["appointment"]))),
+                change(
+                    env._("Collection address"),
+                    "",
+                    arguments.get("address")
+                    or env[MODEL_COLLECTION_START]
+                    .with_context(default_order_id=arguments["order_id"])
+                    .default_get(["address"])
+                    .get("address"),
+                ),
+                "duration_minutes" in arguments
+                and change(env._("Duration (minutes)"), "", str(arguments["duration_minutes"])),
+            ],
+        )
     ),
     category="priority-orders",
     label=_lt("Starting a sample collection"),
@@ -735,16 +837,19 @@ def start_collection(env, arguments):
         "additionalProperties": False,
     },
     TIER_CONFIRM,
-    summary=lambda env, arguments: fields_summary(
-        order_of(env, arguments),
-        [
-            change(
-                env._("Status"),
-                label(order_of(env, arguments), "order_status"),
-                selection_label(order_of(env, arguments), "order_status", "cancelled"),
-            ),
-            change(env._("Reason"), "", arguments["reason"]),
-        ],
+    summary=lambda env, arguments: (
+        order_checks.may_cancel(env, order_of(env, arguments), arguments["reason"])
+        or fields_summary(
+            order_of(env, arguments),
+            [
+                change(
+                    env._("Status"),
+                    label(order_of(env, arguments), "order_status"),
+                    selection_label(order_of(env, arguments), "order_status", "cancelled"),
+                ),
+                change(env._("Reason"), "", arguments["reason"]),
+            ],
+        )
     ),
     category="priority-orders",
     label=_lt("Cancelling an order"),
@@ -756,12 +861,10 @@ def start_collection(env, arguments):
     ),
 )
 def cancel_order(env, arguments):
-    reason = arguments["reason"].strip()
-    if not reason:
-        raise OperationRefused(env._("Ask the person why the order is cancelled."))
     order = order_of(env, arguments)
+    order_checks.may_cancel(env, order, arguments["reason"])
     order.action_sales_cancel()
-    order.message_post(body=reason, message_type="comment", subtype_xmlid="mail.mt_note")
+    order.message_post(body=arguments["reason"].strip(), message_type="comment", subtype_xmlid="mail.mt_note")
     return order_detail(order)
 
 
@@ -775,16 +878,19 @@ def priority_summary(env, arguments, after):
     "Check what meeting the requested date of an order's priority request does to the laboratory's work, and keep "
     "the answer on the order.",
     ORDER_ARGUMENTS,
-    mine_or_confirm,
-    summary=lambda env, arguments: fields_summary(
-        order_of(env, arguments),
-        [
-            change(
-                env._("Schedule impact"),
-                label(order_of(env, arguments), "priority_impact"),
-                env._("Checked again"),
-            )
-        ],
+    TIER_CONFIRM,
+    summary=lambda env, arguments: (
+        order_checks.may_check_priority(env, order_of(env, arguments))
+        or fields_summary(
+            order_of(env, arguments),
+            [
+                change(
+                    env._("Schedule impact"),
+                    label(order_of(env, arguments), "priority_impact"),
+                    env._("Checked again"),
+                )
+            ],
+        )
     ),
     category="priority-orders",
     label=_lt("Checking a priority request"),
@@ -809,9 +915,18 @@ def check_priority(env, arguments):
     "review.",
     ORDER_ARGUMENTS,
     TIER_CONFIRM,
-    summary=lambda env, arguments: fields_summary(
-        order_of(env, arguments),
-        [change(env._("Priority review"), label(order_of(env, arguments), "priority_review_status"), env._("Waiting"))],
+    summary=lambda env, arguments: (
+        order_checks.may_request_review(env, order_of(env, arguments))
+        or fields_summary(
+            order_of(env, arguments),
+            [
+                change(
+                    env._("Priority review"),
+                    label(order_of(env, arguments), "priority_review_status"),
+                    env._("Waiting"),
+                )
+            ],
+        )
     ),
     category="priority-orders",
     label=_lt("Asking for a priority review"),
@@ -849,8 +964,9 @@ def priority_decided(env, arguments, data):
     "accepted and the new answer is kept on the order.",
     ORDER_ARGUMENTS,
     TIER_CONFIRM,
-    summary=lambda env, arguments: priority_summary(
-        env, arguments, selection_label(order_of(env, arguments), "priority_request", "accepted")
+    summary=lambda env, arguments: (
+        order_checks.may_check_priority(env, order_of(env, arguments))
+        or priority_summary(env, arguments, selection_label(order_of(env, arguments), "priority_request", "accepted"))
     ),
     category="priority-orders",
     label=_lt("Accepting a priority request"),
@@ -870,8 +986,9 @@ def accept_priority(env, arguments):
     "Decline an order's priority request; the schedule stays as it is and the surcharge goes.",
     ORDER_ARGUMENTS,
     TIER_CONFIRM,
-    summary=lambda env, arguments: priority_summary(
-        env, arguments, selection_label(order_of(env, arguments), "priority_request", "declined")
+    summary=lambda env, arguments: (
+        order_checks.may_decline_priority(env, order_of(env, arguments))
+        or priority_summary(env, arguments, selection_label(order_of(env, arguments), "priority_request", "declined"))
     ),
     category="priority-orders",
     label=_lt("Declining a priority request"),
@@ -895,16 +1012,19 @@ def decline_priority(env, arguments):
     "Put the earliest date the laboratory can meet, from the priority check, as an order's requested date, for the "
     "customer to agree.",
     ORDER_ARGUMENTS,
-    mine_or_confirm,
-    summary=lambda env, arguments: fields_summary(
-        order_of(env, arguments),
-        [
-            change(
-                env._("Requested date"),
-                spoken_day(env, order_of(env, arguments).requested_date),
-                spoken_day(env, order_of(env, arguments).priority_earliest_date),
-            )
-        ],
+    TIER_CONFIRM,
+    summary=lambda env, arguments: (
+        order_checks.may_offer_earliest_date(env, order_of(env, arguments))
+        or fields_summary(
+            order_of(env, arguments),
+            [
+                change(
+                    env._("Requested date"),
+                    spoken_day(env, order_of(env, arguments).requested_date),
+                    spoken_day(env, order_of(env, arguments).priority_earliest_date),
+                )
+            ],
+        )
     ),
     category="priority-orders",
     label=_lt("Offering the earliest date"),
@@ -927,10 +1047,13 @@ def offer_earliest_date(env, arguments):
     "order.check_feasibility",
     "Check a confirmed order's two feasibility answers again, after the laboratory's setup changed.",
     ORDER_ARGUMENTS,
-    mine_or_confirm,
-    summary=lambda env, arguments: fields_summary(
-        order_of(env, arguments),
-        [change(env._("Can be performed"), label(order_of(env, arguments), "can_perform"), env._("Checked again"))],
+    TIER_CONFIRM,
+    summary=lambda env, arguments: (
+        order_checks.may_check_feasibility(env, order_of(env, arguments))
+        or fields_summary(
+            order_of(env, arguments),
+            [change(env._("Can be performed"), label(order_of(env, arguments), "can_perform"), env._("Checked again"))],
+        )
     ),
     category="priority-orders",
     label=_lt("Checking an order again"),

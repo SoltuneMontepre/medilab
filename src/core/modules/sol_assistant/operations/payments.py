@@ -211,9 +211,18 @@ def read_invoices(env, arguments):
     return {"invoices": [invoice_row(invoice) for invoice in invoices]}
 
 
+def reviewable(env, arguments):
+    """The payment the accountant confirms or rejects, refused as the payment form's buttons refuse it."""
+    payment = payment_of(env, arguments)
+    payment._check_billing()
+    if payment.state != "draft":
+        raise OperationRefused(env._("Only a payment waiting for the accountant is confirmed or rejected."))
+    return payment
+
+
 def status_summary(env, arguments, after):
     """A payment's status before and after a change."""
-    payment = payment_of(env, arguments)
+    payment = reviewable(env, arguments)
     return fields_summary(payment, [change(env._("Status"), label(payment, "state"), after)])
 
 
@@ -251,6 +260,12 @@ def confirm_payment(env, arguments):
     return payment_detail(payment)
 
 
+def reason_given(env, arguments):
+    if not arguments["reason"].strip():
+        raise OperationRefused(env._("A rejected payment needs a reason."))
+    return arguments["reason"]
+
+
 @assistant_operation(
     "payment.reject",
     "Reject a payment waiting for the accountant, with the reason the salesperson and the customer receive, as the "
@@ -262,16 +277,19 @@ def confirm_payment(env, arguments):
         "additionalProperties": False,
     },
     TIER_CONFIRM,
-    summary=lambda env, arguments: fields_summary(
-        payment_of(env, arguments),
-        [
-            change(
-                env._("Status"),
-                label(payment_of(env, arguments), "state"),
-                selection_label(payment_of(env, arguments), "state", "canceled"),
-            ),
-            change(env._("Reason"), "", arguments["reason"]),
-        ],
+    summary=lambda env, arguments: (
+        reason_given(env, arguments)
+        and fields_summary(
+            reviewable(env, arguments),
+            [
+                change(
+                    env._("Status"),
+                    label(payment_of(env, arguments), "state"),
+                    selection_label(payment_of(env, arguments), "state", "canceled"),
+                ),
+                change(env._("Reason"), "", arguments["reason"]),
+            ],
+        )
     ),
     category="quotations-invoices",
     label=_lt("Rejecting a payment"),
@@ -284,8 +302,7 @@ def confirm_payment(env, arguments):
 )
 def reject_payment(env, arguments):
     payment = payment_of(env, arguments)
-    if not arguments["reason"].strip():
-        raise OperationRefused(env._("A rejected payment needs a reason."))
+    reason_given(env, arguments)
     env[MODEL_PAYMENT_REJECT].create({"payment_id": payment.id, "reason": arguments["reason"]}).action_reject()
     return payment_detail(payment)
 
@@ -302,13 +319,25 @@ def received_at_of(env, text):
 
 def amount_of(env, arguments):
     try:
-        return float(arguments["amount"])
+        amount = float(arguments["amount"])
     except (TypeError, ValueError) as error:
         raise OperationRefused(env._("Enter an amount greater than zero.")) from error
+    if amount <= 0:
+        raise OperationRefused(env._("Enter an amount greater than zero."))
+    return amount
+
+
+def collectable(env, arguments):
+    """The order Sales records a payment for, refused as its Record payment button refuses it."""
+    order = order_of(env, arguments)
+    order.check_access("write")
+    if not order.can_record_collection:
+        raise OperationRefused(env._("Order %s has no payment request or unpaid final invoice.", order.name))
+    return order
 
 
 def record_summary(env, arguments):
-    order = order_of(env, arguments)
+    order = collectable(env, arguments)
     return fields_summary(
         order,
         [
