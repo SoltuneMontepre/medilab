@@ -1,6 +1,9 @@
 from . import (
     attachments,
     bookings,
+    change_request_raise,
+    change_request_signing,
+    change_requests,
     collections,
     dispatches,
     documents,

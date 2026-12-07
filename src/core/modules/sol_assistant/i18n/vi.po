@@ -5521,3 +5521,147 @@ msgstr "Lịch hẹn nhận phiếu"
 #: code:addons/sol_assistant/operations/test_report_delivery.py:0
 msgid "Now"
 msgstr "Bây giờ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_requests.py:0
+msgid "Finding the change requests waiting for your approval"
+msgstr "Đang tìm các yêu cầu thay đổi chờ bạn duyệt"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_requests.py:0
+msgid "Found the change requests waiting for your approval"
+msgstr "Đã tìm các yêu cầu thay đổi chờ bạn duyệt"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_requests.py:0
+msgid "Finding change requests"
+msgstr "Đang tìm yêu cầu thay đổi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_requests.py:0
+msgid "Found change requests"
+msgstr "Đã tìm yêu cầu thay đổi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_requests.py:0
+msgid "Reading a change request"
+msgstr "Đang đọc một yêu cầu thay đổi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_requests.py:0
+msgid "Read a change request"
+msgstr "Đã đọc một yêu cầu thay đổi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+msgid "Change request %s was raised and waits for approval."
+msgstr "Đã tạo yêu cầu thay đổi %s, đang chờ duyệt."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+msgid "Change request %(code)s was raised and joined the report's change request %(report)s."
+msgstr "Đã tạo yêu cầu thay đổi %(code)s và gộp vào yêu cầu thay đổi phiếu kết quả %(report)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+msgid "Requesting a change to a result"
+msgstr "Đang tạo yêu cầu thay đổi kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+msgid "Requested a change to a result"
+msgstr "Đã tạo yêu cầu thay đổi kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+msgid "Requesting a change to a test report"
+msgstr "Đang tạo yêu cầu thay đổi phiếu kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+msgid "Requested a change to a test report"
+msgstr "Đã tạo yêu cầu thay đổi phiếu kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+msgid "Only a person can raise a change request."
+msgstr "Chỉ nhân sự mới có thể tạo yêu cầu thay đổi."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+msgid "Say what to change and why."
+msgstr "Hãy nêu nội dung cần sửa và lý do."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+msgid "A change request is raised only on a document whose process is completed."
+msgstr "Chỉ tạo yêu cầu thay đổi trên chứng từ đã hoàn tất quy trình."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+msgid "This document type has no change-request chain."
+msgstr "Loại chứng từ này chưa có chuỗi phê duyệt yêu cầu thay đổi."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+msgid "%s already has an open change request."
+msgstr "%s đã có một yêu cầu thay đổi đang chờ duyệt."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_signing.py:0
+msgid "Sign change request %s in its signing dialog to approve it."
+msgstr "Ký yêu cầu thay đổi %s trong hộp thoại ký để duyệt."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_signing.py:0
+msgid "Change request %s was approved."
+msgstr "Yêu cầu thay đổi %s đã được duyệt."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_signing.py:0
+msgid "Approving a change request"
+msgstr "Đang duyệt một yêu cầu thay đổi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_signing.py:0
+msgid "Approved a change request"
+msgstr "Đã duyệt một yêu cầu thay đổi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_signing.py:0
+msgid "Change request %s does not wait for your approval."
+msgstr "Yêu cầu thay đổi %s không chờ bạn duyệt."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_signing.py:0
+msgid "Document"
+msgstr "Chứng từ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_signing.py:0
+msgid "Requested by"
+msgstr "Người yêu cầu"

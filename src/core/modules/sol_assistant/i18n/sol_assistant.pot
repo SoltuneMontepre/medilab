@@ -5455,3 +5455,147 @@ msgstr ""
 #: code:addons/sol_assistant/operations/test_report_delivery.py:0
 msgid "Now"
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_requests.py:0
+msgid "Finding the change requests waiting for your approval"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_requests.py:0
+msgid "Found the change requests waiting for your approval"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_requests.py:0
+msgid "Finding change requests"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_requests.py:0
+msgid "Found change requests"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_requests.py:0
+msgid "Reading a change request"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_requests.py:0
+msgid "Read a change request"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+msgid "Change request %s was raised and waits for approval."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+msgid "Change request %(code)s was raised and joined the report's change request %(report)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+msgid "Requesting a change to a result"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+msgid "Requested a change to a result"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+msgid "Requesting a change to a test report"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+msgid "Requested a change to a test report"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+msgid "Only a person can raise a change request."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+msgid "Say what to change and why."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+msgid "A change request is raised only on a document whose process is completed."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+msgid "This document type has no change-request chain."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+msgid "%s already has an open change request."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_signing.py:0
+msgid "Sign change request %s in its signing dialog to approve it."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_signing.py:0
+msgid "Change request %s was approved."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_signing.py:0
+msgid "Approving a change request"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_signing.py:0
+msgid "Approved a change request"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_signing.py:0
+msgid "Change request %s does not wait for your approval."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_signing.py:0
+msgid "Document"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_signing.py:0
+msgid "Requested by"
+msgstr ""
