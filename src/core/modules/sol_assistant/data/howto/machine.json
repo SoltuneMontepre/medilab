@@ -1170,6 +1170,29 @@
       "operation": ""
     },
     {
+      "id": "machine.undo",
+      "phrasings": {
+        "en": ["undo that", "undo what I just did", "reverse that", "put the machine back as it was"],
+        "vi": ["hoàn tác", "hoàn tác việc vừa làm", "trả máy về như cũ", "hoan tac", "hoan tac viec vua lam", "tra may ve nhu cu"]
+      },
+      "target": {"kind": "field", "name": "status"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The administrator, or a person given the permission to edit machines",
+        "other": ""
+      },
+      "roles": ["administrator", "head-of-department", "lab-head"],
+      "result": "There is no general undo: what reverses the last change depends on the machine's status.",
+      "by_state": [
+        {"states": ["under_repair", "retired"], "instead": {"en": "A machine is set back to In use in the status bar by the administrator or a person who may edit machines; after a repair, a calibration or maintenance record dated after it must be in the Service History first.", "vi": "Máy được đặt lại Đang sử dụng trên thanh trạng thái bởi quản trị viên hoặc người có quyền sửa máy; sau sửa chữa, phải có bản ghi hiệu chuẩn hoặc bảo trì sau ngày sửa trong Lịch sử dịch vụ trước."}},
+        {"states": ["in_use"], "instead": {"en": "A machine in use has no status change to undo; an archived machine is brought back with Unarchive in the gear menu by whoever may archive machines.", "vi": "Máy đang sử dụng không có thay đổi trạng thái nào để hoàn tác; máy đã lưu trữ được khôi phục bằng Bỏ lưu trữ trong menu bánh răng bởi người có quyền lưu trữ máy."}, "target": {"kind": "action_menu", "name": "unarchive"}}
+      ],
+      "source": ["sol_laboratory/views/master_data/machine_views.xml", "sol_laboratory/models/master_data/machine.py:_check_return_after_repair", "sol_laboratory/models/master_data/machine.py:write"],
+      "verified": false,
+      "operation": ""
+    },
+    {
       "id": "machine.delete",
       "phrasings": {
         "en": [

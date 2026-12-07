@@ -658,6 +658,29 @@
       "operation": ""
     },
     {
+      "id": "invoice.undo",
+      "phrasings": {
+        "en": ["undo that", "undo what I just did", "reverse that", "put the invoice back as it was"],
+        "vi": ["hoàn tác", "hoàn tác việc vừa làm", "trả hóa đơn về như cũ", "hoan tac", "hoan tac viec vua lam", "tra hoa don ve nhu cu"]
+      },
+      "target": {"kind": "history"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant.",
+        "other": ""
+      },
+      "roles": ["accountant"],
+      "result": "There is no general undo: what reverses the last change depends on the invoice's status.",
+      "by_state": [
+        {"states": ["draft"], "instead": {"en": "A draft invoice is not posted yet; the accountant deletes it with Delete in the gear menu.", "vi": "Hóa đơn nháp chưa phát hành; kế toán xoá nó bằng Xóa trong menu bánh răng."}, "target": {"kind": "action_menu", "name": "delete"}},
+        {"states": ["posted"], "instead": {"en": "A posted invoice cannot be reset to draft, reversed or cancelled; the accountant corrects it with an adjustment invoice for the difference.", "vi": "Hóa đơn đã phát hành không đưa về nháp, đảo ngược hay huỷ được; kế toán sửa bằng hóa đơn điều chỉnh cho phần chênh lệch."}, "operation": "invoice.adjust", "target": {"kind": "button", "name": "%(sol_commerce.action_medilab_invoice_adjustment)d"}}
+      ],
+      "source": ["sol_commerce/views/invoicing/account_move_views.xml", "sol_commerce/models/invoicing/account_move.py:action_adjust", "sol_commerce/models/invoicing/account_move.py:button_draft"],
+      "verified": false,
+      "operation": ""
+    },
+    {
       "id": "invoice.delete",
       "phrasings": {
         "en": [

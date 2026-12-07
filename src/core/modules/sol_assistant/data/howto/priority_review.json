@@ -484,6 +484,29 @@
       "operation": ""
     },
     {
+      "id": "priority_review.undo",
+      "phrasings": {
+        "en": ["undo that", "undo what I just did", "reverse that", "put the priority review back as it was"],
+        "vi": ["hoàn tác", "hoàn tác việc vừa làm", "trả xét duyệt đơn ưu tiên về như cũ", "hoan tac", "hoan tac viec vua lam", "tra xet duyet don uu tien ve nhu cu"]
+      },
+      "target": {"kind": "history"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Whoever may edit priority reviews, the Head of Laboratory.",
+        "other": ""
+      },
+      "roles": ["lab-head", "sales"],
+      "result": "There is no general undo: what reverses the last change depends on the review's status.",
+      "by_state": [
+        {"states": ["approved", "refused"], "instead": {"en": "A decided review cannot be reopened; Sales asks for a new review from the order when the decision must change.", "vi": "Xét duyệt đã quyết định không mở lại được; Kinh doanh yêu cầu xét duyệt mới từ đơn hàng khi quyết định cần thay đổi."}, "operation": "order.request_priority_review"},
+        {"states": ["cancelled"], "instead": {"en": "A cancelled review cannot be reopened; Sales asks for a new review from the order.", "vi": "Xét duyệt đã huỷ không mở lại được; Kinh doanh yêu cầu xét duyệt mới từ đơn hàng."}, "operation": "order.request_priority_review"}
+      ],
+      "source": ["sol_commerce/views/orders/priority_review_views.xml", "sol_commerce/models/orders/priority_review.py"],
+      "verified": false,
+      "operation": ""
+    },
+    {
       "id": "priority_review.delete",
       "phrasings": {
         "en": [

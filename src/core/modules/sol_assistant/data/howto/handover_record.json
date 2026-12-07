@@ -513,6 +513,29 @@
       "operation": ""
     },
     {
+      "id": "handover_record.undo",
+      "phrasings": {
+        "en": ["undo that", "undo what I just did", "reverse that", "put the handover record back as it was"],
+        "vi": ["hoàn tác", "hoàn tác việc vừa làm", "trả biên bản giao nhận mẫu về như cũ", "hoan tac", "hoan tac viec vua lam", "tra bien ban giao nhan mau ve nhu cu"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_audit_entry"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The sample delivery staff member who took the samples",
+        "other": ""
+      },
+      "roles": ["sample-delivery-staff"],
+      "result": "There is no general undo: what reverses the last change depends on whether the record is signed.",
+      "by_state": [
+        {"states": ["draft"], "instead": {"en": "A draft record changes until the customer signs it: a sample recorded by mistake is removed from it.", "vi": "Biên bản nháp còn sửa được cho đến khi khách ký: mẫu ghi nhầm được bỏ khỏi biên bản."}, "target": {"kind": "line", "field": "sample_ids", "name": "sample_id"}},
+        {"states": ["signed"], "instead": {"en": "A signed record is not changed: the staff member who took the samples corrects it with Correct while the samples are still on their collection, and the customer signs the correction.", "vi": "Biên bản đã ký không sửa trực tiếp: nhân viên đã nhận mẫu sửa nó bằng Sửa biên bản khi mẫu còn trong chuyến thu, và khách ký bản sửa."}, "operation": "handover_record.correct", "target": {"kind": "button", "name": "action_correct"}}
+      ],
+      "source": ["sol_laboratory/views/sample_collection/handover_record_views.xml", "sol_laboratory/models/sample_collection/handover_record_correction.py:action_correct"],
+      "verified": false,
+      "operation": ""
+    },
+    {
       "id": "handover_record.delete",
       "phrasings": {
         "en": [

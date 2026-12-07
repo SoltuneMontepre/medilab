@@ -1306,6 +1306,30 @@
       "operation": ""
     },
     {
+      "id": "test_request.undo",
+      "phrasings": {
+        "en": ["undo that", "undo what I just did", "reverse that", "put the test request back as it was"],
+        "vi": ["hoàn tác", "hoàn tác việc vừa làm", "trả yêu cầu thử nghiệm về như cũ", "hoan tac", "hoan tac viec vua lam", "tra yeu cau thu nghiem ve nhu cu"]
+      },
+      "target": {"kind": "tab", "name": "audit_log"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "A person who may edit test requests: sample delivery staff, Sales or the head of sales",
+        "other": ""
+      },
+      "roles": ["sample-delivery-staff", "sales"],
+      "result": "There is no general undo: what reverses the last change depends on the request's status.",
+      "by_state": [
+        {"states": ["draft", "confirmed", "sample_received", "testing"], "instead": {"en": "A test request does not go back to draft once confirmed: a person who may edit test requests cancels it, which cancels its samples and tests, and with E-commerce Sales cancels its order instead.", "vi": "Yêu cầu thử nghiệm đã xác nhận không quay về nháp: người có quyền sửa yêu cầu thử nghiệm huỷ nó, việc này huỷ các mẫu và chỉ tiêu của nó; khi có E-commerce, Kinh doanh huỷ đơn hàng của nó."}, "target": {"kind": "button", "name": "action_cancel"}},
+        {"states": ["awaiting_approval", "completed", "reported", "delivered"], "instead": {"en": "From this status the request is not reversed as a whole: a wrong result or report is corrected with a change request.", "vi": "Từ trạng thái này yêu cầu không được hoàn tác toàn bộ: kết quả hoặc phiếu kết quả sai được sửa bằng yêu cầu thay đổi."}},
+        {"states": ["cancelled"], "instead": {"en": "A cancelled test request cannot be restored; the tests still wanted are asked for again on a new request or order.", "vi": "Yêu cầu thử nghiệm đã huỷ không khôi phục được; các chỉ tiêu vẫn cần được yêu cầu lại bằng yêu cầu thử nghiệm hoặc đơn hàng mới."}}
+      ],
+      "source": ["sol_laboratory/views/sample_collection/test_request_views.xml", "sol_laboratory/models/sample_collection/test_request.py:action_cancel"],
+      "verified": false,
+      "operation": ""
+    },
+    {
       "id": "test_request.delete",
       "phrasings": {
         "en": [

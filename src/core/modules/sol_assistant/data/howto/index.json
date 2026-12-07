@@ -5,63 +5,63 @@
       "model": "medilab.task",
       "module": "sol_laboratory",
       "file": "task.json",
-      "entries": 35
+      "entries": 36
     },
     {
       "id": "test_request",
       "model": "medilab.test.request",
       "module": "sol_laboratory",
       "file": "test_request.json",
-      "entries": 35
+      "entries": 36
     },
     {
       "id": "sample",
       "model": "medilab.sample",
       "module": "sol_laboratory",
       "file": "sample.json",
-      "entries": 40
+      "entries": 41
     },
     {
       "id": "sample_test",
       "model": "medilab.sample.test",
       "module": "sol_laboratory",
       "file": "sample_test.json",
-      "entries": 24
+      "entries": 25
     },
     {
       "id": "result",
       "model": "medilab.test.result",
       "module": "sol_laboratory",
       "file": "result.json",
-      "entries": 27
+      "entries": 28
     },
     {
       "id": "test_report",
       "model": "medilab.test.report",
       "module": "sol_laboratory",
       "file": "test_report.json",
-      "entries": 23
+      "entries": 24
     },
     {
       "id": "change_request",
       "model": "medilab.change.request",
       "module": "sol_laboratory",
       "file": "change_request.json",
-      "entries": 12
+      "entries": 13
     },
     {
       "id": "machine",
       "model": "medilab.machine",
       "module": "sol_laboratory",
       "file": "machine.json",
-      "entries": 32
+      "entries": 33
     },
     {
       "id": "machine_booking",
       "model": "medilab.machine.booking",
       "module": "sol_laboratory",
       "file": "machine_booking.json",
-      "entries": 33
+      "entries": 34
     },
     {
       "id": "location",
@@ -75,21 +75,21 @@
       "model": "medilab.plan.revision",
       "module": "sol_laboratory",
       "file": "plan_revision.json",
-      "entries": 13
+      "entries": 14
     },
     {
       "id": "handover_record",
       "model": "medilab.handover.record",
       "module": "sol_laboratory",
       "file": "handover_record.json",
-      "entries": 14
+      "entries": 15
     },
     {
       "id": "subcontract_dispatch",
       "model": "medilab.subcontract.dispatch",
       "module": "sol_laboratory",
       "file": "subcontract_dispatch.json",
-      "entries": 20
+      "entries": 21
     },
     {
       "id": "person",
@@ -103,35 +103,35 @@
       "model": "sale.order",
       "module": "sol_commerce",
       "file": "quotation.json",
-      "entries": 60
+      "entries": 61
     },
     {
       "id": "order",
       "model": "sale.order",
       "module": "sol_commerce",
       "file": "order.json",
-      "entries": 33
+      "entries": 34
     },
     {
       "id": "invoice",
       "model": "account.move",
       "module": "sol_commerce",
       "file": "invoice.json",
-      "entries": 18
+      "entries": 19
     },
     {
       "id": "payment",
       "model": "account.payment",
       "module": "sol_commerce",
       "file": "payment.json",
-      "entries": 25
+      "entries": 26
     },
     {
       "id": "priority_review",
       "model": "medilab.priority.review",
       "module": "sol_commerce",
       "file": "priority_review.json",
-      "entries": 14
+      "entries": 15
     },
     {
       "id": "support_request",

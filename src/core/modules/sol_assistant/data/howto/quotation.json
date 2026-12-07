@@ -2200,6 +2200,31 @@
       "operation": ""
     },
     {
+      "id": "quotation.undo",
+      "phrasings": {
+        "en": ["undo that", "undo what I just did", "reverse that", "put the quotation back as it was"],
+        "vi": ["hoàn tác", "hoàn tác việc vừa làm", "trả báo giá về như cũ", "hoan tac", "hoan tac viec vua lam", "tra bao gia ve nhu cu"]
+      },
+      "target": {"kind": "history"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The order's salesperson, or whoever may edit the order",
+        "other": ""
+      },
+      "roles": ["sales"],
+      "result": "There is no general undo: what reverses the last change depends on the order's status.",
+      "by_state": [
+        {"states": ["claimed"], "instead": {"en": "A sent quotation goes back to draft with Revise quotation, and the next send replaces it with a new revision; a signature on its approval is withdrawn by its signer with Withdraw.", "vi": "Báo giá đã gửi trở về nháp bằng Sửa đổi báo giá, và lần gửi sau thay nó bằng một bản sửa đổi mới; chữ ký duyệt được người ký rút lại bằng Rút Lại."}, "operation": "order.revise", "target": {"kind": "button", "name": "action_revise_quotation"}},
+        {"states": ["confirmed"], "instead": {"en": "A confirmed order does not go back to a quotation: its salesperson cancels it before its samples are collected; after that MediLab does not cancel it.", "vi": "Đơn hàng đã xác nhận không quay về báo giá: nhân viên kinh doanh phụ trách huỷ nó trước khi mẫu được thu; sau đó MediLab không huỷ đơn nữa."}, "operation": "order.cancel", "target": {"kind": "button", "name": "action_sales_cancel"}},
+        {"states": ["completed"], "instead": {"en": "A completed order cannot be reversed or cancelled.", "vi": "Đơn hàng đã hoàn tất không hoàn tác hay huỷ được."}},
+        {"states": ["cancelled"], "instead": {"en": "A cancelled order cannot be restored; its salesperson creates a new one, from a template when the order was saved as one.", "vi": "Đơn hàng đã huỷ không khôi phục được; nhân viên kinh doanh tạo đơn mới, từ mẫu đơn khi đơn đã được lưu thành mẫu."}, "operation": "order.from_template"}
+      ],
+      "source": ["sol_commerce/views/orders/sale_order_views.xml", "sol_commerce/models/orders/sale_order.py:action_revise_quotation", "sol_commerce/models/orders/sale_order.py:action_sales_cancel", "sol_laboratory/models/mixins/approval_mixin.py:action_withdraw"],
+      "verified": false,
+      "operation": ""
+    },
+    {
       "id": "quotation.delete",
       "phrasings": {
         "en": [

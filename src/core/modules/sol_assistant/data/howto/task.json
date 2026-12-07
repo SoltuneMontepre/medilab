@@ -652,6 +652,30 @@
       "operation": ""
     },
     {
+      "id": "task.undo",
+      "phrasings": {
+        "en": ["undo that", "undo what I just did", "reverse that", "put the task back as it was"],
+        "vi": ["hoàn tác", "hoàn tác việc vừa làm", "trả nhiệm vụ về như cũ", "hoan tac", "hoan tac viec vua lam", "tra nhiem vu ve nhu cu"]
+      },
+      "target": {"kind": "history"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "A head of the task's department or the Lab Head",
+        "other": ""
+      },
+      "roles": ["head-of-department", "lab-head", "tester", "sample-delivery-staff"],
+      "result": "There is no general undo: what reverses the last change depends on the task's status.",
+      "by_state": [
+        {"states": ["open"], "instead": {"en": "A task in the queue has no assignee to take back; a head of its department or the Lab Head gives it to a person with Assign.", "vi": "Nhiệm vụ trong hàng đợi chưa có người nhận để rút lại; trưởng bộ phận của nhiệm vụ hoặc Trưởng phòng thí nghiệm giao nó cho một người bằng Giao việc."}, "operation": "task.assign", "target": {"kind": "button", "name": "%(action_medilab_task_reassign)d"}},
+        {"states": ["assigned", "in_progress"], "instead": {"en": "A claimed task is not handed back by its assignee: a head of its department or the Lab Head gives it back to the department's queue, or to another person, with Assign, and a reason is asked when an assignee is replaced.", "vi": "Người nhận không tự trả lại nhiệm vụ đã nhận: trưởng bộ phận của nhiệm vụ hoặc Trưởng phòng thí nghiệm trả nó về hàng đợi của bộ phận, hoặc giao cho người khác, bằng Giao việc, và phải nêu lý do khi thay người được giao."}, "operation": "task.assign", "target": {"kind": "button", "name": "%(action_medilab_task_reassign)d"}},
+        {"states": ["done", "cancelled"], "instead": {"en": "A finished or cancelled task cannot be reopened; a person whose task create permission covers the department creates a new task when the work must be done again.", "vi": "Nhiệm vụ đã xong hoặc đã huỷ không mở lại được; người có quyền tạo nhiệm vụ cho bộ phận tạo một nhiệm vụ mới khi việc phải làm lại."}, "operation": "task.create", "target": {"kind": "create"}}
+      ],
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/tasks/task_reassign.py:action_confirm", "sol_laboratory/models/tasks/task.py"],
+      "verified": false,
+      "operation": ""
+    },
+    {
       "id": "task.delete_task",
       "phrasings": {
         "en": ["delete the task", "remove this task for good", "erase a task"],

@@ -486,6 +486,31 @@
       "operation": ""
     },
     {
+      "id": "test_report.undo",
+      "phrasings": {
+        "en": ["undo that", "undo what I just did", "reverse that", "put the report back as it was"],
+        "vi": ["hoàn tác", "hoàn tác việc vừa làm", "trả phiếu kết quả về như cũ", "hoan tac", "hoan tac viec vua lam", "tra phieu ket qua ve nhu cu"]
+      },
+      "target": {"kind": "list"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The person who signed the report, or who recorded its delivery",
+        "other": ""
+      },
+      "roles": ["lab-head", "sales", "sample-delivery-staff"],
+      "result": "There is no general undo: what reverses the last change depends on the report's status.",
+      "by_state": [
+        {"states": ["draft", "signing", "pending_signing"], "instead": {"en": "A signature or rejection is withdrawn by the person who gave it while nobody signed after them, and the report waits for signature again.", "vi": "Chữ ký hoặc việc từ chối được người đã thực hiện rút lại khi chưa ai ký sau họ, và phiếu kết quả chờ ký lại."}, "target": {"kind": "button", "name": "action_withdraw"}},
+        {"states": ["issued"], "instead": {"en": "An issued report cannot be unsigned; it changes only by a change request and a replacement report.", "vi": "Phiếu kết quả đã phát hành không bỏ ký được; nó chỉ thay đổi bằng yêu cầu thay đổi và phiếu thay thế."}, "operation": "test_report.request_change", "target": {"kind": "button", "name": "%(action_medilab_change_request_raise)d"}},
+        {"states": ["delivered"], "instead": {"en": "A recorded delivery is taken back with Revoke Delivery by the person who recorded it, unless the report was e-mailed or a change request was raised on it; the report is Issued again.", "vi": "Việc giao phiếu đã ghi nhận được người ghi nhận rút lại bằng Hủy ghi nhận giao phiếu, trừ khi phiếu được gửi qua email hoặc đã có yêu cầu thay đổi; phiếu trở lại Đã phát hành."}, "target": {"kind": "button", "name": "action_revoke_delivery"}},
+        {"states": ["replaced"], "instead": {"en": "A replaced report stays as the record of what was issued; nothing on it is reversed.", "vi": "Phiếu kết quả đã bị thay thế được giữ làm hồ sơ của bản đã phát hành; không có gì trên nó được hoàn tác."}}
+      ],
+      "source": ["sol_laboratory/views/testing/test_report_views.xml", "sol_laboratory/models/mixins/approval_mixin.py:action_withdraw", "sol_laboratory/models/testing/test_report_delivery.py:action_revoke_delivery"],
+      "verified": false,
+      "operation": ""
+    },
+    {
       "id": "test_report.delete",
       "phrasings": {
         "en": ["delete a test report", "delete the test report", "remove the test report", "cancel the test report"],

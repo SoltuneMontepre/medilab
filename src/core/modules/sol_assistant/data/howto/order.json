@@ -1187,6 +1187,31 @@
       "operation": ""
     },
     {
+      "id": "order.undo",
+      "phrasings": {
+        "en": ["undo that", "undo what I just did", "reverse that", "put the order back as it was"],
+        "vi": ["hoàn tác", "hoàn tác việc vừa làm", "trả đơn hàng về như cũ", "hoan tac", "hoan tac viec vua lam", "tra don hang ve nhu cu"]
+      },
+      "target": {"kind": "history"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The order's salesperson, or whoever may edit the order",
+        "other": ""
+      },
+      "roles": ["sales"],
+      "result": "There is no general undo: what reverses the last change depends on the order's status.",
+      "by_state": [
+        {"states": ["claimed"], "instead": {"en": "A sent quotation goes back to draft with Revise quotation, and the next send replaces it with a new revision.", "vi": "Báo giá đã gửi trở về nháp bằng Sửa đổi báo giá, và lần gửi sau thay nó bằng một bản sửa đổi mới."}, "operation": "order.revise", "target": {"kind": "button", "name": "action_revise_quotation"}},
+        {"states": ["confirmed"], "instead": {"en": "A confirmed order does not go back to a quotation: its salesperson cancels it before its samples are collected, and a return date changed with the customer is changed again the same way.", "vi": "Đơn hàng đã xác nhận không quay về báo giá: nhân viên kinh doanh phụ trách huỷ nó trước khi mẫu được thu, và ngày trả kết quả đã đổi với khách thì đổi lại theo cùng cách."}, "operation": "order.cancel", "target": {"kind": "button", "name": "action_sales_cancel"}},
+        {"states": ["completed"], "instead": {"en": "A completed order cannot be reversed or cancelled.", "vi": "Đơn hàng đã hoàn tất không hoàn tác hay huỷ được."}},
+        {"states": ["cancelled"], "instead": {"en": "A cancelled order cannot be restored; its salesperson creates a new one, from a template when the order was saved as one.", "vi": "Đơn hàng đã huỷ không khôi phục được; nhân viên kinh doanh tạo đơn mới, từ mẫu đơn khi đơn đã được lưu thành mẫu."}, "operation": "order.from_template"}
+      ],
+      "source": ["sol_commerce/views/orders/sale_order_views.xml", "sol_commerce/models/orders/sale_order.py:action_revise_quotation", "sol_commerce/models/orders/sale_order.py:action_sales_cancel", "sol_commerce/models/orders/sale_order_dates.py:action_change_committed_date"],
+      "verified": false,
+      "operation": ""
+    },
+    {
       "id": "order.delete",
       "phrasings": {
         "en": [

@@ -480,6 +480,29 @@
       "operation": ""
     },
     {
+      "id": "plan_revision.undo",
+      "phrasings": {
+        "en": ["undo that", "undo what I just did", "reverse that", "put the plan revision back as it was"],
+        "vi": ["hoàn tác", "hoàn tác việc vừa làm", "trả phương án xếp lại lịch về như cũ", "hoan tac", "hoan tac viec vua lam", "tra phuong an xep lai lich ve nhu cu"]
+      },
+      "target": {"kind": "history"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The head of a department the revision moves bookings of, or the Lab Head",
+        "other": ""
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "There is no general undo: what reverses the last change depends on the revision's status.",
+      "by_state": [
+        {"states": ["applied"], "instead": {"en": "An applied revision cannot be undone; the head of the department moves a booking again, which pins it.", "vi": "Phương án đã áp dụng không hoàn tác được; trưởng bộ phận dời lại từng lịch đặt, việc này ghim lịch đó."}, "operation": "booking.move"},
+        {"states": ["rejected", "cancelled"], "instead": {"en": "A rejected or cancelled revision cannot be reopened, and the same recalculation is not proposed again.", "vi": "Phương án bị từ chối hoặc đã huỷ không mở lại được, và lần tính lại giống hệt không được đề xuất lại."}}
+      ],
+      "source": ["sol_laboratory/views/testing/plan_revision_views.xml", "sol_laboratory/models/testing/plan_revision.py:action_reject", "sol_laboratory/models/testing/machine_booking.py:_move"],
+      "verified": false,
+      "operation": ""
+    },
+    {
       "id": "plan_revision.delete",
       "phrasings": {
         "en": [

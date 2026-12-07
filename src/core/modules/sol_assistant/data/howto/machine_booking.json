@@ -1285,6 +1285,32 @@
       "operation": ""
     },
     {
+      "id": "machine_booking.undo",
+      "phrasings": {
+        "en": ["undo that", "undo what I just did", "reverse that", "put the booking back as it was"],
+        "vi": ["hoàn tác", "hoàn tác việc vừa làm", "trả lịch đặt máy về như cũ", "hoan tac", "hoan tac viec vua lam", "tra lich dat may ve nhu cu"]
+      },
+      "target": {"kind": "history"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The booking's tester, or whoever may edit the department's bookings, such as its head or the Lab Head",
+        "other": ""
+      },
+      "roles": ["tester", "head-of-department", "lab-head"],
+      "result": "There is no general undo: what reverses the last change depends on the booking's status.",
+      "by_state": [
+        {"states": ["proposed"], "instead": {"en": "A proposed booking placed by hand goes back to the plan with Return to Plan, which unpins it so the plan places it again.", "vi": "Lịch đặt đề xuất được đặt tay trở về kế hoạch bằng Trả Về Kế Hoạch, việc này bỏ ghim để kế hoạch xếp lại nó."}, "operation": "booking.return_to_plan", "target": {"kind": "button", "name": "action_return_to_plan"}},
+        {"states": ["scheduled"], "instead": {"en": "A booked slot is given back with Cancel Booking, which frees it and returns the test to the plan to be booked again; a move the tester asked for that still waits is taken back with Take Back Move.", "vi": "Khung giờ đã đặt được trả lại bằng Hủy lịch đặt máy, việc này giải phóng khung giờ và đưa chỉ tiêu về kế hoạch để đặt lại; yêu cầu dời lịch của thử nghiệm viên còn đang chờ thì rút lại bằng Rút Yêu Cầu Dời Lịch."}, "operation": "booking.cancel", "target": {"kind": "button", "name": "action_cancel"}},
+        {"states": ["in_progress"], "instead": {"en": "A measurement that has started cannot be undone: its tester ends it with Done, or reports an overrun when it runs late.", "vi": "Phép đo đã bắt đầu thì không hoàn tác được: thử nghiệm viên kết thúc nó bằng Hoàn thành, hoặc báo vượt giờ khi nó chạy quá giờ."}, "target": {"kind": "button", "name": "action_done"}},
+        {"states": ["done"], "instead": {"en": "A finished booking cannot be reopened; a wrong measurement is corrected on its result.", "vi": "Lịch đặt đã xong không mở lại được; phép đo sai được sửa trên kết quả của nó."}},
+        {"states": ["cancelled"], "instead": {"en": "A cancelled booking cannot be restored; its test is back in the plan, and its tester or the head books it again.", "vi": "Lịch đặt đã huỷ không khôi phục được; chỉ tiêu của nó đã về kế hoạch, và thử nghiệm viên hoặc trưởng bộ phận đặt lại."}}
+      ],
+      "source": ["sol_laboratory/views/testing/machine_booking_views.xml", "sol_laboratory/models/testing/machine_booking_proposal.py:action_return_to_plan", "sol_laboratory/models/testing/machine_booking.py:action_cancel", "sol_laboratory/models/testing/machine_booking_move_request.py:action_take_back_move"],
+      "verified": false,
+      "operation": ""
+    },
+    {
       "id": "machine_booking.delete",
       "phrasings": {
         "en": [

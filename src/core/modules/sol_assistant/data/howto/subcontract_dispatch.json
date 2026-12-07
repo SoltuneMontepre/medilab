@@ -767,6 +767,30 @@
       "operation": ""
     },
     {
+      "id": "subcontract_dispatch.undo",
+      "phrasings": {
+        "en": ["undo that", "undo what I just did", "reverse that", "put the dispatch back as it was"],
+        "vi": ["hoàn tác", "hoàn tác việc vừa làm", "trả phiếu gửi thầu phụ về như cũ", "hoan tac", "hoan tac viec vua lam", "tra phieu gui thau phu ve nhu cu"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_audit_entry"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "A person who may edit dispatches, such as a head of department or the Lab Head",
+        "other": ""
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "There is no general undo: what reverses the last change depends on the dispatch's status.",
+      "by_state": [
+        {"states": ["draft", "sent"], "instead": {"en": "A dispatch with no result is cancelled by a person who may edit dispatches; its tests stay outsourced for another dispatch.", "vi": "Phiếu gửi chưa có kết quả được người có quyền sửa phiếu gửi huỷ; các chỉ tiêu của nó vẫn gửi thầu phụ, chờ phiếu gửi khác."}, "operation": "subcontract_dispatch.cancel", "target": {"kind": "button", "name": "action_cancel"}},
+        {"states": ["received"], "instead": {"en": "A received dispatch cannot be set back to sent on the screens.", "vi": "Phiếu gửi đã nhận không đưa về đã gửi được trên màn hình."}},
+        {"states": ["cancelled"], "instead": {"en": "A cancelled dispatch cannot be restored; its tests stay outsourced and a person who may create dispatches puts them on a new one.", "vi": "Phiếu gửi đã huỷ không khôi phục được; các chỉ tiêu vẫn gửi thầu phụ và người có quyền tạo phiếu gửi đưa chúng vào phiếu mới."}, "target": {"kind": "create"}}
+      ],
+      "source": ["sol_laboratory/views/sample_collection/subcontract_dispatch_views.xml", "sol_laboratory/models/sample_collection/subcontract_dispatch.py:action_cancel"],
+      "verified": false,
+      "operation": ""
+    },
+    {
       "id": "subcontract_dispatch.delete",
       "phrasings": {
         "en": [

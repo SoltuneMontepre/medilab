@@ -579,6 +579,31 @@
       "operation": ""
     },
     {
+      "id": "result.undo",
+      "phrasings": {
+        "en": ["undo that", "undo what I just did", "reverse that", "put the result back as it was"],
+        "vi": ["hoàn tác", "hoàn tác việc vừa làm", "trả kết quả về như cũ", "hoan tac", "hoan tac viec vua lam", "tra ket qua ve nhu cu"]
+      },
+      "target": {"kind": "history"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The person who sent the result, while nobody signed after them",
+        "other": ""
+      },
+      "roles": ["tester", "head-of-department"],
+      "result": "There is no general undo: what reverses the last change depends on the result's approval status.",
+      "by_state": [
+        {"states": ["none"], "instead": {"en": "A draft result has not been sent: its tester changes the value and sends it again.", "vi": "Kết quả nháp chưa được gửi: thử nghiệm viên sửa giá trị rồi gửi lại."}},
+        {"states": ["requested"], "instead": {"en": "A sent result is taken back with Retract by the person who sent it, while nobody has signed after them; it is a draft again and its testing task reopens.", "vi": "Kết quả đã gửi được người gửi rút lại bằng Rút lại khi chưa ai ký sau họ; kết quả thành bản nháp và nhiệm vụ thử nghiệm mở lại."}, "target": {"kind": "button", "name": "action_withdraw"}},
+        {"states": ["approved"], "instead": {"en": "An approved result cannot be retracted; it changes only by a change request.", "vi": "Kết quả đã duyệt không rút lại được; nó chỉ thay đổi bằng yêu cầu thay đổi."}, "operation": "result.request_change", "target": {"kind": "button", "name": "%(action_medilab_change_request_raise)d"}},
+        {"states": ["rejected"], "instead": {"en": "A rejection is not undone: the rejected result stays on record and its retest adds a new one.", "vi": "Việc từ chối không hoàn tác được: kết quả bị từ chối được lưu lại và lần thử lại thêm một kết quả mới."}, "target": {"kind": "button", "name": "action_retest"}}
+      ],
+      "source": ["sol_laboratory/views/testing/test_result_views.xml", "sol_laboratory/models/testing/test_result.py:action_withdraw", "sol_laboratory/models/testing/change_request.py:_raise"],
+      "verified": false,
+      "operation": ""
+    },
+    {
       "id": "result.delete",
       "phrasings": {
         "en": ["delete a test result", "delete the test result", "remove the test result", "cancel the test result"],

@@ -1526,6 +1526,29 @@
       "operation": ""
     },
     {
+      "id": "sample.undo",
+      "phrasings": {
+        "en": ["undo that", "undo what I just did", "reverse that", "put the sample back as it was"],
+        "vi": ["hoàn tác", "hoàn tác việc vừa làm", "trả mẫu về như cũ", "hoan tac", "hoan tac viec vua lam", "tra mau ve nhu cu"]
+      },
+      "target": {"kind": "history"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Sample delivery staff, or the head of a department that tests the sample",
+        "other": ""
+      },
+      "roles": ["sample-delivery-staff", "head-of-department", "lab-head"],
+      "result": "There is no general undo: what reverses the last change depends on the sample's status.",
+      "by_state": [
+        {"states": ["on_hold"], "instead": {"en": "A sample on hold is received with Receive More once more of it arrives, or a head of a department that tests it asks for it to be collected again.", "vi": "Mẫu tạm giữ được nhận bằng Nhận thêm mẫu khi có thêm mẫu, hoặc trưởng bộ phận thử nghiệm nó yêu cầu thu mẫu lại."}, "operation": "sample.receive_more", "target": {"kind": "button", "name": "action_receive_more_entered"}},
+        {"states": ["rejected", "disposed"], "instead": {"en": "A rejected or disposed sample cannot be undone on the screens.", "vi": "Mẫu đã bị từ chối hoặc đã huỷ bỏ không hoàn tác được trên màn hình."}}
+      ],
+      "source": ["sol_laboratory/views/sample_collection/sample_views.xml", "sol_laboratory/models/sample_collection/sample.py:action_receive", "sol_laboratory/models/sample_collection/sample.py:action_request_recollection"],
+      "verified": false,
+      "operation": ""
+    },
+    {
       "id": "sample.delete",
       "phrasings": {
         "en": [
