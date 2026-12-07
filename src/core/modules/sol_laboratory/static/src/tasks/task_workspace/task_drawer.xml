@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="sol_laboratory.TaskDrawer">
+        <div class="o_ml_tw_drawer_backdrop" t-on-click="() => this.props.onClose()"/>
+        <aside class="o_ml_tw_drawer" role="dialog" aria-labelledby="o_ml_tw_drawer_title">
+            <header class="o_ml_tw_drawer_head">
+                <div class="o_ml_tw_drawer_topbar">
+                    <div class="o_ml_tw_drawer_badges">
+                        <span t-if="this.detail and this.detail.taskCode" class="o_ml_tw_task_id" t-out="this.detail.taskCode"/>
+                        <span t-if="this.detail" class="o_ml_tw_category_tag" t-out="this.detail.category"/>
+                        <span t-if="this.detail" class="o_ml_tw_status_pill"
+                              t-att-class="'o_ml_tw_st_' + this.detail.status">
+                            <i class="oi" t-att-data-icon="this.detail.statusIcon" aria-hidden="true"/>
+                            <span t-out="this.detail.status_label"/>
+                        </span>
+                    </div>
+                    <div class="o_ml_tw_drawer_nav">
+                        <button type="button" class="o_ml_tw_icon_btn"
+                                data-tooltip="Previous task" aria-label="Previous task"
+                                t-att-disabled="!this.props.hasPrev"
+                                t-on-click="() => this.props.onNavigate(-1)">
+                            <i class="oi" data-icon="keyboard_arrow_up" aria-hidden="true"/>
+                        </button>
+                        <button type="button" class="o_ml_tw_icon_btn"
+                                data-tooltip="Next task" aria-label="Next task"
+                                t-att-disabled="!this.props.hasNext"
+                                t-on-click="() => this.props.onNavigate(1)">
+                            <i class="oi" data-icon="keyboard_arrow_down" aria-hidden="true"/>
+                        </button>
+                        <button t-if="this.detail" type="button" class="o_ml_tw_icon_btn"
+                                data-tooltip="Open full task form" aria-label="Open full task form"
+                                t-on-click="() => this.props.onOpenFullTask(this.detail.id)">
+                            <i class="oi" data-icon="open_in_new" aria-hidden="true"/>
+                        </button>
+                        <button type="button" class="o_ml_tw_icon_btn"
+                                data-tooltip="Close (Esc)" aria-label="Close"
+                                t-on-click="() => this.props.onClose()">
+                            <i class="oi" data-icon="close" aria-hidden="true"/>
+                        </button>
+                    </div>
+                </div>
+
+                <t t-if="this.detail">
+                    <div t-if="!this.state.editingTitle" class="o_ml_tw_drawer_title_row">
+                        <h2 id="o_ml_tw_drawer_title" class="o_ml_tw_drawer_title" t-out="this.detail.title"/>
+                        <button t-if="this.detail.actions.edit and !this.detail.document" type="button"
+                                class="o_ml_tw_icon_btn o_ml_tw_edit_inline_btn"
+                                data-tooltip="Rename task" aria-label="Rename task"
+                                t-on-click="() => this.startEditTitle()">
+                            <i class="oi" data-icon="edit" aria-hidden="true"/>
+                        </button>
+                    </div>
+                    <form t-else="" class="o_ml_tw_inline_title_form" t-on-submit.prevent="() => this.saveTitle()">
+                        <input type="text" class="form-control form-control-sm" required="1"
+                               t-att-value="this.state.titleDraft"
+                               t-on-input="(ev) => this.state.titleDraft = ev.target.value"/>
+                        <button type="submit" class="btn btn-success btn-sm" t-att-disabled="this.state.busyAction">Save</button>
+                        <button type="button" class="btn btn-secondary btn-sm"
+                                t-on-click="() => this.state.editingTitle = false">Cancel</button>
+                    </form>
+                </t>
+                <h2 t-else="" id="o_ml_tw_drawer_title" class="o_ml_tw_drawer_title text-muted">Task details</h2>
+            </header>
+
+            <t t-if="this.state.loading and !this.detail">
+                <div class="o_ml_tw_drawer_body">
+                    <div class="o_ml_tw_skeleton_stack" aria-hidden="true">
+                        <span class="o_ml_tw_skel o_ml_tw_skel_lg"/>
+                        <span class="o_ml_tw_skel o_ml_tw_skel_box"/>
+                        <span class="o_ml_tw_skel o_ml_tw_skel_md"/>
+                        <span class="o_ml_tw_skel o_ml_tw_skel_md"/>
+                        <span class="o_ml_tw_skel o_ml_tw_skel_box"/>
+                    </div>
+                </div>
+            </t>
+            <t t-elif="this.state.error">
+                <div class="o_ml_tw_drawer_body">
+                    <div class="o_ml_tw_alert o_ml_tw_alert_danger" role="alert">
+                        <i class="oi" data-icon="warning" aria-hidden="true"/>
+                        <span t-out="this.state.error"/>
+                    </div>
+                </div>
+            </t>
+            <t t-elif="this.detail">
+                <t t-set="d" t-value="this.detail"/>
+                <t t-set="act" t-value="d.actions"/>
+
+                <!-- Contextual action bar following MediLab header button order -->
+                <div t-if="act.claim or act.start or act.confirm_arrival or act.done or act.book_machine or act.trip_record or act.assign or act.assign_sample or act.fail_collection or act.cancel"
+                     class="o_ml_tw_drawer_actions">
+                    <button t-if="act.claim" type="button" class="btn btn-primary btn-sm"
+                            t-att-disabled="this.state.busyAction"
+                            t-on-click="() => this.triggerAction('claim')">
+                        <i class="oi" data-icon="pan_tool_alt" aria-hidden="true"/>
+                        <span>Claim</span>
+                    </button>
+                    <button t-if="act.start" type="button" class="btn btn-primary btn-sm"
+                            t-att-disabled="this.state.busyAction"
+                            t-on-click="() => this.triggerAction('start')">
+                        <i class="oi" data-icon="play_arrow" aria-hidden="true"/>
+                        <span t-out="act.start_label"/>
+                    </button>
+                    <button t-if="act.confirm_arrival" type="button" class="btn btn-success btn-sm"
+                            t-att-disabled="this.state.busyAction"
+                            t-on-click="() => this.triggerAction('confirm_arrival')">
+                        <i class="oi" data-icon="inventory_2" aria-hidden="true"/>
+                        <span>Samples Arrived</span>
+                    </button>
+                    <button t-if="act.done" type="button" class="btn btn-success btn-sm"
+                            t-att-disabled="this.state.busyAction"
+                            t-on-click="() => this.triggerAction('done')">
+                        <i class="oi" data-icon="check" aria-hidden="true"/>
+                        <span>Mark Done</span>
+                    </button>
+                    <button t-if="act.book_machine" type="button" class="btn btn-secondary btn-sm o_ml_tw_drawer_sec_btn"
+                            t-att-disabled="this.state.busyAction"
+                            t-on-click="() => this.triggerAction('book_machine')">
+                        <i class="oi" data-icon="event_available" aria-hidden="true"/>
+                        <span>Book Machine</span>
+                    </button>
+                    <button t-if="act.trip_record" type="button" class="btn btn-secondary btn-sm o_ml_tw_drawer_sec_btn"
+                            t-att-disabled="this.state.busyAction"
+                            t-on-click="() => this.triggerAction('trip_record')">
+                        <i class="oi" data-icon="assignment" aria-hidden="true"/>
+                        <span>Handover Record</span>
+                    </button>
+                    <button t-if="act.assign" type="button" class="btn btn-secondary btn-sm o_ml_tw_drawer_sec_btn"
+                            t-att-disabled="this.state.busyAction"
+                            t-on-click="() => this.triggerAction('assign')">
+                        <i class="oi" data-icon="person_add" aria-hidden="true"/>
+                        <span>Assign</span>
+                    </button>
+                    <button t-if="act.assign_sample" type="button" class="btn btn-secondary btn-sm o_ml_tw_drawer_sec_btn"
+                            t-att-disabled="this.state.busyAction"
+                            t-on-click="() => this.triggerAction('assign_sample')">
+                        <i class="oi" data-icon="science" aria-hidden="true"/>
+                        <span>Assign Sample</span>
+                    </button>
+                    <button t-if="act.fail_collection" type="button" class="btn btn-danger btn-sm ms-auto"
+                            t-att-disabled="this.state.busyAction"
+                            t-on-click="() => this.triggerAction('fail_collection')">
+                        <i class="oi" data-icon="warning" aria-hidden="true"/>
+                        <span>Collection Failed</span>
+                    </button>
+                    <button t-if="act.cancel and !this.state.confirmCancel" type="button"
+                            class="btn btn-danger btn-sm"
+                            t-att-class="{ 'ms-auto': !act.fail_collection }"
+                            t-att-disabled="this.state.busyAction"
+                            t-on-click="() => this.triggerAction('cancel')">
+                        <span>Cancel Task</span>
+                    </button>
+                </div>
+
+                <!-- Confirmation banner before cancelling a task -->
+                <div t-if="this.state.confirmCancel" class="o_ml_tw_confirm_bar" role="alert">
+                    <span>It will move to cancelled status and leave active queues.</span>
+                    <div class="o_ml_tw_confirm_btns">
+                        <button type="button" class="btn btn-danger btn-sm"
+                                t-att-disabled="this.state.busyAction"
+                                t-on-click="() => this.triggerAction('cancel')">Confirm Cancel</button>
+                        <button type="button" class="btn btn-secondary btn-sm"
+                                t-on-click="() => this.state.confirmCancel = false">Keep Open</button>
+                    </div>
+                </div>
+
+                <div class="o_ml_tw_drawer_body">
+                    <!-- Prominent Related Business Object Card -->
+                    <section t-if="d.document" class="o_ml_tw_doc_card" aria-label="Related record">
+                        <div class="o_ml_tw_doc_main">
+                            <span class="o_ml_tw_doc_icon">
+                                <i class="oi" t-att-data-icon="d.document.icon" aria-hidden="true"/>
+                            </span>
+                            <div class="o_ml_tw_doc_info">
+                                <span class="o_ml_tw_doc_type" t-out="d.document.model_label"/>
+                                <strong class="o_ml_tw_doc_code" t-out="d.document.identifier"/>
+                                <span t-if="d.document.display_name and d.document.display_name !== d.document.identifier"
+                                      class="o_ml_tw_doc_sub text-truncate" t-out="d.document.display_name"/>
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm o_ml_tw_doc_open_btn"
+                                    t-on-click="() => this.props.onOpenDocument(d)">
+                                <span>Open</span>
+                                <i class="oi" data-icon="north_east" aria-hidden="true"/>
+                            </button>
+                        </div>
+
+                        <div t-if="d.related_links.length or d.lab_files" class="o_ml_tw_doc_links">
+                            <t t-foreach="d.related_links" t-as="rel" t-key="rel.key">
+                                <button type="button" class="o_ml_tw_sub_ref"
+                                        t-on-click="() => this.props.onOpenAnyRecord(rel.model, rel.id)">
+                                    <span class="text-muted" t-out="rel.label + ':'"/>
+                                    <strong t-out="rel.value"/>
+                                    <i class="oi" data-icon="north_east" aria-hidden="true"/>
+                                </button>
+                            </t>
+                            <t t-if="d.lab_files">
+                                <button type="button" class="o_ml_tw_sub_ref"
+                                        t-on-click="() => this.triggerAction('open_lab_files')">
+                                    <i class="oi" data-icon="folder_open" aria-hidden="true"/>
+                                    <span>Files</span>
+                                    <span class="o_ml_tw_count_pill" t-out="d.lab_files.count"/>
+                                </button>
+                                <a class="o_ml_tw_sub_ref" href="/medilab/sync/connect">
+                                    <i class="oi" data-icon="open_in_new" aria-hidden="true"/>
+                                    <span>Medilab Sync</span>
+                                </a>
+                            </t>
+                        </div>
+                    </section>
+
+                    <!-- Reassignment or Cancellation Reason Callout -->
+                    <div t-if="d.reassign_reason" class="o_ml_tw_callout o_ml_tw_callout_info">
+                        <i class="oi" data-icon="swap_horiz" aria-hidden="true"/>
+                        <div>
+                            <strong>Reassignment reason</strong>
+                            <p t-out="d.reassign_reason"/>
+                        </div>
+                    </div>
+                    <div t-if="d.cancel_reason" class="o_ml_tw_callout o_ml_tw_callout_danger">
+                        <i class="oi" data-icon="info" aria-hidden="true"/>
+                        <div>
+                            <strong>Cancellation reason</strong>
+                            <p t-out="d.cancel_reason"/>
+                        </div>
+                    </div>
+
+                    <!-- Proposed Slot Contextual Banner -->
+                    <section t-if="d.proposed" class="o_ml_tw_proposed_card">
+                        <div class="o_ml_tw_proposed_head">
+                            <i class="oi" data-icon="calendar_today" aria-hidden="true"/>
+                            <strong>Proposed Plan Slot</strong>
+                            <span t-if="d.proposed.run_size > 1" class="o_ml_tw_meta_pill">
+                                <t t-out="d.proposed.run_size"/> samples in run
+                            </span>
+                        </div>
+                        <div class="o_ml_tw_proposed_details">
+                            <span t-if="d.proposed.machine"><strong t-out="d.proposed.machine"/> · </span>
+                            <span t-out="d.proposed.windowText"/>
+                        </div>
+                        <p t-if="d.proposed.prevText" class="o_ml_tw_proposed_moved">
+                            Moved from <t t-out="d.proposed.prevText"/>
+                        </p>
+                    </section>
+
+                    <!-- Assignment & Metadata Grid -->
+                    <section class="o_ml_tw_section" aria-label="Assignment and schedule">
+                        <dl class="o_ml_tw_meta_grid">
+                            <div class="o_ml_tw_meta_item">
+                                <dt>Assignee</dt>
+                                <dd>
+                                    <t t-if="d.assignee_name">
+                                        <div class="o_ml_tw_person_inline">
+                                            <div class="o_ml_tw_avatar o_ml_tw_avatar_sm" t-att-class="d.assigneeTone" t-out="d.assignee_initials"/>
+                                            <span t-out="d.assignee_name"/>
+                                        </div>
+                                        <small t-if="d.assigned_by_name and d.assigned_by_name !== d.assignee_name"
+                                               class="o_ml_tw_meta_sub">
+                                            by <t t-out="d.assigned_by_name"/>
+                                        </small>
+                                    </t>
+                                    <div t-else="" class="o_ml_tw_unassigned_pill">
+                                        <i class="oi" data-icon="person" aria-hidden="true"/>
+                                        <span>Unassigned</span>
+                                    </div>
+                                </dd>
+                            </div>
+
+                            <div class="o_ml_tw_meta_item">
+                                <dt>Department / Queue</dt>
+                                <dd t-out="d.department_name or d.queue_name or '—'"/>
+                            </div>
+
+                            <div t-if="d.status !== 'done' or d.dueInfo.full" class="o_ml_tw_meta_item">
+                                <dt>Deadline</dt>
+                                <dd>
+                                    <t t-if="d.dueInfo.text">
+                                        <span class="o_ml_tw_due_tag" t-att-class="'o_ml_tw_tone_' + d.dueInfo.tone"
+                                              t-out="d.dueInfo.text"/>
+                                        <small t-if="d.dueInfo.full !== d.dueInfo.text" class="o_ml_tw_meta_sub"
+                                               t-out="d.dueInfo.full"/>
+                                    </t>
+                                    <span t-else="" class="text-muted">No deadline</span>
+                                </dd>
+                            </div>
+
+                            <div t-if="d.doneText" class="o_ml_tw_meta_item">
+                                <dt>Completed</dt>
+                                <dd>
+                                    <span class="o_ml_tw_due_tag o_ml_tw_tone_success" t-out="d.doneText"/>
+                                </dd>
+                            </div>
+
+                            <div t-if="d.scheduleText" class="o_ml_tw_meta_item">
+                                <dt>Planned schedule</dt>
+                                <dd t-out="d.scheduleText"/>
+                            </div>
+
+                            <div t-if="d.booked_machine" class="o_ml_tw_meta_item">
+                                <dt>Equipment</dt>
+                                <dd t-out="d.booked_machine"/>
+                            </div>
+
+                            <div t-if="d.location" class="o_ml_tw_meta_item o_ml_tw_meta_span2">
+                                <dt>Location</dt>
+                                <dd>
+                                    <i class="oi me-1 text-muted" data-icon="location_on" aria-hidden="true"/>
+                                    <span t-out="d.location"/>
+                                </dd>
+                            </div>
+                        </dl>
+                    </section>
+
+                    <!-- Description Section -->
+                    <section t-if="d.note or act.edit" class="o_ml_tw_section">
+                        <div class="o_ml_tw_section_head">
+                            <h3>Description</h3>
+                            <button t-if="act.edit and !this.state.editingNote" type="button"
+                                    class="btn btn-link btn-sm p-0"
+                                    t-on-click="() => this.startEditNote()">
+                                <t t-if="d.note">Edit</t>
+                                <t t-else="">Add description</t>
+                            </button>
+                        </div>
+                        <t t-if="this.state.editingNote">
+                            <div class="o_ml_tw_note_editor">
+                                <textarea class="form-control form-control-sm" rows="3"
+                                          placeholder="Details or instructions for this task..."
+                                          t-on-input="(ev) => this.state.noteDraft = ev.target.value"
+                                          t-out="this.state.noteDraft"/>
+                                <div class="o_ml_tw_note_actions">
+                                    <button type="button" class="btn btn-success btn-sm"
+                                            t-att-disabled="this.state.busyAction"
+                                            t-on-click="() => this.saveNote()">Save</button>
+                                    <button type="button" class="btn btn-secondary btn-sm"
+                                            t-on-click="() => this.state.editingNote = false">Cancel</button>
+                                </div>
+                            </div>
+                        </t>
+                        <p t-elif="d.note" class="o_ml_tw_note_body" t-out="d.note"/>
+                        <p t-else="" class="o_ml_tw_note_empty">No additional description.</p>
+                    </section>
+
+                    <!-- Optional Contextual Section: Method Steps -->
+                    <section t-if="d.steps.length" class="o_ml_tw_section">
+                        <div class="o_ml_tw_section_head">
+                            <h3>Method steps <span class="o_ml_tw_count_pill" t-out="d.steps.length"/></h3>
+                        </div>
+                        <ol class="o_ml_tw_step_list list-unstyled mb-0">
+                            <li t-foreach="d.steps" t-as="step" t-key="step.id" class="o_ml_tw_step_row">
+                                <span class="o_ml_tw_step_num" t-out="step.sequence"/>
+                                <div class="o_ml_tw_step_content">
+                                    <span t-out="step.instruction"/>
+                                    <small t-if="step.location or step.note" class="o_ml_tw_step_meta">
+                                        <t t-if="step.location">
+                                            <i class="oi" data-icon="location_on" aria-hidden="true"/>
+                                            <span t-out="step.location"/>
+                                        </t>
+                                        <t t-if="step.location and step.note"> · </t>
+                                        <t t-if="step.note"><span t-out="step.note"/></t>
+                                    </small>
+                                </div>
+                                <span t-if="step.minutes" class="o_ml_tw_meta_pill">
+                                    <t t-out="step.minutes"/> min
+                                </span>
+                            </li>
+                        </ol>
+                    </section>
+
+                    <!-- Optional Contextual Section: Machine Bookings -->
+                    <section t-if="d.bookings.length" class="o_ml_tw_section">
+                        <div class="o_ml_tw_section_head">
+                            <h3>Bookings <span class="o_ml_tw_count_pill" t-out="d.bookings.length"/></h3>
+                        </div>
+                        <ul class="o_ml_tw_compact_list list-unstyled mb-0">
+                            <li t-foreach="d.bookings" t-as="bk" t-key="bk.id" class="o_ml_tw_compact_item">
+                                <div class="min-w-0">
+                                    <strong t-out="bk.machine or 'Manual slot'"/>
+                                    <small class="d-block text-muted">
+                                        <t t-out="bk.windowText"/>
+                                        <t t-if="bk.person"> · <t t-out="bk.person"/></t>
+                                    </small>
+                                </div>
+                                <span class="o_ml_tw_status_badge" t-att-class="'o_ml_tw_tone_' + bk.tone"
+                                      t-out="bk.status_label"/>
+                            </li>
+                        </ul>
+                    </section>
+
+                    <!-- Optional Contextual Section: Test Results -->
+                    <section t-if="d.results.length" class="o_ml_tw_section">
+                        <div class="o_ml_tw_section_head">
+                            <h3>Results <span class="o_ml_tw_count_pill" t-out="d.results.length"/></h3>
+                        </div>
+                        <ul class="o_ml_tw_compact_list list-unstyled mb-0">
+                            <li t-foreach="d.results" t-as="res" t-key="res.id"
+                                class="o_ml_tw_compact_item" t-att-class="{ 'opacity-50': res.is_replaced }">
+                                <div class="min-w-0">
+                                    <strong t-out="res.value_display or '—'"/>
+                                    <small class="d-block text-muted">
+                                        <t t-if="res.conclusion"><t t-out="res.conclusion"/> · </t>
+                                        <t t-out="res.enteredText"/>
+                                    </small>
+                                </div>
+                                <span class="o_ml_tw_status_badge" t-att-class="'o_ml_tw_tone_' + res.tone"
+                                      t-out="res.status_label"/>
+                            </li>
+                        </ul>
+                    </section>
+
+                    <!-- Activity History & Comment Composer -->
+                    <section class="o_ml_tw_section o_ml_tw_activity_section">
+                        <div class="o_ml_tw_section_head">
+                            <h3>Activity <span class="o_ml_tw_count_pill" t-out="d.activities.length"/></h3>
+                        </div>
+
+                        <form t-if="d.can_comment" class="o_ml_tw_composer"
+                              t-on-submit.prevent="() => this.submitComment()">
+                            <textarea class="form-control form-control-sm" rows="2"
+                                      placeholder="Write a note or update... (Ctrl+Enter to send)"
+                                      t-att-value="this.state.commentDraft"
+                                      t-on-input="(ev) => this.state.commentDraft = ev.target.value"
+                                      t-on-keydown="(ev) => this.onCommentKeydown(ev)"/>
+                            <div class="o_ml_tw_composer_foot">
+                                <button type="submit" class="btn btn-primary btn-sm"
+                                        t-att-disabled="!this.state.commentDraft.trim() or this.state.postingComment">
+                                    Post Note
+                                </button>
+                            </div>
+                        </form>
+
+                        <ul t-if="d.activities.length" class="o_ml_tw_timeline list-unstyled mb-0">
+                            <li t-foreach="d.activities" t-as="actItem" t-key="actItem.key"
+                                class="o_ml_tw_timeline_item"
+                                t-att-class="'o_ml_tw_tl_' + actItem.kind">
+                                <div class="o_ml_tw_avatar o_ml_tw_avatar_xs" t-att-class="actItem.avatarTone" t-out="actItem.initials"/>
+                                <div class="o_ml_tw_tl_content">
+                                    <div class="o_ml_tw_tl_head">
+                                        <strong t-out="actItem.author"/>
+                                        <span t-if="actItem.summary" class="o_ml_tw_tl_summary" t-out="actItem.summary"/>
+                                        <time class="o_ml_tw_tl_time" t-out="actItem.timeText"/>
+                                    </div>
+                                    <p t-if="actItem.body" class="o_ml_tw_tl_body" t-out="actItem.body"/>
+                                    <div t-if="actItem.changes.length" class="o_ml_tw_tl_changes">
+                                        <span t-foreach="actItem.changes" t-as="chg" t-key="chg_index"
+                                              class="o_ml_tw_change_chip" t-out="chg"/>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                        <p t-else="" class="o_ml_tw_note_empty">No activity recorded yet.</p>
+                    </section>
+                </div>
+            </t>
+        </aside>
+    </t>
+
+</templates>

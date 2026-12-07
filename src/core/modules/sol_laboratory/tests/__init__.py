@@ -366,6 +366,7 @@ from . import (
     test_task_reassigning,
     test_task_todo_list,
     test_task_types,
+    test_task_workspace,
     test_teams,
     test_test_report_assessment,
     test_test_report_delivery,

@@ -35,6 +35,10 @@ FOLDER_ADMINISTRATION_GROUP = "sol_laboratory.group_permission_laboratory_folder
 CUSTOMER_EDITOR_GROUP = "sol_laboratory.group_permission_customer_edit_all"
 # People who assign the tasks of every department also claim the testing tasks of every department.
 TASK_EDITOR_GROUP = "sol_laboratory.group_permission_task_edit_all"
+TASK_EDITOR_GROUPS = (
+    "sol_laboratory.group_permission_task_edit_all",
+    "sol_laboratory.group_permission_task_edit_any_department",
+)
 # People who edit the bookings of every department, the Lab Head, decide the moves testers ask for.
 BOOKING_EDITOR_ALL_GROUP = "sol_laboratory.group_permission_machine_booking_edit_all"
 SAMPLE_LABEL_REPORT = "sol_laboratory.action_report_sample_label"
@@ -49,5 +53,6 @@ DEPARTMENTS_MENU = "hr.menu_hr_department_kanban"
 SAMPLE_ACTION = "sol_laboratory.action_medilab_sample"
 SAMPLE_HANDOVER_ACTION = "sol_laboratory.action_medilab_sample_handover"
 SAMPLE_TEST_ACTION = "sol_laboratory.action_medilab_sample_test"
+TASK_REASSIGN_ACTION = "sol_laboratory.action_medilab_task_reassign"
 TEST_REQUEST_ACTION = "sol_laboratory.action_medilab_test_request"
 TEST_RESULT_ACTION = "sol_laboratory.action_medilab_test_result"
