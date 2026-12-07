@@ -1,6 +1,7 @@
 # Assistant questions
 
 - **Module.** Decided: the assistant is its own optional module, `sol_assistant`, built on top of the other modules and holding all of its code, its operations included.
+- **How it reaches MediLab.** Decided: through operations the Assistant module declares itself, not through an MCP server or Odoo's external API. Odoo 20 Community ships no MCP server, and one built on the external API would open every model and method.
 - **Model.** Decided: Claude Haiku 4.5 on Amazon Bedrock, with the model a setting.
 - **What is sent.** Decided: the model receives what the person reads, customer details included, through the global inference profile.
 - **Signing.** Decided: the assistant never signs; it opens the document's signing dialog for the person.

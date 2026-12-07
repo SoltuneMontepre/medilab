@@ -30,7 +30,7 @@ An operation is the only way the assistant reaches MediLab. The Assistant module
 | Rule | Description |
 | --- | --- |
 | As the person | A handler runs in the person's environment and never with full rights; only the model method it calls elevates, where the screen's call does too. A record the person may not read answers as not found. |
-| No open access | No operation takes a model name, a domain, a field list or a method name. An operation reads or changes one kind of document in one way. |
+| No open access | No operation takes a model name, a domain, a field list or a method name. An operation reads or changes one kind of document in one way. The model is given these operations as the tools of its call to Bedrock; the assistant uses neither Odoo's external API nor an MCP server, which would open every model and method the person's rights allow. |
 | What it returns | A handler returns the fields it names, never a record as it is, because a field hidden by a permission group is hidden only in views ([Field access](permissions.md#field-access)). It reuses the phone's serializers where they exist, so a tester never reads a sample's customer, and Sales reads the two feasibility answers and the reason group, never a machine, a tester or a time of day. |
 | Language | A handler runs in the person's language, so labels and refusals read as on the screen. |
 | Lists | A list returns at most 50 records with the count of all of them, so an answer says when it shows a part. |
