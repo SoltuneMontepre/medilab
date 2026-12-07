@@ -5167,3 +5167,103 @@ msgstr "Các chỉ tiêu của mẫu bị hủy và mẫu không có công việ
 #: code:addons/sol_assistant/static/src/assistant/history/history.js:0
 msgid "Show %s more"
 msgstr "Hiện thêm %s"
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Sign the result of %s in its signing dialog to approve it."
+msgstr "Ký kết quả %s trong hộp thoại ký để duyệt."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Finding the results waiting for your approval"
+msgstr "Đang tìm các kết quả chờ bạn duyệt"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Found the results waiting for your approval"
+msgstr "Đã tìm các kết quả chờ bạn duyệt"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Reading a result"
+msgstr "Đang đọc một kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Read a result"
+msgstr "Đã đọc một kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "The result of %s was approved."
+msgstr "Kết quả %s đã được duyệt."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Approving a result"
+msgstr "Đang duyệt một kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Approved a result"
+msgstr "Đã duyệt một kết quả"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "The result of %s does not wait for approval."
+msgstr "Kết quả %s không chờ duyệt."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "You may not approve the result of %s."
+msgstr "Bạn không được duyệt kết quả %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Entered by"
+msgstr "Người nhập"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
+msgid "Cancelling a sample test"
+msgstr "Đang hủy một chỉ tiêu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
+msgid "Cancelled a sample test"
+msgstr "Đã hủy một chỉ tiêu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
+msgid "Give a reason for cancelling the test."
+msgstr "Nhập lý do hủy chỉ tiêu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
+msgid "Only a waiting, assigned or testing sample test can be cancelled: %s"
+msgstr "Chỉ hủy được chỉ tiêu của mẫu đang chờ, đã phân công hoặc đang thử nghiệm: %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
+msgid "Only the Lab Head or the department testing %s can cancel it."
+msgstr "Chỉ Trưởng Phòng Thí Nghiệm hoặc phòng ban đang thử nghiệm %s mới hủy được chỉ tiêu này."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_test_cancel.py:0
+msgid "%s was cancelled."
+msgstr "Đã hủy %s."
