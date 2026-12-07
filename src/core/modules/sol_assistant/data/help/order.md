@@ -10,6 +10,6 @@ How it moves:
 4. **Confirmed**: once the customer pays the advance in full, or accepts on credit when allowed, Sales confirms it, which creates and confirms its test request with its samples and sample tests.
 5. **Completed** when its test report is issued; Sales is told and starts the report's delivery.
 
-An order can be **cancelled**: by Sales alone before its samples are collected, afterwards through a change request the Head of Sales approves. A customer asks for it with a cancellation request. Once confirmed, its content changes only through a revised quotation the customer accepts, and once completed only through a change request.
+An order can be **cancelled** by Sales before its samples are collected; a customer asks for it with a cancellation request. MediLab does not cancel an order once its samples are collected, and takes no change request on an order yet: Sales turns to the Head of Sales. Once confirmed, its content changes only through a revised quotation the customer accepts.
 
 Source: docs/functional/ecommerce_module/features/sales.md, docs/business/sales-order-and-customer-order.md

@@ -10,12 +10,12 @@ To decide:
 2. Accept or decline it and write a reply to the customer. The customer gets an email either way, and a declined request leaves the order unchanged with your reply shown on the order page.
 
 **What accepting does.**
-- A whole-order request cancels the order and its laboratory work. It is blocked once any testing is completed or results are released.
-- A request for the unfulfillable part (for example when the customer refuses a new expected return date) cancels only that part, keeping other work and completed results.
+- It cancels the whole order and its laboratory work. It is refused once the samples are collected, any testing is completed or results are released.
+- MediLab does not cancel part of an order yet, for example when the customer refuses a new expected return date: decline with a reply and turn to the Head of Sales.
 
-**Who decides.** Before the order's samples are collected, Sales decides alone. Once samples are collected, cancelling goes through a change request the Head of Sales approves.
+**Who decides.** Before the order's samples are collected, Sales decides alone. Once they are collected, MediLab cannot cancel the order and takes no change request on it yet: decline with a reply and turn to the Head of Sales.
 
-**Cancelling yourself.** You can cancel an order before its samples are collected, for example when the customer asks by phone; afterwards through a change request.
+**Cancelling yourself.** You can cancel an order before its samples are collected, for example when the customer asks by phone.
 
 **Blocked while a payment is pending.** A cancellation is refused while a payment of the order awaits the accountant.
 

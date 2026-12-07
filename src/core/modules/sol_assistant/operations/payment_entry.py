@@ -98,11 +98,7 @@ def record_summary(env, arguments):
     available=reviews_payments,
     records=lambda env, arguments, data: [env[MODEL_PAYMENT].browse(data["id"])],
     confirmation=lambda env, arguments, data: env._(
-        "Payment %(payment)s of %(amount)s from %(customer)s is %(status)s.",
-        payment=data["name"],
-        amount=data["amount"],
-        customer=data["customer"],
-        status=data["status"],
+        "The payment of %(payment)s is %(status)s.", payment=data["name"], status=data["status"]
     ),
 )
 def create_payment(env, arguments):

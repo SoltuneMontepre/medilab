@@ -1,8 +1,10 @@
-"""What a record's chip adds to its code and status: the tone of its status, by what the status means as the list
-views colour it, and one short fact that tells two records apart in a choice, from what the person may see."""
+"""What a record's chip adds to its code and status: its name when it has no code of its own, the tone of its status,
+by what the status means as the list views colour it, and one short fact that tells two records apart in a choice, from
+what the person may see."""
 
 from odoo import fields
 from odoo.exceptions import AccessError
+from odoo.tools.misc import format_amount, format_date
 
 from odoo.addons.sol_assistant.constants.records import STATUS_FIELDS
 from odoo.addons.sol_assistant.services.confirmations import spoken_time
@@ -27,8 +29,11 @@ TONE_SUCCESS = "success"
 TONE_DANGER = "danger"
 TONE_MUTED = "muted"
 
-# E-commerce's order, named by its model since the assistant does not depend on E-commerce.
+# E-commerce's documents, named by their model since the assistant does not depend on E-commerce.
 MODEL_SALE_ORDER = "sale.order"
+MODEL_PAYMENT = "account.payment"
+MODEL_CANCELLATION_REQUEST = "medilab.cancellation.request"
+MODEL_PRIORITY_REVIEW = "medilab.priority.review"
 
 # What a status means whatever its document type, for the types that have no table of their own.
 STATUS_TONES = {
@@ -76,7 +81,7 @@ MODEL_TONES = {
     MODEL_PLAN_REVISION: {"cancelled": TONE_MUTED},
     MODEL_MACHINE: {"in_use": TONE_SUCCESS, "maintenance": TONE_WARNING, "under_repair": TONE_WARNING},
     MODEL_SALE_ORDER: {"sent": TONE_INFO, "sale": TONE_SUCCESS},
-    "medilab.priority.review": {"cancelled": TONE_MUTED},
+    MODEL_PRIORITY_REVIEW: {"cancelled": TONE_MUTED},
     "medilab.subcontract.dispatch": {"draft": TONE_WARNING, "sent": TONE_INFO},
     "medilab.handover.record": {"draft": TONE_WARNING},
 }
@@ -123,10 +128,48 @@ def detail_of(env, record):
     if record._name == MODEL_MACHINE_BOOKING:
         return record.starts_at and spoken_time(env, record.starts_at)
     if record._name == MODEL_SALE_ORDER:
-        return record.partner_id.display_name
+        return record.customer_id.name or record.partner_id.name
     if record._name in (MODEL_TEST_REQUEST, MODEL_TEST_REPORT):
         return record.committed_date and env._("return %s", fields.Date.to_string(record.committed_date))
     return ""
+
+
+def payment_name(env, payment):
+    """A payment as people name it, since it has no code: its amount, its customer and the day it was received, with
+    its order's number where the person may read the order.
+
+    payment_name(env, payment)  # "100,000 ₫ from Công ty TNHH Nước Uống Sạch on 12/05/2026, order S00036"
+    """
+    order = (payment.payment_request_id.order_id or payment.invoice_ids.order_id[:1])._filtered_access("read")
+    moment = payment.received_at or payment.create_date
+    values = {
+        "amount": format_amount(env, payment.amount, payment.currency_id),
+        "customer": order.customer_id.name or payment.partner_id.commercial_partner_id.name or "",
+        "day": format_date(env, fields.Datetime.context_timestamp(payment, moment).date()) if moment else "",
+    }
+    if order:
+        return env._("%(amount)s from %(customer)s on %(day)s, order %(order)s", order=order.name, **values)
+    return env._("%(amount)s from %(customer)s on %(day)s", **values)
+
+
+def name_of(env, record):
+    """The name of a record that has no code of its own and whose own name would be another document's."""
+    if record._name == MODEL_PAYMENT:
+        return payment_name(env, record)
+    if record._name == MODEL_CANCELLATION_REQUEST:
+        return env._("Cancellation request of order %s", record.order_id.name)
+    if record._name == MODEL_PRIORITY_REVIEW:
+        return env._("Priority review of order %s", record.order_name)
+    return record.display_name
+
+
+def chip_name(env, record):
+    """The name a chip shows and an answer gives a record, read as the person; empty when they may not read it."""
+    record = record.with_env(env)
+    try:
+        return name_of(env, record) or ""
+    except (AccessError, AttributeError, KeyError):
+        return ""
 
 
 def detail(env, record):

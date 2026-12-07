@@ -133,7 +133,7 @@ def approve_summary(env, arguments):
     return fields_summary(
         order,
         [
-            change(env._("Customer"), "", order.customer_id.display_name or ""),
+            change(env._("Customer"), "", order.customer_id.name or ""),
             change(env._("Discount"), "", f"{discount:.2f}%"),
             change(env._("Total"), "", money(order, total)),
             change(env._("Salesperson"), "", order.user_id.name or ""),

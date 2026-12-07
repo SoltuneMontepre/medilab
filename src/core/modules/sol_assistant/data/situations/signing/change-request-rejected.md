@@ -2,7 +2,7 @@
 Keywords: change request rejected, correction rejected, rejected change, rejection reason, signed document unchanged, raise another change request, yêu cầu thay đổi, chuỗi phê duyệt, yeu cau thay doi, chuoi phe duyet
 
 ## When this applies
-The approval chain of a change request rejects it with a reason. The request was raised on a document whose process is completed: a result, a report, a quotation or an order.
+The approval chain of a change request rejects it with a reason. The request was raised on a document whose process is completed: a result or a report.
 
 ## What MediLab does by itself
 - The signed document stays as it is, the reason is kept on the request and its status is rejected.
@@ -18,6 +18,6 @@ The approval chain of a change request rejects it with a reason. The request was
 - A change request without what to change or why is refused.
 
 ## Who decides
-The change-request chain of the document's type, for example the head of department for a test result, the Lab Head for a test report and the Head of Sales for a quotation.
+The change-request chain of the document's type, for example the head of department for a test result and the Lab Head for a test report.
 
 Source: docs/functional/shared.md §SH-07; docs/functional/business-flows.md §SF-03-E1; docs/functional/laboratory_module/overview.md §Reports and change requests; docs/specs/test-reports.md §Changes, locks and issuance

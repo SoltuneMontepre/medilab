@@ -35,6 +35,7 @@ from odoo.addons.sol_assistant.services.operations import (
     find_readable,
     installed,
 )
+from odoo.addons.sol_assistant.services.parts.chips import payment_name
 from odoo.addons.sol_assistant.services.records import listed
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary, selection_label
 
@@ -78,8 +79,9 @@ def payment_row(payment):
     order = payment_order(payment)
     return {
         "id": payment.id,
-        "name": payment.name or "",
-        "customer": order.customer_id.display_name or payment.partner_id.display_name or "",
+        "name": payment_name(payment.env, payment),
+        "number": payment.name if payment.state != "draft" and payment.name not in (False, "/") else "",
+        "customer": order.customer_id.name or payment.partner_id.commercial_partner_id.name or "",
         "amount": money(payment, payment.amount),
         "method": label(payment, "method"),
         "received": day(payment, payment.received_at),
@@ -117,7 +119,7 @@ def invoice_row(invoice):
         "id": invoice.id,
         "name": invoice.name or "",
         "kind": label(invoice, "invoice_kind"),
-        "customer": invoice.partner_id.display_name or "",
+        "customer": invoice.order_id.customer_id.name or invoice.partner_id.commercial_partner_id.name or "",
         "order": invoice.order_id.name or "",
         "status": label(invoice, "state"),
         "payment_status": label(invoice, "payment_state"),
@@ -131,7 +133,8 @@ def invoice_row(invoice):
 @assistant_operation(
     "payment.list",
     "List customers' cash, transfer and online payments: those waiting for the accountant's confirmation or all, "
-    "optionally of one order and received in a period or between two dates. The oldest waiting payment comes first. "
+    "optionally of one order and received in a period or between two dates, each named by its amount, customer and "
+    "day, never by its id. The oldest waiting payment comes first. "
     "Returns at most 50 payments with the count of all.",
     {
         "type": "object",
@@ -168,8 +171,9 @@ def list_payments(env, arguments):
 
 @assistant_operation(
     "payment.read",
-    "Read one payment by its id: amount, method, the day it was received, its order, payment request and invoices, "
-    "and who confirmed or rejected it and why.",
+    "Read one payment by its id, from payment.list: amount, method, the day it was received, its order, payment "
+    "request and invoices, and who confirmed or rejected it and why. A payment has no code: name it to the person by "
+    "its name, never by its id.",
     PAYMENT_ARGUMENTS,
     TIER_READ,
     category="quotations-invoices",
@@ -184,8 +188,8 @@ def read_payment(env, arguments):
 
 @assistant_operation(
     "invoice.read",
-    "Read an invoice by its id, or the invoices of an order: kind, status, total, what is still owed, due date and "
-    "whether it is overdue.",
+    "Read the invoices of one order, or one invoice by its id: kind, status, total, what is still owed, due date and "
+    "whether it is overdue. Invoices across orders are listed with invoice.list.",
     {
         "type": "object",
         "properties": {"invoice_id": {"type": "integer"}, "order_id": {"type": "integer"}},
@@ -229,12 +233,7 @@ def status_summary(env, arguments, after):
 def reviewed(env, data):
     """The payment a review changed, read back as the person, for its confirmation."""
     payment = env[MODEL_PAYMENT].browse(data["id"])
-    return {
-        "payment": payment.name or "",
-        "amount": money(payment, payment.amount),
-        "customer": data["customer"],
-        "status": label(payment, "state"),
-    }
+    return {"payment": payment_name(env, payment), "status": label(payment, "state")}
 
 
 @assistant_operation(
@@ -250,9 +249,7 @@ def reviewed(env, data):
     done_label=_lt("Confirmed a payment"),
     available=reviews_payments,
     records=lambda env, arguments, data: [env[MODEL_PAYMENT].browse(data["id"])],
-    confirmation=lambda env, arguments, data: env._(
-        "Payment %(payment)s of %(amount)s from %(customer)s is %(status)s.", **reviewed(env, data)
-    ),
+    confirmation=lambda env, arguments, data: env._("The payment of %(payment)s is %(status)s.", **reviewed(env, data)),
 )
 def confirm_payment(env, arguments):
     payment = payment_of(env, arguments)
@@ -297,7 +294,7 @@ def reason_given(env, arguments):
     available=reviews_payments,
     records=lambda env, arguments, data: [env[MODEL_PAYMENT].browse(data["id"])],
     confirmation=lambda env, arguments, data: env._(
-        "Payment %(payment)s of %(amount)s from %(customer)s is %(status)s; the reason was sent.", **reviewed(env, data)
+        "The payment of %(payment)s is %(status)s; the reason was sent.", **reviewed(env, data)
     ),
 )
 def reject_payment(env, arguments):

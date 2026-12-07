@@ -1,10 +1,10 @@
 # What is a change request?
 Keywords: change request, correction, new version, version, change a signed document, completed document, issued report, requested, approved, rejected, applied, yêu cầu thay đổi, yêu cầu sửa, phiên bản, sửa chứng từ đã ký
-A change request is how you change a document whose process is completed, such as a completed result or order or an issued report. Such a document cannot be reopened and no signature on it can be withdrawn. Change requests apply to results, reports, quotations and orders.
+A change request is how you change a document whose process is completed, such as a completed result or an issued report. Such a document cannot be reopened and no signature on it can be withdrawn. Change requests apply to results and reports; MediLab takes none on a quotation or an order yet: Sales turns to the Head of Sales.
 
 **Who raises one.** A person allowed to edit that document type, or to deliver reports for a report, raises a change request with the proposed changes and the reason.
 
-**How it is decided.** The change request follows an approval chain defined per document type, for example the Head of Sales for a quotation, the Head of Department for a test result and the Lab Head for a test report.
+**How it is decided.** The change request follows an approval chain defined per document type, for example the Head of Department for a test result and the Lab Head for a test report.
 
 **Statuses.** Anyone concerned can follow its status: requested, approved, rejected, applied. The requester sees the status at every step.
 

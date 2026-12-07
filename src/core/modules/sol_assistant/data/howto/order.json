@@ -805,7 +805,7 @@
         ],
         "permission": "edit",
         "who": "The order's salesperson, or whoever may edit the order.",
-        "other": "Refused once samples are collected (a change request the Head of Sales approves is needed) or testing is completed; the button still shows then."
+        "other": "Refused once samples are collected or testing is completed, and MediLab takes no change request on an order yet; the button still shows then."
       },
       "roles": [
         "sales"

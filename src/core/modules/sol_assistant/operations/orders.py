@@ -32,6 +32,7 @@ from odoo.addons.sol_assistant.services.operations import (
     find_readable,
     installed,
 )
+from odoo.addons.sol_assistant.services.parts.chips import chip_name
 from odoo.addons.sol_assistant.services.records import listed
 from odoo.addons.sol_assistant.services.summaries import selection_label
 from odoo.addons.sol_laboratory.constants.models import MODEL_CUSTOMER, MODEL_SAMPLE_TYPE
@@ -69,12 +70,17 @@ def customer_partner(env, customer_id):
     return customer.partner_id
 
 
+def customer_name(order):
+    """The order's customer's name as stored, once."""
+    return order.customer_id.name or order.partner_id.name or ""
+
+
 def order_row(order):
     """An order as its list shows it."""
     return {
         "id": order.id,
         "name": order.name,
-        "customer": order.customer_id.display_name or order.partner_id.display_name or "",
+        "customer": customer_name(order),
         "status": label(order, "order_status"),
         "quotation": label(order, "quotation_follow_up"),
         "salesperson": order.user_id.name or "",
@@ -147,7 +153,7 @@ def order_detail(order):
     quotation = order._latest_quotation()
     return {
         **order_row(order),
-        "contact": order.partner_id.display_name or "",
+        "contact": order.partner_id.name or "",
         "lines": [line_row(line) for line in order._catalog_lines()],
         "quotation_discounts": [
             {"item": line.name, "subtotal": money(order, line.price_subtotal)} for line in order._discount_lines()
@@ -219,14 +225,24 @@ UNCLAIMED = Domain("order_status", "=", "submitted") & Domain("user_id", "=", Fa
 @assistant_operation(
     "order.list",
     "List orders: the unclaimed queue, the person's own or all they may read, optionally by status, by where the "
-    "quotation stands, by customer (find it with record.find first), and created or confirmed in a period or between "
-    "two dates. Unclaimed portal orders come first. Returns at most 50 orders with the count of all.",
+    "quotation stands, unpaid, by customer (find it with record.find first), and created or confirmed in a period or "
+    "between two dates. Unclaimed portal orders come first. Returns at most 50 orders with the count of all.",
     {
         "type": "object",
         "properties": {
             "list": {"type": "string", "enum": ["queue", "mine", "all"]},
             "status": {"type": "string", "enum": list(ORDER_STATUSES)},
-            "quotation": {"type": "string", "enum": list(QUOTATION_FOLLOW_UPS)},
+            "quotation": {
+                "type": "string",
+                "enum": list(QUOTATION_FOLLOW_UPS),
+                "description": "Where the latest quotation stands; unpaid: sent and waiting for the customer to "
+                "accept it by paying the advance",
+            },
+            "unpaid": {
+                "type": "boolean",
+                "description": "Only orders whose advance or balance is not verified in full; each row then gives "
+                "that payment request: what it asks, what is confirmed, waits for the accountant or is still owed",
+            },
             "customer_id": {"type": "integer", "description": "The customer's id, from record.find of a customer"},
             "by": {"type": "string", "enum": list(PERIOD_DATES), "description": "The date a period applies to"},
             "period": {"type": "string", "enum": list(PERIODS)},
@@ -255,6 +271,8 @@ def list_orders(env, arguments):
         domain &= Domain("order_status", "=", arguments["status"])
     if arguments.get("quotation"):
         domain &= Domain("quotation_follow_up", "=", arguments["quotation"])
+    if arguments.get("unpaid"):
+        domain &= Domain("payment_request_id.state", "=", "open") & Domain("order_status", "!=", "cancelled")
     if arguments.get("customer_id"):
         domain &= Domain("customer_id", "=", customer_partner(env, arguments["customer_id"]).id)
     domain &= period_domain(env, PERIOD_DATES[arguments.get("by", "created")], arguments)
@@ -267,19 +285,27 @@ def list_orders(env, arguments):
         limit=LIST_LIMIT,
     )
     found = (unclaimed[offset:] | others)[:LIST_LIMIT]
-    return {"count": orders.search_count(domain), "orders": [order_row(order) for order in found]}
+    if arguments.get("unpaid"):
+        rows = [{**order_row(order), "payment_request": payment_row(order)} for order in found]
+    else:
+        rows = [order_row(order) for order in found]
+    return {"count": orders.search_count(domain), "orders": rows}
 
 
 @assistant_operation(
     "order.read",
-    "Read one order by its id: its lines with prices, expected samples, the way of testing of each parameter with the "
-    "ways it can be chosen from and why its default way is unavailable, dates, status, latest quotation and why the "
-    "customer declined it, whether its quotation needs approval and why the approval was declined, the laboratory's two "
-    "answers (can it be performed, in time) with their reason, the priority request and what is paid or still owed.",
+    "Read one order by its id or by its number, such as S00036, in one call; record.find is not needed first for an "
+    "exact order number. It answers the order itself: its lines with prices, expected samples, the way of testing of "
+    "each parameter with the ways it can be chosen from and why its default way is unavailable, dates, status, every "
+    "quotation sent for it and why the customer declined it, whether its quotation needs approval and why the approval "
+    "was declined, the laboratory's two answers (can it be performed, in time) with their reason, the priority request "
+    "and what is paid or still owed.",
     {
         "type": "object",
-        "properties": {"order_id": {"type": "integer"}},
-        "required": ["order_id"],
+        "properties": {
+            "order_id": {"type": "integer"},
+            "number": {"type": "string", "description": "The order's number as the person wrote it, such as S00036"},
+        },
         "additionalProperties": False,
     },
     TIER_READ,
@@ -290,7 +316,17 @@ def list_orders(env, arguments):
     records=lambda env, arguments, data: [env[MODEL_ORDER].browse(data["id"])],
 )
 def read_order(env, arguments):
-    return order_detail(order_of(env, arguments))
+    if arguments.get("order_id"):
+        order = order_of(env, arguments)
+    elif (arguments.get("number") or "").strip():
+        number = arguments["number"].strip()
+        order = env[MODEL_ORDER].search([("name", "=ilike", number)], limit=1)
+        if not order:
+            raise OperationRefused(env._("No order %s was found.", number))
+    else:
+        raise OperationRefused(env._("Name the order."))
+    quotations = order.quotation_ids._filtered_access("read").sorted("revision", reverse=True)
+    return {**order_detail(order), "quotations": [quotation_row(quotation) for quotation in quotations]}
 
 
 def quotation_row(quotation):
@@ -300,7 +336,7 @@ def quotation_row(quotation):
         "code": quotation.code,
         "order": order.name,
         "order_id": order.id,
-        "customer": order.customer_id.display_name or "",
+        "customer": customer_name(order),
         "revision": quotation.revision,
         "status": label(quotation, "status"),
         "sent": day(quotation, quotation.sent_at),
@@ -400,6 +436,8 @@ def waiting(records, rows):
 def request_row(request):
     return {
         "id": request.id,
+        "name": chip_name(request.env, request),
+        "reason": request.reason or "",
         "order": request.order_id.name,
         "order_id": request.order_id.id,
         "status": label(request, "status"),
@@ -410,7 +448,8 @@ def request_row(request):
 @assistant_operation(
     "order.waiting",
     "What waits for the person in Sales: unclaimed orders to claim, their orders whose quotation is to send or "
-    "waits for approval, whose priority request is to decide, whose quotation waits for the customer, that are to "
+    "waits for approval, whose priority request is to decide, whose sent quotation waits for the customer to accept "
+    "it by paying the advance (or was declined, or expired), that are to "
     "confirm or whose sample collection is to start, and the cancellation and support requests waiting.",
     {"type": "object", "properties": {}, "additionalProperties": False},
     TIER_READ,
@@ -418,11 +457,14 @@ def request_row(request):
     label=_lt("Reading what waits for you"),
     done_label=_lt("Read what waits for you"),
     available=works_with_orders,
-    records=lambda env, arguments, data: [
-        listed(env, MODEL_ORDER, part["first"])
-        for name, part in data.items()
-        if name not in ("cancellation_requests", "support_requests")
-    ],
+    records=lambda env, arguments, data: (
+        [
+            listed(env, MODEL_ORDER, part["first"])
+            for name, part in data.items()
+            if name not in ("cancellation_requests", "support_requests")
+        ]
+        + [listed(env, MODEL_CANCELLATION_REQUEST, data["cancellation_requests"]["first"])]
+    ),
 )
 def sales_waiting(env, arguments):
     orders = env[MODEL_ORDER]

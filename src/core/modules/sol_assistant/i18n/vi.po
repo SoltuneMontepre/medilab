@@ -855,6 +855,8 @@ msgstr "Đang bắt đầu nhiệm vụ"
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_changes.py:0 model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__state
 #: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_search
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
 msgid "Status"
 msgstr "Trạng thái"
 
@@ -2048,20 +2050,8 @@ msgstr "Đã ghi nhận khoản thanh toán"
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/payments.py:0
-msgid "Payment %(payment)s of %(amount)s from %(customer)s is %(status)s."
-msgstr "Khoản thanh toán %(payment)s %(amount)s của %(customer)s ở trạng thái %(status)s."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/payments.py:0
 msgid "A rejected payment needs a reason."
 msgstr "Khoản thanh toán bị từ chối cần có lý do."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/payments.py:0
-msgid "Payment %(payment)s of %(amount)s from %(customer)s is %(status)s; the reason was sent."
-msgstr "Khoản thanh toán %(payment)s %(amount)s của %(customer)s ở trạng thái %(status)s; lý do đã được gửi đi."
 
 #. module: sol_assistant
 #. odoo-python
@@ -3280,6 +3270,7 @@ msgstr "Lịch đặt được dời"
 #. odoo-python
 #: code:addons/sol_assistant/operations/planning_changes.py:0
 #: code:addons/sol_assistant/operations/planning_test_changes.py:0
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
 msgid "Internal due date"
 msgstr "Hạn nội bộ"
 
@@ -4050,6 +4041,7 @@ msgstr "Không thể hủy đơn hàng %s."
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_checks.py:0
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
 msgid "Order %s is locked; it is unlocked before it is cancelled."
 msgstr "Đơn hàng %s đang bị khóa; hãy mở khóa trước khi hủy."
 
@@ -7551,3 +7543,250 @@ msgstr "Quyết định yêu cầu thay đổi %s"
 #: code:addons/sol_assistant/services/document_reads.py:0
 msgid "You may not filter by %s."
 msgstr "Bạn không được lọc theo %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/chips.py:0
+msgid "%(amount)s from %(customer)s on %(day)s"
+msgstr "%(amount)s của %(customer)s ngày %(day)s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/chips.py:0
+msgid "%(amount)s from %(customer)s on %(day)s, order %(order)s"
+msgstr "%(amount)s của %(customer)s ngày %(day)s, đơn hàng %(order)s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/chips.py:0
+msgid "Cancellation request of order %s"
+msgstr "Yêu cầu hủy đơn hàng %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/chips.py:0
+msgid "Priority review of order %s"
+msgstr "Xét duyệt ưu tiên của đơn hàng %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "%(machine)s, %(start)s"
+msgstr "%(machine)s, %(start)s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "%s other tests move past their internal due date."
+msgstr "%s phép thử khác bị dời quá hạn nội bộ."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "Accepted a cancellation request"
+msgstr "Đã chấp nhận yêu cầu hủy"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "Accepting a cancellation request"
+msgstr "Đang chấp nhận yêu cầu hủy"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "Accepting cancels the order and its laboratory work. A paid advance is not returned."
+msgstr "Chấp nhận sẽ hủy đơn hàng và công việc của phòng thí nghiệm. Khoản tạm ứng đã trả không được hoàn lại."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "Approving a priority review"
+msgstr "Đang phê duyệt xét duyệt ưu tiên"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "Ask the person what to reply to the customer; never write the reply."
+msgstr "Hãy hỏi người dùng nội dung phản hồi khách hàng; không tự viết phản hồi."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "Ask the person what to tell Sales; never write the note."
+msgstr "Hãy hỏi người dùng nội dung ghi chú cho Kinh doanh; không tự viết ghi chú."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_setup_requests.py:0
+msgid "Asked for the setup of an order's tests"
+msgstr "Đã yêu cầu thiết lập các phép thử của đơn hàng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_setup_requests.py:0
+msgid "Asking for the setup of an order's tests"
+msgstr "Đang yêu cầu thiết lập các phép thử của đơn hàng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "Decided a priority review"
+msgstr "Đã quyết định xét duyệt ưu tiên"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "Declined a cancellation request"
+msgstr "Đã từ chối yêu cầu hủy"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "Declining a cancellation request"
+msgstr "Đang từ chối yêu cầu hủy"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "Impact"
+msgstr "Ảnh hưởng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "MediLab does not cancel an order once its samples are collected: decline with a reply, and turn to the Head of Sales."
+msgstr "MediLab chưa hủy được đơn hàng khi mẫu đã được thu: hãy từ chối kèm phản hồi và liên hệ Trưởng phòng Kinh doanh."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/orders.py:0
+msgid "Name the order."
+msgstr "Hãy nêu đơn hàng."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/orders.py:0
+msgid "No order %s was found."
+msgstr "Không tìm thấy đơn hàng %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "Note to Sales"
+msgstr "Ghi chú cho Kinh doanh"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "Nothing was approved: the schedule changed since the review of order %s was asked for. Check its new changes."
+msgstr "Chưa phê duyệt gì: lịch đã thay đổi kể từ khi yêu cầu xét duyệt đơn hàng %s. Hãy xem các thay đổi mới."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_setup_requests.py:0
+msgid "Order %(order)s: %(waiting)s"
+msgstr "Đơn hàng %(order)s: %(waiting)s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "Order %s"
+msgstr "Đơn hàng %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_setup_requests.py:0
+msgid "Order %s has nothing to ask the departments: its ways are set up, or what it lacks is not theirs to set."
+msgstr "Đơn hàng %s không có gì cần hỏi các bộ phận: các cách thử đã được thiết lập, hoặc phần còn thiếu không do bộ phận thiết lập."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "Read a cancellation request"
+msgstr "Đã đọc yêu cầu hủy"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "Reading a cancellation request"
+msgstr "Đang đọc yêu cầu hủy"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "Refused a priority review"
+msgstr "Đã từ chối xét duyệt ưu tiên"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "Refusing a priority review"
+msgstr "Đang từ chối xét duyệt ưu tiên"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "Reply to the customer"
+msgstr "Phản hồi cho khách hàng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_setup_requests.py:0
+msgid "Setup asked of"
+msgstr "Đã yêu cầu thiết lập với"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "The cancellation request of order %(order)s is accepted; the order is %(status)s and the customer is e-mailed."
+msgstr "Đã chấp nhận yêu cầu hủy đơn hàng %(order)s; đơn hàng ở trạng thái %(status)s và khách hàng đã được gửi e-mail."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "The cancellation request of order %s is already decided."
+msgstr "Yêu cầu hủy đơn hàng %s đã được quyết định."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "The cancellation request of order %s is declined, and the customer is e-mailed the reply."
+msgstr "Đã từ chối yêu cầu hủy đơn hàng %s, và khách hàng đã được gửi e-mail phản hồi."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "The card shows the first %s changes of the review."
+msgstr "Thẻ hiển thị %s thay đổi đầu tiên của xét duyệt."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/payments.py:0
+#: code:addons/sol_assistant/operations/payment_entry.py:0
+msgid "The payment of %(payment)s is %(status)s."
+msgstr "Khoản thanh toán %(payment)s ở trạng thái %(status)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/payments.py:0
+msgid "The payment of %(payment)s is %(status)s; the reason was sent."
+msgstr "Khoản thanh toán %(payment)s ở trạng thái %(status)s; lý do đã được gửi đi."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "The priority review of order %s does not wait for your decision."
+msgstr "Xét duyệt ưu tiên của đơn hàng %s không chờ bạn quyết định."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "The priority review of order %s is approved; Sales accepts or declines the priority request."
+msgstr "Đã phê duyệt xét duyệt ưu tiên của đơn hàng %s; Kinh doanh sẽ chấp nhận hoặc từ chối yêu cầu ưu tiên."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "The priority review of order %s is refused; Sales has your note."
+msgstr "Đã từ chối xét duyệt ưu tiên của đơn hàng %s; Kinh doanh đã nhận ghi chú của bạn."

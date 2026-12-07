@@ -936,6 +936,20 @@
         "extend",
         "way of testing",
         "pipeline",
+        "requested date",
+        "expected return date",
+        "internal due date",
+        "quotation acceptance",
+        "ngày khách yêu cầu",
+        "ngay khach yeu cau",
+        "ngày trả kết quả dự kiến",
+        "ngay tra ket qua du kien",
+        "hạn nội bộ",
+        "han noi bo",
+        "yêu cầu ưu tiên",
+        "yeu cau uu tien",
+        "phụ phí ưu tiên",
+        "phu phi uu tien",
         "Sales",
         "Head of Sales",
         "đơn hàng",
@@ -980,7 +994,7 @@
         "head of sales",
         "customer"
       ],
-      "tokens": 779
+      "tokens": 910
     },
     {
       "id": "invoices-and-payments",
@@ -1125,7 +1139,7 @@
         "head of sales",
         "customer"
       ],
-      "tokens": 473
+      "tokens": 478
     },
     {
       "id": "role-tester",

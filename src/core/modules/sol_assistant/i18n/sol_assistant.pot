@@ -857,6 +857,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_changes.py:0 model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__state
 #: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_search
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
 msgid "Status"
 msgstr ""
 
@@ -2050,19 +2052,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/payments.py:0
-msgid "Payment %(payment)s of %(amount)s from %(customer)s is %(status)s."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/payments.py:0
 msgid "A rejected payment needs a reason."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/payments.py:0
-msgid "Payment %(payment)s of %(amount)s from %(customer)s is %(status)s; the reason was sent."
 msgstr ""
 
 #. module: sol_assistant
@@ -3282,6 +3272,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/planning_changes.py:0
 #: code:addons/sol_assistant/operations/planning_test_changes.py:0
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
 msgid "Internal due date"
 msgstr ""
 
@@ -4052,6 +4043,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/order_checks.py:0
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
 msgid "Order %s is locked; it is unlocked before it is cancelled."
 msgstr ""
 
@@ -7470,4 +7462,251 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/services/document_reads.py:0
 msgid "You may not filter by %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/chips.py:0
+msgid "%(amount)s from %(customer)s on %(day)s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/chips.py:0
+msgid "%(amount)s from %(customer)s on %(day)s, order %(order)s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/chips.py:0
+msgid "Cancellation request of order %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/chips.py:0
+msgid "Priority review of order %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "%(machine)s, %(start)s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "%s other tests move past their internal due date."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "Accepted a cancellation request"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "Accepting a cancellation request"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "Accepting cancels the order and its laboratory work. A paid advance is not returned."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "Approving a priority review"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "Ask the person what to reply to the customer; never write the reply."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "Ask the person what to tell Sales; never write the note."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_setup_requests.py:0
+msgid "Asked for the setup of an order's tests"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_setup_requests.py:0
+msgid "Asking for the setup of an order's tests"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "Decided a priority review"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "Declined a cancellation request"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "Declining a cancellation request"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "Impact"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "MediLab does not cancel an order once its samples are collected: decline with a reply, and turn to the Head of Sales."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/orders.py:0
+msgid "Name the order."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/orders.py:0
+msgid "No order %s was found."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "Note to Sales"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "Nothing was approved: the schedule changed since the review of order %s was asked for. Check its new changes."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_setup_requests.py:0
+msgid "Order %(order)s: %(waiting)s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "Order %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_setup_requests.py:0
+msgid "Order %s has nothing to ask the departments: its ways are set up, or what it lacks is not theirs to set."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "Read a cancellation request"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "Reading a cancellation request"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "Refused a priority review"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "Refusing a priority review"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "Reply to the customer"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/order_setup_requests.py:0
+msgid "Setup asked of"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "The cancellation request of order %(order)s is accepted; the order is %(status)s and the customer is e-mailed."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "The cancellation request of order %s is already decided."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/cancellation_requests.py:0
+msgid "The cancellation request of order %s is declined, and the customer is e-mailed the reply."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "The card shows the first %s changes of the review."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/payments.py:0
+#: code:addons/sol_assistant/operations/payment_entry.py:0
+msgid "The payment of %(payment)s is %(status)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/payments.py:0
+msgid "The payment of %(payment)s is %(status)s; the reason was sent."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "The priority review of order %s does not wait for your decision."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "The priority review of order %s is approved; Sales accepts or declines the priority request."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority_review_changes.py:0
+msgid "The priority review of order %s is refused; Sales has your note."
 msgstr ""

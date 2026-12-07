@@ -8,7 +8,7 @@ An order keeps three dates: the customer's requested date, the expected return d
 
 1. Inform the customer and propose the earliest feasible replacement date.
 2. If the customer agrees, change the expected return date, recording the old date, the new date and the customer's confirmation. A proposed later date does not overwrite the expected return date before the customer agrees.
-3. If the customer refuses, handle a cancellation request for the part that cannot be done. Nothing is cancelled automatically, and the agreed way of testing is not changed.
+3. If the customer refuses, nothing is cancelled automatically and the agreed way of testing is not changed. MediLab does not cancel part of an order yet: tell the customer and turn to the Head of Sales; a test that will not be done is cancelled by the head of its department or the Lab Head.
 
 Only Sales changes an expected return date, and only with the customer's agreement. Changes to internal due dates alone do not notify the customer.
 

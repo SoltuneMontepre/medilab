@@ -270,7 +270,7 @@ def lines_given(env, arguments):
     confirmation=lambda env, arguments, data: env._(
         "Order %(order)s was created for %(customer)s, %(total)s.",
         order=done(env, data).name,
-        customer=done(env, data).customer_id.display_name,
+        customer=done(env, data).customer_id.name,
         total=money(done(env, data), done(env, data).amount_total),
     ),
 )

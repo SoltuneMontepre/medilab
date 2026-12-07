@@ -40,7 +40,7 @@ def template_row(template):
     return {
         "id": template.id,
         "name": template.name,
-        "customer": template.customer_id.display_name or "",
+        "customer": template.customer_id.name or "",
         "selections": [{"item": item.product_id.display_name, "quantity": item.quantity} for item in template.line_ids],
         "left_out_now": [
             {"item": item.product_id.display_name, "reason": reason}
@@ -99,7 +99,7 @@ def from_template_summary(env, arguments):
     return fields_summary(
         env[MODEL_ORDER],
         [
-            change(env._("Customer"), "", template.customer_id.display_name),
+            change(env._("Customer"), "", template.customer_id.name),
             change(env._("Order template"), "", template.name),
         ],
         lines=[
@@ -142,7 +142,7 @@ def created(env, data):
     confirmation=lambda env, arguments, data: env._(
         "Order %(order)s was created for %(customer)s from template %(template)s, %(total)s.",
         order=created(env, data).name,
-        customer=created(env, data).customer_id.display_name,
+        customer=created(env, data).customer_id.name,
         template=template_of(env, arguments).name,
         total=money(created(env, data), created(env, data).amount_total),
     ),
@@ -174,7 +174,7 @@ def save_summary(env, arguments):
         env[MODEL_ORDER_TEMPLATE],
         [
             change(env._("Name"), "", name),
-            change(env._("Customer"), "", (order.customer_id.display_name or "")),
+            change(env._("Customer"), "", (order.customer_id.name or "")),
         ],
         lines=[
             line(
