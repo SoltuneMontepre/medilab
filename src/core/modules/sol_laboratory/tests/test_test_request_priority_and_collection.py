@@ -16,6 +16,7 @@ from odoo.addons.sol_laboratory.constants.models import (
 from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_COLLECTION_CODE
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REQUEST_READER_GROUP
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 
 @tagged("post_install", "-at_install")
@@ -76,7 +77,8 @@ class TestTestRequestPriorityAndCollection(RequestCase):
             {"planned_start": datetime(2026, 12, 1, 1), "planned_end": datetime(2026, 12, 1, 3)}
         )
 
-        self.assertTrue((task._appointment_display() or "").endswith("08:00 AM – 10:00 AM"))
+        appointment = task._appointment_display()
+        self.assertTrue(assert_instance(appointment, str).endswith("08:00 AM – 10:00 AM"))
 
     def test_collection_section_calendar_note_sync_and_stat_button_access(self):
         collector = self.env[MODEL_PERSON].create({"name": "Tran Van Thu", "login": "thu.collector"})

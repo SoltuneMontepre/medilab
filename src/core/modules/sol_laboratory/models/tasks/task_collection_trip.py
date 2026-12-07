@@ -35,7 +35,12 @@ class TaskCollectionTrip(models.Model, TaskCollectionTripBase):
         # True for a sample collection task that names the sample or the test request it collects for.
         is_collection = fields.Boolean(compute="_compute_is_collection")
         # Samples the collection task is for, with their codes, types and states before the trip starts.
-        collection_sample_ids = fields.Many2many(MODEL_SAMPLE, compute="_compute_collection_sample_ids", string="Samples")
+        collection_sample_ids = fields.Many2many(
+            MODEL_SAMPLE,
+            compute="_compute_collection_sample_ids",
+            string="Samples",
+            groups="sol_laboratory.group_permission_sample_read_all",
+        )
         # True when the current user may confirm that the task's collected samples arrived at the laboratory: a sample is
         # collecting and its request lets staff receive it.
         can_confirm_arrival = fields.Boolean(compute="_compute_can_confirm_arrival")
