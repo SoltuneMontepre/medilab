@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sales screens open only for people who can create or edit orders; accountants still open an order from its invoice link. -->
+    <record id="action_medilab_sale_order" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_sales_work')])]" />
+    </record>
+    <record id="action_medilab_sale_order_queue" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_sales_work')])]" />
+    </record>
+    <record id="action_medilab_sale_order_report_delivery" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_sales_work')])]" />
+    </record>
+    <record id="action_medilab_testing_lookup" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_sales_work')])]" />
+    </record>
+    <record id="action_medilab_order_feedback" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_sales_work')])]" />
+    </record>
+    <record id="action_medilab_sales_pipeline" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_sales_work')])]" />
+    </record>
+    <record id="action_medilab_sales_performance" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_sales_work')])]" />
+    </record>
+    <record id="sale.action_order_report_all" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_sales_work')])]" />
+    </record>
+    <record id="sale.action_order_report_salesperson" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_sales_work')])]" />
+    </record>
+    <record id="sale.action_order_report_products" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_sales_work')])]" />
+    </record>
+    <record id="sale.action_order_report_customers" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('group_sales_work')])]" />
+    </record>
+    <record id="account.action_account_invoice_report_all" model="ir.actions.act_window">
+        <field name="group_ids" eval="[Command.set([ref('sol_laboratory.group_laboratory_work'), ref('group_sales_work')])]" />
+    </record>
+</odoo>

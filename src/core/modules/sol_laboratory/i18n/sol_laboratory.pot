@@ -3133,6 +3133,11 @@ msgid "Administrator"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_laboratory_work
+msgid "Laboratory work"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_task_type__route__administrator
 msgid "Administrators"
 msgstr ""
