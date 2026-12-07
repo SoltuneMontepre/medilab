@@ -241,6 +241,7 @@
         <menuitem id="menu_master_data_machines" name="Machines and Chemicals" sequence="20">
             <menuitem id="menu_machine" action="action_medilab_machine" sequence="10" />
             <menuitem id="menu_chemical" action="action_medilab_chemical" sequence="20" />
+            <menuitem id="menu_result_file_format" action="action_medilab_result_file_format" sequence="30" />
         </menuitem>
         <menuitem id="menu_location" action="action_medilab_location" sequence="25" />
         <menuitem id="menu_subcontractor" action="action_medilab_subcontractor" sequence="30" />

@@ -8,6 +8,8 @@ import { standardWidgetProps } from "@web/views/widgets/standard_widget_props";
 import { Sha256 } from "./sha256";
 
 const RESULT_MODEL = "medilab.test.result";
+// The files a value is read from, in the format of the result's machine.
+const READABLE = ["csv", "txt"];
 const FILE_MODEL = "medilab.laboratory.file";
 const KINDS = {
   image: ["png", "jpg", "jpeg", "gif", "webp", "bmp", "svg"],
@@ -122,6 +124,21 @@ export class ResultFileUpload extends Component {
 
   isLinked(file) {
     return this.linkedVersionIds.includes(file.version_id);
+  }
+
+  // A draft result of a machine with a result file format reads its value from a CSV or text file.
+  canRead(file) {
+    const extension = this.fileName(file).split(".").pop().toLowerCase();
+    return this.isDraft && Boolean(this.props.record.data.result_file_format_id) && READABLE.includes(extension);
+  }
+
+  async readValue(file) {
+    const record = this.props.record;
+    if (!(await record.save())) {
+      return;
+    }
+    await this.orm.call(RESULT_MODEL, "action_read_file_value", [[record.resId], file.id]);
+    await record.load();
   }
 
   savedOn(file) {
@@ -410,5 +427,6 @@ registry.category("view_widgets").add("result_file_upload", {
     { name: "file_version_ids", type: "many2many", relation: "medilab.laboratory.file.version" },
     { name: "can_create_sample_folders", type: "boolean" },
     { name: "can_join_sample_folders", type: "boolean" },
+    { name: "result_file_format_id", type: "many2one", relation: "medilab.result.file.format" },
   ],
 });

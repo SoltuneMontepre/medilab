@@ -88,6 +88,7 @@ from . import (
     test_result_notification,
     test_result_reject,
     test_result_review,
+    test_result_source,
     testing_statistic,
     testing_statistic_dashboard,
     testing_statistic_period,

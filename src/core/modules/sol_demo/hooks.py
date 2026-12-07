@@ -64,6 +64,7 @@ def seed_demo(env):
     from .demo_report_delivery import seed_report_deliveries
     from .demo_report_templates import seed_document_templates, seed_report_templates
     from .demo_reports import seed_reports
+    from .demo_result_files import seed_result_files
     from .demo_results import seed_assessments, seed_results, seed_warned_result
     from .demo_signatures import close_signing_windows, seed_signatures
     from .demo_signing import seed_signing
@@ -110,6 +111,7 @@ def seed_demo(env):
     seed_laboratory_file_locks(env)
     seed_laboratory_uploads(env)
     seed_sample_folders(env)
+    seed_result_files(env)
     seed_closed_sample_folder(env)
     seed_laboratory_editing(env)
     seed_phones(env)

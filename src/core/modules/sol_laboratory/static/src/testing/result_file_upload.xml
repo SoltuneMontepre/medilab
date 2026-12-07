@@ -137,6 +137,7 @@
                         <div class="o_drive_actions">
                             <button type="button" class="btn btn-link" title="Download" t-on-click="() => this.download(file)"><i class="oi" data-icon="download" aria-hidden="true"/></button>
                             <button t-if="file.can_edit_online" type="button" class="btn btn-link" title="Edit Online" t-on-click="() => this.edit(file)"><i class="oi" data-icon="edit" aria-hidden="true"/></button>
+                            <button t-if="this.canRead(file)" type="button" class="btn btn-link" title="Read Value" t-on-click="() => this.readValue(file)"><i class="oi" data-icon="calculate" aria-hidden="true"/></button>
                             <button
                                 t-if="this.isDraft"
                                 type="button"
@@ -184,6 +185,7 @@
                             <td class="o_drive_actions">
                                 <button type="button" class="btn btn-link" title="Download" t-on-click="() => this.download(file)"><i class="oi" data-icon="download" aria-hidden="true"/></button>
                                 <button t-if="file.can_edit_online" type="button" class="btn btn-link" title="Edit Online" t-on-click="() => this.edit(file)"><i class="oi" data-icon="edit" aria-hidden="true"/></button>
+                                <button t-if="this.canRead(file)" type="button" class="btn btn-link" title="Read Value" t-on-click="() => this.readValue(file)"><i class="oi" data-icon="calculate" aria-hidden="true"/></button>
                                 <button
                                     t-if="this.isDraft"
                                     type="button"

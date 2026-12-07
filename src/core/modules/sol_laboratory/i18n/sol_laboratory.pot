@@ -29128,3 +29128,283 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__can_join_sample_folders
 msgid "Can Join Sample Folders"
 msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid "%(file)s has %(count)s rows for %(code)s, on lines %(lines)s: enter the result yourself."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid "%(file)s has no column %(column)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid "%(file)s has no row for %(code)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid "%s is not a CSV or text file, so its value is entered by hand."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid "%s is not a text file, so its value is entered by hand."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid "%s is too large to read a value from: enter the result yourself."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid "%s requires the raw data the result was measured into: link its file before sending the result."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "<span class=\"text-muted ms-2\">Line</span>"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_result_file_column_format_parameter_unique
+msgid "A result file format has one column per parameter."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_result_file_format_name_unique
+msgid "A result file format with this name already exists."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_result_file_format_archive_all
+msgid "Archive result file formats"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__column
+msgid "Column"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_result_file_format__decimal_separator__comma
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_result_file_format__delimiter__comma
+msgid "Comma"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_result_file_column_create_all
+msgid "Create result file columns"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_result_file_format_create_all
+msgid "Create result file formats"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__decimal_separator
+msgid "Decimal Separator"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_result_file_column_delete_all
+msgid "Delete result file columns"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_result_file_format_delete_all
+msgid "Delete result file formats"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__delimiter
+msgid "Delimiter"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_result_file_column_edit_all
+msgid "Edit result file columns"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_result_file_format_edit_all
+msgid "Edit result file formats"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__format_id
+msgid "Format"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__sample_column
+msgid "Lab Code Column"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid "Line %(line)s holds \"%(text)s\", which is not a number: enter the result yourself."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid "Only a draft result reads its value from a file."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__column_ids
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_result_file_format_form
+msgid "Parameter Columns"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_result_file_column_create_all
+msgid "Permission: result.file.column.create.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_result_file_column_delete_all
+msgid "Permission: result.file.column.delete.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_result_file_column_edit_all
+msgid "Permission: result.file.column.edit.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_result_file_format_archive_all
+msgid "Permission: result.file.format.archive.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_result_file_format_create_all
+msgid "Permission: result.file.format.create.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_result_file_format_delete_all
+msgid "Permission: result.file.format.delete.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_result_file_format_edit_all
+msgid "Permission: result.file.format.edit.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_result_file_format__decimal_separator__point
+msgid "Point"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__source_line
+msgid "Read From Line"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "Read Value"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__raw_data_required
+msgid "Requires Raw Data"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_result_file_column
+msgid "Result File Column"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_result_file_format
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__result_file_format_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__result_file_format_id
+msgid "Result File Format"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_result_file_format
+#: model:ir.ui.menu,name:sol_laboratory.menu_result_file_format
+msgid "Result File Formats"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_result_file_format__delimiter__semicolon
+msgid "Semicolon"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__source_outdated
+msgid "Source Outdated"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_result_file_format__delimiter__tab
+msgid "Tab"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid "The column's unit %(unit)s does not convert to the result's unit %(target)s."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "The file the value was read from was saved again after the version read; check that the value still matches it."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid "The laboratory files cannot be reached now; try again later."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid "The machine of %s has no result file format, so its value is entered by hand."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid "The result file format %(format)s has no column for %(parameter)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid "This file no longer exists."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__source_version_id
+msgid "Value Read From"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_result_file_format_form
+msgid "mau"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_result_file_format_form
+msgid "nong_do_ppb"
+msgstr ""

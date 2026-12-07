@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="demo_result_file_format_aas_concentration" model="medilab.result.file.format">
+        <field name="name">AAS – bảng nồng độ (CSV)</field>
+        <field name="sample_column">mau</field>
+        <field name="delimiter">comma</field>
+        <field name="decimal_separator">point</field>
+    </record>
+    <record id="demo_result_file_column_aas_lead" model="medilab.result.file.column">
+        <field name="format_id" ref="demo_result_file_format_aas_concentration" />
+        <field name="parameter_id" ref="demo_test_parameter_lead" />
+        <field name="column">nong_do_ppb</field>
+        <field name="unit_id" ref="demo_measurement_unit_ppb" />
+    </record>
+</odoo>
