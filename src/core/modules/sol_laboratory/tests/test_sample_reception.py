@@ -186,6 +186,18 @@ class TestSampleReception(RequestCase):
         self.assertEqual(sample.lock_take(), {"taken": True})
         sample.lock_release("cancelled")
 
+    def test_department_sample_editor_sees_request_and_sample_type_readonly(self):
+        editor = self.env.ref("sol_laboratory.permission_sample_edit_all")
+        self.scanner_role.permission_ids = [Command.link(persisted_id(editor))]
+        head = self.department_person("Department head", "sample.department.head", self.department)
+        sample = self.sample.with_user(head.user_id)
+        view = self.env.ref("sol_laboratory.view_medilab_sample_form")
+        arch = etree.fromstring(sample.get_view(persisted_id(view))["arch"])
+
+        for name in ("request_id", "sample_type_id", "regulation_id"):
+            with self.subTest(field=name):
+                self.assertEqual(arch.xpath(f".//field[@name='{name}']/@readonly"), ["1"])
+
     def test_good_receipt_hands_the_sample_to_nobody_and_a_scan_after_the_handover_queues_each_in_house_test(self):
         subcontractor_id, _name = self.env[MODEL_SUBCONTRACTOR].name_create("Outside Lab")
         outside = self.create_parameter("Arsenic (As)", self.group)
