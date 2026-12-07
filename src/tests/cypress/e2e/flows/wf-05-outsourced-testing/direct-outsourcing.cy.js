@@ -28,7 +28,7 @@ describe("F-39 Direct outsourcing", () => {
     });
   });
 
-  it("TC-F39-03 refuses outsourcing straight away without a reason, or a test already in testing", () => {
+  it("TC-F39-03 refuses outsourcing straight away without a reason, or a test that has a result", () => {
     assignedTest("lead", { days: 30 }).then((test) => {
       step("Outsourcing straight away without a reason is refused");
       cy.signInAs("head_of_department");
@@ -47,7 +47,7 @@ describe("F-39 Direct outsourcing", () => {
       cy.readRecord(test, ["status"]).its("status").should("eq", "assigned");
     });
     assignedTest("lead", { days: 30 }).then((test) => {
-      step("Outsourcing a test already in testing is refused");
+      step("Outsourcing a test that has a result is refused");
       callAs(TESTER, "medilab.test.result", "create", [{ sample_test_id: test.id, value: 2.5 }]);
       cy.signInAs("head_of_department");
       cy.readRecord(test, ["status"]).its("status").should("eq", "testing");
@@ -57,7 +57,7 @@ describe("F-39 Direct outsourcing", () => {
       outsourceDialog(test, { reason: REASON }).then((wizard) =>
         callRefused("medilab.sample.test.outsource", "action_outsource", [[wizard]]).should(
           "match",
-          /^Only a waiting or assigned sample test can be outsourced straight away: /,
+          /already has a result, so it cannot be outsourced\.$/,
         ),
       );
     });
