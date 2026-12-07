@@ -6596,3 +6596,30 @@ msgstr ""
 #: code:addons/sol_assistant/controllers/actions.py:0
 msgid "The ticked warnings were not understood."
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/models/system/approval_mixin.py:0
+msgid "Only the person signs, on the document."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/models/system/signing_confirmation.py:0
+msgid "This action does not sign."
+msgstr ""
+
+#. module: sol_assistant
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_signing_confirmation_form_assistant
+msgid "Your signing window is open. Confirm to sign."
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_signing_confirmation__window_open
+msgid "Window Open"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__acknowledged
+msgid "Acknowledged"
+msgstr ""

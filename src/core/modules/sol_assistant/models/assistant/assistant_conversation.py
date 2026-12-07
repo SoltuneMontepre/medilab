@@ -4,6 +4,8 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError
 
 from odoo.addons.sol_assistant.constants.assistant import (
+    ACTION_CANCELLED,
+    ACTION_SIGNING,
     MODE_ACT,
     MODE_ASK_FIRST,
     MODE_READ_ONLY,
@@ -71,6 +73,10 @@ class AssistantConversation(models.Model, AssistantConversationBase):
         # The database removes the messages with their conversation, so their images are removed here.
         # sudo: the images are attached to messages, which only the turn writes.
         self.sudo().message_ids.image_ids.unlink()
+        # sudo: only the assistant writes actions. A document left to sign is no longer waited for.
+        self.env[MODEL_ASSISTANT_ACTION].sudo().search(
+            [("conversation_id", "in", self.ids), ("state", "=", ACTION_SIGNING)]
+        ).write({"state": ACTION_CANCELLED})
         return super().unlink()
 
     def _title_from(self, text):

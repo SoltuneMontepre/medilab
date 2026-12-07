@@ -12,12 +12,14 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import SQL
 
 from odoo.addons.sol_assistant.constants.assistant import (
+    ACTION_CANCELLED,
     ACTION_CONTEXT,
     ACTION_DONE,
     ACTION_FAILED,
     ACTION_OPEN_STATES,
     ACTION_PROPOSED,
     ACTION_REFUSED,
+    ACTION_SIGNING,
     ACTION_WAITING,
     ORIGIN_WEB,
 )
@@ -26,6 +28,8 @@ from odoo.addons.sol_assistant.services.operations import OperationRefused, decl
 from odoo.addons.sol_assistant.services.parts import summaries
 from odoo.addons.sol_assistant.services.records import chips, documents_of, kept_records
 from odoo.addons.sol_assistant.services.times import localized
+from odoo.addons.sol_laboratory.constants.approvals import DECISION_SIGNED
+from odoo.addons.sol_laboratory.constants.models import MODEL_PERSON
 
 _logger = logging.getLogger(__name__)
 
@@ -181,6 +185,50 @@ def run(env, action_id, check_summary=False, acknowledged=None):
             ),
         }
         action.write({"state": ACTION_FAILED, "result": result})
+    return action
+
+
+def keep_signing(env, action, step, data):
+    """Keep a sign call's action waiting for the person to sign in the document's own dialog, with what its handler
+    read; one whose signature is refused anyway is refused with the step's message."""
+    if step["blocked"]:
+        action.write({"state": ACTION_REFUSED, "result": {"refused": step["blocked"], "message": step["blocked"]}})
+    else:
+        action.write({"state": ACTION_SIGNING, "result": data})
+    return action
+
+
+def signed_since(env, document, since):
+    """Whether the person's signature on the document, made since then, still stands."""
+    person = env[MODEL_PERSON]._current()
+    rows = document._approval_open_rows()
+    return bool(
+        person
+        and rows.filtered(
+            lambda row: row.signer_id == person and row.decision == DECISION_SIGNED and row.create_date >= since
+        )
+    )
+
+
+def end_signing(env, action_id):
+    """The end of the document's signing dialog, as the client reports it: the action is done, with its confirmation
+    read back from the document, when the person's signature now stands, and cancelled otherwise. What the client
+    says is not trusted: the document is read again."""
+    action = locked(env, action_id)
+    if action.state != ACTION_SIGNING:
+        return action
+    step = action.summary or {}
+    model = step.get("model")
+    document = env[model].browse(step.get("id")).exists() if model in env else None
+    operation = declared_operations().get(action.operation)
+    if not (operation and hasattr(document, "_approval_open_rows") and signed_since(env, document, action.create_date)):
+        action.state = ACTION_CANCELLED
+        return action
+    person = env(context={**env.context, ACTION_CONTEXT: action.id})
+    result = action.result or {}
+    documents = documents_of(operation.records(person, action.arguments, result) if operation.records else [])
+    confirmation = operation.confirmation(person, action.arguments, result)
+    action.write({"state": ACTION_DONE, "documents": documents, "confirmation": confirmation})
     return action
 
 

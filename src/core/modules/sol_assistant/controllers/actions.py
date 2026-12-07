@@ -48,6 +48,13 @@ class AssistantActionController(Controller):
         lines = (json.dumps(event).encode() + b"\n" for event in turn.run())
         return Response(lines, mimetype="application/x-ndjson", direct_passthrough=True)
 
+    @route("/sol_assistant/actions/signed", type="jsonrpc", auth="user")
+    def signed(self, action_id):
+        """The end of a document's signing dialog the sign card opened: the action is done when the person's
+        signature now stands on the document, and cancelled otherwise."""
+        env = request_env()
+        return actions.action_values(env, actions.end_signing(env, self._action(env, action_id).id))
+
     @route("/sol_assistant/actions/wait", type="jsonrpc", auth="user")
     def wait(self, action_id):
         env = request_env()

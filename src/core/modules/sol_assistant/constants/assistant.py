@@ -6,17 +6,24 @@ MODE_ASK_FIRST = "ask_first"
 MODE_ACT = "act"
 MODES = (MODE_READ_ONLY, MODE_ASK_FIRST, MODE_ACT)
 
-# An action's state: shown to the person, kept for later, made, refused by MediLab, failed, or cancelled.
+# An action's state: shown to the person, kept for later, made, refused by MediLab, failed, cancelled, or waiting for
+# the person to sign in the document's own signing dialog.
 ACTION_PROPOSED = "proposed"
 ACTION_WAITING = "waiting"
 ACTION_DONE = "done"
 ACTION_REFUSED = "refused"
 ACTION_FAILED = "failed"
 ACTION_CANCELLED = "cancelled"
+ACTION_SIGNING = "signing"
 # The states in which the person still decides an action.
 ACTION_OPEN_STATES = (ACTION_PROPOSED, ACTION_WAITING)
 # The context key holding the action a handler runs for, so what it changes is traced to it.
 ACTION_CONTEXT = "assistant_action_id"
+# The context key of the signing dialog the assistant's sign card opens: it opens also inside the person's signing
+# window, where it asks for no code, only the click.
+SIGNING_CONTEXT = "assistant_signing"
+# The kind of an action's summary that is a signing step.
+SUMMARY_SIGN = "sign"
 
 # Who wrote a message of a conversation.
 ROLE_PERSON = "person"

@@ -15,6 +15,7 @@
         "views/system/person_views.xml",
         "views/system/role_views.xml",
         "views/system/audit_entry_views.xml",
+        "views/system/signing_confirmation_views.xml",
         "views/assistant/assistant_action_views.xml",
         "views/system/menus.xml",
     ],

@@ -51,6 +51,7 @@ from odoo.addons.sol_assistant.services.guide.prompt import system_blocks
 from odoo.addons.sol_assistant.services.instructions import turn_context
 from odoo.addons.sol_assistant.services.language import language_of
 from odoo.addons.sol_assistant.services.operations import offered_operations
+from odoo.addons.sol_assistant.services.parts import signing
 from odoo.addons.sol_assistant.services.questions import question_of
 from odoo.addons.sol_assistant.services.records import chips, kept_records
 from odoo.addons.sol_assistant.services.turn import events
@@ -83,6 +84,17 @@ def unavailable_message(env, error):
         REASON_REFUSED: env._("Bedrock refused the request"),
     }
     return env._("The model is unavailable: %s.", reasons.get(error.reason, env._("Bedrock failed")))
+
+
+def marked(steps):
+    """The events of a generator, each worked out inside `assistant_turn()`; the mark is off while an event is sent."""
+    while True:
+        with signing.assistant_turn():
+            try:
+                event = next(steps)
+            except StopIteration:
+                return
+        yield event
 
 
 class Turn:
@@ -258,6 +270,10 @@ class Turn:
         return self.deadline - time.monotonic()
 
     def run(self) -> Iterator[dict]:
+        """The turn's events, each worked out inside `assistant_turn()`, so that nothing signs while the turn runs."""
+        return marked(self.stream())
+
+    def stream(self) -> Iterator[dict]:
         """The turn's events: its title, the answer's text as it is written, the operations it runs, an error, and its
         end. A turn after Do it starts with the action's card, and goes on only when it made the action."""
         if self.action_id is not None:

@@ -7,12 +7,12 @@ import logging
 import uuid
 from dataclasses import dataclass, field
 
-from odoo.addons.sol_assistant.constants.assistant import ACTION_DONE, MODE_ACT, MODE_READ_ONLY
+from odoo.addons.sol_assistant.constants.assistant import ACTION_DONE, MODE_ACT, MODE_READ_ONLY, SUMMARY_SIGN
 from odoo.addons.sol_assistant.constants.operations import TIER_READ, TIER_SIGN, TIER_WRITE
 from odoo.addons.sol_assistant.services import actions
 from odoo.addons.sol_assistant.services.actions import REFUSALS, as_json, refusal_text
 from odoo.addons.sol_assistant.services.operations import check_arguments
-from odoo.addons.sol_assistant.services.parts import precheck, summaries
+from odoo.addons.sol_assistant.services.parts import precheck, signing, summaries
 from odoo.addons.sol_assistant.services.records import documents_of
 from odoo.addons.sol_assistant.services.times import localized
 
@@ -26,6 +26,11 @@ SHOWN_NOTE = (
 )
 # What the model is told of a change made at once, which MediLab confirms to the person itself.
 CONFIRMED_NOTE = "It was made, and the person was shown that it was. Do not say again that it was made."
+# What the model is told of a document to sign.
+SIGNING_NOTE = (
+    "Nothing was signed. The document's own signing dialog is shown to the person, who signs there; you never sign. "
+    "Never say it was signed, sent or approved: MediLab shows how it ends."
+)
 
 
 @dataclass
@@ -66,6 +71,33 @@ def refused(call, message):
     return {"id": call["id"], "operation": call["operation"], "refused": message}
 
 
+def signing_step_of(env, operation, arguments):
+    """What a sign operation's handler reads, and the signing step of the document it names, worked out without
+    signing; no step when it names none."""
+    data = as_json(operation.run(env, arguments))
+    named = data.get("sign") if isinstance(data, dict) else None
+    if not named or named.get("model") not in env:
+        return data, None
+    return data, signing.signing_step(env, env[named["model"]].browse(named["id"]))
+
+
+def kept_to_sign(environment, scope, operation, call, data, step):
+    """The answer of a sign call: its action kept signing with the step as its summary, or refused with what refuses
+    the signature anyway."""
+    with environment() as env:
+        action = actions.propose(
+            env, scope.conversation_id, scope.mode, operation, call, {"kind": SUMMARY_SIGN, **step}
+        )
+        values = actions.action_values(env, actions.keep_signing(env, action, step, data))
+    answer = {"id": call["id"], "operation": operation.name, "action": values}
+    if step["blocked"]:
+        answer["refused"] = step["blocked"]
+    else:
+        answer["data"] = data
+        answer["note"] = SIGNING_NOTE
+    return answer
+
+
 def dispatch(environment, offered, call, scope):
     """The answer of a call: the operation's data with the records it is about, its action, or why it was refused.
     `environment` opens the person's environment in a transaction of its own; `offered` are the operations the model
@@ -87,12 +119,14 @@ def dispatch(environment, offered, call, scope):
                 }
             if scope.mode == MODE_READ_ONLY:
                 return refused(call, env._("This conversation is in Read only, so nothing is changed."))
-            if tier == TIER_SIGN:
-                return refused(call, env._("Signing is done on the document, by the person."))
             # A change the person may not make now keeps no action and shows no card.
             summary, reason = precheck.checked(env, operation, call["arguments"])
             if reason:
                 return refused(call, reason)
+            if tier == TIER_SIGN:
+                data, step = signing_step_of(env, operation, call["arguments"])
+                if step is None:
+                    return refused(call, env._("Signing is done on the document, by the person."))
         except REFUSALS as refusal:
             return refused(call, refusal_text(refusal))
         except Exception:
@@ -101,6 +135,8 @@ def dispatch(environment, offered, call, scope):
             return refused(call, env._("The operation failed, error %s.", error_id))
     # A change with a warning to tick waits for the person's Do it, even in Act.
     to_tick = isinstance(summary, dict) and summaries.unacknowledged(summary, [])
+    if tier == TIER_SIGN:
+        return kept_to_sign(environment, scope, operation, call, data, step)
     at_once = scope.mode == MODE_ACT and tier == TIER_WRITE and explicit(call["arguments"], scope) and not to_tick
     with environment() as env:
         action = actions.propose(env, scope.conversation_id, scope.mode, operation, call, summary)

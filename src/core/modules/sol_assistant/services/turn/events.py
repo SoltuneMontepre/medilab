@@ -1,7 +1,9 @@
 """The events the panel is given, as they happen while a turn streams and again from the stored messages when a
 conversation is opened: the panel builds each reply from them the same way."""
 
+from odoo.addons.sol_assistant.constants.assistant import SUMMARY_SIGN
 from odoo.addons.sol_assistant.constants.operations import SHOWN_PLAN, SHOWN_QUESTION
+from odoo.addons.sol_assistant.services.parts.signing import dialog_event
 from odoo.addons.sol_assistant.services.questions import question_of
 
 # The operation whose answer is shown as the card of where the person does what the assistant cannot.
@@ -59,6 +61,19 @@ def action(values):
     return {"type": "action", "action": values}
 
 
+def sign(values):
+    """A document the person signs in its own signing dialog, from a sign call's action, whose summary is the signing
+    step: the client opens the dialog, or says what refuses the signature and what to set up first, and reports the
+    dialog's end with the action's id."""
+    step = values["summary"]
+    return {**dialog_event(step), "action_id": values["id"], "needs": step.get("needs", [])}
+
+
+def is_signing(values):
+    """Whether an action is a sign call's, shown as its document to sign rather than as a card."""
+    return isinstance(values.get("summary"), dict) and values["summary"].get("kind") == SUMMARY_SIGN
+
+
 def records(shown):
     """The records an answer is about, as chips: the panel shows their codes and names in the reply as chips."""
     return {"type": "records", "records": shown}
@@ -112,7 +127,7 @@ def call_answered(operation, call, labels, answer, shown=()):
     after its step, or the plan it answered,
     then the chips `shown` of the records it is about and the question it asks."""
     if "action" in answer:
-        return [action(answer["action"])]
+        return [sign(answer["action"]) if is_signing(answer["action"]) else action(answer["action"])]
     refused = "refused" in answer
     if operation is not None and operation.shown == SHOWN_QUESTION:
         answered = []
