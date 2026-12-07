@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
     gap: space.md,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.md,
+    borderRadius: radius.surface,
     padding: space.md,
   },
   chosen: { borderColor: colors.primary, backgroundColor: colors.primaryLight },

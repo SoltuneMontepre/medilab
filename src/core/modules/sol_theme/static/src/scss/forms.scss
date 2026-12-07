@@ -31,7 +31,7 @@
     margin: 0 1.25rem 2rem;
     background: $ml-surface;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-lg;
+    border-radius: $ml-radius-surface;
     box-shadow: $ml-shadow-form;
 
     > h3 {
@@ -98,7 +98,7 @@
       justify-content: center;
       width: 2rem;
       height: 2rem;
-      border-radius: $ml-radius-sm;
+      border-radius: $ml-radius-control;
       background: $ml-secondary-light;
       color: $ml-text-muted;
     }
@@ -181,7 +181,7 @@
     background: $ml-surface;
     border: 1px solid $ml-border;
     border-bottom: none;
-    border-radius: $ml-radius-lg $ml-radius-lg 0 0;
+    border-radius: $ml-radius-surface $ml-radius-surface 0 0;
     box-shadow: none;
     padding: 1.05rem 1.25rem 0;
     margin: 0;
@@ -231,7 +231,7 @@
     background: $ml-surface;
     border: 1px solid $ml-border;
     border-top: none;
-    border-radius: 0 0 $ml-radius-lg $ml-radius-lg;
+    border-radius: 0 0 $ml-radius-surface $ml-radius-surface;
     box-shadow: $ml-shadow-form;
     padding: 0 1.25rem 1.25rem;
     margin: 0 0 1rem !important;
@@ -243,7 +243,7 @@
   .o_form_sheet > .o_group:not(:has(.o_field_one2many)):not(:has(.o_field_x2many)):not(:has(.o_list_renderer)):first-child {
     background: $ml-surface;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-lg;
+    border-radius: $ml-radius-surface;
     box-shadow: $ml-shadow-form;
     padding: 0.85rem 1.25rem 0.65rem;
     margin: 0 0 1rem !important;
@@ -267,7 +267,7 @@
 
   .o_form_sheet > .oe_title:not(:has(+ .o_group)) {
     border-bottom: 1px solid $ml-border;
-    border-radius: $ml-radius-lg;
+    border-radius: $ml-radius-surface;
     padding-bottom: 1rem;
   }
 
@@ -470,7 +470,7 @@
     width: 100% !important;
 
     .o_input {
-      border-radius: $ml-radius !important;
+      border-radius: $ml-radius-control !important;
     }
   }
 
@@ -536,7 +536,7 @@
     min-height: 2.25rem;
     padding: 0.35rem 0.75rem !important;
     border: 1px solid $ml-border !important;
-    border-radius: $ml-radius !important;
+    border-radius: $ml-radius-control !important;
     background-color: $ml-surface !important;
     color: $ml-text;
 
@@ -764,7 +764,7 @@
     min-height: 2.25rem;
     padding: 0.35rem 0.75rem;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius;
+    border-radius: $ml-radius-control;
     background: $ml-bg;
     color: $ml-text;
     font-weight: 400;
@@ -805,7 +805,7 @@
   .tab-content > .tab-pane > .alert {
     border: 1px solid transparent;
     border-left-width: 4px;
-    border-radius: $ml-radius;
+    border-radius: $ml-radius-surface;
     box-shadow: none;
     font-size: $ml-font-size-base;
     font-weight: 500;
@@ -865,6 +865,10 @@
       font-size: $ml-font-size-xs;
       padding: 0.4em 0.85em;
     }
+  }
+
+  .o_field_statusbar > .o_statusbar_status {
+    border-radius: $ml-radius-surface;
   }
 
   .o_form_statusbar {
@@ -964,7 +968,7 @@
   .o_subtotal_footer {
     background: $ml-surface;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-lg;
+    border-radius: $ml-radius-surface;
     box-shadow: $ml-shadow-form;
     padding: 1rem 1.25rem;
     margin-top: 0.5rem;
@@ -1016,7 +1020,7 @@
 
       background: $ml-surface;
       border: 1px solid $ml-border;
-      border-radius: $ml-radius-lg;
+      border-radius: $ml-radius-surface;
       box-shadow: $ml-shadow-form;
       width: 100% !important;
       margin: 0 !important;
@@ -1176,7 +1180,7 @@
     > .o_inner_group {
       background: $ml-surface;
       border: 1px solid $ml-border;
-      border-radius: $ml-radius-lg;
+      border-radius: $ml-radius-surface;
       box-shadow: $ml-shadow-form;
       padding: 0.85rem 1.25rem 0.65rem;
       margin: 0 0 1rem !important;
@@ -1220,7 +1224,7 @@
   .o_form_sheet > .d-flex.gap-3 {
     background: $ml-surface;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-lg;
+    border-radius: $ml-radius-surface;
     box-shadow: $ml-shadow-form;
     padding: 1.15rem 1.35rem;
     margin: 0 0 1rem;
@@ -1307,7 +1311,7 @@
       padding: 0.85rem 1rem 0.45rem !important;
       background: $ml-surface;
       border: 1px solid $ml-border;
-      border-radius: $ml-radius-lg;
+      border-radius: $ml-radius-surface;
       box-shadow: $ml-shadow-sm;
       box-sizing: border-box;
     }
@@ -1341,7 +1345,7 @@
     flex-wrap: wrap;
     background: $ml-surface;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-lg;
+    border-radius: $ml-radius-surface;
     box-shadow: $ml-shadow-form;
     padding: 0.85rem 1.25rem 0.65rem;
     margin: 0 0 1rem !important;
@@ -1396,7 +1400,7 @@
   --bs-box-shadow-inset: none;
   background: $ml-surface !important;
   border: 1px solid $ml-border !important;
-  border-radius: $ml-radius !important;
+  border-radius: $ml-radius-control !important;
   box-shadow: $ml-shadow-sm;
   min-height: 2.5rem;
   padding: 0.15rem 0.65rem !important;
@@ -1447,7 +1451,7 @@
     max-width: 100%;
     background: $ml-primary-light !important;
     border: 1px solid rgba($ml-primary, 0.25) !important;
-    border-radius: $ml-radius-sm !important;
+    border-radius: $ml-radius-control !important;
     box-shadow: none !important;
     color: $ml-text !important;
     margin: 0.125rem 0.25rem 0.125rem 0;
@@ -1505,7 +1509,7 @@
       margin: 0;
       padding: 0 !important;
       border: 0 !important;
-      border-radius: 0 $ml-radius-sm $ml-radius-sm 0 !important;
+      border-radius: 0 $ml-radius-control $ml-radius-control 0 !important;
       background: transparent !important;
       box-shadow: none !important;
       color: $ml-text-muted !important;
@@ -1530,7 +1534,7 @@
 
   max-width: 40rem;
   box-shadow: $ml-shadow-sm;
-  border-radius: $ml-radius;
+  border-radius: $ml-radius-control !important;
   transition: box-shadow 0.15s ease;
 
   &:focus-within {
@@ -1539,7 +1543,7 @@
 
   .o_searchview {
     border-right: none !important;
-    border-radius: $ml-radius 0 0 $ml-radius !important;
+    border-radius: $ml-radius-control 0 0 $ml-radius-control !important;
     box-shadow: none !important;
 
     &:focus-within {
@@ -1548,7 +1552,7 @@
   }
 
   .o_searchview_dropdown_toggler {
-    border-radius: 0 $ml-radius $ml-radius 0 !important;
+    border-radius: 0 $ml-radius-control $ml-radius-control 0 !important;
     border: 1px solid $ml-border !important;
     background: $ml-surface !important;
     color: $ml-text-muted !important;
@@ -1588,7 +1592,7 @@
 }
 
 .o_search_bar_toggler {
-  border-radius: $ml-radius !important;
+  border-radius: $ml-radius-control !important;
   border: 1px solid $ml-border !important;
   background: $ml-surface !important;
   color: $ml-text-muted !important;
@@ -1599,7 +1603,7 @@
 
 .o_search_bar_menu {
   border-color: $ml-border !important;
-  border-radius: $ml-radius-lg !important;
+  border-radius: $ml-radius-surface !important;
   box-shadow: $ml-shadow;
 
   .o_dropdown_title {
@@ -1626,7 +1630,7 @@
   .o_accordion_values {
     background: $ml-bg;
     border-left-color: $ml-border !important;
-    border-radius: 0 0 $ml-radius $ml-radius;
+    border-radius: 0 0 $ml-radius-surface $ml-radius-surface;
     margin-bottom: 0.15rem;
     padding-bottom: 0.15rem;
   }
@@ -1635,12 +1639,12 @@
   .o_favorite_menu {
     .o_input,
     .form-control {
-      border-radius: $ml-radius !important;
+      border-radius: $ml-radius-control !important;
     }
 
     .o_save_favorite,
     .o_edit_favorite {
-      border-radius: $ml-radius !important;
+      border-radius: $ml-radius-control !important;
       font-weight: 600;
       font-size: $ml-font-size-sm;
     }
@@ -1746,7 +1750,7 @@
   --btn-active-border-color: transparent;
   --btn-color: #{$ml-text-muted};
   --btn-hover-color: #{$ml-primary};
-  border-radius: $ml-radius-sm;
+  border-radius: $ml-radius-control;
   box-shadow: none;
 }
 

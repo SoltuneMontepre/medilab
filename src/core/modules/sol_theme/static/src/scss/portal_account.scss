@@ -4,7 +4,7 @@
     padding: 0.5rem;
     margin-bottom: 1.5rem;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-lg;
+    border-radius: $ml-radius-surface;
     background: $ml-surface;
     box-shadow: $ml-shadow-sm;
     overflow-x: auto;
@@ -15,7 +15,7 @@
         padding: 0.65rem 1rem;
         margin: 0;
         border: 0;
-        border-radius: $ml-radius;
+        border-radius: $ml-radius-control;
         color: $ml-text-muted;
 
         &:hover { color: $ml-text; background: $ml-bg; }
@@ -35,7 +35,7 @@
     padding: 1.5rem;
     margin-bottom: 1.5rem;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-lg;
+    border-radius: $ml-radius-surface;
     background: $ml-surface;
     box-shadow: $ml-shadow-sm;
 
@@ -51,7 +51,7 @@
     height: 5.5rem;
     padding: 0.5rem;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius;
+    border-radius: $ml-radius-control;
     background: $ml-surface;
     color: $ml-primary;
     img { max-width: 100%; max-height: 100%; object-fit: contain; }
@@ -73,7 +73,7 @@
 .o_medilab_account_form {
     padding: 1.5rem;
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-lg;
+    border-radius: $ml-radius-surface;
     background: $ml-surface;
     box-shadow: $ml-shadow-sm;
 }
@@ -95,7 +95,7 @@
 .o_medilab_preferences_section {
     padding: 1.25rem;
     scroll-margin-top: 1rem;
-    .table-responsive { border: 1px solid $ml-border; border-radius: $ml-radius; margin-bottom: 1rem; }
+    .table-responsive { border: 1px solid $ml-border; border-radius: $ml-radius-surface; margin-bottom: 1rem; }
 }
 
 .o_portal .o_portal_addresses {

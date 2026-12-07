@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
   more: {
     width: layout.touch,
     height: layout.touch,
-    borderRadius: radius.md,
+    borderRadius: radius.surface,
     borderWidth: 1,
     borderColor: colors.borderControl,
     alignItems: "center",

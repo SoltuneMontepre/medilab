@@ -1,7 +1,7 @@
 .modal {
     .modal-content {
         border: 1px solid $ml-border;
-        border-radius: $ml-radius-lg;
+        border-radius: $ml-radius-surface;
         box-shadow: $ml-shadow;
         background: $ml-surface;
         color: $ml-text;
@@ -27,7 +27,7 @@
 .o_dialog,
 .o_technical_modal {
     .modal-content {
-        border-radius: $ml-radius-lg;
+        border-radius: $ml-radius-surface;
     }
 }
 
@@ -57,7 +57,7 @@
     .o_notification {
         --Notification__background-color: #{$ml-surface};
         background: $ml-surface !important;
-        border-radius: $ml-radius !important;
+        border-radius: $ml-radius-surface !important;
         box-shadow: $ml-shadow !important;
         overflow: hidden;
         color: $ml-text;

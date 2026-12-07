@@ -33,6 +33,17 @@ Buttons, status badges and list rows take their color from what they mean. The c
 - A flag that only one line of a list can have is a checkbox that clears the others when ticked, not a toggle.
 - `sol_theme` overrides Odoo and Bootstrap styles that are set with `!important` or with more specific selectors, so its stylesheets use `!important` where an override needs it. SonarQube ignores its rule S9423 (`!important`) for `sol_theme/static/src/scss/`, set in `sonar-project.properties`.
 
+## Corner radii
+
+The back office and portals use two rectangular corner radii, including hover, focus, selected and disabled states:
+
+| Element | Token | Radius |
+| --- | --- | --- |
+| Buttons of every size, inputs, selects, search fields, menu options and tab highlights | `$ml-radius-control` | 6 px |
+| Cards, grouped sections, tables, dropdown containers, popovers, dialogs, notifications and login panels | `$ml-radius-surface` | 10 px |
+
+Keep existing circular avatars, status dots and pill badges. Joined controls keep square internal corners; an inset border follows its container's radius minus the border width. Chart markers and brand artwork retain their geometry. Radius changes do not change layout, spacing, colours or the number of frames. Use these tokens and Odoo's mapped variables instead of adding a page-specific radius.
+
 ## Customer portal
 
 The customer and subcontractor portals, including the catalog, cart, orders, support, account, notifications and dispatches, look like the back office, so customers, subcontractors and staff see one product.

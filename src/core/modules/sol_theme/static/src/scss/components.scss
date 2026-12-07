@@ -38,7 +38,7 @@
 @mixin ml-input-box {
     @include ml-control-size;
     border: 1px solid $ml-border-control !important;
-    border-radius: $ml-radius !important;
+    border-radius: $ml-radius-control !important;
     background-color: $ml-surface !important;
     color: $ml-text;
     font-weight: 400;
@@ -59,7 +59,7 @@
 
 @mixin ml-menu-surface {
     border: 1px solid $ml-border !important;
-    border-radius: $ml-radius !important;
+    border-radius: $ml-radius-surface !important;
     box-shadow: $ml-shadow !important;
     background: $ml-surface !important;
     color: $ml-text;
@@ -73,7 +73,7 @@
 
 @mixin ml-outlined-action {
     border: 1px solid $ml-border;
-    border-radius: $ml-radius-sm !important;
+    border-radius: $ml-radius-control !important;
     border-color: $ml-border !important;
     background: $ml-surface !important;
     height: $ml-control-height !important;
@@ -115,7 +115,7 @@
 }
 
 @mixin ml-menu-item {
-    border-radius: $ml-radius-sm;
+    border-radius: $ml-radius-control;
     color: $ml-text;
     font-size: $ml-font-size-base;
     line-height: $ml-line-height-body;
@@ -202,7 +202,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.25rem;
-    border-radius: $ml-radius;
+    border-radius: $ml-radius-control;
     font-weight: 500;
 }
 

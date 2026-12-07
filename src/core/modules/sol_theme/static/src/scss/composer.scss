@@ -1,3 +1,20 @@
+.o-rounded-bubble {
+    border-radius: $ml-radius-surface !important;
+}
+
+@each $edge, $corners in (
+    top: (top-left, top-right),
+    end: (top-right, bottom-right),
+    bottom: (bottom-right, bottom-left),
+    start: (bottom-left, top-left),
+) {
+    .o-rounded-#{$edge}-bubble {
+        @each $corner in $corners {
+            border-#{$corner}-radius: $ml-radius-surface !important;
+        }
+    }
+}
+
 .o-mail-Composer-inputContainer {
     background: $ml-surface !important;
     border-color: $ml-border !important;
@@ -24,7 +41,7 @@
     .o-mail-Composer-inputContainer {
         min-height: 7rem;
         border: 1px solid $ml-border-control !important;
-        border-radius: $ml-radius !important;
+        border-radius: $ml-radius-control !important;
 
         &:focus-within {
             border-color: $ml-primary !important;
@@ -47,6 +64,11 @@
             color: $ml-text-muted;
             opacity: 1;
         }
+    }
+
+    .o-mail-Composer-quickActions {
+        background: transparent !important;
+        border-radius: 0 !important;
     }
 
     .o-mail-Composer-footer > .d-flex {
