@@ -1556,6 +1556,11 @@ msgid "<i class=\"oi me-1\" data-icon=\"save\" aria-hidden=\"true\"/>Enter"
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid "<i class=\"oi me-1\" data-icon=\"upload\" aria-hidden=\"true\"/>Upload"
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
 msgid "<i class=\"oi me-1\" data-icon=\"save\" aria-hidden=\"true\"/>Save"
 msgstr ""
@@ -3164,8 +3169,31 @@ msgid "Administrator"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_files.py:0
+msgid "Choose a file to upload."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_files.py:0
+msgid "Confirm receipt of %s before uploading its files."
+msgstr ""
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
 msgid "Connecting to the viewer..."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_files.py:0
+msgid "Files are uploaded only for a sample of this dispatch."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid "Files to upload"
 msgstr ""
 
 #. module: sol_laboratory
@@ -6518,6 +6546,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#. odoo-javascript
 #: code:addons/sol_laboratory/models/sample_collection/sample_laboratory_folders.py:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form_laboratory_folders
 #: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
@@ -8585,6 +8614,7 @@ msgid "Door"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_audit_entry__action__download
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_archive_file_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_archive_file_list
@@ -8880,6 +8910,7 @@ msgid "Edit"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_form_editing
 #: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
 msgid "Edit Online"
@@ -10175,6 +10206,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_folder_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form_laboratory_files
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 msgid "Files"
 msgstr ""
 
@@ -12238,6 +12270,7 @@ msgid "Last Run Status"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_editing_session__last_saved_at
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_folder_form
@@ -13806,6 +13839,7 @@ msgid "My week"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_approval_chain__name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_approval_level__name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_chemical__name
@@ -14180,6 +14214,11 @@ msgstr ""
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 msgid "No due date"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid "No files uploaded yet."
 msgstr ""
 
 #. module: sol_laboratory
@@ -21824,6 +21863,7 @@ msgid "Saved"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_user_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__user_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_search
@@ -22504,6 +22544,7 @@ msgid "Signup Token Type"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_content__size
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size_display
@@ -24286,6 +24327,13 @@ msgid "The files of one message are at most 25 MiB together."
 msgstr ""
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid ""
+"The files you upload for a sample reach the laboratory's results of the "
+"sample. Only the files your people uploaded are listed."
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/master_data/accreditation_certificate.py:0
 msgid ""
@@ -24475,6 +24523,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/report_template_version.py:0
 msgid "The laboratory files storage is unavailable; try again later."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_files.py:0
+msgid ""
+"The laboratory has no folder for the files of %s yet. Ask it to create one."
 msgstr ""
 
 #. module: sol_laboratory
@@ -25594,6 +25649,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/laboratory_files/laboratory_file_report.py:0
 #: code:addons/sol_laboratory/services/laboratory_editor_page.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_files.py:0
 msgid "This file does not exist or you do not have access to it."
 msgstr ""
 
@@ -26651,6 +26707,7 @@ msgid "Verifying"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_change__version_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version_reject__version_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_upload__version_id
@@ -26664,6 +26721,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/laboratory_files/laboratory_file_history.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_files.py:0
 msgid "Version %s"
 msgstr ""
 

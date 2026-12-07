@@ -246,7 +246,7 @@ flowchart TD
 
 - **Trigger:** a subcontracted way with the test's parameter and method is proposed because in-house resources cannot meet the due date, or the head outsources a test urgently with a reason.
 - **Result:** the subcontractor's result is approved like any other result.
-- **Stories:** US-HD05, US-HD10, US-HD11, US-HD13, US-SD13, US-SUB01, US-SUB02, US-SUB03, US-T09, US-HD08.
+- **Stories:** US-HD05, US-HD10, US-HD11, US-HD13, US-SD13, US-SUB01, US-SUB02, US-SUB03, US-SUB04, US-T09, US-HD08.
 - **Features:** [F-38](../reports/feature-list/readme.md#f-38-outsourcing-suggestions-urgent-outsourcing-and-dispatches), [F-39](../reports/feature-list/readme.md#f-39-direct-outsourcing), [F-40](../reports/feature-list/readme.md#f-40-subcontractor-results).
 - **States:** sample test waiting or assigned → outsourced → result entered → approved (→ outsourced when rejected); dispatch draft → sent → received, or draft or sent → cancelled before any result.
 - **Starts from:** sample tests in WF-03 Testing assignment and scheduling that no in-house resource can finish before their due date, or that the head outsources urgently, and accredited subcontractors.

@@ -7,6 +7,7 @@ A subcontractor is an outside laboratory that tests the sample tests the laborat
 - **US-SUB01** As a subcontractor, I want to see the dispatches sent to us with their sample tests and expected dates, so that I know what to test and by when.
 - **US-SUB02** As a subcontractor, I want to enter the results of the sample tests sent to us, so that the laboratory gets them without retyping.
 - **US-SUB03** As a subcontractor, I want to be notified in the portal when a dispatch is sent to us, a test is cancelled, a result is rejected or results are overdue, so that I act on time.
+- **US-SUB04** As a subcontractor, I want to upload the files of the samples sent to us, such as our report and instrument printouts, so that the laboratory keeps them with the sample's results.
 
 ## II. Feature details
 
@@ -66,6 +67,26 @@ Acceptance criteria:
 - No subcontractor notice names the customer, the order or a price.
 - A subcontractor user sees and counts only their own notices, never another subcontractor's.
 - A subcontractor user can turn off the dispatch sent, test cancelled and results overdue notices per channel, and cannot turn off the rejection.
+
+### 3. Result files (US-SUB04)
+
+Follows [Laboratory files](../overview.md#laboratory-files) and [Subcontractor files](../../../specs/laboratory-files.md#subcontractor-files).
+
+| Rule | Description |
+| ---- | ----------- |
+| Where | A dispatch's page has a **Files** section with a card for each sample of its tests that are not cancelled, by lab code and sample type. A file uploaded on a card goes to that sample's Results folder in the laboratory, in a folder named after the subcontractor's code, and reaches the members of that folder through Medilab Sync like their own files. |
+| Uploading | Once the dispatch is received, the subcontractor's people choose one or more files on a sample's card and upload them from the browser. A file of a name already uploaded for the sample becomes its new version. Each version records the person who uploaded it. The files of one upload are at most 128 MiB together, the size of one request. |
+| Listing | A card lists only the files the subcontractor's people uploaded, each with its latest version they uploaded, its size, who uploaded it and when; the laboratory's own files of the sample are never listed. Choosing a file downloads it; each download is recorded in the audit trail as one by the person. |
+| Folder | When the sample has no Results folder yet, the first upload creates the sample's missing folders, owned by the head of the department that outsourced the test, as assigning a testing task does. Without such a head who can use laboratory files, the person is told to ask the laboratory, which creates the folders from the sample. |
+| Closed | A completed or cancelled sample's folders take no file, as for the laboratory's people. |
+| Anonymity | The folders are named after the lab code only, so the files never name the customer. |
+
+Acceptance criteria:
+
+- A subcontractor user uploads a file for a sample of a received dispatch, and it is stored in the sample's Results folder as a version recording that user.
+- A subcontractor user cannot upload before the dispatch is received, nor for a sample of another subcontractor's dispatch.
+- A subcontractor user sees the files their subcontractor's people uploaded and never the laboratory's own files of the sample.
+- Downloading a listed file records a download by that user in the audit trail.
 
 ## III. Related documents
 

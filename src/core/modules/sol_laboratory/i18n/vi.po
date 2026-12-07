@@ -1655,6 +1655,11 @@ msgid "<i class=\"oi me-1\" data-icon=\"save\" aria-hidden=\"true\"/>Enter"
 msgstr "<i class=\"oi me-1\" data-icon=\"save\" aria-hidden=\"true\"/>Nhập"
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid "<i class=\"oi me-1\" data-icon=\"upload\" aria-hidden=\"true\"/>Upload"
+msgstr "<i class=\"oi me-1\" data-icon=\"upload\" aria-hidden=\"true\"/>Tải lên"
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
 msgid "<i class=\"oi me-1\" data-icon=\"save\" aria-hidden=\"true\"/>Save"
 msgstr "<i class=\"oi me-1\" data-icon=\"save\" aria-hidden=\"true\"/>Lưu"
@@ -3385,9 +3390,32 @@ msgid "Administrator"
 msgstr "Quản Trị Viên"
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_files.py:0
+msgid "Choose a file to upload."
+msgstr "Hãy chọn tệp để tải lên."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_files.py:0
+msgid "Confirm receipt of %s before uploading its files."
+msgstr "Hãy xác nhận đã nhận %s trước khi tải tệp lên."
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
 msgid "Connecting to the viewer..."
 msgstr "Đang kết nối đến trình xem..."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_files.py:0
+msgid "Files are uploaded only for a sample of this dispatch."
+msgstr "Chỉ tải tệp lên cho mẫu thuộc phiếu gửi này."
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid "Files to upload"
+msgstr "Tệp cần tải lên"
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.pdf_viewer_page
@@ -6807,6 +6835,7 @@ msgstr "Tạo"
 
 #. module: sol_laboratory
 #. odoo-python
+#. odoo-javascript
 #: code:addons/sol_laboratory/models/sample_collection/sample_laboratory_folders.py:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form_laboratory_folders
 #: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
@@ -8896,6 +8925,7 @@ msgid "Door"
 msgstr "Số nhà"
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_audit_entry__action__download
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_archive_file_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_archive_file_list
@@ -9191,6 +9221,7 @@ msgid "Edit"
 msgstr "Sửa"
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_form_editing
 #: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
 msgid "Edit Online"
@@ -10500,6 +10531,7 @@ msgstr "Mô hình hỗ trợ truyền tệp cho bộ điều khiển"
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_folder_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form_laboratory_files
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
 msgid "Files"
 msgstr "Tệp"
 
@@ -12605,6 +12637,7 @@ msgid "Last Run Status"
 msgstr "Trạng Thái Lần Chạy Cuối"
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_editing_session__last_saved_at
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_folder_form
@@ -14186,6 +14219,7 @@ msgid "My week"
 msgstr "Tuần của tôi"
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_approval_chain__name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_approval_level__name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_chemical__name
@@ -14567,6 +14601,11 @@ msgstr "Không có phiếu gửi thầu phụ nào ở trạng thái này."
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 msgid "No due date"
 msgstr "Không có hạn"
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid "No files uploaded yet."
+msgstr "Chưa có tệp nào được tải lên."
 
 #. module: sol_laboratory
 #: model_terms:ir.actions.act_window,help:sol_laboratory.action_medilab_task_finished
@@ -22354,6 +22393,7 @@ msgid "Saved"
 msgstr "Đã lưu"
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_user_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__user_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_search
@@ -23043,6 +23083,7 @@ msgid "Signup Token Type"
 msgstr "Loại mã đăng ký"
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_content__size
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size_display
@@ -24907,6 +24948,15 @@ msgid "The files of one message are at most 25 MiB together."
 msgstr "Các tệp của một tin nhắn tối đa 25 MiB cộng lại."
 
 #. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatch
+msgid ""
+"The files you upload for a sample reach the laboratory's results of the "
+"sample. Only the files your people uploaded are listed."
+msgstr ""
+"Tệp bạn tải lên cho một mẫu được đưa vào thư mục kết quả của mẫu đó tại "
+"phòng thí nghiệm. Chỉ liệt kê các tệp do người của bạn tải lên."
+
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/master_data/accreditation_certificate.py:0
 msgid ""
@@ -25126,6 +25176,15 @@ msgstr ""
 #: code:addons/sol_laboratory/models/testing/report_template_version.py:0
 msgid "The laboratory files storage is unavailable; try again later."
 msgstr "Kho lưu trữ tệp phòng thí nghiệm không khả dụng; hãy thử lại sau."
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_files.py:0
+msgid ""
+"The laboratory has no folder for the files of %s yet. Ask it to create one."
+msgstr ""
+"Phòng thí nghiệm chưa có thư mục cho tệp của %s. Hãy đề nghị phòng thí "
+"nghiệm tạo thư mục."
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_my_dispatches
@@ -26351,6 +26410,7 @@ msgstr "Tệp này không có trong thư mục."
 #. odoo-python
 #: code:addons/sol_laboratory/models/laboratory_files/laboratory_file_report.py:0
 #: code:addons/sol_laboratory/services/laboratory_editor_page.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_files.py:0
 msgid "This file does not exist or you do not have access to it."
 msgstr "Tệp này không tồn tại hoặc bạn không có quyền truy cập."
 
@@ -27432,6 +27492,7 @@ msgid "Verifying"
 msgstr "Đang xác minh"
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_change__version_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version_reject__version_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_upload__version_id
@@ -27445,6 +27506,7 @@ msgstr "Phiên bản"
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/laboratory_files/laboratory_file_history.py:0
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_files.py:0
 msgid "Version %s"
 msgstr "Phiên bản %s"
 
