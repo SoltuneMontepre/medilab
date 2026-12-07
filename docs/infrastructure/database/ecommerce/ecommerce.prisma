@@ -194,6 +194,8 @@ model User {
   reviewed_payments      Payment[]             @relation("PaymentReviewer")
   /// Reconciliation days the user locked.
   locked_days            ReconciliationDay[]   @relation("ReconciliationLocker")
+  /// PayOS transfers whose difference the user accepted.
+  accepted_transaction_differences PaymentTransaction[] @relation("TransactionDifferenceAcceptor")
   /// Cancellation requests the user sent.
   cancellation_requests  CancellationRequest[] @relation("CancellationRequester")
   /// Cancellation requests the user decided.
@@ -1090,6 +1092,12 @@ model PaymentTransaction {
   recorded_after_lock Boolean @default(false)
   /// draft, pending, done, cancel or error, from what PayOS reports.
   state              String    @db.VarChar
+  /// The accountant who accepted the difference between the transfer and its payment.
+  difference_accepted_by_id Int?
+  /// When the difference was accepted.
+  difference_accepted_at DateTime?
+  /// Why the accountant accepted the difference.
+  difference_note    String?
   /// When the link expires.
   expires_at         DateTime?
   /// Invoices associated with the link or transfer.
@@ -1100,6 +1108,8 @@ model PaymentTransaction {
   partner            Contact   @relation(fields: [partner_id], references: [id], onDelete: Restrict)
   /// The payment posted when PayOS confirmed it.
   payment            Payment?
+  /// The accountant who accepted the difference between the transfer and its payment.
+  difference_accepted_by User? @relation("TransactionDifferenceAcceptor", fields: [difference_accepted_by_id], references: [id], onDelete: SetNull)
 
   @@index([state])
   @@index([payment_request_id])
@@ -1118,8 +1128,6 @@ model ReconciliationDay {
   locked_by_id Int?
   /// When the day was locked.
   locked_at    DateTime?
-  /// The accountant has accepted overpayments or amount differences on this day.
-  discrepancies_acknowledged Boolean @default(false)
   /// The accountant who locked the day.
   locked_by    User?     @relation("ReconciliationLocker", fields: [locked_by_id], references: [id], onDelete: Restrict)
 

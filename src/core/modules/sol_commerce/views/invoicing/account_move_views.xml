@@ -36,6 +36,30 @@
                     context="{'default_move_id': id}"
                 />
             </button>
+            <button name="action_reverse" position="attributes">
+                <attribute name="invisible">move_type not in ('out_invoice', 'in_invoice') or state != 'posted' or invoice_kind</attribute>
+            </button>
+            <button name="button_draft" position="attributes">
+                <attribute name="invisible">not show_reset_to_draft_button or (invoice_kind and state == 'posted')</attribute>
+            </button>
+            <xpath expr="//field[@name='narration']/.." position="attributes">
+                <attribute name="colspan">6</attribute>
+            </xpath>
+            <xpath expr="//field[@name='tax_totals']/../.." position="attributes">
+                <attribute name="colspan">6</attribute>
+            </xpath>
+            <xpath expr="//field[@name='tax_totals']/.." position="attributes">
+                <attribute name="colspan">2</attribute>
+            </xpath>
+            <field name="narration" position="attributes">
+                <attribute name="invisible">invoice_kind and state != 'draft' and not narration</attribute>
+            </field>
+            <xpath expr="//div[@name='due_date']/span" position="attributes">
+                <attribute name="invisible">state != 'draft' or invoice_payment_term_id or invoice_kind</attribute>
+            </xpath>
+            <xpath expr="//div[@name='due_date']/field[@name='invoice_payment_term_id']" position="attributes">
+                <attribute name="invisible">invoice_kind</attribute>
+            </xpath>
             <xpath expr="//group[@id='header_right_group']/field[@name='invoice_date'][1]" position="after">
                 <field name="invoice_kind" readonly="state != 'draft'" />
                 <field name="order_id" readonly="state != 'draft'" />

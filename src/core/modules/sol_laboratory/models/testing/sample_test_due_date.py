@@ -37,9 +37,12 @@ class SampleTestDueDate(models.Model, SampleTestDueDateBase):
         due_date_reason = fields.Text(readonly=True, copy=False)
         # True when the due date the head changed is later than the one the request's expected date gives now.
         due_date_conflict = fields.Boolean(compute="_compute_due_date_conflict")
+        # The due date the safety margin gives now, which Use Automatic Due Date puts back.
+        automatic_due_date = fields.Datetime(compute="_compute_due_date_conflict")
         # True when the company's working calendar has no working time on the day of the due date.
         due_on_non_working_day = fields.Boolean(compute="_compute_due_on_non_working_day")
-        # True when the current user heads the department testing the test, until its result is entered.
+        # True when the current user is the Lab Head or heads the department testing the test, until its result is
+        # entered.
         can_change_due_date = fields.Boolean(compute="_compute_can_change_due_date")
 
     @api.model_create_multi
@@ -86,6 +89,7 @@ class SampleTestDueDate(models.Model, SampleTestDueDateBase):
         automatic_due_dates = self._automatic_due_dates()
         for test in self:
             automatic = automatic_due_dates[test]
+            test.automatic_due_date = automatic
             test.due_date_conflict = bool(
                 test.due_date_reason and test.due_date and automatic and test.due_date > automatic
             )
@@ -117,9 +121,10 @@ class SampleTestDueDate(models.Model, SampleTestDueDateBase):
     @api.depends_context("uid")
     @api.depends("status")
     def _compute_can_change_due_date(self):
+        lab_head = self.env[MODEL_MACHINE_BOOKING]._is_lab_head()
         for test in self:
-            test.can_change_due_date = (
-                test.status in MEASURABLE_STATUSES and self.env.user in test._testing_department().manager_id.user_id
+            test.can_change_due_date = test.status in MEASURABLE_STATUSES and (
+                lab_head or self.env.user in test._testing_department().manager_id.user_id
             )
 
     def _testing_department(self):
@@ -130,8 +135,8 @@ class SampleTestDueDate(models.Model, SampleTestDueDateBase):
         return test._tested_by() or test.sample_id._department_by_test()[test]
 
     def _change_due_date(self, due_date, reason, keep_at_risk=False):
-        """The head of the department testing the test changes its due date by hand, with a reason. It stays when the
-        request's expected date changes, until the head clears it. A date the laboratory cannot meet is refused unless
+        """The Lab Head or the head of the department testing the test changes its due date by hand, with a reason. It
+        stays when the request's expected date changes, until the head clears it. A date the laboratory cannot meet is refused unless
         the head keeps it at risk: the plan then flags the test at risk, and nothing is reserved for it."""
         self.ensure_one()
         self._check_can_change_due_date()
@@ -153,7 +158,8 @@ class SampleTestDueDate(models.Model, SampleTestDueDateBase):
             if not test.can_change_due_date:
                 raise UserError(
                     self.env._(
-                        "Only the head of the department testing %s changes its due date, until its result is entered.",
+                        "Only the Lab Head or the head of the department testing %s changes its due date, until its "
+                        "result is entered.",
                         test.display_name,
                     )
                 )

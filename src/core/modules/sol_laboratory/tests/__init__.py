@@ -316,6 +316,7 @@ from . import (
     test_sample_test_display_name,
     test_sample_test_due_date,
     test_sample_test_due_date_change,
+    test_sample_test_lab_head,
     test_sample_test_log,
     test_sample_type_applicability,
     test_sample_type_applicability_migration,

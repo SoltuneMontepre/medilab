@@ -1135,6 +1135,19 @@
   }
 }
 
+// The invoice totals read as a statement: the amount due is text aligned with its label, not a field box.
+.o_form_view .oe_subtotal_footer .o_cell > .d-flex {
+  align-items: baseline;
+
+  > .o_field_widget.o_readonly_modifier {
+    min-height: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    font-weight: 700 !important;
+  }
+}
+
 .o_form_view .o_notebook {
   margin-top: 0.25rem;
 

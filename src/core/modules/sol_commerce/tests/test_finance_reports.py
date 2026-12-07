@@ -27,7 +27,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERSON,
 )
 from odoo.addons.sol_laboratory.services.model_lookup import dynamic_model, record_as, reference_as
-from odoo.addons.sol_laboratory.services.record_id import persisted_ids
+from odoo.addons.sol_laboratory.services.record_id import persisted_id, persisted_ids
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 REPORTS = ("revenue", "outstanding", "cash_flow", "collection", "pending_payment")
@@ -264,3 +264,32 @@ class TestFinanceReports(InvoicingCase, PricingCase):
             self.assertEqual(
                 self.env.ref(f"sol_commerce.menu_{name}")["parent_id"], self.env.ref("sale.sale_menu_root")
             )
+
+    def test_accountant_sees_accounting_only_without_laboratory_sales_or_reports_apps(self):
+        accountant_groups = [
+            "account.group_account_invoice",
+            "sol_laboratory.group_permission_order_read_all",
+            "sol_laboratory.group_permission_revenue_report_read_all",
+            "sol_laboratory.group_permission_receivable_report_read_all",
+            "sol_laboratory.group_permission_cash_flow_report_read_all",
+        ]
+        accountant = self.env[MODEL_PERSON].create({"name": "Pham Thi Ke Toan", "login": "accountant.menus"}).user_id
+        accountant.sudo().write(
+            {"group_ids": [Command.link(persisted_id(self.env.ref(xml_id))) for xml_id in accountant_groups]}
+        )
+        visible = self.env[MODEL_IR_UI_MENU].with_user(accountant)._visible_menu_ids()
+
+        self.assertIn(self.env.ref("sol_commerce.menu_accounting_root").id, visible)
+        self.assertIn(self.env.ref("sol_commerce.menu_revenue_report").id, visible)
+        for hidden_xml_id in (
+            "sol_laboratory.menu_laboratory_root",
+            "sol_laboratory.menu_master_data_root",
+            "sol_laboratory.menu_reports_root",
+            "sol_commerce.menu_reports_finance",
+            "sol_commerce.menu_reports_sales",
+            "sale.sale_menu_root",
+        ):
+            self.assertNotIn(self.env.ref(hidden_xml_id).id, visible)
+        with self.assertRaises(AccessError):
+            self.env.ref("sol_commerce.action_medilab_sale_order").with_user(accountant)._check_group_access()
+        self.assertEqual(self.order.with_user(accountant).name, self.order.name)

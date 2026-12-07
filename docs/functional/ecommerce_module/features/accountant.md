@@ -76,6 +76,8 @@ stateDiagram-v2
 
 Rules:
 
+- **Incoming only.** A payment is money received from a customer, against one payment request or the final invoice of a customer on credit. A payment for neither cannot be confirmed. Choosing the request or invoice fills in the customer and the amount still owed; the method picks the cash or bank journal.
+- **Rejection.** The accountant rejects a pending payment from a dialog that asks for the reason; the payment shows the reason once rejected.
 - **Partial payments.** A payment can be less than the amount due; the invoice is then partially paid and the remaining amount stays open. A payment cannot exceed the remaining amount.
 - **Payment status.** Every order shows not paid, partially paid or paid, calculated from its confirmed payments against the order total.
 - **Receipts.** A receipt is issued for each confirmed payment and is available to the customer.
@@ -94,17 +96,22 @@ Acceptance criteria:
 
 The accountant reconciles each day's PayOS transactions with the payments in the system.
 
-| Rule     | Description                                                                                                                                                                                               |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Day view | For a chosen day, every PayOS transaction is listed with its PayOS reference, amount, invoice, the matching payment and whether they match.                                                               |
-| Mismatch | A transaction PayOS reports as paid with no payment in the system, or a payment with no PayOS transaction, is flagged. The accountant creates the missing payment from a flagged transaction in one step. |
-| Lock     | Once a day is reconciled, the accountant locks it, and its online payments can no longer be changed. The day's PayOS total can be printed.                                                                |
+| Rule        | Description                                                                                                                                                                                                                                        |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Overview    | The list of days shows, for each day, its completed transfers, transfer and payment totals, difference, the number of transfers needing attention and whether it needs attention, is ready to lock or is locked. For a chosen day, the accountant sees the same totals. |
+| Day view    | Every PayOS transaction of the day is listed with its time, customer, bank reference, transfer amount, payment and payment amount, and one state: matched, missing payment, awaiting confirmation, difference, difference accepted or not completed. |
+| Attention   | The day says what stops it from being locked: transfers with no payment, payments awaiting confirmation and differences not accepted. Each state opens the list of its transfers.                                                                  |
+| Missing     | The accountant creates the missing payments in one step. A transfer to the order's current payment request is posted at once; a late transfer or one for an earlier request waits for the accountant's confirmation.                               |
+| Differences | A rejected payment, an overpayment or a payment whose amount differs from its transfer is a difference. The accountant accepts the open differences of a day with a reason; each transfer keeps who accepted it, when and why.                      |
+| Lock        | Once nothing stops it, the accountant locks the day, and its online payments can no longer be changed. A locked day is not reopened. The day's PayOS total can be printed.                                                                         |
 
 Acceptance criteria:
 
 - A PayOS transaction paid with no payment in the system is flagged as a mismatch.
 - Creating the payment from a flagged transaction confirms it against the right invoice and clears the flag.
 - An online payment of a locked day cannot be changed.
+- A day with a missing payment, a payment awaiting confirmation or a difference not accepted cannot be locked.
+- An accepted difference shows who accepted it, when and why.
 - A locked day prints its PayOS total.
 
 ### 3. Reports and KPIs (US-A14 to US-A16)
@@ -122,9 +129,9 @@ Acceptance criteria:
 - A package line is spread by rounding the running total of its parameters' shares, so its parts add up to the line to the dong.
 - The age of a debt counts the days since the due date: not due, 1 to 30, 31 to 60, 61 to 90 or over 90 days.
 - An invoice is sent when it is emailed; an advance invoice is posted and sent when its payment is verified. It is paid on the date of its last confirmed payment: on time when that date is on or before its due date, late when it is after, or when the invoice is still open after its due date.
-- The reports are under the Reporting menu of the Accounting app and in the Finance group of the Reports app, for those holding the read permission of the report. Each has a list, a pivot table that downloads as a spreadsheet with the rows and totals it shows, and a graph: outstanding amounts by age of the debt, days to pay by month the invoice was sent, and pending payments by who recorded them and payment method.
+- The reports are under the Reporting menu of the Accounting app for those holding the read permission of the report, and in the Finance group of the Reports app for those who also hold a laboratory or sales permission. Each has a list, a pivot table that downloads as a spreadsheet with the rows and totals it shows, and a graph: outstanding amounts by age of the debt, days to pay by month the invoice was sent, and pending payments by who recorded them and payment method.
 - Revenue, cash flow and collection performance open on their [trends](../../shared.md#sh-15-report-trends): revenue shows invoiced and collected amounts by invoice month, cash flow the payments and the money received by payment month, and collection performance the days to pay and the share paid on time by the month the invoice was sent. More invoiced, collected and received money, more payments on time and fewer days to pay are better. Outstanding and pending payments open on their lists of what is open now.
-- Odoo's invoice analysis is in the Finance group of the Reports app, for accountants; Odoo's Invoicing app is hidden.
+- Odoo's invoice analysis is in the Finance group of the Reports app for users with billing access who also hold a laboratory or sales permission; Odoo's Invoicing app is hidden.
 
 ### 4. Accounting overview (US-A17)
 

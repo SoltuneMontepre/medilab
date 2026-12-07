@@ -16,6 +16,7 @@
         "data/ir_sequence_data.xml",
         "data/role_data.xml",
         "data/permission_data.xml",
+        "security/work_groups_data.xml",
         "security/customer_access.xml",
         "data/person_data.xml",
         "data/laboratory_folder_data.xml",
@@ -103,7 +104,6 @@
         "views/system/person_views.xml",
         "views/system/user_link_views.xml",
         "views/system/res_users_views.xml",
-        "views/system/settings_screen_views.xml",
         "views/system/hr_employee_views.xml",
         "views/system/role_views.xml",
         "views/system/overview_views.xml",
@@ -165,6 +165,7 @@
         "views/testing/test_result_views.xml",
         "views/testing/test_result_interruption_views.xml",
         "views/testing/testing_statistic_views.xml",
+        "views/system/settings_screen_views.xml",
         "views/system/menus.xml",
     ],
     "assets": {

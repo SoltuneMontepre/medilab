@@ -821,6 +821,7 @@ msgstr ""
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/reconciliation_day.py:0
+#: code:addons/sol_commerce/models/invoicing/reconciliation_difference_accept.py:0
 msgid "A locked day stays locked."
 msgstr ""
 
@@ -1019,6 +1020,7 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__priority_next__accept
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cancellation_request_form
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_reconciliation_difference_accept_form
 msgid "Accept"
 msgstr ""
 
@@ -1121,12 +1123,6 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order_line__accreditation__accredited
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_testing_lookup_search
 msgid "Accredited"
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/invoicing/reconciliation_day.py:0
-msgid "Acknowledge the amount differences before locking this day."
 msgstr ""
 
 #. module: sol_commerce
@@ -1346,6 +1342,11 @@ msgstr ""
 #. module: sol_commerce
 #: model:res.groups,name:sol_commerce.group_all_orders
 msgid "All orders"
+msgstr ""
+
+#. module: sol_commerce
+#: model:res.groups,name:sol_commerce.group_sales_work
+msgid "Sales work"
 msgstr ""
 
 #. module: sol_commerce
@@ -1703,6 +1704,8 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__review_count
+#: model:ir.model.fields.selection,name:sol_commerce.selection__payment_transaction__reconciliation_state__review
 msgid "Awaiting confirmation"
 msgstr ""
 
@@ -1790,6 +1793,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_reconciliation_transaction_list
 msgid "Bank reference"
 msgstr ""
 
@@ -1888,6 +1892,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_template_save_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_payment_collection_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_quotation_agreement_form
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_payment_reject_form
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_reconciliation_difference_accept_form
 msgid "Cancel"
 msgstr ""
 
@@ -2620,6 +2626,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_support_request__create_uid
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_tax__create_uid
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_tax_rate__create_uid
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_reject__create_uid
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -2652,6 +2660,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_support_request__create_date
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_tax__create_date
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_tax_rate__create_date
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_reject__create_date
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__create_date
 msgid "Created on"
 msgstr ""
 
@@ -2694,6 +2704,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_receivable_report_search
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_revenue_report_search
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_reconciliation_transaction_list
 msgid "Customer"
 msgstr ""
 
@@ -2818,6 +2829,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__day
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__day_id
 msgid "Day"
 msgstr ""
 
@@ -3062,6 +3074,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_invoice_adjustment__difference
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__difference_total
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
+#: model:ir.model.fields.selection,name:sol_commerce.selection__payment_transaction__reconciliation_state__difference
 msgid "Difference"
 msgstr ""
 
@@ -3110,11 +3123,6 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_approval_thresholds__discount
 msgid "Discount above (%)"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__discrepancies_acknowledged
-msgid "Discrepancies Acknowledged"
 msgstr ""
 
 #. module: sol_commerce
@@ -3185,6 +3193,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_discount__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_reject__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -3870,6 +3880,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__id
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_discount__id
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__id
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_reject__id
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_operations_board__id
 msgid "ID"
 msgstr ""
@@ -3948,6 +3960,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_home_action
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
 #: model_terms:ir.ui.view,arch_db:sol_commerce.portal_invoice_layout
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_form
 msgid "Invoice"
 msgstr ""
 
@@ -4217,6 +4230,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_support_request__write_uid
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_tax__write_uid
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_tax_rate__write_uid
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_reject__write_uid
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -4249,6 +4264,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_support_request__write_date
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_tax__write_date
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_tax_rate__write_date
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_reject__write_date
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -4287,12 +4304,9 @@ msgid "Listed At"
 msgstr ""
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
-msgid "Lock"
-msgstr ""
-
-#. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_reconciliation_day__status__locked
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_reconciliation_day__readiness__locked
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_search
 msgid "Locked"
 msgstr ""
 
@@ -4427,16 +4441,6 @@ msgid "Mine"
 msgstr ""
 
 #. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__mismatch_count
-msgid "Mismatch Count"
-msgstr ""
-
-#. module: sol_commerce
-#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__missing_payment_count
-msgid "Missing Payment Count"
-msgstr ""
-
-#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__turnaround_missing
 msgid "Missing Turnaround"
 msgstr ""
@@ -4445,6 +4449,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/reconciliation_day_document.py:0
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
+#: model:ir.model.fields.selection,name:sol_commerce.selection__payment_transaction__reconciliation_state__missing
 msgid "Missing payment"
 msgstr ""
 
@@ -5043,6 +5048,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_support_request__status__open
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_cancellation_request_search
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_search
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_search
 msgid "Open"
 msgstr ""
 
@@ -5501,6 +5507,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_commerce.selection__payment_provider__code__payos
 #: model:payment.provider,name:sol_commerce.payment_provider_payos
 #: model_terms:ir.ui.view,arch_db:sol_commerce.res_config_settings_view_form
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
 msgid "PayOS"
 msgstr ""
 
@@ -5625,6 +5632,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_reject__payment_id
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_reconciliation_transaction_list
 msgid "Payment"
 msgstr ""
 
@@ -5637,6 +5646,7 @@ msgstr ""
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/invoicing/payment_receipt_document.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_form
 msgid "Payment Date"
 msgstr ""
 
@@ -5657,6 +5667,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_cash_flow_report__method
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_send__payment_method
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__payment_method
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_form
 msgid "Payment Method"
 msgstr ""
 
@@ -5963,17 +5974,6 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_invoice_adjustment_form
 msgid "Post adjustment"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
-msgid "Post missing payments"
-msgstr ""
-
-#. module: sol_commerce
-#. odoo-python
-#: code:addons/sol_commerce/models/invoicing/reconciliation_day.py:0
-msgid "Post the missing payments before locking this day."
 msgstr ""
 
 #. module: sol_commerce
@@ -6601,6 +6601,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_decline__reason
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_reject__reason
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__note
 msgid "Reason"
 msgstr ""
 
@@ -6658,6 +6660,7 @@ msgstr ""
 #: model:ir.actions.act_window,name:sol_commerce.action_medilab_reconciliation_day
 #: model:ir.ui.menu,name:sol_commerce.menu_reconciliation
 #: model_terms:ir.ui.view,arch_db:sol_commerce.report_reconciliation_day
+#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__reconciliation_state
 msgid "Reconciliation"
 msgstr ""
 
@@ -6721,6 +6724,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
 msgid "Recorded payments"
 msgstr ""
 
@@ -6764,6 +6768,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_form
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_payment_reject_form
 msgid "Reject"
 msgstr ""
 
@@ -7623,6 +7628,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_priority_review_search
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_search
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_list
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_search
 msgid "Status"
 msgstr ""
 
@@ -8696,6 +8703,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_outstanding_report_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_revenue_report_list
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_reconciliation_transaction_list
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_list
 msgid "Total"
 msgstr ""
 
@@ -8726,6 +8735,7 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_request__transaction_ids
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__transaction_ids
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__transaction_ids
 msgid "Transaction"
 msgstr ""
 
@@ -9777,6 +9787,242 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__way_setup_waiting
 msgid "Way Setup Waiting"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_form
+msgid "Receiving Account"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.actions.act_window,name:sol_commerce.action_payment_reject
+msgid "Reject Payment"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_payment_reject
+msgid "Reject a Payment"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/account_payment.py:0
+msgid "Select the payment request or invoice this payment is for."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_reconciliation_difference_accept
+msgid "Accept Reconciliation Differences"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day.py:0
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid "Accept differences"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day.py:0
+msgid "Accept the amount differences before locking this day."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid ""
+"After locking, the online payments of this day can no longer be changed, and"
+" the day cannot be reopened."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid "Create missing payments"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day.py:0
+msgid "Create the missing payments before locking this day."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__difference_accepted_at
+msgid "Difference Accepted At"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__difference_accepted_by_id
+msgid "Difference Accepted By"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__difference_note
+msgid "Difference Note"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__payment_transaction__reconciliation_state__accepted
+msgid "Difference accepted"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__mismatch_count
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid "Differences"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__unaccepted_count
+msgid "Differences to accept"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid ""
+"Every completed transfer has a matching payment. The day can be locked."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid "Lock day"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__matched_count
+#: model:ir.model.fields.selection,name:sol_commerce.selection__payment_transaction__reconciliation_state__matched
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid "Matched"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid "Missing"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__missing_payment_count
+msgid "Missing payments"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__payment_transaction__reconciliation_state__incomplete
+msgid "Not completed"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_payment_transaction__payment_amount
+msgid "Payment amount"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid ""
+"Record a payment for each completed PayOS transfer of this day that has "
+"none. A transfer to the order's current payment request is posted and "
+"applied at once; a late transfer or one for an earlier request waits for "
+"your confirmation."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_difference_accept.py:0
+msgid "This day has no differences to accept."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid "To confirm"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_reconciliation_transaction_list
+msgid "Transfer amount"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_reconciliation_transaction_list
+msgid "Transferred at"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__transfer_count
+msgid "Transfers"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid "Some completed transfers have no payment. Create the missing payments."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid "Some payments await your confirmation or rejection."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid ""
+"Some transfers differ from their payment. Correct them or accept the "
+"differences with a reason."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_search
+msgid "Month"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__attention_count
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_reconciliation_day__readiness__attention
+msgid "Needs attention"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__readiness
+msgid "Readiness"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_reconciliation_day__readiness__ready
+msgid "Ready to lock"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day.py:0
+msgid "Acknowledge the amount differences before locking this day."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__discrepancies_acknowledged
+msgid "Discrepancies Acknowledged"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid "Lock"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__mismatch_count
+msgid "Mismatch Count"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__missing_payment_count
+msgid "Missing Payment Count"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid "Post missing payments"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day.py:0
+msgid "Post the missing payments before locking this day."
 msgstr ""
 
 #. module: sol_commerce

@@ -57,9 +57,10 @@
                         invisible="not can_change_due_date"
                     />
                     <button
-                        name="action_clear_due_date"
-                        type="object"
+                        name="%(action_medilab_sample_test_due_date_change)d"
+                        type="action"
                         string="Use Automatic Due Date"
+                        context="{'default_sample_test_id': id, 'default_due_date': automatic_due_date, 'default_use_automatic': True}"
                         invisible="not can_change_due_date or not due_date_reason"
                     />
                     <field name="can_mark_urgent" invisible="1" />
@@ -124,12 +125,23 @@
                     </div>
                     <group>
                         <group>
-                            <field name="quantity" readonly="1" />
+                            <field name="is_lab_head" invisible="1" />
+                            <field name="agreed_on_order" invisible="1" />
+                            <field
+                                name="quantity"
+                                readonly="not is_lab_head or agreed_on_order or status not in ('waiting', 'assigned')"
+                            />
                             <field name="due_date" readonly="1" />
                             <field name="due_date_reason" invisible="not due_date_reason" />
+                            <field name="automatic_due_date" invisible="not due_date_reason" />
                             <field name="urgent_reason" invisible="not marked_urgent" />
                             <field name="marked_urgent_by_id" invisible="not marked_urgent" />
-                            <field name="parameter_method_id" readonly="1" />
+                            <field
+                                name="parameter_method_id"
+                                readonly="not is_lab_head or status not in ('waiting', 'assigned')"
+                                domain="[('parameter_id', '=', parameter_id), ('department_id', '!=', False)]"
+                                options="{'no_create': True}"
+                            />
                             <field name="is_accredited" />
                             <field name="accepted_method_id" invisible="not accepted_method_id" />
                             <field name="subcontracted_method_ids" invisible="1" />
