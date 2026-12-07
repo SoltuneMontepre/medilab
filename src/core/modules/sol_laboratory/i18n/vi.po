@@ -21026,6 +21026,11 @@ msgid "Request"
 msgstr "Yêu Cầu"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__request_in_draft
+msgid "Request In Draft"
+msgstr "Yêu cầu ở trạng thái nháp"
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__request_date
 msgid "Request Date"
 msgstr "Ngày yêu cầu"
@@ -29800,11 +29805,6 @@ msgstr "Hủy yêu cầu thử nghiệm"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__handover_notice
 msgid "Handover Notice"
 msgstr "Thông báo bàn giao"
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__request_in_draft
-msgid "Request In Draft"
-msgstr "Yêu cầu ở trạng thái nháp"
 
 #. module: sol_laboratory
 #. odoo-python
