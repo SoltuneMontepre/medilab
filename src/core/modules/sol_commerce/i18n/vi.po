@@ -2530,6 +2530,7 @@ msgstr "Đang xác nhận thanh toán"
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_queue
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_send_form_details
+#: model:ir.model,name:sol_commerce.model_res_partner
 msgid "Contact"
 msgstr "Liên Hệ"
 
@@ -3276,6 +3277,7 @@ msgstr "Phiếu Gửi Thầu Phụ"
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_reject__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_operations_board__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
 
@@ -7086,7 +7088,10 @@ msgid "Sales Reports"
 msgstr "Bán hàng"
 
 #. module: sol_commerce
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_customer_form_sales
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_partner_form_medilab_credit
+#: code:addons/sol_commerce/models/orders/res_partner.py:0
 msgid "Sales Terms"
 msgstr "Điều Khoản Bán Hàng"
 
@@ -10213,6 +10218,40 @@ msgstr ""
 "<span class=\"o_medilab_priority_card_icon o_medilab_tone_warning\">\n"
 "                        <i class=\"oi\" data-icon=\"warning\" title=\"Cảnh báo\" aria-hidden=\"true\"/>\n"
 "                    </span>"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/res_partner.py:0
+msgid "%s is not a laboratory customer yet."
+msgstr "%s chưa phải là khách hàng phòng thí nghiệm."
+
+#. module: sol_commerce
+#: model:mail.message.subtype,description:sol_commerce.event_quotation_approval_requested
+msgid "A quotation needs your approval before it can be sent"
+msgstr "Báo giá cần bạn phê duyệt trước khi gửi"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_approval.py:0
+msgid ""
+"Quotation %(order)s of %(customer)s needs your approval before it can be "
+"sent."
+msgstr "Báo giá %(order)s của %(customer)s cần bạn phê duyệt trước khi gửi."
+
+#. module: sol_commerce
+#: model:medilab.task.type,name:sol_commerce.task_type_quotation_approval
+msgid "Quotation approval"
+msgstr "Phê duyệt báo giá"
+
+#. module: sol_commerce
+#: model:mail.message.subtype,name:sol_commerce.event_quotation_approval_requested
+msgid "Quotation approval requested"
+msgstr "Yêu cầu phê duyệt báo giá"
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_machine_booking
+msgid "Machine Booking"
+msgstr "Đặt lịch máy"
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_form

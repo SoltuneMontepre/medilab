@@ -1748,6 +1748,8 @@ model Role {
   approval_levels ApprovalLevel[]
   /// Task types whose tasks go to the role.
   task_types      TaskType[]
+  /// Tasks routed to the role.
+  tasks           Task[]
   /// Notification events whose notifications go to the role.
   notification_recipients NotificationEventRecipient[]
 
@@ -2083,6 +2085,8 @@ model Task {
   linked_by_system Boolean    @default(false)
   /// Department whose queue holds the task until someone is assigned.
   department_id  Int?
+  /// Role whose holders receive the task while its type routes to a role: the type's role, or the one the feature creating it names, such as a quotation's signing level.
+  role_id        Int?
   /// Person who does the task; empty while it waits in the department's queue.
   assignee_id    Int?
   /// Person who assigned the task; the assignee themselves when they claimed it.
@@ -2111,6 +2115,8 @@ model Task {
   type           TaskType     @relation(fields: [type_id], references: [id], onDelete: Restrict)
   /// Department whose queue holds the task.
   department     Department?  @relation(fields: [department_id], references: [id], onDelete: Restrict)
+  /// Role whose holders receive the task.
+  role           Role?        @relation(fields: [role_id], references: [id], onDelete: Restrict)
   /// Person who does the task.
   assignee       Person?      @relation("TaskAssignee", fields: [assignee_id], references: [id], onDelete: Restrict)
   /// Person who assigned the task.

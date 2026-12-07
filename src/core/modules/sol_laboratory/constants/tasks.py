@@ -8,11 +8,21 @@ REPORT_DRAFTED_TRIGGER = "report_drafted"
 # posting task.
 REPORT_ISSUED_TRIGGER = "report_issued"
 REPORT_POST_TRIGGER = "report_post_started"
+DISPATCH_DRAFTED_TRIGGER = "dispatch_drafted"
 START_DELIVERY_ACTION = "start_delivery"
 POST_ACTION = "post"
+CARRY_ACTION = "carry"
+# Task types that follow the sample delivery staff role named in the Laboratory settings.
+SAMPLE_DELIVERY_TASK_TYPES = (
+    "sol_laboratory.task_type_subcontract_dispatch",
+    "sol_laboratory.task_type_sample_reception",
+)
 # The ways Sales starts the delivery of an issued report: the request's other way is agreed as one of them.
 START_DELIVERY_METHODS = ("email", "in_person", "post")
 SAMPLE_COLLECTION_CODE = "sample_collection"
+SAMPLE_RECEPTION_CODE = "sample_reception"
+SAMPLE_RECEPTION_TRIGGER = "counter_reception_expected"
+SAMPLE_RECEPTION_ACTION = "receive_counter"
 SAMPLE_TEST_CODE = "sample_test"
 SAMPLE_RETENTION_CODE = "sample_retention"
 # Receiving a test request's samples gives the person who received them a task to hand them over to their departments;

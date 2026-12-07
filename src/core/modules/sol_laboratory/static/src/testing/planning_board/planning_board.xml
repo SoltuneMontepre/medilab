@@ -92,7 +92,10 @@
                         <i class="oi" data-icon="group" aria-hidden="true"/> Testers
                     </button>
                 </div>
-
+                <button t-if="this.state.mode === 'testers' and this.data.can_plan_overtime" type="button"
+                    class="btn btn-secondary btn-sm o_plan_overtime_btn" t-on-click="() => this.planOvertime()">
+                    <i class="oi" data-icon="more_time" aria-hidden="true"/> Plan OverTime
+                </button>
             </div>
             <div class="o_plan_gantt">
               <div class="o_plan_gantt_inner" t-att-style="scale.minWidth">
@@ -109,7 +112,14 @@
                 </div>
                 <div t-foreach="this.rows" t-as="row" t-key="row.key" t-attf-class="o_plan_gantt_row {{row.dropState}}">
                     <div class="o_plan_gantt_name">
-                        <strong class="o_plan_clamp" t-att-title="row.name" t-out="row.name"/>
+                        <div class="d-flex align-items-center justify-content-between gap-1">
+                            <strong class="o_plan_clamp" t-att-title="row.name" t-out="row.name"/>
+                            <button t-if="this.state.mode === 'testers' and this.data.can_plan_overtime" type="button"
+                                class="btn btn-link btn-sm p-0 o_plan_row_overtime_btn" title="Plan OverTime" aria-label="Plan OverTime"
+                                t-on-click="() => this.planOvertime(row.id)">
+                                <i class="oi" data-icon="more_time" aria-hidden="true"/>
+                            </button>
+                        </div>
                         <small t-if="row.refusal" class="o_plan_refusal" t-out="row.refusal"/>
                         <small t-else="" class="text-truncate" t-out="row.detail"/>
                     </div>

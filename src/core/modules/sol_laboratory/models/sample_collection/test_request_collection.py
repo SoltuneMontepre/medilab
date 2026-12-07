@@ -4,12 +4,18 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_MAIL_MESSAGE,
     MODEL_PERSON,
     MODEL_TASK,
     MODEL_TASK_TYPE,
     MODEL_TEST_REQUEST,
 )
-from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_COLLECTION_CODE
+from odoo.addons.sol_laboratory.constants.notifications import EVENT_TEST_REQUEST_COUNTER_RECEPTION
+from odoo.addons.sol_laboratory.constants.tasks import (
+    SAMPLE_COLLECTION_CODE,
+    SAMPLE_RECEPTION_ACTION,
+    SAMPLE_RECEPTION_TRIGGER,
+)
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_medilab_test_request as TestRequestCollectionBase
@@ -168,3 +174,37 @@ class TestRequestCollection(models.Model, TestRequestCollectionBase):
             ],
             "context": {"create": False},
         }
+
+    def _create_counter_reception_task(self):
+        """Create a counter reception task for a confirmed drop-off test request and notify the role holders."""
+        tasks = self.env[MODEL_TASK]
+        messages = self.env[MODEL_MAIL_MESSAGE]
+        for request in self.sudo():
+            if tasks._system_tasks_of(request, SAMPLE_RECEPTION_ACTION):
+                continue
+            task = tasks._create_for_event(SAMPLE_RECEPTION_TRIGGER, document=request)
+            task_type = task.type_id[:1]
+            people = (
+                task_type.role_id.sudo().person_ids.filtered(lambda person: bool(person.active and person.user_id))
+                if task_type.route == "role"
+                else task.assignee_id
+            )
+            messages.raise_event(
+                EVENT_TEST_REQUEST_COUNTER_RECEPTION,
+                request,
+                f"test_request:{request.id}:counter_reception",
+                lambda env, req=request: env._(
+                    "Test request %(code)s of %(customer)s awaits counter sample reception.",
+                    code=req.code,
+                    customer=req.customer_id.name,
+                ),
+                subject=request.code,
+                partners=people.user_id.partner_id,
+            )
+
+    def _close_counter_reception_if_done(self):
+        """Close the counter reception task once no sample of the request is still expected."""
+        tasks = self.env[MODEL_TASK]
+        for request in self.sudo():
+            if not request.sample_ids.filtered(lambda sample: sample.status == "expected"):
+                tasks._close_for_document(request, SAMPLE_RECEPTION_ACTION)
