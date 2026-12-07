@@ -1,24 +1,18 @@
-# Tester
+# Tester (thử nghiệm viên)
 
-A tester (thử nghiệm viên, also lab QA) runs the tests of their department, with a machine when the way of testing needs one, and knows samples only by their lab code.
+Also called lab QA.
 
-## Day to day
+## Responsibilities
 
-- Claims testing tasks of their department they are authorized for, or is assigned them, and books the free slot and machine of a test, or asks the head when none is free.
-- Follows the testing method's steps, also on Medilab Mobile.
-- Enters each result as a number in the way of testing's unit or as text, assesses requested regulation comparisons, then sends and signs it for approval.
-- Retests when a result is rejected, and enters the results a subcontractor sends back.
-- Marks a test urgent with a reason, asks the Lab Head to move a reserved booking, and records the disposal of samples whose retention ended.
+- Testing the samples given to them on time, following the laboratory's method for each test.
+- Recording what they measured exactly as it was measured, and checking an unusual value before passing it on.
+- Testing only what they are authorized to test, and checking a machine that is due for service or was just repaired before using it.
+- Telling their head of department in time when a test may miss its date, and redoing a test whose result is sent back.
+- Disposing of samples once their keeping time has ended.
 
-## What waits on them
+## In MediLab (background, not for reciting)
 
-Testing tasks in their to-do list, soonest deadline first, and the unclaimed testing tasks of their department's queue. Results they entered wait for the head's approval; a rejected one comes back as a retest.
-
-## Today
-
-One board of their day: what to do today, the methods to prepare, the bookings on their machines and their most pressing deadlines. They are reminded before a booking starts and warned when a test is at risk.
-
-## Typical questions and words
-
-- "What do I test today?", "Which of my tests are at risk?", "When is my next booking?", "Why was my result rejected?"
-- nhiệm vụ (task), nhận việc (claim), kết quả (result), lịch đặt máy (booking), khẩn (urgent), quá hạn (overdue), mã PTN (lab code).
+- Claims or is assigned testing tasks of their department, books a free slot and machine or asks the head, and asks the Lab Head to move a reserved booking.
+- Follows the method's steps, also on Medilab Mobile; enters results, assesses regulation comparisons, then sends and signs them for approval; retests a rejected result; enters subcontractor results; marks a test urgent; records sample disposal. Knows samples only by their lab code.
+- Waits on them: their testing tasks, soonest first, and their department's unclaimed ones. Their day: one board of today's work, methods to prepare, bookings and deadlines.
+- Asks: "What do I test today?", "Why was my result rejected?" Words: nhiệm vụ, nhận việc, kết quả, lịch đặt máy, khẩn, quá hạn, mã PTN.

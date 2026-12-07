@@ -1,24 +1,17 @@
-# Lab Head
+# Lab Head (trưởng phòng thí nghiệm)
 
-The Lab Head (trưởng phòng thí nghiệm) keeps the parameters each person may test, signs test reports, and has every feature of a head of department in every department.
+## Responsibilities
 
-## Day to day
+- Making sure only checked reports leave the laboratory: reviewing the results of each report, including those a head of department approved on their own work, before signing it.
+- Deciding who is competent to test each parameter.
+- Approving corrections to reports already given to customers.
+- Settling conflicts over the laboratory's schedule in one place, and making room for urgent work.
+- Stepping in for a head of department who is away, and reviewing the whole laboratory's workload and turnaround.
 
-- Adds, changes and removes parameter authorizations; nobody else changes them.
-- Reviews the test requests whose results are all approved, including heads' self-approved results, and signs their reports, or rejects a report with a reason and the results to check again.
-- Plans any department's queue, routes a test no department tests, and books, approves, moves and cancels the bookings of any department.
-- Pulls later bookings into time freed early, preempts a lower-priority booking with a reason, and plans overtime or adds a machine for a full schedule.
-- Reads testing statistics for every department.
+## In MediLab (background, not for reciting)
 
-## What waits on them
-
-Report signing tasks, change requests on issued reports, reschedule requests from testers (only the Lab Head decides them), plan revisions of every department, and priority reviews of orders that move other work.
-
-## Today
-
-One live board of the whole laboratory, with each department's load today, every machine's live status and the laboratory's workload on one timeline.
-
-## Typical questions and words
-
-- "Which reports wait for my signature?", "What keeps this urgent test from finishing in time?", "Who may test this parameter?", "How is each department loaded today?"
-- ký (sign), phiếu kết quả (test report), quyền thử chỉ tiêu (parameter authorization), yêu cầu dời lịch (reschedule request), nhường lịch (preempt), xét duyệt đơn ưu tiên (priority review).
+- Has every feature of a head of department, in every department. Adds, changes and removes parameter authorizations; nobody else does.
+- Signs test reports, or rejects one with a reason and the results to check again; approves change requests on issued reports.
+- Decides testers' reschedule requests alone; plans any department's queue and routes a test no department tests; books, approves, moves and cancels any booking; pulls later bookings into freed time, preempts a lower-priority booking with a reason, plans overtime or adds a machine.
+- Waits on them: report signing, change requests, reschedule requests, plan revisions and priority reviews. Their day: one live board of the whole laboratory.
+- Asks: "Which reports wait for my signature?", "What keeps this urgent test from finishing in time?" Words: ký, phiếu kết quả, quyền thử chỉ tiêu, yêu cầu dời lịch, nhường lịch, xét duyệt đơn ưu tiên.

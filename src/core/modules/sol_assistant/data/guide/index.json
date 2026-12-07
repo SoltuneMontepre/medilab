@@ -938,32 +938,26 @@
       "file": "roles/tester.md",
       "module": "sol_laboratory",
       "title": "Tester",
-      "summary": "What a tester does, what waits on them and what their day holds.",
+      "summary": "What a tester is responsible for, and what they do and what waits on them in MediLab.",
       "keywords": [
         "tester",
-        "nhiệm vụ",
-        "nhiem vu",
-        "task",
+        "Asks: \"What do I test today?\"",
+        "\"Why was my result rejected?\" Words: nhiệm vụ",
+        "\"Why was my result rejected?\" Words: nhiem vu",
         "nhận việc",
         "nhan viec",
-        "claim",
         "kết quả",
         "ket qua",
-        "result",
         "lịch đặt máy",
         "lich dat may",
-        "booking",
         "khẩn",
         "khan",
-        "urgent",
         "quá hạn",
         "qua han",
-        "overdue",
         "mã PTN",
-        "ma PTN",
-        "lab code"
+        "ma PTN"
       ],
-      "tokens": 388
+      "tokens": 346
     },
     {
       "id": "role-head-of-department",
@@ -972,29 +966,24 @@
       "file": "roles/head-of-department.md",
       "module": "sol_laboratory",
       "title": "Head of department",
-      "summary": "What a head of department does, approves and watches over in their department.",
+      "summary": "What a head of department is responsible for, and what they do, approve and watch over in MediLab.",
       "keywords": [
         "head of department",
-        "duyệt",
-        "duyet",
-        "approve",
+        "Asks: \"Who is free to take this test?\"",
+        "\"Which results wait for me?\" Words: duyệt",
+        "\"Which results wait for me?\" Words: duyet",
         "từ chối",
         "tu choi",
-        "reject",
         "phân công",
         "phan cong",
-        "assign",
         "điểm nghẽn lịch",
         "diem nghen lich",
-        "bottleneck",
         "làm thêm giờ",
         "lam them gio",
-        "overtime",
         "gửi thầu phụ",
-        "gui thau phu",
-        "outsource"
+        "gui thau phu"
       ],
-      "tokens": 396
+      "tokens": 383
     },
     {
       "id": "role-lab-head",
@@ -1003,28 +992,24 @@
       "file": "roles/lab-head.md",
       "module": "sol_laboratory",
       "title": "Lab Head",
-      "summary": "What the Lab Head does, signs and decides across the laboratory.",
+      "summary": "What the Lab Head is responsible for, and what they sign and decide across the laboratory in MediLab.",
       "keywords": [
         "lab head",
-        "ký",
-        "sign",
+        "Asks: \"Which reports wait for my signature?\"",
+        "\"What keeps this urgent test from finishing in time?\" Words: ký",
+        "\"What keeps this urgent test from finishing in time?\" Words: ky",
         "phiếu kết quả",
         "phieu ket qua",
-        "test report",
         "quyền thử chỉ tiêu",
         "quyen thu chi tieu",
-        "parameter authorization",
         "yêu cầu dời lịch",
         "yeu cau doi lich",
-        "reschedule request",
         "nhường lịch",
         "nhuong lich",
-        "preempt",
         "xét duyệt đơn ưu tiên",
-        "xet duyet don uu tien",
-        "priority review"
+        "xet duyet don uu tien"
       ],
-      "tokens": 400
+      "tokens": 380
     },
     {
       "id": "role-sales",
@@ -1033,29 +1018,24 @@
       "file": "roles/sales.md",
       "module": "sol_commerce",
       "title": "Sales",
-      "summary": "What a salesperson does with orders, quotations, payments and deliveries.",
+      "summary": "What a salesperson is responsible for, and what they do with orders, quotations, payments and deliveries.",
       "keywords": [
         "sales",
-        "đơn hàng",
-        "don hang",
-        "order",
+        "Asks: \"Has this customer paid?\"",
+        "\"Can the laboratory return results by Friday?\" Words: đơn hàng",
+        "\"Can the laboratory return results by Friday?\" Words: don hang",
         "báo giá",
         "bao gia",
-        "quotation",
         "tạm ứng",
         "tam ung",
-        "advance",
         "đơn ưu tiên",
         "don uu tien",
-        "priority order",
         "yêu cầu hủy",
         "yeu cau huy",
-        "cancellation request",
         "yêu cầu hỗ trợ",
-        "yeu cau ho tro",
-        "support request"
+        "yeu cau ho tro"
       ],
-      "tokens": 390
+      "tokens": 382
     },
     {
       "id": "role-accountant",
@@ -1064,32 +1044,26 @@
       "file": "roles/accountant.md",
       "module": "sol_commerce",
       "title": "Accountant",
-      "summary": "What the accountant does with payments, invoices and reconciliation.",
+      "summary": "What the accountant is responsible for, and what they do with payments, invoices and reconciliation.",
       "keywords": [
         "accountant",
-        "hóa đơn",
-        "hoa don",
-        "invoice",
+        "Asks: \"Which payments wait for me?\"",
+        "\"Is this order paid?\" Words: hóa đơn",
+        "\"Is this order paid?\" Words: hoa don",
         "thanh toán",
         "thanh toan",
-        "payment",
         "phiếu thu",
         "phieu thu",
-        "receipt",
         "công nợ",
         "cong no",
-        "outstanding",
         "đối soát",
         "doi soat",
-        "reconcile",
         "hóa đơn điều chỉnh",
         "hoa don dieu chinh",
-        "adjustment invoice",
         "mua chịu",
-        "mua chiu",
-        "on credit"
+        "mua chiu"
       ],
-      "tokens": 340
+      "tokens": 326
     },
     {
       "id": "role-sample-delivery-staff",
@@ -1098,29 +1072,24 @@
       "file": "roles/sample-delivery-staff.md",
       "module": "sol_laboratory",
       "title": "Sample delivery staff",
-      "summary": "What sample delivery staff do with collections, receipts, handovers and deliveries.",
+      "summary": "What sample delivery staff are responsible for, and what they do with collections, receipts, handovers and deliveries.",
       "keywords": [
         "sample delivery staff",
-        "lấy mẫu",
-        "lay mau",
-        "collect",
+        "Asks: \"Where do I collect today?\"",
+        "\"Which reports do I post?\" Words: lấy mẫu",
+        "\"Which reports do I post?\" Words: lay mau",
         "nhận mẫu",
         "nhan mau",
-        "receive",
         "biên bản giao nhận mẫu",
         "bien ban giao nhan mau",
-        "handover record",
         "bàn giao tới phòng ban",
         "ban giao toi phong ban",
-        "hand over to a department",
         "trả mẫu",
         "tra mau",
-        "return",
         "phiếu gửi thầu phụ",
-        "phieu gui thau phu",
-        "dispatch"
+        "phieu gui thau phu"
       ],
-      "tokens": 392
+      "tokens": 354
     },
     {
       "id": "role-administrator",
@@ -1129,26 +1098,22 @@
       "file": "roles/administrator.md",
       "module": "sol_laboratory",
       "title": "Administrator",
-      "summary": "What the administrator maintains: master data, people, roles, routing, templates and settings.",
+      "summary": "What the administrator is responsible for, and what they maintain: master data, people, roles, routing, templates and settings.",
       "keywords": [
         "administrator",
-        "chỉ tiêu",
-        "chi tieu",
-        "parameter",
+        "Asks: \"Who holds this role?\"",
+        "\"Which approval chain signs a report?\" Words: chỉ tiêu",
+        "\"Which approval chain signs a report?\" Words: chi tieu",
         "cách thử",
         "cach thu",
-        "way of testing",
         "quy chuẩn",
         "quy chuan",
-        "regulation",
         "vai trò",
         "vai tro",
-        "role",
         "quyền",
-        "quyen",
-        "permission"
+        "quyen"
       ],
-      "tokens": 380
+      "tokens": 366
     }
   ]
 }

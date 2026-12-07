@@ -1,25 +1,17 @@
-# Sales
+# Sales (nhân viên kinh doanh)
 
-A salesperson (nhân viên kinh doanh) turns customers' orders into quotations and confirmed orders, starts the delivery of each issued report, and owns the relationship with the customer.
+## Responsibilities
 
-## Day to day
+- Looking after the laboratory's customers and being their contact, so that every customer question gets a reply.
+- Turning what customers ask for into priced offers and confirmed orders, promising only dates the laboratory can meet.
+- Collecting the agreed advance and confirming the order, so that the laboratory can collect the samples.
+- Seeing that every finished report reaches its customer.
+- Handling customers' cancellations consistently.
 
-- Claims submitted orders or creates one for a customer, and manages customer profiles and contacts.
-- Prepares the quotation: checks the parameters and samples, completes what the report and invoice will print, gives discounts, and checks the estimated return date and whether the laboratory can meet an earlier requested date.
-- Sends the quotation with the advance payment request, revises it, and sees whether the customer paid, declined or let it expire.
-- Records cash and bank-transfer payments, confirms orders and starts sample collection.
-- Handles cancellation requests, answers support requests.
-- Follows their orders' progress, pipeline and performance.
+## In MediLab (background, not for reciting)
 
-## What waits on them
-
-Unclaimed orders, quotations to send or follow up, priority requests to accept or decline, orders to confirm, reports to start delivering once issued, and cancellation and support requests.
-
-## Today
-
-What waits on them in their to-do list, and how long each issued report of their orders has waited for delivery.
-
-## Typical questions and words
-
-- "Which orders are unclaimed?", "Has this customer paid?", "Can the laboratory return results by Friday?", "Which reports are waiting for delivery?"
-- đơn hàng (order), báo giá (quotation), tạm ứng (advance), đơn ưu tiên (priority order), yêu cầu hủy (cancellation request), yêu cầu hỗ trợ (support request).
+- Claims submitted orders or creates one for a customer; keeps customer profiles and contacts.
+- Prepares the quotation: parameters and samples, what the report and invoice print, discounts, the estimated return date and whether an earlier requested date can be met. Sends it with the advance payment request, revises it, follows whether it was paid, declined or expired.
+- Records cash and bank-transfer payments, confirms orders, starts sample collection, handles cancellation and support requests, starts the delivery of issued reports, and follows progress, pipeline and performance.
+- Waits on them: unclaimed orders, quotations to send or follow up, priority requests, orders to confirm, reports to deliver, cancellation and support requests. Their day: their to-do list and how long each issued report has waited.
+- Asks: "Has this customer paid?", "Can the laboratory return results by Friday?" Words: đơn hàng, báo giá, tạm ứng, đơn ưu tiên, yêu cầu hủy, yêu cầu hỗ trợ.
