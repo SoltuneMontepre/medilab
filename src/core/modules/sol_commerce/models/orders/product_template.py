@@ -96,6 +96,15 @@ class ProductTemplate(models.Model, ProductTemplateBase):
             )
         ).sorted("name")
 
+    def _orderable_within(self, sample_type, partner=None):
+        """Whether the product can be ordered on the sample type or one of its sub-types, as its catalog card offers
+        them; always without a sample type."""
+        self.ensure_one()
+        if not sample_type:
+            return True
+        within = sample_type.search([("id", "child_of", sample_type.id)])
+        return bool(self._orderable_sample_types(partner) & within)
+
     @api.depends(
         "parameter_id.sample_type_ids",
         "service_package_id.sample_type_ids",

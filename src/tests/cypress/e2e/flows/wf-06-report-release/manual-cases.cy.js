@@ -2,9 +2,10 @@ import { openMenu, openRow, search } from "../../../support/form";
 import { MENU } from "../../../support/menus";
 import { step } from "../../../support/steps";
 import { callAs, callRefused, portalPostAs, refAs } from "../../../support/odoo";
+import { receiveAs } from "../../../support/reception";
 import { orderAt } from "../wf-01-order-to-test-request/setup";
 import { shownDate } from "../wf-05-outsourced-testing/setup";
-import { ADMIN, BY_EMAIL, BY_POST, DELIVERY_START, HEAD, LAB_HEAD, REISSUED, REPORT, STAFF, assignToTester, claimPosting, deliveryStarter, draftReport, reportHtml, reviewPdf, startDelivery, testingTasks } from "./setup";
+import { ADMIN, BY_EMAIL, BY_POST, DELIVERY_START, HEAD, LAB_HEAD, REISSUED, REPORT, STAFF, assignToTester, claimPosting, deliveryStarter, draftReport, reportHtml, reviewPdf, reviewPdfDownload, startDelivery, testingTasks } from "./setup";
 
 const ACTIONS = ".o_form_view .o_statusbar_buttons";
 const TESTER = "demo.tester";
@@ -110,9 +111,7 @@ function signFromReportsToSign(report) {
   cy.signInAs("lab_head");
   openMenu(MENU.laboratory, MENU.results, MENUS.reportsToSign);
   openRow(report.code);
-  cy.window().then((win) => cy.stub(win, "open").as("open"));
-  cy.contains(`${ACTIONS} button:visible`, "Review PDF").click();
-  cy.get("@open").should("have.been.called");
+  reviewPdfDownload(report);
   cy.signRecord("action_request_sign", { confirm: true });
 }
 
@@ -178,7 +177,7 @@ function orderReport() {
       const request = { model: "medilab.test.request", id: read.test_request_id[0] };
       return callAs(STAFF, "medilab.test.request", "read", [[request.id], ["status", "sample_ids", "code"]]).then(([found]) => {
         if (found.status === "draft") callAs(STAFF, "medilab.test.request", "action_confirm", [[request.id]]);
-        callAs(STAFF, "medilab.sample", "action_receive", [found.sample_ids, "2 bottles", "good"]);
+        receiveAs(STAFF, found.sample_ids, "good", { count: 2 });
         return callAs(STAFF, "medilab.sample", "read", [found.sample_ids, ["test_ids"]]).then((samples) => {
           const tests = samples.flatMap((sample) => sample.test_ids);
           testingTasks(tests).then(assignToTester);

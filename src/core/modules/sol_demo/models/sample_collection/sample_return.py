@@ -26,7 +26,7 @@ class SampleReturn(models.Model, SampleReturnBase):
 
     @api.model
     def _seed_signatures_demo(self):
-        """Sign the handover records of fewer and of excess samples with their signature, as returning extras needs a
+        """Sign the handover records of fewer and of extra samples with their signature, as returning extras needs a
         signed record. An upgrade skips a data file's change to a record it created, so signing runs here. Safe to run
         again."""
         now = fields.Datetime.now()

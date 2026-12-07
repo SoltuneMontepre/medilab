@@ -1,5 +1,5 @@
 import { callAs, refAs } from "../../../../support/odoo";
-import { handOver } from "../../../../support/reception";
+import { handOver, receiveAs } from "../../../../support/reception";
 import { calendarSlots } from "./calendar";
 
 export const ADMIN = "demo.administrator";
@@ -108,7 +108,7 @@ export function schedulingFixture(count = 2, register = () => {}, capacity = 1) 
       return callAs(RECEPTION, "medilab.sample", "search_read", [[["request_id", "=", request]]], { fields: ["code", "test_ids"] });
     }).then(([sample]) => {
       fixture.tests.push(sample.test_ids[0]);
-      callAs(RECEPTION, "medilab.sample", "action_receive", [[sample.id], "1 chai", "good"]);
+      receiveAs(RECEPTION, [sample.id]);
       handOver(sample);
       callAs(TESTER, "medilab.sample.handover", "receive_by_label", [sample.code]);
       return callAs(ADMIN, "medilab.task", "search_read", [
@@ -128,7 +128,7 @@ export function schedulingFixture(count = 2, register = () => {}, capacity = 1) 
         const [booking] = bookings;
         fixture.bookings.push(booking.id);
         fixture.eventIds.push(booking.calendar_event_id[0], ...booking.room_event_ids);
-        return callAs(TESTER, "medilab.machine.booking", "write", [[booking.id], { starts_at: fixture.slots[index] }]);
+        return callAs(HEAD, "medilab.machine.booking", "write", [[booking.id], { starts_at: fixture.slots[index] }]);
       });
   }
   return cy.then(() => fixture);
@@ -164,15 +164,15 @@ export function release(fixture) {
   ]).then((ids) => ids.length ? callAs(ADMIN, "medilab.machine.booking", "action_cancel", [ids]) : null);
 }
 
-export function typeTime(value, zone, field = "starts_at") {
+export function typeTime(value, zone, field = "starts_at", scope = "") {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit",
     hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true,
   }).formatToParts(new Date(`${value}Z`));
   const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
   const text = `${values.month}/${values.day}/${values.year} ${values.hour}:${values.minute}:${values.second} ${values.dayPeriod}`;
-  cy.get(`.o_field_widget[name="${field}"] .o_input`).first().focus();
-  cy.get(`.o_field_widget[name="${field}"] input`).clear().type(text).blur();
+  cy.get(`${scope} .o_field_widget[name="${field}"] .o_input`).first().focus();
+  cy.get(`${scope} .o_field_widget[name="${field}"] input`).clear().type(text).blur();
 }
 
 // A moment as a read-only datetime field shows it: short month, day and time, with the year only outside the current one.

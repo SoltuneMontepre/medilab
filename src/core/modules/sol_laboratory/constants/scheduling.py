@@ -5,3 +5,6 @@ CALENDAR_SYNC_TOKEN = object()
 # The scheduler has already checked the slot before writing its times.
 SCHEDULING_CONTEXT = "medilab_scheduling"
 SCHEDULING_TOKEN = object()
+# A machine's create or write replans once its links and services are saved, not once for each of them.
+REPLAN_DEFERRED_CONTEXT = "medilab_replan_deferred"
+REPLAN_DEFERRED_TOKEN = object()

@@ -21,7 +21,7 @@ The core flows WF-01 to WF-06 carry a test request from order to report. The sup
 | SF-07 | Result dates and priority orders       | Customer, Sales, Head of department                           | F-08, F-59                                                 |
 | SF-08 | Laboratory setup                       | Administrator, Lab head                                       | F-01, F-02, F-19, F-21, F-22, F-29, F-31, F-33             |
 | SF-09 | Customer support and feedback          | Customer, Sales                                               | F-03, F-48                                                 |
-| SF-10 | Scheduling plan and revisions          | Tester, Head of department, Sales                             | F-27, F-28, F-61                                           |
+| SF-10 | Scheduling plan and revisions          | Tester, Head of department, Lab head, Sales                   | F-27, F-28, F-61                                           |
 | SF-11 | Laboratory file administration         | Head of department, Tester, Administrator                     | F-58                                                       |
 
 Every flow uses the features of three shared requirements: [F-44](../reports/feature-list/readme.md#f-44-document-locking) for [SH-06](shared.md#sh-06-locking-of-documents-in-use), [F-51](../reports/feature-list/readme.md#f-51-audit-trail) for [SH-05](shared.md#sh-05-audit-trail) and [F-52](../reports/feature-list/readme.md#f-52-scheduled-jobs-and-cleanup) for [SH-09](shared.md#sh-09-scheduled-tasks).
@@ -134,7 +134,7 @@ flowchart TD
 
 - **Trigger:** a testing task enters the queue of its department.
 - **Result:** the test is assigned to an authorized person and booked in its agreed way, reserving required locations and a fit machine only when needed.
-- **Stories:** US-HD01, US-HD02, US-HD03, US-HD05, US-HD19, US-HD21, US-HD24, US-LH07, US-LH08, US-LH09, US-LH12, US-T01, US-T02, US-T04, US-T21, US-T31.
+- **Stories:** US-HD01, US-HD02, US-HD03, US-HD05, US-HD19, US-HD21, US-HD24, US-LH07, US-LH08, US-LH09, US-LH12, US-LH13, US-T01, US-T02, US-T04, US-T21, US-T31.
 - **Features:** [F-23](../reports/feature-list/readme.md#f-23-task-assignment-and-claiming), [F-24](../reports/feature-list/readme.md#f-24-booking-proposal-and-head-approval), [F-25](../reports/feature-list/readme.md#f-25-schedules-and-reminders), [F-26](../reports/feature-list/readme.md#f-26-room-booking-with-the-machine), [F-60](../reports/feature-list/readme.md#f-60-proposed-slot-for-testers), [F-62](../reports/feature-list/readme.md#f-62-planning-board).
 - **States:** sample test waiting → assigned → testing; booking proposed → scheduled → in progress → done, with machine reservations only when needed.
 - **Starts from:** received samples with selected ways and department tasks, authorized people and available required resources.
@@ -738,14 +738,15 @@ flowchart TD
 
 - **Trigger:** testing work arrives, or urgency, a booking change, a result, a cancellation, resource availability or a customer date changes the plan.
 - **Result:** Bookings of the agreed way reserve available testers and required locations, plus fit machines when needed; work is planned by priority, deadline risks remain visible until resolved, and no expected return date is passed without the customer's agreement.
-- **Stories:** US-T03, US-T19, US-T20, US-HD04, US-HD09, US-HD12, US-HD14, SH-11.
+- **Stories:** US-T03, US-T19, US-T20, US-T34, US-HD04, US-HD09, US-HD12, US-HD14, US-LH14, SH-11.
 - **Features:** [F-27](../reports/feature-list/readme.md#f-27-urgent-tests-and-bumping), [F-28](../reports/feature-list/readme.md#f-28-deadline-and-machine-warnings), [F-61](../reports/feature-list/readme.md#f-61-combined-machine-runs).
 - **States:** booking proposed → scheduled → in progress → done, or cancelled; plan revision proposed → approved by each affected department → applied, with moves that would miss an expected return date held back.
 - **Starts from:** proposed and scheduled bookings, including bookings sharing a machine interval and ways without machines, with authorized testers and required resources.
 - **Main path:** The plan places received, not-started work one at a time by priority class, urgent, due soon, then normal, then by expected return date and arrival, each in the earliest interval where its tester, machine when needed and required locations are free. An approved booking keeps those reservations together, then progresses through testing and result entry.
 - **Alternative paths:**
   - SF-10-A1: A tester or head marks an eligible test urgent with a reason, or removes the mark; accepted priority also makes tests urgent.
-  - SF-10-A2: The tester moves or cancels their not-started booking, or the head does so for the department, which pins it. Update all required reservations together; cancelling returns the sample test to the plan without cancelling it.
+  - SF-10-A2: The tester cancels their not-started booking, or the head moves or cancels it for the department, which pins it. Update all required reservations together; cancelling returns the sample test to the plan without cancelling it.
+  - SF-10-A6: The tester asks the Lab Head, with a reason, to move their reserved booking to another free slot or machine, and keeps its slot until the Lab Head decides or the tester takes the request back. Only the Lab Head approves it, which moves and pins the booking even past its internal due date, flagging it at risk, or refuses it with a reason; the tester is told either way.
   - SF-10-A3: The head cancels a sample test with no approved result and a reason. Cancel its testing task and end only its own booking; bookings sharing its machine interval continue.
   - SF-10-A4: Moving a booking cancels its unsent old reminder and schedules the new one; send immediately inside the warning window and deduplicate the update.
   - SF-10-A5: Submitting the result or marking the measurement finished frees the machine before the booking's end.

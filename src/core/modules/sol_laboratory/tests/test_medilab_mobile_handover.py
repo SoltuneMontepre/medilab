@@ -61,8 +61,7 @@ class TestMedilabMobileHandover(PhoneCalls, RequestCase):
                     Command.create(
                         {
                             "sample_id": cls.sample.id,
-                            "quantity": "2 bottles of 1 L",
-                            "excess_material": "300 mL more than required",
+                            "packaging_type_id": cls.env.ref("sol_laboratory.packaging_type_bottle").id,
                             "condition": "good",
                         }
                     )
@@ -93,7 +92,8 @@ class TestMedilabMobileHandover(PhoneCalls, RequestCase):
         [sample] = record["samples"]
         self.assertEqual(sample["code"], self.sample.code)
         self.assertEqual(
-            (sample["quantity"], sample["excess_material"]), ("2 bottles of 1 L", "300 mL more than required")
+            (sample["packaging_type"], sample["packaging_type_id"]),
+            ("Bottle", self.env.ref("sol_laboratory.packaging_type_bottle").id),
         )
 
     def test_a_record_signed_on_the_phone_records_the_phone_emails_the_pdf_and_cannot_change(self):

@@ -135,6 +135,17 @@ class TestUnitWf04(ResultCase):
         self.as_person(result, self.tester).action_use_suggestion()
         self.assertEqual((result.value_text, result.value), ("<0.015 mg/L (below LOQ)", 0.005))
 
+    def test_wf04_01_starting_the_testing_task_starts_its_booking_test_sample_and_request(self):
+        booking = self.schedule(self.test, self.tester)
+        self.assertEqual((booking.status, self.test.status), ("scheduled", "assigned"))
+
+        self.as_person(self.task, self.tester).action_start()
+
+        self.assertEqual((self.task.status, booking.status), ("in_progress", "in_progress"))
+        self.assertEqual((self.test.status, self.sample.status, self.request.status), ("testing", "testing", "testing"))
+        self.send(self.enter())
+        self.assertEqual((self.sample.status, self.request.status), ("awaiting_approval", "awaiting_approval"))
+
     def test_wf04_01_a_head_not_assigned_the_testing_task_cannot_enter_its_result(self):
         self.assertFalse(self.as_person(self.test, self.head).can_enter_result)
         message = self.refusal(self.enter, self.head)

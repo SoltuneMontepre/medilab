@@ -43,7 +43,7 @@ class TestScheduleStateMachine(PlanProposesOnly, ScheduleInvariantsCase):
         self.grant(self.tester, "test_result.read.all", "test_result.create.all")
         staff = self.env.ref("sol_laboratory.person_administrator").user_id
         self.request.action_confirm()
-        self.sample.with_user(staff).action_receive("2 bottles of 1 L", "good")
+        self.sample.with_user(staff).action_receive(2, self.env.ref("sol_laboratory.packaging_type_bottle"), "good")
         self.receive(self.sample, self.department)
         self.assertEqual(self.statuses(self.test), ("waiting", "open", "proposed"))
         self.assert_schedule_invariants(self.test)
@@ -103,7 +103,9 @@ class TestScheduleStateMachine(PlanProposesOnly, ScheduleInvariantsCase):
 
     def act(self, booking, action):
         if action == "move":
-            booking.write({"starts_at": MOVED_TO})
+            # A tester only asks the Lab Head to move a reserved booking; the head moves it.
+            mover = booking.with_user(self.head.user_id) if booking.status == "scheduled" else booking
+            mover.write({"starts_at": MOVED_TO})
         elif action == "approve":
             booking.with_user(self.head.user_id).action_approve()
         else:

@@ -465,13 +465,27 @@ export interface HandoverRecordSample {
   customer_sample_name: string | null;
   expected_count: number;
   actual_count: number;
+  expected_sampling: ExpectedSamplingGroup[];
   physical_state: string;
   physical_state_code: PhysicalState | null;
-  quantity: string;
-  excess_material: string;
+  packaging_type: string;
+  packaging_type_id: number | null;
   condition: string;
   condition_code: SampleCondition | null;
   condition_note: string;
+}
+
+/** A sampling group of a sample: the container and the amount in its unit its methods need together. */
+export interface ExpectedSamplingGroup {
+  container_type: string;
+  amount: number;
+  unit: string;
+}
+
+/** What the physical samples of a sample are handed over in, such as a bottle. */
+export interface PackagingType {
+  id: number;
+  name: string;
 }
 
 export type PhysicalState = "solid" | "liquid" | "gas" | "semi_solid";
@@ -481,11 +495,10 @@ export type SampleCondition = "good" | "unusable" | "insufficient";
 /** What staff record of a sample at the customer's site. */
 export interface SampleAtSite {
   physical_state: PhysicalState | null;
-  quantity: string;
+  actual_count: number;
+  packaging_type_id: number;
   condition: SampleCondition;
   condition_note: string | null;
-  actual_count?: number;
-  excess_material: string | null;
 }
 
 /** A handover record with its samples, the phone it was signed on, whether staff may record samples on it at the site

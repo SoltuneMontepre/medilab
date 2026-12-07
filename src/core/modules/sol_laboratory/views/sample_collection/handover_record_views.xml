@@ -72,6 +72,7 @@
                                         domain="[('request_id', '=', parent.request_id)]"
                                         options="{'no_create': True}"
                                     />
+                                    <field name="expected_sampling" optional="show" />
                                     <field name="physical_state" />
                                     <field name="expected_count" width="[120]" />
                                     <field name="actual_count" width="[120]" />
@@ -82,8 +83,7 @@
                                         decoration-warning="missing_count"
                                         invisible="not expected_count"
                                     />
-                                    <field name="quantity" />
-                                    <field name="excess_material" optional="show" />
+                                    <field name="packaging_type_id" required="condition" options="{'no_create': True, 'no_open': True}" />
                                     <field name="condition" />
                                     <field name="condition_note" />
                                 </list>

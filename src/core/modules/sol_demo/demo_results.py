@@ -165,7 +165,7 @@ def _receive(env, request):
     # Staff record the physical state at handover.
     request.sample_ids.filtered(lambda sample: not sample.physical_state).physical_state = "liquid"
     request.sample_ids.with_user(env.ref("sol_demo.demo_res_users_sample_delivery_staff")).action_receive(
-        "2 bottles", "good"
+        2, env.ref("sol_laboratory.packaging_type_bottle"), "good"
     )
     hand_over(env, request.sample_ids)
     _scan(env, request.sample_ids)

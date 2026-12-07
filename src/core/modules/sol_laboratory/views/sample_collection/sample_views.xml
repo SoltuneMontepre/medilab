@@ -132,7 +132,8 @@
                         <field name="receipt_notice" />
                     </div>
                     <div class="alert alert-info" role="status" invisible="status != 'expected' or receipt_notice">
-                        Enter the physical state, the amount received and the condition under Receipt, then press Receive.
+                        Enter the physical state, the number of physical samples received, their packaging and the
+                        condition under Receipt, then press Receive.
                     </div>
                     <div class="alert alert-info" role="status" invisible="status != 'collecting'">
                         Sample delivery staff are collecting this sample at the customer's site. Samples Arrived on its
@@ -203,10 +204,11 @@
                     <!-- Receipt is entered inline while reception works on the sample, then kept in its own page. -->
                     <group string="Receipt" invisible="status not in ('expected', 'on_hold')">
                         <group>
+                            <field name="received_count" required="status == 'expected'" />
                             <field
-                                name="received_quantity"
+                                name="packaging_type_id"
                                 required="status == 'expected'"
-                                placeholder="e.g. 2 bottles of 1 L"
+                                options="{'no_create': True, 'no_open': True}"
                             />
                             <field name="condition" readonly="status != 'expected'" required="status == 'expected'" />
                             <field
@@ -276,7 +278,13 @@
                         <page string="Receipt" name="receipt" invisible="status in ('expected', 'on_hold')">
                             <group>
                                 <group>
-                                    <field name="received_quantity" readonly="1" />
+                                    <field name="received_count" readonly="1" invisible="not received_count" />
+                                    <field
+                                        name="packaging_type_id"
+                                        readonly="1"
+                                        invisible="not packaging_type_id"
+                                        options="{'no_open': True}"
+                                    />
                                     <field name="condition" readonly="1" />
                                     <field name="condition_note" readonly="1" invisible="not condition_note" />
                                     <field name="sample_form" invisible="not sample_form" />
@@ -352,8 +360,7 @@
                                         decoration-warning="missing_count"
                                         invisible="not expected_count"
                                     />
-                                    <field name="quantity" />
-                                    <field name="excess_material" />
+                                    <field name="packaging_type_id" />
                                     <field name="condition" />
                                 </list>
                             </field>

@@ -27,12 +27,14 @@ POSTED = {"delivery_service": "Viettel Post", "tracking_number": "VTP 8402 1157 
 AGREED_SAMPLE = ("Nước kênh Đông xã Tân Thạnh Đông",)
 IN_HOUSE_SAMPLE = ("Nước rạch Láng The xã Phước Vĩnh An",)
 SAME_METHOD_SAMPLE = ("Nước tinh khiết Aquafina 500 mL, lô 2611",)
-SAME_METHOD_REASON = "Máy ICP-OES đang hiệu chuẩn lại; Phương Bắc thử chì cùng phương pháp ICP-OES khách hàng đã chấp nhận."
+SAME_METHOD_REASON = (
+    "Máy ICP-OES đang hiệu chuẩn lại; Phương Bắc thử chì cùng phương pháp ICP-OES khách hàng đã chấp nhận."
+)
 REPORT_NAME = "PKQ-NTL-2026-0412.pdf"
 SURFACE_WATER = ("surface_water", "liquid")
 HEAD_OF_DEPARTMENT = "sol_demo.demo_res_users_head_of_department"
 NORTHERN_WAY = "sol_demo.demo_parameter_method_lead_subcontracted"
-BOTTLES = "2 bottles"
+BOTTLES = (2, "sol_laboratory.packaging_type_bottle")
 
 
 def seed_dispatches(env):
@@ -53,7 +55,14 @@ def seed_dispatches(env):
     today = fields.Date.today()
 
     water = _received_tests(env, "nuoc_sach", SURFACE_WATER, "lead", WATER_SAMPLES, BOTTLES)
-    cabbage = _received_tests(env, "green_farm", ("cabbage", "solid"), "chlorpyrifos", CABBAGE_SAMPLES, "1 kg")
+    cabbage = _received_tests(
+        env,
+        "green_farm",
+        ("cabbage", "solid"),
+        "chlorpyrifos",
+        CABBAGE_SAMPLES,
+        (1, "sol_laboratory.packaging_type_bag"),
+    )
     carried = _send(head, water[0], northern, today, today + timedelta(days=6), courier_id=courier.id)
     posted = _send(head, cabbage[0], southern, today, today + timedelta(days=9), **POSTED)
     by_subcontractor = _send(head, water[1], northern, today - timedelta(days=8), today, courier_id=courier.id)
@@ -126,9 +135,10 @@ def seed_same_method_outsourcing(env):
     _xml_id(env, "demo_sample_test_lead_same_method_outsourced", test)
 
 
-def _received_tests(env, customer, kind, parameter, names, quantity, way=None):
+def _received_tests(env, customer, kind, parameter, names, arrival, way=None):
     """Received samples their department scanned, whose tests are assigned to the tester, on the way of testing the
-    customer accepted when one is given."""
+    customer accepted when one is given. The arrival is the number of physical samples and the external id of their
+    packaging type."""
     accepted = {"parameter_method_id": way.id, "accepted_method_id": way.id} if way else {}
     request = env[MODEL_TEST_REQUEST].create(
         {
@@ -164,7 +174,7 @@ def _received_tests(env, customer, kind, parameter, names, quantity, way=None):
     # Staff record the physical state at handover.
     request.sample_ids.filtered(lambda sample: not sample.physical_state).physical_state = "liquid"
     request.sample_ids.with_user(env.ref("sol_demo.demo_res_users_sample_delivery_staff")).action_receive(
-        quantity, "good"
+        arrival[0], env.ref(arrival[1]), "good"
     )
     hand_over(env, request.sample_ids)
     _scan(env, request.sample_ids)

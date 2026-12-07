@@ -100,7 +100,7 @@ class HandoverRecord(models.Model, HandoverRecordBase):
         )
         # When the PDF was emailed to the customer.
         sent_at = fields.Datetime(readonly=True, copy=False)
-        # Samples on the record, with the amount and condition handed over.
+        # Samples on the record, with the physical samples, packaging and condition handed over.
         sample_ids = fields.One2many(MODEL_HANDOVER_RECORD_SAMPLE, "record_id", string="Samples")
         # Why the customer may not sign the record yet, such as its test request being a draft; empty once they may.
         signing_notice = fields.Char(compute="_compute_signing_notice", compute_sudo=True)
@@ -141,6 +141,14 @@ class HandoverRecord(models.Model, HandoverRecordBase):
     def _onchange_request_id(self):
         samples = self.request_id.sample_ids.filtered(lambda sample: sample._awaits_handover(self))
         self.sample_ids = [Command.clear()] + [Command.create({"sample_id": sample.id}) for sample in samples]
+
+    def _list_samples(self, samples):
+        """Add a line for each of the samples the draft record does not list yet, for staff to record at the
+        customer's site."""
+        self.ensure_one()
+        unlisted = samples - self.sample_ids.sample_id
+        if unlisted:
+            self.write({"sample_ids": [Command.create({"sample_id": sample.id}) for sample in unlisted]})
 
     @api.depends("signature_attachment_id", "staff_signature_attachment_id")
     def _compute_signature_images(self):
@@ -197,8 +205,8 @@ class HandoverRecord(models.Model, HandoverRecordBase):
         recorded = self.sample_ids.filtered("condition")
         if not recorded:
             raise UserError(self.env._("Add the samples to handover record %s before signing it.", self.code))
-        for line in recorded.filtered(lambda line: not (line.quantity or "").strip()):
-            raise UserError(self.env._("Record the amount of %s handed over before signing.", line.sample_id.code))
+        for line in recorded.filtered(lambda line: not line.packaging_type_id):
+            raise UserError(self.env._("Choose the packaging of %s handed over before signing.", line.sample_id.code))
         self._check_signing_allowed()
         self.check_access("write")
         staff = self._check_staff_may_sign()

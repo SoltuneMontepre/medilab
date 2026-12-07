@@ -305,11 +305,10 @@ const Details = memo(function Details({ record }: Readonly<{ record: HandoverRec
         {record.samples.map((sample, index) => (
           <View key={sample.code} style={[styles.sample, index > 0 && styles.divided]}>
             <Text style={shared.label}>{[sample.code, sample.customer_sample_name].filter(Boolean).join(" – ")}</Text>
-            <Text style={shared.text}>{[sample.sample_type, sample.physical_state, sample.quantity, sample.condition].filter(Boolean).join(" · ")}</Text>
+            <Text style={shared.text}>{[sample.sample_type, sample.physical_state, sample.packaging_type, sample.condition].filter(Boolean).join(" · ")}</Text>
             <Text style={shared.detail}>
               {t("handover.counts", { actual: sample.actual_count, expected: sample.expected_count || sample.actual_count })}
             </Text>
-            {!!sample.excess_material && <Text style={shared.detail}>{t("handover.excess", { excess: sample.excess_material })}</Text>}
             {!!sample.condition_note && <Text style={shared.detail}>{sample.condition_note}</Text>}
           </View>
         ))}

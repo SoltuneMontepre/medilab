@@ -18,6 +18,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_IR_ATTACHMENT,
     MODEL_LOCATION,
     MODEL_LOCK_MIXIN,
+    MODEL_PACKAGING_TYPE,
     MODEL_PARAMETER_METHOD_SAMPLE_TYPE,
     MODEL_PERMISSION_MIXIN,
     MODEL_PERSON,
@@ -47,7 +48,7 @@ FINISHED_STATUSES = ("rejected", "reported", "retained", "disposed", "returned",
 RECEIPT_STATUS = {"good": "received", "unusable": "rejected", "insufficient": "on_hold"}
 CONDITIONS = [("good", "Good"), ("unusable", "Unusable"), ("insufficient", "Insufficient")]
 PHYSICAL_STATES = [("solid", "Solid"), ("liquid", "Liquid"), ("gas", "Gas"), ("semi_solid", "Semi-solid")]
-HELD_INTAKE_FIELDS = frozenset({"received_quantity", "storage_location"})
+HELD_INTAKE_FIELDS = frozenset({"received_count", "packaging_type_id", "storage_location"})
 EXPECTED_INTAKE_FIELDS = HELD_INTAKE_FIELDS | {
     "physical_state",
     "condition",
@@ -71,6 +72,11 @@ def _intake_readonly(node):
     else:
         return "1"
     return f"({node.get('readonly')}) or ({readonly})" if node.get("readonly") else readonly
+
+
+def _record_id(value):
+    """The id of a record, or the id given as it is."""
+    return value.id if isinstance(value, models.BaseModel) else value
 
 
 def _progress(statuses, sent, done):
@@ -168,8 +174,12 @@ class Sample(models.Model, SampleBase):
         received_by_id = fields.Many2one(
             MODEL_PERSON, string="Received By", readonly=True, copy=False, ondelete="restrict"
         )
-        # Amount that arrived, such as "2 bottles of 1 L".
-        received_quantity = fields.Char(string="Amount Received")
+        # Physical samples that arrived.
+        received_count = fields.Integer(string="Received Samples")
+        # What the physical samples arrived in, such as a bottle.
+        packaging_type_id = fields.Many2one(
+            MODEL_PACKAGING_TYPE, string="Packaging", ondelete="restrict", index="btree_not_null"
+        )
         # Condition staff decide on arrival, before any receipt: good, unusable or insufficient.
         condition = fields.Selection(CONDITIONS)
         # What was wrong with the sample on arrival.
@@ -425,9 +435,15 @@ class Sample(models.Model, SampleBase):
 
     @api.depends("received_at", "handover_line_ids.record_id.status")
     def _compute_label_ready(self):
-        signed = self.sudo().handover_line_ids.filtered(
-            lambda line: line.record_id.status == "signed" and line.record_id.request_id == line.sample_id.request_id
-        ).sample_id
+        signed = (
+            self.sudo()
+            .handover_line_ids.filtered(
+                lambda line: (
+                    line.record_id.status == "signed" and line.record_id.request_id == line.sample_id.request_id
+                )
+            )
+            .sample_id
+        )
         for sample in self:
             sample.label_ready = bool(sample.received_at) and sample in signed
 
@@ -459,14 +475,14 @@ class Sample(models.Model, SampleBase):
             {"label_printed_at": fields.Datetime.now()}
         )
 
-    def action_receive(self, quantity, condition, condition_note=None, storage_location=None):
-        """Record the condition staff decide on arrival. Only a sample in good condition is received; the system
-        rejects an unusable one and puts an insufficient one on hold, neither of them received."""
+    def action_receive(self, count, packaging_type, condition, condition_note=None, storage_location=None):
+        """Record the physical samples that arrived, what they came in and the condition staff decide on arrival. Only
+        a sample in good condition is received; the system rejects an unusable one and puts an insufficient one on
+        hold, neither of them received."""
         self._check_receipt_allowed()
         if condition not in RECEIPT_STATUS:
             raise UserError(self.env._("Condition must be good, unusable or insufficient."))
-        if not quantity:
-            raise UserError(self.env._("Enter the amount received."))
+        self._check_arrival(count, packaging_type)
         if condition == "unusable" and not condition_note:
             raise UserError(self.env._("Enter why the sample cannot be tested."))
         if any(sample.status != "expected" for sample in self):
@@ -481,7 +497,8 @@ class Sample(models.Model, SampleBase):
             )
         self._write_receipt(
             {
-                "received_quantity": quantity,
+                "received_count": count,
+                "packaging_type_id": _record_id(packaging_type),
                 "condition": condition,
                 "condition_note": condition_note,
                 "storage_location": storage_location,
@@ -510,21 +527,42 @@ class Sample(models.Model, SampleBase):
         self.request_id._commit_on_receipt()
         self.request_id._finish_collections()
 
+    def _check_arrival(self, count, packaging_type):
+        """Refuse a receipt without the number of physical samples that arrived or what they came in."""
+        if not count or count < 1:
+            raise UserError(self.env._("Enter the number of physical samples received."))
+        if not packaging_type:
+            raise UserError(self.env._("Choose the packaging the samples arrived in."))
+
     def action_receive_entered(self):
         for sample in self:
-            if not sample.received_quantity or not sample.condition:
-                raise UserError(self.env._("Enter the amount received and the condition of %s.", sample.code))
+            if not sample.received_count or not sample.packaging_type_id or not sample.condition:
+                raise UserError(
+                    self.env._(
+                        "Enter the number of physical samples received, their packaging and the condition of %s.",
+                        sample.code,
+                    )
+                )
             sample.action_receive(
-                sample.received_quantity, sample.condition, sample.condition_note, sample.storage_location
+                sample.received_count,
+                sample.packaging_type_id,
+                sample.condition,
+                sample.condition_note,
+                sample.storage_location,
             )
 
-    def action_receive_more(self, quantity, storage_location=None):
+    def action_receive_more(self, count, packaging_type, storage_location=None):
         self._check_receipt_allowed()
         if any(sample.status != "on_hold" for sample in self):
             raise UserError(self.env._("Only a sample on hold can receive more sample."))
-        if not quantity:
-            raise UserError(self.env._("Enter the amount received."))
-        vals = {"status": "received", "received_quantity": quantity, "condition": "good", "condition_note": False}
+        self._check_arrival(count, packaging_type)
+        vals = {
+            "status": "received",
+            "received_count": count,
+            "packaging_type_id": _record_id(packaging_type),
+            "condition": "good",
+            "condition_note": False,
+        }
         if storage_location is not None:
             vals["storage_location"] = storage_location
         self._write_receipt(vals)
@@ -537,9 +575,20 @@ class Sample(models.Model, SampleBase):
 
     def action_receive_more_entered(self):
         for sample in self:
-            if not sample.received_quantity:
-                raise UserError(self.env._("Enter the amount received for %s.", sample.code))
-            sample.action_receive_more(sample.received_quantity, sample.storage_location)
+            if not sample.received_count or not sample.packaging_type_id:
+                raise UserError(
+                    self.env._("Enter the number of physical samples received for %s and their packaging.", sample.code)
+                )
+            sample.action_receive_more(sample.received_count, sample.packaging_type_id, sample.storage_location)
+
+    def _received_text(self):
+        """The number of physical samples that arrived times what they came in, such as two bottles; empty before any
+        arrival."""
+        self.ensure_one()
+        if not self.received_count:
+            return ""
+        packaging = self.sudo().packaging_type_id.name
+        return f"{self.received_count} × {packaging}" if packaging else str(self.received_count)
 
     def action_request_recollection(self):
         """The head of a department testing the samples asks for them to be collected again: an insufficient sample on

@@ -18,6 +18,16 @@ msgstr ""
 
 #. module: sol_commerce
 #. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_preemption.py:0
+msgid ""
+"%(count)s tests of order %(order)s were displaced for priority work and "
+"cannot finish by the expected return date %(date)s."
+msgstr ""
+"%(count)s chỉ tiêu của đơn hàng %(order)s đã bị nhường lịch cho việc ưu tiên"
+" và không thể hoàn tất trước ngày trả kết quả dự kiến %(date)s."
+
+#. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/invoicing/account_payment_task.py:0
 msgid ""
 "%(customer)s paid %(amount)s online for order %(order)s; PayOS verified it."
@@ -3174,6 +3184,7 @@ msgstr "Phiếu Gửi Thầu Phụ"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_committed_date_change__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_customer_sales_terms__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_invoice_adjustment__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_machine_booking__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_notification_contact__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_template__display_name
@@ -3847,6 +3858,7 @@ msgstr "Tôi đăng ký với tư cách"
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_committed_date_change__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_customer_sales_terms__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_invoice_adjustment__id
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_machine_booking__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_notification_contact__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_sample__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_order_template__id
@@ -7878,6 +7890,21 @@ msgid ""
 msgstr "Chiết khấu hoặc tổng tiền của %s vượt ngưỡng phê duyệt, nên báo giá chỉ được gửi sau khi %s phê duyệt."
 
 #. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "The earliest feasible return date is"
+msgstr "Ngày trả kết quả khả thi sớm nhất là"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_preemption.py:0
+msgid ""
+"The earliest feasible return date is %s. Agree a later date with the "
+"customer."
+msgstr ""
+"Ngày trả kết quả khả thi sớm nhất là %s. Hãy thống nhất ngày muộn hơn với "
+"khách hàng."
+
+#. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_dates.py:0
 msgid ""
@@ -7931,6 +7958,16 @@ msgstr ""
 msgid ""
 "The laboratory does not return results on this day. Choose a working day."
 msgstr "Phòng thí nghiệm không trả kết quả vào ngày này. Hãy chọn một ngày làm việc."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_preemption.py:0
+msgid ""
+"The laboratory finds no feasible return date within the next %s days. Agree "
+"a later date with the customer."
+msgstr ""
+"Phòng thí nghiệm không tìm được ngày trả kết quả khả thi trong %s ngày tới. "
+"Hãy thống nhất ngày muộn hơn với khách hàng."
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.contact_list
@@ -9015,11 +9052,6 @@ msgid "for approval and signing"
 msgstr "để duyệt và ký"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
-msgid "for the whole package"
-msgstr "cho cả gói"
-
-#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.support_page
 msgid "if you need more help."
 msgstr "nếu bạn cần hỗ trợ thêm."
@@ -9071,6 +9103,15 @@ msgid ""
 "on"
 msgstr ""
 "chỉ tiêu đang chờ khách hàng đồng ý ngày trả muộn hơn; dự kiến hoàn tất vào"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid ""
+"tests were displaced for priority work and cannot finish by the expected "
+"return date."
+msgstr ""
+"chỉ tiêu đã bị nhường lịch cho việc ưu tiên và không thể hoàn tất trước ngày"
+" trả kết quả dự kiến."
 
 #. module: sol_commerce
 #. odoo-python
@@ -9619,6 +9660,16 @@ msgid "Posting"
 msgstr "Đang gửi bưu điện"
 
 #. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__preempted_earliest_date
+msgid "Preempted Earliest Date"
+msgstr "Ngày Trả Sớm Nhất Sau Nhường Lịch"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__preempted_test_count
+msgid "Preempted Test Count"
+msgstr "Số Chỉ Tiêu Bị Nhường Lịch"
+
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__report_code
 msgid "Report"
 msgstr "Phiếu kết quả"
@@ -9811,3 +9862,15 @@ msgstr "Lấy mẫu cho %(order)s thất bại: %(reason)s. Hãy sắp xếp l�
 #: model:mail.message.subtype,description:sol_commerce.event_collection_failed
 msgid "The customer handed no samples over on a collection trip"
 msgstr "Khách hàng không giao mẫu nào trong chuyến lấy mẫu"
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__preempted_no_date_note
+msgid "Preempted No Date Note"
+msgstr "Ghi Chú Không Có Ngày Trả Sau Nhường Lịch"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_preemption.py:0
+msgid ""
+"The laboratory finds no feasible return date within the next %s days."
+msgstr "Phòng thí nghiệm không tìm được ngày trả kết quả khả thi trong %s ngày tới."

@@ -237,7 +237,7 @@
                                 </div>
                                 <p t-if="offer['next_date']" class="small text-muted mb-0">
                                     From <t t-out="offer['next_date']" t-options="{'widget': 'date'}" />:
-                                    <t t-out="offer['next_price']" t-options="{'widget': 'monetary', 'display_currency': currency}" /> for the whole package
+                                    <span class="o_medilab_package_next_total" t-out="offer['next_price']" t-options="{'widget': 'monetary', 'display_currency': currency}" />
                                 </p>
                                 <select t-if="not cart_line and len(sample_types) &gt; 1" name="sample_type_id" class="form-select" required="required" aria-label="Sample type">
                                     <option value="">Choose the sample type</option>
@@ -266,8 +266,9 @@
 
     <template id="catalog_package_row">
         <t t-set="price" t-value="parameter.price_ids[:1].list_price * times" />
+        <t t-set="next_price" t-value="offer['next_date'] and parameter.price_ids[:1]._price_on(offer['next_date']) * times" />
         <td class="o_medilab_shrink">
-            <input type="checkbox" class="form-check-input" name="parameter_ids" t-att-value="parameter.id" t-att-data-price="price" t-att-aria-label="parameter.name" t-att-checked="ticked and 'checked' or None" />
+            <input type="checkbox" class="form-check-input" name="parameter_ids" t-att-value="parameter.id" t-att-data-price="price" t-att-data-next-price="next_price or None" t-att-aria-label="parameter.name" t-att-checked="ticked and 'checked' or None" />
         </td>
         <td><t t-out="parameter.name" /><span t-if="times &gt; 1" class="text-muted"> × <t t-out="times" /></span></td>
         <td class="text-end text-nowrap" t-out="price" t-options="{'widget': 'monetary', 'display_currency': currency}" />

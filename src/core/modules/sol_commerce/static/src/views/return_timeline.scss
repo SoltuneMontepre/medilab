@@ -358,3 +358,9 @@
 .o_medilab_timeline_chip_expected .o_medilab_timeline_swatch {
     background: $ml-primary;
 }
+
+// A date inside a sentence of an order's warning reads on the sentence's line.
+.o_medilab_inline_date,
+.o_medilab_inline_date > .d-flex {
+    display: inline !important;
+}

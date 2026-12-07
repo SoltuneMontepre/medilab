@@ -31,8 +31,8 @@ class SampleReturns(models.Model, SampleReturnsBase):
         return_ids = fields.One2many(
             MODEL_SAMPLE_RETURN, "sample_id", string="Returns", groups=SAMPLE_RETURN_READER_GROUP
         )
-        # What the sample can return now: its extra samples and excess material, or itself once retained past its
-        # retention period; empty when nothing.
+        # What the sample can return now: its extra samples, or itself once retained past its retention period; empty
+        # when nothing.
         returnable = fields.Selection(
             RETURN_KINDS,
             string="Can Return",
@@ -44,7 +44,6 @@ class SampleReturns(models.Model, SampleReturnsBase):
         "retained_until",
         "handover_line_ids.record_id.status",
         "handover_line_ids.extra_count",
-        "handover_line_ids.excess_material",
     )
     def _compute_returnable(self):
         for sample in self:
@@ -56,13 +55,10 @@ class SampleReturns(models.Model, SampleReturnsBase):
                 sample.returnable = False
 
     def _extras_kept(self):
-        """True when a signed handover record lists extra samples or excess material of the sample, which testing never
-        uses and the sample keeps until the customer asks for them back."""
+        """True when a signed handover record lists extra samples of the sample, which testing never uses and the sample
+        keeps until the customer asks for them back."""
         self.ensure_one()
-        return any(
-            line.record_id.status == "signed" and (line.extra_count or line.excess_material)
-            for line in self.sudo().handover_line_ids
-        )
+        return any(line.record_id.status == "signed" and line.extra_count for line in self.sudo().handover_line_ids)
 
     def action_open_return(self):
         """Open the return of what the sample can return now, to record what was handed back and to whom."""

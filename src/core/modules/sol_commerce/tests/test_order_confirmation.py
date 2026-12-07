@@ -281,7 +281,9 @@ class TestOrderConfirmation(OrderCase):
         self.assertEqual(request.status, "confirmed")
         self.assertFalse(order.show_unpaid_warning)
 
-        request.sample_ids.action_receive(1, "unusable", "The bottle leaked")
+        request.sample_ids.action_receive(
+            1, self.env.ref("sol_laboratory.packaging_type_bottle"), "unusable", "The bottle leaked"
+        )
 
         self.assertEqual(request.sample_ids.status, "rejected")
 
@@ -295,11 +297,13 @@ class TestOrderConfirmation(OrderCase):
             order.with_user(self.sales).action_start_sample_collection()
         samples = order.test_request_id.sample_ids
         with self.assertRaisesRegex(UserError, "Verify the order's advance"):
-            samples.action_receive(1, "unusable", "The bottle leaked")
+            samples.action_receive(
+                1, self.env.ref("sol_laboratory.packaging_type_bottle"), "unusable", "The bottle leaked"
+            )
         self.assertTrue(all(samples.mapped("receipt_notice")))
         samples.write({"status": "on_hold"})
         with self.assertRaisesRegex(UserError, "Verify the order's advance"):
-            samples.action_receive_more(1)
+            samples.action_receive_more(1, self.env.ref("sol_laboratory.packaging_type_bottle"))
 
     def test_upgrading_backfills_eligible_legacy_credit_orders(self):
         self.allow_credit()
@@ -326,7 +330,9 @@ class TestOrderConfirmation(OrderCase):
     def test_a_paid_order_and_a_request_without_an_order_allow_sample_receipt(self):
         paid = self.make_confirmed_order()
         self.assertFalse(paid.show_unpaid_warning)
-        paid.test_request_id.sample_ids[:1].with_user(self.sales).sudo().action_receive(1, "good")
+        paid.test_request_id.sample_ids[:1].with_user(self.sales).sudo().action_receive(
+            1, self.env.ref("sol_laboratory.packaging_type_bottle"), "good"
+        )
         self.assertEqual(paid.test_request_id.status, "sample_received")
 
         alone = self.env[MODEL_TEST_REQUEST].create({"customer_id": self.customer_record.id})
@@ -348,7 +354,9 @@ class TestOrderConfirmation(OrderCase):
         )
         alone.action_confirm()
         self.assertEqual(alone.status, "confirmed")
-        alone.sample_ids[:1].with_user(self.sales).sudo().action_receive(1, "good")
+        alone.sample_ids[:1].with_user(self.sales).sudo().action_receive(
+            1, self.env.ref("sol_laboratory.packaging_type_bottle"), "good"
+        )
         self.assertEqual(alone.status, "sample_received")
 
     def test_the_request_of_a_paid_order_is_confirmed_on_confirmation(self):
@@ -356,7 +364,9 @@ class TestOrderConfirmation(OrderCase):
         request = self.make_confirmed_order().test_request_id
 
         self.assertEqual(request.status, "confirmed")
-        request.sample_ids[:1].with_user(self.sales).sudo().action_receive(1, "good")
+        request.sample_ids[:1].with_user(self.sales).sudo().action_receive(
+            1, self.env.ref("sol_laboratory.packaging_type_bottle"), "good"
+        )
         self.assertEqual(request.status, "sample_received")
 
     def test_credit_order_invoices_after_testing_without_payment_status_on_test_request(self):
@@ -417,7 +427,9 @@ class TestOrderConfirmation(OrderCase):
         samples = order.test_request_id.sample_ids
         samples.physical_state = "liquid"
 
-        samples.with_user(self.sales).sudo().action_receive("1 bottle of 1 L", "good")
+        samples.with_user(self.sales).sudo().action_receive(
+            1, self.env.ref("sol_laboratory.packaging_type_bottle"), "good"
+        )
 
         self.assertEqual(self.collection_tasks(order).status, "done")
         self.assertFalse(order.has_open_collection)
@@ -430,7 +442,9 @@ class TestOrderConfirmation(OrderCase):
         samples = order.test_request_id.sample_ids
         samples.physical_state = "liquid"
 
-        samples.with_user(self.sales).sudo().action_receive("1 bottle of 1 L", "good")
+        samples.with_user(self.sales).sudo().action_receive(
+            1, self.env.ref("sol_laboratory.packaging_type_bottle"), "good"
+        )
 
         order.invalidate_recordset(["result_status", "expects_samples"])
         self.assertEqual(order.test_request_id.status, "sample_received")
@@ -457,7 +471,12 @@ class TestOrderConfirmation(OrderCase):
                 "received_by_id": self.env.ref(ADMINISTRATOR_PERSON).id,
                 "sample_ids": [
                     Command.create(
-                        {"sample_id": sample.id, "actual_count": 1, "quantity": "1 bottle", "condition": "good"}
+                        {
+                            "sample_id": sample.id,
+                            "actual_count": 1,
+                            "packaging_type_id": self.env.ref("sol_laboratory.packaging_type_bottle").id,
+                            "condition": "good",
+                        }
                     )
                     for sample in samples
                 ],
@@ -465,7 +484,9 @@ class TestOrderConfirmation(OrderCase):
         )
         record.write({"status": "signed"})
 
-        samples.with_user(self.sales).sudo().action_receive("1 bottle of 1 L", "good")
+        samples.with_user(self.sales).sudo().action_receive(
+            1, self.env.ref("sol_laboratory.packaging_type_bottle"), "good"
+        )
 
         order.invalidate_recordset(["expects_samples"])
         self.assertEqual((short.missing_count, self.collection_tasks(order).status), (1, "done"))

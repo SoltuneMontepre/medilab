@@ -51,7 +51,10 @@ class TestTaskAssignmentNotice(TaskCase):
         self.assign(task, self.chemist)
 
         self.assertEqual(self.told(task), self.chemist.user_id.partner_id)
-        self.assertIn(self.head.name, self.notices(task).body or "")
+        # Discuss shows the author before the text, so the text does not name them again.
+        notice = self.notices(task)
+        self.assertEqual(notice.author_id, self.head.user_id.partner_id)
+        self.assertNotIn(self.head.name, notice.body or "")
 
     def test_claiming_a_task_tells_nobody(self):
         task = self.receive_sample(self.chemistry)
@@ -86,7 +89,7 @@ class TestTaskAssignmentNotice(TaskCase):
 
         first, moved = self.notices(task).sorted("id")
         self.assertNotIn("Reason:", first.body or "")
-        self.assertIn(f"{self.head.name} assigned you {task.name}. Reason: The chemist is on leave", moved.body or "")
+        self.assertIn(f"{task.name} was assigned to you. Reason: The chemist is on leave", moved.body or "")
 
     def test_reassigning_a_task_to_the_same_person_does_not_create_another_open_notice(self):
         task = self.receive_sample(self.chemistry)
