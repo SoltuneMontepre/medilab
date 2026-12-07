@@ -8620,3 +8620,9 @@ msgstr ""
 #: code:addons/sol_assistant/operations/order_checks.py:0
 msgid "A customer's written agreement is recorded only for a sent revision whose advance earlier payments cover. A first quotation is accepted when its advance is paid: record the payment instead."
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/actions.py:0
+msgid "Made %s changes"
+msgstr ""

@@ -8686,3 +8686,9 @@ msgstr "Hãy hỏi người dùng ngày và giờ của lịch hẹn lấy mẫu
 #: code:addons/sol_assistant/operations/order_checks.py:0
 msgid "A customer's written agreement is recorded only for a sent revision whose advance earlier payments cover. A first quotation is accepted when its advance is paid: record the payment instead."
 msgstr "Chỉ ghi nhận văn bản chấp thuận của khách hàng cho bản sửa đổi đã gửi có khoản tạm ứng được các khoản thanh toán trước bù đủ. Báo giá đầu tiên được chấp nhận khi khoản tạm ứng được thanh toán: hãy ghi nhận khoản thanh toán."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/actions.py:0
+msgid "Made %s changes"
+msgstr "Đã thực hiện %s thay đổi"
