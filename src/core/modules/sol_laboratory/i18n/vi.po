@@ -16775,6 +16775,11 @@ msgid "Permission: archive.file.read.all"
 msgstr "Quyền: archive.file.read.all"
 
 #. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_assistant_action_read_all
+msgid "Permission: assistant.action.read.all"
+msgstr "Quyền: assistant.action.read.all"
+
+#. module: sol_laboratory
 #: model:res.groups,name:sol_laboratory.group_permission_audit_entry_read_all
 msgid "Permission: audit.entry.read.all"
 msgstr "Quyền: audit.entry.read.all"
