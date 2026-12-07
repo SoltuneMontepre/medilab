@@ -258,6 +258,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/action/action.js:0 model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__cancelled
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_search
 msgid "Cancelled"
 msgstr ""
 
@@ -315,6 +316,9 @@ msgstr ""
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__conversation_id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__conversation_id
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_form
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_list
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_search
 msgid "Conversation"
 msgstr ""
 
@@ -404,12 +408,15 @@ msgstr ""
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__documents
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_form
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_list
 msgid "Documents"
 msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/action/action.js:0 code:addons/sol_assistant/static/src/assistant/reply/reply.xml:0 model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__done
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_search
 msgid "Done"
 msgstr ""
 
@@ -650,6 +657,8 @@ msgstr ""
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__operation model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_message__role__operation
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_list
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_search
 msgid "Operation"
 msgstr ""
 
@@ -676,6 +685,7 @@ msgstr ""
 
 #. module: sol_assistant
 #: model:ir.model,name:sol_assistant.model_medilab_person model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__user_id model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__user_id model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_message__role__person
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_search
 msgid "Person"
 msgstr ""
 
@@ -767,6 +777,8 @@ msgstr ""
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__result
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_form
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_list
 msgid "Result"
 msgstr ""
 
@@ -842,11 +854,14 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_changes.py:0 model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__state
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_search
 msgid "Status"
 msgstr ""
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__summary
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_form
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_list
 msgid "Summary"
 msgstr ""
 
@@ -1321,4 +1336,68 @@ msgstr ""
 #. module: sol_assistant
 #: model:ir.model,name:sol_assistant.model_medilab_audit_entry
 msgid "Audit Entry"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.actions.act_window,name:sol_assistant.action_medilab_assistant_action
+#: model:ir.ui.menu,name:sol_assistant.menu_assistant_action
+msgid "Assistant Log"
+msgstr ""
+
+#. module: sol_assistant
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_form
+msgid "Audit Entries"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/models/assistant/assistant_action_log.py:0
+msgid "Audit Entries of %s"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__conversation_title
+msgid "Conversation Title"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__document_names
+msgid "Document Names"
+msgstr ""
+
+#. module: sol_assistant
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_search
+msgid "My Actions"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__operation_label
+msgid "Operation Label"
+msgstr ""
+
+#. module: sol_assistant
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_search
+msgid "Proposed or Waiting"
+msgstr ""
+
+#. module: sol_assistant
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_search
+msgid "Refused or Failed"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__result_text
+msgid "Result Text"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__summary_text
+msgid "Summary Text"
+msgstr ""
+
+#. module: sol_assistant
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_form
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_list
+#: model_terms:ir.ui.view,arch_db:sol_assistant.view_medilab_assistant_action_search
+msgid "Time"
 msgstr ""
