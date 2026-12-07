@@ -26,9 +26,10 @@ $o-theme-text-colors: (
     "danger": $ml-danger,
 );
 
-$o-border-radius: $ml-radius-sm;
-$o-border-radius-sm: 4px;
-$o-border-radius-lg: $ml-radius;
+$o-border-radius: $ml-radius-control;
+$o-border-radius-sm: $ml-radius-control;
+$o-border-radius-lg: $ml-radius-surface;
+$o-border-radius-xl: $ml-radius-surface;
 
 $o-btns-bs-override: (
     "primary": (

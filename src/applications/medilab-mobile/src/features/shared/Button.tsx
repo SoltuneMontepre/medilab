@@ -55,7 +55,7 @@ export function Button({
 const styles = StyleSheet.create({
   button: {
     minHeight: layout.touch,
-    borderRadius: radius.md,
+    borderRadius: radius.control,
     borderWidth: 1,
     paddingHorizontal: space.lg,
     flexDirection: "row",
@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: space.sm,
   },
-  compact: { minHeight: 36, paddingHorizontal: space.md, borderRadius: radius.sm },
+  compact: { minHeight: 36, paddingHorizontal: space.md, borderRadius: radius.control },
   primary: { backgroundColor: colors.primary, borderColor: colors.primary },
   success: { backgroundColor: colors.success, borderColor: colors.success },
   danger: { backgroundColor: colors.danger, borderColor: colors.danger },

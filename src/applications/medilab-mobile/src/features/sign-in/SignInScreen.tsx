@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
     paddingTop: space.xl,
     paddingBottom: 72,
   },
-  logo: { width: 72, height: 72, borderRadius: radius.lg },
+  logo: { width: 72, height: 72, borderRadius: radius.surface },
   name: { fontSize: 26, fontWeight: "700", color: colors.textOnPrimary, letterSpacing: -0.3 },
   cardSpace: { marginTop: -48, paddingHorizontal: space.lg },
   // The sign-in card: white, rounded and lifted over the brand band.
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
     maxWidth: 480,
     alignSelf: "center",
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: radius.surface,
     padding: space.xl,
     gap: space.lg,
     ...shadow.md,

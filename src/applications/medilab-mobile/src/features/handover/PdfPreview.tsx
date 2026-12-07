@@ -68,7 +68,7 @@ export function PdfPreview({ pdf, onEnd, label }: Readonly<{ pdf: string; onEnd:
 const styles = StyleSheet.create({
   frame: {
     height: 480,
-    borderRadius: radius.md,
+    borderRadius: radius.surface,
     borderWidth: 1,
     borderColor: colors.border,
     overflow: "hidden",
