@@ -176,7 +176,6 @@
             "sol_laboratory/static/src/views/list/*",
             "sol_laboratory/static/src/views/timeline/*",
             "sol_laboratory/static/src/views/trend/*",
-            "sol_laboratory/static/src/system/activity_menu/*",
             "sol_laboratory/static/src/system/bell/*",
             "sol_laboratory/static/src/system/overview/*",
             "sol_laboratory/static/src/system/preferences/*",

@@ -5,7 +5,6 @@ from . import (
     calendar_event_mobile,
     calendar_event_unavailability,
     collection_failure,
-    res_users_task_activities,
     task,
     task_approvals,
     task_assignment_notice,
