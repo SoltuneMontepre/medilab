@@ -789,6 +789,30 @@
       "module": "sol_commerce"
     },
     {
+      "file": "link-machine-to-method.md",
+      "title": "How do I link a machine to a method?",
+      "keywords": [
+        "link machine to method",
+        "machine method",
+        "booking duration",
+        "capacity",
+        "needs a machine",
+        "no machine",
+        "shared run",
+        "measured together",
+        "liên kết máy",
+        "máy",
+        "phương pháp thử",
+        "thời lượng",
+        "sức chứa"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/admin.md",
+        "docs/specs/scheduling.md"
+      ],
+      "module": "sol_laboratory"
+    },
+    {
       "file": "machines-and-machine-service.md",
       "title": "How do I maintain machines, their calibration, maintenance and downtime?",
       "keywords": [
@@ -940,6 +964,32 @@
       "module": "shared"
     },
     {
+      "file": "onboarding-fill-the-catalog.md",
+      "title": "How does onboarding fill the catalogue?",
+      "keywords": [
+        "onboarding",
+        "fill catalog",
+        "master data from sources",
+        "collection run",
+        "trusted source",
+        "organisation",
+        "sector",
+        "scope file",
+        "list of accredited tests",
+        "BoA",
+        "thu thập",
+        "lượt thu thập",
+        "nguồn tin cậy",
+        "danh mục",
+        "tổ chức"
+      ],
+      "sources": [
+        "docs/functional/onboarding_module/overview.md",
+        "docs/functional/onboarding_module/features/admin.md"
+      ],
+      "module": "sol_onboarding"
+    },
+    {
       "file": "order-on-credit.md",
       "title": "What is ordering on credit, and who allows it?",
       "keywords": [
@@ -1017,6 +1067,8 @@
       "keywords": [
         "parameter authorization",
         "authorize tester",
+        "authorize a person",
+        "certified",
         "competence",
         "who can test",
         "claim test",
@@ -1028,7 +1080,8 @@
       ],
       "sources": [
         "docs/functional/laboratory_module/features/lab-head.md",
-        "docs/business/testing-schedule.md"
+        "docs/business/testing-schedule.md",
+        "docs/specs/scheduling.md"
       ],
       "module": "sol_laboratory"
     },
@@ -1335,6 +1388,34 @@
       "module": "sol_laboratory"
     },
     {
+      "file": "review-staged-records.md",
+      "title": "How do I review staged records?",
+      "keywords": [
+        "staged record",
+        "review",
+        "accept",
+        "reject",
+        "reopen",
+        "match",
+        "confirm match",
+        "clear match",
+        "suggested parameter",
+        "Rules",
+        "AI",
+        "scope line",
+        "superseded",
+        "bản ghi chờ duyệt",
+        "chấp nhận",
+        "từ chối",
+        "đối chiếu",
+        "dòng phạm vi công nhận"
+      ],
+      "sources": [
+        "docs/functional/onboarding_module/features/admin.md"
+      ],
+      "module": "sol_onboarding"
+    },
+    {
       "file": "revise-a-quotation.md",
       "title": "How do I revise a quotation that was sent?",
       "keywords": [
@@ -1476,6 +1557,30 @@
         "docs/functional/shared.md"
       ],
       "module": "shared"
+    },
+    {
+      "file": "scope-line.md",
+      "title": "What is a scope line?",
+      "keywords": [
+        "scope line",
+        "accreditation scope",
+        "accreditation certificate",
+        "accredited",
+        "not accredited",
+        "Lines to Confirm",
+        "import from certificate",
+        "ISO 17025",
+        "VILAS",
+        "dòng phạm vi công nhận",
+        "phạm vi công nhận",
+        "giấy chứng nhận công nhận",
+        "công nhận"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/admin.md",
+        "docs/glossaries.md"
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "send-a-quotation.md",
@@ -1774,6 +1879,38 @@
         "docs/functional/shared.md"
       ],
       "module": "shared"
+    },
+    {
+      "file": "what-a-test-needs.md",
+      "title": "What do I need before we can test a parameter?",
+      "keywords": [
+        "what a test needs",
+        "test a new parameter",
+        "offer a parameter",
+        "can be performed",
+        "not offered",
+        "chain",
+        "prerequisites",
+        "certified",
+        "accreditation",
+        "scope line",
+        "way of testing",
+        "authorized tester",
+        "machine link",
+        "calibration",
+        "cần gì để thử",
+        "chỉ tiêu mới",
+        "phạm vi công nhận",
+        "cách thử",
+        "quyền thử chỉ tiêu",
+        "hiệu chuẩn"
+      ],
+      "sources": [
+        "docs/functional/laboratory_module/features/admin.md",
+        "docs/functional/laboratory_module/features/lab-head.md",
+        "docs/specs/scheduling.md"
+      ],
+      "module": "sol_laboratory"
     },
     {
       "file": "withdraw-or-reject-a-signature.md",
