@@ -79,6 +79,11 @@ msgid "Act"
 msgstr "Tự Thực Hiện"
 
 #. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__action_id
+msgid "Action"
+msgstr "Thao Tác"
+
+#. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_conversation__action_ids
 msgid "Actions"
 msgstr "Thao Tác"
@@ -318,7 +323,7 @@ msgstr "Tên hiển thị"
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
+#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0 code:addons/sol_assistant/static/src/assistant/message_list/message_list.xml:0
 msgid "Do it"
 msgstr "Thực hiện"
 
@@ -329,7 +334,7 @@ msgstr "Tài liệu"
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/action/action.js:0 code:addons/sol_assistant/static/src/assistant/reply/reply.xml:0 model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__done
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0 code:addons/sol_assistant/static/src/assistant/message_list/message_list.xml:0 code:addons/sol_assistant/static/src/assistant/reply/reply.xml:0 model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__done
 msgid "Done"
 msgstr "Hoàn thành"
 
@@ -424,6 +429,12 @@ msgstr "Nhật Ký"
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
 msgid "Makes changes to your own work; asks before others'"
 msgstr "Tự thay đổi công việc của bạn; hỏi trước khi thay đổi việc của người khác"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
+msgid "Making the change"
+msgstr "Đang thực hiện thay đổi"
 
 #. module: sol_assistant
 #: model:ir.module.module,shortdesc:base.module_sol_assistant
@@ -589,7 +600,7 @@ msgstr "Vai Trò"
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/reply/reply.xml:0
+#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0 code:addons/sol_assistant/static/src/assistant/reply/reply.xml:0
 msgid "Running"
 msgstr "Đang chạy"
 
@@ -764,7 +775,7 @@ msgstr "Thay đổi này đang được thực hiện."
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/controllers/actions.py:0
+#: code:addons/sol_assistant/controllers/actions.py:0 code:addons/sol_assistant/services/turn/turn.py:0
 msgid "This change was not found."
 msgstr "Không tìm thấy thay đổi này."
 

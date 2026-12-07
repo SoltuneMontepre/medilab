@@ -18,6 +18,7 @@ from odoo.addons.sol_assistant.constants.assistant import (
     ROLE_PERSON,
 )
 from odoo.addons.sol_assistant.services.actions import answer_now
+from odoo.addons.sol_assistant.services.instructions import decided
 
 CACHE_POINT = {"cache_point": True}
 SHORTENED = {"shortened": "This answer of an earlier turn is no longer given. Call the operation again if you need it."}
@@ -76,6 +77,8 @@ class History:
                 content.append({"text": message.env._("(An earlier image, %s, is no longer shown.)", image.name)})
         if message.text:
             content.append({"text": message.text})
+        if message.action_id:
+            content.append({"text": decided(message.action_id)})
         if message.role == ROLE_ASSISTANT:
             # A call left without an answer, such as one of a stopped turn, is not given again.
             content += [{"call": call} for call in message.calls or () if call["id"] in answered]

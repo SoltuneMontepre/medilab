@@ -10,7 +10,7 @@
             <span class="fw-semibold text-truncate" t-out="action.label"/>
             <span t-attf-class="badge rounded-pill ms-auto #{this.state.tone}" t-out="this.state.label"/>
         </div>
-        <a t-if="summary.document" href="#" class="d-block small text-truncate mt-1" t-on-click.prevent="() => this.openDocument()" t-out="summary.document.name"/>
+        <a t-if="summary.document and !action.records?.length" href="#" class="d-block small text-truncate mt-1" t-on-click.prevent="() => this.openDocument()" t-out="summary.document.name"/>
         <dl t-if="summary.changes?.length" class="o_assistant_changes small mb-0 mt-2">
             <t t-foreach="summary.changes" t-as="item" t-key="item_index">
                 <dt class="text-muted fw-normal" t-out="item.field"/>
@@ -21,10 +21,17 @@
                 </dd>
             </t>
         </dl>
+        <div t-if="action.records?.length" class="o_assistant_chips d-flex flex-wrap gap-1 mt-2">
+            <RecordChip t-foreach="action.records" t-as="record" t-key="record.model + record.id" record="record"/>
+        </div>
         <div t-if="action.result?.refused" class="small text-danger mt-2" t-out="action.result.refused"/>
-        <div t-if="this.open" class="d-flex gap-2 mt-2">
-            <button type="button" class="btn btn-sm btn-primary" t-att-disabled="this.local.busy" t-on-click="() => this.decide('do')">Do it</button>
-            <button t-if="action.state === 'proposed'" type="button" class="btn btn-sm btn-secondary" t-att-disabled="this.local.busy" t-on-click="() => this.decide('wait')">Wait</button>
+        <div t-if="this.open and this.local.busy" class="d-flex align-items-center gap-2 small mt-2">
+            <i class="oi oi-spin text-primary" data-icon="progress_activity" role="img" aria-label="Running"/>
+            <span class="o_assistant_shimmer">Making the change</span>
+        </div>
+        <div t-elif="this.open" class="d-flex gap-2 mt-2">
+            <button type="button" class="btn btn-sm btn-primary" t-att-disabled="this.assistant.state.sending" t-on-click="() => this.decide('do')">Do it</button>
+            <button t-if="action.state === 'proposed'" type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.decide('wait')">Wait</button>
         </div>
     </div>
 </t>

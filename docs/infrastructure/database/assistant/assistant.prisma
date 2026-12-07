@@ -45,8 +45,10 @@ model AssistantMessage {
   text            String?
   /// The operations the assistant called in the message, each as its call's id, the operation's name and the arguments.
   calls           Json?
-  /// The answers of the operations to those calls, each as the call's id, the operation's name and its data or why it was refused.
+  /// The answers of the operations to those calls, each as the call's id, the operation's name, its data with the records it is about as model and id pairs, or why it was refused.
   answers         Json?
+  /// The change the person made with Do it, for their message without text that goes on with the turn after it.
+  action_id       Int?
   /// The tokens Bedrock read to write the message, with those it read from or wrote to its prompt cache.
   input_tokens    Int?
   /// The tokens Bedrock wrote in the message.
@@ -57,6 +59,7 @@ model AssistantMessage {
   write_uid       Int?
   write_date      DateTime?             @db.Timestamp(6)
   conversation    AssistantConversation @relation(fields: [conversation_id], references: [id], onDelete: Cascade)
+  action          AssistantAction?      @relation(fields: [action_id], references: [id], onDelete: SetNull)
   /// The images the person added to the message.
   images          AssistantMessageImage[]
 
@@ -94,7 +97,7 @@ model AssistantAction {
   arguments_hash  String?                @db.VarChar
   /// The change as it was shown to the person.
   summary         Json?
-  /// The documents it changed, as model and id pairs, once it is done.
+  /// The records it created or changed, as model and id pairs, once it is done; its card shows them as chips.
   documents       Json?
   /// The mode it was asked in.
   mode            String                 @db.VarChar
@@ -113,6 +116,8 @@ model AssistantAction {
   write_date      DateTime?              @db.Timestamp(6)
   conversation    AssistantConversation? @relation(fields: [conversation_id], references: [id], onDelete: SetNull)
   user            res_users              @relation("action_user", fields: [user_id], references: [id], onDelete: Restrict)
+  /// The person's message that went on with the turn after Do it.
+  messages        AssistantMessage[]
 
   @@index([conversation_id])
   @@index([user_id])

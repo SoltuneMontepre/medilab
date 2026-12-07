@@ -23,6 +23,7 @@ from odoo.addons.sol_assistant.constants.assistant import (
 )
 from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_ACTION
 from odoo.addons.sol_assistant.services.operations import OperationRefused, declared_operations
+from odoo.addons.sol_assistant.services.records import chips, documents_of, kept_records
 from odoo.addons.sol_assistant.services.times import localized
 
 _logger = logging.getLogger(__name__)
@@ -45,8 +46,8 @@ def stored(env):
 
 
 def action_values(env, action):
-    """An action as the panel shows it, its operation named by its label and its result's times in the person's
-    time zone."""
+    """An action as the panel shows it: its operation named by its label, its result's times in the person's time
+    zone and the records it created or changed as chips."""
     operation = declared_operations().get(action.operation)
     return {
         "id": action.id,
@@ -55,6 +56,7 @@ def action_values(env, action):
         "summary": action.summary,
         "state": action.state,
         "result": localized(env, action.result),
+        "records": chips(env, kept_records(env, action.documents)),
     }
 
 
@@ -109,8 +111,9 @@ def run(env, action_id, check_summary=False):
             return action
     try:
         with env.cr.savepoint():
-            result = operation.run(person, action.arguments)
-        action.write({"state": ACTION_DONE, "result": as_json(result)})
+            result = as_json(operation.run(person, action.arguments))
+            documents = documents_of(operation.records(person, action.arguments, result) if operation.records else [])
+        action.write({"state": ACTION_DONE, "result": result, "documents": documents})
     except REFUSALS as refusal:
         action.write(
             {"state": ACTION_REFUSED, "result": {"refused": str(refusal.args[0] if refusal.args else refusal)}}

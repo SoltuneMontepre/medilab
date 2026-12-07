@@ -2,7 +2,7 @@ import { markup } from "@odoo/owl";
 
 const ENTITIES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 
-function escape(text) {
+export function escape(text) {
   return text.replace(/[&<>"']/g, (character) => ENTITIES[character]);
 }
 

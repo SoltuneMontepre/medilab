@@ -15,7 +15,7 @@
                 </li>
             </ul>
             <AssistantAction t-elif="part.action" action="part.action"/>
-            <MarkdownText t-else="" text="part.text" streaming="reply.phase === 'writing' and part_last"/>
+            <MarkdownText t-else="" text="part.text" streaming="reply.phase === 'writing' and part_last" records="this.props.records"/>
         </t>
         <div t-if="reply.phase === 'thinking'" class="o_assistant_thinking d-flex align-items-center gap-2 small">
             <i class="oi oi-spin text-primary" data-icon="progress_activity" role="img" aria-label="Thinking"/>

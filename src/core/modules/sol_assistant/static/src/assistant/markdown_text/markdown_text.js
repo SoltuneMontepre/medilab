@@ -1,18 +1,34 @@
-import { Component, t, useProps } from "@odoo/owl";
+import { Component, markup, t, useProps } from "@odoo/owl";
+
+import { useService } from "@web/core/utils/hooks";
 
 import { renderMarkdown } from "../markdown";
+import { clickedRecord, openRecord, withChips } from "../records";
 
-// A text of a reply as Markdown. It is turned into HTML again only when its text changed, so a streamed word renders
-// only the part it is added to.
+// A text of a reply as Markdown, the codes and names of the records the answers gave shown as chips. It is turned into
+// HTML again only when its text or the records changed, so a streamed word renders only the part it is added to.
 export class MarkdownText extends Component {
   static template = "sol_assistant.MarkdownText";
-  props = useProps({ text: t.string(), streaming: t.boolean().optional(false) });
+  props = useProps({ text: t.string(), streaming: t.boolean().optional(false), records: t.array().optional([]) });
+
+  setup() {
+    this.actionService = useService("action");
+  }
 
   get html() {
-    if (this.props.text !== this.renderedText) {
-      this.renderedText = this.props.text;
-      this.renderedHtml = renderMarkdown(this.props.text);
+    const key = `${this.props.records.length}:${this.props.text}`;
+    if (key !== this.renderedKey) {
+      this.renderedKey = key;
+      this.renderedHtml = markup(withChips(String(renderMarkdown(this.props.text)), this.props.records));
     }
     return this.renderedHtml;
+  }
+
+  open(event) {
+    const record = clickedRecord(event);
+    if (record) {
+      event.preventDefault();
+      openRecord(this.actionService, record);
+    }
   }
 }

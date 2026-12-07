@@ -39,7 +39,7 @@ class AssistantAction(models.Model, AssistantActionBase):
         arguments_hash = fields.Char(string="Arguments SHA-256", readonly=True)
         # The change as it was shown to the person.
         summary = fields.Json(readonly=True)
-        # The documents it changed, as model and id pairs, once it is done.
+        # The records it created or changed, as model and id pairs, once it is done; its card shows them as chips.
         documents = fields.Json(readonly=True)
         # The mode it was asked in.
         mode = fields.Selection(MODES, required=True, readonly=True)

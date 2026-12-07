@@ -54,6 +54,12 @@ def detail(env, arguments):
     return task_of(env, arguments)._mobile_detail()
 
 
+def the_task(env, arguments, data):
+    """The task a change answers, with the person it is assigned to."""
+    task = env[MODEL_TASK].browse(data["id"])
+    return [task, task.assignee_id]
+
+
 @assistant_operation(
     "task.claim",
     "Claim an open task of a queue the person belongs to, so it becomes theirs.",
@@ -61,6 +67,7 @@ def detail(env, arguments):
     TIER_WRITE,
     summary=claim_summary,
     label=_lt("Claiming a task"),
+    records=the_task,
 )
 def claim_task(env, arguments):
     task_of(env, arguments).action_claim()
@@ -74,6 +81,7 @@ def claim_task(env, arguments):
     TIER_WRITE,
     summary=lambda env, arguments: status_change(env, arguments, "in_progress"),
     label=_lt("Starting a task"),
+    records=the_task,
 )
 def start_task(env, arguments):
     task_of(env, arguments).action_start()
@@ -87,6 +95,7 @@ def start_task(env, arguments):
     TIER_WRITE,
     summary=lambda env, arguments: status_change(env, arguments, "done"),
     label=_lt("Finishing a task"),
+    records=the_task,
 )
 def finish_task(env, arguments):
     task_of(env, arguments).action_done()
@@ -100,6 +109,7 @@ def finish_task(env, arguments):
     lambda env, arguments: TIER_WRITE if task_of(env, arguments).is_mine else TIER_CONFIRM,
     summary=lambda env, arguments: status_change(env, arguments, "cancelled"),
     label=_lt("Cancelling a task"),
+    records=the_task,
 )
 def cancel_task(env, arguments):
     task_of(env, arguments).action_cancel()

@@ -3,9 +3,14 @@ import { Component, proxy, t, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 
-// A change the assistant proposes or made: what it changes, its state, and Do it and Wait while the person decides.
+import { openRecord } from "../records";
+import { RecordChip } from "../record_chip/record_chip";
+
+// A change the assistant proposes or made: what it changes, its state, Do it and Wait while the person decides, a spinner
+// while it is made, then the records it created or changed as chips.
 export class AssistantAction extends Component {
   static template = "sol_assistant.AssistantAction";
+  static components = { RecordChip };
   props = useProps({ action: t.object() });
 
   setup() {
@@ -44,7 +49,6 @@ export class AssistantAction extends Component {
   }
 
   openDocument() {
-    const { model, id } = this.action.summary.document;
-    this.actionService.doAction({ type: "ir.actions.act_window", res_model: model, res_id: id, views: [[false, "form"]] });
+    openRecord(this.actionService, this.action.summary.document);
   }
 }

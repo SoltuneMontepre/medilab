@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 17:01+0000\n"
-"PO-Revision-Date: 2026-12-07 17:01+0000\n"
+"POT-Creation-Date: 2026-12-07 17:18+0000\n"
+"PO-Revision-Date: 2026-12-07 17:18+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -83,6 +83,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__mode__act
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_conversation__mode__act
 msgid "Act"
+msgstr ""
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__action_id
+msgid "Action"
 msgstr ""
 
 #. module: sol_assistant
@@ -348,6 +353,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
+#: code:addons/sol_assistant/static/src/assistant/message_list/message_list.xml:0
 msgid "Do it"
 msgstr ""
 
@@ -359,6 +365,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/action/action.js:0
+#: code:addons/sol_assistant/static/src/assistant/message_list/message_list.xml:0
 #: code:addons/sol_assistant/static/src/assistant/reply/reply.xml:0
 #: model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_action__state__done
 msgid "Done"
@@ -468,6 +475,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
 msgid "Makes changes to your own work; asks before others'"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
+msgid "Making the change"
 msgstr ""
 
 #. module: sol_assistant
@@ -645,6 +658,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
 #: code:addons/sol_assistant/static/src/assistant/reply/reply.xml:0
 msgid "Running"
 msgstr ""
@@ -827,6 +841,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/controllers/actions.py:0
+#: code:addons/sol_assistant/services/turn/turn.py:0
 msgid "This change was not found."
 msgstr ""
 

@@ -59,7 +59,7 @@ export const assistantService = {
     // A new conversation starts in the mode of the person's last one, Ask first for their first.
     function start() {
       const mode = state.current?.mode || state.conversations[0]?.mode || "ask_first";
-      state.current = { id: null, title: _t("New conversation"), mode, messages: [] };
+      state.current = { id: null, title: _t("New conversation"), mode, messages: [], records: {} };
       state.showHistory = false;
       state.error = "";
     }
@@ -126,15 +126,21 @@ export const assistantService = {
         at,
       });
       reduce(conversation, { type: "reply", id: `assistant-${sentAt}`, at });
-      state.sending = true;
-      state.error = "";
-      try {
-        const response = await assistantApi.send(
+      await streamInto(conversation, () =>
+        assistantApi.send(
           conversation.id,
           text,
           images.map((image) => image.file)
-        );
-        for await (const event of streamedEvents(response)) {
+        )
+      );
+    }
+
+    // Reduce the events a request streams into the conversation, while the panel shows it is sending.
+    async function streamInto(conversation, request) {
+      state.sending = true;
+      state.error = "";
+      try {
+        for await (const event of streamedEvents(await request())) {
           if (event.type === "done") {
             state.usage = event.usage;
           } else {
@@ -152,10 +158,14 @@ export const assistantService = {
       }
     }
 
-    // Make an action with Do it, or keep it for later with Wait; the card shows its new state.
+    // Make an action with Do it, after which the card settles and the assistant goes on with the turn, or keep it for
+    // later with Wait.
     async function decide(action, verb) {
-      const decided = verb === "do" ? await assistantApi.doAction(action.id) : await assistantApi.waitAction(action.id);
-      Object.assign(action, decided);
+      if (verb === "do") {
+        await streamInto(state.current, () => assistantApi.doAction(action.id));
+      } else {
+        Object.assign(action, await assistantApi.waitAction(action.id));
+      }
     }
 
     return { state, loadUsage, loadConversations, open, start, toggle, rename, remove, setMode, send, decide };

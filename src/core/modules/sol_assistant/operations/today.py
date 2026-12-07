@@ -9,10 +9,13 @@ from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.sol_assistant.constants.operations import LIST_LIMIT, TIER_READ
 from odoo.addons.sol_assistant.services.operations import assistant_operation
+from odoo.addons.sol_assistant.services.records import listed
 from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_MACHINE_BOOKING,
     MODEL_OPERATIONS_BOARD,
     MODEL_OVERVIEW,
     MODEL_PERSON,
+    MODEL_SAMPLE_TEST,
     MODEL_TASK,
 )
 
@@ -99,6 +102,11 @@ def overview_counts(env):
     {"type": "object", "properties": {}, "additionalProperties": False},
     TIER_READ,
     label=_lt("Reading your day"),
+    records=lambda env, arguments, data: [
+        listed(env, MODEL_MACHINE_BOOKING, data["bookings_to_start"]["rows"]),
+        listed(env, MODEL_MACHINE_BOOKING, data["bookings_running"]["rows"]),
+        listed(env, MODEL_SAMPLE_TEST, data["tests_past_due_or_at_risk"]["rows"]),
+    ],
 )
 def read_today(env, arguments):
     zone = ZoneInfo(env.user.tz or env.company.tz or "UTC")

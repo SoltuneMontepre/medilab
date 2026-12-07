@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM, TIER_WRITE
-from odoo.addons.sol_assistant.operations.task_changes import detail, me, task_of
+from odoo.addons.sol_assistant.operations.task_changes import detail, me, task_of, the_task
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary
 from odoo.addons.sol_laboratory.constants.models import MODEL_DEPARTMENT, MODEL_PERSON, MODEL_TASK
@@ -74,6 +74,10 @@ def assign_summary(env, arguments):
     assign_tier,
     summary=assign_summary,
     label=_lt("Assigning a task"),
+    records=lambda env, arguments, data: [
+        *the_task(env, arguments, data),
+        env[MODEL_TASK].browse(data["id"]).department_id,
+    ],
 )
 def assign_task(env, arguments):
     values = {key: arguments[key] for key in ("assignee_id", "department_id", "reason") if key in arguments}
@@ -132,6 +136,7 @@ def create_summary(env, arguments):
     lambda env, arguments: TIER_WRITE if creating_for(env, arguments) == me(env) else TIER_CONFIRM,
     summary=create_summary,
     label=_lt("Creating a task"),
+    records=the_task,
 )
 def create_task(env, arguments):
     tasks = env[MODEL_TASK]

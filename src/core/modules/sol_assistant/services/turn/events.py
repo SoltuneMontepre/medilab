@@ -9,9 +9,10 @@ STEP_DONE = "done"
 STEP_REFUSED = "refused"
 
 
-def person(message_id, text, images, at):
-    """A message of the person, with its images as id and name, and when it was sent, in UTC."""
-    return {"type": "person", "id": message_id, "text": text, "images": images, "at": at}
+def person(message_id, text, images, at, decided=""):
+    """A message of the person, with its images as id and name, and when it was sent, in UTC; `decided` is the label
+    of the change they made with Do it, for the message that goes on with the turn after it."""
+    return {"type": "person", "id": message_id, "text": text, "images": images, "at": at, "decided": decided}
 
 
 def reply(message_id, at):
@@ -38,6 +39,11 @@ def action(values):
     return {"type": "action", "action": values}
 
 
+def records(shown):
+    """The records an answer is about, as chips: the panel shows their codes and names in the reply as chips."""
+    return {"type": "records", "records": shown}
+
+
 def error(message):
     return {"type": "error", "message": message}
 
@@ -59,11 +65,14 @@ def call_started(operation, call, label):
     return [step(call["id"], label, STEP_RUNNING)]
 
 
-def call_answered(operation, call, label, answer):
-    """The events of a call once it has its answer: its action, the step done or refused, or the plan it answered."""
+def call_answered(operation, call, label, answer, shown=()):
+    """The events of a call once it has its answer: its action, the step done or refused, or the plan it answered,
+    then the chips `shown` of the records it is about."""
     if "action" in answer:
         return [action(answer["action"])]
     refused = "refused" in answer
     if operation is not None and operation.shown == SHOWN_PLAN:
-        return [] if refused else [plan(answer["data"]["steps"])]
-    return [step(call["id"], label, STEP_REFUSED if refused else STEP_DONE)]
+        answered = [] if refused else [plan(answer["data"]["steps"])]
+    else:
+        answered = [step(call["id"], label, STEP_REFUSED if refused else STEP_DONE)]
+    return [*answered, records(list(shown))] if shown else answered

@@ -25,6 +25,11 @@ export class AssistantMessageList extends Component {
     });
   }
 
+  // The records the conversation's answers and actions gave, which its texts show as chips.
+  get records() {
+    return Object.values(this.props.conversation?.records || {});
+  }
+
   // When a message was sent: its time today, else its day and time.
   timeOf(at) {
     if (!at) {

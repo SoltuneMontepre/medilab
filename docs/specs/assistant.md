@@ -29,6 +29,7 @@ An operation is the only way the assistant reaches MediLab. The Assistant module
 | Shown | How the panel shows its calls: as a step, the default, or as the reply's plan |
 | Label | What a step of it does, in the person's language, such as **Reading your tasks**; its name when it has none |
 | Available | Whether it exists in a database, such as only where a module is installed; by default everywhere |
+| Records | The records an answer is about, worked out from the arguments and the answer, such as the tasks of a list or a task and its assignee; a record the answer gives as an object with a model and an id, such as a task's document, is one too. The panel shows them as [chips](#record-chips) |
 
 The registry builds the operations once, after the last is declared. The mode chooses among them in one place: **Read only** is given those that read whatever their arguments, of those available in the person's database.
 
@@ -65,7 +66,7 @@ Every call of a `write`, `confirm` or `sign` operation is an action, `medilab.as
 | Conversation, person | Whose action it is |
 | Operation, arguments | What would run, exactly; the arguments are kept as JSON with their SHA-256 |
 | Summary | The change as it was shown |
-| Documents | The documents it changed, filled when it is done |
+| Documents | The records it created or changed, filled when it is done, which its card shows as [chips](#record-chips) |
 | Mode, origin | The mode it was asked in, and the web or the phone |
 | State | `proposed`, `waiting`, `done`, `refused`, `failed`, `cancelled` or `signing` |
 | Result | What the handler returned, or the refusal's message |
@@ -93,13 +94,14 @@ stateDiagram-v2
 
 | Rule | Description |
 | --- | --- |
-| Do it | Runs the action's stored arguments and nothing else. It locks the action's row first, so two confirmations run it once; an action that is not `proposed` or `waiting` answers its result again. |
+| Do it | Runs the action's stored arguments and nothing else. It locks the action's row first, so two confirmations run it once; an action that is not `proposed` or `waiting` answers its card again, and a confirmation while another holds the row is told the change is being made. |
+| Going on | After **Do it** makes the action, the conversation goes on by itself, and the person does not write again. The person's message that goes on, without text and linked to the action, is kept in the same transaction as the action's new state, so two **Do it**, such as on two tabs, make the action and go on once. The model is given the action's result, or its refusal, and told to confirm it in a sentence naming its records and to go on with what is left of the request. **Wait** does not go on; **Do it** on a waiting action later does. An action shown again because its change differs now does not go on. The turn's limits are checked after the action is made, so a person past their limit sees the action made and the limit's message. |
 | Changed since | The summary is worked out again before running. When it differs from the one shown, such as after another person changed the record, the action stays as it is with the new summary to confirm. |
 | Wait | Keeps the action in the conversation and in the person's waiting list. A waiting action is cancelled when its conversation is deleted or removed. |
 | Another change | Arguments that differ from an action's are a new action; the earlier one is cancelled when the model replaces it in the same turn. |
 | Running | The handler runs in a savepoint. A `UserError`, `ValidationError` or `AccessError` ends the action `refused` with Odoo's message; any other error ends it `failed` with an error id, and the log keeps the error. Nothing of a refused or failed action is kept. |
 | Result | A handler returns the changed document as its `read` operation gives it, so the answer reports what MediLab holds. |
-| The model | The model is told that a change shown to the person is not made yet, and never asks for the confirmation in its text: the card asks. A later turn gives the model each earlier action as it is now, so it knows of a change the person made or left waiting since. |
+| The model | The model is told that a change shown to the person is not made yet, and never asks for the confirmation in its text: the card asks. A later turn gives the model each earlier action as it is now, so it knows of a change the person made or left waiting since. It is told to take a record's id only from an operation's answer, never guessing one. |
 | Audit | The handler runs with the action in its context, so each entry the audit mixin writes has the source `assistant` and links the action ([Audit trail](audit-trail.md#source-and-user)). The action's own creation and state changes are audited as any document. |
 | Signing | A `sign` operation never calls a method that signs. It checks what refuses the signature anyway, such as a result without a value, and answers the client to open the document's signing dialog: the dialog of `action_request_sign` on the web, which always shows its **Sign** button for an action of the assistant, also inside the person's confirmation window, and the document's signing screen on the phone. The person signs there with their [signing confirmation](signatures.md#signing-confirmation). The turn runs with a marker that makes every signing method refuse, so no operation signs by mistake. |
 
@@ -114,12 +116,23 @@ stateDiagram-v2
 
 The web draws a kind with the component its screen uses; the phone lists each booking's slot before and after. A summary holds only what the person may read: a booking outside their scope shows that its machine is taken.
 
+The card settles at once: a spinner while the action is made, then **Done**, **Refused** or **Failed**, with the system's message when it was refused or failed. Every record the action created or changed is a chip on the card: a created task shows the task and its assignee, an assignment the task, the assignee and the department.
+
+#### Record chips
+
+A record is shown as one chip wherever the panel names it: on an action's card, as a tag of a message, and in a reply. The chip shows the icon of the record's document type, its code, or its name when it has none, and its status; hovering shows the type and the name. Clicking it opens the record's form in the main screen; the panel stays open with its conversation.
+
+| Rule | Description |
+| --- | --- |
+| From the answers | Each answer gives, for each record it is about, the record's document type, id, code, name and status, read as the person, at most 60. A record the person may not read is left out. The answer keeps the records as model and id pairs, so opening a conversation shows them as they are now and in the reader's language. |
+| In a reply | The panel turns each code, and each name of four characters or more, of a record the conversation's answers and actions gave into its chip, wherever the reply writes it, except inside a link or a code block. The model writes no links; it names records by their codes or names. |
+
 ### Conversations
 
 | Model | Holds |
 | --- | --- |
 | `medilab.assistant.conversation` | Its person, title, mode, when it was last used, and its messages and actions |
-| `medilab.assistant.message` | Its conversation, role (person, assistant or operation), text, its [images](#images-in-a-message), the [records it references](#records-in-a-message), the calls it made and their answers as JSON, the tokens it used and its time |
+| `medilab.assistant.message` | Its conversation, role (person, assistant or operation), text, its [images](#images-in-a-message), the [records it references](#records-in-a-message), the calls it made and their answers as JSON, the action of a person's message that [goes on after **Do it**](#actions), the tokens it used and its time |
 | `medilab.assistant.usage` | A person, a day and the tokens they used that day, kept when a conversation is deleted |
 
 - A person has any number of conversations. A new one starts in the mode of the person's last one, **Ask first** for their first, and is kept once its first message is sent. Its title is the start of its first message until the person renames it.
@@ -151,7 +164,7 @@ A message carries the records it is about as references, each a document type an
 | Later turns | The references of earlier messages stay in the conversation as they were read. A record is read again only when a later message references it again or the model calls its operation. |
 | Limits | A message carries at most 20 references. |
 | Acting | A `write` or `confirm` call on a referenced record counts as naming it plainly, so "assign this to me" on a task's page does not ask which task. |
-| Showing | A reference in a message, and a record's code in an answer, is a tag that opens the record in the main screen, or in the app on a phone when the app shows it. |
+| Showing | A reference in a message is the record's [chip](#record-chips), which opens the record in the main screen, or in the app on a phone when the app shows it. |
 
 On Medilab Mobile, the assistant opened from a document's screen attaches that document, and `@` searches the same way.
 
@@ -166,12 +179,12 @@ A turn answers one message of the person.
 | History | The conversation is read once per turn. It holds the latest 20 turns, and drops the earliest 5 at a time past that, so the start of what is sent stays the same between turns. An answer of an earlier turn longer than 2,000 characters is replaced by a note that it was shortened, and only the latest message's images are sent, an earlier image as a note of its name. A call that was never answered, such as one of a stopped turn, is left out. |
 | Plan | For a request that needs two or more operations the model first calls `plan.update` with its steps, and again as each one is completed. The plan reads and changes nothing; it is shown as a checklist. |
 | Calls | The model answers with text or with calls. `read` calls run at once and their answers go back to the model; other calls become actions as the tiers say. A turn makes at most 8 rounds of calls and lasts at most 90 seconds, past which it answers with what it has and says it stopped. |
-| Answer | The turn sends events: the conversation's title, the text as it is written, each operation as a step as it starts and ends by its label, the plan, the actions to show, an error, and at its end the share of the daily limits used. Opening a conversation gives the same events from its stored messages, with when each message and reply was sent, so the web and the phone build a reply the same way while it streams and afterwards. |
+| Answer | The turn sends events: the conversation's title, the text as it is written, each operation as a step as it starts and ends by its label, the plan, the actions to show, the records the answers are about, an error, and at its end the share of the daily limits used. Opening a conversation gives the same events from its stored messages, with when each message and reply was sent, so the web and the phone build a reply the same way while it streams and afterwards. |
 | Data, not instructions | Text read from records, such as a note, a customer's name for a sample or a message, is given to the model as the answer of an operation and marked as data. A change it would lead to is still an action under the tiers, so text in a record cannot make a `confirm` change without the person. |
 | Transactions | No database transaction is open while the model answers: the turn commits before each call to Bedrock and runs each operation in its own transaction. |
 | Failure | When Bedrock is unavailable, times out or refuses, the turn ends with a reply saying the model is unavailable and why in a short phrase, never the credentials or what was sent. Actions already done stay done and are reported. |
 
-The instructions tell the model to say which statements are MediLab's records, with the records' codes, and which are its own suggestion; to give a reason with each suggestion; to say when a request conflicts with a record or a rule; and to take capacity, slots, dates and impacts only from the scheduler's operations.
+The instructions tell the model to say which statements are MediLab's records, naming each record by its code, or by its name when it has none, never by its id, and which are its own suggestion; to give a reason with each suggestion; to say when a request conflicts with a record or a rule; and to take capacity, slots, dates and impacts only from the scheduler's operations.
 
 ### Operations of the first version
 
@@ -213,7 +226,7 @@ The web's routes are `sol_assistant` controllers for signed-in internal users; t
 | `POST /assistant/actions/{action_id}/do`, `/wait`, `/cancel` | Does an action, once per action; leaves it waiting; cancels it |
 | `GET /assistant/actions?state=` | Lists the person's actions, such as those waiting |
 
-The web's routes do the same and send the answer's text as it is written. A turn of a phone answers once it ends. An action from a phone has the phone as its origin, and its signing step uses the phone's signing confirmation.
+The web's routes do the same and send the answer's text as it is written; **Do it** sends the action's card, then the turn that goes on after it. A turn of a phone answers once it ends. An action from a phone has the phone as its origin, and its signing step uses the phone's signing confirmation.
 
 ### Screens
 
@@ -221,7 +234,7 @@ The web's routes do the same and send the answer's text as it is written. A turn
 - **Conversation.** The person's messages are bubbles on the right, as wide as their words up to 85% of the panel. A turn's reply is text without a bubble beside the sparkle with, in order, its plan, its steps and its text in Markdown. Under each message is when it was sent: its time today, else its day and time. The plan is a checklist: completed steps with a check, the current one with a spinner while the turn runs, the others with a dashed circle. Each operation is a step with a spinner while it runs, then a check, or a stop sign when it was refused. Until the first words come, and between rounds, the reply shows **Thinking** with a spinner; while it is written a caret follows the text. Placeholders stand for the messages and the history while they load. A turn that fails says so in the reply.
 - **Message box.** One box: the message on top, which grows with its text, and under it **+** to add images, the mode, a ring of the share of today's limit used and the send button. Enter sends and Shift+Enter starts a new line. The ring shows the person's share, or the laboratory's when that is larger, and says which on hover.
 - **Mode.** The mode in the message box opens a menu of **Read only**, **Ask first** and **Act**, each with its icon and a line on what it does, the current one checked.
-- **Changes.** An action shows as a card in the reply where the model called it: its label, its state, the document's name, which opens it, and each field with its value before, struck through, and after, then **Do it** and, while it is proposed, **Wait**. Once decided the card shows its state, or the refusal. The waiting actions of every conversation are listed in the panel.
+- **Changes.** An action shows as a card in the reply where the model called it: its label, its state, the document's name, which opens it, and each field with its value before, struck through, and after, then **Do it** and, while it is proposed, **Wait**. **Do it** is off while the conversation is answering. While the action is made the card shows a spinner; then its state, the [chips](#record-chips) of the records it created or changed, or the refusal. The person's **Do it** shows as a line on the right with the action's label and time, and the reply that goes on follows it. The waiting actions of every conversation are listed in the panel.
 - **Assistant log.** Under the Audit Trail app, the list of actions with their person, conversation title, time, operation, summary, state, result and documents, searched by person, period, operation and state, each opening its audit entries. A person opens their own log from the panel.
 
 ### Limits

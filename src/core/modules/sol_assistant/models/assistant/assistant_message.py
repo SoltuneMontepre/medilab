@@ -3,7 +3,11 @@ from typing import TYPE_CHECKING
 from odoo import fields, models
 
 from odoo.addons.sol_assistant.constants.assistant import ROLE_ASSISTANT, ROLE_OPERATION, ROLE_PERSON
-from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_CONVERSATION, MODEL_ASSISTANT_MESSAGE
+from odoo.addons.sol_assistant.constants.models import (
+    MODEL_ASSISTANT_ACTION,
+    MODEL_ASSISTANT_CONVERSATION,
+    MODEL_ASSISTANT_MESSAGE,
+)
 from odoo.addons.sol_laboratory.constants.models import MODEL_IR_ATTACHMENT
 
 if TYPE_CHECKING:
@@ -36,9 +40,11 @@ class AssistantMessage(models.Model, AssistantMessageBase):
         # The operations the assistant called in the message, each as its call's id, the operation's name and the
         # arguments.
         calls = fields.Json(readonly=True)
-        # The answers of the operations to those calls, each as the call's id, the operation's name and its data or why
-        # it was refused.
+        # The answers of the operations to those calls, each as the call's id, the operation's name, its data with the
+        # records it is about as model and id pairs, or why it was refused.
         answers = fields.Json(readonly=True)
+        # The change the person made with Do it, for their message without text that goes on with the turn after it.
+        action_id = fields.Many2one(MODEL_ASSISTANT_ACTION, readonly=True, ondelete="set null")
         # The tokens Bedrock read to write the message, with those it read from or wrote to its prompt cache.
         input_tokens = fields.Integer(readonly=True)
         # The tokens Bedrock wrote in the message.

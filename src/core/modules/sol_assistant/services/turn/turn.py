@@ -6,17 +6,24 @@ import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-from odoo import api
+from odoo import api, fields
 
 from odoo.addons.sol_assistant.constants.assistant import (
+    ACTION_OPEN_STATES,
     CALL_SECONDS,
     ROLE_ASSISTANT,
     ROLE_OPERATION,
+    ROLE_PERSON,
     TURN_ROUNDS,
     TURN_SECONDS,
 )
-from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_CONVERSATION, MODEL_ASSISTANT_MESSAGE
+from odoo.addons.sol_assistant.constants.models import (
+    MODEL_ASSISTANT_ACTION,
+    MODEL_ASSISTANT_CONVERSATION,
+    MODEL_ASSISTANT_MESSAGE,
+)
 from odoo.addons.sol_assistant.services import actions, limits
+from odoo.addons.sol_assistant.services.actions import REFUSALS
 from odoo.addons.sol_assistant.services.bedrock_client import (
     REASON_BUSY,
     REASON_NOT_SET_UP,
@@ -27,7 +34,8 @@ from odoo.addons.sol_assistant.services.bedrock_client import (
     BedrockClient,
 )
 from odoo.addons.sol_assistant.services.instructions import RULES, turn_context
-from odoo.addons.sol_assistant.services.operations import offered_operations
+from odoo.addons.sol_assistant.services.operations import declared_operations, offered_operations
+from odoo.addons.sol_assistant.services.records import chips, kept_records
 from odoo.addons.sol_assistant.services.turn import events
 from odoo.addons.sol_assistant.services.turn.dispatch import CallScope, dispatch
 from odoo.addons.sol_assistant.services.turn.history import History
@@ -51,9 +59,10 @@ def unavailable_message(env, error):
 
 
 class Turn:
-    """One message of the person and the assistant's answer to it."""
+    """One message of the person and the assistant's answer to it, or the change they made with Do it and the
+    assistant going on after it."""
 
-    def __init__(self, registry, uid, context, conversation_id, text, images=(), client=None):
+    def __init__(self, registry, uid, context, conversation_id, text, images=(), client=None, action_id=None):
         self.registry = registry
         self.uid = uid
         self.context = dict(context)
@@ -62,6 +71,8 @@ class Turn:
         # The images added to the message, as (file name, content) pairs.
         self.images = list(images)
         self.client = client
+        # The action the person made with Do it, which the turn makes and then goes on after.
+        self.action_id = action_id
         self.deadline = time.monotonic() + TURN_SECONDS
 
     @contextmanager
@@ -89,15 +100,54 @@ class Turn:
         with self.environment() as env:
             self.messages(env).create({"conversation_id": self.conversation(env).id, **values})
 
+    def decide(self):
+        """Make the action with Do it, once: its card's events, then, when this call made it, the person's message
+        that goes on with the turn and the start of the reply, kept in the same transaction. An action already made,
+        or one shown again because its change differs now, does not go on."""
+        with self.environment() as env:
+            conversation = self.conversation(env)
+            found = env[MODEL_ASSISTANT_ACTION].search(
+                [("id", "=", self.action_id), ("conversation_id", "=", conversation.id)], limit=1
+            )
+            if not found:
+                raise TurnRefused(env._("This change was not found."))
+            try:
+                action = actions.locked(env, found.id)
+                made = action.state in ACTION_OPEN_STATES
+                if made:
+                    action = actions.run(env, action.id, check_summary=True)
+            except REFUSALS as refusal:
+                raise TurnRefused(str(refusal.args[0] if refusal.args else refusal)) from refusal
+            decided = [events.action(actions.action_values(env, action))]
+            if not made or action.state in ACTION_OPEN_STATES:
+                return decided, False
+            conversation.last_used_at = fields.Datetime.now()
+            message = self.messages(env).create(
+                {"conversation_id": conversation.id, "role": ROLE_PERSON, "action_id": action.id}
+            )
+            at = fields.Datetime.to_string(message.create_date)
+            operation = self.operation_label(env, action.operation)
+            return [
+                *decided,
+                events.person(message.id, "", [], at, operation),
+                events.reply(f"reply-{message.id}", at),
+            ], True
+
+    @staticmethod
+    def operation_label(env, name):
+        operation = declared_operations().get(name)
+        return operation.label_in(env) if operation else name
+
     def start(self):
         """Check the message and the limits and keep the message, before anything is sent; then read the
-        conversation as the model is given it."""
+        conversation as the model is given it. A turn that goes on after Do it has its message kept already."""
         with self.environment() as env:
-            text = checked_text(env, self.text)
-            if not text and not self.images:
-                raise TurnRefused(env._("Write a message first."))
-            images = checked_images(env, self.images)
             conversation = self.conversation(env)
+            if self.action_id is None:
+                text = checked_text(env, self.text)
+                if not text and not self.images:
+                    raise TurnRefused(env._("Write a message first."))
+                images = checked_images(env, self.images)
             self.limits = limits.daily_limits(env)
             if refusal := limits.refusal(env, self.limits):
                 raise TurnRefused(refusal)
@@ -105,7 +155,8 @@ class Turn:
                 if not BedrockClient.configured():
                     raise AssistantUnavailable(REASON_NOT_SET_UP)
                 self.client = BedrockClient(env[MODEL_RES_CONFIG_SETTINGS]._get_parameter("assistant_model"))
-            keep_message(self.messages(env), conversation, text, images)
+            if self.action_id is None:
+                keep_message(self.messages(env), conversation, text, images)
             self.title = conversation.title
             self.offered = offered_operations(env, conversation.mode)
             self.labels = {name: operation.label_in(env) for name, operation in self.offered.items()}
@@ -122,7 +173,16 @@ class Turn:
 
     def run(self) -> Iterator[dict]:
         """The turn's events: its title, the answer's text as it is written, the operations it runs, an error, and its
-        end."""
+        end. A turn after Do it starts with the action's card, and goes on only when it made the action."""
+        if self.action_id is not None:
+            try:
+                decided, going_on = self.decide()
+            except TurnRefused as refused:
+                yield events.error(str(refused))
+                return
+            yield from decided
+            if not going_on:
+                return
         try:
             self.start()
         except TurnRefused as refused:
@@ -193,6 +253,10 @@ class Turn:
             answer = dispatch(self.environment, self.offered, call, self.scope)
             self.scope.learn(answer)
             answers.append(answer)
-            yield from events.call_answered(operation, call, label, answer)
+            shown = []
+            if answer.get("records"):
+                with self.environment(commit=False) as env:
+                    shown = chips(env, kept_records(env, answer["records"]))
+            yield from events.call_answered(operation, call, label, answer, shown)
         self.keep({"role": ROLE_OPERATION, "answers": answers})
         self.history.add(ROLE_OPERATION, [{"answer": answer} for answer in answers])

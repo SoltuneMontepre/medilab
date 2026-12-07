@@ -329,3 +329,46 @@ $o-assistant-width: 400px;
         border-radius: 50%;
     }
 }
+
+// A record as a chip: its type's icon, its code or name and its status. It sits in a line of text as a word does.
+.o_assistant_chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    max-width: 100%;
+    padding: 0 0.45rem;
+    border: $border-width solid rgba($primary, 0.25);
+    border-radius: $border-radius-pill;
+    background: rgba($primary, 0.06);
+    color: $body-color;
+    font-size: $font-size-sm;
+    line-height: 1.6;
+    vertical-align: baseline;
+    text-decoration: none;
+    white-space: nowrap;
+    --oi-font-size: 14px;
+
+    &:hover {
+        background: rgba($primary, 0.14);
+        color: $body-color;
+    }
+
+    .oi {
+        color: $primary;
+    }
+
+    .o_assistant_chip_label {
+        font-weight: $font-weight-semibold;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .o_assistant_chip_status {
+        color: $text-muted;
+
+        &::before {
+            content: "·";
+            margin-right: 0.25rem;
+        }
+    }
+}

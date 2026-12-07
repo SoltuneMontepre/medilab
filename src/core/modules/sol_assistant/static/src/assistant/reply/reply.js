@@ -9,5 +9,5 @@ import { AssistantPlan } from "../plan/plan";
 export class AssistantReply extends Component {
   static template = "sol_assistant.AssistantReply";
   static components = { AssistantAction, AssistantPlan, MarkdownText };
-  props = useProps({ reply: t.object() });
+  props = useProps({ reply: t.object(), records: t.array().optional([]) });
 }

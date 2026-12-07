@@ -1,8 +1,11 @@
+import json
+
 from odoo.exceptions import UserError
-from odoo.http import Controller, route
+from odoo.http import Controller, Response, route
 
 from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_ACTION
 from odoo.addons.sol_assistant.services import actions
+from odoo.addons.sol_assistant.services.turn.turn import Turn
 from odoo.addons.sol_laboratory.services.request_env import request_env
 
 
@@ -15,11 +18,14 @@ class AssistantActionController(Controller):
             raise UserError(env._("This change was not found."))
         return action
 
-    @route("/sol_assistant/actions/do", type="jsonrpc", auth="user")
+    @route("/sol_assistant/actions/do", type="http", auth="user", methods=["POST"])
     def do(self, action_id):
+        """Make the action, then stream the assistant going on with the turn after it, as the send route streams."""
         env = request_env()
-        action = actions.run(env, self._action(env, action_id).id, check_summary=True)
-        return actions.action_values(env, action)
+        action = self._action(env, int(action_id))
+        turn = Turn(env.registry, env.uid, env.context, action.conversation_id.id, "", action_id=action.id)
+        lines = (json.dumps(event).encode() + b"\n" for event in turn.run())
+        return Response(lines, mimetype="application/x-ndjson", direct_passthrough=True)
 
     @route("/sol_assistant/actions/wait", type="jsonrpc", auth="user")
     def wait(self, action_id):

@@ -7,6 +7,7 @@ from odoo.addons.sol_assistant.constants.assistant import ROLE_OPERATION, ROLE_P
 from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_MESSAGE
 from odoo.addons.sol_assistant.services import actions
 from odoo.addons.sol_assistant.services.operations import declared_operations
+from odoo.addons.sol_assistant.services.records import chips, kept_records
 from odoo.addons.sol_assistant.services.turn import events
 
 
@@ -32,7 +33,12 @@ def replayed(env, messages):
         if message.role == ROLE_PERSON:
             images = [{"id": image.id, "name": image.name} for image in message.image_ids.sorted("id")]
             at = fields.Datetime.to_string(message.create_date)
-            replay.append(events.person(message.id, message.text or "", images, at))
+            action = message.action_id
+            label = ""
+            if action:
+                operation = operations.get(action.operation)
+                label = operation.label_in(env) if operation else action.operation
+            replay.append(events.person(message.id, message.text or "", images, at, label))
             replying = False
             continue
         if message.role == ROLE_OPERATION:
@@ -51,7 +57,8 @@ def replayed(env, messages):
                 labels[call["operation"]] = operation.label_in(env) if operation else call["operation"]
             label = labels[call["operation"]]
             replay += events.call_started(operation, call, label)
-            replay += events.call_answered(operation, call, label, answer)
+            shown = chips(env, kept_records(env, answer.get("records")))
+            replay += events.call_answered(operation, call, label, answer, shown)
     return replay
 
 

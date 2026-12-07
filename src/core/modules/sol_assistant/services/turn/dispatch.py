@@ -11,6 +11,7 @@ from odoo.addons.sol_assistant.constants.assistant import ACTION_DONE, MODE_ACT,
 from odoo.addons.sol_assistant.constants.operations import TIER_READ, TIER_SIGN, TIER_WRITE
 from odoo.addons.sol_assistant.services import actions
 from odoo.addons.sol_assistant.services.actions import REFUSALS, as_json
+from odoo.addons.sol_assistant.services.records import documents_of
 from odoo.addons.sol_assistant.services.times import localized
 
 _logger = logging.getLogger(__name__)
@@ -61,8 +62,9 @@ def refused(call, message):
 
 
 def dispatch(environment, offered, call, scope):
-    """The answer of a call: the operation's data, its action, or why it was refused. `environment` opens the person's
-    environment in a transaction of its own; `offered` are the operations the model was given."""
+    """The answer of a call: the operation's data with the records it is about, its action, or why it was refused.
+    `environment` opens the person's environment in a transaction of its own; `offered` are the operations the model
+    was given."""
     with environment(commit=False) as env:
         operation = offered.get(call["operation"])
         if operation is None:
@@ -70,10 +72,12 @@ def dispatch(environment, offered, call, scope):
         try:
             tier = operation.tier_for(env, call["arguments"])
             if tier == TIER_READ:
+                data = localized(env, as_json(operation.run(env, call["arguments"])))
                 return {
                     "id": call["id"],
                     "operation": operation.name,
-                    "data": localized(env, as_json(operation.run(env, call["arguments"]))),
+                    "data": data,
+                    "records": documents_of(operation.records_of(env, call["arguments"], data)),
                 }
             if scope.mode == MODE_READ_ONLY:
                 return refused(call, env._("This conversation is in Read only, so nothing is changed."))

@@ -1,10 +1,30 @@
 // The panel builds a conversation's messages from the server's events, the same way while a turn streams and when a
 // conversation is opened. A reply holds its plan, the checklist of a request of several steps, and its parts, its texts,
 // lists of steps and actions in order. Its phase, while it streams, is thinking until words or a step come, reading while a
-// step runs, then writing.
+// step runs, then writing. The conversation keeps the records the answers and the actions gave, by model and id, which its
+// texts show as chips.
+
+import { recordKey } from "./records";
 
 function lastReply(conversation) {
   return conversation.messages.findLast((message) => message.role === "assistant");
+}
+
+function findAction(conversation, id) {
+  for (const message of conversation.messages) {
+    const part = message.parts?.find((found) => found.action?.id === id);
+    if (part) {
+      return part.action;
+    }
+  }
+  return null;
+}
+
+function addRecords(conversation, records) {
+  conversation.records ||= {};
+  for (const record of records || []) {
+    conversation.records[recordKey(record)] = record;
+  }
 }
 
 function findStep(reply, id) {
@@ -21,6 +41,7 @@ export function reduce(conversation, event) {
         text: event.text,
         images: event.images,
         at: event.at,
+        decided: event.decided || "",
       });
       break;
     case "reply":
@@ -62,16 +83,20 @@ export function reduce(conversation, event) {
       break;
     }
     case "action": {
-      // A later event of the same action changes its card.
-      const known = reply.parts.find((part) => part.action?.id === event.action.id);
+      // A later event of the same action changes its card, in whichever reply it is.
+      const known = findAction(conversation, event.action.id);
       if (known) {
-        Object.assign(known.action, event.action);
+        Object.assign(known, event.action);
       } else {
         reply.parts.push({ action: { ...event.action } });
+        reply.phase = "thinking";
       }
-      reply.phase = "thinking";
+      addRecords(conversation, event.action.records);
       break;
     }
+    case "records":
+      addRecords(conversation, event.records);
+      break;
     case "plan":
       reply.plan = event.steps;
       reply.phase = "thinking";
@@ -100,6 +125,7 @@ export function settle(conversation) {
 // A stored conversation's messages, built from its events.
 export function replay(conversation, events) {
   conversation.messages = [];
+  conversation.records = {};
   for (const event of events) {
     if (event.type === "person") {
       settle(conversation);

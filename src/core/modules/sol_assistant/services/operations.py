@@ -19,10 +19,12 @@ from odoo.addons.sol_assistant.constants.operations import (
     TIER_READ,
     TIERS,
 )
+from odoo.addons.sol_assistant.services.records import records_in
 
 Handler = Callable[[Environment, dict], Any]
 Tier = str | Callable[[Environment, dict], str]
 Availability = Callable[[Environment], bool]
+Records = Callable[[Environment, dict, Any], list]
 
 NAME = re.compile(OPERATION_NAME_PATTERN)
 JSON_TYPES = {
@@ -52,6 +54,7 @@ class AssistantOperation:
     shown: str
     label: Any
     available: Availability | None
+    records: Records | None
 
     @property
     def changes(self) -> bool:
@@ -71,6 +74,12 @@ class AssistantOperation:
         if tier not in TIERS:
             raise ValueError(f"Operation {self.name} named the unknown tier {tier!r}.")
         return tier
+
+    def records_of(self, env: Environment, arguments: dict, data: Any) -> list:
+        """The records an answer is about, as recordsets: those the operation names and those its data gives as an
+        object with a model and an id."""
+        named = self.records(env, arguments, data) if self.records else []
+        return [*named, *records_in(env, data)]
 
     def run(self, env: Environment, arguments: dict) -> Any:
         """The handler's answer, in the person's environment; full rights are refused."""
@@ -92,10 +101,12 @@ def assistant_operation(
     shown: str = SHOWN_STEP,
     label: Any = None,
     available: Availability | None = None,
+    records: Records | None = None,
 ) -> Callable[[Handler], Handler]:
     """Declare the decorated function as the handler of an operation. `shown` says how the panel shows its calls, and
     `label`, a lazy translation, what a step of it does in words; `available` says whether it exists in a database,
-    such as installed(), and leaves it out of the others."""
+    such as installed(), and leaves it out of the others; `records` gives, from the arguments and the answer, the
+    records the answer is about, which the panel shows as chips."""
     if not NAME.fullmatch(name):
         raise ValueError(f"Operation name {name!r} is not <document type>.<verb>.")
     if not (callable(tier) or tier in TIERS):
@@ -115,7 +126,7 @@ def assistant_operation(
         ):
             raise ValueError(f"Operation {name} is declared twice.")
         _OPERATIONS[name] = AssistantOperation(
-            name, description, input_schema, tier, handler, summary, shown, label, available
+            name, description, input_schema, tier, handler, summary, shown, label, available, records
         )
         declared_operations.cache_clear()
         return handler
