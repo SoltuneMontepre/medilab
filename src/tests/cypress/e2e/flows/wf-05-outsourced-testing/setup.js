@@ -117,13 +117,15 @@ function confirmedOrderRequest(parameter, { sampleType, state, regulation, accep
         },
       ]);
     })
-    .then((sampleId) =>
-      callAs(SALES, "sale.order", "read", [[ids.order], ["order_line"]]).then(([order]) =>
-        callAs(SALES, "sale.order.line", "write", [
-          order.order_line,
-          { sample_id: sampleId, sample_type_id: ids.sampleType, ...(ids.way ? { parameter_method_id: ids.way } : {}) },
-        ]),
-      ),
+    .then((sampleId) => {
+      ids.sample = sampleId;
+      return callAs(SALES, "sale.order", "read", [[ids.order], ["order_line"]]);
+    })
+    .then(([order]) =>
+      callAs(SALES, "sale.order.line", "write", [
+        order.order_line,
+        { sample_id: ids.sample, sample_type_id: ids.sampleType, ...(ids.way ? { parameter_method_id: ids.way } : {}) },
+      ]),
     )
     .then(() => {
       callAs(SALES, "sale.order", "write", [[ids.order], { payment_method: "bank_transfer", advance_mode: "full" }]);
@@ -162,14 +164,18 @@ export const assignedTest = helper("assignedTest", function assignedTest(kind = 
     })
     .then(([sample]) => {
       Object.assign(test, { id: sample.test_ids[0], code: sample.code, sampleName: sample.customer_sample_name });
+      ids.sample = sample;
       // The head sets the due date before the sample arrives, so the plan weighs it once the tester is assigned. A due
       // date already passed cannot be met, so the head keeps it at risk.
       const dueDate = days ? `${inDays(days)} 16:59:59` : hoursFromNow(-1);
-      callAs(HEAD, "medilab.sample.test.due.date.change", "create", [
+      return callAs(HEAD, "medilab.sample.test.due.date.change", "create", [
         { sample_test_id: test.id, due_date: dueDate, reason: "Khách hàng cần kết quả theo hạn đã hẹn." },
-      ]).then((wizard) => callAs(HEAD, "medilab.sample.test.due.date.change", days ? "action_change" : "action_keep_at_risk", [[wizard]]));
-      receiveAs(RECEPTION, [sample.id]);
-      receiveInDepartments(sample);
+      ]);
+    })
+    .then((wizard) => callAs(HEAD, "medilab.sample.test.due.date.change", days ? "action_change" : "action_keep_at_risk", [[wizard]]))
+    .then(() => {
+      receiveAs(RECEPTION, [ids.sample.id]);
+      receiveInDepartments(ids.sample);
       return callAs(ADMINISTRATOR, "medilab.task", "search", [
         [
           ["document_model", "=", test.model],
@@ -178,11 +184,10 @@ export const assignedTest = helper("assignedTest", function assignedTest(kind = 
       ]);
     })
     .then((tasks) => {
-      const context = { active_ids: tasks };
-      return callAs(HEAD, "medilab.task.reassign", "create", [{ assignee_id: ids.tester }], { context }).then((wizard) =>
-        callAs(HEAD, "medilab.task.reassign", "action_confirm", [[wizard]], { context }),
-      );
-    });
+      ids.context = { active_ids: tasks };
+      return callAs(HEAD, "medilab.task.reassign", "create", [{ assignee_id: ids.tester }], { context: ids.context });
+    })
+    .then((wizard) => callAs(HEAD, "medilab.task.reassign", "action_confirm", [[wizard]], { context: ids.context }));
   return cy.then(() => test);
 });
 
