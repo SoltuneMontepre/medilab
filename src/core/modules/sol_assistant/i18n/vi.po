@@ -2114,3 +2114,177 @@ msgstr "Thời điểm nhận"
 #: code:addons/sol_assistant/operations/payments.py:0
 msgid "Reference"
 msgstr "Mã tham chiếu"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/machines.py:0
+msgid "Reading the machines' status"
+msgstr "Đang đọc trạng thái máy"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/machines.py:0
+msgid "Read the machines' status"
+msgstr "Đã đọc trạng thái máy"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/machines.py:0
+msgid "Reading a machine's schedule"
+msgstr "Đang đọc lịch của máy"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/machines.py:0
+msgid "Read a machine's schedule"
+msgstr "Đã đọc lịch của máy"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/machines.py:0
+msgid "%s is not among the machines of your operations board."
+msgstr "%s không thuộc các máy trên bảng điều hành của bạn."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/workload.py:0
+msgid "Reading the lab workload"
+msgstr "Đang đọc khối lượng công việc"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/workload.py:0
+msgid "Read the lab workload"
+msgstr "Đã đọc khối lượng công việc"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/workload.py:0
+msgid "The date must be written as YYYY-MM-DD."
+msgstr "Ngày phải được viết theo dạng YYYY-MM-DD."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "Reading the planning queue"
+msgstr "Đang đọc hàng chờ lập kế hoạch"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "Read the planning queue"
+msgstr "Đã đọc hàng chờ lập kế hoạch"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "Reading what needs attention"
+msgstr "Đang đọc những việc cần chú ý"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "Read what needs attention"
+msgstr "Đã đọc những việc cần chú ý"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "Checking a due date"
+msgstr "Đang kiểm tra hạn hoàn thành"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "Checked a due date"
+msgstr "Đã kiểm tra hạn hoàn thành"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "Reading plan revisions"
+msgstr "Đang đọc các phương án xếp lại lịch"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "Read plan revisions"
+msgstr "Đã đọc các phương án xếp lại lịch"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "Reading a plan revision"
+msgstr "Đang đọc phương án xếp lại lịch"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "Read a plan revision"
+msgstr "Đã đọc phương án xếp lại lịch"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "Only a person who plans a department's bookings reads its planning board."
+msgstr "Chỉ người lập kế hoạch lịch đặt của một phòng ban mới đọc được bảng lập kế hoạch của phòng ban đó."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "The date must be written as YYYY-MM-DD or YYYY-MM-DD HH:MM."
+msgstr "Ngày phải được viết theo dạng YYYY-MM-DD hoặc YYYY-MM-DD HH:MM."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "Only the head of the department testing %s, or the Lab Head, checks its due date, while it waits or is tested."
+msgstr "Chỉ trưởng bộ phận thử %s, hoặc trưởng phòng thí nghiệm, mới kiểm tra được hạn hoàn thành của chỉ tiêu này, khi nó đang chờ hoặc đang được thử."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority.py:0
+msgid "Reading an order's feasibility"
+msgstr "Đang đọc khả năng thực hiện của đơn hàng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority.py:0
+msgid "Read an order's feasibility"
+msgstr "Đã đọc khả năng thực hiện của đơn hàng"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority.py:0
+msgid "Reading a priority request"
+msgstr "Đang đọc yêu cầu ưu tiên"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority.py:0
+msgid "Read a priority request"
+msgstr "Đã đọc yêu cầu ưu tiên"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority.py:0
+msgid "Reading priority reviews"
+msgstr "Đang đọc các xét duyệt đơn ưu tiên"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority.py:0
+msgid "Read priority reviews"
+msgstr "Đã đọc các xét duyệt đơn ưu tiên"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority.py:0
+msgid "Reading a priority review"
+msgstr "Đang đọc xét duyệt đơn ưu tiên"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority.py:0
+msgid "Read a priority review"
+msgstr "Đã đọc xét duyệt đơn ưu tiên"

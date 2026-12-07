@@ -2116,3 +2116,177 @@ msgstr ""
 #: code:addons/sol_assistant/operations/payments.py:0
 msgid "Reference"
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/machines.py:0
+msgid "Reading the machines' status"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/machines.py:0
+msgid "Read the machines' status"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/machines.py:0
+msgid "Reading a machine's schedule"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/machines.py:0
+msgid "Read a machine's schedule"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/machines.py:0
+msgid "%s is not among the machines of your operations board."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/workload.py:0
+msgid "Reading the lab workload"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/workload.py:0
+msgid "Read the lab workload"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/workload.py:0
+msgid "The date must be written as YYYY-MM-DD."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "Reading the planning queue"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "Read the planning queue"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "Reading what needs attention"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "Read what needs attention"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "Checking a due date"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "Checked a due date"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "Reading plan revisions"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "Read plan revisions"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "Reading a plan revision"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "Read a plan revision"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "Only a person who plans a department's bookings reads its planning board."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "The date must be written as YYYY-MM-DD or YYYY-MM-DD HH:MM."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning.py:0
+msgid "Only the head of the department testing %s, or the Lab Head, checks its due date, while it waits or is tested."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority.py:0
+msgid "Reading an order's feasibility"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority.py:0
+msgid "Read an order's feasibility"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority.py:0
+msgid "Reading a priority request"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority.py:0
+msgid "Read a priority request"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority.py:0
+msgid "Reading priority reviews"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority.py:0
+msgid "Read priority reviews"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority.py:0
+msgid "Reading a priority review"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/priority.py:0
+msgid "Read a priority review"
+msgstr ""
