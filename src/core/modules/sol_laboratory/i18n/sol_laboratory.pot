@@ -115,6 +115,12 @@ msgid "%(change)s vs %(period)s"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_mobile.py:0
+msgid "%(code)s is not the label of %(sample)s or of its portions."
+msgstr ""
+
+#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.js:0
 msgid "%(completed)s of %(total)s"

@@ -147,21 +147,26 @@ class TestSamplePortions(RequestCase):
         self.env["ir.actions.report"]._render_qweb_html(SAMPLE_LABEL_REPORT, self.sample.ids)
         self.assertEqual(self.sample.portion_ids, portions)
 
-    def test_a_long_department_is_shortened_to_whole_words_on_its_portions_label(self):
-        self.microbiology.name = "Pesticide residues and heavy metals analysis"
+    def test_a_long_department_is_shortened_on_the_two_lines_of_its_portions_label(self):
+        self.microbiology.name = "Pesticide residues and heavy metals analysis laboratory"
         labels = self.env[MODEL_SAMPLE_LABEL]
 
         html = self.print_label()
 
-        self.assertIn("Pesticide residues and heavy metals…", html)
-        self.assertNotIn("heavy metals analysis", html)
-        self.assertEqual(labels._department_label("Microbiology"), "Microbiology")
-        self.assertEqual(labels._department_label("Dư lượng thuốc bảo vệ thực vật"), "Dư lượng thuốc bảo vệ thực vật")
+        self.assertIn("Pesticide residues</div>", html)
+        self.assertIn("and heavy metals…</div>", html)
+        self.assertNotIn("analysis laboratory", html)
+        self.assertEqual(labels._department_lines("Microbiology"), ["Microbiology"])
         self.assertEqual(
-            labels._department_label("Phòng phân tích dư lượng thuốc bảo vệ thực vật và kim loại nặng trong thực phẩm"),
-            "Phòng phân tích dư lượng thuốc bảo…",
+            labels._department_lines("Dư lượng thuốc bảo vệ thực vật"), ["Dư lượng thuốc bảo", "vệ thực vật"]
         )
-        self.assertEqual(labels._department_label("QUALITY CONTROL AND MICROBIOLOGY WORKS"), "QUALITY CONTROL AND…")
+        self.assertEqual(
+            labels._department_lines("Phòng phân tích dư lượng thuốc bảo vệ thực vật và kim loại nặng trong thực phẩm"),
+            ["Phòng phân tích dư", "lượng thuốc bảo…"],
+        )
+        self.assertEqual(
+            labels._department_lines("QUALITY CONTROL AND MICROBIOLOGY WORKS"), ["QUALITY CONTROL", "AND…"]
+        )
 
     def test_a_method_without_a_sampling_requirement_gives_a_portion_without_an_amount(self):
         self.coliform_requirement.unlink()

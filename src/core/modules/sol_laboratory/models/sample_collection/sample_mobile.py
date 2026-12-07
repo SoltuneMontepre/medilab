@@ -16,6 +16,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERSON,
     MODEL_SAMPLE,
     MODEL_SAMPLE_HANDOVER,
+    MODEL_SAMPLE_PORTION,
     MODEL_TASK,
 )
 from odoo.addons.sol_laboratory.constants.xml_ids import TEST_REQUEST_READER_GROUP
@@ -45,6 +46,20 @@ class SampleMobile(models.Model, SampleMobileBase):
         if not sample:
             raise not_found(self.env)
         return sample, portion
+
+    def _scanned_portion(self, code=None):
+        """The portion of the sample whose label was scanned, empty for the sample's own label or no label; a label of
+        neither the sample nor one of its portions is refused."""
+        self.ensure_one()
+        portions = self.env[MODEL_SAMPLE_PORTION].sudo()
+        if code is None or code.strip() == self.code:
+            return portions
+        portion = portions.search([("sample_id", "=", self.id), ("code", "=", code.strip())], limit=1)
+        if not portion:
+            raise UserError(
+                self.env._("%(code)s is not the label of %(sample)s or of its portions.", code=code, sample=self.code)
+            )
+        return portion
 
     def _mobile_detail(self, portion=None):
         """The sample as the person may see it, with its handover to their department and the testing tasks of their
@@ -162,16 +177,19 @@ class SampleMobile(models.Model, SampleMobileBase):
         }
 
     def _mobile_portion(self, portion):
-        """The scanned portion of the sample with its department and the parameters of its tests; None when the
-        sample's own label was scanned. Whoever may read the sample reads its portion, whose label they hold."""
+        """The scanned portion of the sample with its department, the parameters of its tests and whether it is the
+        portion of the person's department; None when the sample's own label was scanned. Whoever may read the sample
+        reads its portion, whose label they hold."""
         self.ensure_one()
         if not portion:
             return None
         portion = portion.sudo()
+        department = self.env[MODEL_PERSON]._current().department_id
         return {
             "code": portion.code,
             "department": {"id": portion.department_id.id, "name": portion.department_id.name or ""},
             "tests": [test.parameter_id.display_name or "" for test in portion.test_ids],
+            "own": bool(department) and portion.department_id.id == department.id,
         }
 
     def _mobile_handover_departments(self, portion=None):

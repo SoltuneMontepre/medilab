@@ -10,8 +10,10 @@ if TYPE_CHECKING:
 else:
     SampleLabelBase = object
 
-# The width in em of one line of a portion's department on its label, a little short of the line's 9.6 em.
-DEPARTMENT_LINE_WIDTH = 9.3
+# The width in em of one line of a portion's department on its label: the label's 22 mm text column less its 1 mm
+# padding, laid out in 133% of that width in the 8 pt type the PDF renderer prints at 8.25 pt, is 9.6 em, kept a
+# little short of it.
+DEPARTMENT_LINE_WIDTH = 9.5
 # The lines the label gives a portion's department.
 DEPARTMENT_LINES = 2
 
@@ -32,11 +34,10 @@ class SampleLabel(models.AbstractModel, SampleLabelBase):
             "doc_model": MODEL_SAMPLE,
             "docs": samples,
             "portions": portions,
-            "department_label": self._department_label,
+            "department_lines": self._department_lines,
         }
 
     @api.model
-    def _department_label(self, name):
-        """The department's name as it fits the lines its portion's label gives it: shortened to whole words ending in
-        "…" when it is longer, so the label never cuts a word."""
+    def _department_lines(self, name):
+        """The lines of the department's name on its portion's label, shortened with "…" when it is longer."""
         return fit_lines(name, DEPARTMENT_LINE_WIDTH, DEPARTMENT_LINES)

@@ -19,12 +19,12 @@ const SECOND = sample({ id: 43, code: "PTN.2026.0043", handover: null, handover_
 const LEAD_PORTION = sample({
   handover: null,
   handover_departments: [CHEMISTRY],
-  portion: { code: "PTN.2026.0042-1", department: CHEMISTRY, tests: ["Lead (Pb)", "Cadmium (Cd)"] },
+  portion: { code: "PTN.2026.0042-1", department: CHEMISTRY, tests: ["Lead (Pb)", "Cadmium (Cd)"], own: false },
 });
 const COLIFORM_PORTION = sample({
   handover: null,
   handover_departments: [MICROBIOLOGY],
-  portion: { code: "PTN.2026.0042-2", department: MICROBIOLOGY, tests: ["Coliforms"] },
+  portion: { code: "PTN.2026.0042-2", department: MICROBIOLOGY, tests: ["Coliforms"], own: false },
 });
 
 async function type(code: string) {
@@ -124,7 +124,7 @@ describe("HandOverScreen", () => {
         status: 200,
         body: {
           ...LEAD_PORTION,
-          portion: { code: "PTN.2026.0042-3", department: CHEMISTRY, tests: ["Moisture"] },
+          portion: { code: "PTN.2026.0042-3", department: CHEMISTRY, tests: ["Moisture"], own: false },
         },
       },
       { status: 200, body: { samples: [{ ...FIRST, handover_departments: [MICROBIOLOGY] }] } },

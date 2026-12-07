@@ -50,7 +50,7 @@ describe("ScanScreen", () => {
   });
 
   it("opens the sample of a portion's label with the label, so the sample shows and receives by the portion", async () => {
-    const portion = { code: "PTN.2026.0042-2", department: { id: 7, name: "Vi sinh" }, tests: ["Coliforms"] };
+    const portion = { code: "PTN.2026.0042-2", department: { id: 7, name: "Vi sinh" }, tests: ["Coliforms"], own: false };
     const mediLab = fakeMediLab({ status: 200, body: sample({ portion }) });
     await renderSignedIn(<ScanScreen />);
 

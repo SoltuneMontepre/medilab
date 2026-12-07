@@ -157,6 +157,7 @@ A collection at the customer's site is done on the phone from start to arrival; 
 - Scanning a portion lists it only under its own department; scanning the label of a sample two departments test lists it under both, and after handing it to one it stays under the other.
 - Handing a portion over to another department is refused and hands nothing over.
 - Scanning another department's portion opens its sample with the portion and its department and offers no receipt; scanning the department's own portion records the receipt.
+- Claiming a task or asking for a collection again on a sample opened by a portion's label keeps showing that portion; once the department has received the sample, another department's portion only says whose it is.
 - The Lab Head views a draft report's PDF and signs the report from the phone with a confirmation; the report shows as issued on the web.
 - Rejecting a report on the phone requires a reason and at least one printed result to check again, and sends the chosen results back to their department.
 - Approving or rejecting a change request on the phone applies or refuses it as on the web, and rejecting without a reason is refused.

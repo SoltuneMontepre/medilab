@@ -111,7 +111,7 @@ class TestMedilabMobileDepartmentHandover(PhoneCalls, RequestCase):
         self.assertEqual(by_portion["id"], self.sample.id)
         self.assertEqual(
             by_portion["portion"],
-            {"code": lead.code, "department": chemistry, "tests": [self.parameter.display_name]},
+            {"code": lead.code, "department": chemistry, "tests": [self.parameter.display_name], "own": False},
         )
         self.assertEqual(by_portion["handover_departments"], [chemistry])
         self.assertEqual((by_sample["portion"], by_id["portion"]), (None, None))
@@ -160,10 +160,12 @@ class TestMedilabMobileDepartmentHandover(PhoneCalls, RequestCase):
         own = self.answered(self.on_phone(chemist, "GET", f"/samples/lookup?code={lead.code}"))
 
         self.assertEqual(elsewhere["portion"]["department"], {"id": microbiology.id, "name": microbiology.name})
+        self.assertFalse(elsewhere["portion"]["own"])
         self.assertFalse(elsewhere["handover"]["can_receive"])
         self.assertApiRefused(ACTION_REFUSED, refused)
         self.assertIn(f"{coliforms.code} is the portion of {microbiology.name}.", refused.json()["error"]["message"])
         self.assertFalse(self.sample.handover_ids.received_at)
+        self.assertTrue(own["portion"]["own"])
         self.assertTrue(own["handover"]["can_receive"])
 
         received = self.answered(self.on_phone(chemist, "POST", "/samples/receive", {"code": lead.code}))

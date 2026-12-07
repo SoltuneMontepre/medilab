@@ -300,12 +300,13 @@ export interface Sample {
   portion: SamplePortion | null;
 }
 
-/** A portion of a sample split for one department, with its own label: its code, its department and the tests it
- * goes to. */
+/** A portion of a sample split for one department, with its own label: its code, its department, the tests it goes
+ * to and whether that department is the person's. */
 export interface SamplePortion {
   code: string;
   department: { id: number; name: string };
   tests: string[];
+  own: boolean;
 }
 
 /** A department that tests a sample and does not have it yet, which the person may hand it over to. */

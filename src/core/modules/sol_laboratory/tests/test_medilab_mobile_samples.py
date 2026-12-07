@@ -234,3 +234,20 @@ class TestMedilabMobileSamples(LaboratoryApiCase, RequestCase):
 
         self.assertApiRefused(ALREADY_CLAIMED, self.on_phone(self.chemist, "POST", path, {"task_ids": lead_task.ids}))
         self.assertEqual(lead_task.assignee_id, self.second_chemist)
+
+    def test_a_claim_on_a_scanned_label_answers_its_portion_and_a_label_of_another_sample_claims_nothing(self):
+        lead_task, _coliforms_task = self.scanned_tasks()
+        lead = self.sample.portion_ids.filtered(lambda portion: portion.department_id == self.department)
+        path = f"/samples/{self.sample.id}/claim"
+        body = {"task_ids": lead_task.ids}
+
+        refused = self.on_phone(self.chemist, "POST", f"{path}?code={self.sample.code}-9", body)
+
+        self.assertApiRefused(ACTION_REFUSED, refused)
+        self.assertFalse(lead_task.assignee_id)
+
+        claimed = self.answered(self.on_phone(self.chemist, "POST", f"{path}?code={lead.code}", body))
+
+        self.assertEqual(lead_task.assignee_id, self.chemist)
+        self.assertEqual((claimed["portion"]["code"], claimed["portion"]["own"]), (lead.code, True))
+        self.assertEqual(claimed["tasks"], [])

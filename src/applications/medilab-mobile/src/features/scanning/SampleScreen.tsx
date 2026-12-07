@@ -26,8 +26,8 @@ type Action = "receive" | "claim" | "collect";
 /** A sample as the person may see it: recording its receipt by their department, when it was handed over to them,
  * its photos, claiming the unassigned testing tasks of their department on it, and asking for it to be collected again.
  * Only a person who tests samples sees their department's handover and tasks, or the handover when the sample was
- * handed over to them. A sample opened by a scanned label is read and received by that label, so a portion's label
- * shows the portion and records no receipt for a department other than the portion's. */
+ * handed over to them. A sample opened by a scanned label is read, received, claimed on and asked for again by that
+ * label, so a portion's label keeps showing the portion and records no receipt for a department other than its own. */
 export function SampleScreen() {
   const t = useT();
   const { call } = useSession();
@@ -38,7 +38,7 @@ export function SampleScreen() {
   const [asked, setAsked] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const { load, setLoad, reload, refresh } = useRecord<Sample>(
+  const { load, setLoad, reload } = useRecord<Sample>(
     label ? `/samples/lookup?code=${encodeURIComponent(label)}` : `/samples/${encodeURIComponent(id)}`,
   );
 
@@ -51,16 +51,16 @@ export function SampleScreen() {
     setAsked(false);
     setBusy(true);
     try {
+      // A sample opened by a scanned label sends it, so the answer keeps the label's portion.
+      const scanned = label ? `?code=${encodeURIComponent(label)}` : "";
       const requests: Record<Action, () => Promise<Sample | null>> = {
         receive: () => call<Sample>("/samples/receive", { method: "POST", body: { code: label ?? sample.code } }),
-        claim: () => call<Sample>(`/samples/${sample.id}/claim`, { method: "POST", body: { task_ids: picked } }),
-        collect: () => call<Sample>(`/samples/${sample.id}/collect-again`, { method: "POST" }),
+        claim: () =>
+          call<Sample>(`/samples/${sample.id}/claim${scanned}`, { method: "POST", body: { task_ids: picked } }),
+        collect: () => call<Sample>(`/samples/${sample.id}/collect-again${scanned}`, { method: "POST" }),
       };
       const changed = await requests[action]();
-      // The answer of a claim or a collection gives the sample without the scanned portion, so it is read by its label.
-      if (changed && label && action !== "receive") {
-        await refresh();
-      } else if (changed) {
+      if (changed) {
         setLoad({ state: "ready", value: changed });
       }
       if (action === "claim") {
@@ -168,16 +168,19 @@ function Details({ sample }: Readonly<{ sample: Sample }>) {
   );
 }
 
-/** The portion whose label was scanned, and whether it belongs to a department other than the person's. */
+/** The portion whose label was scanned, and whether it belongs to a department other than the person's; while their
+ * department has not received the sample, how it records the receipt. */
 function Portion({ portion, handover }: Readonly<{ portion: SamplePortion; handover: Sample["handover"] }>) {
   const t = useT();
-  const elsewhere = !!handover && handover.department !== portion.department.name;
   return (
     <Sheet title={t("sample.portion")} testID="sample-portion">
       <Text style={shared.label}>{t("sample.portionOf", { code: portion.code, department: portion.department.name })}</Text>
       {portion.tests.length > 0 && <Text style={shared.detail}>{portion.tests.join(", ")}</Text>}
-      {elsewhere && (
-        <Text style={shared.detail}>{t("sample.portionElsewhere", { department: portion.department.name })}</Text>
+      {!portion.own && (
+        <Text style={shared.detail}>
+          {t("sample.portionElsewhere", { department: portion.department.name })}
+          {handover && !handover.received_at && ` ${t("sample.portionReceiveHow")}`}
+        </Text>
       )}
     </Sheet>
   );

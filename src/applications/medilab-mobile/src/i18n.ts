@@ -297,9 +297,10 @@ const messages = {
   "sample.receive": { vi: "Ghi nhận đã nhận mẫu", en: "Record the receipt" },
   "sample.portion": { vi: "Phần mẫu đã quét", en: "Scanned portion" },
   "sample.portionOf": { vi: "{code} · {department}", en: "{code} · {department}" },
-  "sample.portionElsewhere": {
-    vi: "Phần mẫu này thuộc {department}. Phòng ban của bạn ghi nhận đã nhận mẫu bằng tem của mẫu hoặc tem phần mẫu của mình.",
-    en: "This portion belongs to {department}. Your department records its receipt with the sample's label or its own portion's.",
+  "sample.portionElsewhere": { vi: "Phần mẫu này thuộc {department}.", en: "This portion belongs to {department}." },
+  "sample.portionReceiveHow": {
+    vi: "Phòng ban của bạn ghi nhận đã nhận mẫu bằng tem của mẫu hoặc tem phần mẫu của mình.",
+    en: "Your department records its receipt with the sample's label or its own portion's.",
   },
   "sample.tasks": { vi: "Nhiệm vụ kiểm nghiệm chờ nhận", en: "Testing tasks to claim" },
   "sample.noTasks": {
