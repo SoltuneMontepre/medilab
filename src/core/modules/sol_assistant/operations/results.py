@@ -69,6 +69,45 @@ TEST_ARGUMENTS = {
 
 _lt = LazyTranslate(__name__)
 
+# The model methods and fields the handlers rely on, which the assistant's self-check looks for.
+USES = [
+    (MODEL_PARAMETER_AUTHORIZATION, "_check_authorized"),
+    *(
+        (MODEL_SAMPLE_TEST, name)
+        for name in (
+            "_may_enter_from_phone",
+            "_reported_result",
+            "_result_refusal",
+            "_testing_task",
+            "action_claim_testing_task",
+            "is_mine",
+            "parameter_id",
+        )
+    ),
+    *(
+        (MODEL_TEST_RESULT, name)
+        for name in (
+            "_check_signable",
+            "_check_warnings",
+            "_mobile_actions",
+            "_mobile_detail",
+            "_mobile_value",
+            "_outside_limits",
+            "_shown_value",
+            "action_use_suggestion",
+            "comparison_requested",
+            "conclusion",
+            "interruption_assessment",
+            "is_interrupted",
+            "limit_missing",
+            "sample_test_id",
+            "status",
+            "value_suggestion",
+            "value_text",
+        )
+    ),
+]
+
 
 def the_test(env, arguments, data):
     """The sample test a change answers."""

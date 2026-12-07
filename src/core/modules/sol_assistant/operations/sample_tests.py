@@ -45,6 +45,20 @@ PUNCTUATION = re.compile(r"[^\w\s]")
 
 _lt = LazyTranslate(__name__)
 
+# The model methods and fields the handlers rely on, which the assistant's self-check looks for.
+USES = [
+    (MODEL_PERSON, "_current"),
+    *((MODEL_MACHINE_BOOKING, name) for name in ("person_id", "sample_test_id", "starts_at", "status")),
+    *(
+        (MODEL_SAMPLE_TEST, name)
+        for name in ("_mobile_detail", "_reported_result", "priority", "sample_id.code", "status")
+    ),
+    *(
+        (MODEL_TEST_RESULT, name)
+        for name in ("_approval_rejection_reason", "_mobile_value", "_mobile_values", "sample_test_id", "status")
+    ),
+]
+
 
 def me(env):
     return env[MODEL_PERSON]._current()

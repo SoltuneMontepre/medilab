@@ -67,6 +67,45 @@ PERIODS = ("today", "week")
 
 _lt = LazyTranslate(__name__)
 
+# The model methods and fields the handlers rely on, which the assistant's self-check looks for.
+USES = [
+    (MODEL_TASK, "_today_bounds"),
+    *((MODEL_OPERATIONS_BOARD, name) for name in ("_board_bookings", "_booking_row")),
+    *(
+        (MODEL_MACHINE_BOOKING, name)
+        for name in (
+            "_check_bookable_again",
+            "_free_slot",
+            "_method_length",
+            "_move",
+            "_proposed_way",
+            "_room_steps",
+            "action_reschedule",
+            "can_book",
+            "has_move_request",
+            "is_missed",
+            "machine_id",
+            "person_id",
+            "sample_test_id",
+            "status",
+        )
+    ),
+    *(
+        (MODEL_MACHINE_BOOKING_BOOK, name)
+        for name in (
+            "action_confirm",
+            "available_machine_ids",
+            "booking_id",
+            "get_preview",
+            "machine_id",
+            "move_reason",
+            "person_id",
+            "starts_at",
+        )
+    ),
+    *((MODEL_MACHINE_BOOKING_OVERRUN_ESTIMATE, name) for name in ("booking_id", "cannot_estimate", "estimated_end")),
+]
+
 
 def booking_of(env, arguments):
     """The booking named, which must be the person's own."""
