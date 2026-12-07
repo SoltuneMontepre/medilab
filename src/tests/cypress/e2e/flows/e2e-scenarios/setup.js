@@ -287,9 +287,11 @@ export const collectAgain = helper("collectAgain", function collectAgain(sample)
       ["name", "=", `Collect ${sample.code} again`],
       ["status", "not in", ["done", "cancelled"]],
     ],
-  ]).then((tasks) => {
-    expect(tasks, "collection task of the sample").to.have.length(1);
-    callAs(STAFF, "medilab.task", "action_claim", [tasks]);
-    return refAs(STAFF, BOTTLE).then(({ id }) => callAs(STAFF, "medilab.sample", "action_receive_more", [[sample.id], 1, id]));
-  });
+  ])
+    .then((tasks) => {
+      expect(tasks, "collection task of the sample").to.have.length(1);
+      callAs(STAFF, "medilab.task", "action_claim", [tasks]);
+      return refAs(STAFF, BOTTLE);
+    })
+    .then(({ id }) => callAs(STAFF, "medilab.sample", "action_receive_more", [[sample.id], 1, id]));
 });

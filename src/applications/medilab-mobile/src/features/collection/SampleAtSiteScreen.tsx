@@ -116,9 +116,9 @@ export function SampleAtSiteScreen() {
         <>
           {!!line?.expected_sampling.length && (
             <Sheet title={t("site.expected")}>
-              {line.expected_sampling.map((group, index) => (
-                <Text key={index} style={shared.text} testID={`site-expected-${index}`}>
-                  {describe(group)}
+              {keyed(line.expected_sampling.map((group) => describe(group))).map(({ key, text }, index) => (
+                <Text key={key} style={shared.text} testID={`site-expected-${index}`}>
+                  {text}
                 </Text>
               ))}
             </Sheet>
@@ -195,6 +195,16 @@ export function SampleAtSiteScreen() {
 function describe(group: ExpectedSamplingGroup) {
   const amount = group.amount ? `${group.amount} ${group.unit}`.trim() : "";
   return [amount, group.container_type].filter(Boolean).join(" · ");
+}
+
+/** Each line with a key that stays the same while the list does: the line itself, and how many times it came before. */
+function keyed(lines: string[]) {
+  const seen = new Map<string, number>();
+  return lines.map((text) => {
+    const count = seen.get(text) ?? 0;
+    seen.set(text, count + 1);
+    return { key: `${text}#${count}`, text };
+  });
 }
 
 const styles = StyleSheet.create({

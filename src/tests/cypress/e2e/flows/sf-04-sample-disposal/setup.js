@@ -88,15 +88,21 @@ export function disposedSample() {
 // signed: the sample keeps the extra bottle until the customer asks for it back. Yields the sample as
 // `{ model, id, code }`.
 export function extraHandedOver() {
-  return orderRequest().then((request) =>
-    draftRecord(request, request.samples[0]).then((id) =>
-      callAs(STAFF, "medilab.handover.record", "read", [[id], ["sample_ids"]])
-        .then(([{ sample_ids: lines }]) => callAs(STAFF, "medilab.handover.record.sample", "write", [lines, { actual_count: 2 }]))
-        .then(() => signShown(id, PNG))
-        .then(() => receiveAs(STAFF, [request.samples[0].id], "good", { count: 2 }))
-        .then(() => request.samples[0]),
-    ),
-  );
+  let sample;
+  let recordId;
+  return orderRequest()
+    .then((request) => {
+      sample = request.samples[0];
+      return draftRecord(request, sample);
+    })
+    .then((id) => {
+      recordId = id;
+      return callAs(STAFF, "medilab.handover.record", "read", [[id], ["sample_ids"]]);
+    })
+    .then(([{ sample_ids: lines }]) => callAs(STAFF, "medilab.handover.record.sample", "write", [lines, { actual_count: 2 }]))
+    .then(() => signShown(recordId, PNG))
+    .then(() => receiveAs(STAFF, [sample.id], "good", { count: 2 }))
+    .then(() => sample);
 }
 // The daily job that puts the samples whose retention ends soon or has ended on their department's to-do.
 export function remindRetention() {
