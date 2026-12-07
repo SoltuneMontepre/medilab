@@ -483,6 +483,19 @@ export class OperationsBoard extends Component {
     return labels[kind] || _t("Scheduling Proposal");
   }
 
+  proposalMoveDetail(move) {
+    const beforeTime = move.before_start ? this.dayTime(parse(move.before_start)) : "";
+    const afterTime = move.after_start ? this.dayTime(parse(move.after_start)) : "";
+    if (move.before_machine && move.after_machine && move.before_machine !== move.after_machine) {
+      return `${move.before_machine} → ${move.after_machine}`;
+    }
+    if (beforeTime && afterTime && beforeTime !== afterTime) {
+      const machine = move.after_machine || move.before_machine;
+      return machine ? `${machine} · ${beforeTime} → ${afterTime}` : `${beforeTime} → ${afterTime}`;
+    }
+    return move.after_machine || afterTime || _t("Unassigned");
+  }
+
   proposalImpactMeta(proposal) {
     if (proposal.impact === "unfeasible" || proposal.impact === "conflict" || proposal.conflict_count > 0) {
       return { tone: "danger", label: _t("Schedule conflict") };
