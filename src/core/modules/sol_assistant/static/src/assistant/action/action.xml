@@ -10,7 +10,7 @@
             <span class="o_assistant_action_label" t-out="action.label"/>
             <span t-attf-class="badge rounded-pill #{this.state.tone}" t-out="this.state.label"/>
         </div>
-        <a t-if="summary.document and !action.records?.length and summary.kind !== 'schedule'" href="#" class="small text-truncate" t-on-click.prevent="() => this.openDocument()" t-out="summary.document.name"/>
+        <a t-if="summary.document and !action.records?.length and !['schedule', 'files'].includes(summary.kind)" href="#" class="small text-truncate" t-on-click.prevent="() => this.openDocument()" t-out="summary.document.name"/>
         <dl t-if="summary.changes?.length" class="o_assistant_changes small" t-on-click="(event) => this.openChip(event)">
             <t t-foreach="summary.changes" t-as="item" t-key="item_index">
                 <dt class="text-muted fw-normal" t-out="item.field"/>
@@ -54,6 +54,18 @@
             </ul>
             <div t-if="summary.document">
                 <button type="button" class="btn btn-link btn-sm p-0" t-on-click="() => this.openDocument()">Open the schedule</button>
+            </div>
+        </t>
+        <t t-if="summary.kind === 'files'">
+            <div class="o_assistant_files_to small">
+                <RecordChip t-if="summary.document" record="summary.document"/>
+                <span class="text-muted" t-out="summary.label"/>
+            </div>
+            <div t-if="summary.files?.length" class="o_assistant_files">
+                <a t-foreach="this.files.images" t-as="file" t-key="file.id" t-att-href="'/web/image/' + file.id" target="_blank" t-att-title="file.name">
+                    <img class="o_assistant_file_image rounded border" t-att-src="'/web/image/' + file.id + '/112x112'" t-att-alt="file.name"/>
+                </a>
+                <FileChip t-foreach="this.files.documents" t-as="file" t-key="file.id" file="file"/>
             </div>
         </t>
         <t t-set="listed" t-value="action.confirmation ? [] : this.listedRecords"/>

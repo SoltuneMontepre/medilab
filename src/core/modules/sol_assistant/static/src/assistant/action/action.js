@@ -4,6 +4,8 @@ import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 
 import { escape } from "../markdown";
+import { FileChip } from "../file_chip/file_chip";
+import { isImage } from "../files";
 import { clickedRecord, openRecord, recordKey, withChips } from "../records";
 import { readableDate, readableTime } from "../plain";
 import { RecordChip } from "../record_chip/record_chip";
@@ -17,7 +19,7 @@ const LISTED = 10;
 // then the records it created or changed as chips and when the person made it.
 export class AssistantAction extends Component {
   static template = "sol_assistant.AssistantAction";
-  static components = { RecordChip };
+  static components = { FileChip, RecordChip };
   props = useProps({ action: t.object() });
 
   setup() {
@@ -94,6 +96,12 @@ export class AssistantAction extends Component {
     const shown = (items || []).slice(0, LISTED);
     const rest = (items || []).length - shown.length;
     return { shown, more: rest > 0 ? _t("and %s more", rest) : "" };
+  }
+
+  // The files to attach, the images first as thumbnails, then the documents as chips.
+  get files() {
+    const files = this.action.summary?.files || [];
+    return { images: files.filter((file) => isImage(file)), documents: files.filter((file) => !isImage(file)) };
   }
 
   get lines() {
