@@ -7178,7 +7178,6 @@ msgid "Samples: %s"
 msgstr "Mẫu: %s"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_address_footer
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_approval_thresholds_form
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_template_save_form
 msgid "Save"
@@ -9805,12 +9804,12 @@ msgid "Company details"
 msgstr "Thông tin doanh nghiệp"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.account_profile_footer
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_address_footer
 msgid "Save Address"
 msgstr "Lưu địa chỉ"
 
 #. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.account_profile_footer
+#: model_terms:ir.ui.view,arch_db:sol_commerce.portal_address_footer
 msgid "Save profile"
 msgstr "Lưu hồ sơ"
 

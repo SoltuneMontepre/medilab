@@ -66,13 +66,16 @@
         </xpath>
     </template>
 
-    <template id="account_profile_footer" inherit_id="portal.address_footer">
-        <xpath expr="//t[@name='save_address_label']" position="replace">
-            <i t-if="medilab_customer" class="oi me-1" data-icon="save" aria-hidden="true" />
-            <t name="save_address_label"><t t-if="medilab_customer">Save profile</t><t t-else="">Save Address</t></t>
+    <template id="portal_address_footer" inherit_id="portal.address_footer" name="Address form actions">
+        <xpath expr="//i[@data-icon='keyboard_arrow_left']" position="attributes">
+            <attribute name="class">oi me-1</attribute>
+            <attribute name="data-icon">close</attribute>
+            <attribute name="aria-hidden">true</attribute>
         </xpath>
-        <xpath expr="//button[@id='save_address']/i[@data-icon='keyboard_arrow_right']" position="attributes">
-            <attribute name="t-if">not medilab_customer</attribute>
+        <xpath expr="//i[@data-icon='keyboard_arrow_right']" position="replace" />
+        <xpath expr="//t[@name='save_address_label']" position="replace">
+            <i class="oi me-1" data-icon="save" aria-hidden="true" />
+            <t name="save_address_label"><t t-if="medilab_customer">Save profile</t><t t-else="">Save Address</t></t>
         </xpath>
     </template>
 

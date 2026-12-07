@@ -12,7 +12,7 @@ CHANGED = [
     (MODEL_IR_UI_VIEW, "account_navigation"),
     (MODEL_IR_UI_VIEW, "account_language_settings"),
     (MODEL_IR_UI_VIEW, "account_profile_fields"),
-    (MODEL_IR_UI_VIEW, "account_profile_footer"),
+    (MODEL_IR_UI_VIEW, "portal_address_footer"),
     (MODEL_IR_UI_VIEW, "portal_notification_preferences_form"),
 ]
 NOTIFICATION_ENTRY = "sol_commerce.portal_entry_notifications"
