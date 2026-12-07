@@ -1,0 +1,246 @@
+{
+  "document_type": "change_request",
+  "model": "medilab.change.request",
+  "module": "sol_laboratory",
+  "screen": null,
+  "entries": [
+    {
+      "id": "change_request.find_request",
+      "phrasings": {
+        "en": ["find a change request", "which change requests wait for approval", "show the change requests I raised"],
+        "vi": ["tìm yêu cầu thay đổi", "tim yeu cau thay doi", "yêu cầu thay đổi chờ duyệt", "yeu cau thay doi cho duyet", "yêu cầu thay đổi tôi đã gửi", "yeu cau thay doi toi da gui"]
+      },
+      "target": {"kind": "list"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "People who read change requests",
+        "other": "Laboratory > Requests > Change Requests; filter Requested or Raised by Me, group by Status or Document Type. Requests are raised from their document, not created here."
+      },
+      "roles": ["lab-head", "head-of-department", "sample-delivery-staff"],
+      "result": "The list shows each request with its code, document, requester, when it was raised, the change and its status.",
+      "source": ["sol_laboratory/views/testing/change_request_views.xml", "sol_laboratory/views/system/menus.xml"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "change_request.raise_on_result",
+      "phrasings": {
+        "en": ["correct an approved result", "raise a change request on a test result", "the approved value is wrong"],
+        "vi": ["sửa kết quả thử nghiệm đã duyệt", "sua ket qua thu nghiem da duyet", "yêu cầu thay đổi kết quả", "yeu cau thay doi ket qua", "giá trị đã duyệt bị sai", "gia tri da duyet bi sai"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_test_result", "name": "%(action_medilab_change_request_raise)d"},
+      "conditions": {
+        "states": ["approved", "rejected"],
+        "permission": "edit",
+        "who": "People who may edit test results",
+        "other": "Request a Change on the result form; the dialog needs the change and the reason, and the result must have no other open change request."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "A change request opens for the result's change-request chain, joined to a correction request of its issued report; once approved a new version of the result is made to sign.",
+      "source": [
+        "sol_laboratory/views/testing/test_result_views.xml",
+        "sol_laboratory/views/testing/change_request_raise_views.xml",
+        "sol_laboratory/models/testing/change_request_raise.py:action_raise",
+        "sol_laboratory/models/testing/change_request.py:_raise"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "change_request.raise_on_report",
+      "phrasings": {
+        "en": ["correct an issued test report", "raise a change request on a report", "the customer asks to change the report"],
+        "vi": ["sửa phiếu kết quả đã phát hành", "sua phieu ket qua da phat hanh", "yêu cầu thay đổi phiếu kết quả", "yeu cau thay doi phieu ket qua", "khách yêu cầu sửa phiếu", "khach yeu cau sua phieu"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_test_report", "name": "%(action_medilab_change_request_raise)d"},
+      "conditions": {
+        "states": ["issued", "delivered"],
+        "permission": "deliver",
+        "who": "People who deliver reports",
+        "other": "Request a Change on the report form; the dialog needs the change and the reason, and the report must have no open replacement or other open change request."
+      },
+      "roles": ["sample-delivery-staff", "sales"],
+      "result": "A change request opens for the lab head; once approved a replacement draft of the report is made to sign.",
+      "source": [
+        "sol_laboratory/views/testing/test_report_views.xml",
+        "sol_laboratory/views/testing/change_request_raise_views.xml",
+        "sol_laboratory/models/testing/change_request_raise.py:action_raise",
+        "sol_laboratory/models/testing/change_request.py:_raise"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "change_request.approve",
+      "phrasings": {
+        "en": ["approve the change request", "sign the change request", "where do I approve a correction"],
+        "vi": ["duyệt yêu cầu thay đổi", "duyet yeu cau thay doi", "ký yêu cầu thay đổi", "ky yeu cau thay doi", "phê duyệt sửa kết quả", "phe duyet sua ket qua"]
+      },
+      "target": {"kind": "button", "name": "action_request_sign"},
+      "conditions": {
+        "states": ["requested"],
+        "permission": "sign",
+        "who": "A person who holds the role of the change-request chain's next level, the Lab head level, or of a later level, and has not signed it yet",
+        "other": "Approve asks to confirm, then opens Confirm Your Signature for the authenticator code unless one was given in the last minutes; it needs a signature image and a signing authenticator on My Signature (user menu)."
+      },
+      "roles": ["lab-head"],
+      "result": "After the last level the request is approved and a new version of the document is made to sign, and the requester is told; it stays Approved until the document is ready for it.",
+      "source": [
+        "sol_laboratory/views/testing/change_request_views.xml",
+        "sol_laboratory/views/system/signing_confirmation_views.xml",
+        "sol_laboratory/models/mixins/approval_mixin.py:action_request_sign",
+        "sol_laboratory/models/testing/change_request.py:_apply",
+        "sol_laboratory/models/system/person_signature.py:_signing_check_ready"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "change_request.reject",
+      "phrasings": {
+        "en": ["reject the change request", "refuse the correction", "the change is not needed"],
+        "vi": ["từ chối yêu cầu thay đổi", "tu choi yeu cau thay doi", "không duyệt sửa kết quả", "khong duyet sua ket qua"]
+      },
+      "target": {"kind": "button", "name": "%(action_medilab_change_request_reject)d"},
+      "conditions": {
+        "states": ["requested"],
+        "permission": "sign",
+        "who": "A person who holds the role of a change-request chain level that may reject, the Lab head",
+        "other": "The dialog needs a reason and asks for no authenticator code."
+      },
+      "roles": ["lab-head"],
+      "result": "The request is rejected and stays on record with its reason, the requester is told, and a new request is raised instead if needed.",
+      "source": [
+        "sol_laboratory/views/testing/change_request_views.xml",
+        "sol_laboratory/views/testing/change_request_reject_views.xml",
+        "sol_laboratory/models/testing/change_request_reject.py:action_reject",
+        "sol_laboratory/models/testing/change_request.py:action_reject"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "change_request.withdraw_signature",
+      "phrasings": {
+        "en": ["withdraw my approval of the change request", "take back my signature on the change request", "unsign the change request"],
+        "vi": ["rút chữ ký yêu cầu thay đổi", "rut chu ky yeu cau thay doi", "hủy duyệt yêu cầu thay đổi", "huy duyet yeu cau thay doi"]
+      },
+      "target": {"kind": "button", "name": "action_withdraw"},
+      "conditions": {
+        "states": ["requested"],
+        "permission": "",
+        "who": "The person who signed an earlier level, while nobody signed after them",
+        "other": "Only in a chain of more than one level; a decided request cannot be withdrawn."
+      },
+      "roles": ["lab-head"],
+      "result": "The signature is withdrawn and the request waits at that level again.",
+      "source": [
+        "sol_laboratory/views/testing/change_request_views.xml",
+        "sol_laboratory/models/mixins/approval_mixin.py:action_withdraw",
+        "sol_laboratory/models/testing/change_request.py:_approval_process_completed"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "change_request.open_document",
+      "phrasings": {
+        "en": ["open the document of the change request", "which result does this change request correct", "go to the report being changed"],
+        "vi": ["mở chứng từ của yêu cầu thay đổi", "mo chung tu cua yeu cau thay doi", "yêu cầu này sửa kết quả nào", "yeu cau nay sua ket qua nao"]
+      },
+      "target": {"kind": "button", "name": "action_open_document"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who reads the document",
+        "other": ""
+      },
+      "roles": ["lab-head", "head-of-department", "sample-delivery-staff"],
+      "result": "The test result or test report the request asks to change opens.",
+      "source": ["sol_laboratory/views/testing/change_request_views.xml", "sol_laboratory/models/testing/change_request.py:action_open_document"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "change_request.open_new_version",
+      "phrasings": {
+        "en": ["open the new version made by the change request", "where is the corrected result", "sign the replacement report"],
+        "vi": ["mở phiên bản mới", "mo phien ban moi", "kết quả đã sửa ở đâu", "ket qua da sua o dau", "phiếu thay thế ở đâu", "phieu thay the o dau"]
+      },
+      "target": {"kind": "button", "name": "action_open_new_version"},
+      "conditions": {
+        "states": ["applied"],
+        "permission": "read",
+        "who": "Anyone who reads the document",
+        "other": "Open New Version shows once the approved request has made the new version."
+      },
+      "roles": ["lab-head", "head-of-department", "tester"],
+      "result": "The new version of the result or report opens; it goes through its own signing like the first.",
+      "source": [
+        "sol_laboratory/views/testing/change_request_views.xml",
+        "sol_laboratory/models/testing/change_request.py:action_open_new_version",
+        "sol_laboratory/models/testing/change_request.py:_apply"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "change_request.see_requested_change",
+      "phrasings": {
+        "en": ["what does the change request ask to change", "why was the change requested", "who raised the change request"],
+        "vi": ["yêu cầu thay đổi nội dung gì", "yeu cau thay doi noi dung gi", "lý do yêu cầu thay đổi", "ly do yeu cau thay doi", "ai gửi yêu cầu thay đổi", "ai gui yeu cau thay doi"]
+      },
+      "target": {"kind": "field", "name": "requested_change"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "People who read change requests",
+        "other": "The reason, the requester and when it was raised are beside it; nobody edits them after raising."
+      },
+      "roles": ["lab-head", "head-of-department"],
+      "result": "The form shows the change asked for, its reason, the requester and the time it was raised.",
+      "source": ["sol_laboratory/views/testing/change_request_views.xml"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "change_request.see_rejection_reason",
+      "phrasings": {
+        "en": ["why was my change request rejected", "see the rejection reason of the change request", "the correction was refused"],
+        "vi": ["vì sao yêu cầu thay đổi bị từ chối", "vi sao yeu cau thay doi bi tu choi", "lý do từ chối yêu cầu", "ly do tu choi yeu cau"]
+      },
+      "target": {"kind": "field", "name": "rejection_reason"},
+      "conditions": {
+        "states": ["rejected"],
+        "permission": "read",
+        "who": "People who read change requests; the requester is also told",
+        "other": ""
+      },
+      "roles": ["head-of-department", "sample-delivery-staff", "sales"],
+      "result": "The reason given when the request was rejected is shown on the form.",
+      "source": ["sol_laboratory/views/testing/change_request_views.xml", "sol_laboratory/models/testing/change_request.py:action_reject"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "change_request.see_result_corrections",
+      "phrasings": {
+        "en": ["which result corrections belong to the report change", "see the result corrections of the report request", "is the report change waiting for a result correction"],
+        "vi": ["các yêu cầu sửa kết quả của phiếu", "cac yeu cau sua ket qua cua phieu", "phiếu đang chờ sửa kết quả nào", "phieu dang cho sua ket qua nao"]
+      },
+      "target": {"kind": "tab", "name": "result_corrections"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "People who read change requests",
+        "other": "Shown on a report's change request that result corrections joined; a result's request shows the report request it joined instead."
+      },
+      "roles": ["lab-head"],
+      "result": "The Result Corrections tab lists each joined result change request with its code, result, change and status.",
+      "source": ["sol_laboratory/views/testing/change_request_views.xml", "sol_laboratory/models/testing/change_request.py:_approval_set_state"],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}

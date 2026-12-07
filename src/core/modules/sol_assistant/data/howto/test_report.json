@@ -1,0 +1,488 @@
+{
+  "document_type": "test_report",
+  "model": "medilab.test.report",
+  "module": "sol_laboratory",
+  "screen": null,
+  "entries": [
+    {
+      "id": "test_report.find_report",
+      "phrasings": {
+        "en": ["find a test report", "search a report by its number", "show the issued reports", "which reports are late to deliver"],
+        "vi": ["tìm phiếu kết quả", "tim phieu ket qua", "tra cứu phiếu theo số", "tra cuu phieu theo so", "phiếu kết quả trễ giao", "phieu ket qua tre giao"]
+      },
+      "target": {"kind": "list"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who reads test reports",
+        "other": "Laboratory > Results > Test Reports; search by report number, test request or customer, and filter Issued, Sent, Delivery Not Started or Late."
+      },
+      "roles": ["lab-head", "sample-delivery-staff", "head-of-department"],
+      "result": "The list shows each report with its number, request, customer, version, language and status.",
+      "source": ["sol_laboratory/views/testing/test_report_views.xml", "sol_laboratory/views/system/menus.xml"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_report.see_reports_to_sign",
+      "phrasings": {
+        "en": ["which reports wait for my signature", "reports to sign", "show the drafts I have to sign"],
+        "vi": ["phiếu chờ ký", "phieu cho ky", "phiếu nào chờ tôi ký", "phieu nao cho toi ky", "danh sách phiếu kết quả cần ký", "danh sach phieu ket qua can ky"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_test_report_to_sign"},
+      "conditions": {
+        "states": ["draft", "signing"],
+        "permission": "sign",
+        "who": "People who sign test reports, the lab head",
+        "other": "Laboratory > Results > Reports to Sign lists the drafts whose request is completed and the replacements of issued reports."
+      },
+      "roles": ["lab-head"],
+      "result": "The reports waiting for signature are listed; the lab head's signing task opens the same report.",
+      "source": ["sol_laboratory/views/testing/test_report_views.xml", "sol_laboratory/views/system/menus.xml"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_report.review_pdf",
+      "phrasings": {
+        "en": ["review the report PDF before signing", "open the prepared PDF", "see the draft report"],
+        "vi": ["xem xét PDF trước khi ký", "xem xet PDF truoc khi ky", "mở bản PDF chờ duyệt", "mo ban PDF cho duyet", "xem bản nháp phiếu kết quả", "xem ban nhap phieu ket qua"]
+      },
+      "target": {"kind": "button", "name": "action_open_candidate"},
+      "conditions": {
+        "states": ["draft", "signing"],
+        "permission": "read",
+        "who": "People who read prepared report PDFs, the lab head",
+        "other": "Review PDF shows while a prepared PDF waits for review; a banner says when it no longer matches its template or the records and a new one is prepared shortly."
+      },
+      "roles": ["lab-head"],
+      "result": "The prepared PDF with its report number opens for review; it is not issued and not digitally signed.",
+      "source": [
+        "sol_laboratory/views/testing/test_report_views.xml",
+        "sol_laboratory/models/testing/test_report_preparation.py:action_open_candidate"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_report.prepare_pdf",
+      "phrasings": {
+        "en": ["prepare the report PDF again", "regenerate the report", "the prepared PDF is out of date"],
+        "vi": ["chuẩn bị PDF lại", "chuan bi PDF lai", "tạo lại phiếu kết quả", "tao lai phieu ket qua", "bản PDF không còn khớp", "ban PDF khong con khop"]
+      },
+      "target": {"kind": "button", "name": "action_prepare_pdf"},
+      "conditions": {
+        "states": ["draft"],
+        "permission": "sign",
+        "who": "People who sign test reports, the lab head",
+        "other": "Prepare PDF shows before any signature, once every result of the request is approved, while no current prepared PDF waits."
+      },
+      "roles": ["lab-head"],
+      "result": "The draft is generated again from the report's template version and the current records and a new PDF is prepared for review; the earlier one becomes obsolete.",
+      "source": [
+        "sol_laboratory/views/testing/test_report_views.xml",
+        "sol_laboratory/models/testing/test_report_preparation.py:action_prepare_pdf",
+        "sol_laboratory/models/testing/test_report_preparation.py:_pdf_blocked"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_report.change_template",
+      "phrasings": {
+        "en": ["use another template for the report", "change the report template", "print the report with a different layout"],
+        "vi": ["đổi mẫu phiếu kết quả", "doi mau phieu ket qua", "dùng mẫu biểu mẫu khác", "dung mau bieu mau khac", "chọn phiên bản mẫu khác", "chon phien ban mau khac"]
+      },
+      "target": {"kind": "button", "name": "%(action_medilab_test_report_template_change)d"},
+      "conditions": {
+        "states": ["draft"],
+        "permission": "sign",
+        "who": "People who sign test reports, the lab head",
+        "other": "Change Template shows only with ONLYOFFICE, before any signature, once every result is approved; the dialog offers the available template versions of the report's language."
+      },
+      "roles": ["lab-head"],
+      "result": "A new PDF is prepared from the chosen template version for review, and the PDF waiting for review becomes obsolete.",
+      "source": [
+        "sol_laboratory/views/testing/test_report_views.xml",
+        "sol_laboratory/views/testing/test_report_template_change_views.xml",
+        "sol_laboratory/models/testing/test_report_template_change.py:action_apply",
+        "sol_laboratory/models/testing/test_report_preparation.py:_change_template"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_report.sign",
+      "phrasings": {
+        "en": ["sign the test report", "where do I sign the report", "approve and issue the report", "sign the PDF I reviewed"],
+        "vi": ["ký phiếu kết quả", "ky phieu ket qua", "ký ở đâu trên phiếu kết quả", "ky o dau tren phieu ket qua", "duyệt và phát hành phiếu", "duyet va phat hanh phieu"]
+      },
+      "target": {"kind": "button", "name": "action_request_sign"},
+      "conditions": {
+        "states": ["draft", "signing"],
+        "permission": "sign",
+        "who": "A person who holds the role of the report chain's next level, the Lab head level, or of a later level",
+        "other": "Every result of the request must be approved and a current prepared PDF with its signature box must wait; Sign signs the PDF that was current when the form opened, asks to confirm, then opens Confirm Your Signature for the authenticator code unless one was given in the last minutes. It needs a signature image and a signing authenticator on My Signature (user menu)."
+      },
+      "roles": ["lab-head"],
+      "result": "The signature is recorded; after the last level it is stamped on the prepared PDF, which is digitally signed by Viettel Sign when digital signing is on, stored, and the report is issued and the customer told; while Viettel Sign fails the report waits as Pending Digital Signing.",
+      "source": [
+        "sol_laboratory/views/testing/test_report_views.xml",
+        "sol_laboratory/views/system/signing_confirmation_views.xml",
+        "sol_laboratory/models/testing/test_report.py:_approval_check_actor",
+        "sol_laboratory/models/testing/test_report_issue.py:_check_signable_candidate",
+        "sol_laboratory/models/testing/test_report_issue.py:_release",
+        "sol_laboratory/models/mixins/approval_mixin.py:action_request_sign",
+        "sol_laboratory/models/system/person_signature.py:_signing_check_ready"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_report.reject",
+      "phrasings": {
+        "en": ["reject the test report", "send results of the report back to check", "the report has a wrong result"],
+        "vi": ["từ chối phiếu kết quả", "tu choi phieu ket qua", "trả kết quả về kiểm tra lại", "tra ket qua ve kiem tra lai", "phiếu có kết quả sai", "phieu co ket qua sai"]
+      },
+      "target": {"kind": "button", "name": "%(action_medilab_test_report_reject)d"},
+      "conditions": {
+        "states": ["draft", "signing"],
+        "permission": "sign",
+        "who": "A person who holds the role of the report chain's Lab head level",
+        "other": "Every result of the request must be approved; the dialog needs a reason and at least one printed result to check again, and asks for no authenticator code."
+      },
+      "roles": ["lab-head"],
+      "result": "The named results lose their approvals and go back to their department with a new testing task carrying the reason; the prepared PDF becomes obsolete and the report is reviewed again in the same signing task once they are approved again.",
+      "source": [
+        "sol_laboratory/views/testing/test_report_views.xml",
+        "sol_laboratory/views/testing/test_report_reject_views.xml",
+        "sol_laboratory/models/testing/test_report_reject.py:action_reject",
+        "sol_laboratory/models/testing/test_report.py:action_reject",
+        "sol_laboratory/models/testing/test_result.py:_send_back"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_report.withdraw_signature",
+      "phrasings": {
+        "en": ["withdraw my signature from the report", "unsign the report", "take back my rejection of the report"],
+        "vi": ["rút chữ ký trên phiếu kết quả", "rut chu ky tren phieu ket qua", "hủy ký phiếu kết quả", "huy ky phieu ket qua"]
+      },
+      "target": {"kind": "button", "name": "action_withdraw"},
+      "conditions": {
+        "states": ["draft", "signing", "pending_signing"],
+        "permission": "",
+        "who": "The person who signed or rejected the report, while nobody signed after them",
+        "other": "Not once the report is issued; an issued report changes only by a change request."
+      },
+      "roles": ["lab-head"],
+      "result": "The signature or rejection is withdrawn, the stamped PDF is cleared and the report waits for signature again.",
+      "source": [
+        "sol_laboratory/views/testing/test_report_views.xml",
+        "sol_laboratory/models/mixins/approval_mixin.py:action_withdraw",
+        "sol_laboratory/models/testing/test_report.py:_approval_process_completed"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_report.retry_digital_signing",
+      "phrasings": {
+        "en": ["the report is pending digital signing", "retry Viettel Sign", "the report is approved but not issued"],
+        "vi": ["thử ký số lại", "thu ky so lai", "phiếu chờ ký số", "phieu cho ky so", "phiếu đã duyệt nhưng chưa phát hành", "phieu da duyet nhung chua phat hanh"]
+      },
+      "target": {"kind": "button", "name": "action_retry_digital_signing"},
+      "conditions": {
+        "states": ["pending_signing"],
+        "permission": "read",
+        "who": "Anyone who reads the report",
+        "other": "Retry Digital Signing shows while the prepared PDF still matches its sources; signing is also retried automatically."
+      },
+      "roles": ["lab-head"],
+      "result": "Viettel Sign is asked again; once the signed PDF is stored the report is issued and the customer told.",
+      "source": [
+        "sol_laboratory/views/testing/test_report_views.xml",
+        "sol_laboratory/models/mixins/digital_signing_mixin.py:action_retry_digital_signing"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_report.print_draft",
+      "phrasings": {
+        "en": ["print the draft report", "preview the report before it is issued", "print a draft copy"],
+        "vi": ["in bản nháp phiếu kết quả", "in ban nhap phieu ket qua", "xem trước phiếu kết quả", "xem truoc phieu ket qua"]
+      },
+      "target": {"kind": "button", "name": "action_print_draft"},
+      "conditions": {
+        "states": ["draft", "signing"],
+        "permission": "read",
+        "who": "People who read test reports and test results",
+        "other": "The print is marked as a draft, not digitally signed."
+      },
+      "roles": ["lab-head", "head-of-department"],
+      "result": "A PDF of the report as it stands, marked as a draft, is printed.",
+      "source": [
+        "sol_laboratory/views/testing/test_report_views.xml",
+        "sol_laboratory/models/testing/test_report.py:action_print_draft",
+        "sol_laboratory/models/testing/test_report_document.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_report.download_pdf",
+      "phrasings": {
+        "en": ["download the report PDF", "print the issued report", "get the signed PDF of the report"],
+        "vi": ["tải PDF phiếu kết quả", "tai PDF phieu ket qua", "in phiếu kết quả đã phát hành", "in phieu ket qua da phat hanh", "lấy bản PDF đã ký", "lay ban PDF da ky"]
+      },
+      "target": {"kind": "button", "name": "action_download"},
+      "conditions": {
+        "states": ["issued", "delivered", "replaced"],
+        "permission": "read",
+        "who": "Anyone who reads the report",
+        "other": "Download PDF shows once the report has its stored PDF; a report pending digital signing has none yet."
+      },
+      "roles": ["lab-head", "sample-delivery-staff", "sales"],
+      "result": "The stored issued PDF, digitally signed when signing is on, is downloaded.",
+      "source": ["sol_laboratory/views/testing/test_report_views.xml", "sol_laboratory/models/testing/test_report.py:action_download"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_report.start_delivery",
+      "phrasings": {
+        "en": ["start the delivery of the report", "send the report to the customer", "email the report", "post the report"],
+        "vi": ["bắt đầu giao phiếu kết quả", "bat dau giao phieu ket qua", "gửi phiếu cho khách hàng", "gui phieu cho khach hang", "gửi phiếu qua email", "gui phieu qua email"]
+      },
+      "target": {"kind": "button", "name": "action_open_delivery_start"},
+      "conditions": {
+        "states": ["issued"],
+        "permission": "deliver",
+        "who": "Without E-commerce, people who deliver reports; a report of an order is started by whoever may act on the order, from the order",
+        "other": "Start Delivery shows on an issued report with its stored PDF whose delivery is not started, and not while the order waits for full payment; the dialog asks By Email, In Person or By Post, the recipient, the postal address or a pickup appointment."
+      },
+      "roles": ["sample-delivery-staff", "sales"],
+      "result": "By e-mail the PDF is sent and the report marked sent at once; in person it waits for the customer to collect it; by post sample delivery staff get a posting task.",
+      "source": [
+        "sol_laboratory/views/testing/test_report_views.xml",
+        "sol_laboratory/views/testing/test_report_delivery_start_views.xml",
+        "sol_laboratory/models/testing/test_report_sending.py:action_open_delivery_start",
+        "sol_laboratory/models/testing/test_report_sending.py:_start_delivery",
+        "sol_commerce/models/orders/test_report_delivery.py:_may_start_delivery"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_report.start_delivery_from_order",
+      "module": "sol_commerce",
+      "phrasings": {
+        "en": ["start report delivery of my order", "which issued reports of my orders wait for delivery", "send the customer their report"],
+        "vi": ["bắt đầu giao phiếu của đơn hàng", "bat dau giao phieu cua don hang", "phiếu nào của đơn chờ giao", "phieu nao cua don cho giao", "giao phiếu kết quả cho khách", "giao phieu ket qua cho khach"]
+      },
+      "target": {"kind": "screen", "action": "sol_commerce.action_medilab_sale_order_report_delivery", "name": "action_start_report_delivery"},
+      "conditions": {
+        "states": ["issued"],
+        "permission": "",
+        "who": "Whoever may act on the order, its salesperson",
+        "other": "Sales > Reports to deliver lists the orders whose report is not sent; Start report delivery is on the row and on the order while the report is issued, not started and the order is paid in full or on credit."
+      },
+      "roles": ["sales"],
+      "result": "The same delivery dialog opens; starting it closes the salesperson's report delivery task.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/views/system/menus.xml",
+        "sol_commerce/models/orders/test_report_delivery.py:_start_delivery_refusal"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_report.see_reports_to_deliver",
+      "phrasings": {
+        "en": ["which reports do I deliver", "reports waiting for pickup or posting", "reports to deliver"],
+        "vi": ["phiếu chờ giao", "phieu cho giao", "phiếu nào tôi cần gửi bưu điện", "phieu nao toi can gui buu dien", "phiếu khách chờ nhận", "phieu khach cho nhan"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_test_report_to_deliver"},
+      "conditions": {
+        "states": ["issued"],
+        "permission": "deliver",
+        "who": "People who deliver reports",
+        "other": "Laboratory > Results > Reports to Deliver lists issued reports whose delivery was started, with method, recipient, pickup appointment and who claimed the posting task."
+      },
+      "roles": ["sample-delivery-staff"],
+      "result": "The reports waiting to be handed over or posted are listed, each with Record Delivery when it is theirs to record.",
+      "source": ["sol_laboratory/views/testing/test_report_views.xml", "sol_laboratory/views/system/menus.xml"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_report.record_delivery",
+      "phrasings": {
+        "en": ["record that the customer collected the report", "I posted the report", "mark the report as delivered", "who received the report"],
+        "vi": ["ghi nhận giao phiếu", "ghi nhan giao phieu", "khách đã nhận phiếu", "khach da nhan phieu", "đã gửi bưu điện phiếu kết quả", "da gui buu dien phieu ket qua"]
+      },
+      "target": {"kind": "button", "name": "action_open_delivery"},
+      "conditions": {
+        "states": ["issued"],
+        "permission": "deliver",
+        "who": "People who deliver reports; a postal delivery only by the staff member who claimed its posting task",
+        "other": "Record Delivery shows once the delivery is started; the dialog needs who received it and when, not in the future or before the report was issued. An e-mail delivery is recorded when it is started."
+      },
+      "roles": ["sample-delivery-staff"],
+      "result": "The report and its test request are Sent to Customer, the report leaves the waiting list and the posting task is done.",
+      "source": [
+        "sol_laboratory/views/testing/test_report_views.xml",
+        "sol_laboratory/views/testing/test_report_deliver_views.xml",
+        "sol_laboratory/models/testing/test_report_delivery.py:action_open_delivery",
+        "sol_laboratory/models/testing/test_report_delivery.py:_record_delivery",
+        "sol_laboratory/models/testing/test_report_sending.py:_check_deliverable"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_report.revoke_delivery",
+      "phrasings": {
+        "en": ["undo the delivery I recorded", "I recorded the delivery by mistake", "revoke the delivery"],
+        "vi": ["hủy ghi nhận giao phiếu", "huy ghi nhan giao phieu", "ghi nhận giao phiếu nhầm", "ghi nhan giao phieu nham"]
+      },
+      "target": {"kind": "button", "name": "action_revoke_delivery"},
+      "conditions": {
+        "states": ["delivered"],
+        "permission": "read",
+        "who": "Only the person who recorded the delivery",
+        "other": "Not for an e-mailed report and not once a change request was raised on the report; it asks for confirmation."
+      },
+      "roles": ["sample-delivery-staff"],
+      "result": "The report is Issued again and waits for delivery, its request is Reported again and a postal delivery goes back to the staff member who claimed it.",
+      "source": [
+        "sol_laboratory/views/testing/test_report_views.xml",
+        "sol_laboratory/models/testing/test_report_delivery.py:action_revoke_delivery",
+        "sol_laboratory/models/testing/test_report_delivery.py:_delivery_revoke_refusal"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_report.see_delivery_status",
+      "phrasings": {
+        "en": ["has the report been sent", "where is the delivery of the report", "how long has the report waited"],
+        "vi": ["phiếu đã gửi khách chưa", "phieu da gui khach chua", "tình trạng giao phiếu", "tinh trang giao phieu"]
+      },
+      "target": {"kind": "field", "name": "delivery_stage"},
+      "conditions": {
+        "states": ["issued", "delivered"],
+        "permission": "read",
+        "who": "Anyone who reads the report",
+        "other": "The Delivery group also shows days waiting, method, recipient, pickup appointment, who started it, who claimed the posting and who delivered it to whom."
+      },
+      "roles": ["sales", "sample-delivery-staff", "lab-head"],
+      "result": "The stage reads Not Started, Waiting for Pickup, Posting or Sent.",
+      "source": ["sol_laboratory/views/testing/test_report_views.xml", "sol_laboratory/models/testing/test_report_sending.py:_compute_delivery_stage"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_report.request_change",
+      "phrasings": {
+        "en": ["correct an issued report", "raise a change request on the report", "the customer wants the report changed"],
+        "vi": ["sửa phiếu kết quả đã phát hành", "sua phieu ket qua da phat hanh", "yêu cầu thay đổi phiếu kết quả", "yeu cau thay doi phieu ket qua", "khách muốn sửa phiếu", "khach muon sua phieu"]
+      },
+      "target": {"kind": "button", "name": "%(action_medilab_change_request_raise)d"},
+      "conditions": {
+        "states": ["issued", "delivered"],
+        "permission": "deliver",
+        "who": "People who deliver reports",
+        "other": "Only while no replacement of the report is open and it has no other open change request; the dialog asks what to change and why."
+      },
+      "roles": ["sample-delivery-staff", "sales"],
+      "result": "A change request opens for the lab head; once approved a replacement draft is signed and issued, and only then the old report is marked replaced.",
+      "source": [
+        "sol_laboratory/views/testing/test_report_views.xml",
+        "sol_laboratory/models/testing/test_report.py:_change_request_open",
+        "sol_laboratory/models/testing/change_request.py:_raise"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_report.see_results",
+      "phrasings": {
+        "en": ["which results does the report print", "see the results of the report", "check the values before signing"],
+        "vi": ["phiếu in những kết quả nào", "phieu in nhung ket qua nao", "xem kết quả trên phiếu", "xem ket qua tren phieu"]
+      },
+      "target": {"kind": "tab", "name": "results"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "People who read test results",
+        "other": ""
+      },
+      "roles": ["lab-head", "head-of-department"],
+      "result": "The Results tab lists each reported result with its sample, parameter, value, unit, conclusion and status.",
+      "source": ["sol_laboratory/views/testing/test_report_views.xml"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_report.see_prepared_pdfs",
+      "phrasings": {
+        "en": ["see the earlier prepared PDFs", "why was the PDF prepared again", "list the PDFs of the report"],
+        "vi": ["xem các bản PDF đã chuẩn bị", "xem cac ban PDF da chuan bi", "vì sao PDF được tạo lại", "vi sao PDF duoc tao lai"]
+      },
+      "target": {"kind": "tab", "name": "candidates"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "People who read prepared report PDFs",
+        "other": "Each row opens its PDF and says why an obsolete one was invalidated."
+      },
+      "roles": ["lab-head"],
+      "result": "The Prepared PDFs tab lists every PDF prepared for review, with its number, template version, when, by whom and its status.",
+      "source": ["sol_laboratory/views/testing/test_report_views.xml"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_report.see_generated_drafts",
+      "phrasings": {
+        "en": ["see the generated drafts of the report", "which template version was the draft made from", "list the DOCX drafts of the report"],
+        "vi": ["xem các bản nháp đã tạo", "xem cac ban nhap da tao", "bản nháp dùng phiên bản mẫu nào", "ban nhap dung phien ban mau nao"]
+      },
+      "target": {"kind": "tab", "name": "drafts"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "People who read report drafts",
+        "other": "Shown only once a DOCX draft was generated, with ONLYOFFICE; nobody edits a draft."
+      },
+      "roles": ["lab-head"],
+      "result": "The Generated Drafts tab lists each generation with its template version, when and by whom.",
+      "source": ["sol_laboratory/views/testing/test_report_views.xml", "sol_laboratory/models/testing/test_report_draft.py"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "test_report.return_sample",
+      "phrasings": {
+        "en": ["return the sample when the customer collects the report", "give back untested sample material", "record the sample return from the report"],
+        "vi": ["trả mẫu khi khách nhận phiếu", "tra mau khi khach nhan phieu", "trả lại phần mẫu chưa thử", "tra lai phan mau chua thu"]
+      },
+      "target": {"kind": "line", "field": "sample_ids", "name": "action_open_return"},
+      "conditions": {
+        "states": ["issued", "delivered"],
+        "permission": "create",
+        "who": "People who record sample returns",
+        "other": "The Samples tab shows Return on a sample that has material to return."
+      },
+      "roles": ["sample-delivery-staff"],
+      "result": "The return of the sample opens to record what was handed back and to whom.",
+      "source": ["sol_laboratory/views/testing/test_report_views.xml", "sol_laboratory/models/sample_collection/sample_returns.py:action_open_return"],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}

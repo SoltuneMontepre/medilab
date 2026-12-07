@@ -1,0 +1,512 @@
+{
+  "document_type": "handover_record",
+  "model": "medilab.handover.record",
+  "module": "sol_laboratory",
+  "screen": null,
+  "entries": [
+    {
+      "id": "handover_record.find",
+      "phrasings": {
+        "en": [
+          "find a handover record",
+          "list of handover records",
+          "which records are not signed yet"
+        ],
+        "vi": [
+          "tìm biên bản giao nhận mẫu",
+          "tim bien ban giao nhan mau",
+          "biên bản nào chưa ký",
+          "bien ban nao chua ky"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who may read handover records",
+        "other": "Filters Draft and Signed; search by code, test request or who handed over."
+      },
+      "roles": [
+        "sample-delivery-staff",
+        "sales"
+      ],
+      "result": "The Handover Records list (Laboratory · Samples · Handover Records) shows each record's request, time, people and status.",
+      "source": [
+        "sol_laboratory/views/sample_collection/handover_record_views.xml:view_medilab_handover_record_search",
+        "sol_laboratory/views/system/menus.xml:menu_handover_record"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "handover_record.create",
+      "phrasings": {
+        "en": [
+          "create a handover record",
+          "new handover record for a request",
+          "start a handover record by hand"
+        ],
+        "vi": [
+          "tạo biên bản giao nhận mẫu",
+          "tao bien ban giao nhan mau",
+          "lập biên bản giao nhận mới",
+          "lap bien ban giao nhan moi"
+        ]
+      },
+      "target": {
+        "kind": "create"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "create",
+        "who": "Sample delivery staff who may create and edit handover records",
+        "other": "Starting a collection creates the trip's record; one started by hand takes its author as the staff who took the samples."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "A draft record is created; choosing the request lists its samples still to be handed over.",
+      "source": [
+        "sol_laboratory/views/sample_collection/handover_record_views.xml",
+        "sol_laboratory/models/sample_collection/handover_record.py:_onchange_request_id",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md#1-collecting-samples-us-sd01-to-us-sd05-us-sd16-to-us-sd18"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "handover_record.choose_request",
+      "phrasings": {
+        "en": [
+          "choose the test request of the record",
+          "which request are these samples for",
+          "link the record to a request"
+        ],
+        "vi": [
+          "chọn yêu cầu thử nghiệm cho biên bản",
+          "chon yeu cau thu nghiem cho bien ban",
+          "biên bản của yêu cầu nào",
+          "bien ban cua yeu cau nao"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "request_id"
+      },
+      "conditions": {
+        "states": [
+          "draft"
+        ],
+        "permission": "edit",
+        "who": "Sample delivery staff who may create and edit handover records",
+        "other": ""
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The record lists the request's samples still to be handed over, unless another draft already lists them.",
+      "source": [
+        "sol_laboratory/views/sample_collection/handover_record_views.xml",
+        "sol_laboratory/models/sample_collection/handover_record.py:_onchange_request_id",
+        "sol_laboratory/models/sample_collection/handover_record.py:_compute_other_draft_notice"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "handover_record.record_sample",
+      "phrasings": {
+        "en": [
+          "record what the customer handed over",
+          "enter the number of bottles handed over",
+          "record the condition of a collected sample",
+          "choose the packaging of a sample"
+        ],
+        "vi": [
+          "ghi số mẫu khách giao",
+          "ghi so mau khach giao",
+          "ghi tình trạng mẫu khi giao",
+          "ghi tinh trang mau khi giao",
+          "chọn bao bì của mẫu",
+          "chon bao bi cua mau"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "sample_ids",
+        "name": "actual_count"
+      },
+      "conditions": {
+        "states": [
+          "draft"
+        ],
+        "permission": "edit",
+        "who": "Sample delivery staff who may create and edit handover records",
+        "other": "Each line holds Physical State, Actual count, Packaging, Condition and Condition Note; once a condition is set the others are required. Extra and missing samples are worked out."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The line records what was actually handed over, which the customer confirms by signing.",
+      "source": [
+        "sol_laboratory/views/sample_collection/handover_record_views.xml",
+        "sol_laboratory/models/sample_collection/handover_record_sample.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "handover_record.remove_sample",
+      "phrasings": {
+        "en": [
+          "remove a sample from the draft record",
+          "a sample was not handed over",
+          "take a line off the record"
+        ],
+        "vi": [
+          "xóa mẫu khỏi biên bản nháp",
+          "xoa mau khoi bien ban nhap",
+          "mẫu không được giao",
+          "mau khong duoc giao"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "sample_ids",
+        "name": "sample_id"
+      },
+      "conditions": {
+        "states": [
+          "draft"
+        ],
+        "permission": "edit",
+        "who": "Sample delivery staff who may create and edit handover records",
+        "other": "A sample left without a condition is not on the signed record and is expected again."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The sample leaves the draft record and waits for another collection.",
+      "source": [
+        "sol_laboratory/views/sample_collection/handover_record_views.xml",
+        "sol_laboratory/models/sample_collection/handover_record_sample.py",
+        "sol_laboratory/models/sample_collection/handover_record.py:_sign"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "handover_record.set_handed_over_by",
+      "phrasings": {
+        "en": [
+          "who handed the samples over",
+          "enter the customer's person who signs",
+          "change when the samples were handed over"
+        ],
+        "vi": [
+          "người giao mẫu",
+          "nguoi giao mau",
+          "thời điểm giao mẫu",
+          "thoi diem giao mau"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "handed_over_by_name"
+      },
+      "conditions": {
+        "states": [
+          "draft"
+        ],
+        "permission": "edit",
+        "who": "Sample delivery staff who may create and edit handover records",
+        "other": "The time is in Handed Over At (handed_over_at); the staff who took the samples is Received By (received_by_id)."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The record names the customer's person and the time printed on its PDF.",
+      "source": [
+        "sol_laboratory/views/sample_collection/handover_record_views.xml",
+        "sol_laboratory/models/sample_collection/handover_record.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "handover_record.have_customer_sign",
+      "phrasings": {
+        "en": [
+          "have the customer sign the handover record",
+          "where does the customer sign",
+          "get the customer's signature",
+          "sign the handover record"
+        ],
+        "vi": [
+          "cho khách hàng ký biên bản",
+          "cho khach hang ky bien ban",
+          "khách ký biên bản giao nhận ở đâu",
+          "khach ky bien ban giao nhan o dau",
+          "ký biên bản giao nhận mẫu",
+          "ky bien ban giao nhan mau"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_open_customer_signing"
+      },
+      "conditions": {
+        "states": [
+          "draft"
+        ],
+        "permission": "edit",
+        "who": "The sample delivery staff member who took the samples, with a signature image and a signing authenticator",
+        "other": "The request must be confirmed and at least one sample recorded with its packaging; staff first enter an authenticator code, then the customer reads the PDF to its end and signs in the box and presses Sign."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The record is signed with both signatures, the device or browser and time, its PDF is stored and emailed to the customer, and the samples recorded unusable or insufficient are settled.",
+      "source": [
+        "sol_laboratory/views/sample_collection/handover_record_views.xml",
+        "sol_laboratory/models/sample_collection/handover_record_preview.py:action_open_customer_signing",
+        "sol_laboratory/models/sample_collection/handover_record_signing.py:action_confirm",
+        "sol_laboratory/models/sample_collection/handover_record.py:_sign",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md#1-collecting-samples-us-sd01-to-us-sd05-us-sd16-to-us-sd18"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "handover_record.correct",
+      "phrasings": {
+        "en": [
+          "correct a signed handover record",
+          "the signed record is wrong",
+          "fix a mistake on the handover record"
+        ],
+        "vi": [
+          "sửa biên bản đã ký",
+          "sua bien ban da ky",
+          "biên bản đã ký bị sai",
+          "bien ban da ky bi sai"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_correct"
+      },
+      "conditions": {
+        "states": [
+          "signed"
+        ],
+        "permission": "create",
+        "who": "The staff member who took the samples, while the trip's samples are still on their started collection",
+        "other": "A record already corrected by a signed record is corrected through that one."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "A draft correction opens, filled with what the record holds; once the customer signs it, it replaces the old record, which is kept.",
+      "source": [
+        "sol_laboratory/views/sample_collection/handover_record_views.xml",
+        "sol_laboratory/models/sample_collection/handover_record_correction.py:action_correct",
+        "sol_laboratory/models/sample_collection/handover_record_correction.py:_correction_refusal",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md#1-collecting-samples-us-sd01-to-us-sd05-us-sd16-to-us-sd18"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "handover_record.download_pdf",
+      "phrasings": {
+        "en": [
+          "download the signed handover record",
+          "get the PDF of the record",
+          "send the signed record again"
+        ],
+        "vi": [
+          "tải PDF biên bản giao nhận",
+          "tai PDF bien ban giao nhan",
+          "lấy bản PDF đã ký",
+          "lay ban PDF da ky"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_download"
+      },
+      "conditions": {
+        "states": [
+          "signed"
+        ],
+        "permission": "read",
+        "who": "Anyone who may read the record",
+        "other": ""
+      },
+      "roles": [
+        "sample-delivery-staff",
+        "sales"
+      ],
+      "result": "The signed PDF downloads.",
+      "source": [
+        "sol_laboratory/views/sample_collection/handover_record_views.xml",
+        "sol_laboratory/models/sample_collection/handover_record.py:action_download"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "handover_record.print",
+      "phrasings": {
+        "en": [
+          "print the handover record",
+          "print the record as a PDF",
+          "get a paper copy of the handover record"
+        ],
+        "vi": [
+          "in biên bản giao nhận mẫu",
+          "in bien ban giao nhan mau",
+          "in biên bản",
+          "in bien ban"
+        ]
+      },
+      "target": {
+        "kind": "action_menu",
+        "name": "sol_laboratory.action_report_handover_record"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who may read the record",
+        "other": ""
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The handover record prints from its template.",
+      "source": [
+        "sol_laboratory/views/sample_collection/handover_record_report.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "handover_record.see_signatures",
+      "phrasings": {
+        "en": [
+          "see the customer's signature",
+          "when was the record signed",
+          "was the record emailed to the customer"
+        ],
+        "vi": [
+          "xem chữ ký khách hàng",
+          "xem chu ky khach hang",
+          "biên bản ký lúc nào",
+          "bien ban ky luc nao",
+          "biên bản đã gửi email chưa",
+          "bien ban da gui email chua"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "signature_image"
+      },
+      "conditions": {
+        "states": [
+          "signed"
+        ],
+        "permission": "read",
+        "who": "Anyone who may read the record",
+        "other": "The form also shows Signed At, the phone or browser, Sent At and the staff signature."
+      },
+      "roles": [
+        "sample-delivery-staff",
+        "sales"
+      ],
+      "result": "The form shows both signatures, when and where it was signed and when its PDF was emailed.",
+      "source": [
+        "sol_laboratory/views/sample_collection/handover_record_views.xml",
+        "sol_laboratory/models/sample_collection/handover_record.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "handover_record.open_from_collection",
+      "phrasings": {
+        "en": [
+          "open the handover record of my collection",
+          "where is the record of this trip",
+          "handover record from the test request"
+        ],
+        "vi": [
+          "mở biên bản của chuyến lấy mẫu",
+          "mo bien ban cua chuyen lay mau",
+          "biên bản giao nhận từ yêu cầu",
+          "bien ban giao nhan tu yeu cau"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_laboratory.action_medilab_test_request",
+        "name": "action_open_trip_record"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The sample delivery staff member who claimed and started the collection",
+        "other": "The Handover Record button sits on the test request the collection task opens."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The trip's handover record opens, as a draft or once signed.",
+      "source": [
+        "sol_laboratory/views/sample_collection/test_request_views.xml",
+        "sol_laboratory/models/sample_collection/test_request_collection.py:action_open_trip_record"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "handover_record.see_history",
+      "phrasings": {
+        "en": [
+          "who changed the handover record",
+          "history of the handover record",
+          "audit log of the record"
+        ],
+        "vi": [
+          "ai đã sửa biên bản giao nhận",
+          "ai da sua bien ban giao nhan",
+          "nhật ký hoạt động của biên bản",
+          "nhat ky hoat dong cua bien ban"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_laboratory.action_medilab_audit_entry"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "People who may read audit entries",
+        "other": "The record's form shows no audit log; search the Audit Trail for its code."
+      },
+      "roles": [
+        "administrator",
+        "lab-head"
+      ],
+      "result": "The audit entries of the record and its sample lines list who changed what and when.",
+      "source": [
+        "sol_laboratory/models/sample_collection/handover_record.py",
+        "sol_laboratory/views/system/audit_entry_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}

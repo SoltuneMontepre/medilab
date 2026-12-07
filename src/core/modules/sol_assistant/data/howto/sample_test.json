@@ -1,0 +1,927 @@
+{
+  "document_type": "sample_test",
+  "model": "medilab.sample.test",
+  "module": "sol_laboratory",
+  "screen": null,
+  "entries": [
+    {
+      "id": "sample_test.find",
+      "phrasings": {
+        "en": [
+          "my sample tests",
+          "find a sample test",
+          "which tests can I claim",
+          "list of tests by due date"
+        ],
+        "vi": [
+          "chỉ tiêu của tôi",
+          "chi tieu cua toi",
+          "tìm chỉ tiêu của mẫu",
+          "tim chi tieu cua mau",
+          "chỉ tiêu nào chờ nhận việc",
+          "chi tieu nao cho nhan viec"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who may read sample tests",
+        "other": "Opens with the filters Mine, To Claim and Open, soonest due date first; filter Result Entered, Approved or Cancelled, group by status or parameter."
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The Sample Tests list (Laboratory · Samples · Sample Tests) shows each test's lab code, parameter, way, storage place, due date and status.",
+      "source": [
+        "sol_laboratory/views/testing/sample_test_views.xml:view_medilab_sample_test_search",
+        "sol_laboratory/views/testing/sample_test_views.xml:action_medilab_sample_test"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample_test.see_due_calendar",
+      "phrasings": {
+        "en": [
+          "calendar of test due dates",
+          "which tests are due this week",
+          "show my tests on a calendar"
+        ],
+        "vi": [
+          "lịch hạn hoàn thành chỉ tiêu",
+          "lich han hoan thanh chi tieu",
+          "chỉ tiêu nào đến hạn tuần này",
+          "chi tieu nao den han tuan nay"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_laboratory.action_medilab_sample_test",
+        "name": "calendar"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who may read sample tests",
+        "other": ""
+      },
+      "roles": [
+        "tester",
+        "head-of-department"
+      ],
+      "result": "The calendar view places each sample test on its due date by week.",
+      "source": [
+        "sol_laboratory/views/testing/sample_test_views.xml:view_medilab_sample_test_calendar"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample_test.claim",
+      "phrasings": {
+        "en": [
+          "claim a test",
+          "take a test from the queue",
+          "I will do this test"
+        ],
+        "vi": [
+          "nhận việc chỉ tiêu",
+          "nhan viec chi tieu",
+          "nhận nhiệm vụ thử nghiệm",
+          "nhan nhiem vu thu nghiem"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_laboratory.action_medilab_sample_test",
+        "name": "action_claim_testing_task"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "A person of the testing department authorized for the parameter, while its task waits in the queue",
+        "other": "Claim shows on the test's row in the list and on its sample's Tests tab."
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The testing task is assigned to the person and the test becomes Assigned.",
+      "source": [
+        "sol_laboratory/views/testing/sample_test_views.xml",
+        "sol_laboratory/models/testing/sample_test_claim.py:action_claim_testing_task"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample_test.enter_result",
+      "phrasings": {
+        "en": [
+          "enter the result",
+          "record the measurement",
+          "type the result of this test"
+        ],
+        "vi": [
+          "nhập kết quả",
+          "nhap ket qua",
+          "ghi kết quả đo",
+          "ghi ket qua do"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_enter_result"
+      },
+      "conditions": {
+        "states": [
+          "waiting",
+          "assigned",
+          "testing",
+          "outsourced"
+        ],
+        "permission": "create",
+        "who": "The test's tester, or the person entering a subcontractor's result, who may create results",
+        "other": ""
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "A new result form opens for the test.",
+      "source": [
+        "sol_laboratory/views/testing/sample_test_views.xml",
+        "sol_laboratory/models/testing/sample_test.py:action_enter_result"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample_test.mark_urgent",
+      "phrasings": {
+        "en": [
+          "mark the test urgent",
+          "this sample must come first",
+          "make the test urgent with a reason"
+        ],
+        "vi": [
+          "đánh dấu khẩn",
+          "danh dau khan",
+          "đánh dấu chỉ tiêu khẩn",
+          "danh dau chi tieu khan"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "%(action_medilab_sample_test_urgent_mark)d"
+      },
+      "conditions": {
+        "states": [
+          "waiting",
+          "assigned",
+          "testing"
+        ],
+        "permission": "",
+        "who": "The test's tester, the head of its department or the Lab Head",
+        "other": "Needs a reason."
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The test becomes urgent, the plan places it before tests of lower priority, and the reason and who marked it show on the test.",
+      "source": [
+        "sol_laboratory/views/testing/sample_test_views.xml",
+        "sol_laboratory/views/testing/sample_test_urgent_mark_views.xml",
+        "sol_laboratory/models/testing/sample_test_urgent_mark.py:action_mark",
+        "sol_laboratory/models/testing/sample_test_priority.py:_mark_urgent",
+        "docs/functional/laboratory_module/features/tester.md"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample_test.unmark_urgent",
+      "phrasings": {
+        "en": [
+          "remove the urgent mark",
+          "the test is no longer urgent",
+          "unmark urgent"
+        ],
+        "vi": [
+          "bỏ đánh dấu khẩn",
+          "bo danh dau khan",
+          "chỉ tiêu không còn khẩn",
+          "chi tieu khong con khan"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_unmark_urgent"
+      },
+      "conditions": {
+        "states": [
+          "waiting",
+          "assigned",
+          "testing"
+        ],
+        "permission": "",
+        "who": "The test's tester, the head of its department or the Lab Head",
+        "other": ""
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The urgent mark and its reason are removed and the plan uses the test's normal priority.",
+      "source": [
+        "sol_laboratory/views/testing/sample_test_views.xml",
+        "sol_laboratory/models/testing/sample_test_priority.py:action_unmark_urgent"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample_test.change_due_date",
+      "phrasings": {
+        "en": [
+          "change the due date of the test",
+          "move the internal due date",
+          "give the test more time",
+          "keep a due date at risk"
+        ],
+        "vi": [
+          "đổi hạn hoàn thành",
+          "doi han hoan thanh",
+          "đổi hạn nội bộ của chỉ tiêu",
+          "doi han noi bo cua chi tieu",
+          "lùi hạn chỉ tiêu",
+          "lui han chi tieu"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "%(action_medilab_sample_test_due_date_change)d"
+      },
+      "conditions": {
+        "states": [
+          "waiting",
+          "assigned",
+          "testing",
+          "outsourced"
+        ],
+        "permission": "",
+        "who": "The Lab Head or the head of the department testing the test",
+        "other": "Needs a reason; the dialog checks the date and, when the laboratory cannot meet it, offers Keep at Risk instead of Change Due Date."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The test keeps the new due date and its reason even when the expected return date changes; a date kept at risk flags the test at risk.",
+      "source": [
+        "sol_laboratory/views/testing/sample_test_views.xml",
+        "sol_laboratory/views/testing/sample_test_due_date_change_views.xml",
+        "sol_laboratory/models/testing/sample_test_due_date_change.py:action_change",
+        "sol_laboratory/models/testing/sample_test_due_date_change.py:action_keep_at_risk",
+        "sol_laboratory/models/testing/sample_test_due_date.py:_change_due_date",
+        "docs/functional/laboratory_module/features/head-of-department.md"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample_test.use_automatic_due_date",
+      "phrasings": {
+        "en": [
+          "go back to the automatic due date",
+          "undo my due date change",
+          "reset the due date"
+        ],
+        "vi": [
+          "dùng hạn hoàn thành tự động",
+          "dung han hoan thanh tu dong",
+          "bỏ hạn đã đổi tay",
+          "bo han da doi tay"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "%(action_medilab_sample_test_due_date_change)d"
+      },
+      "conditions": {
+        "states": [
+          "waiting",
+          "assigned",
+          "testing",
+          "outsourced"
+        ],
+        "permission": "",
+        "who": "The Lab Head or the head of the department testing the test",
+        "other": "The button Use Automatic Due Date shows only on a due date changed by hand."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The due date is worked out again from the request's expected return date and safety margin.",
+      "source": [
+        "sol_laboratory/views/testing/sample_test_views.xml",
+        "sol_laboratory/views/testing/sample_test_due_date_change_views.xml",
+        "sol_laboratory/models/testing/sample_test_due_date_change.py:action_use_automatic",
+        "sol_laboratory/models/testing/sample_test_due_date.py:action_clear_due_date"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample_test.cancel",
+      "phrasings": {
+        "en": [
+          "cancel the test",
+          "this parameter cannot be tested",
+          "cancel a sample test with a reason"
+        ],
+        "vi": [
+          "hủy chỉ tiêu",
+          "huy chi tieu",
+          "hủy chỉ tiêu của mẫu",
+          "huy chi tieu cua mau",
+          "chỉ tiêu không thử được",
+          "chi tieu khong thu duoc"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "%(action_medilab_sample_test_cancel)d"
+      },
+      "conditions": {
+        "states": [
+          "waiting",
+          "assigned",
+          "testing"
+        ],
+        "permission": "edit",
+        "who": "The Lab Head or a person of the department testing it who may edit sample tests",
+        "other": "Needs a reason; a test with an entered or approved result, or an outsourced one, cannot be cancelled here."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The test is Cancelled with reason, who and when, its testing task and not-started bookings end, and the report leaves it out.",
+      "source": [
+        "sol_laboratory/views/testing/sample_test_views.xml",
+        "sol_laboratory/views/testing/sample_test_cancel_views.xml",
+        "sol_laboratory/models/testing/sample_test_cancel.py:action_cancel",
+        "sol_laboratory/models/testing/sample_test.py:action_cancel",
+        "docs/functional/laboratory_module/overview.md"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample_test.outsource",
+      "phrasings": {
+        "en": [
+          "outsource the test",
+          "send the test to a subcontractor",
+          "accept the outsourcing suggestion",
+          "outsource straight away with a reason"
+        ],
+        "vi": [
+          "gửi thầu phụ",
+          "gui thau phu",
+          "gửi chỉ tiêu cho thầu phụ",
+          "gui chi tieu cho thau phu",
+          "chấp nhận đề xuất gửi thầu phụ",
+          "chap nhan de xuat gui thau phu"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "%(action_medilab_sample_test_outsource)d"
+      },
+      "conditions": {
+        "states": [
+          "waiting",
+          "assigned"
+        ],
+        "permission": "create",
+        "who": "A person who may create dispatches; without a suggestion, only the department testing the test",
+        "other": "Needs a subcontracted way of testing with the test's method; outsourcing without a suggestion needs a reason."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The test becomes Outsourced, leaves the machine queue and joins the subcontractor's draft dispatch, which opens.",
+      "source": [
+        "sol_laboratory/views/testing/sample_test_views.xml",
+        "sol_laboratory/views/testing/sample_test_outsource_views.xml",
+        "sol_laboratory/models/testing/sample_test_outsource.py:action_outsource",
+        "sol_laboratory/models/testing/sample_test.py:_accept_outsourcing",
+        "docs/functional/laboratory_module/features/head-of-department.md#3-outsourcing-us-hd10-us-hd11-us-hd13"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample_test.move_subcontractor",
+      "phrasings": {
+        "en": [
+          "move the test to another subcontractor",
+          "the dispatch failed, choose another subcontractor",
+          "outsource again"
+        ],
+        "vi": [
+          "chuyển sang thầu phụ khác",
+          "chuyen sang thau phu khac",
+          "đổi thầu phụ cho chỉ tiêu",
+          "doi thau phu cho chi tieu"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "%(action_medilab_sample_test_outsource)d"
+      },
+      "conditions": {
+        "states": [
+          "outsourced"
+        ],
+        "permission": "create",
+        "who": "A person who may create dispatches",
+        "other": "Labelled Move to Another Subcontractor; shown only when no dispatch that is not cancelled holds the test."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The test joins the draft dispatch of the subcontractor of the chosen way.",
+      "source": [
+        "sol_laboratory/views/testing/sample_test_views.xml",
+        "sol_laboratory/views/testing/sample_test_outsource_views.xml",
+        "sol_laboratory/models/testing/sample_test_outsource.py:action_outsource"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample_test.see_outsourcing_suggestions",
+      "phrasings": {
+        "en": [
+          "which tests should be outsourced",
+          "outsourcing suggestions",
+          "tests no machine can finish in time"
+        ],
+        "vi": [
+          "đề xuất gửi thầu phụ",
+          "de xuat gui thau phu",
+          "chỉ tiêu nào nên gửi thầu phụ",
+          "chi tieu nao nen gui thau phu"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_laboratory.action_medilab_sample_test_outsourcing"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "People who may read machine bookings, such as heads of department and the Lab Head",
+        "other": "Under Laboratory · Schedule · Outsourcing Suggestions; each row offers Outsource."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The list shows the waiting or assigned tests the scheduler suggests outsourcing, with their subcontracted ways.",
+      "source": [
+        "sol_laboratory/views/testing/sample_test_views.xml:action_medilab_sample_test_outsourcing"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample_test.approve_booking",
+      "phrasings": {
+        "en": [
+          "approve the proposed booking",
+          "reserve the proposed slot",
+          "approve the machine slot for this test"
+        ],
+        "vi": [
+          "phê duyệt lịch đặt",
+          "phe duyet lich dat",
+          "duyệt lịch đặt máy của chỉ tiêu",
+          "duyet lich dat may cua chi tieu"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_approve_booking"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A person who may edit machine bookings of the department, such as its head or the Lab Head",
+        "other": "Shown when the plan proposes a slot; the test's task must be assigned to a person."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The proposed booking is reserved; a slot taken meanwhile is replaced by a new proposal to check.",
+      "source": [
+        "sol_laboratory/views/testing/sample_test_views.xml",
+        "sol_laboratory/models/testing/sample_test.py:action_approve_booking"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample_test.start_booking",
+      "phrasings": {
+        "en": [
+          "start the booking of the test",
+          "start the measurement",
+          "mark the booking done"
+        ],
+        "vi": [
+          "bắt đầu lịch đặt máy",
+          "bat dau lich dat may",
+          "hoàn thành lịch đặt máy",
+          "hoan thanh lich dat may"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "booking_ids",
+        "name": "action_start"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The booking's tester",
+        "other": "Start shows on a scheduled booking, Done (action_done) on one in progress."
+      },
+      "roles": [
+        "tester"
+      ],
+      "result": "The booking starts, which starts the test, or ends when marked done.",
+      "source": [
+        "sol_laboratory/views/testing/sample_test_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample_test.cancel_booking",
+      "phrasings": {
+        "en": [
+          "cancel the booking of the test",
+          "release the machine slot",
+          "free the machine for this test"
+        ],
+        "vi": [
+          "hủy lịch đặt máy",
+          "huy lich dat may",
+          "bỏ lịch đặt máy của chỉ tiêu",
+          "bo lich dat may cua chi tieu"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "booking_ids",
+        "name": "action_cancel"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The booking's tester, the head of its department or the Lab Head",
+        "other": "Only a scheduled booking; it asks for confirmation."
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The booking is cancelled and the test goes back to the plan to be booked again, without being cancelled.",
+      "source": [
+        "sol_laboratory/views/testing/sample_test_views.xml",
+        "docs/functional/laboratory_module/features/tester.md"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample_test.change_way_of_testing",
+      "phrasings": {
+        "en": [
+          "change the way of testing",
+          "use another method for this test",
+          "change the testing method of the test"
+        ],
+        "vi": [
+          "đổi cách thử",
+          "doi cach thu",
+          "đổi phương pháp thử của chỉ tiêu",
+          "doi phuong phap thu cua chi tieu"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "parameter_method_id"
+      },
+      "conditions": {
+        "states": [
+          "waiting",
+          "assigned"
+        ],
+        "permission": "edit",
+        "who": "The Lab Head",
+        "other": "Only an in-house way of the parameter that applies to the sample type, of the department of the test's testing task."
+      },
+      "roles": [
+        "lab-head"
+      ],
+      "result": "The test takes the new way and its not-started bookings go back to the plan; the method the customer accepted still holds.",
+      "source": [
+        "sol_laboratory/views/testing/sample_test_views.xml",
+        "sol_laboratory/models/testing/sample_test_lab_head.py:write",
+        "sol_laboratory/models/testing/sample_test_lab_head.py:_check_way_keeps_department",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample_test.change_quantity",
+      "phrasings": {
+        "en": [
+          "change the number of repetitions",
+          "test this parameter twice",
+          "change the quantity of the test"
+        ],
+        "vi": [
+          "đổi số lần thử",
+          "doi so lan thu",
+          "thử chỉ tiêu hai lần",
+          "thu chi tieu hai lan"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "quantity"
+      },
+      "conditions": {
+        "states": [
+          "waiting",
+          "assigned"
+        ],
+        "permission": "edit",
+        "who": "The Lab Head",
+        "other": "Not when the sample's tests were agreed on the order."
+      },
+      "roles": [
+        "lab-head"
+      ],
+      "result": "The test is run the new number of times.",
+      "source": [
+        "sol_laboratory/views/testing/sample_test_views.xml",
+        "sol_laboratory/models/testing/sample_test_lab_head.py",
+        "docs/functional/laboratory_module/features/lab-head.md"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample_test.see_assignee",
+      "phrasings": {
+        "en": [
+          "who is testing this",
+          "who assigned the test",
+          "why was the test reassigned"
+        ],
+        "vi": [
+          "ai đang thử chỉ tiêu này",
+          "ai dang thu chi tieu nay",
+          "ai giao việc chỉ tiêu",
+          "ai giao viec chi tieu"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "tester_id"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Anyone who may read the test; the reassignment reason only for the department and readers of the task",
+        "other": "The Assignment group shows the tester, who assigned it and the reassignment reason."
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The form shows who does the test, who assigned it and why it was last moved.",
+      "source": [
+        "sol_laboratory/views/testing/sample_test_views.xml",
+        "sol_laboratory/models/testing/sample_test_assignment.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample_test.see_why_at_risk",
+      "phrasings": {
+        "en": [
+          "why is this test at risk",
+          "what keeps the test from finishing in time",
+          "is this test late"
+        ],
+        "vi": [
+          "vì sao chỉ tiêu có nguy cơ trễ hạn",
+          "vi sao chi tieu co nguy co tre han",
+          "điểm nghẽn lịch của chỉ tiêu",
+          "diem nghen lich cua chi tieu"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "schedule_bottleneck"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Anyone who may read the test",
+        "other": "The warning at the top also says when the tester is not free, the due date was changed by hand or falls on a non-working day."
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The form names what keeps the test from finishing by its due date.",
+      "source": [
+        "sol_laboratory/views/testing/sample_test_views.xml",
+        "sol_laboratory/models/testing/sample_test_priority.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample_test.see_results",
+      "phrasings": {
+        "en": [
+          "see the results of the test",
+          "was the result approved",
+          "result history of the test"
+        ],
+        "vi": [
+          "xem kết quả của chỉ tiêu",
+          "xem ket qua cua chi tieu",
+          "kết quả đã duyệt chưa",
+          "ket qua da duyet chua"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "results"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "People who may read test results",
+        "other": ""
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The Results tab lists each result with its value, unit, conclusion, who entered it and its status.",
+      "source": [
+        "sol_laboratory/views/testing/sample_test_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample_test.see_method_steps",
+      "phrasings": {
+        "en": [
+          "what are the steps of this test",
+          "how do I do this test",
+          "where is each step done"
+        ],
+        "vi": [
+          "các bước của phương pháp",
+          "cac buoc cua phuong phap",
+          "làm chỉ tiêu này thế nào",
+          "lam chi tieu nay the nao"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "method_steps"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Anyone who may read the test",
+        "other": ""
+      },
+      "roles": [
+        "tester"
+      ],
+      "result": "The Method Steps tab lists each step with its duration, instruction, location and note.",
+      "source": [
+        "sol_laboratory/views/testing/sample_test_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample_test.see_dispatches",
+      "phrasings": {
+        "en": [
+          "which dispatch holds the test",
+          "when was the test sent to the subcontractor",
+          "dispatches of the test"
+        ],
+        "vi": [
+          "phiếu gửi thầu phụ của chỉ tiêu",
+          "phieu gui thau phu cua chi tieu",
+          "chỉ tiêu gửi thầu phụ lúc nào",
+          "chi tieu gui thau phu luc nao"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "dispatches"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "People who may read dispatches",
+        "other": ""
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The Dispatches tab lists the dispatches with their subcontractor, sent and expected date and status.",
+      "source": [
+        "sol_laboratory/views/testing/sample_test_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "sample_test.see_history",
+      "phrasings": {
+        "en": [
+          "who changed this test",
+          "history of the sample test",
+          "audit log of the test"
+        ],
+        "vi": [
+          "ai đã sửa chỉ tiêu này",
+          "ai da sua chi tieu nay",
+          "nhật ký hoạt động của chỉ tiêu",
+          "nhat ky hoat dong cua chi tieu"
+        ]
+      },
+      "target": {
+        "kind": "history"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who may read sample tests",
+        "other": ""
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The Audit Log beside the form lists each change of the test, its bookings and results with who and when.",
+      "source": [
+        "sol_laboratory/views/testing/sample_test_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}

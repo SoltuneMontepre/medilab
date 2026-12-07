@@ -1,0 +1,989 @@
+{
+  "document_type": "person",
+  "model": "medilab.person",
+  "module": "sol_laboratory",
+  "screen": null,
+  "entries": [
+    {
+      "id": "person.create",
+      "phrasings": {
+        "en": [
+          "add a new person",
+          "create an employee in MediLab",
+          "register a new staff member"
+        ],
+        "vi": [
+          "thêm nhân sự mới",
+          "them nhan su moi",
+          "tạo nhân viên mới",
+          "tao nhan vien moi",
+          "đăng ký nhân sự",
+          "dang ky nhan su"
+        ]
+      },
+      "target": {
+        "kind": "create"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "create",
+        "who": "The administrator, or a person given the permission to create people",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "New on Employees · People opens an empty person; saving creates their Odoo employee with the name, department, team and work contact, and a user when a login is filled.",
+      "source": [
+        "sol_laboratory/views/system/person_views.xml",
+        "sol_laboratory/views/system/menus.xml",
+        "sol_laboratory/models/system/person.py:create"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "person.find",
+      "phrasings": {
+        "en": [
+          "find a person",
+          "list the people of a department",
+          "who works in this team"
+        ],
+        "vi": [
+          "tìm nhân sự",
+          "tim nhan su",
+          "danh sách nhân sự của bộ phận",
+          "danh sach nhan su cua bo phan",
+          "ai thuộc tổ này",
+          "ai thuoc to nay"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever reads people",
+        "other": ""
+      },
+      "roles": [
+        "administrator",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Employees · People lists the people with their department, team, work e-mail and phone, searchable by name, e-mail, department and team and grouped by department or team.",
+      "source": [
+        "sol_laboratory/views/system/person_views.xml",
+        "sol_laboratory/views/system/menus.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "person.edit_name",
+      "phrasings": {
+        "en": [
+          "change the person's name",
+          "fix a spelling of the name",
+          "rename an employee"
+        ],
+        "vi": [
+          "đổi tên nhân sự",
+          "doi ten nhan su",
+          "sửa tên nhân viên",
+          "sua ten nhan vien"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "name"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit people",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "The name is saved on the person's employee and shows wherever they are named.",
+      "source": [
+        "sol_laboratory/views/system/person_views.xml",
+        "sol_laboratory/models/system/person.py:write"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "person.change_department",
+      "phrasings": {
+        "en": [
+          "move a person to another department",
+          "change the department of an employee",
+          "set the person's department"
+        ],
+        "vi": [
+          "chuyển nhân sự sang bộ phận khác",
+          "chuyen nhan su sang bo phan khac",
+          "đổi bộ phận của nhân viên",
+          "doi bo phan cua nhan vien",
+          "gán bộ phận cho nhân sự",
+          "gan bo phan cho nhan su"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "department_id"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit people",
+        "other": "Changing the department empties a team that does not belong to the new one."
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "The person belongs to the new department, which decides the records their department-limited permissions show.",
+      "source": [
+        "sol_laboratory/views/system/person_views.xml",
+        "sol_laboratory/models/system/person.py:write",
+        "sol_laboratory/models/system/person.py:_onchange_department_id"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "person.change_team",
+      "phrasings": {
+        "en": [
+          "put a person in a team",
+          "change the team of an employee",
+          "set the person's team"
+        ],
+        "vi": [
+          "xếp nhân sự vào tổ",
+          "xep nhan su vao to",
+          "đổi tổ của nhân viên",
+          "doi to cua nhan vien",
+          "gán tổ cho nhân sự",
+          "gan to cho nhan su"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "team_id"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit people",
+        "other": "Shown once the person has a department; the team must be one of its teams."
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "The person belongs to the team, which decides the records their team-limited permissions show.",
+      "source": [
+        "sol_laboratory/views/system/person_views.xml",
+        "sol_laboratory/models/system/person.py:_check_team"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "person.edit_work_email",
+      "phrasings": {
+        "en": [
+          "change the work email",
+          "update the person's email address",
+          "set the email of an employee"
+        ],
+        "vi": [
+          "đổi email công việc",
+          "doi email cong viec",
+          "cập nhật địa chỉ email của nhân sự",
+          "cap nhat dia chi email cua nhan su"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "work_email"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit people",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "The e-mail is saved on the person's work contact and used for their notifications by e-mail.",
+      "source": [
+        "sol_laboratory/views/system/person_views.xml",
+        "sol_laboratory/models/system/person.py:write"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "person.edit_work_phone",
+      "phrasings": {
+        "en": [
+          "change the work phone",
+          "update the person's phone number",
+          "set the phone of an employee"
+        ],
+        "vi": [
+          "đổi số điện thoại công việc",
+          "doi so dien thoai cong viec",
+          "cập nhật số điện thoại của nhân sự",
+          "cap nhat so dien thoai cua nhan su"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "work_phone"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit people",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "The phone is saved on the person's work contact.",
+      "source": [
+        "sol_laboratory/views/system/person_views.xml",
+        "sol_laboratory/models/system/person.py:write"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "person.give_login",
+      "phrasings": {
+        "en": [
+          "give a person a login",
+          "create a user account for an employee",
+          "let this person sign in",
+          "change the login"
+        ],
+        "vi": [
+          "tạo tài khoản đăng nhập cho nhân sự",
+          "tao tai khoan dang nhap cho nhan su",
+          "cấp tài khoản cho nhân viên",
+          "cap tai khoan cho nhan vien",
+          "đổi tên đăng nhập",
+          "doi ten dang nhap"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "login"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "Only the administrator",
+        "other": "A login that signs in cannot be emptied; archive the person instead."
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "Filling Login on a person without a user creates their Odoo user with the groups of their roles; on a person who signs in it changes the login.",
+      "source": [
+        "sol_laboratory/views/system/person_views.xml",
+        "sol_laboratory/models/system/person.py:_set_login"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "person.set_password",
+      "phrasings": {
+        "en": [
+          "set the person's password",
+          "reset a user's password",
+          "open the user of this person"
+        ],
+        "vi": [
+          "đặt mật khẩu cho nhân sự",
+          "dat mat khau cho nhan su",
+          "đặt lại mật khẩu người dùng",
+          "dat lai mat khau nguoi dung",
+          "mở người dùng của nhân sự",
+          "mo nguoi dung cua nhan su"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_open_user"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Only the administrator",
+        "other": "Shown once the person has a user."
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "The User button opens the person's Odoo user, where the administrator sets the password.",
+      "source": [
+        "sol_laboratory/views/system/person_views.xml",
+        "sol_laboratory/models/system/person.py:action_open_user"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "person.assign_role",
+      "phrasings": {
+        "en": [
+          "give a person a role",
+          "make someone a tester",
+          "assign the head of department role",
+          "remove a role"
+        ],
+        "vi": [
+          "gán vai trò cho nhân sự",
+          "gan vai tro cho nhan su",
+          "phân quyền thử nghiệm viên",
+          "phan quyen thu nghiem vien",
+          "gỡ vai trò của nhân sự",
+          "go vai tro cua nhan su"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "role_ids"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "Only the administrator",
+        "other": "The person of Odoo's default administrator keeps the administrator role."
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "The Roles tab lists the person's roles; adding or removing one changes what they may do and see at once.",
+      "source": [
+        "sol_laboratory/views/system/person_views.xml",
+        "sol_laboratory/models/system/person.py:write",
+        "sol_laboratory/models/system/person.py:_check_administrator_role",
+        "sol_laboratory/models/system/person.py:_sync_user_groups"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "person.grant_role_until_date",
+      "phrasings": {
+        "en": [
+          "give a role until a date",
+          "make someone a backup signer for a while",
+          "temporary role"
+        ],
+        "vi": [
+          "giao vai trò có hạn",
+          "giao vai tro co han",
+          "cho người ký dự phòng đến một ngày",
+          "cho nguoi ky du phong den mot ngay",
+          "vai trò tạm thời",
+          "vai tro tam thoi"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "role_grant_ids",
+        "name": "role_id"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "Only the administrator",
+        "other": "A role taken away from the person before its date leaves its line."
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "A line on Roles Until a Date gives the role with its end date; it is removed when that date ends, and both changes are in the audit trail.",
+      "source": [
+        "sol_laboratory/views/system/person_views.xml",
+        "sol_laboratory/models/system/person.py:write"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "person.give_direct_permission",
+      "phrasings": {
+        "en": [
+          "give a person an extra permission",
+          "add a permission without a role",
+          "direct permissions of a person"
+        ],
+        "vi": [
+          "cấp thêm quyền cho nhân sự",
+          "cap them quyen cho nhan su",
+          "thêm quyền trực tiếp không qua vai trò",
+          "them quyen truc tiep khong qua vai tro"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "permission_ids"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "Only the administrator",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "The Direct Permissions tab adds permissions to those of the person's roles.",
+      "source": [
+        "sol_laboratory/views/system/person_views.xml",
+        "sol_laboratory/models/system/person.py:_sync_user_groups"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "person.check_signature_kept",
+      "phrasings": {
+        "en": [
+          "has this person kept a signature",
+          "is the signing authenticator set up",
+          "can this person sign"
+        ],
+        "vi": [
+          "nhân sự này đã lưu chữ ký chưa",
+          "nhan su nay da luu chu ky chua",
+          "đã cài ứng dụng xác thực ký chưa",
+          "da cai ung dung xac thuc ky chua",
+          "người này ký được chưa",
+          "nguoi nay ky duoc chua"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "has_signature"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Only the administrator",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "Has Signature and Has Signing Authenticator show whether the person can sign; both are needed.",
+      "source": [
+        "sol_laboratory/views/system/person_views.xml",
+        "sol_laboratory/models/system/person_signature.py:_signing_check_ready"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "person.remove_signature",
+      "phrasings": {
+        "en": [
+          "remove a person's signature",
+          "delete the kept signature",
+          "the signature image is wrong"
+        ],
+        "vi": [
+          "gỡ chữ ký của nhân sự",
+          "go chu ky cua nhan su",
+          "xóa chữ ký đã lưu",
+          "xoa chu ky da luu",
+          "ảnh chữ ký bị sai",
+          "anh chu ky bi sai"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_remove_signature"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "Only the administrator",
+        "other": "Shown once the person kept a signature; asks for confirmation first."
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "Remove takes the signature away; the person cannot sign until they keep one again on My Signature.",
+      "source": [
+        "sol_laboratory/views/system/person_views.xml",
+        "sol_laboratory/models/system/person_signature.py:action_remove_signature"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "person.reset_signing_authenticator",
+      "phrasings": {
+        "en": [
+          "reset the signing authenticator",
+          "the person lost their phone",
+          "they cannot get signing codes"
+        ],
+        "vi": [
+          "đặt lại ứng dụng xác thực ký",
+          "dat lai ung dung xac thuc ky",
+          "nhân sự bị mất điện thoại",
+          "nhan su bi mat dien thoai",
+          "không nhận được mã ký",
+          "khong nhan duoc ma ky"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_reset_signing_authenticator"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "Only the administrator",
+        "other": "Shown once the person set up an authenticator; asks for confirmation first."
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "Reset removes the authenticator; the person sets one up again on My Signature before signing.",
+      "source": [
+        "sol_laboratory/views/system/person_views.xml",
+        "sol_laboratory/models/system/person_signature.py:action_reset_signing_authenticator"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "person.set_up_own_authenticator",
+      "phrasings": {
+        "en": [
+          "set up my signing authenticator",
+          "scan the QR code for signing",
+          "replace my authenticator"
+        ],
+        "vi": [
+          "cài ứng dụng xác thực để ký",
+          "cai ung dung xac thuc de ky",
+          "quét mã QR để ký",
+          "quet ma QR de ky",
+          "thay ứng dụng xác thực",
+          "thay ung dung xac thuc"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_laboratory.action_medilab_my_signature",
+        "name": "action_start_authenticator"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Every person of the laboratory, for themselves",
+        "other": "Setting up asks for the password; replacing asks for a code of the current authenticator."
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head",
+        "sales",
+        "accountant",
+        "sample-delivery-staff",
+        "administrator"
+      ],
+      "result": "My Signature in the user menu: Set Up shows a QR code and key to scan, and Save Authenticator with a code from the app keeps it.",
+      "source": [
+        "sol_laboratory/views/system/my_signature_views.xml",
+        "sol_laboratory/models/system/my_signature.py:action_save_authenticator",
+        "sol_laboratory/models/system/person_signature.py:_signing_set_authenticator"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "person.set_up_own_signature",
+      "phrasings": {
+        "en": [
+          "keep my signature",
+          "draw my signature",
+          "upload my signature",
+          "change my signature"
+        ],
+        "vi": [
+          "lưu chữ ký của tôi",
+          "luu chu ky cua toi",
+          "vẽ hoặc tải lên chữ ký",
+          "ve hoac tai len chu ky",
+          "đổi chữ ký",
+          "doi chu ky"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_laboratory.action_medilab_my_signature",
+        "name": "new_signature"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Every person of the laboratory, for themselves",
+        "other": "The signing authenticator must be set up first; changing a kept signature asks for a code."
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head",
+        "sales",
+        "accountant",
+        "sample-delivery-staff",
+        "administrator"
+      ],
+      "result": "My Signature in the user menu: draw or upload the signature and Save Signature keeps it for the documents the person signs.",
+      "source": [
+        "sol_laboratory/views/system/my_signature_views.xml",
+        "sol_laboratory/models/system/my_signature.py:action_save_signature",
+        "sol_laboratory/models/system/person_signature.py:_signing_set_image"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "person.notification_preferences",
+      "phrasings": {
+        "en": [
+          "turn off email notifications",
+          "choose how I am notified",
+          "stop notifications of an event"
+        ],
+        "vi": [
+          "tắt thông báo qua email",
+          "tat thong bao qua email",
+          "chọn cách nhận thông báo",
+          "chon cach nhan thong bao",
+          "ngừng thông báo của một sự kiện",
+          "ngung thong bao cua mot su kien"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_laboratory.action_medilab_notification_preference",
+        "name": "enabled"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Every person of the laboratory, for themselves",
+        "other": "A mandatory event cannot be turned off."
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head",
+        "sales",
+        "accountant",
+        "sample-delivery-staff",
+        "administrator"
+      ],
+      "result": "Notification Preferences in the user menu lists the person's events and channels; clearing Enabled stops that channel for that event.",
+      "source": [
+        "sol_laboratory/views/notifications/notification_views.xml",
+        "sol_laboratory/models/notifications/notification_preference.py:write",
+        "sol_laboratory/static/src/system/preferences/notification_preferences_menu.js"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "person.see_my_roles",
+      "phrasings": {
+        "en": [
+          "what are my roles",
+          "which department am I in",
+          "show my team"
+        ],
+        "vi": [
+          "vai trò của tôi là gì",
+          "vai tro cua toi la gi",
+          "tôi thuộc bộ phận nào",
+          "toi thuoc bo phan nao",
+          "tổ của tôi",
+          "to cua toi"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "base.action_res_users_my",
+        "name": "work"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Every person of the laboratory, for themselves",
+        "other": ""
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head",
+        "sales",
+        "accountant",
+        "sample-delivery-staff",
+        "administrator"
+      ],
+      "result": "My Preferences in the user menu shows the person's department, team and roles beside their name.",
+      "source": [
+        "sol_laboratory/views/system/res_users_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "person.set_working_schedule",
+      "phrasings": {
+        "en": [
+          "set the working hours of a person",
+          "change an employee's working schedule",
+          "part-time schedule"
+        ],
+        "vi": [
+          "đặt giờ làm việc của nhân sự",
+          "dat gio lam viec cua nhan su",
+          "đổi lịch làm việc của nhân viên",
+          "doi lich lam viec cua nhan vien",
+          "lịch làm bán thời gian",
+          "lich lam ban thoi gian"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "hr.open_view_employee_list_my",
+        "name": "resource_calendar_id"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Only the administrator",
+        "other": "Set on the person's employee in the Employees app, not on the person."
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "The employee's Working Hours decide when the person can be booked; the plan places their bookings only inside them.",
+      "source": [
+        "sol_laboratory/views/system/hr_employee_views.xml",
+        "sol_laboratory/models/testing/machine_booking.py:_working_time"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "person.link_existing_user",
+      "phrasings": {
+        "en": [
+          "link a user to a person",
+          "a user has no person",
+          "connect an existing login to an employee"
+        ],
+        "vi": [
+          "liên kết người dùng với nhân sự",
+          "lien ket nguoi dung voi nhan su",
+          "người dùng chưa có nhân sự",
+          "nguoi dung chua co nhan su",
+          "gắn tài khoản có sẵn cho nhân viên",
+          "gan tai khoan co san cho nhan vien"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_laboratory.action_res_users_unlinked",
+        "name": "%(action_medilab_user_link)d"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Only the administrator",
+        "other": "A person who already signs in as another user cannot be chosen."
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "Employees · Unlinked Users lists the internal users no person links to; Link to Person links one to a chosen person, or creates a person from the user when none is chosen.",
+      "source": [
+        "sol_laboratory/views/system/res_users_views.xml",
+        "sol_laboratory/views/system/user_link_views.xml",
+        "sol_laboratory/models/system/user_link.py:action_link"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "person.archive",
+      "phrasings": {
+        "en": [
+          "archive a person who left",
+          "deactivate an employee",
+          "the person no longer works here"
+        ],
+        "vi": [
+          "lưu trữ nhân sự đã nghỉ",
+          "luu tru nhan su da nghi",
+          "ngừng kích hoạt nhân viên",
+          "ngung kich hoat nhan vien",
+          "nhân sự đã nghỉ việc",
+          "nhan su da nghi viec"
+        ]
+      },
+      "target": {
+        "kind": "action_menu",
+        "name": "archive"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "archive",
+        "who": "The administrator, or a person given the permission to archive people",
+        "other": "Refused while open records still use the person, and for the default administrator's person; the form warns when they are the last active holder of a role task types send work to."
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "Archiving hides the person and archives their employee and user, so they no longer sign in.",
+      "source": [
+        "sol_laboratory/views/system/person_views.xml",
+        "sol_laboratory/models/system/person.py:write",
+        "sol_laboratory/models/system/person.py:_compute_role_archive_warning",
+        "sol_laboratory/models/mixins/archive_mixin.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "person.unarchive",
+      "phrasings": {
+        "en": [
+          "restore an archived person",
+          "the employee came back",
+          "unarchive a person"
+        ],
+        "vi": [
+          "khôi phục nhân sự đã lưu trữ",
+          "khoi phuc nhan su da luu tru",
+          "nhân viên quay lại làm việc",
+          "nhan vien quay lai lam viec"
+        ]
+      },
+      "target": {
+        "kind": "action_menu",
+        "name": "unarchive"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "archive",
+        "who": "The administrator, or a person given the permission to archive people",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "Unarchiving brings back the person with their employee and user, who can sign in again.",
+      "source": [
+        "sol_laboratory/views/system/person_views.xml",
+        "sol_laboratory/models/system/person.py:write"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "person.delete",
+      "phrasings": {
+        "en": [
+          "delete a person",
+          "remove an employee created by mistake",
+          "delete a duplicate person"
+        ],
+        "vi": [
+          "xóa nhân sự",
+          "xoa nhan su",
+          "xóa nhân viên tạo nhầm",
+          "xoa nhan vien tao nham"
+        ]
+      },
+      "target": {
+        "kind": "action_menu",
+        "name": "delete"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "delete",
+        "who": "The administrator, or a person given the permission to delete people",
+        "other": "Refused for a person who signed a document or whom other records still refer to, and for the default administrator's person."
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "The person and their employee are deleted; when refused, the message lists what refers to them.",
+      "source": [
+        "sol_laboratory/models/system/person.py:_unlink_except_signed",
+        "sol_laboratory/models/system/person.py:_unlink_except_administrator",
+        "sol_laboratory/models/mixins/archive_mixin.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "person.see_history",
+      "phrasings": {
+        "en": [
+          "who changed this person's roles",
+          "history of the person",
+          "when was the role given"
+        ],
+        "vi": [
+          "ai đã đổi vai trò của nhân sự",
+          "ai da doi vai tro cua nhan su",
+          "lịch sử nhân sự",
+          "lich su nhan su",
+          "vai trò được giao khi nào",
+          "vai tro duoc giao khi nao"
+        ]
+      },
+      "target": {
+        "kind": "history"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever reads the audit trail",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "History lists who changed the person, their roles and roles until a date, and when.",
+      "source": [
+        "sol_laboratory/models/mixins/audit_mixin.py:_add_history_button",
+        "sol_laboratory/models/system/person.py"
+      ],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}

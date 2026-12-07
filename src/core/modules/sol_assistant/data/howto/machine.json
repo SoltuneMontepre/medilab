@@ -1,0 +1,1161 @@
+{
+  "document_type": "machine",
+  "model": "medilab.machine",
+  "module": "sol_laboratory",
+  "screen": null,
+  "entries": [
+    {
+      "id": "machine.create",
+      "phrasings": {
+        "en": [
+          "add a new machine",
+          "create a machine",
+          "register new equipment"
+        ],
+        "vi": [
+          "thêm máy mới",
+          "them may moi",
+          "tạo máy",
+          "tao may",
+          "khai báo thiết bị mới",
+          "khai bao thiet bi moi"
+        ]
+      },
+      "target": {
+        "kind": "create"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "create",
+        "who": "The administrator, or a person given the permission to create machines",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "The machine is saved with its code, name and location; once it is in use, calibrated and linked to a testing method, the plans that use the method are recalculated.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/views/system/menus.xml",
+        "sol_laboratory/models/master_data/machine.py:create"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.find",
+      "phrasings": {
+        "en": [
+          "find a machine",
+          "open the machine list",
+          "search machines by code or serial number"
+        ],
+        "vi": [
+          "tìm máy",
+          "tim may",
+          "mở danh sách máy",
+          "mo danh sach may",
+          "tìm máy theo mã hoặc số seri",
+          "tim may theo ma hoac so seri"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Everyone who works for the laboratory",
+        "other": ""
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head",
+        "administrator"
+      ],
+      "result": "Master Data · Machines and Chemicals · Machines lists the machines by code, searchable by name, code, serial number and location, with filters for calibration overdue and under repair.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/views/system/menus.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.see_live_status",
+      "phrasings": {
+        "en": [
+          "which machines are free now",
+          "machine status",
+          "is the machine busy",
+          "show the live state of the machines"
+        ],
+        "vi": [
+          "máy nào đang rảnh",
+          "may nao dang ranh",
+          "trạng thái máy",
+          "trang thai may",
+          "máy có đang chạy không",
+          "may co dang chay khong"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_laboratory.action_medilab_machine_status",
+        "name": "availability_state"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Whoever reads machine bookings; testers also see the live state on the machine's form and list",
+        "other": ""
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Laboratory · Schedule · Machine Status shows each machine as a card with its live state, what runs on it now, when it is free and its next run, filterable as available, busy, overrun or unavailable.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/views/system/menus.xml",
+        "sol_laboratory/models/master_data/machine_availability.py:_compute_availability"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.see_when_free",
+      "phrasings": {
+        "en": [
+          "when is the machine free",
+          "when can I use this machine",
+          "next free time of the machine"
+        ],
+        "vi": [
+          "khi nào máy rảnh",
+          "khi nao may ranh",
+          "bao giờ dùng được máy",
+          "bao gio dung duoc may",
+          "giờ trống tiếp theo của máy",
+          "gio trong tiep theo cua may"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "next_available_at"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Whoever reads machine bookings or enters results, such as testers, heads of department and the Lab Head",
+        "other": ""
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Free From shows when the machine is next free after its runs, the scheduled runs that follow them and its downtime; it is empty when the machine is out of use with no known end.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/master_data/machine_availability.py:_compute_availability"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.see_next_run",
+      "phrasings": {
+        "en": [
+          "when is the next run on this machine",
+          "next booking of the machine",
+          "what runs next on the machine"
+        ],
+        "vi": [
+          "lần chạy tiếp theo của máy",
+          "lan chay tiep theo cua may",
+          "lịch đặt tiếp theo trên máy",
+          "lich dat tiep theo tren may"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "next_booking_at"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Whoever reads machine bookings or enters results, such as testers, heads of department and the Lab Head",
+        "other": ""
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Next Run shows the start of the machine's next scheduled booking, and Running Now the measurements on it now with their samples of capacity.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/master_data/machine_availability.py:_compute_availability"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.open_schedule",
+      "phrasings": {
+        "en": [
+          "see the bookings of this machine",
+          "open the machine's schedule",
+          "machine calendar"
+        ],
+        "vi": [
+          "xem lịch máy",
+          "xem lich may",
+          "mở lịch đặt của máy",
+          "mo lich dat cua may",
+          "lịch máy này",
+          "lich may nay"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "%(action_medilab_machine_booking)d"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever reads machine bookings, within their department unless they read every department",
+        "other": ""
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Schedule opens the Machine Schedule calendar filtered to this machine's bookings that are not finished.",
+      "source": [
+        "sol_laboratory/views/testing/machine_booking_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.open_timeline",
+      "phrasings": {
+        "en": [
+          "show the machine on the timeline",
+          "machine workload timeline",
+          "open the timeline of this machine"
+        ],
+        "vi": [
+          "xem dòng thời gian của máy",
+          "xem dong thoi gian cua may",
+          "khối lượng công việc của máy",
+          "khoi luong cong viec cua may"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_open_timeline"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever reads machine bookings",
+        "other": ""
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "Timeline opens the Lab Workload timeline with this machine's bookings, one row per machine.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/master_data/machine_availability.py:action_open_timeline"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.edit_name",
+      "phrasings": {
+        "en": [
+          "rename the machine",
+          "change the machine name",
+          "edit the machine's name"
+        ],
+        "vi": [
+          "đổi tên máy",
+          "doi ten may",
+          "sửa tên máy",
+          "sua ten may"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "name"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit machines",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "The machine shows the new name wherever it is booked or listed.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/master_data/machine.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.edit_code",
+      "phrasings": {
+        "en": [
+          "change the machine code",
+          "edit the machine's code",
+          "set the machine code"
+        ],
+        "vi": [
+          "đổi mã máy",
+          "doi ma may",
+          "sửa mã máy",
+          "sua ma may"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "code"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit machines",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "The code is saved; it must be unique among machines.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/master_data/machine.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.edit_serial_number",
+      "phrasings": {
+        "en": [
+          "change the serial number",
+          "enter the machine's serial number",
+          "edit the serial of the machine"
+        ],
+        "vi": [
+          "sửa số seri máy",
+          "sua so seri may",
+          "nhập số seri của máy",
+          "nhap so seri cua may"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "serial_number"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit machines",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "The manufacturer's serial number is saved and searchable.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/master_data/machine.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.edit_model",
+      "phrasings": {
+        "en": [
+          "change the machine model",
+          "set the model of the machine",
+          "edit machine model"
+        ],
+        "vi": [
+          "sửa model máy",
+          "sua model may",
+          "nhập model của máy",
+          "nhap model cua may"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "model"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit machines",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "The model, as the manufacturer names it, is saved.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/master_data/machine.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.edit_manufacturer",
+      "phrasings": {
+        "en": [
+          "change the manufacturer",
+          "who made this machine",
+          "set the machine's manufacturer"
+        ],
+        "vi": [
+          "sửa hãng sản xuất máy",
+          "sua hang san xuat may",
+          "nhập nhà sản xuất của máy",
+          "nhap nha san xuat cua may"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "manufacturer"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit machines",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "The company that made the machine is saved.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/master_data/machine.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.change_location",
+      "phrasings": {
+        "en": [
+          "move the machine to another room",
+          "change where the machine stands",
+          "set the machine's location"
+        ],
+        "vi": [
+          "đổi vị trí máy",
+          "doi vi tri may",
+          "chuyển máy sang phòng khác",
+          "chuyen may sang phong khac",
+          "máy đặt ở đâu",
+          "may dat o dau"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "location_id"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit machines",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "The machine is shown at the chosen location, such as the bench it stands on.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/master_data/machine.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.change_status",
+      "phrasings": {
+        "en": [
+          "mark the machine under repair",
+          "the machine is broken",
+          "retire the machine",
+          "change machine status"
+        ],
+        "vi": [
+          "báo máy hỏng",
+          "bao may hong",
+          "chuyển máy sang đang sửa chữa",
+          "chuyen may sang dang sua chua",
+          "ngừng sử dụng máy",
+          "ngung su dung may"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "status"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit machines",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "Clicking In use, Under repair or Retired in the status bar saves it; a machine under repair or retired takes no booking, and its not-started bookings go back to the plan.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/master_data/machine.py:write",
+        "sol_laboratory/models/testing/machine_booking_conditions.py:_machine_refusal"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.return_to_use",
+      "phrasings": {
+        "en": [
+          "put the machine back in use",
+          "the machine is repaired",
+          "set the machine in use again"
+        ],
+        "vi": [
+          "đưa máy vào sử dụng lại",
+          "dua may vao su dung lai",
+          "máy đã sửa xong",
+          "may da sua xong"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "status"
+      },
+      "conditions": {
+        "states": [
+          "under_repair"
+        ],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit machines",
+        "other": "A calibration or maintenance record dated after the latest repair, or on its day and recorded after it, must be in the Service History first."
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "Clicking In use returns the machine to use and the plans may book it again; without the service record after the repair it is refused.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/master_data/machine.py:_check_return_after_repair"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.record_calibration",
+      "phrasings": {
+        "en": [
+          "record a calibration",
+          "the machine was calibrated",
+          "enter the calibration certificate"
+        ],
+        "vi": [
+          "ghi nhận hiệu chuẩn máy",
+          "ghi nhan hieu chuan may",
+          "nhập giấy chứng nhận hiệu chuẩn",
+          "nhap giay chung nhan hieu chuan",
+          "máy đã hiệu chuẩn",
+          "may da hieu chuan"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "service_ids",
+        "name": "kind"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit machines",
+        "other": "Next Due, the certificate's expiry, sets the calibration validity; no booking may end after it."
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "A Calibration line with its date, next due date, performer and certificate number in Service History updates the next calibration date and recalculates the plans that use the machine.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/master_data/machine_service.py",
+        "sol_laboratory/models/master_data/machine_service.py:_requeue_bookings",
+        "sol_laboratory/models/master_data/machine.py:_compute_next_service_dates"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.record_maintenance",
+      "phrasings": {
+        "en": [
+          "record a maintenance",
+          "maintenance was done on the machine",
+          "log machine maintenance"
+        ],
+        "vi": [
+          "ghi nhận bảo trì máy",
+          "ghi nhan bao tri may",
+          "máy đã bảo trì xong",
+          "may da bao tri xong",
+          "nhập lần bảo trì",
+          "nhap lan bao tri"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "service_ids",
+        "name": "kind"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit machines",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "A Maintenance line with its service date ends an overdue maintenance, sets the next maintenance date and recalculates the plans that use the machine.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/master_data/machine_service.py",
+        "sol_laboratory/models/master_data/machine_service.py:_requeue_bookings",
+        "sol_laboratory/models/master_data/machine.py:_compute_next_service_dates"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.record_repair",
+      "phrasings": {
+        "en": [
+          "record a repair",
+          "the machine was repaired",
+          "log a machine repair"
+        ],
+        "vi": [
+          "ghi nhận sửa chữa máy",
+          "ghi nhan sua chua may",
+          "nhập lần sửa máy",
+          "nhap lan sua may"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "service_ids",
+        "name": "kind"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit machines",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "A Repair line with its date and report number is kept in Service History; testers are warned about a recent repair on their bookings.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/master_data/machine_service.py",
+        "sol_laboratory/models/master_data/machine_service.py:_requeue_bookings",
+        "sol_laboratory/models/master_data/machine.py:_compute_next_service_dates",
+        "sol_laboratory/models/testing/machine_booking_conditions.py:_compute_machine_warning"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.plan_downtime",
+      "phrasings": {
+        "en": [
+          "plan a maintenance downtime",
+          "block the machine for a service",
+          "take the machine out of use for a time"
+        ],
+        "vi": [
+          "lên lịch ngừng máy để bảo trì",
+          "len lich ngung may de bao tri",
+          "khóa máy trong thời gian bảo trì",
+          "khoa may trong thoi gian bao tri",
+          "đặt thời gian ngừng máy",
+          "dat thoi gian ngung may"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "service_ids",
+        "name": "downtime_start"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit machines",
+        "other": "Leave the service date empty while the service is planned; the downtime end must be after its start."
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "The Downtime Start and Downtime End of a planned service reserve that time on the machine: no booking overlaps it and overlapping not-started bookings go back to the plan.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/master_data/machine_service.py",
+        "sol_laboratory/models/master_data/machine_service.py:_requeue_bookings",
+        "sol_laboratory/models/master_data/machine.py:_compute_next_service_dates"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.set_maintenance_interval",
+      "phrasings": {
+        "en": [
+          "set how often the machine is maintained",
+          "change the maintenance interval",
+          "maintenance every how many days"
+        ],
+        "vi": [
+          "đặt chu kỳ bảo trì máy",
+          "dat chu ky bao tri may",
+          "sửa số ngày giữa hai lần bảo trì",
+          "sua so ngay giua hai lan bao tri"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "maintenance_interval_days"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit machines",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "The interval in days sets the next maintenance date from the latest maintenance; once it passes, new bookings are blocked until a maintenance is recorded.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/master_data/machine.py:_compute_next_service_dates",
+        "sol_laboratory/models/master_data/machine.py:write"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.see_calibration_due",
+      "phrasings": {
+        "en": [
+          "when is the calibration due",
+          "is the calibration expired",
+          "when is the next maintenance"
+        ],
+        "vi": [
+          "khi nào hết hạn hiệu chuẩn",
+          "khi nao het han hieu chuan",
+          "máy đã quá hạn hiệu chuẩn chưa",
+          "may da qua han hieu chuan chua",
+          "khi nào bảo trì tiếp",
+          "khi nao bao tri tiep"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "next_calibration_date"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Everyone who works for the laboratory",
+        "other": ""
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head",
+        "administrator"
+      ],
+      "result": "Next Calibration Date and Next Maintenance Date show when each is due, and a warning shows when either is overdue or due soon; the list marks overdue calibrations in red.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/master_data/machine.py:_compute_next_service_dates",
+        "sol_laboratory/models/master_data/machine_availability.py:_compute_service_warning"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.see_service_history",
+      "phrasings": {
+        "en": [
+          "see the service history",
+          "past calibrations of the machine",
+          "who serviced the machine"
+        ],
+        "vi": [
+          "xem lịch sử bảo trì máy",
+          "xem lich su bao tri may",
+          "các lần hiệu chuẩn trước",
+          "cac lan hieu chuan truoc"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "services"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Everyone who works for the laboratory",
+        "other": ""
+      },
+      "roles": [
+        "tester",
+        "head-of-department",
+        "lab-head",
+        "administrator"
+      ],
+      "result": "The Service History tab lists every calibration, maintenance and repair, newest first, with its dates, performer, reference and note.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/master_data/machine_service.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.link_method",
+      "phrasings": {
+        "en": [
+          "link a testing method to the machine",
+          "which methods run on this machine",
+          "add a method to the machine"
+        ],
+        "vi": [
+          "gán phương pháp thử cho máy",
+          "gan phuong phap thu cho may",
+          "máy chạy được phương pháp nào",
+          "may chay duoc phuong phap nao",
+          "thêm phương pháp cho máy",
+          "them phuong phap cho may"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "method_ids",
+        "name": "method_id"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit machines",
+        "other": "A machine is linked to a testing method once; the line needs a duration and a capacity."
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "A line in the Testing Methods tab lets every way of testing that uses the method be booked on the machine and recalculates the plans that use the method.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/master_data/machine_method.py",
+        "sol_laboratory/models/master_data/machine_method.py:_replan"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.set_duration",
+      "phrasings": {
+        "en": [
+          "change how long a booking takes on the machine",
+          "set the duration of a method on the machine",
+          "booking length of the machine"
+        ],
+        "vi": [
+          "đổi thời lượng đặt máy cho phương pháp",
+          "doi thoi luong dat may cho phuong phap",
+          "một lần đo trên máy mất bao lâu",
+          "mot lan do tren may mat bao lau"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "method_ids",
+        "name": "duration_minutes"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit machines",
+        "other": "At least one minute; bookings round it up to 15-minute slots."
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "Duration (minutes), covering preparation, measurement and a repeat, sets the length of new bookings of the method on the machine and recalculates the plans.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/master_data/machine_method.py",
+        "sol_laboratory/models/master_data/machine_method.py:_replan"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.set_capacity",
+      "phrasings": {
+        "en": [
+          "change how many samples the machine holds",
+          "set the machine capacity",
+          "samples per run on the machine"
+        ],
+        "vi": [
+          "đổi số mẫu tối đa của máy",
+          "doi so mau toi da cua may",
+          "máy chạy được bao nhiêu mẫu một lần",
+          "may chay duoc bao nhieu mau mot lan"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "method_ids",
+        "name": "capacity"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit machines",
+        "other": "Reducing it is refused while a scheduled or running interval holds more samples than the new capacity."
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "Capacity sets how many samples one interval of the method holds on the machine and recalculates the plans.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/master_data/machine_method.py",
+        "sol_laboratory/models/master_data/machine_method.py:_replan",
+        "sol_laboratory/models/master_data/machine_method.py:_check_booked_capacity"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.unlink_method",
+      "phrasings": {
+        "en": [
+          "remove a method from the machine",
+          "the machine no longer runs this method",
+          "unlink a testing method"
+        ],
+        "vi": [
+          "bỏ phương pháp khỏi máy",
+          "bo phuong phap khoi may",
+          "máy không chạy phương pháp này nữa",
+          "may khong chay phuong phap nay nua"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "method_ids",
+        "name": "method_id"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The administrator, or a person given the permission to edit machines",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "Deleting the line in the Testing Methods tab stops the method being booked on the machine and recalculates the plans that used it.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/master_data/machine_method.py",
+        "sol_laboratory/models/master_data/machine_method.py:_replan",
+        "sol_laboratory/models/master_data/machine_method.py:unlink"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.archive",
+      "phrasings": {
+        "en": [
+          "archive the machine",
+          "hide a machine we no longer use",
+          "deactivate the machine"
+        ],
+        "vi": [
+          "lưu trữ máy",
+          "luu tru may",
+          "ẩn máy không còn dùng",
+          "an may khong con dung"
+        ]
+      },
+      "target": {
+        "kind": "action_menu",
+        "name": "archive"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "archive",
+        "who": "The administrator, or a person given the permission to archive machines",
+        "other": "Refused while a booking refers to the machine, or while it is linked to an active testing method."
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "The machine is hidden from the lists and choices and the plans that used it are recalculated; the message names the records that still use it when it is refused.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/mixins/archive_mixin.py:_check_unused",
+        "sol_laboratory/models/master_data/machine.py:write",
+        "sol_laboratory/models/master_data/machine_method.py:_in_use_domain"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.unarchive",
+      "phrasings": {
+        "en": [
+          "restore an archived machine",
+          "unarchive the machine",
+          "show archived machines"
+        ],
+        "vi": [
+          "khôi phục máy đã lưu trữ",
+          "khoi phuc may da luu tru",
+          "bỏ lưu trữ máy",
+          "bo luu tru may"
+        ]
+      },
+      "target": {
+        "kind": "action_menu",
+        "name": "unarchive"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "archive",
+        "who": "The administrator, or a person given the permission to archive machines",
+        "other": "The Archived filter of the list shows archived machines."
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "The machine is active again and the plans that use its methods are recalculated.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/master_data/machine.py:write"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.delete",
+      "phrasings": {
+        "en": [
+          "delete the machine",
+          "remove a machine created by mistake",
+          "delete this equipment"
+        ],
+        "vi": [
+          "xóa máy",
+          "xoa may",
+          "xóa máy tạo nhầm",
+          "xoa may tao nham"
+        ]
+      },
+      "target": {
+        "kind": "action_menu",
+        "name": "delete"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "delete",
+        "who": "The administrator, or a person given the permission to delete machines",
+        "other": "Refused while a booking, a service record or a method link refers to the machine; archive it instead."
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "The machine is deleted, or the message lists the records that refer to it.",
+      "source": [
+        "sol_laboratory/views/master_data/machine_views.xml",
+        "sol_laboratory/models/mixins/archive_mixin.py:_unlink_except_in_use"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "machine.see_history",
+      "phrasings": {
+        "en": [
+          "who changed this machine",
+          "history of the machine",
+          "see changes to the machine"
+        ],
+        "vi": [
+          "ai đã sửa máy này",
+          "ai da sua may nay",
+          "lịch sử thay đổi của máy",
+          "lich su thay doi cua may"
+        ]
+      },
+      "target": {
+        "kind": "history"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever reads the audit trail",
+        "other": ""
+      },
+      "roles": [
+        "administrator"
+      ],
+      "result": "History lists the changes of the machine, its service records and method links, newest first, with who made each and the old and new values.",
+      "source": [
+        "sol_laboratory/models/mixins/audit_mixin.py:_add_history_button",
+        "sol_laboratory/models/master_data/machine.py"
+      ],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}

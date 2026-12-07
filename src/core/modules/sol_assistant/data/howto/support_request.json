@@ -1,0 +1,484 @@
+{
+  "document_type": "support_request",
+  "model": "medilab.support.request",
+  "module": "sol_commerce",
+  "screen": null,
+  "entries": [
+    {
+      "id": "support_request.find",
+      "phrasings": {
+        "en": [
+          "show the support requests",
+          "which customers are waiting for an answer",
+          "list my support requests"
+        ],
+        "vi": [
+          "xem yêu cầu hỗ trợ",
+          "xem yeu cau ho tro",
+          "khách nào đang chờ trả lời",
+          "khach nao dang cho tra loi",
+          "yêu cầu hỗ trợ của tôi",
+          "yeu cau ho tro cua toi"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Sales.",
+        "other": "Sales > Support requests; filters Open, Answered, Closed, Not taken and Mine, grouped by Status or Handler."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The list shows each request's code, subject, customer, order, status and handler, with a Take button on untaken ones.",
+      "source": [
+        "sol_commerce/views/support/support_request_views.xml",
+        "sol_commerce/views/system/menus.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "support_request.create",
+      "phrasings": {
+        "en": [
+          "open a support request for a customer",
+          "log a customer's question",
+          "create a support request"
+        ],
+        "vi": [
+          "tạo yêu cầu hỗ trợ cho khách",
+          "tao yeu cau ho tro cho khach",
+          "ghi nhận câu hỏi của khách hàng",
+          "ghi nhan cau hoi cua khach hang"
+        ]
+      },
+      "target": {
+        "kind": "create"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "create",
+        "who": "A salesperson, on the customer's behalf.",
+        "other": "The customer and subject are required; the code is filled from the sequence when left empty."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "A new open request is created with you as the person who opened it.",
+      "source": [
+        "sol_commerce/views/support/support_request_views.xml",
+        "sol_commerce/models/support/support_request.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "support_request.set_subject",
+      "phrasings": {
+        "en": [
+          "change the subject of the request",
+          "rename the support request",
+          "what is the request about"
+        ],
+        "vi": [
+          "đổi tiêu đề yêu cầu hỗ trợ",
+          "doi tieu de yeu cau ho tro",
+          "yêu cầu hỗ trợ về việc gì",
+          "yeu cau ho tro ve viec gi"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "subject"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A salesperson who handles the request, or any salesperson while nobody has taken it.",
+        "other": ""
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The request shows the new subject.",
+      "source": [
+        "sol_commerce/views/support/support_request_views.xml",
+        "sol_commerce/models/support/support_request.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "support_request.set_customer",
+      "phrasings": {
+        "en": [
+          "which customer asked for help",
+          "set the customer of the request",
+          "change the customer of the support request"
+        ],
+        "vi": [
+          "khách hàng nào yêu cầu hỗ trợ",
+          "khach hang nao yeu cau ho tro",
+          "chọn khách hàng cho yêu cầu hỗ trợ",
+          "chon khach hang cho yeu cau ho tro"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "customer_id"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A salesperson who handles the request, or any salesperson while nobody has taken it.",
+        "other": ""
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The request belongs to the chosen customer.",
+      "source": [
+        "sol_commerce/views/support/support_request_views.xml",
+        "sol_commerce/models/support/support_request.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "support_request.link_order",
+      "phrasings": {
+        "en": [
+          "link the request to an order",
+          "which order is the question about",
+          "set the order of the support request"
+        ],
+        "vi": [
+          "liên kết yêu cầu hỗ trợ với đơn hàng",
+          "lien ket yeu cau ho tro voi don hang",
+          "câu hỏi về đơn hàng nào",
+          "cau hoi ve don hang nao"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "order_id"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A salesperson who handles the request, or any salesperson while nobody has taken it.",
+        "other": "Only orders of the request's customer are offered; it may stay empty."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The request is about the chosen order and shows on the order's Support tab.",
+      "source": [
+        "sol_commerce/views/support/support_request_views.xml",
+        "sol_commerce/views/support/sale_order_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "support_request.take",
+      "phrasings": {
+        "en": [
+          "take this support request",
+          "assign the request to me",
+          "I will handle this request"
+        ],
+        "vi": [
+          "nhận yêu cầu hỗ trợ",
+          "nhan yeu cau ho tro",
+          "giao yêu cầu hỗ trợ cho tôi",
+          "giao yeu cau ho tro cho toi"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_take"
+      },
+      "conditions": {
+        "states": [
+          "open",
+          "answered"
+        ],
+        "permission": "edit",
+        "who": "Any salesperson, while nobody handles the request.",
+        "other": "Refused when someone took it first or the request is closed."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "You become the request's handler.",
+      "source": [
+        "sol_commerce/views/support/support_request_views.xml",
+        "sol_commerce/models/support/support_request.py:action_take"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "support_request.reply",
+      "phrasings": {
+        "en": [
+          "reply to the customer",
+          "answer the support request",
+          "send a message to the customer"
+        ],
+        "vi": [
+          "trả lời khách hàng",
+          "tra loi khach hang",
+          "trả lời yêu cầu hỗ trợ",
+          "tra loi yeu cau ho tro"
+        ]
+      },
+      "target": {
+        "kind": "chatter",
+        "name": "message"
+      },
+      "conditions": {
+        "states": [
+          "open",
+          "answered"
+        ],
+        "permission": "edit",
+        "who": "A salesperson who handles the request, or any salesperson while nobody has taken it.",
+        "other": "A reply on an untaken request makes you its handler."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The customer receives your message and the request becomes Answered until the customer writes again.",
+      "source": [
+        "sol_commerce/views/support/support_request_views.xml",
+        "sol_commerce/models/support/support_request.py:_sales_replied",
+        "sol_commerce/models/support/support_request.py:_customer_wrote"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "support_request.add_note",
+      "phrasings": {
+        "en": [
+          "add an internal note to the request",
+          "note for colleagues only",
+          "log a note on the support request"
+        ],
+        "vi": [
+          "thêm ghi chú nội bộ cho yêu cầu hỗ trợ",
+          "them ghi chu noi bo cho yeu cau ho tro",
+          "ghi chú chỉ cho đồng nghiệp",
+          "ghi chu chi cho dong nghiep"
+        ]
+      },
+      "target": {
+        "kind": "chatter",
+        "name": "note"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A salesperson who handles the request, or any salesperson while nobody has taken it.",
+        "other": ""
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The note is logged on the request without reaching the customer.",
+      "source": [
+        "sol_commerce/views/support/support_request_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "support_request.attach_file",
+      "phrasings": {
+        "en": [
+          "attach a file to the support request",
+          "send the customer a document",
+          "upload a photo to the request"
+        ],
+        "vi": [
+          "đính kèm tệp vào yêu cầu hỗ trợ",
+          "dinh kem tep vao yeu cau ho tro",
+          "gửi tài liệu cho khách",
+          "gui tai lieu cho khach"
+        ]
+      },
+      "target": {
+        "kind": "chatter",
+        "name": "attachment"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A salesperson who handles the request, or any salesperson while nobody has taken it.",
+        "other": "On a closed request only those who may edit it add files."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The file is attached to the request.",
+      "source": [
+        "sol_commerce/views/support/support_request_views.xml",
+        "sol_commerce/models/support/support_request.py:_mail_get_operation_for_mail_message_operation"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "support_request.close",
+      "phrasings": {
+        "en": [
+          "close the support request",
+          "the customer's question is settled",
+          "mark the request as done"
+        ],
+        "vi": [
+          "đóng yêu cầu hỗ trợ",
+          "dong yeu cau ho tro",
+          "đã giải quyết xong yêu cầu",
+          "da giai quyet xong yeu cau"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_close"
+      },
+      "conditions": {
+        "states": [
+          "open",
+          "answered"
+        ],
+        "permission": "edit",
+        "who": "A salesperson who handles the request, or any salesperson while nobody has taken it.",
+        "other": ""
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The request is closed with the time it was closed, and its task is closed.",
+      "source": [
+        "sol_commerce/views/support/support_request_views.xml",
+        "sol_commerce/models/support/support_request.py:action_close"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "support_request.see_handler",
+      "phrasings": {
+        "en": [
+          "who handles this request",
+          "who opened the support request",
+          "when was it closed"
+        ],
+        "vi": [
+          "ai đang xử lý yêu cầu hỗ trợ",
+          "ai dang xu ly yeu cau ho tro",
+          "ai mở yêu cầu hỗ trợ này",
+          "ai mo yeu cau ho tro nay"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "handled_by_id"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Sales.",
+        "other": "opened_by_id shows who opened it and closed_at when it was closed."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The request shows who opened it, who handles it and when it was closed.",
+      "source": [
+        "sol_commerce/views/support/support_request_views.xml",
+        "sol_commerce/models/support/support_request.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "support_request.see_history",
+      "phrasings": {
+        "en": [
+          "who did what on this request",
+          "see the audit log of the request",
+          "history of the support request"
+        ],
+        "vi": [
+          "ai đã làm gì trên yêu cầu hỗ trợ",
+          "ai da lam gi tren yeu cau ho tro",
+          "xem nhật ký yêu cầu hỗ trợ",
+          "xem nhat ky yeu cau ho tro"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "audit_log"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever may read audit entries.",
+        "other": ""
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The Audit Log tab lists each change with its date, user and action.",
+      "source": [
+        "sol_commerce/views/support/support_request_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "support_request.see_from_order",
+      "phrasings": {
+        "en": [
+          "see the support requests of an order",
+          "did the customer ask about this order",
+          "open the order's support tab"
+        ],
+        "vi": [
+          "xem yêu cầu hỗ trợ của đơn hàng",
+          "xem yeu cau ho tro cua don hang",
+          "khách có hỏi về đơn này không",
+          "khach co hoi ve don nay khong"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_sale_order",
+        "name": "support"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever may read the order.",
+        "other": "The Support tab shows only when the order has a request."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The order's Support tab lists its support requests.",
+      "source": [
+        "sol_commerce/views/support/sale_order_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}

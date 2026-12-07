@@ -1,0 +1,522 @@
+{
+  "document_type": "accounting_overview",
+  "model": null,
+  "module": "sol_commerce",
+  "screen": {
+    "action": "sol_commerce.action_medilab_accounting_overview",
+    "path": "accounting-overview",
+    "menu": [
+      "Accounting",
+      "Overview"
+    ],
+    "layout": {
+      "tabs": [],
+      "sections": [
+        {
+          "name": "todo",
+          "label": "To do",
+          "tab": null
+        },
+        {
+          "name": "month",
+          "label": "This month",
+          "tab": null
+        },
+        {
+          "name": "ages",
+          "label": "Owed by age of the debt",
+          "tab": null
+        },
+        {
+          "name": "payments",
+          "label": "Latest payments",
+          "tab": null
+        }
+      ],
+      "buttons": [
+        {
+          "name": "refresh",
+          "label": "Refresh",
+          "section": null,
+          "runs": "medilab.accounting.overview.get_overview_data",
+          "shows": "Always, in the header"
+        },
+        {
+          "name": "payments_to_confirm",
+          "label": "Payments to confirm",
+          "section": "todo",
+          "runs": "medilab.accounting.overview.get_tile_action",
+          "shows": "Always; it counts the draft payments and their amount"
+        },
+        {
+          "name": "invoices_to_post",
+          "label": "Invoices to post",
+          "section": "todo",
+          "runs": "medilab.accounting.overview.get_tile_action",
+          "shows": "Always; it counts the draft customer invoices and their amount"
+        },
+        {
+          "name": "days_to_reconcile",
+          "label": "Days to reconcile",
+          "section": "todo",
+          "runs": "medilab.accounting.overview.get_tile_action",
+          "shows": "Always; it counts the open reconciliation days"
+        },
+        {
+          "name": "overdue_invoices",
+          "label": "Overdue invoices",
+          "section": "todo",
+          "runs": "medilab.accounting.overview.get_tile_action",
+          "shows": "Always; it counts the posted invoices past due that are still owed"
+        },
+        {
+          "name": "invoiced",
+          "label": "Invoiced",
+          "section": "month",
+          "runs": "medilab.accounting.overview.get_tile_action",
+          "shows": "Always; this month's invoiced amount"
+        },
+        {
+          "name": "collected",
+          "label": "Collected",
+          "section": "month",
+          "runs": "medilab.accounting.overview.get_tile_action",
+          "shows": "Always; this month's collected amount"
+        },
+        {
+          "name": "received",
+          "label": "Money received",
+          "section": "month",
+          "runs": "medilab.accounting.overview.get_tile_action",
+          "shows": "Always; this month's money received"
+        },
+        {
+          "name": "total",
+          "label": "Total",
+          "section": "ages",
+          "runs": "medilab.accounting.overview.get_tile_action",
+          "shows": "Always; everything still owed"
+        },
+        {
+          "name": "not_due",
+          "label": "Not due",
+          "section": "ages",
+          "runs": "medilab.accounting.overview.get_tile_action",
+          "shows": "Always in the legend; in the bar when its amount is above zero"
+        },
+        {
+          "name": "1_30",
+          "label": "1-30 days",
+          "section": "ages",
+          "runs": "medilab.accounting.overview.get_tile_action",
+          "shows": "Always in the legend; in the bar when its amount is above zero"
+        },
+        {
+          "name": "31_60",
+          "label": "31-60 days",
+          "section": "ages",
+          "runs": "medilab.accounting.overview.get_tile_action",
+          "shows": "Always in the legend; in the bar when its amount is above zero"
+        },
+        {
+          "name": "61_90",
+          "label": "61-90 days",
+          "section": "ages",
+          "runs": "medilab.accounting.overview.get_tile_action",
+          "shows": "Always in the legend; in the bar when its amount is above zero"
+        },
+        {
+          "name": "over_90",
+          "label": "Over 90 days",
+          "section": "ages",
+          "runs": "medilab.accounting.overview.get_tile_action",
+          "shows": "Always in the legend; in the bar when its amount is above zero"
+        },
+        {
+          "name": "openPayment",
+          "label": "Date",
+          "section": "payments",
+          "runs": "account.payment form",
+          "shows": "On each of the last 8 payments recorded, pending ones included"
+        }
+      ],
+      "filters": []
+    }
+  },
+  "entries": [
+    {
+      "id": "accounting_overview.open",
+      "phrasings": {
+        "en": [
+          "open the accounting overview",
+          "what do I have to do today in accounting",
+          "show the accounting dashboard"
+        ],
+        "vi": [
+          "mở bảng thông tin kế toán",
+          "mo bang thong tin ke toan",
+          "hôm nay kế toán cần làm gì",
+          "hom nay ke toan can lam gi"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_accounting_overview"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant; a tile shows only when you may open its list.",
+        "other": ""
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "Accounting opens on its overview: what to do, this month's figures, debts by age and the latest payments.",
+      "source": [
+        "sol_commerce/views/invoicing/accounting_overview_views.xml",
+        "sol_commerce/views/system/menus.xml",
+        "sol_commerce/static/src/invoicing/accounting_overview/accounting_overview.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "accounting_overview.open_payments_to_confirm",
+      "phrasings": {
+        "en": [
+          "which payments do I need to confirm",
+          "pending payments",
+          "payments waiting for confirmation"
+        ],
+        "vi": [
+          "khoản thu chờ xác nhận",
+          "khoan thu cho xac nhan",
+          "thanh toán nào cần xác nhận",
+          "thanh toan nao can xac nhan"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_accounting_overview",
+        "name": "payments_to_confirm"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant; a tile shows only when you may open its list.",
+        "other": ""
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The draft payments open in the Payments list.",
+      "source": [
+        "sol_commerce/models/invoicing/accounting_overview.py:_overview_sections",
+        "sol_laboratory/models/system/overview.py:get_tile_action"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "accounting_overview.open_invoices_to_post",
+      "phrasings": {
+        "en": [
+          "which invoices are still drafts",
+          "invoices waiting to be posted",
+          "draft invoices to post"
+        ],
+        "vi": [
+          "hóa đơn chờ xác nhận",
+          "hoa don cho xac nhan",
+          "hóa đơn nháp cần phát hành",
+          "hoa don nhap can phat hanh"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_accounting_overview",
+        "name": "invoices_to_post"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant; a tile shows only when you may open its list.",
+        "other": ""
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The draft customer invoices open in the Invoices list.",
+      "source": [
+        "sol_commerce/models/invoicing/accounting_overview.py:_overview_sections",
+        "sol_laboratory/models/system/overview.py:get_tile_action"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "accounting_overview.open_days_to_reconcile",
+      "phrasings": {
+        "en": [
+          "which days are not reconciled",
+          "days to reconcile",
+          "open reconciliation days"
+        ],
+        "vi": [
+          "ngày nào chưa đối soát",
+          "ngay nao chua doi soat",
+          "ngày đối soát còn mở",
+          "ngay doi soat con mo"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_accounting_overview",
+        "name": "days_to_reconcile"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant; a tile shows only when you may open its list.",
+        "other": ""
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The open reconciliation days open in their list.",
+      "source": [
+        "sol_commerce/models/invoicing/accounting_overview.py:_overview_sections",
+        "sol_laboratory/models/system/overview.py:get_tile_action"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "accounting_overview.open_overdue_invoices",
+      "phrasings": {
+        "en": [
+          "which invoices are overdue",
+          "who has not paid on time",
+          "late invoices"
+        ],
+        "vi": [
+          "hóa đơn quá hạn",
+          "hoa don qua han",
+          "khách nào chưa trả đúng hạn",
+          "khach nao chua tra dung han"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_accounting_overview",
+        "name": "overdue_invoices"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant; a tile shows only when you may open its list.",
+        "other": ""
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The posted invoices past their due date that are still owed open in the Invoices list.",
+      "source": [
+        "sol_commerce/models/invoicing/accounting_overview.py:_overview_sections",
+        "sol_laboratory/models/system/overview.py:get_tile_action"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "accounting_overview.open_month_figures",
+      "phrasings": {
+        "en": [
+          "how much did we invoice this month",
+          "how much was collected this month",
+          "this month's revenue"
+        ],
+        "vi": [
+          "tháng này xuất hóa đơn bao nhiêu",
+          "thang nay xuat hoa don bao nhieu",
+          "doanh thu tháng này",
+          "doanh thu thang nay",
+          "tháng này thu được bao nhiêu",
+          "thang nay thu duoc bao nhieu"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_accounting_overview",
+        "name": "invoiced"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant; a tile shows only when you may open its list.",
+        "other": "Collected (collected) opens the same revenue report; Money received (received) opens the cash flow report."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The revenue report opens on this month.",
+      "source": [
+        "sol_commerce/models/invoicing/accounting_overview.py:_overview_sections",
+        "sol_laboratory/models/system/overview.py:get_tile_action"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "accounting_overview.open_money_received",
+      "phrasings": {
+        "en": [
+          "how much money came in this month",
+          "cash received this month",
+          "money received"
+        ],
+        "vi": [
+          "tháng này nhận được bao nhiêu tiền",
+          "thang nay nhan duoc bao nhieu tien",
+          "tiền đã nhận trong tháng",
+          "tien da nhan trong thang"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_accounting_overview",
+        "name": "received"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant; a tile shows only when you may open its list.",
+        "other": ""
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The cash flow report opens on this month.",
+      "source": [
+        "sol_commerce/models/invoicing/accounting_overview.py:_overview_sections",
+        "sol_laboratory/models/system/overview.py:get_tile_action"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "accounting_overview.open_debts_by_age",
+      "phrasings": {
+        "en": [
+          "how much is owed in total",
+          "debts older than 90 days",
+          "receivables by age"
+        ],
+        "vi": [
+          "tổng công nợ là bao nhiêu",
+          "tong cong no la bao nhieu",
+          "công nợ quá 90 ngày",
+          "cong no qua 90 ngay",
+          "công nợ theo tuổi nợ",
+          "cong no theo tuoi no"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_accounting_overview",
+        "name": "total"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant; a tile shows only when you may open its list.",
+        "other": "Each age (not_due, 1_30, 31_60, 61_90, over_90) opens the same report filtered on that age."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The outstanding report opens on what is still owed.",
+      "source": [
+        "sol_commerce/models/invoicing/accounting_overview.py:_overview_sections",
+        "sol_laboratory/models/system/overview.py:get_tile_action"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "accounting_overview.open_latest_payment",
+      "phrasings": {
+        "en": [
+          "show the latest payments",
+          "open a recent payment",
+          "what was paid last"
+        ],
+        "vi": [
+          "xem các khoản thanh toán gần nhất",
+          "xem cac khoan thanh toan gan nhat",
+          "mở khoản thanh toán vừa nhận",
+          "mo khoan thanh toan vua nhan"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_accounting_overview",
+        "name": "openPayment"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant; a tile shows only when you may open its list.",
+        "other": "The table lists the last 8 payments with date, customer, method, amount and status."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The payment whose date you click opens in its form.",
+      "source": [
+        "sol_commerce/static/src/invoicing/accounting_overview/accounting_overview.js:openPayment",
+        "sol_commerce/models/invoicing/accounting_overview.py:_latest_payments"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "accounting_overview.refresh",
+      "phrasings": {
+        "en": [
+          "refresh the accounting overview",
+          "update the figures",
+          "reload the overview"
+        ],
+        "vi": [
+          "làm mới bảng thông tin kế toán",
+          "lam moi bang thong tin ke toan",
+          "cập nhật số liệu",
+          "cap nhat so lieu"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_accounting_overview",
+        "name": "refresh"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant; a tile shows only when you may open its list.",
+        "other": ""
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The figures are read again.",
+      "source": [
+        "sol_laboratory/static/src/system/overview/overview.js:refresh",
+        "sol_commerce/static/src/invoicing/accounting_overview/accounting_overview.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}

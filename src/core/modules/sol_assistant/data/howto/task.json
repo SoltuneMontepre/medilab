@@ -1,0 +1,673 @@
+{
+  "document_type": "task",
+  "model": "medilab.task",
+  "module": "sol_laboratory",
+  "screen": null,
+  "entries": [
+    {
+      "id": "task.open_my_tasks",
+      "phrasings": {
+        "en": ["show my tasks", "what do I have to do", "open my task list", "where are the tasks assigned to me"],
+        "vi": ["nhiệm vụ của tôi", "xem việc cần làm của tôi", "nhiem vu cua toi", "xem viec can lam cua toi"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_task_mine", "name": ""},
+      "conditions": {
+        "states": ["assigned", "in_progress"],
+        "permission": "read",
+        "who": "Anyone who has tasks assigned to them",
+        "other": ""
+      },
+      "roles": ["tester", "head-of-department", "lab-head", "sample-delivery-staff", "sales", "accountant"],
+      "result": "The My Tasks list opens with the person's assigned and started tasks.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/views/system/menus.xml"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.open_queue",
+      "phrasings": {
+        "en": ["show the department queue", "which tasks can I claim", "open the task queue", "tasks waiting for someone to take them"],
+        "vi": ["hàng đợi phòng ban", "nhiệm vụ đang chờ nhận việc", "hang doi phong ban", "nhiem vu dang cho nhan viec"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_task_queue", "name": ""},
+      "conditions": {
+        "states": ["open"],
+        "permission": "read",
+        "who": "A member of the department or holder of the role whose queue the task waits in",
+        "other": "The list also shows tasks with a machine booking proposal to approve."
+      },
+      "roles": ["tester", "head-of-department", "lab-head", "sample-delivery-staff"],
+      "result": "The Department Queue list opens with the unclaimed tasks of the department and role queues the person sees.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/views/system/menus.xml"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.open_finished",
+      "phrasings": {
+        "en": ["show my finished tasks", "tasks I completed", "what did I finish", "open finished tasks"],
+        "vi": ["nhiệm vụ đã hoàn thành", "việc tôi đã làm xong", "nhiem vu da hoan thanh", "viec toi da lam xong"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_task_finished", "name": ""},
+      "conditions": {
+        "states": ["done"],
+        "permission": "read",
+        "who": "Anyone who finished tasks assigned to them",
+        "other": ""
+      },
+      "roles": ["tester", "head-of-department", "lab-head", "sample-delivery-staff", "sales", "accountant"],
+      "result": "The Finished Tasks list opens with the person's done tasks, the most recently finished first.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/views/system/menus.xml"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.open_all",
+      "phrasings": {
+        "en": ["show all tasks", "open every task of the department", "see the tasks of my team", "all tasks list"],
+        "vi": ["tất cả nhiệm vụ", "xem nhiệm vụ của phòng", "tat ca nhiem vu", "xem nhiem vu cua phong"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_task", "name": ""},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone, limited to the tasks their task read permission covers",
+        "other": "The list opens filtered to unfinished tasks."
+      },
+      "roles": ["head-of-department", "lab-head", "administrator"],
+      "result": "The All Tasks list opens with the unfinished tasks the person may read.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/views/system/menus.xml"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.find_task",
+      "phrasings": {
+        "en": ["find a task", "search for a task by its code", "look up the task for a sample", "where is the task of this lab code"],
+        "vi": ["tìm nhiệm vụ", "tìm nhiệm vụ theo mã", "tim nhiem vu", "tim nhiem vu theo ma"]
+      },
+      "target": {"kind": "list"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who may read the task",
+        "other": "The search field is Task, ID or Reference; filters include Mine, Unassigned, In progress and Has document."
+      },
+      "roles": ["tester", "head-of-department", "lab-head", "sample-delivery-staff"],
+      "result": "The list shows the tasks whose name, code or related reference match.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.find_overdue",
+      "phrasings": {
+        "en": ["which tasks are overdue", "show late tasks", "tasks due today", "what is past its deadline"],
+        "vi": ["nhiệm vụ quá hạn", "việc đến hạn hôm nay", "nhiem vu qua han", "viec den han hom nay"]
+      },
+      "target": {"kind": "list"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who may read the task",
+        "other": "Use the Overdue or Due today filter of the search."
+      },
+      "roles": ["tester", "head-of-department", "lab-head", "sample-delivery-staff"],
+      "result": "The list keeps only the unfinished tasks past their deadline, or due today.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.create_task",
+      "phrasings": {
+        "en": ["create a task", "give someone a new task", "add a task by hand", "new task for a tester"],
+        "vi": ["tạo nhiệm vụ", "giao nhiệm vụ mới", "tao nhiem vu", "giao nhiem vu moi"]
+      },
+      "target": {"kind": "create"},
+      "conditions": {
+        "states": [],
+        "permission": "create",
+        "who": "A person whose task create permission covers the department",
+        "other": "The task type must be one created by hand, and the assignee, a member of the department, and the deadline are required."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The task is created, assigned to the chosen person and listed in their My Tasks.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/tasks/task.py:_check_created_by_hand"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.claim_task",
+      "phrasings": {
+        "en": ["claim a task", "take a task from the queue", "pick up this task", "assign this task to myself"],
+        "vi": ["nhận việc", "nhận nhiệm vụ trong hàng đợi", "nhan viec", "nhan nhiem vu trong hang doi"]
+      },
+      "target": {"kind": "button", "name": "action_claim"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "A person who may take tasks from the queue the task waits in",
+        "other": "Shown only on a task waiting in the person's queue; a testing task also needs the person to be authorized for its parameter."
+      },
+      "roles": ["tester", "head-of-department", "sample-delivery-staff"],
+      "result": "The task is assigned to the person, leaves the queue, and claiming one task opens its document.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/tasks/task.py:action_claim", "sol_laboratory/models/tasks/task_authorization.py:action_claim"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.start_task",
+      "phrasings": {
+        "en": ["start my task", "begin working on the task", "mark the task as started", "start the test"],
+        "vi": ["bắt đầu nhiệm vụ", "bắt đầu làm việc", "bat dau nhiem vu", "bat dau lam viec"]
+      },
+      "target": {"kind": "button", "name": "action_start"},
+      "conditions": {
+        "states": ["assigned"],
+        "permission": "",
+        "who": "The task's assignee",
+        "other": "Not shown on a collection task or on the testing task of an outsourced test."
+      },
+      "roles": ["tester", "head-of-department"],
+      "result": "The task moves to In progress and, for a testing task, its scheduled machine bookings start.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/tasks/task.py:action_start", "sol_laboratory/models/tasks/task_booking.py:action_start"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.start_collection",
+      "phrasings": {
+        "en": ["start the sample collection", "I am leaving to collect the samples", "start the collection trip", "begin collecting samples"],
+        "vi": ["bắt đầu đi lấy mẫu", "đi lấy mẫu", "bat dau di lay mau", "di lay mau"]
+      },
+      "target": {"kind": "button", "name": "action_start"},
+      "conditions": {
+        "states": ["assigned"],
+        "permission": "",
+        "who": "The collection task's assignee",
+        "other": "Shown as Start Collection on a collection task and asks to confirm."
+      },
+      "roles": ["sample-delivery-staff"],
+      "result": "The task moves to In progress, the expected samples become collecting and the draft handover record opens.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/tasks/task_collection_trip.py:action_start"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.confirm_samples_arrived",
+      "phrasings": {
+        "en": ["the samples arrived at the lab", "confirm the samples are back", "record the arrival of the collected samples", "end the collection trip"],
+        "vi": ["mẫu đã về đến đơn vị", "xác nhận mẫu đã về", "mau da ve den don vi", "xac nhan mau da ve"]
+      },
+      "target": {"kind": "button", "name": "action_open_arrival"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The collection task's assignee",
+        "other": "Shown only while signed samples of the trip await arrival."
+      },
+      "roles": ["sample-delivery-staff"],
+      "result": "The Samples Arrived dialog opens; confirming it records the arrival and ends the trip.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/tasks/task_collection_trip.py:action_open_arrival", "sol_laboratory/models/tasks/task_collection_trip.py:action_confirm_arrival"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.open_handover_record",
+      "phrasings": {
+        "en": ["open the sample handover record", "where is the handover record of my trip", "sign the handover record", "show the collection record"],
+        "vi": ["biên bản giao nhận mẫu", "mở biên bản giao nhận", "bien ban giao nhan mau", "mo bien ban giao nhan"]
+      },
+      "target": {"kind": "button", "name": "action_open_trip_record"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The collection task's assignee",
+        "other": "Shown only when the trip has a handover record to open."
+      },
+      "roles": ["sample-delivery-staff"],
+      "result": "The handover record of the collection trip opens.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/tasks/task_collection_trip.py:action_open_trip_record"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.record_failed_collection",
+      "phrasings": {
+        "en": ["the collection failed", "I could not collect the samples", "record a failed collection", "cancel the collection with a reason"],
+        "vi": ["lấy mẫu thất bại", "không lấy được mẫu", "lay mau that bai", "khong lay duoc mau"]
+      },
+      "target": {"kind": "button", "name": "action_open_collection_failure"},
+      "conditions": {
+        "states": ["in_progress"],
+        "permission": "",
+        "who": "The collection task's assignee",
+        "other": "Not shown once a handover record is signed; the reason is required."
+      },
+      "roles": ["sample-delivery-staff"],
+      "result": "The task is cancelled with the given reason, shown as its cancel reason.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/views/tasks/collection_failure_views.xml", "sol_laboratory/models/tasks/task_collection_failure.py:action_open_collection_failure", "sol_laboratory/models/tasks/collection_failure.py:action_confirm"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.mark_done",
+      "phrasings": {
+        "en": ["mark the task done", "finish my task", "complete this task", "close the task"],
+        "vi": ["đánh dấu hoàn thành", "hoàn thành nhiệm vụ", "danh dau hoan thanh", "hoan thanh nhiem vu"]
+      },
+      "target": {"kind": "button", "name": "action_done"},
+      "conditions": {
+        "states": ["assigned", "in_progress"],
+        "permission": "",
+        "who": "The task's assignee",
+        "other": "Not shown on a task the system closes by itself or on a collection task."
+      },
+      "roles": ["tester", "head-of-department", "lab-head", "sales", "accountant"],
+      "result": "The task moves to Done with the time it was finished and leaves My Tasks.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/tasks/task.py:action_done", "sol_laboratory/models/tasks/task_collection_trip.py:action_done"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.reassign_task",
+      "phrasings": {
+        "en": ["reassign the task", "give this task to someone else", "change who the task is assigned to", "assign the task to a tester"],
+        "vi": ["giao việc", "giao lại nhiệm vụ cho người khác", "giao viec", "giao lai nhiem vu cho nguoi khac"]
+      },
+      "target": {"kind": "button", "name": "%(action_medilab_task_reassign)d"},
+      "conditions": {
+        "states": ["open", "assigned", "in_progress"],
+        "permission": "edit",
+        "who": "A head of the task's department or the Lab Head",
+        "other": "A reason is required when the department changes or an existing assignee is replaced; a testing task stays in its department and goes only to a person authorized for its parameter."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The Assign dialog sets the new department or assignee, and the reason is kept on the task.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/views/tasks/task_reassign_views.xml", "sol_laboratory/models/tasks/task_reassign.py:action_confirm", "sol_laboratory/models/tasks/task.py:write"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.assign_sample",
+      "phrasings": {
+        "en": ["assign the whole sample to one tester", "give every test of this sample to someone", "assign all tests of the sample", "reassign the sample's tasks"],
+        "vi": ["giao cả mẫu", "giao tất cả chỉ tiêu của mẫu", "giao ca mau", "giao tat ca chi tieu cua mau"]
+      },
+      "target": {"kind": "button", "name": "action_assign_sample"},
+      "conditions": {
+        "states": ["open", "assigned", "in_progress"],
+        "permission": "edit",
+        "who": "A head of the task's department or the Lab Head",
+        "other": "Shown only on a testing task."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The Assign dialog opens on every unfinished testing task of the sample in the department.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/tasks/task.py:action_assign_sample"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.cancel_task",
+      "phrasings": {
+        "en": ["cancel the task", "this task is no longer needed", "drop this task", "cancel the selected tasks"],
+        "vi": ["hủy nhiệm vụ", "không cần nhiệm vụ này nữa", "huy nhiem vu", "khong can nhiem vu nay nua"]
+      },
+      "target": {"kind": "button", "name": "action_cancel"},
+      "conditions": {
+        "states": ["open", "assigned", "in_progress"],
+        "permission": "edit",
+        "who": "A head of the task's department or the Lab Head",
+        "other": "Not shown on a task the system closes by itself or on a collection whose signed samples await arrival; no reason is asked."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The task moves to Cancelled and leaves every task list but All Tasks.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/tasks/task.py:action_cancel", "sol_laboratory/models/tasks/task_collection_trip.py:action_cancel"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.book_machine",
+      "phrasings": {
+        "en": ["book the machine for this task", "confirm the proposed machine slot", "reserve the machine", "book machine"],
+        "vi": ["đặt lịch máy", "đặt máy cho nhiệm vụ", "dat lich may", "dat may cho nhiem vu"]
+      },
+      "target": {"kind": "button", "name": "action_book_machine"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The testing task's assignee, or a head who approves the proposed slot",
+        "other": "Shown only when the task has a proposed booking; it fails while the sample is not received."
+      },
+      "roles": ["tester", "head-of-department"],
+      "result": "The proposed machine booking is booked and the slot shows on the task.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/tasks/task_booking.py:action_book_machine"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.open_document",
+      "phrasings": {
+        "en": ["open the record of this task", "go to the test of this task", "open the related document", "where do I do the work of this task"],
+        "vi": ["mở chứng từ của nhiệm vụ", "mở chỉ tiêu của mẫu", "mo chung tu cua nhiem vu", "mo chi tieu cua mau"]
+      },
+      "target": {"kind": "button", "name": "action_open_document"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who may read the task",
+        "other": "Shown as Document only when the task has a related record."
+      },
+      "roles": ["tester", "head-of-department", "lab-head", "sample-delivery-staff", "sales", "accountant"],
+      "result": "The record the task asks to work on opens.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/tasks/task.py:action_open_document"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.rename_task",
+      "phrasings": {
+        "en": ["rename the task", "change the task title", "edit the task name"],
+        "vi": ["đổi tên nhiệm vụ", "sửa tên nhiệm vụ", "doi ten nhiem vu", "sua ten nhiem vu"]
+      },
+      "target": {"kind": "field", "name": "name"},
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A person whose task edit permission covers the task",
+        "other": ""
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The task shows its new name in every list.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/tasks/task.py:_compute_can_edit"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.edit_details",
+      "phrasings": {
+        "en": ["write the details of the task", "edit the task description", "change what the task asks for", "add instructions to the task"],
+        "vi": ["sửa mô tả nhiệm vụ", "ghi chi tiết công việc", "sua mo ta nhiem vu", "ghi chi tiet cong viec"]
+      },
+      "target": {"kind": "field", "name": "note"},
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A person whose task edit permission covers the task",
+        "other": ""
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The details are saved under the task's fields for whoever opens it.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/tasks/task.py:_compute_can_edit"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.change_deadline",
+      "phrasings": {
+        "en": ["change the task deadline", "extend the deadline", "move the due date of the task", "set a new deadline"],
+        "vi": ["đổi hạn chót nhiệm vụ", "gia hạn nhiệm vụ", "doi han chot nhiem vu", "gia han nhiem vu"]
+      },
+      "target": {"kind": "field", "name": "deadline"},
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A person whose task edit permission covers the task",
+        "other": ""
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The task's deadline changes and the overdue and due-today filters follow it.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/tasks/task.py:_compute_can_edit"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.change_planned_time",
+      "phrasings": {
+        "en": ["change when the task is planned", "set the planned start of the task", "plan the task for another time", "change the planned end"],
+        "vi": ["đổi thời gian dự kiến của nhiệm vụ", "lên lịch nhiệm vụ", "doi thoi gian du kien cua nhiem vu", "len lich nhiem vu"]
+      },
+      "target": {"kind": "field", "name": "planned_start"},
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A person whose task edit permission covers the task",
+        "other": "Planned End sits next to it."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The task moves to the new time in the calendar and timeline views.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/tasks/task.py:_compute_can_edit"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.see_assignee",
+      "phrasings": {
+        "en": ["who is this task assigned to", "who has this task", "who assigned this task to me"],
+        "vi": ["nhiệm vụ này giao cho ai", "ai giao việc này cho tôi", "nhiem vu nay giao cho ai", "ai giao viec nay cho toi"]
+      },
+      "target": {"kind": "field", "name": "assignee_id"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who may read the task",
+        "other": "It cannot be changed here once the task is saved; Assigned By sits next to it."
+      },
+      "roles": ["tester", "head-of-department", "lab-head", "sample-delivery-staff"],
+      "result": "The form shows the assignee and the person who assigned the task.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.see_reassign_reason",
+      "phrasings": {
+        "en": ["why was this task reassigned", "see the reason the task was moved", "reassign reason"],
+        "vi": ["lý do giao lại", "vì sao nhiệm vụ bị giao lại", "ly do giao lai", "vi sao nhiem vu bi giao lai"]
+      },
+      "target": {"kind": "field", "name": "reassign_reason"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who may read the task",
+        "other": "Shown only after the task was reassigned."
+      },
+      "roles": ["tester", "head-of-department", "lab-head"],
+      "result": "The form shows the reason given at the last reassignment.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/tasks/task_reassign.py"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.see_cancel_reason",
+      "phrasings": {
+        "en": ["why was this task cancelled", "see the cancel reason", "why did the collection fail"],
+        "vi": ["lý do hủy nhiệm vụ", "vì sao lấy mẫu thất bại", "ly do huy nhiem vu", "vi sao lay mau that bai"]
+      },
+      "target": {"kind": "field", "name": "cancel_reason"},
+      "conditions": {
+        "states": ["cancelled"],
+        "permission": "read",
+        "who": "Anyone who may read the task",
+        "other": "Only a failed collection records a reason."
+      },
+      "roles": ["sample-delivery-staff", "head-of-department", "lab-head"],
+      "result": "The form shows the reason the collection failed.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/tasks/task_collection_failure.py"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.add_note",
+      "phrasings": {
+        "en": ["add a note to the task", "write an update on my task", "leave a comment on the task", "post a note"],
+        "vi": ["thêm ghi chú cho nhiệm vụ", "ghi cập nhật cho nhiệm vụ", "them ghi chu cho nhiem vu", "ghi cap nhat cho nhiem vu"]
+      },
+      "target": {"kind": "chatter", "name": "note"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who may read the task",
+        "other": ""
+      },
+      "roles": ["tester", "head-of-department", "lab-head", "sample-delivery-staff", "sales", "accountant"],
+      "result": "The note is posted in the task's chatter for everyone who opens the task.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/conversations/task.py", "sol_laboratory/models/tasks/task_workspace.py:post_drawer_comment"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.attach_file",
+      "phrasings": {
+        "en": ["attach a file to the task", "add a photo to my task", "upload a document on the task"],
+        "vi": ["đính kèm tệp vào nhiệm vụ", "thêm ảnh cho nhiệm vụ", "dinh kem tep vao nhiem vu", "them anh cho nhiem vu"]
+      },
+      "target": {"kind": "chatter", "name": "attachment"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who may read the task",
+        "other": ""
+      },
+      "roles": ["tester", "head-of-department", "lab-head", "sample-delivery-staff"],
+      "result": "The file is attached to the task and listed in its chatter.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/conversations/task.py"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.open_laboratory_files",
+      "phrasings": {
+        "en": ["open the files of this test", "where are the instrument files of the task", "open in Medilab Sync", "see the laboratory folder"],
+        "vi": ["mở tệp của nhiệm vụ", "thư mục phòng thí nghiệm", "mo tep cua nhiem vu", "thu muc phong thi nghiem"]
+      },
+      "target": {"kind": "button", "name": "action_open_laboratory_files"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "A person who may create laboratory folders",
+        "other": "Shown only on a testing task; Download Medilab Sync and Open in Medilab Sync sit next to it."
+      },
+      "roles": ["tester", "head-of-department", "lab-head"],
+      "result": "The files of the test's laboratory folder open.",
+      "source": ["sol_laboratory/views/tasks/task_laboratory_files_views.xml", "sol_laboratory/models/tasks/task_laboratory_files.py:action_open_laboratory_files"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.see_method_steps",
+      "phrasings": {
+        "en": ["show the method steps of the task", "what are the steps of this test", "see the method of my task"],
+        "vi": ["các bước phương pháp", "xem bước thực hiện của chỉ tiêu", "cac buoc phuong phap", "xem buoc thuc hien cua chi tieu"]
+      },
+      "target": {"kind": "tab", "name": "method_steps"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who may read the task",
+        "other": "Shown only on a testing task."
+      },
+      "roles": ["tester", "head-of-department"],
+      "result": "The Method Steps tab lists the steps of the test's method.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.see_bookings",
+      "phrasings": {
+        "en": ["show the machine bookings of the task", "when is the machine booked for this task", "see the bookings of my test"],
+        "vi": ["lịch đặt máy của nhiệm vụ", "xem lịch đặt máy", "lich dat may cua nhiem vu", "xem lich dat may"]
+      },
+      "target": {"kind": "tab", "name": "bookings"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who may read the task",
+        "other": "Shown only when the test has bookings."
+      },
+      "roles": ["tester", "head-of-department", "lab-head"],
+      "result": "The Bookings tab lists the machine bookings of the test with their slots and status.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.see_results",
+      "phrasings": {
+        "en": ["show the results of the task", "see what result was entered", "results of this test"],
+        "vi": ["kết quả của nhiệm vụ", "xem kết quả đã nhập", "ket qua cua nhiem vu", "xem ket qua da nhap"]
+      },
+      "target": {"kind": "tab", "name": "results"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "A person who may read all test results",
+        "other": "Shown only when the test has results."
+      },
+      "roles": ["tester", "head-of-department", "lab-head"],
+      "result": "The Results tab lists the test's results, replaced ones greyed out.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.see_collection_samples",
+      "phrasings": {
+        "en": ["which samples do I collect", "show the samples of the collection trip", "samples of this collection task"],
+        "vi": ["mẫu cần lấy", "xem mẫu của chuyến lấy mẫu", "mau can lay", "xem mau cua chuyen lay mau"]
+      },
+      "target": {"kind": "tab", "name": "collection_samples"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "A person who may read all samples",
+        "other": "Shown only on a collection task."
+      },
+      "roles": ["sample-delivery-staff"],
+      "result": "The Samples tab lists the samples of the trip.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/tasks/task_collection_trip.py"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.see_history",
+      "phrasings": {
+        "en": ["who changed this task", "see the history of the task", "who did what on this task", "audit log of the task"],
+        "vi": ["nhật ký hoạt động của nhiệm vụ", "ai đã sửa nhiệm vụ này", "nhat ky hoat dong cua nhiem vu", "ai da sua nhiem vu nay"]
+      },
+      "target": {"kind": "history"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "A person who may read all audit entries",
+        "other": "Shown as the Audit Log tab of the form."
+      },
+      "roles": ["head-of-department", "lab-head", "administrator"],
+      "result": "The Audit Log tab lists each change with who made it and when.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "task.delete_task",
+      "phrasings": {
+        "en": ["delete the task", "remove this task for good", "erase a task"],
+        "vi": ["xóa nhiệm vụ", "xóa hẳn nhiệm vụ này", "xoa nhiem vu", "xoa han nhiem vu nay"]
+      },
+      "target": {"kind": "action_menu", "name": "delete"},
+      "conditions": {
+        "states": [],
+        "permission": "delete",
+        "who": "A person whose task delete permission covers the task",
+        "other": ""
+      },
+      "roles": ["administrator"],
+      "result": "The task is deleted.",
+      "source": ["sol_laboratory/views/tasks/task_views.xml", "sol_laboratory/models/tasks/task.py"],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}

@@ -1,0 +1,581 @@
+{
+  "document_type": "result",
+  "model": "medilab.test.result",
+  "module": "sol_laboratory",
+  "screen": null,
+  "entries": [
+    {
+      "id": "result.find_result",
+      "phrasings": {
+        "en": ["find a test result", "show the results awaiting approval", "list the results I entered", "where are the rejected results"],
+        "vi": ["tìm kết quả thử nghiệm", "tim ket qua thu nghiem", "kết quả chờ duyệt", "ket qua cho duyet", "kết quả bị từ chối", "ket qua bi tu choi"]
+      },
+      "target": {"kind": "list"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who reads test results",
+        "other": "Laboratory > Results > Test Results; the filters Awaiting Approval, Rejected, Entered by Me and Awaiting Assessment narrow it, and the list creates no result."
+      },
+      "roles": ["tester", "head-of-department", "lab-head"],
+      "result": "The list shows each result with its sample, parameter, value, conclusion, who entered it and its approval status.",
+      "source": [
+        "sol_laboratory/views/testing/test_result_views.xml",
+        "sol_laboratory/views/testing/test_result_interruption_views.xml",
+        "sol_laboratory/views/system/menus.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "result.enter_result",
+      "phrasings": {
+        "en": ["enter a result", "record the result of my test", "where do I type the measured value", "add a result for this sample test"],
+        "vi": ["nhập kết quả", "nhap ket qua", "nhập kết quả cho chỉ tiêu của mẫu", "nhap ket qua cho chi tieu cua mau", "ghi kết quả đo", "ghi ket qua do"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_sample_test", "name": "action_enter_result"},
+      "conditions": {
+        "states": [],
+        "permission": "create",
+        "who": "The person the sample test's testing task is assigned to, by claiming it or by the head's assignment; for an outsourced test, a lab QA once the subcontractor received its dispatch",
+        "other": "Enter Result shows on the sample test's form and row and on the sample's Tests tab only while the sample is received and the test is waiting, assigned, in testing or outsourced; claim the testing task first."
+      },
+      "roles": ["tester", "head-of-department", "lab-head"],
+      "result": "A new result form opens for the sample test; saving it makes it the reported result, puts the test in testing and starts its booking.",
+      "source": [
+        "sol_laboratory/views/testing/sample_test_views.xml",
+        "sol_laboratory/views/sample_collection/sample_views.xml",
+        "sol_laboratory/models/testing/sample_test.py:action_enter_result",
+        "sol_laboratory/models/testing/sample_test.py:_result_refusal",
+        "sol_laboratory/models/testing/test_result.py:create"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "result.enter_value",
+      "phrasings": {
+        "en": ["enter the measured value", "change the value of my result", "type the number of the result"],
+        "vi": ["nhập giá trị đo", "nhap gia tri do", "sửa giá trị kết quả", "sua gia tri ket qua", "nhập số liệu kết quả", "nhap so lieu ket qua"]
+      },
+      "target": {"kind": "field", "name": "value"},
+      "conditions": {
+        "states": ["none"],
+        "permission": "edit",
+        "who": "Whoever may edit results, on a draft result",
+        "other": "The value is in the unit shown beside it; a negative value is refused unless the way of testing allows it, and a value below the LOD is entered as text."
+      },
+      "roles": ["tester", "head-of-department", "lab-head"],
+      "result": "The value is saved and shown with its decimals, coloured against the usual range and the regulation limit.",
+      "source": [
+        "sol_laboratory/views/testing/test_result_views.xml",
+        "sol_laboratory/models/testing/test_result.py:write",
+        "sol_laboratory/models/testing/test_result.py:_check_not_negative"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "result.enter_text_result",
+      "phrasings": {
+        "en": ["enter the result as text", "write Not detected as the result", "the result is not a number"],
+        "vi": ["nhập kết quả dạng chữ", "nhap ket qua dang chu", "ghi kết quả không phát hiện", "ghi ket qua khong phat hien", "kết quả không phải số", "ket qua khong phai so"]
+      },
+      "target": {"kind": "field", "name": "value_text"},
+      "conditions": {
+        "states": ["none"],
+        "permission": "edit",
+        "who": "Whoever may edit results, on a draft result",
+        "other": "A text result hides the value, unit and decimals; the text is kept in each language."
+      },
+      "roles": ["tester", "head-of-department", "lab-head"],
+      "result": "The text is the result shown and printed in place of a number.",
+      "source": ["sol_laboratory/views/testing/test_result_views.xml", "sol_laboratory/models/testing/test_result.py"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "result.use_suggested_text",
+      "phrasings": {
+        "en": ["the value is below the LOQ", "report it as below the detection limit", "use the suggested text"],
+        "vi": ["kết quả dưới LOQ", "ket qua duoi LOQ", "dùng nội dung này", "dung noi dung nay", "dưới giới hạn phát hiện", "duoi gioi han phat hien"]
+      },
+      "target": {"kind": "button", "name": "action_use_suggestion"},
+      "conditions": {
+        "states": ["none"],
+        "permission": "edit",
+        "who": "Whoever may edit results, on a draft result",
+        "other": "Use This Text shows only when the value is below the LOD or LOQ and no text is entered."
+      },
+      "roles": ["tester", "head-of-department", "lab-head"],
+      "result": "The suggested text, such as \"<0.05 mg/L (below LOQ)\", becomes the result in every language and the measured value stays.",
+      "source": [
+        "sol_laboratory/views/testing/test_result_views.xml",
+        "sol_laboratory/models/testing/test_result.py:action_use_suggestion"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "result.change_decimals",
+      "phrasings": {
+        "en": ["change the decimals of the result", "show more decimal places", "the result shows too few digits"],
+        "vi": ["đổi số chữ số thập phân", "doi so chu so thap phan", "thêm chữ số thập phân cho kết quả", "them chu so thap phan cho ket qua"]
+      },
+      "target": {"kind": "field", "name": "value_decimals"},
+      "conditions": {
+        "states": ["none"],
+        "permission": "edit",
+        "who": "Whoever may edit results, on a draft result",
+        "other": "Between 0 and 15; it starts from the way of testing on the sample type."
+      },
+      "roles": ["tester", "head-of-department"],
+      "result": "The result is shown and printed with that many decimals.",
+      "source": ["sol_laboratory/views/testing/test_result_views.xml", "sol_laboratory/models/testing/test_result.py"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "result.change_start_time",
+      "phrasings": {
+        "en": ["correct when the measurement started", "change the start time of the result", "the measurement started earlier"],
+        "vi": ["sửa thời gian bắt đầu đo", "sua thoi gian bat dau do", "đổi giờ bắt đầu thử nghiệm", "doi gio bat dau thu nghiem"]
+      },
+      "target": {"kind": "field", "name": "started_at"},
+      "conditions": {
+        "states": ["none"],
+        "permission": "edit",
+        "who": "Whoever may edit results, on a draft result",
+        "other": "It starts from the booking's start."
+      },
+      "roles": ["tester", "head-of-department"],
+      "result": "The start is saved on the result and its booking and machine stay as they were.",
+      "source": ["sol_laboratory/views/testing/test_result_views.xml", "sol_laboratory/models/testing/test_result.py:write"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "result.assess_conclusion",
+      "phrasings": {
+        "en": ["mark the result as pass or fail", "assess the result against the regulation", "set the conclusion to insufficient basis"],
+        "vi": ["đánh giá đạt hay không đạt", "danh gia dat hay khong dat", "kết luận theo quy chuẩn", "ket luan theo quy chuan", "chọn không đủ cơ sở kết luận", "chon khong du co so ket luan"]
+      },
+      "target": {"kind": "field", "name": "conclusion"},
+      "conditions": {
+        "states": ["none", "requested"],
+        "permission": "edit",
+        "who": "Whoever edits the draft result; on a result awaiting approval, only its approver, for a result a subcontractor entered on the portal, before anyone signs",
+        "other": "Shown only when the sample's regulation limits the parameter; required before sending or approving, a value outside the limit cannot pass, and without a limit for the sample's type only Insufficient Basis is accepted."
+      },
+      "roles": ["tester", "head-of-department"],
+      "result": "The conclusion is saved and printed with the limit on the report.",
+      "source": [
+        "sol_laboratory/views/testing/test_result_views.xml",
+        "sol_laboratory/models/testing/test_result.py:_check_conclusion",
+        "sol_laboratory/models/testing/test_result.py:_compute_can_assess_conclusion",
+        "sol_laboratory/models/testing/test_result_check.py:action_sign"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "result.book_machine",
+      "phrasings": {
+        "en": ["book a machine for my result", "the result has no machine", "record which machine I measured on"],
+        "vi": ["đặt máy cho kết quả", "dat may cho ket qua", "kết quả chưa có máy", "ket qua chua co may", "chọn máy đã đo", "chon may da do"]
+      },
+      "target": {"kind": "button", "name": "%(action_medilab_test_result_book_machine)d"},
+      "conditions": {
+        "states": ["none"],
+        "permission": "",
+        "who": "Only the tester who entered the result",
+        "other": "Book a Machine shows on a draft result measured in-house without a machine whose testing method is linked to machines; the dialog offers only the fit machines free from the result's start for the method's duration."
+      },
+      "roles": ["tester", "head-of-department"],
+      "result": "A done booking of the tester on the chosen machine is recorded without the head's approval and its machine is taken for the result.",
+      "source": [
+        "sol_laboratory/views/testing/test_result_views.xml",
+        "sol_laboratory/views/testing/test_result_book_machine_views.xml",
+        "sol_laboratory/models/testing/test_result_book_machine.py:action_book",
+        "sol_laboratory/models/testing/test_result_machine.py:_book_machine"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "result.send_for_approval",
+      "phrasings": {
+        "en": ["send my result for approval", "sign and submit the result", "where do I sign my result", "submit the result to the head"],
+        "vi": ["gửi duyệt kết quả", "gui duyet ket qua", "ký kết quả", "ky ket qua", "nộp kết quả cho trưởng phòng", "nop ket qua cho truong phong"]
+      },
+      "target": {"kind": "button", "name": "action_request_sign"},
+      "conditions": {
+        "states": ["none"],
+        "permission": "sign",
+        "who": "A person who holds the role of the result chain's first level (Tester) or of a later level, in the department that tested the result",
+        "other": "First keep a signature image and set up a signing authenticator on My Signature (user menu); when no code was given in the last minutes, Send for Approval opens Confirm Your Signature for the 6-digit code. The result needs a value or text, its conclusion when the comparison is requested, and, when interrupted, the head's Usable assessment."
+      },
+      "roles": ["tester", "head-of-department", "lab-head"],
+      "result": "The sender's signature is recorded, the result awaits approval, its machine is freed, the testing task is done and the head of the department is told.",
+      "source": [
+        "sol_laboratory/views/testing/test_result_views.xml",
+        "sol_laboratory/views/system/signing_confirmation_views.xml",
+        "sol_laboratory/models/testing/test_result.py:action_request_sign",
+        "sol_laboratory/models/testing/test_result.py:_check_signable",
+        "sol_laboratory/models/mixins/approval_mixin.py:action_request_sign",
+        "sol_laboratory/models/system/person_signature.py:_signing_check_ready",
+        "sol_laboratory/models/testing/test_result_interruption.py:action_sign"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "result.approve",
+      "phrasings": {
+        "en": ["approve a result", "sign off the result of my department", "which button approves the result", "approve the result I entered"],
+        "vi": ["duyệt kết quả", "duyet ket qua", "phê duyệt kết quả thử nghiệm", "phe duyet ket qua thu nghiem", "ký duyệt kết quả", "ky duyet ket qua"]
+      },
+      "target": {"kind": "button", "name": "action_request_sign"},
+      "conditions": {
+        "states": ["requested"],
+        "permission": "sign",
+        "who": "A person who holds the role of the chain's Head of department level, in the department that tested the result; a head may approve a result they entered, anyone else who entered it may not",
+        "other": "Approve uses the same signature image, authenticator and Confirm Your Signature code as sending; a person signs one level only, and a requested comparison needs its conclusion."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The result is approved, its sample test is approved and, once every test of the request is approved or cancelled, the draft report and the lab head's signing task are created.",
+      "source": [
+        "sol_laboratory/views/testing/test_result_views.xml",
+        "sol_laboratory/models/testing/test_result.py:_approval_check_actor",
+        "sol_laboratory/models/testing/test_result.py:_approval_signs_again",
+        "sol_laboratory/models/mixins/approval_mixin.py:_approval_check_actor",
+        "sol_laboratory/models/testing/test_result.py:_approval_set_state"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "result.reject",
+      "phrasings": {
+        "en": ["reject a result", "send the result back to the tester", "reject this result with a reason"],
+        "vi": ["từ chối kết quả", "tu choi ket qua", "trả kết quả về thử nghiệm viên", "tra ket qua ve thu nghiem vien", "từ chối kết quả kèm lý do", "tu choi ket qua kem ly do"]
+      },
+      "target": {"kind": "button", "name": "%(action_medilab_test_result_reject)d"},
+      "conditions": {
+        "states": ["requested"],
+        "permission": "sign",
+        "who": "A person who holds the role of a level that can reject, the Head of department level, in the department that tested the result",
+        "other": "The dialog needs a reason; rejecting asks for no authenticator code."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The result stays on record as rejected, the person who entered it is told the reason and a retest task goes back to its last tester with a new booking proposed; a rejected correction is corrected again by a change request instead.",
+      "source": [
+        "sol_laboratory/views/testing/test_result_views.xml",
+        "sol_laboratory/views/testing/test_result_reject_views.xml",
+        "sol_laboratory/models/testing/test_result_reject.py:action_reject",
+        "sol_laboratory/models/mixins/approval_mixin.py:action_reject",
+        "sol_laboratory/models/testing/test_result.py:_approval_set_state"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "result.retract",
+      "phrasings": {
+        "en": ["take my result back", "retract a result I sent", "I sent the wrong value", "undo sending the result"],
+        "vi": ["rút lại kết quả", "rut lai ket qua", "lấy lại kết quả đã gửi duyệt", "lay lai ket qua da gui duyet", "gửi nhầm kết quả", "gui nham ket qua"]
+      },
+      "target": {"kind": "button", "name": "action_withdraw"},
+      "conditions": {
+        "states": ["requested"],
+        "permission": "",
+        "who": "The person who sent the result, while nobody signed after them",
+        "other": "Retract asks for confirmation; an approved or rejected result can no longer be retracted and is changed by a change request."
+      },
+      "roles": ["tester", "head-of-department"],
+      "result": "Their signature is withdrawn, the result is a draft again and their testing task reopens.",
+      "source": [
+        "sol_laboratory/views/testing/test_result_views.xml",
+        "sol_laboratory/models/testing/test_result.py:action_withdraw",
+        "sol_laboratory/models/system/signature.py:_check_withdrawable"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "result.enter_retest",
+      "phrasings": {
+        "en": ["retest a rejected result", "enter the retest", "my result was rejected, what now"],
+        "vi": ["nhập kết quả thử lại", "nhap ket qua thu lai", "thử lại kết quả bị từ chối", "thu lai ket qua bi tu choi", "kết quả bị từ chối làm gì", "ket qua bi tu choi lam gi"]
+      },
+      "target": {"kind": "button", "name": "action_retest"},
+      "conditions": {
+        "states": ["rejected"],
+        "permission": "create",
+        "who": "The person the retest's testing task is assigned to",
+        "other": "The rejection box on the result shows who rejected it, why and who the retest is assigned to."
+      },
+      "roles": ["tester", "head-of-department"],
+      "result": "A new result form opens for the same sample test; the rejected result stays on record.",
+      "source": [
+        "sol_laboratory/views/testing/test_result_views.xml",
+        "sol_laboratory/models/testing/test_result.py:action_retest",
+        "sol_laboratory/models/testing/test_result.py:_compute_can_retest"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "result.reassign_retest",
+      "phrasings": {
+        "en": ["give the retest to another tester", "reassign the retest", "someone else should redo this test"],
+        "vi": ["giao việc thử lại cho người khác", "giao viec thu lai cho nguoi khac", "phân công lại thử lại", "phan cong lai thu lai"]
+      },
+      "target": {"kind": "button", "name": "action_reassign_retest"},
+      "conditions": {
+        "states": ["rejected"],
+        "permission": "edit",
+        "who": "Whoever may edit the open testing task, such as the head of the department or the lab head",
+        "other": "The reassign dialog of the task asks for the tester and a reason."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The retest's testing task goes to the chosen tester of the department, who is told.",
+      "source": [
+        "sol_laboratory/views/testing/test_result_views.xml",
+        "sol_laboratory/models/testing/test_result.py:action_reassign_retest"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "result.see_rejection_reason",
+      "phrasings": {
+        "en": ["why was my result rejected", "who rejected this result", "see the rejection reason"],
+        "vi": ["vì sao kết quả bị từ chối", "vi sao ket qua bi tu choi", "ai từ chối kết quả", "ai tu choi ket qua", "xem lý do từ chối", "xem ly do tu choi"]
+      },
+      "target": {"kind": "field", "name": "rejection_reason"},
+      "conditions": {
+        "states": ["rejected"],
+        "permission": "read",
+        "who": "Anyone who reads the result",
+        "other": ""
+      },
+      "roles": ["tester", "head-of-department", "lab-head"],
+      "result": "The result shows who rejected it, when, the reason and who the retest is assigned to.",
+      "source": ["sol_laboratory/views/testing/test_result_views.xml", "sol_laboratory/models/testing/test_result_review.py"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "result.request_change",
+      "phrasings": {
+        "en": ["correct an approved result", "raise a change request on a result", "the approved value is wrong"],
+        "vi": ["sửa kết quả đã duyệt", "sua ket qua da duyet", "yêu cầu thay đổi kết quả", "yeu cau thay doi ket qua", "kết quả đã duyệt bị sai", "ket qua da duyet bi sai"]
+      },
+      "target": {"kind": "button", "name": "%(action_medilab_change_request_raise)d"},
+      "conditions": {
+        "states": ["approved", "rejected"],
+        "permission": "edit",
+        "who": "A person who may edit results, such as a tester or a head of department",
+        "other": "Request a Change shows on an approved result, or a rejected correction, that no newer version replaces and that has no other open change request; the dialog asks what to change and why."
+      },
+      "roles": ["tester", "head-of-department", "lab-head"],
+      "result": "A change request opens for the change-request chain to approve; a result printed on an issued report also joins or opens the report's change request.",
+      "source": [
+        "sol_laboratory/views/testing/test_result_views.xml",
+        "sol_laboratory/views/testing/change_request_raise_views.xml",
+        "sol_laboratory/models/testing/change_request.py:_raise",
+        "sol_laboratory/models/testing/test_result.py:_change_request_open"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "result.see_signatures",
+      "phrasings": {
+        "en": ["who signed this result", "who approved the result", "see the signatures of the result"],
+        "vi": ["ai đã ký kết quả", "ai da ky ket qua", "ai đã duyệt kết quả này", "ai da duyet ket qua nay", "xem chữ ký của kết quả", "xem chu ky cua ket qua"]
+      },
+      "target": {"kind": "tab", "name": "signatures"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "People who read signatures",
+        "other": "Withdrawn signatures stay listed, greyed out."
+      },
+      "roles": ["tester", "head-of-department", "lab-head"],
+      "result": "The Signatures tab lists each signature and rejection with signer, role, level, reason and when.",
+      "source": ["sol_laboratory/views/testing/test_result_views.xml", "sol_laboratory/views/signing/signature_views.xml"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "result.see_booking",
+      "phrasings": {
+        "en": ["which machine was the result measured on", "see the booking of the result", "who ran the measurement"],
+        "vi": ["kết quả đo trên máy nào", "ket qua do tren may nao", "xem lịch đặt máy của kết quả", "xem lich dat may cua ket qua"]
+      },
+      "target": {"kind": "tab", "name": "booking"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Anyone who reads the result",
+        "other": "Shown only when the result has a booking; an outsourced result has none."
+      },
+      "roles": ["tester", "head-of-department", "lab-head"],
+      "result": "The Booking tab shows the booking, machine, who ran it, its start, end and status.",
+      "source": ["sol_laboratory/views/testing/test_result_views.xml"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "result.open_test_report",
+      "phrasings": {
+        "en": ["open the report of this result", "which report prints this result", "go to the test report"],
+        "vi": ["mở phiếu kết quả của kết quả này", "mo phieu ket qua cua ket qua nay", "xem phiếu kết quả", "xem phieu ket qua"]
+      },
+      "target": {"kind": "button", "name": "action_open_report"},
+      "conditions": {
+        "states": ["approved"],
+        "permission": "read",
+        "who": "People who read test reports",
+        "other": "The Test Report button shows once the result is approved and its request has a report."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The latest report of the result's test request opens.",
+      "source": ["sol_laboratory/views/testing/test_result_views.xml", "sol_laboratory/models/testing/test_result.py:action_open_report"],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "result.assess_interruption_usable",
+      "phrasings": {
+        "en": ["the interrupted result is usable", "accept the data of a measurement the machine stopped", "assess an interrupted result"],
+        "vi": ["kết quả bị gián đoạn dùng được", "ket qua bi gian doan dung duoc", "đánh giá kết quả bị gián đoạn", "danh gia ket qua bi gian doan"]
+      },
+      "target": {"kind": "button", "name": "action_assess_usable"},
+      "conditions": {
+        "states": ["none"],
+        "permission": "",
+        "who": "The head of the department that tested the result",
+        "other": "Shown on an interrupted result that is not sent; the Awaiting Assessment filter lists them."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The result is assessed usable, so its tester can send it for approval.",
+      "source": [
+        "sol_laboratory/views/testing/test_result_interruption_views.xml",
+        "sol_laboratory/models/testing/test_result_interruption.py:_assess"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "result.assess_interruption_retest",
+      "phrasings": {
+        "en": ["the interrupted result needs a retest", "redo the measurement the machine stopped", "mark the interrupted run as needing a retest"],
+        "vi": ["kết quả gián đoạn cần thử lại", "ket qua gian doan can thu lai", "đo lại vì máy dừng", "do lai vi may dung"]
+      },
+      "target": {"kind": "button", "name": "action_assess_retest"},
+      "conditions": {
+        "states": ["none"],
+        "permission": "",
+        "who": "The head of the department that tested the result",
+        "other": "Shown on an interrupted result that is not sent."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The result is assessed as needing a retest and the department's plan proposes a new booking.",
+      "source": [
+        "sol_laboratory/views/testing/test_result_interruption_views.xml",
+        "sol_laboratory/models/testing/test_result_interruption.py:_assess"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "result.assess_interruption_more_sample",
+      "phrasings": {
+        "en": ["the interrupted result needs more sample", "not enough sample left after the machine stopped", "ask for more sample after an interruption"],
+        "vi": ["kết quả gián đoạn cần thêm mẫu", "ket qua gian doan can them mau", "không đủ mẫu để đo lại", "khong du mau de do lai"]
+      },
+      "target": {"kind": "button", "name": "action_assess_more_sample"},
+      "conditions": {
+        "states": ["none"],
+        "permission": "",
+        "who": "The head of the department that tested the result",
+        "other": "Shown on an interrupted result that is not sent."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The result is assessed as needing more sample and the department's plan is recalculated.",
+      "source": [
+        "sol_laboratory/views/testing/test_result_interruption_views.xml",
+        "sol_laboratory/models/testing/test_result_interruption.py:_assess"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "result.set_up_signing_authenticator",
+      "phrasings": {
+        "en": ["set up my signing authenticator", "signing asks for a code I do not have", "replace my authenticator after a new phone", "why can't I sign"],
+        "vi": ["cài đặt bộ xác thực ký", "cai dat bo xac thuc ky", "không ký được vì thiếu mã", "khong ky duoc vi thieu ma", "đổi bộ xác thực ký sang điện thoại mới", "doi bo xac thuc ky sang dien thoai moi"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_my_signature", "name": "action_start_authenticator"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Each laboratory person, for themselves only",
+        "other": "Open the user menu (top right) > My Signature, click Set Up, scan the QR code with an authenticator app and enter its code; the first setup asks for the sign-in password, a replacement a code of the current authenticator. A lost phone is reset by an administrator."
+      },
+      "roles": ["tester", "head-of-department", "lab-head"],
+      "result": "The authenticator is kept, and signing asks for its code at most once every few minutes on the same browser or phone.",
+      "source": [
+        "sol_laboratory/views/system/my_signature_views.xml",
+        "sol_laboratory/static/src/system/my_signature/my_signature_menu.js",
+        "sol_laboratory/models/system/person_signature.py:_signing_set_authenticator"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "result.keep_signature",
+      "phrasings": {
+        "en": ["add my signature image", "upload my handwritten signature", "keep your signature on My Signature before signing", "change my signature"],
+        "vi": ["thêm chữ ký của tôi", "them chu ky cua toi", "tải lên chữ ký tay", "tai len chu ky tay", "đổi ảnh chữ ký", "doi anh chu ky"]
+      },
+      "target": {"kind": "screen", "action": "sol_laboratory.action_medilab_my_signature", "name": "new_signature"},
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Each laboratory person, for themselves only",
+        "other": "Open the user menu (top right) > My Signature, draw or upload a PNG or JPEG of at most 1 MiB and click Save Signature; it needs the signing authenticator set up first and a code when none was given in the last minutes."
+      },
+      "roles": ["tester", "head-of-department", "lab-head"],
+      "result": "The image is kept and each later signature copies it, so documents print it without drawing it again.",
+      "source": [
+        "sol_laboratory/views/system/my_signature_views.xml",
+        "sol_laboratory/models/system/person_signature.py:_signing_set_image"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "result.see_history",
+      "phrasings": {
+        "en": ["who changed this result", "see the history of the result", "when was the value changed"],
+        "vi": ["ai đã sửa kết quả này", "ai da sua ket qua nay", "xem lịch sử kết quả", "xem lich su ket qua"]
+      },
+      "target": {"kind": "history"},
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "People who read the audit trail, or who read sample tests through the sample test's Audit Log panel",
+        "other": "The result form has no log panel of its own; its sample test's Audit Log panel lists the result's changes and signatures."
+      },
+      "roles": ["head-of-department", "lab-head"],
+      "result": "The audit entries list when and by whom the result was entered, changed, signed, rejected or withdrawn.",
+      "source": ["sol_laboratory/models/mixins/approval_mixin.py:_approval_sign", "sol_laboratory/models/mixins/approval_mixin.py:action_reject"],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}

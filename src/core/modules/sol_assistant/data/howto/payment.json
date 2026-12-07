@@ -1,0 +1,905 @@
+{
+  "document_type": "payment",
+  "model": "account.payment",
+  "module": "sol_commerce",
+  "screen": null,
+  "entries": [
+    {
+      "id": "payment.find",
+      "phrasings": {
+        "en": [
+          "find a payment",
+          "list the payments to confirm",
+          "which payments are pending"
+        ],
+        "vi": [
+          "tìm khoản thanh toán",
+          "tim khoan thanh toan",
+          "khoản thu chờ xác nhận",
+          "khoan thu cho xac nhan",
+          "danh sách thanh toán",
+          "danh sach thanh toan"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant.",
+        "other": "Accounting > Payments lists only payments with a payment method; a pending payment shows the status Draft."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The list of customer payments opens.",
+      "source": [
+        "sol_commerce/views/invoicing/account_payment_views.xml",
+        "sol_commerce/views/system/menus.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "payment.create",
+      "phrasings": {
+        "en": [
+          "record a payment",
+          "enter a new customer payment",
+          "add a payment received"
+        ],
+        "vi": [
+          "ghi nhận thanh toán mới",
+          "ghi nhan thanh toan moi",
+          "tạo khoản thanh toán",
+          "tao khoan thanh toan"
+        ]
+      },
+      "target": {
+        "kind": "create"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant.",
+        "other": "A payment needs either a payment request or a final invoice, a method and, for cash or a bank transfer, the time received."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "A draft payment is created and waits to be confirmed.",
+      "source": [
+        "sol_commerce/views/invoicing/account_payment_views.xml",
+        "sol_commerce/models/invoicing/account_payment.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "payment.set_payment_request",
+      "phrasings": {
+        "en": [
+          "which payment request is this payment for",
+          "link the payment to a payment request",
+          "pay the advance request"
+        ],
+        "vi": [
+          "chọn yêu cầu thanh toán",
+          "chon yeu cau thanh toan",
+          "thanh toán cho yêu cầu thanh toán nào",
+          "thanh toan cho yeu cau thanh toan nao"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "payment_request_id"
+      },
+      "conditions": {
+        "states": [
+          "draft"
+        ],
+        "permission": "",
+        "who": "The accountant.",
+        "other": "Only open or expired requests are offered; required when no invoice is chosen. Read-only once the payment is no longer a draft."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The payment applies to the order's advance or balance request.",
+      "source": [
+        "sol_commerce/views/invoicing/account_payment_views.xml",
+        "sol_commerce/models/invoicing/account_payment.py",
+        "sol_commerce/models/invoicing/payment_request.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "payment.set_invoice",
+      "phrasings": {
+        "en": [
+          "which invoice is this payment for",
+          "link the payment to an invoice",
+          "pay a final invoice"
+        ],
+        "vi": [
+          "chọn hóa đơn cho khoản thanh toán",
+          "chon hoa don cho khoan thanh toan",
+          "thanh toán cho hóa đơn nào",
+          "thanh toan cho hoa don nao"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "invoice_ids"
+      },
+      "conditions": {
+        "states": [
+          "draft"
+        ],
+        "permission": "",
+        "who": "The accountant.",
+        "other": "Only posted, unpaid final invoices are offered; required when no payment request is chosen. Read-only once the payment is no longer a draft."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The payment is set against the chosen invoice when confirmed.",
+      "source": [
+        "sol_commerce/views/invoicing/account_payment_views.xml",
+        "sol_commerce/models/invoicing/account_payment.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "payment.set_method",
+      "phrasings": {
+        "en": [
+          "set the payment method",
+          "was it cash or bank transfer",
+          "change the payment method"
+        ],
+        "vi": [
+          "chọn phương thức thanh toán",
+          "chon phuong thuc thanh toan",
+          "tiền mặt hay chuyển khoản",
+          "tien mat hay chuyen khoan"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "method"
+      },
+      "conditions": {
+        "states": [
+          "draft"
+        ],
+        "permission": "",
+        "who": "The accountant.",
+        "other": "Online, bank transfer or cash; required. Read-only once the payment is no longer a draft."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The payment records how the customer paid.",
+      "source": [
+        "sol_commerce/views/invoicing/account_payment_views.xml",
+        "sol_commerce/models/invoicing/account_payment.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "payment.set_received_at",
+      "phrasings": {
+        "en": [
+          "when was the money received",
+          "set the time the cash was received",
+          "change the received date"
+        ],
+        "vi": [
+          "nhập thời điểm nhận tiền",
+          "nhap thoi diem nhan tien",
+          "tiền nhận lúc nào",
+          "tien nhan luc nao"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "received_at"
+      },
+      "conditions": {
+        "states": [
+          "draft"
+        ],
+        "permission": "",
+        "who": "The accountant.",
+        "other": "Required for cash and bank transfer; read-only for an online payment. Read-only once the payment is no longer a draft."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The payment keeps when the customer transferred the funds or Sales received the cash.",
+      "source": [
+        "sol_commerce/views/invoicing/account_payment_views.xml",
+        "sol_commerce/models/invoicing/account_payment.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "payment.set_receiving_account",
+      "phrasings": {
+        "en": [
+          "which account received the money",
+          "set the receiving account",
+          "change the bank journal"
+        ],
+        "vi": [
+          "chọn tài khoản nhận tiền",
+          "chon tai khoan nhan tien",
+          "tiền vào tài khoản nào",
+          "tien vao tai khoan nao"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "journal_id"
+      },
+      "conditions": {
+        "states": [
+          "draft"
+        ],
+        "permission": "",
+        "who": "The accountant.",
+        "other": ""
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The payment is booked in the chosen receiving account.",
+      "source": [
+        "sol_commerce/views/invoicing/account_payment_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "payment.confirm",
+      "phrasings": {
+        "en": [
+          "confirm the payment",
+          "the money arrived, confirm it",
+          "approve the payment"
+        ],
+        "vi": [
+          "xác nhận thanh toán",
+          "xac nhan thanh toan",
+          "xác nhận khoản thu",
+          "xac nhan khoan thu",
+          "tiền đã về, xác nhận",
+          "tien da ve, xac nhan"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_post"
+      },
+      "conditions": {
+        "states": [
+          "draft"
+        ],
+        "permission": "",
+        "who": "The accountant.",
+        "other": "Only the accountant (or an administrator) confirms or rejects a payment. The payment must name a payment request or invoice."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The payment is confirmed, applied to its request or invoice, and its receipt can be printed.",
+      "source": [
+        "sol_commerce/models/invoicing/account_payment.py:action_post",
+        "sol_commerce/models/invoicing/account_payment.py:_prepare_collection"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "payment.reject",
+      "phrasings": {
+        "en": [
+          "reject the payment",
+          "the money never arrived",
+          "refuse this payment"
+        ],
+        "vi": [
+          "từ chối khoản thanh toán",
+          "tu choi khoan thanh toan",
+          "tiền không về, từ chối",
+          "tien khong ve, tu choi"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "%(sol_commerce.action_payment_reject)d"
+      },
+      "conditions": {
+        "states": [
+          "draft"
+        ],
+        "permission": "",
+        "who": "The accountant.",
+        "other": "Only the accountant (or an administrator) confirms or rejects a payment. A reason is required."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The payment is cancelled, the salesperson gets the reason as an activity and the customer is told.",
+      "source": [
+        "sol_commerce/views/invoicing/account_payment_views.xml",
+        "sol_commerce/models/invoicing/payment_reject.py:action_reject",
+        "sol_commerce/models/invoicing/account_payment.py:action_reject_payment"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "payment.see_rejection_reason",
+      "phrasings": {
+        "en": [
+          "why was the payment rejected",
+          "see the rejection reason",
+          "reason the payment was refused"
+        ],
+        "vi": [
+          "vì sao khoản thanh toán bị từ chối",
+          "vi sao khoan thanh toan bi tu choi",
+          "xem lý do từ chối",
+          "xem ly do tu choi"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "rejection_reason"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Whoever may read the payment.",
+        "other": "Shown once the payment is rejected."
+      },
+      "roles": [
+        "accountant",
+        "sales"
+      ],
+      "result": "The payment shows the reason the accountant gave.",
+      "source": [
+        "sol_commerce/views/invoicing/account_payment_views.xml",
+        "sol_commerce/models/invoicing/account_payment.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "payment.see_reviewer",
+      "phrasings": {
+        "en": [
+          "who confirmed this payment",
+          "who rejected the payment",
+          "when was the payment reviewed"
+        ],
+        "vi": [
+          "ai đã xác nhận khoản thanh toán",
+          "ai da xac nhan khoan thanh toan",
+          "ai từ chối thanh toán",
+          "ai tu choi thanh toan"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "reviewed_by_id"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "Whoever may read the payment.",
+        "other": "The time is the reviewed_at field beside it."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The payment shows the accountant who confirmed or rejected it and when.",
+      "source": [
+        "sol_commerce/views/invoicing/account_payment_views.xml",
+        "sol_commerce/models/invoicing/account_payment.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "payment.see_review_reason",
+      "phrasings": {
+        "en": [
+          "why does this online payment need review",
+          "the PayOS payment is waiting",
+          "the transfer was more than owed"
+        ],
+        "vi": [
+          "vì sao thanh toán trực tuyến cần kiểm tra",
+          "vi sao thanh toan truc tuyen can kiem tra",
+          "khoản PayOS đang chờ xác nhận",
+          "khoan PayOS dang cho xac nhan"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "collection_review"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant.",
+        "other": "The exceeds_residual flag shows when a PayOS amount was more than the invoice still owed."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The payment explains why an online transfer needs the accountant before it applies.",
+      "source": [
+        "sol_commerce/views/invoicing/account_payment_views.xml",
+        "sol_commerce/models/invoicing/account_payment.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "payment.print_receipt",
+      "phrasings": {
+        "en": [
+          "print the receipt",
+          "give the customer a payment receipt",
+          "download the receipt pdf"
+        ],
+        "vi": [
+          "in phiếu thu",
+          "in phieu thu",
+          "tải phiếu thu pdf",
+          "tai phieu thu pdf"
+        ]
+      },
+      "target": {
+        "kind": "action_menu",
+        "name": "account.action_report_payment_receipt"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant.",
+        "other": "For a confirmed payment."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The payment receipt is printed in the laboratory's layout with the payment method.",
+      "source": [
+        "sol_commerce/views/invoicing/payment_report.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "payment.record_from_order",
+      "phrasings": {
+        "en": [
+          "Sales records a payment the customer made",
+          "record cash received for an order",
+          "where does sales enter a payment"
+        ],
+        "vi": [
+          "kinh doanh ghi nhận tiền khách trả",
+          "kinh doanh ghi nhan tien khach tra",
+          "ghi nhận tiền mặt cho đơn hàng",
+          "ghi nhan tien mat cho don hang"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_sale_order",
+        "name": "%(sol_commerce.action_payment_collection)d"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A salesperson who may edit the order.",
+        "other": "Record payment on the order, shown while it has an open payment request or unpaid final invoice."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "A draft payment is created for the accountant to confirm.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/views/invoicing/payment_request_views.xml",
+        "sol_commerce/models/invoicing/payment_collection.py:action_record",
+        "sol_commerce/models/invoicing/sale_order.py:action_record_collection"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "payment.see_payment_requests",
+      "phrasings": {
+        "en": [
+          "see the payment requests of an order",
+          "what has the customer been asked to pay",
+          "is the advance request still open"
+        ],
+        "vi": [
+          "xem yêu cầu thanh toán của đơn hàng",
+          "xem yeu cau thanh toan cua don hang",
+          "yêu cầu tạm ứng còn mở không",
+          "yeu cau tam ung con mo khong"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_sale_order",
+        "name": "payment_request_ids"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever may read the order.",
+        "other": "On the order's Payment tab; a request is open, funded, expired or superseded."
+      },
+      "roles": [
+        "sales",
+        "accountant"
+      ],
+      "result": "The order lists its advance and balance requests with their amounts and status.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/invoicing/payment_request.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "payment.list_reconciliation_days",
+      "phrasings": {
+        "en": [
+          "reconcile the PayOS transfers",
+          "open the reconciliation days",
+          "which days are not reconciled"
+        ],
+        "vi": [
+          "đối soát giao dịch PayOS",
+          "doi soat giao dich PayOS",
+          "mở ngày đối soát",
+          "mo ngay doi soat",
+          "ngày nào chưa đối soát",
+          "ngay nao chua doi soat"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_reconciliation_day"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "The accountant.",
+        "other": "Filters: Open and Locked."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "Accounting > Reconciliation lists each day of PayOS transfers with what still needs attention.",
+      "source": [
+        "sol_commerce/views/invoicing/reconciliation_day_views.xml",
+        "sol_commerce/views/system/menus.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "payment.open_day_transactions",
+      "phrasings": {
+        "en": [
+          "see the transfers of the day",
+          "which transfers have no payment",
+          "show the matched transfers"
+        ],
+        "vi": [
+          "xem giao dịch trong ngày",
+          "xem giao dich trong ngay",
+          "giao dịch nào chưa có thanh toán",
+          "giao dich nao chua co thanh toan"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_reconciliation_day",
+        "name": "action_open_transactions"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "The accountant.",
+        "other": "One button each for matched, missing, review and difference transfers."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The day's transfers in that state open in a list.",
+      "source": [
+        "sol_commerce/views/invoicing/reconciliation_day_views.xml",
+        "sol_commerce/models/invoicing/reconciliation_day.py:action_open_transactions"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "payment.create_missing_payments",
+      "phrasings": {
+        "en": [
+          "create the missing payments",
+          "a transfer has no payment",
+          "post payments for the transfers"
+        ],
+        "vi": [
+          "tạo thanh toán còn thiếu",
+          "tao thanh toan con thieu",
+          "giao dịch chưa có thanh toán",
+          "giao dich chua co thanh toan"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_reconciliation_day",
+        "name": "action_post_missing_payments"
+      },
+      "conditions": {
+        "states": [
+          "open"
+        ],
+        "permission": "edit",
+        "who": "The accountant.",
+        "other": ""
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "A payment is recorded for each completed transfer of the day without one; a late one waits for the accountant.",
+      "source": [
+        "sol_commerce/views/invoicing/reconciliation_day_views.xml",
+        "sol_commerce/models/invoicing/reconciliation_day.py:action_post_missing_payments"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "payment.accept_differences",
+      "phrasings": {
+        "en": [
+          "accept the amount differences",
+          "the transfer amount does not match",
+          "accept a difference with a note"
+        ],
+        "vi": [
+          "chấp nhận chênh lệch số tiền",
+          "chap nhan chenh lech so tien",
+          "số tiền chuyển khoản không khớp",
+          "so tien chuyen khoan khong khop"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_reconciliation_day",
+        "name": "action_accept_differences"
+      },
+      "conditions": {
+        "states": [
+          "open"
+        ],
+        "permission": "edit",
+        "who": "The accountant.",
+        "other": "A dialog asks for a note."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The day's differences are accepted with your note so the day can be locked.",
+      "source": [
+        "sol_commerce/views/invoicing/reconciliation_day_views.xml",
+        "sol_commerce/models/invoicing/reconciliation_day.py:action_accept_differences",
+        "sol_commerce/models/invoicing/reconciliation_difference_accept.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "payment.lock_day",
+      "phrasings": {
+        "en": [
+          "lock the reconciliation day",
+          "close the day",
+          "finish reconciling the day"
+        ],
+        "vi": [
+          "khóa ngày đối soát",
+          "khoa ngay doi soat",
+          "chốt ngày đối soát",
+          "chot ngay doi soat"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_reconciliation_day",
+        "name": "action_lock"
+      },
+      "conditions": {
+        "states": [
+          "open"
+        ],
+        "permission": "edit",
+        "who": "The accountant.",
+        "other": "Refused while payments are missing, PayOS payments wait for review or differences are not accepted."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The day is locked with who locked it and when, and stays locked.",
+      "source": [
+        "sol_commerce/views/invoicing/reconciliation_day_views.xml",
+        "sol_commerce/models/invoicing/reconciliation_day.py:action_lock"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "payment.print_reconciliation",
+      "phrasings": {
+        "en": [
+          "print the reconciliation of the day",
+          "print the PayOS totals",
+          "download the reconciliation pdf"
+        ],
+        "vi": [
+          "in biên bản đối soát",
+          "in bien ban doi soat",
+          "in tổng giao dịch PayOS",
+          "in tong giao dich PayOS"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_reconciliation_day",
+        "name": "action_print"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "The accountant.",
+        "other": ""
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The day's PayOS totals are printed.",
+      "source": [
+        "sol_commerce/views/invoicing/reconciliation_day_views.xml",
+        "sol_commerce/models/invoicing/reconciliation_day.py:action_print"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "payment.add_note",
+      "phrasings": {
+        "en": [
+          "add a note to the payment",
+          "write an internal note on the payment",
+          "log a note on the payment"
+        ],
+        "vi": [
+          "thêm ghi chú cho khoản thanh toán",
+          "them ghi chu cho khoan thanh toan",
+          "ghi chú nội bộ trên thanh toán",
+          "ghi chu noi bo tren thanh toan"
+        ]
+      },
+      "target": {
+        "kind": "chatter",
+        "name": "note"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant.",
+        "other": ""
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The note is logged on the payment for colleagues only.",
+      "source": [
+        "sol_commerce/views/invoicing/account_payment_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "payment.attach_proof",
+      "phrasings": {
+        "en": [
+          "attach the bank slip",
+          "upload proof of payment",
+          "add a photo of the transfer"
+        ],
+        "vi": [
+          "đính kèm ủy nhiệm chi",
+          "dinh kem uy nhiem chi",
+          "tải chứng từ chuyển khoản lên",
+          "tai chung tu chuyen khoan len"
+        ]
+      },
+      "target": {
+        "kind": "chatter",
+        "name": "attachment"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant.",
+        "other": ""
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The file is attached to the payment.",
+      "source": [
+        "sol_commerce/views/invoicing/account_payment_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "payment.see_history",
+      "phrasings": {
+        "en": [
+          "see the payment history",
+          "who recorded this payment",
+          "what happened to this payment"
+        ],
+        "vi": [
+          "xem lịch sử khoản thanh toán",
+          "xem lich su khoan thanh toan",
+          "ai ghi nhận khoản thanh toán này",
+          "ai ghi nhan khoan thanh toan nay"
+        ]
+      },
+      "target": {
+        "kind": "history"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant.",
+        "other": ""
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The payment's history shows who recorded, confirmed or rejected it and when.",
+      "source": [
+        "sol_commerce/views/invoicing/account_payment_views.xml",
+        "sol_commerce/models/invoicing/account_payment.py"
+      ],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}

@@ -1,0 +1,483 @@
+{
+  "document_type": "priority_review",
+  "model": "medilab.priority.review",
+  "module": "sol_commerce",
+  "screen": null,
+  "entries": [
+    {
+      "id": "priority_review.find",
+      "phrasings": {
+        "en": [
+          "show the priority reviews waiting for me",
+          "which rush orders need my decision",
+          "list priority reviews"
+        ],
+        "vi": [
+          "xem xét duyệt đơn ưu tiên đang chờ",
+          "xem xet duyet don uu tien dang cho",
+          "đơn ưu tiên nào cần tôi duyệt",
+          "don uu tien nao can toi duyet"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "The Head of Laboratory.",
+        "other": "Laboratory > Schedule > Priority Reviews opens on Waiting; other filters are Affects other customers and Cannot be met, grouped by Status or Impact."
+      },
+      "roles": [
+        "lab-head"
+      ],
+      "result": "The reviews list shows each order, its requested date, earliest date, impact and who asked.",
+      "source": [
+        "sol_commerce/views/orders/priority_review_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "priority_review.see_impact",
+      "phrasings": {
+        "en": [
+          "what does this priority order do to the schedule",
+          "does it affect other customers",
+          "impact of the priority request"
+        ],
+        "vi": [
+          "đơn ưu tiên ảnh hưởng lịch thế nào",
+          "don uu tien anh huong lich the nao",
+          "có ảnh hưởng khách hàng khác không",
+          "co anh huong khach hang khac khong"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "impact"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "The Head of Laboratory.",
+        "other": "The counts of new tests, moved tests, tests moved past their due date and scheduled bookings moved are beside it."
+      },
+      "roles": [
+        "lab-head"
+      ],
+      "result": "The review shows whether the request fits, moves other work, affects other customers or cannot be met.",
+      "source": [
+        "sol_commerce/views/orders/priority_review_views.xml",
+        "sol_commerce/models/orders/priority_review.py",
+        "sol_commerce/constants/priority.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "priority_review.see_changes",
+      "phrasings": {
+        "en": [
+          "which tests are moved",
+          "see the changes the priority order makes",
+          "what work gets pushed back"
+        ],
+        "vi": [
+          "những chỉ tiêu nào bị dời",
+          "nhung chi tieu nao bi doi",
+          "xem các thay đổi lịch",
+          "xem cac thay doi lich"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "changes"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "The Head of Laboratory.",
+        "other": ""
+      },
+      "roles": [
+        "lab-head"
+      ],
+      "result": "The Changes tab lists each test with its department, machine and start before and after, and its due date.",
+      "source": [
+        "sol_commerce/views/orders/priority_review_views.xml",
+        "sol_commerce/models/orders/priority_review_move.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "priority_review.see_new_start",
+      "phrasings": {
+        "en": [
+          "when would this test start now",
+          "which machine is the test moved to",
+          "new start time of a moved test"
+        ],
+        "vi": [
+          "chỉ tiêu này bắt đầu lúc nào",
+          "chi tieu nay bat dau luc nao",
+          "chỉ tiêu bị chuyển sang máy nào",
+          "chi tieu bi chuyen sang may nao"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "move_ids",
+        "name": "starts_at"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "The Head of Laboratory.",
+        "other": "The new machine is machine_id; the previous ones are previous_machine_id and previous_starts_at."
+      },
+      "roles": [
+        "lab-head"
+      ],
+      "result": "The line shows when and on which machine the test would start.",
+      "source": [
+        "sol_commerce/views/orders/priority_review_views.xml",
+        "sol_commerce/models/orders/priority_review_move.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "priority_review.see_departments",
+      "phrasings": {
+        "en": [
+          "which departments are affected",
+          "whose work does it move",
+          "departments of the priority review"
+        ],
+        "vi": [
+          "bộ phận nào bị ảnh hưởng",
+          "bo phan nao bi anh huong",
+          "ảnh hưởng công việc bộ phận nào",
+          "anh huong cong viec bo phan nao"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "department_ids"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "The Head of Laboratory.",
+        "other": ""
+      },
+      "roles": [
+        "lab-head"
+      ],
+      "result": "The review lists the departments whose work it places or moves.",
+      "source": [
+        "sol_commerce/views/orders/priority_review_views.xml",
+        "sol_commerce/models/orders/priority_review.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "priority_review.see_dates",
+      "phrasings": {
+        "en": [
+          "what date does the customer want",
+          "what is the earliest date we can do",
+          "requested and earliest date"
+        ],
+        "vi": [
+          "khách muốn ngày nào",
+          "khach muon ngay nao",
+          "ngày sớm nhất có thể là ngày nào",
+          "ngay som nhat co the la ngay nao"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "earliest_date"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "The Head of Laboratory.",
+        "other": "The customer's date is requested_date beside it."
+      },
+      "roles": [
+        "lab-head"
+      ],
+      "result": "The review shows the requested date and the earliest date the laboratory can meet.",
+      "source": [
+        "sol_commerce/views/orders/priority_review_views.xml",
+        "sol_commerce/models/orders/priority_review.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "priority_review.approve",
+      "phrasings": {
+        "en": [
+          "approve the priority request",
+          "accept the rush order",
+          "approve the schedule changes"
+        ],
+        "vi": [
+          "duyệt đơn ưu tiên",
+          "duyet don uu tien",
+          "đồng ý xét duyệt đơn ưu tiên",
+          "dong y xet duyet don uu tien"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_approve"
+      },
+      "conditions": {
+        "states": [
+          "pending"
+        ],
+        "permission": "edit",
+        "who": "Whoever may edit priority reviews, the Head of Laboratory.",
+        "other": "The schedule is checked again first; when it changed, the review shows the new changes instead of being approved."
+      },
+      "roles": [
+        "lab-head"
+      ],
+      "result": "The review is approved and Sales can accept the priority request for the customer.",
+      "source": [
+        "sol_commerce/views/orders/priority_review_views.xml",
+        "sol_commerce/models/orders/priority_review.py:action_approve"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "priority_review.refuse",
+      "phrasings": {
+        "en": [
+          "refuse the priority request",
+          "reject the rush order",
+          "the lab cannot do it earlier"
+        ],
+        "vi": [
+          "từ chối đơn ưu tiên",
+          "tu choi don uu tien",
+          "không duyệt yêu cầu ưu tiên",
+          "khong duyet yeu cau uu tien"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_refuse"
+      },
+      "conditions": {
+        "states": [
+          "pending"
+        ],
+        "permission": "edit",
+        "who": "Whoever may edit priority reviews, the Head of Laboratory.",
+        "other": "A note to Sales saying why is required."
+      },
+      "roles": [
+        "lab-head"
+      ],
+      "result": "The review is refused and Sales sees your note on the order.",
+      "source": [
+        "sol_commerce/views/orders/priority_review_views.xml",
+        "sol_commerce/models/orders/priority_review.py:action_refuse"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "priority_review.write_note",
+      "phrasings": {
+        "en": [
+          "write a note to sales",
+          "explain why the date is refused",
+          "add a note to the priority review"
+        ],
+        "vi": [
+          "ghi chú cho kinh doanh",
+          "ghi chu cho kinh doanh",
+          "ghi lý do từ chối ưu tiên",
+          "ghi ly do tu choi uu tien"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "decision_note"
+      },
+      "conditions": {
+        "states": [
+          "pending"
+        ],
+        "permission": "edit",
+        "who": "Whoever may edit priority reviews, the Head of Laboratory.",
+        "other": "Editable only while you can decide the review."
+      },
+      "roles": [
+        "lab-head"
+      ],
+      "result": "The note is shown to Sales on the order's priority card.",
+      "source": [
+        "sol_commerce/views/orders/priority_review_views.xml",
+        "sol_commerce/models/orders/priority_review.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "priority_review.see_who_decided",
+      "phrasings": {
+        "en": [
+          "who approved this priority review",
+          "who asked for the review",
+          "when was it decided"
+        ],
+        "vi": [
+          "ai đã duyệt đơn ưu tiên",
+          "ai da duyet don uu tien",
+          "ai gửi xét duyệt",
+          "ai gui xet duyet"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "decided_by_id"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "The Head of Laboratory.",
+        "other": "requested_by_id shows who asked and decided_at when it was decided."
+      },
+      "roles": [
+        "lab-head",
+        "sales"
+      ],
+      "result": "The review shows who asked for it and who decided it and when.",
+      "source": [
+        "sol_commerce/views/orders/priority_review_views.xml",
+        "sol_commerce/models/orders/priority_review.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "priority_review.see_history",
+      "phrasings": {
+        "en": [
+          "see the history of the priority review",
+          "audit of the review",
+          "what happened to this review"
+        ],
+        "vi": [
+          "xem lịch sử xét duyệt đơn ưu tiên",
+          "xem lich su xet duyet don uu tien",
+          "nhật ký xét duyệt",
+          "nhat ky xet duyet"
+        ]
+      },
+      "target": {
+        "kind": "history"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "The Head of Laboratory.",
+        "other": ""
+      },
+      "roles": [
+        "lab-head"
+      ],
+      "result": "The review's audit entries show who did what and when.",
+      "source": [
+        "sol_commerce/models/orders/priority_review.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "priority_review.ask_review",
+      "phrasings": {
+        "en": [
+          "ask the head of laboratory to review priority",
+          "send the rush order for review",
+          "the earlier date moves other work"
+        ],
+        "vi": [
+          "gửi xét duyệt đơn ưu tiên",
+          "gui xet duyet don uu tien",
+          "nhờ trưởng phòng thí nghiệm duyệt ưu tiên",
+          "nho truong phong thi nghiem duyet uu tien"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_sale_order",
+        "name": "action_request_priority_review"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson.",
+        "other": "On the order's priority card, shown when the request moves other work or cannot be met, unless a review was refused."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "A priority review waits for the Head of Laboratory.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_priority_review.py:action_request_priority_review"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "priority_review.read_answer",
+      "phrasings": {
+        "en": [
+          "did the head of laboratory approve my priority request",
+          "why was priority refused",
+          "see the review answer on the order"
+        ],
+        "vi": [
+          "trưởng phòng thí nghiệm đã duyệt ưu tiên chưa",
+          "truong phong thi nghiem da duyet uu tien chua",
+          "vì sao bị từ chối ưu tiên",
+          "vi sao bi tu choi uu tien"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_sale_order",
+        "name": "priority_review_note"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "The order's salesperson.",
+        "other": ""
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The order's priority card shows the decision and the note to Sales.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_priority_review.py"
+      ],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}

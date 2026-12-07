@@ -1,0 +1,2189 @@
+{
+  "document_type": "quotation",
+  "model": "sale.order",
+  "module": "sol_commerce",
+  "screen": null,
+  "entries": [
+    {
+      "id": "quotation.create",
+      "phrasings": {
+        "en": [
+          "create a new quotation",
+          "make a quote for a customer",
+          "start a new order for a customer"
+        ],
+        "vi": [
+          "tạo báo giá mới",
+          "tao bao gia moi",
+          "lập báo giá cho khách hàng",
+          "lap bao gia cho khach hang",
+          "tạo đơn hàng mới",
+          "tao don hang moi"
+        ]
+      },
+      "target": {
+        "kind": "create"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "create",
+        "who": "A salesperson.",
+        "other": "An order created from Sales > Orders is claimed by whoever creates it."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "A new draft order opens with you as its salesperson, ready for the customer and the parameters.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order.py:default_get"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.open_unclaimed_queue",
+      "phrasings": {
+        "en": [
+          "show unclaimed orders",
+          "which orders has nobody taken",
+          "open the unclaimed queue"
+        ],
+        "vi": [
+          "xem đơn hàng chưa ai nhận",
+          "xem don hang chua ai nhan",
+          "mở danh sách đơn chưa nhận",
+          "mo danh sach don chua nhan"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_sale_order_queue"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Any salesperson.",
+        "other": ""
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "Sales > Unclaimed queue lists the submitted orders that have no salesperson yet, each with a Claim button.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/views/system/menus.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.claim",
+      "phrasings": {
+        "en": [
+          "claim this order",
+          "take this order",
+          "assign this order to me"
+        ],
+        "vi": [
+          "nhận đơn này",
+          "nhan don nay",
+          "nhận đơn hàng của khách",
+          "nhan don hang cua khach"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_claim"
+      },
+      "conditions": {
+        "states": [
+          "submitted"
+        ],
+        "permission": "edit",
+        "who": "A salesperson who may edit orders.",
+        "other": "Only a submitted order without a salesperson can be claimed."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The order becomes Claimed with you as its salesperson and opens for you to prepare the quotation.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order.py:action_claim"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.find",
+      "phrasings": {
+        "en": [
+          "find a quotation",
+          "search my orders",
+          "list the quotations waiting for the customer",
+          "show expired quotations"
+        ],
+        "vi": [
+          "tìm báo giá",
+          "tim bao gia",
+          "tìm đơn hàng của tôi",
+          "tim don hang cua toi",
+          "xem báo giá hết hạn",
+          "xem bao gia het han"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Sales.",
+        "other": "Filters: Unclaimed, Priority, Draft, Confirmed, Cancelled, Quotation unpaid, Advance paid, Quotation accepted, Quotation declined, Quotation expired, Approval requested; group by Salesperson or Pipeline stage."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "Sales > Orders lists the orders you may read, searchable by customer and salesperson.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/views/orders/sale_order_approval_views.xml",
+        "sol_commerce/views/system/menus.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.set_customer",
+      "phrasings": {
+        "en": [
+          "change the customer of the quotation",
+          "set the customer",
+          "pick the customer for this order"
+        ],
+        "vi": [
+          "đổi khách hàng của báo giá",
+          "doi khach hang cua bao gia",
+          "chọn khách hàng cho đơn hàng",
+          "chon khach hang cho don hang"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "customer_id"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Read-only once Odoo's state is sale or cancel."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The order is for the chosen customer, and its contact must be one of the customer's people.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.set_contact",
+      "phrasings": {
+        "en": [
+          "change the contact person",
+          "set who to contact at the customer",
+          "change the order contact"
+        ],
+        "vi": [
+          "đổi người liên hệ",
+          "doi nguoi lien he",
+          "chọn người liên hệ của khách hàng",
+          "chon nguoi lien he cua khach hang"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "partner_id"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Only people of the customer are offered; read-only without a customer or once Odoo's state is sale or cancel."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The chosen person becomes the order's contact.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.reassign_salesperson",
+      "phrasings": {
+        "en": [
+          "reassign the order to another salesperson",
+          "change the salesperson",
+          "give this quotation to a colleague"
+        ],
+        "vi": [
+          "chuyển đơn hàng cho nhân viên kinh doanh khác",
+          "chuyen don hang cho nhan vien kinh doanh khac",
+          "đổi nhân viên kinh doanh phụ trách",
+          "doi nhan vien kinh doanh phu trach"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "user_id"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "Whoever may edit the order.",
+        "other": ""
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The order moves to the chosen salesperson.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.add_parameter",
+      "phrasings": {
+        "en": [
+          "add a parameter to the quotation",
+          "add a service package",
+          "add a test to the order"
+        ],
+        "vi": [
+          "thêm chỉ tiêu vào báo giá",
+          "them chi tieu vao bao gia",
+          "thêm gói dịch vụ vào đơn hàng",
+          "them goi dich vu vao don hang"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "product_line_ids",
+        "name": "product_template_id"
+      },
+      "conditions": {
+        "states": [
+          "draft",
+          "submitted",
+          "claimed"
+        ],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "The lines are read-only once the order is locked or cancelled."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The parameter or package is added as a line under Expected Samples at its current price.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_line.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.set_sample_type",
+      "phrasings": {
+        "en": [
+          "set the sample type of a line",
+          "change the sample type",
+          "which sample is this parameter for"
+        ],
+        "vi": [
+          "chọn loại mẫu cho dòng đơn hàng",
+          "chon loai mau cho dong don hang",
+          "đổi loại mẫu",
+          "doi loai mau"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "product_line_ids",
+        "name": "sample_type_id"
+      },
+      "conditions": {
+        "states": [
+          "draft",
+          "submitted",
+          "claimed"
+        ],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "The lines are read-only once the order is locked or cancelled."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The line is tested on the chosen sample type, which sets the expected samples.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_line.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.choose_way_of_testing",
+      "phrasings": {
+        "en": [
+          "choose the way of testing",
+          "change the test method of a parameter",
+          "pick the method for this line"
+        ],
+        "vi": [
+          "chọn cách thử",
+          "chon cach thu",
+          "đổi cách thử của chỉ tiêu",
+          "doi cach thu cua chi tieu"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "product_line_ids",
+        "name": "parameter_method_id"
+      },
+      "conditions": {
+        "states": [
+          "draft",
+          "submitted",
+          "claimed"
+        ],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "The lines are read-only once the order is locked or cancelled."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The line is tested by the chosen way of testing instead of the default one.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_line.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.set_quantity",
+      "phrasings": {
+        "en": [
+          "change the quantity of a line",
+          "order more tests of this parameter",
+          "set the order quantity"
+        ],
+        "vi": [
+          "đổi số lượng của dòng đơn hàng",
+          "doi so luong cua dong don hang",
+          "sửa số lượng chỉ tiêu",
+          "sua so luong chi tieu"
+        ]
+      },
+      "target": {
+        "kind": "line",
+        "field": "product_line_ids",
+        "name": "product_uom_qty"
+      },
+      "conditions": {
+        "states": [
+          "draft",
+          "submitted",
+          "claimed"
+        ],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "The lines are read-only once the order is locked or cancelled."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The line's quantity, expected samples and price change with it.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_line.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.give_discount",
+      "phrasings": {
+        "en": [
+          "give a discount on the quotation",
+          "add a discount",
+          "lower the price for this customer"
+        ],
+        "vi": [
+          "thêm chiết khấu cho báo giá",
+          "them chiet khau cho bao gia",
+          "giảm giá cho khách hàng",
+          "giam gia cho khach hang"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_open_discount_wizard"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Shown only while Odoo's state is draft and the order is not locked; a discount above the approval thresholds needs approval before sending."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The discount is applied to the lines or added as one discount line of the quotation.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_discount.py",
+        "sol_commerce/models/orders/sale_order_approval.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.set_tax",
+      "phrasings": {
+        "en": [
+          "change the tax of the quotation",
+          "set VAT on the order",
+          "which tax applies"
+        ],
+        "vi": [
+          "đổi thuế của báo giá",
+          "doi thue cua bao gia",
+          "chọn thuế cho đơn hàng",
+          "chon thue cho don hang"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "order_tax_id"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Read-only once Odoo's state is no longer draft."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The chosen tax is added to the prices of the quotation.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_tax.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.set_requested_date",
+      "phrasings": {
+        "en": [
+          "set the date the customer wants results",
+          "ask for results earlier",
+          "change the requested date"
+        ],
+        "vi": [
+          "nhập ngày khách yêu cầu",
+          "nhap ngay khach yeu cau",
+          "khách muốn nhận kết quả sớm hơn",
+          "khach muon nhan ket qua som hon"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "requested_date"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Read-only once Odoo's state is no longer draft; a date before the standard turnaround makes it a priority request."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The date is kept as the customer's wish, and an earlier date than the standard turnaround asks for priority.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_priority.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.set_collection_method",
+      "phrasings": {
+        "en": [
+          "choose how the samples are collected",
+          "pick up the samples at the customer",
+          "customer brings the samples"
+        ],
+        "vi": [
+          "chọn cách lấy mẫu",
+          "chon cach lay mau",
+          "lấy mẫu tại khách hàng",
+          "lay mau tai khach hang"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "collection_method"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Read-only once the collection is locked."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The order records whether the laboratory picks the samples up or the customer brings them.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_collection.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.set_collection_address",
+      "phrasings": {
+        "en": [
+          "set the pickup address",
+          "where do we collect the samples",
+          "change the collection address"
+        ],
+        "vi": [
+          "nhập địa chỉ lấy mẫu",
+          "nhap dia chi lay mau",
+          "đổi địa chỉ lấy mẫu",
+          "doi dia chi lay mau"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "collection_address"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Shown only for a pickup; read-only once the collection is locked."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The sample delivery staff collect the samples at this address.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_collection.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.set_expected_collection_date",
+      "phrasings": {
+        "en": [
+          "set the expected collection date",
+          "when will the samples be collected",
+          "set the collection time"
+        ],
+        "vi": [
+          "nhập ngày lấy mẫu dự kiến",
+          "nhap ngay lay mau du kien",
+          "đặt giờ lấy mẫu",
+          "dat gio lay mau"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "expected_collection_date"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Read-only once the collection is locked; the time of day is the collection_time field beside it."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The expected collection date is kept on the order and used to plan the work.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_collection.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.add_collection_note",
+      "phrasings": {
+        "en": [
+          "add a note for the sample collection",
+          "tell the collector something",
+          "write a collection note"
+        ],
+        "vi": [
+          "ghi chú cho việc lấy mẫu",
+          "ghi chu cho viec lay mau",
+          "thêm ghi chú lấy mẫu",
+          "them ghi chu lay mau"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "collection_note"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Read-only once the collection is locked."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The note is kept on the order for whoever collects the samples.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_collection.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.open_request_details",
+      "phrasings": {
+        "en": [
+          "where are the request details",
+          "fill in the test request details",
+          "open the request details"
+        ],
+        "vi": [
+          "thông tin yêu cầu thử nghiệm ở đâu",
+          "thong tin yeu cau thu nghiem o dau",
+          "điền thông tin yêu cầu",
+          "dien thong tin yeu cau"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "request_details"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Read-only once the order is confirmed, completed or cancelled."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The Request Details tab shows the purpose, the report and invoice parties and how the report is returned.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_request_details.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.set_purpose",
+      "phrasings": {
+        "en": [
+          "set the purpose of testing",
+          "why does the customer need the tests",
+          "change the testing purpose"
+        ],
+        "vi": [
+          "nhập mục đích thử nghiệm",
+          "nhap muc dich thu nghiem",
+          "đổi mục đích thử nghiệm",
+          "doi muc dich thu nghiem"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "purpose"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Read-only once the order is confirmed, completed or cancelled."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The purpose of testing is kept on the order and its test request.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_request_details.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.set_report_language",
+      "phrasings": {
+        "en": [
+          "choose the report language",
+          "report in English",
+          "change the language of the report"
+        ],
+        "vi": [
+          "chọn ngôn ngữ phiếu kết quả",
+          "chon ngon ngu phieu ket qua",
+          "phiếu kết quả bằng tiếng Anh",
+          "phieu ket qua bang tieng Anh"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "report_language"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Read-only once the order is confirmed, completed or cancelled."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The test report is issued in the chosen language.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_request_details.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.set_report_delivery_method",
+      "phrasings": {
+        "en": [
+          "how is the report delivered",
+          "send the report by post",
+          "change the report delivery method"
+        ],
+        "vi": [
+          "chọn cách giao phiếu kết quả",
+          "chon cach giao phieu ket qua",
+          "gửi phiếu kết quả qua bưu điện",
+          "gui phieu ket qua qua buu dien"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "delivery_method"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Read-only once the order is confirmed, completed or cancelled."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The report is delivered the chosen way once it is issued.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_request_details.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.set_report_delivery_address",
+      "phrasings": {
+        "en": [
+          "set the address for the report",
+          "where to post the report",
+          "change the report delivery address"
+        ],
+        "vi": [
+          "nhập địa chỉ gửi phiếu kết quả",
+          "nhap dia chi gui phieu ket qua",
+          "đổi địa chỉ nhận phiếu kết quả",
+          "doi dia chi nhan phieu ket qua"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "delivery_address"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Read-only once the order is confirmed, completed or cancelled."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The report is posted to this address.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_request_details.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.set_printed_copies",
+      "phrasings": {
+        "en": [
+          "how many printed copies of the report",
+          "ask for more paper copies",
+          "set the number of copies"
+        ],
+        "vi": [
+          "số bản in phiếu kết quả",
+          "so ban in phieu ket qua",
+          "thêm bản in phiếu kết quả",
+          "them ban in phieu ket qua"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "printed_copies"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Read-only once the order is confirmed, completed or cancelled."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The laboratory prints this many copies of the report.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_request_details.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.set_return_untested",
+      "phrasings": {
+        "en": [
+          "return the untested sample to the customer",
+          "customer wants leftover samples back",
+          "keep or return the untested sample"
+        ],
+        "vi": [
+          "trả lại mẫu chưa thử cho khách",
+          "tra lai mau chua thu cho khach",
+          "khách muốn lấy lại mẫu thừa",
+          "khach muon lay lai mau thua"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "return_untested"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Read-only once the order is confirmed, completed or cancelled."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The order records whether the untested part of the sample goes back to the customer.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_request_details.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.set_report_party",
+      "phrasings": {
+        "en": [
+          "change the name on the report",
+          "who is the report issued to",
+          "set the report party"
+        ],
+        "vi": [
+          "đổi tên trên phiếu kết quả",
+          "doi ten tren phieu ket qua",
+          "phiếu kết quả đứng tên ai",
+          "phieu ket qua dung ten ai"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "report_party_name"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Read-only once the order is confirmed, completed or cancelled."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The test report is issued in this party's name and address.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_request_details.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.set_invoice_party",
+      "phrasings": {
+        "en": [
+          "change the name on the invoice",
+          "who is the invoice for",
+          "set the company on the invoice"
+        ],
+        "vi": [
+          "đổi tên trên hóa đơn",
+          "doi ten tren hoa don",
+          "hóa đơn xuất cho ai",
+          "hoa don xuat cho ai"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "invoice_party_name"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Read-only once the order is confirmed, completed or cancelled."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The order's invoices are made out to this party.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_request_details.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.add_customer_note",
+      "phrasings": {
+        "en": [
+          "add the customer's note",
+          "write a note from the customer",
+          "customer's special request"
+        ],
+        "vi": [
+          "ghi chú của khách hàng",
+          "ghi chu cua khach hang",
+          "thêm yêu cầu riêng của khách",
+          "them yeu cau rieng cua khach"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "customer_note"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Read-only once the order is confirmed, completed or cancelled."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The note is kept with the request details of the order.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_request_details.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.check_feasibility",
+      "phrasings": {
+        "en": [
+          "can the lab perform this order",
+          "can we meet the date",
+          "is this order feasible"
+        ],
+        "vi": [
+          "phòng thí nghiệm có làm được đơn này không",
+          "phong thi nghiem co lam duoc don nay khong",
+          "có kịp ngày trả kết quả không",
+          "co kip ngay tra ket qua khong"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "can_perform"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Sales.",
+        "other": "The In Time answer is the in_time field beside it."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The order shows yes, no or not yet assessable, with the reason, for whether the laboratory can perform it and in time.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_feasibility.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.ask_way_setup",
+      "phrasings": {
+        "en": [
+          "ask the head of department to set up a way of testing",
+          "no way of testing for this parameter",
+          "ask for a method setup"
+        ],
+        "vi": [
+          "nhờ trưởng bộ phận thiết lập cách thử",
+          "nho truong bo phan thiet lap cach thu",
+          "chỉ tiêu chưa có cách thử",
+          "chi tieu chua co cach thu"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_ask_way_setup"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Shown when a line needs a way of testing that is not set up."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The departments of the ways that are not set up receive a task to complete their setup, and the order's history says who was asked.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_feasibility_actions.py:action_ask_way_setup"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.check_priority",
+      "phrasings": {
+        "en": [
+          "check the schedule for the priority request",
+          "can we do it earlier",
+          "check priority"
+        ],
+        "vi": [
+          "kiểm tra lịch cho yêu cầu ưu tiên",
+          "kiem tra lich cho yeu cau uu tien",
+          "có làm sớm hơn được không",
+          "co lam som hon duoc khong"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_check_priority"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Shown when the priority card's next step is to check."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The order keeps what meeting the requested date does to the laboratory's work, and the card shows the next step.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_priority_review.py:action_check_priority"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.accept_priority",
+      "phrasings": {
+        "en": [
+          "accept the priority request",
+          "accept the earlier date",
+          "approve priority for the customer"
+        ],
+        "vi": [
+          "chấp nhận yêu cầu ưu tiên",
+          "chap nhan yeu cau uu tien",
+          "đồng ý làm gấp cho khách",
+          "dong y lam gap cho khach"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_accept_priority"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Shown when the schedule check says the request fits or the Head of Laboratory approved it; the schedule is checked once more first."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The order becomes a priority order with its surcharge, or the card shows a new answer when the schedule changed.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_priority_review.py:action_accept_priority"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.ask_priority_review",
+      "phrasings": {
+        "en": [
+          "ask the head of laboratory to review priority",
+          "send the priority request for review",
+          "ask lab head to approve the earlier date"
+        ],
+        "vi": [
+          "gửi xét duyệt đơn ưu tiên",
+          "gui xet duyet don uu tien",
+          "nhờ trưởng phòng thí nghiệm duyệt ưu tiên",
+          "nho truong phong thi nghiem duyet uu tien"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_request_priority_review"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Shown when the request moves other work or cannot be met, unless a review was refused."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "A priority review waits for the Head of Laboratory, who approves or refuses the changes it makes.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_priority_review.py:action_request_priority_review"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.offer_earliest_date",
+      "phrasings": {
+        "en": [
+          "offer the earliest date",
+          "use the earliest possible date",
+          "propose the soonest date we can meet"
+        ],
+        "vi": [
+          "đề xuất ngày sớm nhất",
+          "de xuat ngay som nhat",
+          "dùng ngày sớm nhất có thể",
+          "dung ngay som nhat co the"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_offer_earliest_date"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Shown when the requested date cannot be met and an earliest date is known."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The earliest date the laboratory can meet becomes the requested date, for the customer to agree.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_priority_review.py:action_offer_earliest_date"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.decline_priority",
+      "phrasings": {
+        "en": [
+          "decline the priority request",
+          "refuse the rush order",
+          "cancel the priority request"
+        ],
+        "vi": [
+          "từ chối yêu cầu ưu tiên",
+          "tu choi yeu cau uu tien",
+          "không nhận làm gấp",
+          "khong nhan lam gap"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_decline_priority"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Shown while priority is requested and Odoo's state is draft."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The priority request is declined, the schedule stays as it is and the surcharge is removed.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_priority_review.py:action_decline_priority"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.see_priority_review_note",
+      "phrasings": {
+        "en": [
+          "why was priority refused",
+          "see the head of laboratory's note",
+          "read the priority review answer"
+        ],
+        "vi": [
+          "xem lý do từ chối ưu tiên",
+          "xem ly do tu choi uu tien",
+          "xem ghi chú xét duyệt ưu tiên",
+          "xem ghi chu xet duyet uu tien"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "priority_review_note"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Sales.",
+        "other": ""
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The priority card shows the note the Head of Laboratory wrote to Sales.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_priority_review.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.request_approval",
+      "phrasings": {
+        "en": [
+          "ask for approval of the quotation",
+          "the discount needs approval",
+          "send the quotation for approval"
+        ],
+        "vi": [
+          "gửi duyệt báo giá",
+          "gui duyet bao gia",
+          "xin duyệt chiết khấu",
+          "xin duyet chiet khau"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_request_approval"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Shown when the quotation's discount or total is above the approval thresholds, or after a decline; quotations need an approval chain."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The quotation waits for the first level of the approval chain to sign.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_approval_views.xml",
+        "sol_commerce/models/orders/sale_order_approval.py:action_request_approval"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.approve",
+      "phrasings": {
+        "en": [
+          "approve the quotation",
+          "sign the quotation",
+          "where do I approve this discount"
+        ],
+        "vi": [
+          "phê duyệt báo giá",
+          "phe duyet bao gia",
+          "ký duyệt báo giá",
+          "ky duyet bao gia"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_request_sign"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "sign",
+        "who": "The person holding the role of the approval chain's current level, such as the Head of Sales.",
+        "other": "The signer needs a signature image and a signing authenticator; outside an open signing window a code is asked first."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The signature is recorded at this level and, at the last level, the quotation is approved and can be sent.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_approval_views.xml",
+        "sol_laboratory/models/mixins/approval_mixin.py:action_request_sign",
+        "sol_laboratory/models/mixins/approval_mixin.py:_approval_sign"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.decline_approval",
+      "phrasings": {
+        "en": [
+          "decline the quotation approval",
+          "reject the discount",
+          "refuse to approve the quotation"
+        ],
+        "vi": [
+          "từ chối duyệt báo giá",
+          "tu choi duyet bao gia",
+          "không duyệt chiết khấu",
+          "khong duyet chiet khau"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "%(sol_commerce.action_medilab_quotation_decline)d"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "sign",
+        "who": "The person holding the role of the approval chain's current level, such as the Head of Sales.",
+        "other": "A reason is required."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The quotation is marked declined with the reason, and the salesperson is told.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_approval_views.xml",
+        "sol_commerce/models/orders/quotation_decline.py:action_decline",
+        "sol_laboratory/models/mixins/approval_mixin.py:action_reject"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.withdraw_signature",
+      "phrasings": {
+        "en": [
+          "withdraw my signature",
+          "undo my approval",
+          "take back the approval"
+        ],
+        "vi": [
+          "rút lại chữ ký",
+          "rut lai chu ky",
+          "hủy phê duyệt của tôi",
+          "huy phe duyet cua toi"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_withdraw"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "sign",
+        "who": "The person who signed the quotation.",
+        "other": "Not shown on a declined quotation."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The signature is withdrawn but kept on record, and the quotation waits for signatures again.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_approval_views.xml",
+        "sol_laboratory/models/mixins/approval_mixin.py:action_withdraw"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.send",
+      "phrasings": {
+        "en": [
+          "send the quotation",
+          "email the quote to the customer",
+          "send the price offer"
+        ],
+        "vi": [
+          "gửi báo giá",
+          "gui bao gia",
+          "gửi báo giá cho khách hàng qua email",
+          "gui bao gia cho khach hang qua email"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_send_quotation"
+      },
+      "conditions": {
+        "states": [
+          "claimed"
+        ],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Refused while a priority request is undecided or approval is pending; the lines and request details must be complete."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "A dialog asks for the contact, the prices, the payment deadline and the advance, then emails the quotation PDF.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order.py:action_send_quotation",
+        "sol_commerce/models/orders/sale_order_priority_review.py:action_send_quotation",
+        "sol_commerce/views/orders/quotation_send_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.set_advance",
+      "phrasings": {
+        "en": [
+          "set the advance payment",
+          "ask the customer to pay a deposit",
+          "choose the advance percentage"
+        ],
+        "vi": [
+          "đặt khoản tạm ứng",
+          "dat khoan tam ung",
+          "yêu cầu khách tạm ứng",
+          "yeu cau khach tam ung"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_quotation_send",
+        "name": "advance_mode"
+      },
+      "conditions": {
+        "states": [
+          "claimed"
+        ],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Set in the Send quotation dialog; the Payment tab shows it read-only after sending."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The quotation asks for the full total, a percentage or a fixed amount before the laboratory starts.",
+      "source": [
+        "sol_commerce/views/orders/quotation_send_views.xml",
+        "sol_commerce/models/orders/quotation_send.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.set_payment_deadline_when_sending",
+      "phrasings": {
+        "en": [
+          "set the payment deadline",
+          "how long is the quotation valid",
+          "when must the customer pay"
+        ],
+        "vi": [
+          "đặt hạn thanh toán",
+          "dat han thanh toan",
+          "báo giá có hiệu lực đến khi nào",
+          "bao gia co hieu luc den khi nao"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_quotation_send",
+        "name": "payment_deadline"
+      },
+      "conditions": {
+        "states": [
+          "claimed"
+        ],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "The deadline must be in the future."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The deadline is stored on the order and the quotation expires when it passes unpaid.",
+      "source": [
+        "sol_commerce/views/orders/quotation_send_views.xml",
+        "sol_commerce/models/orders/quotation_send.py:action_send"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.preview_pdf",
+      "phrasings": {
+        "en": [
+          "preview the quotation pdf",
+          "see the quotation before sending",
+          "check the quote document"
+        ],
+        "vi": [
+          "xem trước báo giá pdf",
+          "xem truoc bao gia pdf",
+          "xem báo giá trước khi gửi",
+          "xem bao gia truoc khi gui"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_quotation_send",
+        "name": "action_preview"
+      },
+      "conditions": {
+        "states": [
+          "claimed"
+        ],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": ""
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The quotation PDF opens as it will be sent.",
+      "source": [
+        "sol_commerce/views/orders/quotation_send_views.xml",
+        "sol_commerce/models/orders/quotation_send.py:action_preview"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.extend_payment_deadline",
+      "phrasings": {
+        "en": [
+          "extend the payment deadline",
+          "the quotation expired, give more time",
+          "change the payment deadline"
+        ],
+        "vi": [
+          "gia hạn thanh toán",
+          "gia han thanh toan",
+          "báo giá hết hạn, gia hạn thêm",
+          "bao gia het han, gia han them"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "payment_deadline"
+      },
+      "conditions": {
+        "states": [
+          "claimed"
+        ],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Shown once the quotation is sent and until the order is confirmed or cancelled."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The advance payment request takes the new deadline and an expired quotation opens again when it is in the future.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order.py:_reopen_expired_quotations"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.print",
+      "phrasings": {
+        "en": [
+          "print the quotation",
+          "download the quotation pdf",
+          "give the customer a printed quote"
+        ],
+        "vi": [
+          "in báo giá",
+          "in bao gia",
+          "tải báo giá pdf",
+          "tai bao gia pdf"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_print_quotation"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever may read the order.",
+        "other": "Shown once a quotation was sent; the PDF is the revision as it was sent."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The PDF of the current revision opens in a new tab.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order.py:action_print_quotation"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.revise",
+      "phrasings": {
+        "en": [
+          "revise the quotation",
+          "change a sent quotation",
+          "make a new version of the quote"
+        ],
+        "vi": [
+          "sửa báo giá đã gửi",
+          "sua bao gia da gui",
+          "tạo phiên bản báo giá mới",
+          "tao phien ban bao gia moi"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_revise_quotation"
+      },
+      "conditions": {
+        "states": [
+          "claimed"
+        ],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Shown while the sent quotation waits for the customer (Odoo state sent)."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The order goes back to draft for changes; the next send replaces the current quotation with a new revision.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order.py:action_revise_quotation"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.see_revisions",
+      "phrasings": {
+        "en": [
+          "see earlier versions of the quotation",
+          "quotation history",
+          "list the revisions"
+        ],
+        "vi": [
+          "xem các phiên bản báo giá",
+          "xem cac phien ban bao gia",
+          "lịch sử báo giá",
+          "lich su bao gia"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "revisions"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever may read the order.",
+        "other": ""
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The Revisions tab lists every revision sent with its status.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/quotation.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.see_quotation_status",
+      "phrasings": {
+        "en": [
+          "has the customer accepted the quotation",
+          "is the quotation paid",
+          "quotation status"
+        ],
+        "vi": [
+          "khách đã chấp nhận báo giá chưa",
+          "khach da chap nhan bao gia chua",
+          "trạng thái báo giá",
+          "trang thai bao gia"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "quotation_follow_up"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever may read the order.",
+        "other": ""
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The badge under the order name shows whether the quotation is sent, paid, accepted, declined, expired or being revised.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/quotation.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.record_advance_payment",
+      "phrasings": {
+        "en": [
+          "record the advance payment",
+          "the customer paid the deposit in cash",
+          "record a bank transfer for the quotation"
+        ],
+        "vi": [
+          "ghi nhận tiền tạm ứng",
+          "ghi nhan tien tam ung",
+          "khách đã chuyển khoản tạm ứng",
+          "khach da chuyen khoan tam ung"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "%(sol_commerce.action_payment_collection)d"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A salesperson who may edit the order.",
+        "other": "Shown while a payment request of the order is open; the amount, method and receipt time are required."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "A pending payment is created for the accountant to confirm, and the order shows Awaiting confirmation.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/views/invoicing/payment_request_views.xml",
+        "sol_commerce/models/invoicing/payment_collection.py:action_record",
+        "sol_commerce/models/invoicing/sale_order.py:action_record_collection"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.see_payment_terms",
+      "phrasings": {
+        "en": [
+          "see the advance and balance",
+          "what has the customer paid",
+          "show the payment requests"
+        ],
+        "vi": [
+          "xem tạm ứng và số dư",
+          "xem tam ung va so du",
+          "xem yêu cầu thanh toán",
+          "xem yeu cau thanh toan"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "payment"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever may read the order.",
+        "other": ""
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The Payment tab shows the payment method, advance, balance, payment requests and recorded payments.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/invoicing/sale_order.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.record_agreement",
+      "phrasings": {
+        "en": [
+          "record the customer's written agreement",
+          "the customer agreed to the revision by email",
+          "record acceptance"
+        ],
+        "vi": [
+          "ghi nhận khách đồng ý bằng văn bản",
+          "ghi nhan khach dong y bang van ban",
+          "khách đã đồng ý báo giá sửa đổi",
+          "khach da dong y bao gia sua doi"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "%(sol_commerce.action_quotation_agreement)d"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A salesperson who may edit the order.",
+        "other": "Only for a revision already covered by earlier payments; a reference to the agreement is required."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The reference is kept on the revision and the quotation becomes accepted.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/views/orders/quotation_agreement_views.xml",
+        "sol_commerce/models/orders/quotation_agreement.py:action_record",
+        "sol_commerce/models/orders/sale_order.py:action_record_quotation_agreement"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.confirm",
+      "phrasings": {
+        "en": [
+          "confirm the order",
+          "turn the quotation into an order",
+          "the customer accepted, confirm it"
+        ],
+        "vi": [
+          "xác nhận đơn hàng",
+          "xac nhan don hang",
+          "chuyển báo giá thành đơn hàng",
+          "chuyen bao gia thanh don hang"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_confirm_order"
+      },
+      "conditions": {
+        "states": [
+          "claimed"
+        ],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "The quotation must be paid or accepted, or a Sales order without an advance; the laboratory must be able to perform it."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The order becomes Confirmed and its test request is created.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_confirmation.py:action_confirm_order",
+        "sol_commerce/models/orders/sale_order_confirmation.py:_check_can_be_confirmed"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.cancel",
+      "phrasings": {
+        "en": [
+          "cancel the quotation",
+          "the customer does not want it any more",
+          "cancel this order"
+        ],
+        "vi": [
+          "hủy báo giá",
+          "huy bao gia",
+          "hủy đơn hàng",
+          "huy don hang"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_sales_cancel"
+      },
+      "conditions": {
+        "states": [
+          "draft",
+          "submitted",
+          "claimed",
+          "confirmed"
+        ],
+        "permission": "edit",
+        "who": "The order's salesperson, or whoever may edit the order.",
+        "other": "Asks for confirmation; refused while a payment waits for confirmation. The screen asks for no reason."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The order and its quotation are cancelled.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order.py:action_sales_cancel",
+        "sol_commerce/models/orders/sale_order.py:_cancel_order"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.save_as_template",
+      "phrasings": {
+        "en": [
+          "save this order as a template",
+          "keep these parameters for next time",
+          "make a usual order"
+        ],
+        "vi": [
+          "lưu thành đơn thường dùng",
+          "luu thanh don thuong dung",
+          "lưu đơn để dùng lại",
+          "luu don de dung lai"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_save_as_template"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "create",
+        "who": "Whoever may create order templates.",
+        "other": "Shown when the order can be saved as a template; a name is asked in a dialog."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The customer's parameters and packages are saved as an order template, without prices.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/orders/sale_order_template.py:action_save_as_template",
+        "sol_commerce/views/orders/order_template_save_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.create_from_template",
+      "phrasings": {
+        "en": [
+          "create an order from a template",
+          "reorder the usual tests",
+          "use a saved order"
+        ],
+        "vi": [
+          "tạo đơn từ đơn thường dùng",
+          "tao don tu don thuong dung",
+          "đặt lại đơn thường dùng",
+          "dat lai don thuong dung"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_order_template",
+        "name": "action_create_order"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "create",
+        "who": "Whoever may create orders.",
+        "other": "The template must be active and its customer must match."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "A new order opens with the template's parameters and packages at current prices.",
+      "source": [
+        "sol_commerce/views/orders/order_template_views.xml",
+        "sol_commerce/models/orders/order_template.py:action_create_order",
+        "sol_commerce/views/system/menus.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.add_note",
+      "phrasings": {
+        "en": [
+          "add an internal note to the quotation",
+          "write a note on the order",
+          "log a note"
+        ],
+        "vi": [
+          "thêm ghi chú nội bộ cho báo giá",
+          "them ghi chu noi bo cho bao gia",
+          "ghi chú vào đơn hàng",
+          "ghi chu vao don hang"
+        ]
+      },
+      "target": {
+        "kind": "chatter",
+        "name": "note"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever may read the order.",
+        "other": ""
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The note is logged on the order for colleagues only.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.attach_file",
+      "phrasings": {
+        "en": [
+          "attach a file to the quotation",
+          "upload the customer's document",
+          "add an attachment to the order"
+        ],
+        "vi": [
+          "đính kèm tệp vào báo giá",
+          "dinh kem tep vao bao gia",
+          "tải tài liệu của khách lên đơn hàng",
+          "tai tai lieu cua khach len don hang"
+        ]
+      },
+      "target": {
+        "kind": "chatter",
+        "name": "attachment"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever may read the order.",
+        "other": ""
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The file is attached to the order.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "quotation.see_history",
+      "phrasings": {
+        "en": [
+          "who claimed this order",
+          "when was the quotation sent",
+          "see the order history"
+        ],
+        "vi": [
+          "ai đã nhận đơn này",
+          "ai da nhan don nay",
+          "báo giá gửi lúc nào",
+          "bao gia gui luc nao",
+          "xem lịch sử đơn hàng",
+          "xem lich su don hang"
+        ]
+      },
+      "target": {
+        "kind": "history"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "Whoever may read the order.",
+        "other": "The History group shows when the order was submitted, claimed, quoted, accepted and confirmed, and who approved priority."
+      },
+      "roles": [
+        "sales"
+      ],
+      "result": "The order's history and audit entries show who did what and when.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}

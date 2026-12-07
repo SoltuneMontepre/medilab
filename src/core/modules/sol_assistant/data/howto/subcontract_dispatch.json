@@ -1,0 +1,754 @@
+{
+  "document_type": "subcontract_dispatch",
+  "model": "medilab.subcontract.dispatch",
+  "module": "sol_laboratory",
+  "screen": null,
+  "entries": [
+    {
+      "id": "subcontract_dispatch.find",
+      "phrasings": {
+        "en": [
+          "find a subcontract dispatch",
+          "list of dispatches",
+          "which dispatches are still draft",
+          "dispatches to a subcontractor"
+        ],
+        "vi": [
+          "tìm phiếu gửi thầu phụ",
+          "tim phieu gui thau phu",
+          "danh sách phiếu gửi thầu phụ",
+          "danh sach phieu gui thau phu",
+          "phiếu gửi nào còn nháp",
+          "phieu gui nao con nhap"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "People who may read dispatches",
+        "other": "Filters Draft, Sent, Received; search by code, subcontractor or sample; group by subcontractor."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The Subcontract Dispatches list (Laboratory · Schedule) shows each dispatch's subcontractor, dates, carrier and status.",
+      "source": [
+        "sol_laboratory/views/sample_collection/subcontract_dispatch_views.xml:view_medilab_subcontract_dispatch_search",
+        "sol_laboratory/views/sample_collection/subcontract_dispatch_views.xml:action_medilab_subcontract_dispatch"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "subcontract_dispatch.see_schedule",
+      "phrasings": {
+        "en": [
+          "outsourcing schedule",
+          "when do outsourced results come back",
+          "calendar of sent dispatches"
+        ],
+        "vi": [
+          "lịch gửi thầu phụ",
+          "lich gui thau phu",
+          "khi nào thầu phụ trả kết quả",
+          "khi nao thau phu tra ket qua"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_laboratory.action_medilab_subcontract_dispatch_schedule"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "People who may read dispatches",
+        "other": ""
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The Outsourcing Schedule calendar shows each sent or received dispatch from its sent date to its expected date, by subcontractor.",
+      "source": [
+        "sol_laboratory/views/sample_collection/subcontract_dispatch_views.xml:action_medilab_subcontract_dispatch_schedule",
+        "sol_laboratory/views/system/menus.xml:menu_outsourcing_schedule"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "subcontract_dispatch.see_to_carry",
+      "phrasings": {
+        "en": [
+          "what do I carry to the subcontractor",
+          "my dispatches to carry",
+          "which dispatches must I take"
+        ],
+        "vi": [
+          "phiếu gửi cần vận chuyển",
+          "phieu gui can van chuyen",
+          "tôi cần mang gì cho thầu phụ",
+          "toi can mang gi cho thau phu"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_laboratory.action_medilab_subcontract_dispatch_carry"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The sample delivery staff chosen on the dispatch",
+        "other": "Under Laboratory · Schedule · Dispatches to Carry; lists draft and sent dispatches they carry."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The list shows the dispatches the person carries, with the subcontractor and the date sent.",
+      "source": [
+        "sol_laboratory/views/sample_collection/subcontract_dispatch_views.xml:action_medilab_subcontract_dispatch_carry",
+        "sol_laboratory/models/sample_collection/subcontract_dispatch.py:_search_carried_by_me",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md#3-carrying-outsourced-samples-us-sd13"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "subcontract_dispatch.create",
+      "phrasings": {
+        "en": [
+          "create a dispatch",
+          "new dispatch to a subcontractor",
+          "prepare samples for a subcontractor"
+        ],
+        "vi": [
+          "tạo phiếu gửi thầu phụ",
+          "tao phieu gui thau phu",
+          "lập phiếu gửi thầu phụ mới",
+          "lap phieu gui thau phu moi"
+        ]
+      },
+      "target": {
+        "kind": "create"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "create",
+        "who": "A person who may create dispatches, such as a head of department",
+        "other": "Outsourcing a test usually creates or fills the subcontractor's draft dispatch."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "A draft dispatch is created with its code from the sequence.",
+      "source": [
+        "sol_laboratory/views/sample_collection/subcontract_dispatch_views.xml",
+        "sol_laboratory/models/sample_collection/subcontract_dispatch.py:create",
+        "sol_laboratory/models/testing/sample_test.py:_outsource_now"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "subcontract_dispatch.change_subcontractor",
+      "phrasings": {
+        "en": [
+          "change the subcontractor of the dispatch",
+          "send to another subcontractor",
+          "choose the subcontractor"
+        ],
+        "vi": [
+          "đổi thầu phụ của phiếu gửi",
+          "doi thau phu cua phieu gui",
+          "chọn thầu phụ",
+          "chon thau phu"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "subcontractor_id"
+      },
+      "conditions": {
+        "states": [
+          "draft"
+        ],
+        "permission": "edit",
+        "who": "A person who may edit dispatches, such as a head of department or the Lab Head",
+        "other": "The subcontractor and its default contact person must not be archived."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The draft dispatch goes to the chosen subcontractor.",
+      "source": [
+        "sol_laboratory/views/sample_collection/subcontract_dispatch_views.xml",
+        "sol_laboratory/models/sample_collection/subcontract_dispatch.py:write",
+        "sol_laboratory/models/sample_collection/subcontract_dispatch.py:_check_subcontractor"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "subcontract_dispatch.add_sample_tests",
+      "phrasings": {
+        "en": [
+          "add sample tests to the dispatch",
+          "put outsourced tests in the dispatch",
+          "remove a test from the dispatch"
+        ],
+        "vi": [
+          "thêm chỉ tiêu vào phiếu gửi",
+          "them chi tieu vao phieu gui",
+          "bỏ chỉ tiêu khỏi phiếu gửi",
+          "bo chi tieu khoi phieu gui"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "sample_tests"
+      },
+      "conditions": {
+        "states": [
+          "draft"
+        ],
+        "permission": "edit",
+        "who": "A person who may edit dispatches, such as a head of department or the Lab Head",
+        "other": "Only outsourced tests of the subcontractor's ways that no other active dispatch holds."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The draft dispatch holds the chosen sample tests.",
+      "source": [
+        "sol_laboratory/views/sample_collection/subcontract_dispatch_views.xml",
+        "sol_laboratory/models/sample_collection/subcontract_dispatch.py:_check_sample_tests"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "subcontract_dispatch.choose_carrier",
+      "phrasings": {
+        "en": [
+          "who carries the dispatch",
+          "choose the sample delivery staff",
+          "send it with a delivery service"
+        ],
+        "vi": [
+          "ai mang phiếu gửi",
+          "ai mang phieu gui",
+          "chọn nhân viên giao nhận mẫu",
+          "chon nhan vien giao nhan mau",
+          "gửi qua dịch vụ chuyển phát",
+          "gui qua dich vu chuyen phat"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "courier_id"
+      },
+      "conditions": {
+        "states": [
+          "draft",
+          "sent"
+        ],
+        "permission": "edit",
+        "who": "A person who may edit dispatches, such as a head of department or the Lab Head",
+        "other": "Only holders of the sample delivery staff role named in the settings are offered; or fill Delivery Service and its Tracking Number instead."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The dispatch shows in that person's Dispatches to Carry, or records the delivery service.",
+      "source": [
+        "sol_laboratory/views/sample_collection/subcontract_dispatch_views.xml",
+        "sol_laboratory/models/sample_collection/subcontract_dispatch.py:_check_courier",
+        "sol_laboratory/models/sample_collection/subcontract_dispatch.py:_compute_courier_choice_ids",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md#3-carrying-outsourced-samples-us-sd13"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "subcontract_dispatch.set_tracking_number",
+      "phrasings": {
+        "en": [
+          "enter the tracking number",
+          "record the delivery service",
+          "which courier service took it"
+        ],
+        "vi": [
+          "nhập mã vận đơn",
+          "nhap ma van don",
+          "dịch vụ chuyển phát",
+          "dich vu chuyen phat"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "tracking_number"
+      },
+      "conditions": {
+        "states": [
+          "draft",
+          "sent"
+        ],
+        "permission": "edit",
+        "who": "A person who may edit dispatches, such as a head of department or the Lab Head",
+        "other": "Shown once a Delivery Service (delivery_service) is entered; a dispatch with a service cannot be sent without it."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The dispatch records the delivery service and its tracking number.",
+      "source": [
+        "sol_laboratory/views/sample_collection/subcontract_dispatch_views.xml",
+        "sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:_send_refusal"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "subcontract_dispatch.change_dates",
+      "phrasings": {
+        "en": [
+          "change the expected date of the dispatch",
+          "when are the results expected back",
+          "change the sent date"
+        ],
+        "vi": [
+          "đổi ngày hẹn trả kết quả của thầu phụ",
+          "doi ngay hen tra ket qua cua thau phu",
+          "ngày gửi phiếu",
+          "ngay gui phieu"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "expected_date"
+      },
+      "conditions": {
+        "states": [
+          "draft",
+          "sent"
+        ],
+        "permission": "edit",
+        "who": "A person who may edit dispatches, such as a head of department or the Lab Head",
+        "other": "Empty means the sent date plus the longest turnaround of its ways; it cannot be before the sent date (sent_date)."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The outsourcing schedule shows the new date.",
+      "source": [
+        "sol_laboratory/views/sample_collection/subcontract_dispatch_views.xml",
+        "sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:_send_refusal",
+        "sol_laboratory/models/sample_collection/subcontract_dispatch.py:action_send"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "subcontract_dispatch.send",
+      "phrasings": {
+        "en": [
+          "send the dispatch",
+          "the samples left for the subcontractor",
+          "why can't I send the dispatch"
+        ],
+        "vi": [
+          "gửi phiếu gửi thầu phụ",
+          "gui phieu gui thau phu",
+          "vì sao không gửi được phiếu",
+          "vi sao khong gui duoc phieu"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_send"
+      },
+      "conditions": {
+        "states": [
+          "draft"
+        ],
+        "permission": "edit",
+        "who": "A person who may edit dispatches, such as a head of department or the Lab Head",
+        "other": "Shown only once nothing stops it; otherwise the banner says what is missing, such as the sample tests, a carrier or the expected date."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The dispatch is Sent with its sent and expected date, and the subcontractor's portal users are notified.",
+      "source": [
+        "sol_laboratory/views/sample_collection/subcontract_dispatch_views.xml",
+        "sol_laboratory/models/sample_collection/subcontract_dispatch.py:action_send",
+        "sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:_send_refusal",
+        "docs/functional/laboratory_module/features/head-of-department.md#3-outsourcing-us-hd10-us-hd11-us-hd13"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "subcontract_dispatch.hand_over",
+      "phrasings": {
+        "en": [
+          "I am taking the dispatch",
+          "hand the dispatch over",
+          "give the samples to the delivery service"
+        ],
+        "vi": [
+          "bàn giao phiếu gửi",
+          "ban giao phieu gui",
+          "nhận mang phiếu gửi thầu phụ",
+          "nhan mang phieu gui thau phu"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "%(action_medilab_subcontract_dispatch_handover)d"
+      },
+      "conditions": {
+        "states": [
+          "draft"
+        ],
+        "permission": "",
+        "who": "The sample delivery staff chosen on the dispatch",
+        "other": "Shown once nothing but the carrier stops it being sent; a delivery service needs its tracking number."
+      },
+      "roles": [
+        "sample-delivery-staff"
+      ],
+      "result": "The dispatch is sent from then on, recording the delivery service and tracking number when given.",
+      "source": [
+        "sol_laboratory/views/sample_collection/subcontract_dispatch_views.xml",
+        "sol_laboratory/views/sample_collection/subcontract_dispatch_wizard_views.xml",
+        "sol_laboratory/models/sample_collection/subcontract_dispatch_handover.py:action_hand_over",
+        "sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:_hand_over",
+        "docs/functional/laboratory_module/features/sample-delivery-staff.md#3-carrying-outsourced-samples-us-sd13"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "subcontract_dispatch.report_failed_delivery",
+      "phrasings": {
+        "en": [
+          "the delivery failed",
+          "the subcontractor did not get the samples",
+          "record a failed delivery"
+        ],
+        "vi": [
+          "giao thất bại",
+          "giao that bai",
+          "ghi nhận giao thất bại",
+          "ghi nhan giao that bai"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "%(action_medilab_subcontract_dispatch_failure)d"
+      },
+      "conditions": {
+        "states": [
+          "sent"
+        ],
+        "permission": "",
+        "who": "The dispatch's sample delivery staff, or a person who may edit dispatches",
+        "other": "Needs a reason; not when a test of the dispatch has a result."
+      },
+      "roles": [
+        "sample-delivery-staff",
+        "head-of-department"
+      ],
+      "result": "The dispatch is cancelled with the reason, its tests stay outsourced and the heads of department are told to ask for the samples again.",
+      "source": [
+        "sol_laboratory/views/sample_collection/subcontract_dispatch_views.xml",
+        "sol_laboratory/views/sample_collection/subcontract_dispatch_wizard_views.xml",
+        "sol_laboratory/models/sample_collection/subcontract_dispatch_failure.py:action_confirm",
+        "sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:_report_failed_delivery"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "subcontract_dispatch.mark_received",
+      "phrasings": {
+        "en": [
+          "the subcontractor received the samples",
+          "mark the dispatch received",
+          "confirm receipt for the subcontractor"
+        ],
+        "vi": [
+          "đánh dấu đã nhận",
+          "danh dau da nhan",
+          "thầu phụ đã nhận mẫu",
+          "thau phu da nhan mau"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_receive"
+      },
+      "conditions": {
+        "states": [
+          "sent"
+        ],
+        "permission": "edit",
+        "who": "A person who may edit dispatches, such as a head of department or the Lab Head",
+        "other": "For a subcontractor that does not confirm on the portal."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The dispatch is Received with today's date and its results can be entered.",
+      "source": [
+        "sol_laboratory/views/sample_collection/subcontract_dispatch_views.xml",
+        "sol_laboratory/models/sample_collection/subcontract_dispatch.py:action_receive",
+        "docs/functional/laboratory_module/features/head-of-department.md#3-outsourcing-us-hd10-us-hd11-us-hd13"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "subcontract_dispatch.cancel",
+      "phrasings": {
+        "en": [
+          "cancel the dispatch",
+          "do not send this dispatch",
+          "withdraw the dispatch"
+        ],
+        "vi": [
+          "hủy phiếu gửi",
+          "huy phieu gui",
+          "hủy phiếu gửi thầu phụ",
+          "huy phieu gui thau phu"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_cancel"
+      },
+      "conditions": {
+        "states": [
+          "draft",
+          "sent"
+        ],
+        "permission": "edit",
+        "who": "A person who may edit dispatches, such as a head of department or the Lab Head",
+        "other": "Not when a test of the dispatch has a result; it asks for confirmation."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The dispatch is Cancelled and its sample tests stay outsourced for another dispatch.",
+      "source": [
+        "sol_laboratory/views/sample_collection/subcontract_dispatch_views.xml",
+        "sol_laboratory/models/sample_collection/subcontract_dispatch.py:action_cancel"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "subcontract_dispatch.attach_report",
+      "phrasings": {
+        "en": [
+          "attach the subcontractor's report",
+          "upload the subcontractor's results file",
+          "replace the subcontractor's report"
+        ],
+        "vi": [
+          "đính kèm báo cáo của thầu phụ",
+          "dinh kem bao cao cua thau phu",
+          "tải lên kết quả của thầu phụ",
+          "tai len ket qua cua thau phu"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "report_file"
+      },
+      "conditions": {
+        "states": [
+          "sent",
+          "received"
+        ],
+        "permission": "edit",
+        "who": "A person who may edit dispatches, such as a head of department or the Lab Head",
+        "other": "A report once attached is kept; attach another file to replace it."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head",
+        "tester"
+      ],
+      "result": "The subcontractor's report is stored on the dispatch for people who may read dispatches.",
+      "source": [
+        "sol_laboratory/views/sample_collection/subcontract_dispatch_views.xml",
+        "sol_laboratory/models/sample_collection/subcontract_dispatch.py:write"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "subcontract_dispatch.add_note",
+      "phrasings": {
+        "en": [
+          "add a note to the dispatch",
+          "write instructions for the subcontractor",
+          "notes of the dispatch"
+        ],
+        "vi": [
+          "thêm ghi chú cho phiếu gửi",
+          "them ghi chu cho phieu gui",
+          "ghi chú phiếu gửi thầu phụ",
+          "ghi chu phieu gui thau phu"
+        ]
+      },
+      "target": {
+        "kind": "tab",
+        "name": "notes"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "edit",
+        "who": "A person who may edit dispatches, such as a head of department or the Lab Head",
+        "other": ""
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The note is saved on the dispatch.",
+      "source": [
+        "sol_laboratory/views/sample_collection/subcontract_dispatch_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "subcontract_dispatch.print",
+      "phrasings": {
+        "en": [
+          "print the dispatch",
+          "print the dispatch note for the subcontractor",
+          "dispatch PDF"
+        ],
+        "vi": [
+          "in phiếu gửi thầu phụ",
+          "in phieu gui thau phu",
+          "in phiếu gửi",
+          "in phieu gui"
+        ]
+      },
+      "target": {
+        "kind": "action_menu",
+        "name": "sol_laboratory.action_report_subcontract_dispatch"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "People who may read dispatches",
+        "other": ""
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The dispatch prints with its code, subcontractor, dates, carrier and sample tests, never the customer.",
+      "source": [
+        "sol_laboratory/views/sample_collection/subcontract_dispatch_report.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "subcontract_dispatch.see_failure_reason",
+      "phrasings": {
+        "en": [
+          "why did the delivery fail",
+          "failure reason of the dispatch",
+          "when did the subcontractor receive it"
+        ],
+        "vi": [
+          "vì sao giao thất bại",
+          "vi sao giao that bai",
+          "lý do giao thất bại",
+          "ly do giao that bai"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "failure_reason"
+      },
+      "conditions": {
+        "states": [
+          "cancelled"
+        ],
+        "permission": "read",
+        "who": "People who may read dispatches",
+        "other": "Received Date (received_date) shows on a received dispatch."
+      },
+      "roles": [
+        "head-of-department",
+        "lab-head"
+      ],
+      "result": "The form shows the reason the carrier gave for the failed delivery.",
+      "source": [
+        "sol_laboratory/views/sample_collection/subcontract_dispatch_views.xml",
+        "sol_laboratory/models/sample_collection/subcontract_dispatch_delivery.py:_report_failed_delivery"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "subcontract_dispatch.see_history",
+      "phrasings": {
+        "en": [
+          "who changed the dispatch",
+          "history of the dispatch",
+          "audit log of the dispatch"
+        ],
+        "vi": [
+          "ai đã sửa phiếu gửi",
+          "ai da sua phieu gui",
+          "nhật ký hoạt động của phiếu gửi",
+          "nhat ky hoat dong cua phieu gui"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_laboratory.action_medilab_audit_entry"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "read",
+        "who": "People who may read audit entries",
+        "other": "The dispatch form shows no audit log; search the Audit Trail for its code."
+      },
+      "roles": [
+        "administrator",
+        "lab-head"
+      ],
+      "result": "The audit entries of the dispatch list who changed what and when.",
+      "source": [
+        "sol_laboratory/models/sample_collection/subcontract_dispatch.py",
+        "sol_laboratory/views/system/audit_entry_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}

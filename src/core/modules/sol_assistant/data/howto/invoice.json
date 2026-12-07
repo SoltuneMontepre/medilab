@@ -1,0 +1,648 @@
+{
+  "document_type": "invoice",
+  "model": "account.move",
+  "module": "sol_commerce",
+  "screen": null,
+  "entries": [
+    {
+      "id": "invoice.find",
+      "phrasings": {
+        "en": [
+          "find an invoice",
+          "list the customer invoices",
+          "which invoices are not paid"
+        ],
+        "vi": [
+          "tìm hóa đơn",
+          "tim hoa don",
+          "danh sách hóa đơn của khách hàng",
+          "danh sach hoa don cua khach hang",
+          "hóa đơn nào chưa thanh toán",
+          "hoa don nao chua thanh toan"
+        ]
+      },
+      "target": {
+        "kind": "list"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant.",
+        "other": "Accounting > Invoices lists only laboratory invoices, those with an invoice kind; the Kind, Amount owed and Overdue columns are MediLab's."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The list of advance, final and adjustment invoices opens.",
+      "source": [
+        "sol_commerce/views/invoicing/account_move_views.xml",
+        "sol_commerce/views/system/menus.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "invoice.create_final_invoice_from_order",
+      "phrasings": {
+        "en": [
+          "create the invoice of an order",
+          "invoice a credit order",
+          "make the final invoice"
+        ],
+        "vi": [
+          "tạo hóa đơn cho đơn hàng",
+          "tao hoa don cho don hang",
+          "xuất hóa đơn đơn mua chịu",
+          "xuat hoa don don mua chiu"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_sale_order",
+        "name": "%(sol_commerce.action_create_invoice)d"
+      },
+      "conditions": {
+        "states": [
+          "confirmed"
+        ],
+        "permission": "invoice",
+        "who": "The accountant, or whoever holds the order's invoice permission.",
+        "other": "Done from the order: shown on an on-credit order whose test request is completed; advance invoices are posted when their payment is confirmed."
+      },
+      "roles": [
+        "accountant",
+        "sales"
+      ],
+      "result": "A draft final invoice is created from the order for the accountant to post.",
+      "source": [
+        "sol_commerce/views/orders/sale_order_views.xml",
+        "sol_commerce/models/invoicing/sale_advance_payment_inv.py:create_invoices"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "invoice.set_invoice_kind",
+      "phrasings": {
+        "en": [
+          "set the kind of invoice",
+          "is this an advance or a final invoice",
+          "change the invoice kind"
+        ],
+        "vi": [
+          "chọn loại hóa đơn",
+          "chon loai hoa don",
+          "hóa đơn tạm ứng hay hóa đơn cuối",
+          "hoa don tam ung hay hoa don cuoi"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "invoice_kind"
+      },
+      "conditions": {
+        "states": [
+          "draft"
+        ],
+        "permission": "",
+        "who": "The accountant.",
+        "other": "Read-only once the invoice is posted."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The invoice is an advance, final or adjustment invoice and appears in Accounting > Invoices.",
+      "source": [
+        "sol_commerce/views/invoicing/account_move_views.xml",
+        "sol_commerce/models/invoicing/account_move.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "invoice.link_order",
+      "phrasings": {
+        "en": [
+          "which order is this invoice for",
+          "link the invoice to an order",
+          "open the order of the invoice"
+        ],
+        "vi": [
+          "hóa đơn này của đơn hàng nào",
+          "hoa don nay cua don hang nao",
+          "liên kết hóa đơn với đơn hàng",
+          "lien ket hoa don voi don hang"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "order_id"
+      },
+      "conditions": {
+        "states": [
+          "draft"
+        ],
+        "permission": "",
+        "who": "The accountant.",
+        "other": "Read-only once the invoice is posted."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The invoice shows the order it bills.",
+      "source": [
+        "sol_commerce/views/invoicing/account_move_views.xml",
+        "sol_commerce/models/invoicing/account_move.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "invoice.post",
+      "phrasings": {
+        "en": [
+          "post the invoice",
+          "confirm the draft invoice",
+          "issue the invoice"
+        ],
+        "vi": [
+          "xác nhận hóa đơn",
+          "xac nhan hoa don",
+          "ghi sổ hóa đơn",
+          "ghi so hoa don",
+          "phát hành hóa đơn",
+          "phat hanh hoa don"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_post"
+      },
+      "conditions": {
+        "states": [
+          "draft"
+        ],
+        "permission": "",
+        "who": "The accountant.",
+        "other": "Only the accountant (or an administrator) may post, adjust, print or email a laboratory invoice."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The invoice is posted and can then be emailed, printed, adjusted and paid.",
+      "source": [
+        "sol_commerce/models/invoicing/account_move.py:action_post",
+        "sol_commerce/models/invoicing/account_move.py:_check_billing"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "invoice.email",
+      "phrasings": {
+        "en": [
+          "email the invoice to the customer",
+          "send the invoice",
+          "send the invoice pdf"
+        ],
+        "vi": [
+          "gửi hóa đơn cho khách hàng qua email",
+          "gui hoa don cho khach hang qua email",
+          "gửi hóa đơn",
+          "gui hoa don"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_send_invoice"
+      },
+      "conditions": {
+        "states": [
+          "posted"
+        ],
+        "permission": "",
+        "who": "The accountant.",
+        "other": "Only the accountant (or an administrator) may post, adjust, print or email a laboratory invoice. A second click keeps the first email."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The invoice PDF is emailed to the customer once and kept on the invoice.",
+      "source": [
+        "sol_commerce/views/invoicing/account_move_views.xml",
+        "sol_commerce/models/invoicing/account_move.py:action_send_invoice"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "invoice.print",
+      "phrasings": {
+        "en": [
+          "print the invoice",
+          "download the invoice pdf",
+          "get a pdf of the invoice"
+        ],
+        "vi": [
+          "in hóa đơn",
+          "in hoa don",
+          "tải hóa đơn pdf",
+          "tai hoa don pdf"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "action_print_pdf"
+      },
+      "conditions": {
+        "states": [
+          "posted"
+        ],
+        "permission": "",
+        "who": "The accountant.",
+        "other": "Also in the Print menu as Invoice PDF."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The invoice PDF in the laboratory's layout is downloaded.",
+      "source": [
+        "sol_commerce/views/invoicing/invoice_report.xml",
+        "sol_commerce/models/invoicing/account_move.py:_get_invoice_pdf_proforma"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "invoice.print_from_menu",
+      "phrasings": {
+        "en": [
+          "print several invoices",
+          "print invoices from the list",
+          "print the invoice report"
+        ],
+        "vi": [
+          "in nhiều hóa đơn",
+          "in nhieu hoa don",
+          "in hóa đơn từ danh sách",
+          "in hoa don tu danh sach"
+        ]
+      },
+      "target": {
+        "kind": "action_menu",
+        "name": "account.account_invoices"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant.",
+        "other": ""
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The selected invoices are printed in the laboratory's layout.",
+      "source": [
+        "sol_commerce/views/invoicing/invoice_report.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "invoice.adjust",
+      "phrasings": {
+        "en": [
+          "adjust a posted invoice",
+          "correct the invoice amount",
+          "the invoice is wrong, how do I fix it",
+          "cancel a posted invoice"
+        ],
+        "vi": [
+          "điều chỉnh hóa đơn",
+          "dieu chinh hoa don",
+          "sửa số tiền hóa đơn đã phát hành",
+          "sua so tien hoa don da phat hanh",
+          "hủy hóa đơn đã phát hành",
+          "huy hoa don da phat hanh"
+        ]
+      },
+      "target": {
+        "kind": "button",
+        "name": "%(sol_commerce.action_medilab_invoice_adjustment)d"
+      },
+      "conditions": {
+        "states": [
+          "posted"
+        ],
+        "permission": "",
+        "who": "The accountant.",
+        "other": "Shown on a posted advance or final invoice; a posted laboratory invoice cannot be reset to draft, reversed or cancelled."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "A dialog asks for the difference and posts an adjustment invoice for it.",
+      "source": [
+        "sol_commerce/views/invoicing/account_move_views.xml",
+        "sol_commerce/models/invoicing/account_move.py:action_adjust",
+        "sol_commerce/models/invoicing/account_move.py:button_draft",
+        "sol_commerce/models/invoicing/account_move.py:button_cancel"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "invoice.set_adjustment_difference",
+      "phrasings": {
+        "en": [
+          "how much to adjust the invoice by",
+          "lower the invoice amount",
+          "raise the invoice amount"
+        ],
+        "vi": [
+          "nhập số tiền điều chỉnh",
+          "nhap so tien dieu chinh",
+          "giảm số tiền hóa đơn",
+          "giam so tien hoa don",
+          "tăng số tiền hóa đơn",
+          "tang so tien hoa don"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_invoice_adjustment",
+        "name": "difference"
+      },
+      "conditions": {
+        "states": [
+          "posted"
+        ],
+        "permission": "",
+        "who": "The accountant.",
+        "other": "A negative difference lowers the invoice as a credit note; Post adjustment (action_adjust) posts it."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The adjustment invoice is posted for the difference and a lowering one is set against the invoice.",
+      "source": [
+        "sol_commerce/views/invoicing/invoice_adjustment_views.xml",
+        "sol_commerce/models/invoicing/invoice_adjustment.py:action_adjust",
+        "sol_commerce/models/invoicing/account_move.py:action_adjust"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "invoice.see_adjusted_invoice",
+      "phrasings": {
+        "en": [
+          "which invoice does this adjustment change",
+          "see the original invoice",
+          "open the adjusted invoice"
+        ],
+        "vi": [
+          "hóa đơn điều chỉnh cho hóa đơn nào",
+          "hoa don dieu chinh cho hoa don nao",
+          "xem hóa đơn gốc",
+          "xem hoa don goc"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "adjusted_invoice_id"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant.",
+        "other": "Shown on a raising adjustment invoice."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The posted invoice the adjustment adds to opens.",
+      "source": [
+        "sol_commerce/views/invoicing/account_move_views.xml",
+        "sol_commerce/models/invoicing/account_move.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "invoice.see_amount_owed",
+      "phrasings": {
+        "en": [
+          "how much is still owed on the invoice",
+          "what does the customer still owe",
+          "remaining amount of the invoice"
+        ],
+        "vi": [
+          "hóa đơn còn nợ bao nhiêu",
+          "hoa don con no bao nhieu",
+          "khách còn nợ bao nhiêu",
+          "khach con no bao nhieu"
+        ]
+      },
+      "target": {
+        "kind": "field",
+        "name": "amount_owed"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant.",
+        "other": "Shown on advance and final invoices."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The invoice shows what is still owed after payments and posted adjustments.",
+      "source": [
+        "sol_commerce/views/invoicing/account_move_views.xml",
+        "sol_commerce/models/invoicing/account_move.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "invoice.find_overdue",
+      "phrasings": {
+        "en": [
+          "which invoices are overdue",
+          "show late invoices",
+          "customers who have not paid on time"
+        ],
+        "vi": [
+          "hóa đơn quá hạn",
+          "hoa don qua han",
+          "xem công nợ quá hạn",
+          "xem cong no qua han"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_accounting_overview",
+        "name": "overdue_invoices"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant.",
+        "other": ""
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The Overdue invoices tile opens the posted invoices past their due date that are still owed.",
+      "source": [
+        "sol_commerce/models/invoicing/accounting_overview.py"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "invoice.record_payment",
+      "phrasings": {
+        "en": [
+          "record a payment for this invoice",
+          "the customer paid the invoice",
+          "register a payment against the invoice"
+        ],
+        "vi": [
+          "ghi nhận thanh toán cho hóa đơn",
+          "ghi nhan thanh toan cho hoa don",
+          "khách đã trả hóa đơn",
+          "khach da tra hoa don"
+        ]
+      },
+      "target": {
+        "kind": "screen",
+        "action": "sol_commerce.action_medilab_payment",
+        "name": "invoice_ids"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant, or Sales from the order's Record payment.",
+        "other": "Only a posted, unpaid final invoice can be chosen; a payment request is the other choice."
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "A draft payment for the invoice waits for the accountant to confirm it.",
+      "source": [
+        "sol_commerce/views/invoicing/account_payment_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "invoice.add_note",
+      "phrasings": {
+        "en": [
+          "add a note to the invoice",
+          "write an internal note on the invoice",
+          "log a note on the invoice"
+        ],
+        "vi": [
+          "thêm ghi chú cho hóa đơn",
+          "them ghi chu cho hoa don",
+          "ghi chú nội bộ trên hóa đơn",
+          "ghi chu noi bo tren hoa don"
+        ]
+      },
+      "target": {
+        "kind": "chatter",
+        "name": "note"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant.",
+        "other": ""
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The note is logged on the invoice for colleagues only.",
+      "source": [
+        "sol_commerce/views/invoicing/account_move_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "invoice.attach_file",
+      "phrasings": {
+        "en": [
+          "attach a file to the invoice",
+          "upload a document to the invoice",
+          "add the signed invoice"
+        ],
+        "vi": [
+          "đính kèm tệp vào hóa đơn",
+          "dinh kem tep vao hoa don",
+          "tải tài liệu lên hóa đơn",
+          "tai tai lieu len hoa don"
+        ]
+      },
+      "target": {
+        "kind": "chatter",
+        "name": "attachment"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant.",
+        "other": ""
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The file is attached to the invoice.",
+      "source": [
+        "sol_commerce/views/invoicing/account_move_views.xml"
+      ],
+      "verified": false,
+      "operation": ""
+    },
+    {
+      "id": "invoice.see_history",
+      "phrasings": {
+        "en": [
+          "who posted this invoice",
+          "when was the invoice sent",
+          "see the invoice history"
+        ],
+        "vi": [
+          "ai đã xác nhận hóa đơn",
+          "ai da xac nhan hoa don",
+          "hóa đơn gửi lúc nào",
+          "hoa don gui luc nao",
+          "xem lịch sử hóa đơn",
+          "xem lich su hoa don"
+        ]
+      },
+      "target": {
+        "kind": "history"
+      },
+      "conditions": {
+        "states": [],
+        "permission": "",
+        "who": "The accountant.",
+        "other": ""
+      },
+      "roles": [
+        "accountant"
+      ],
+      "result": "The invoice's history shows who posted, emailed and adjusted it and when.",
+      "source": [
+        "sol_commerce/views/invoicing/account_move_views.xml",
+        "sol_commerce/models/invoicing/account_move.py"
+      ],
+      "verified": false,
+      "operation": ""
+    }
+  ]
+}
