@@ -49,14 +49,23 @@ REPEATED_NOTE = (
 DECLINED_NOTE = "That is a No: ask me with question_ask, kind value, who or which one I mean, and never look up the same words again."
 
 
-def open_question(messages):
-    """The question that ends the conversation's stored messages, which the person has not answered yet, or None."""
+def asking(messages):
+    """The answer whose question ends the conversation's stored messages, which the person has not answered yet, or
+    None."""
     for message in reversed(messages):
         if message.role == ROLE_PERSON:
             return None
-        if message.role == ROLE_OPERATION and (asked := asked_in(message)):
-            return asked
+        if message.role == ROLE_OPERATION:
+            for answer in reversed(message.answers or ()):
+                if question_of(answer):
+                    return answer
     return None
+
+
+def open_question(messages):
+    """The question that ends the conversation's stored messages, which the person has not answered yet, or None."""
+    answer = asking(messages)
+    return question_of(answer) if answer else None
 
 
 def asked_in(message):

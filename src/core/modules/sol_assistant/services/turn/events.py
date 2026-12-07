@@ -96,6 +96,12 @@ def question(call_id, asked, shown):
     }
 
 
+def answered(question_id, chosen):
+    """The person's typed message read as the answer to the open question, with the chip of the record it chose, if
+    any; sent first, so the question shows its answer while the reply is written."""
+    return {"type": "answered", "question": question_id, "records": list(chosen)}
+
+
 def guide(call_id, found):
     """Where on MediLab's screens the person does what the assistant cannot do for them, as guide.where answered it."""
     return {"type": "guide", "id": call_id, "guide": found}

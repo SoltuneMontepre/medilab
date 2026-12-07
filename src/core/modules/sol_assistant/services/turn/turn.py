@@ -34,7 +34,7 @@ from odoo.addons.sol_assistant.constants.models import (
 )
 from odoo.addons.sol_assistant.services import actions, limits
 from odoo.addons.sol_assistant.services.actions import REFUSALS
-from odoo.addons.sol_assistant.services.answers import open_question, repeated, settled, typed_references
+from odoo.addons.sol_assistant.services.answers import asking, repeated, settled, typed_references
 from odoo.addons.sol_assistant.services.bedrock_client import (
     REASON_BUSY,
     REASON_NOT_SET_UP,
@@ -127,6 +127,8 @@ class Turn:
         self.named = []
         # The question the message answers, which the model may not ask again in this turn.
         self.answered = None
+        # The event of a typed message read as the answer to the open question.
+        self.answered_event = None
         self.client = client
         # The action the person made with Do it, which the turn makes and then goes on after.
         self.action_id = action_id
@@ -210,10 +212,13 @@ class Turn:
                 if not text and not self.images:
                     raise TurnRefused(env._("Write a message first."))
                 images = checked_images(env, self.images)
-                self.answered = open_question(self.messages(env).search([("conversation_id", "=", conversation.id)]))
+                open_answer = asking(self.messages(env).search([("conversation_id", "=", conversation.id)]))
+                self.answered = question_of(open_answer) if open_answer else None
                 references = self.named = checked_references(env, self.references) or checked_references(
                     env, typed_references(env, self.answered, text)
                 )
+                if self.answered and text and not self.references:
+                    self.answered_event = events.answered(open_answer["id"], chips(env, kept_records(env, references)))
             self.limits = limits.daily_limits(env)
             if refusal := limits.refusal(env, self.limits):
                 raise TurnRefused(refusal)
@@ -295,6 +300,8 @@ class Turn:
             with self.environment(commit=False) as env:
                 yield events.error(unavailable_message(env, error))
             return
+        if self.answered_event:
+            yield self.answered_event
         yield events.title(self.title)
         stopped = True
         try:
