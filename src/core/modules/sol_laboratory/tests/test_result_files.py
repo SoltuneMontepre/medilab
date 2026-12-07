@@ -1,6 +1,7 @@
 import hashlib
 from unittest.mock import patch
 
+from odoo import fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command
 from odoo.tests import tagged
@@ -12,7 +13,6 @@ from odoo.addons.sol_laboratory.constants.laboratory_files import (
     RAW_DATA,
     RESULT,
     SYNCED,
-    VIEWER_ROLE,
 )
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_LABORATORY_FILE,
@@ -43,7 +43,8 @@ class TestResultFiles(ResultCase):
         cls.raw_data = cls.folders.filtered(lambda folder: folder.category == RAW_DATA)
         cls.result_folder = cls.folders.filtered(lambda folder: folder.category == RESULT)
         cls.raw_data.member_ids = [Command.create({"user_id": cls.tester.user_id.id, "role": MEMBER_ROLE})]
-        cls.result_folder.member_ids = [Command.create({"user_id": cls.tester.user_id.id, "role": VIEWER_ROLE})]
+        cls.result_folder.member_ids = [Command.create({"user_id": cls.tester.user_id.id, "role": MEMBER_ROLE})]
+        cls.result_folder.archived_at = fields.Datetime.now()
 
     def save(self, text="mau,Pb\n1,2\n", path="AAS/Pb.csv", folder=None):
         content = stored_content(self.env, text)
