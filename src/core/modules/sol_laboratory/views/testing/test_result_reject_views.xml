@@ -9,7 +9,7 @@
                 <field name="result_summary" nolabel="1" />
                 <p class="text-muted">Rejecting this result keeps it on record and reopens testing.</p>
                 <div class="alert alert-warning d-flex align-items-start gap-2" role="alert" invisible="not result_warning">
-                    <i class="oi mt-1" data-icon="warning" aria-hidden="true" />
+                    <i class="oi mt-1" data-icon="warning" title="Warning" aria-hidden="true" />
                     <field name="result_warning" nolabel="1" />
                 </div>
                 <group>
