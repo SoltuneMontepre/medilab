@@ -67,6 +67,7 @@ def page(rows):
         "additionalProperties": False,
     },
     TIER_READ,
+    category="machines-workload",
     label=_lt("Reading the machines' status"),
     done_label=_lt("Read the machines' status"),
     records=lambda env, arguments, data: [listed(env, MODEL_MACHINE, data["machines"])],
@@ -114,6 +115,7 @@ def board_run(row):
         "additionalProperties": False,
     },
     TIER_READ,
+    category="machines-workload",
     label=_lt("Reading a machine's schedule"),
     done_label=_lt("Read a machine's schedule"),
     records=lambda env, arguments, data: [

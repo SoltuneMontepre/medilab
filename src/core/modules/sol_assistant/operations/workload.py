@@ -127,6 +127,7 @@ def name_of(value):
         "additionalProperties": False,
     },
     TIER_READ,
+    category="machines-workload",
     label=_lt("Reading the lab workload"),
     done_label=_lt("Read the lab workload"),
     records=lambda env, arguments, data: [
