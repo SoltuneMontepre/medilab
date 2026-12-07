@@ -46,8 +46,8 @@ FALLBACK_WIDTHS = {
 FALLBACK_WIDTH = 0.64
 HORN = "̛"
 ELLIPSIS = "…"
-# The pieces of a word a line may end after: each ends with its hyphens, which stay at the end of the line.
-WORD_PIECES = re.compile(r"[^-]*-+|[^-]+")
+# Where a line may break inside a word: after its hyphens, which stay at the end of the line.
+WORD_BREAKS = re.compile(r"(?<=-)(?=[^-])")
 
 
 def text_width(text):
@@ -88,7 +88,7 @@ def fit_lines(text, width, lines):
 def _pieces(text):
     """The pieces of the text a line may end after, each with whether a space comes before it."""
     return [
-        (piece, number == 0) for word in (text or "").split() for number, piece in enumerate(WORD_PIECES.findall(word))
+        (piece, number == 0) for word in (text or "").split() for number, piece in enumerate(WORD_BREAKS.split(word))
     ]
 
 
@@ -96,9 +96,9 @@ def _wrapped(pieces, width):
     """The pieces on lines as the label wraps them: each line takes the next piece while it fits."""
     rows = []
     for piece, spaced in pieces:
-        joined = f"{rows[-1]}{' ' if spaced else ''}{piece}" if rows else piece
-        if rows and text_width(joined) <= width:
-            rows[-1] = joined
+        separator = " " if spaced else ""
+        if rows and text_width(rows[-1] + separator + piece) <= width:
+            rows[-1] += separator + piece
         else:
             rows.append(piece)
     return rows
