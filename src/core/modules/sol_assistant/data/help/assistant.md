@@ -1,0 +1,23 @@
+# What is the assistant and what can it do?
+Keywords: assistant, AI, chat, modes, read only, ask first, act, do it, wait, tag, @, conversation history, daily limit, assistant log, trợ lý, trợ lý AI, chế độ, chỉ đọc, hỏi trước, thực hiện, cuộc trò chuyện với trợ lý
+The assistant is a panel beside every screen of the application, on the web and on Medilab Mobile. Every person of the laboratory with an internal user can ask it about their work and have it act for them.
+
+**It acts as you.** It reads and acts with your permissions, departments and teams, never more. What the system refuses you, it refuses the assistant.
+
+**Modes.** You choose how far it goes:
+
+- **Read only**: it reads, explains and plans, and changes nothing.
+- **Ask first**: it shows each change and makes it once you confirm.
+- **Act**: it makes the changes you may make without asking.
+
+In every mode it asks you to confirm a change that affects someone else, such as work another person holds, and asks when it is unclear which record or value you mean. Choose **Do it** or **Wait** on the change shown. A change left waiting stays in the conversation to do later.
+
+**It never signs.** For signing or approving, it prepares the document and opens its signing dialog, where you sign yourself. Rejecting and withdrawing stay with you on the document.
+
+**Context.** The record you have open is attached to your next message as a tag; you can remove it. On a list, up to 20 selected records are attached. Type `@` to tag a record or a person.
+
+**Conversations.** Your history lists your conversations newest first, to open, continue, rename or delete. Only you read them. They are removed after 90 days by default.
+
+**Record and limits.** Every action is in the audit trail under your name, marked as taken through the assistant, and in the assistant log, where you read your own. An administrator sets a daily usage limit; past it, the assistant answers again the next day.
+
+Source: docs/functional/shared.md
