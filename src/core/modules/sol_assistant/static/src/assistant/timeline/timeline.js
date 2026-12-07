@@ -196,6 +196,12 @@ export class AssistantTimeline extends Component {
     };
   }
 
+  // The dot of a state, and the pending dot of a state the panel does not know, such as a new one from the server.
+  dot(state) {
+    const known = this.dots[state] ? state : "pending";
+    return { state: known, ...this.dots[known] };
+  }
+
   get timeline() {
     return this.props.timeline;
   }

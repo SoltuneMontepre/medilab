@@ -2,15 +2,16 @@
 <templates xml:space="preserve">
 
 <t t-name="sol_assistant.AssistantTimelineDot">
-    <span t-attf-class="o_assistant_tl_dot o_assistant_tl_dot_#{state}">
-        <i t-attf-class="oi #{state === 'running' ? 'oi-spin' : ''} #{['done', 'failed'].includes(state) ? 'oi-filled' : ''}"
-           t-att-data-icon="this.dots[state].icon" role="img" t-att-aria-label="this.dots[state].label" t-att-title="this.dots[state].label"/>
+    <t t-set="dot" t-value="this.dot(state)"/>
+    <span t-attf-class="o_assistant_tl_dot o_assistant_tl_dot_#{dot.state}">
+        <i t-attf-class="oi #{dot.state === 'running' ? 'oi-spin' : ''} #{['done', 'failed'].includes(dot.state) ? 'oi-filled' : ''}"
+           t-att-data-icon="dot.icon" role="img" t-att-aria-label="dot.label" t-att-title="dot.label"/>
     </span>
 </t>
 
 <t t-name="sol_assistant.AssistantTimelineRow">
     <li t-attf-class="o_assistant_tl_row o_assistant_tl_row_#{row.state}">
-        <t t-call="sol_assistant.AssistantTimelineDot"><t t-set="state" t-value="row.state"/></t>
+        <t t-call="sol_assistant.AssistantTimelineDot" state="row.state"/>
         <div class="o_assistant_tl_body">
             <button t-if="this.opens(row)" type="button" class="o_assistant_tl_toggle"
                     t-att-aria-expanded="this.isRowOpen(row) ? 'true' : 'false'" t-on-click="() => this.toggleRow(row)">
@@ -46,7 +47,7 @@
     </ul>
     <div t-else="" t-attf-class="o_assistant_timeline #{this.props.card ? 'o_assistant_timeline_card' : ''}">
         <button type="button" class="o_assistant_tl_head" t-att-aria-expanded="this.isOpen ? 'true' : 'false'" t-on-click="() => this.toggle()">
-            <t t-call="sol_assistant.AssistantTimelineDot"><t t-set="state" t-value="timeline.state"/></t>
+            <t t-call="sol_assistant.AssistantTimelineDot" state="timeline.state"/>
             <span class="o_assistant_tl_title">
                 <span t-attf-class="#{timeline.state === 'running' ? 'o_assistant_shimmer' : ''}" t-out="timeline.title"/>
                 <t t-if="timeline.note"> · <span class="text-muted" t-out="timeline.note"/></t>
