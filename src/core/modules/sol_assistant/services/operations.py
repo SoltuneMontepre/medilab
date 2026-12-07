@@ -2,17 +2,26 @@
 assistant_operation() in a file of the operations folder."""
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import Any
 
 from odoo.api import Environment
 from odoo.exceptions import AccessError
 
-from odoo.addons.sol_assistant.constants.operations import OPERATION_NAME_PATTERN, TIER_READ, TIERS
+from odoo.addons.sol_assistant.constants.assistant import MODE_READ_ONLY
+from odoo.addons.sol_assistant.constants.operations import (
+    OPERATION_NAME_PATTERN,
+    SHOWN,
+    SHOWN_STEP,
+    TIER_READ,
+    TIERS,
+)
 
 Handler = Callable[[Environment, dict], Any]
 Tier = str | Callable[[Environment, dict], str]
+Availability = Callable[[Environment], bool]
 
 NAME = re.compile(OPERATION_NAME_PATTERN)
 JSON_TYPES = {
@@ -39,11 +48,17 @@ class AssistantOperation:
     tier: Tier
     handler: Handler
     summary: Handler | None
+    shown: str
+    available: Availability | None
 
     @property
     def changes(self) -> bool:
         """Whether the operation may change something: a tier that depends on the arguments is never only a read."""
         return self.tier != TIER_READ
+
+    def available_in(self, env: Environment) -> bool:
+        """Whether the operation exists in the person's database, such as one of E-commerce while it is installed."""
+        return self.available is None or self.available(env)
 
     def tier_for(self, env: Environment, arguments: dict) -> str:
         tier = self.tier(env, arguments) if callable(self.tier) else self.tier
@@ -60,12 +75,21 @@ class AssistantOperation:
 
 
 _OPERATIONS: dict[str, AssistantOperation] = {}
+# The operations by name, sorted, built once after the last declaration.
+_declared: Mapping[str, AssistantOperation] | None = None
 
 
 def assistant_operation(
-    name: str, description: str, input_schema: dict, tier: Tier, summary: Handler | None = None
+    name: str,
+    description: str,
+    input_schema: dict,
+    tier: Tier,
+    summary: Handler | None = None,
+    shown: str = SHOWN_STEP,
+    available: Availability | None = None,
 ) -> Callable[[Handler], Handler]:
-    """Declare the decorated function as the handler of an operation."""
+    """Declare the decorated function as the handler of an operation. `shown` says how the panel shows its calls;
+    `available` says whether it exists in a database, such as installed(), and leaves it out of the others."""
     if not NAME.fullmatch(name):
         raise ValueError(f"Operation name {name!r} is not <document type>.<verb>.")
     if not (callable(tier) or tier in TIERS):
@@ -74,23 +98,45 @@ def assistant_operation(
         raise ValueError(f"Operation {name} changes something and has no summary.")
     if input_schema.get("type") != "object":
         raise ValueError(f"Operation {name} takes an object of arguments.")
+    if shown not in SHOWN:
+        raise ValueError(f"Operation {name} is shown as the unknown {shown!r}.")
 
     def register(handler: Handler) -> Handler:
+        global _declared
         known = _OPERATIONS.get(name)
         if known and (known.handler.__module__, known.handler.__qualname__) != (
             handler.__module__,
             handler.__qualname__,
         ):
             raise ValueError(f"Operation {name} is declared twice.")
-        _OPERATIONS[name] = AssistantOperation(name, description, input_schema, tier, handler, summary)
+        _OPERATIONS[name] = AssistantOperation(name, description, input_schema, tier, handler, summary, shown, available)
+        _declared = None
         return handler
 
     return register
 
 
-def declared_operations() -> dict[str, AssistantOperation]:
+def installed(module: str) -> Availability:
+    """The availability of an operation of a module that may not be installed: only in the databases where it is."""
+    return lambda env: module in env.registry._init_modules
+
+
+def declared_operations() -> Mapping[str, AssistantOperation]:
     """Every declared operation, by name."""
-    return dict(sorted(_OPERATIONS.items()))
+    global _declared
+    if _declared is None:
+        _declared = MappingProxyType(dict(sorted(_OPERATIONS.items())))
+    return _declared
+
+
+def offered_operations(env: Environment, mode: str) -> dict[str, AssistantOperation]:
+    """The operations the model is given in a mode, of those that exist in the person's database: in Read only, only
+    those that read whatever their arguments. This is the only place the mode chooses operations."""
+    return {
+        name: operation
+        for name, operation in declared_operations().items()
+        if operation.available_in(env) and (mode != MODE_READ_ONLY or not operation.changes)
+    }
 
 
 def check_arguments(env: Environment, schema: dict, arguments: Any) -> None:

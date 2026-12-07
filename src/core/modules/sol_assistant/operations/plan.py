@@ -1,7 +1,7 @@
 """The assistant's plan of a request of several steps, shown to the person as a checklist; it reads and changes
 nothing in MediLab."""
 
-from odoo.addons.sol_assistant.constants.operations import TIER_READ
+from odoo.addons.sol_assistant.constants.operations import SHOWN_PLAN, TIER_READ
 from odoo.addons.sol_assistant.services.operations import assistant_operation
 
 PLAN_UPDATE = "plan.update"
@@ -41,6 +41,7 @@ PLAN_STEPS = 10
         "additionalProperties": False,
     },
     TIER_READ,
+    shown=SHOWN_PLAN,
 )
 def update_plan(env, arguments):
     return {"steps": plan_steps(arguments)}

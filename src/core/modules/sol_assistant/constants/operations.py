@@ -16,3 +16,8 @@ OPERATION_NAME_PATTERN = r"[a-z][a-z_]*\.[a-z][a-z_]*"
 LIST_LIMIT = 50
 # The methods that record a signature, which only the person calls from the document's signing dialog.
 SIGNING_METHODS = frozenset({"action_sign", "action_request_sign", "_approval_sign", "_approval_record"})
+
+# How the panel shows a call of an operation: as a step the assistant runs, or as its plan's checklist.
+SHOWN_STEP = "step"
+SHOWN_PLAN = "plan"
+SHOWN = (SHOWN_STEP, SHOWN_PLAN)
