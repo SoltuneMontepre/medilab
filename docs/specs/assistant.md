@@ -112,13 +112,30 @@ The web draws a kind with the component its screen uses; the phone lists each bo
 | Model | Holds |
 | --- | --- |
 | `medilab.assistant.conversation` | Its person, title, mode, when it was last used, and its messages and actions |
-| `medilab.assistant.message` | Its conversation, role (person, assistant or operation), text, the calls it made and their answers as JSON, the tokens it used and its time |
+| `medilab.assistant.message` | Its conversation, role (person, assistant or operation), text, the [records it references](#records-in-a-message), the calls it made and their answers as JSON, the tokens it used and its time |
 
 - A person has any number of conversations. A new one starts in the mode of the person's last one, **Ask first** for their first. Its title is the start of its first message until the person renames it.
 - The history lists the person's conversations by when they were last used, with a search of their titles and messages.
 - Every internal user reads, continues, renames and deletes their own conversations and reads their own actions, through accesses no permission carries. Nobody else reads a conversation or its messages, an administrator included; the models have no `read` permission with scope `all`.
 - The cleanup job removes conversations last used longer ago than the retention period, with their messages. Actions stay: they are the record of what was done.
 - Conversations and messages are not audited; actions are.
+
+### Records in a message
+
+A message carries the records it is about as references, each a document type and an id, kept on the message as JSON with the record's code and name as they were shown.
+
+| Rule | Description |
+| --- | --- |
+| Document types | A document type can be referenced when it has a `read` operation that takes one record, which names its model. Other records are neither attached nor offered. |
+| This page | The panel follows the main screen: on a form of a referenceable document type it offers that record as the tag of the next message, and on a list the selected records, at most 20. The tag is on by default, changes as the person moves, and is left off once the person removes it until they open another record. |
+| Tagging | Typing `@` searches the referenceable document types by code and name through `name_search` as the person, at most 8 results per type, each shown with its type. A reference is also added by pasting a record's address. |
+| Reading | The client sends only the type and the id. The turn reads each reference through its document type's `read` operation as the person, before the model is called, and gives the model the answers as the answers of operations, marked as data. A reference the person may not read, or that no longer exists, is given as not found. |
+| Later turns | The references of earlier messages stay in the conversation as they were read. A record is read again only when a later message references it again or the model calls its operation. |
+| Limits | A message carries at most 20 references. |
+| Acting | A `write` or `confirm` call on a referenced record counts as naming it plainly, so "assign this to me" on a task's page does not ask which task. |
+| Showing | A reference in a message, and a record's code in an answer, is a tag that opens the record in the main screen, or in the app on a phone when the app shows it. |
+
+On Medilab Mobile, the assistant opened from a document's screen attaches that document, and `@` searches the same way.
 
 ### The turn
 
@@ -167,7 +184,8 @@ The web's routes are `sol_assistant` controllers for signed-in internal users; t
 | --- | --- |
 | `GET /assistant/conversations`, `POST /assistant/conversations` | Lists the person's conversations; starts one |
 | `GET`, `PATCH`, `DELETE /assistant/conversations/{conversation_id}` | Gives a conversation with its messages and actions; renames it or changes its mode; deletes it |
-| `POST /assistant/conversations/{conversation_id}/messages` | Sends a message and answers the turn, once per `Idempotency-Key` |
+| `POST /assistant/conversations/{conversation_id}/messages` | Sends a message with its references and answers the turn, once per `Idempotency-Key` |
+| `GET /assistant/records?q=` | Finds the records the person may tag |
 | `POST /assistant/actions/{action_id}/do`, `/wait`, `/cancel` | Does an action, once per action; leaves it waiting; cancels it |
 | `GET /assistant/actions?state=` | Lists the person's actions, such as those waiting |
 

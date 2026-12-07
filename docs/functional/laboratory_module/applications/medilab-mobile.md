@@ -125,7 +125,7 @@ Shown only while the Assistant module is installed.
 | Conversations | A person opens the assistant from the app's menu, starts a conversation or continues one from their history, and chooses its mode. The conversations are the same as on the web ([SH-16](../../shared.md#sh-16-assistant)). |
 | Changes       | A change to confirm is shown with what it changes and **Do it** or **Wait**. A change to a schedule lists each booking's slot before and after. |
 | Signing       | For a step that is a signature, the assistant opens the app's signing screen of the document, where the person signs with their confirmation. A document the app has no signing screen for is signed on the web, and the assistant says so. |
-| Documents     | A record the assistant names opens in the app when the app shows it, and is otherwise named by its code. |
+| Documents     | A record the assistant names opens in the app when the app shows it, and is otherwise named by its code. The assistant opened from a document's screen attaches that document to the next message, and typing `@` tags a record the person may read. |
 
 ## Calendar (SH-11)
 
