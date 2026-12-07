@@ -8,8 +8,10 @@ from odoo.tools.mimetypes import guess_mimetype
 from odoo.addons.sol_laboratory.constants.laboratory_files import INVALID_REQUEST, PERMISSION_DENIED
 from odoo.addons.sol_laboratory.constants.medilab_mobile import SIGNATURE_MAX_BYTES
 from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_EXPECTED_SAMPLING,
     MODEL_HANDOVER_RECORD,
     MODEL_HANDOVER_RECORD_SAMPLE,
+    MODEL_PACKAGING_TYPE,
     MODEL_PERSON,
     MODEL_SAMPLE,
 )
@@ -71,13 +73,16 @@ class HandoverRecordMobile(models.Model, HandoverRecordMobileBase):
         customer_visible = self.env[MODEL_SAMPLE]._customer_visible()
         conditions = dict(self.sample_ids._fields["condition"]._description_selection(self.env))
         states = dict(self.sample_ids._fields["physical_state"]._description_selection(self.env))
+        sampling_visible = self.env[MODEL_EXPECTED_SAMPLING]._has_permission("read")
         # The people are named as the web's form names them.
         named = self.sudo()
         return {
             **self._mobile_values()[0],
             "received_by": named.received_by_id.name or "",
             "signed_device": named.signed_device_id.name or named.signed_browser or "",
-            "samples": [line._mobile_values(customer_visible, conditions, states) for line in self.sample_ids],
+            "samples": [
+                line._mobile_values(customer_visible, conditions, states, sampling_visible) for line in self.sample_ids
+            ],
             "can_record": self.status == "draft" and bool(self._filtered_access("write")),
             "can_sign": self.status == "draft"
             and bool(self.sample_ids.filtered("condition"))
@@ -88,8 +93,8 @@ class HandoverRecordMobile(models.Model, HandoverRecordMobileBase):
 
     def _record_at_site_from_phone(self, sample_id, values):
         """Record what staff see of a sample of the record's request at the customer's site: its physical state, the
-        amount, its condition with a note, the physical samples handed over and any excess material, as the record's
-        line of the sample, which this adds when the record has none. Checked with the person's rights."""
+        physical samples handed over, their packaging and its condition with a note, as the record's line of the
+        sample, which this adds when the record has none. Checked with the person's rights."""
         self.ensure_one()
         if self.status != "draft":
             raise UserError(self.env._("A signed handover record cannot be changed. Create a new record instead."))
@@ -109,15 +114,18 @@ class HandoverRecordMobile(models.Model, HandoverRecordMobileBase):
         condition = values["condition"]
         if condition != "good" and not (values.get("condition_note") or "").strip():
             raise UserError(self.env._("Enter why %s is not in good condition.", sample.code))
+        packaging = self.env[MODEL_PACKAGING_TYPE].browse(values["packaging_type_id"]).exists()
+        if not packaging.active:
+            raise LaboratoryFileError(
+                INVALID_REQUEST, self.env._("Choose a packaging type from the list for %s.", sample.code)
+            )
         line_values = {
             "physical_state": values.get("physical_state") or False,
-            "quantity": values["quantity"],
+            "actual_count": values["actual_count"],
+            "packaging_type_id": packaging.id,
             "condition": condition,
             "condition_note": values.get("condition_note") or False,
-            "excess_material": values.get("excess_material") or False,
         }
-        if values.get("actual_count"):
-            line_values["actual_count"] = values["actual_count"]
         line = self.sample_ids.filtered(lambda line: bool(line.sample_id == sample))
         if line:
             line.write(line_values)

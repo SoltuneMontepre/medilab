@@ -1,5 +1,5 @@
 import { callAs, refAs, task } from "../../../support/odoo";
-import { receiveInDepartments } from "../../../support/reception";
+import { receiveAs, receiveInDepartments } from "../../../support/reception";
 import { helper } from "../../../support/steps";
 
 const RECEPTION = "demo.sample_delivery_staff";
@@ -123,7 +123,7 @@ export const receivedSample = helper("receivedSample", function receivedSample(
     })
     .then(([read]) => {
       Object.assign(sample, { id: read.id, code: read.code });
-      callAs(RECEPTION, "medilab.sample", "action_receive", [[read.id], "1 chai", "good"]);
+      receiveAs(RECEPTION, [read.id]);
       receiveInDepartments(sample);
       return callAs(ADMINISTRATOR, "medilab.sample.test", "read", [read.test_ids, ["parameter_id"]]);
     })

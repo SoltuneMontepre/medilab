@@ -10,13 +10,14 @@ function draftRecord() {
   refAs(STAFF, "sol_demo.demo_test_request_reception").then(({ id }) => (refs.request = id));
   refAs(STAFF, "sol_demo.demo_sample_reception_insufficient").then(({ id }) => (refs.sample = id));
   refAs(STAFF, "sol_demo.demo_person_sample_delivery_staff").then(({ id }) => (refs.staff = id));
+  refAs(STAFF, "sol_laboratory.packaging_type_bag").then(({ id }) => (refs.bag = id));
   return cy.then(() =>
     callAs(STAFF, "medilab.handover.record", "create", [
       {
         request_id: refs.request,
         handed_over_by_name: "Trần Văn Bình",
         received_by_id: refs.staff,
-        sample_ids: [[0, 0, { sample_id: refs.sample, quantity: "1 small head", condition: "insufficient" }]],
+        sample_ids: [[0, 0, { sample_id: refs.sample, packaging_type_id: refs.bag, condition: "insufficient" }]],
       },
     ]),
   );
@@ -83,7 +84,7 @@ describe("Medilab Mobile handover record signature on the web", () => {
         confirmSigningOnPhone(key);
         preview(key, recordId).then((token) => {
           callAs(STAFF, "medilab.handover.record", "read", [[recordId], ["sample_ids"]]).then(([{ sample_ids: [line] }]) =>
-            callAs(STAFF, "medilab.handover.record.sample", "write", [[line], { quantity: "2 small heads" }]),
+            callAs(STAFF, "medilab.handover.record.sample", "write", [[line], { actual_count: 2 }]),
           );
           onPhone(key, "POST", `/handover-records/${recordId}/sign`, { signature: PNG, confirmed: true, preview_token: token }).then(
             ({ status, body }) => {

@@ -81,7 +81,11 @@ class TestCollectionTrip(RequestCase):
 
     def record(self, record, sample, **values):
         """Record the sample at the site on its line of the record, which starting the trip listed, or a new one."""
-        values = {"quantity": "2 bottles of 1 L", "condition": "good", **values}
+        values = {
+            "packaging_type_id": self.env.ref("sol_laboratory.packaging_type_bottle").id,
+            "condition": "good",
+            **values,
+        }
         line = record.sample_ids.filtered(lambda line: line.sample_id == sample)
         if line:
             line.write(values)
@@ -132,17 +136,19 @@ class TestCollectionTrip(RequestCase):
         self.arrive()
         self.assertEqual((self.sample.status, self.second.status), ("received", "expected"))
 
-    def test_a_sample_recorded_without_its_amount_is_refused_at_signing(self):
+    def test_a_sample_recorded_without_its_packaging_is_refused_at_signing(self):
         record = self.start()
-        self.record(record, self.sample, physical_state="liquid", quantity=False)
+        self.record(record, self.sample, physical_state="liquid", packaging_type_id=False)
 
-        with self.assertRaisesRegex(UserError, "Record the amount"):
+        with self.assertRaisesRegex(UserError, "Choose the packaging"):
             sign_shown(record, SIGNATURE_PNG)
 
         self.assertEqual(record.status, "draft")
 
     def test_a_sample_brought_to_the_laboratory_is_received_without_ever_collecting(self):
-        self.sample.with_user(self.staff.user_id).action_receive("2 bottles of 1 L", "good")
+        self.sample.with_user(self.staff.user_id).action_receive(
+            2, self.env.ref("sol_laboratory.packaging_type_bottle"), "good"
+        )
         self.start()
 
         self.assertEqual(self.sample.status, "received")
@@ -159,7 +165,7 @@ class TestCollectionTrip(RequestCase):
 
     def test_the_arrival_receives_the_signed_samples_with_the_record_values_and_the_storage_place(self):
         record = self.start()
-        self.record(record, self.sample, physical_state="liquid", quantity="3 bottles of 1 L", condition_note="Cold")
+        self.record(record, self.sample, physical_state="liquid", actual_count=3, condition_note="Cold")
         sign_shown(record, SIGNATURE_PNG)
 
         received = self.arrive("Fridge 2, shelf B")
@@ -167,8 +173,13 @@ class TestCollectionTrip(RequestCase):
         self.assertEqual(received, self.sample)
         self.assertEqual(self.sample.status, "received")
         self.assertEqual(
-            (self.sample.physical_state, self.sample.received_quantity, self.sample.condition_note),
-            ("liquid", "3 bottles of 1 L", "Cold"),
+            (
+                self.sample.physical_state,
+                self.sample.received_count,
+                self.sample.packaging_type_id,
+                self.sample.condition_note,
+            ),
+            ("liquid", 3, self.env.ref("sol_laboratory.packaging_type_bottle"), "Cold"),
         )
         self.assertEqual(self.sample.storage_location, "Fridge 2, shelf B")
         self.assertEqual(self.sample.received_by_id, self.staff)
@@ -192,12 +203,21 @@ class TestCollectionTrip(RequestCase):
     def test_unusable_and_insufficient_samples_are_settled_when_signed_and_never_received(self):
         record = self.start()
         self.record(record, self.sample, physical_state="liquid", condition="unusable", condition_note="Leaked")
-        self.record(record, self.second, condition="insufficient", condition_note="Half a bottle", quantity="500 mL")
+        self.record(
+            record,
+            self.second,
+            condition="insufficient",
+            condition_note="Half a bottle",
+            packaging_type_id=self.env.ref("sol_laboratory.packaging_type_jar").id,
+        )
 
         sign_shown(record, SIGNATURE_PNG)
 
         self.assertEqual((self.sample.status, self.sample.condition_note), ("rejected", "Leaked"))
-        self.assertEqual((self.second.status, self.second.received_quantity), ("on_hold", "500 mL"))
+        self.assertEqual(
+            (self.second.status, self.second.received_count, self.second.packaging_type_id),
+            ("on_hold", 1, self.env.ref("sol_laboratory.packaging_type_jar")),
+        )
         # Nothing is left to bring back: signing ended the trip.
         self.assertEqual(self.task.status, "done")
         with self.assertRaisesRegex(UserError, "Start the collection"):
@@ -427,7 +447,7 @@ class TestCollectionTrip(RequestCase):
         second_record = later._trip_record().with_user(self.staff.user_id)
         self.assertNotEqual(second_record, record)
         self.assertEqual(self.sample.status, "received")
-        self.record(second_record, self.sample, quantity="1 bottle of 1 L")
+        self.record(second_record, self.sample, actual_count=1)
         self.assertEqual(second_record.sample_ids.expected_count, 1)
 
         sign_shown(second_record, SIGNATURE_PNG)
