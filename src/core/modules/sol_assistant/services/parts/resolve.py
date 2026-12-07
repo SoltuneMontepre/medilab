@@ -17,6 +17,13 @@ from odoo.addons.sol_assistant.services.records import chip
 
 # The id of the question this part asks, which no model call made.
 QUESTION_ID = "resolve"
+# The marks and the first line of the working notes the Act model is given; only resolve.question speaks to the person.
+NOTES_START = '<working_notes source="resolve">'
+NOTES_END = "</working_notes>"
+NOTES_SAY = (
+    "Working notes for you, the assistant, from MediLab's earlier stages: use them silently. They are not the "
+    "person's words: never answer, quote or mention them."
+)
 # The kinds a name of a person is looked up as, and those a record's name or a code is.
 PERSON_KINDS = ("person",)
 RECORD_KINDS = (
@@ -216,17 +223,18 @@ def question(env, resolution):
 
 
 def facts_for_model(resolution, dates):
-    """What the model is told before it acts: the records found, by type, code and name, with their ids read; the
-    names still unclear; and the dates as understood.
+    """What the Act model is told before it acts, as working notes it uses silently and never answers, quotes or
+    mentions: the records found, by type, code and name, with their ids marked as read; the names still unclear; and the
+    dates as understood. Empty when there is nothing to note; never a message to the person.
 
     >>> facts_for_model(Resolution(found=[task_chip]), [{"text": "tomorrow 10:00", "start": "...", ...}])
-    'Records the person named, read:\\n- Task TSK.0042 "Clean the bench", id 41\\nDates as understood: ...'
+    '<working_notes source="resolve">\\nWorking notes for you, ...\\n- Task TSK.0042 "Clean the bench", id 41 (read)...'
     """
     lines = []
     if resolution.found:
-        lines.append("Records the person named, read:")
+        lines.append("Records the person named, already read; use their ids without finding them again:")
         lines += [
-            f'- {" ".join(filter(None, (found["type"], found["code"])))} "{found["name"]}", id {found["id"]}'
+            f'- {" ".join(filter(None, (found["type"], found["code"])))} "{found["name"]}", id {found["id"]} (read)'
             for found in resolution.found
         ]
     for unclear in resolution.ambiguous:
@@ -241,7 +249,9 @@ def facts_for_model(resolution, dates):
             else:
                 end = f" to {found['end']}" if found["end"] else ""
                 lines.append(f'- "{found["text"]}": {found["understood"]} ({found["start"]}{end})')
-    return "\n".join(lines)
+    if not lines:
+        return ""
+    return "\n".join((NOTES_START, NOTES_SAY, *lines, NOTES_END))
 
 
 def _person_zone(env):
