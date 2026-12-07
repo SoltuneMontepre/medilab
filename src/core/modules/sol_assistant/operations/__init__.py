@@ -12,6 +12,7 @@ from . import (
     records,
     results,
     sample_tests,
+    situations,
     task_assignment,
     task_changes,
     tasks,

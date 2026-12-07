@@ -2830,3 +2830,39 @@ msgstr ""
 #: code:addons/sol_assistant/services/turn/turn.py:0
 msgid "You looked this up in this turn already: answer from what you have."
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/situations.py:0
+msgid "Looking up what can be done"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/situations.py:0
+msgid "Looked up what can be done"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/situations.py:0
+msgid "Pass the record's document type and its id together."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/situations.py:0
+msgid "There is no document type %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/situations.py:0
+msgid "This situation is not one of your work."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/situations.py:0
+msgid "Pass the person's words or a situation."
+msgstr ""

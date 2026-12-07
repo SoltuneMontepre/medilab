@@ -2828,3 +2828,39 @@ msgstr "Chưa ước tính được"
 #: code:addons/sol_assistant/services/turn/turn.py:0
 msgid "You looked this up in this turn already: answer from what you have."
 msgstr "Lượt này đã tra cứu rồi: hãy trả lời từ những gì đang có."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/situations.py:0
+msgid "Looking up what can be done"
+msgstr "Đang tra cách xử lý tình huống"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/situations.py:0
+msgid "Looked up what can be done"
+msgstr "Đã tra cách xử lý tình huống"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/situations.py:0
+msgid "Pass the record's document type and its id together."
+msgstr "Hãy truyền loại chứng từ và id của bản ghi cùng nhau."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/situations.py:0
+msgid "There is no document type %s."
+msgstr "Không có loại chứng từ %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/situations.py:0
+msgid "This situation is not one of your work."
+msgstr "Tình huống này không thuộc công việc của bạn."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/situations.py:0
+msgid "Pass the person's words or a situation."
+msgstr "Hãy truyền lời của người dùng hoặc một tình huống."

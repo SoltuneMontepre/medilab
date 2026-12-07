@@ -342,6 +342,7 @@ A turn is given the guide and the operations of its conversation's categories, c
 | More | `tools.more` gives the turn the operations and the parts of another candidate category from its next call of the model on, and adds it to the conversation, once a turn. |
 | Guide read | `guide.read` gives the text of one part by its id, when its module is installed and the person may read one of its document types. |
 | Help | `help.find` scores the topics of the installed modules by the keywords in the question, found as for a category, and its title words, compared without accents, and gives the text, title and sources of the best three, or none. |
+| Situations | `situation.find` scores, the same way, the situations of the installed modules, or `shared`, that are in an area the person works on, about a document type they may read and of one of their profiles, the Lab Head also counting as a head of department; one about the document type of a record the person names scores more. It gives the best one's parts other than its ways out, its ways out split into those the person's profiles may take, or `any`, and those someone else decides, each with what it is, who, its consequence and what it needs first, and the titles of the next two; or the situation the turn names by its id. The turn checks the record's real state before it offers the ways out as a choice. |
 | Log | The log keeps the parts given each turn, why each was given and their tokens, never the message. |
 
 A change to a document that a topic or a part of the guide was written from changes them in the same change. The help index is written again from the topics' first, second and last lines, and the guide index's sizes from its parts.
@@ -352,7 +353,7 @@ A change to a document that a topic or a part of the guide was written from chan
 | --- | --- | --- |
 | Records | A record by the name or code the person wrote, with `record.find` | None |
 | Questions | A question to the person with its answers, with `question.ask` | None |
-| Help | The [help topics](#application-guide-and-help) that answer how to do something, by the words of the question, with `help.find`; a part of the guide, with `guide.read`; another area's operations, with `tools.more` | None |
+| Help | The [help topics](#application-guide-and-help) that answer how to do something, by the words of the question, with `help.find`; what can be done in an exceptional situation, with `situation.find`; a part of the guide, with `guide.read`; another area's operations, with `tools.more` | None |
 | Tasks | The person's tasks and queues, overdue and coming deadlines, a task with its document | Create, claim, start, finish, cancel; assign and reassign with a reason. The person and the department a task goes to are taken only from those the person may give a task to, as on Medilab Mobile; another id is not found. A task is created with the checks of the phone's create route. |
 | Today | The person's part of the [operations board](scheduling.md#operations-board): bookings to start, run and finish, tests past due or at risk, what waits for their approval or signature, and the [overview](../functional/shared.md#sh-13-overview)'s counts, read from the board's day without its machines and timeline | None |
 | Requests and samples | A test request, sample, sample test, result and report by code, with their status | None |
@@ -363,7 +364,7 @@ A change to a document that a topic or a part of the guide was written from chan
 | Payments and invoices | Payments waiting for the accountant or all, by order or period; a payment; an invoice or an order's invoices with what is still owed | Confirm or reject a payment, as the accountant; record cash or a transfer received for an order, as Sales |
 | Signing | What waits for the person's signature | Open the signing dialog of a result, a report, a change request or a quotation |
 
-`plan.update`, `record.find`, `question.ask`, `guide.read`, `help.find` and `tools.more` are of the `always` category, given on every turn and in every mode.
+`plan.update`, `record.find`, `question.ask`, `guide.read`, `help.find`, `situation.find` and `tools.more` are of the `always` category, given on every turn and in every mode.
 
 Every date, slot, capacity and impact comes from the method the screen calls: the plan, the feasibility check, the due date check and the priority request check. No operation places work itself, and an operation that simulates writes nothing.
 
