@@ -1,5 +1,5 @@
 import { step } from "../../../support/steps";
-import { callAs } from "../../../support/odoo";
+import { callAs, callRefused } from "../../../support/odoo";
 import { ADMINISTRATOR, HEAD, PARAMETERS, WATERS, assign, receivedOrderSample, releaseFixtures, resetFixtures } from "./setup";
 
 let testId;
@@ -44,6 +44,23 @@ describe("SF-10 urgent work", () => {
       cy.get(".o_statusbar_buttons button[name=action_unmark_urgent]").click();
       cy.wait("@unmarked").its("response.body.error").should("not.exist");
       cy.get(".o_statusbar_buttons button[name=action_unmark_urgent]").should("not.exist");
+      callAs(ADMINISTRATOR, "medilab.sample.test", "read", [[test.id], ["marked_urgent", "urgent_reason"]])
+        .should(([read]) => expect([read.marked_urgent, read.urgent_reason]).to.deep.equal([false, false]));
+    });
+  });
+
+  it("TC-F27-03 partial refuses an urgency mark from another tester", () => {
+    assignedSample().then((test) => {
+      cy.signInAs("chemistry_tester");
+      cy.openRecord(test);
+      cy.contains(".o_statusbar_buttons button", "Mark Urgent").should("not.exist");
+      callAs("demo.chemistry_tester", "medilab.sample.test.urgent.mark", "create", [{
+        sample_test_id: test.id,
+        reason: "The customer needs the result urgently.",
+      }]).then((wizard) =>
+        callRefused("medilab.sample.test.urgent.mark", "action_mark", [[wizard]])
+          .should("contain", "Only the tester"),
+      );
       callAs(ADMINISTRATOR, "medilab.sample.test", "read", [[test.id], ["marked_urgent", "urgent_reason"]])
         .should(([read]) => expect([read.marked_urgent, read.urgent_reason]).to.deep.equal([false, false]));
     });

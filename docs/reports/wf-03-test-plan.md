@@ -1072,7 +1072,7 @@ The browser tests live in `src/tests/cypress/e2e/flows/wf-03-testing-scheduling/
 | Path | Browser test | Proved | Still blocked by |
 |---|---|---|---|
 | WF-03-M | `TC-WF03-M partial` | The head assigns the test, which notifies the tester. The tester sees the proposed booking but cannot reserve it; the head's Approve Booking books the recommended machine and slot, notifies the tester and updates Machine Schedule, the calendar event and task times | #420 shared runs and capacity, #421 authorization, #427 booking reminder |
-| WF-03-A1 | `TC-WF03-A1 partial` | Tester claims an unassigned task of their department | #421 parameter authorization |
+| WF-03-A1 | `TC-WF03-A1 partial` | Tester claims an unassigned task of their department, including one from a confirmed order | Parameter authorization and refusal coverage |
 | WF-03-A2 | `TC-WF03-A2 partial` | Machine and step-room bookings are made together. Room events cannot be removed separately | #420 shared intervals, capacity and booking without a machine |
 | WF-03-A3 | `TC-WF03-A3` | The head records planned OverTime through Schedule with a reason and no HR overtime shift; the head moves the tester's scheduled booking into that interval, which remains unchanged | – |
 | WF-03-E1 | `TC-WF03-E1 partial` (2 tests) | The head moves a task to another person of the department with a reason, approves the new proposal, and the new assignee is told of the task and the booking; the testing task's department stays locked. Only the new assignee sees the moved task and its booking | #421 authorization |
