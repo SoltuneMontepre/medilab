@@ -8616,7 +8616,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine_booking__due_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__due_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__due_date
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_due_date_change__due_date
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.report_subcontract_dispatch_document
 msgid "Due Date"
 msgstr ""
@@ -15264,7 +15263,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/sample_test.py:0
-msgid "Only the department testing %s can cancel it."
+msgid "Only the Lab Head or the department testing %s can cancel it."
 msgstr ""
 
 #. module: sol_laboratory
@@ -15309,8 +15308,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/sample_test_due_date.py:0
 msgid ""
-"Only the head of the department testing %s changes its due date, until its "
-"result is entered."
+"Only the Lab Head or the head of the department testing %s changes its due "
+"date, until its result is entered."
 msgstr ""
 
 #. module: sol_laboratory
@@ -15416,8 +15415,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/sample_test_priority.py:0
 msgid ""
-"Only the tester of %s or the head of the department testing it marks it "
-"urgent, while it is open."
+"Only the Lab Head, the tester of %s or the head of the department testing it "
+"marks it urgent, while it is open."
 msgstr ""
 
 #. module: sol_laboratory
@@ -27505,4 +27504,25 @@ msgstr ""
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 msgid "What keeps this test from finishing by its due date:"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__automatic_due_date
+msgid "Automatic Due Date"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_due_date_change__current_due_date
+msgid "Current Due Date"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_due_date_change__due_date
+msgid "New Due Date"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test_lab_head.py:0
+msgid "%(test)s is tested in %(department)s; choose a way of testing of that department."
 msgstr ""

@@ -24,6 +24,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TESTING_METHOD_STEP,
 )
 from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_RECEIVED_TRIGGER, TESTING_ACTION
+from odoo.addons.sol_laboratory.constants.xml_ids import SAMPLE_TEST_ACTION
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
 from odoo.addons.sol_laboratory.services.translations import in_every_language
 
@@ -141,7 +142,8 @@ class SampleTest(models.Model, SampleTestBase):
         can_move_subcontractor = fields.Boolean(compute="_compute_can_move_subcontractor")
         # True when a result can be entered for the test now.
         can_enter_result = fields.Boolean(compute="_compute_can_enter_result")
-        # True when the current person can cancel the test: it is open and their department tests it.
+        # True when the current person can cancel the test: it is open and they are the Lab Head or their department
+        # tests it.
         can_cancel = fields.Boolean(compute="_compute_can_cancel")
         # The subcontractor that tests it; empty when the laboratory tests it in-house.
         subcontractor_id = fields.Many2one(related="parameter_method_id.subcontractor_id")
@@ -375,7 +377,7 @@ class SampleTest(models.Model, SampleTestBase):
     def _compute_can_cancel(self):
         person = self.env[MODEL_PERSON]._current()
         for test in self:
-            test.can_cancel = test.status in OPEN_STATUSES and test._tested_by_department_of(person)
+            test.can_cancel = test.status in OPEN_STATUSES and test._cancels(person)
 
     @api.depends("status", "dispatch_ids.status")
     def _compute_can_move_subcontractor(self):
@@ -437,6 +439,12 @@ class SampleTest(models.Model, SampleTestBase):
             test.recommended_end = proposal.ends_at
             test.recommended_run_size = len(proposal._run_samples())
             test.recommended_previous_start = proposal.previous_start
+
+    def action_open(self):
+        self.ensure_one()
+        action = self.env["ir.actions.act_window"]._for_xml_id(SAMPLE_TEST_ACTION)
+        action.update({"res_id": self.id, "view_mode": "form", "views": [(False, "form")]})
+        return action
 
     def _testing_task(self):
         self.ensure_one()
@@ -586,6 +594,10 @@ class SampleTest(models.Model, SampleTestBase):
             )
         return self._send_to_subcontractor(way, self.emergency_outsource_reason)
 
+    def _cancels(self, person):
+        """True when the person is the Lab Head or belongs to the department of the test's testing task."""
+        return self.env[MODEL_MACHINE_BOOKING]._is_lab_head() or self._tested_by_department_of(person)
+
     def _tested_by_department_of(self, person):
         """True when the person belongs to the department of the test's testing task."""
         self.ensure_one()
@@ -636,7 +648,7 @@ class SampleTest(models.Model, SampleTestBase):
         return dispatch
 
     def action_cancel(self, reason):
-        """The department doing the tests cancels them with a reason; the report leaves them out."""
+        """The Lab Head or the department doing the tests cancels them with a reason; the report leaves them out."""
         if not ((reason or "").strip()):
             raise UserError(self.env._("Give a reason for cancelling the test."))
         self._check_permission("edit")
@@ -648,8 +660,10 @@ class SampleTest(models.Model, SampleTestBase):
                         "Only a waiting, assigned or testing sample test can be cancelled: %s", test.display_name
                     )
                 )
-            if not test._tested_by_department_of(person):
-                raise UserError(self.env._("Only the department testing %s can cancel it.", test.display_name))
+            if not test._cancels(person):
+                raise UserError(
+                    self.env._("Only the Lab Head or the department testing %s can cancel it.", test.display_name)
+                )
         tests = self.sudo()
         tests.write({"cancel_reason": reason, "cancelled_by_id": person.id, "cancelled_at": fields.Datetime.now()})
         tests._cancel()
