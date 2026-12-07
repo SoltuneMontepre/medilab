@@ -6,7 +6,7 @@
         <field name="arch" type="xml">
             <form>
                 <group>
-                    <field name="version_id" invisible="1" />
+                    <field name="version_id" readonly="1" options="{'no_open': True}" />
                     <field name="reason" />
                 </group>
                 <footer>
