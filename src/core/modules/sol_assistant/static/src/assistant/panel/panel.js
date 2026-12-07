@@ -23,7 +23,7 @@ export class AssistantPanel extends Component {
   async showHistory() {
     this.state.showHistory = !this.state.showHistory;
     if (this.state.showHistory) {
-      await this.assistant.loadConversations();
+      await Promise.all([this.assistant.loadConversations(), this.assistant.loadWaiting()]);
     }
   }
 }

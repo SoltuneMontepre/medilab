@@ -673,6 +673,51 @@ $o-assistant-status-tones: (
     }
 }
 
+// The changes of every conversation left waiting, above the history: each with what it does and its conversation,
+// which opens it, and Do it.
+.o_assistant_waiting {
+    display: flex;
+    flex-direction: column;
+    gap: $o-assistant-space-2;
+    padding: $o-assistant-space-3;
+
+    .o_assistant_waiting_title {
+        color: $ml-text-muted;
+        font-size: $ml-font-size-xs;
+        font-weight: $font-weight-semibold;
+    }
+
+    .o_assistant_waiting_item {
+        display: flex;
+        align-items: center;
+        gap: $o-assistant-space-2;
+    }
+
+    .o_assistant_waiting_open {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 0;
+        padding: 0;
+        color: $body-color;
+        text-align: start;
+        text-decoration: none;
+
+        > span {
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+
+    .o_assistant_waiting_conversation {
+        color: $ml-text-muted;
+        font-size: $ml-font-size-xs;
+    }
+}
+
 // Where on the screens the person does what the assistant cannot: what they want, the record, the steps there, why
 // they cannot do it now, and Show me.
 .o_assistant_guide {

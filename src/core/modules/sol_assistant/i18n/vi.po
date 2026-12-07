@@ -402,6 +402,7 @@ msgstr "Tên hiển thị"
 #. module: sol_assistant
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
+#: code:addons/sol_assistant/static/src/assistant/history/history.xml:0
 msgid "Do it"
 msgstr "Thực hiện"
 
@@ -3892,3 +3893,9 @@ msgstr "Tài liệu này không được ký qua chuỗi phê duyệt."
 #: code:addons/sol_assistant/services/parts/signing.py:0
 msgid "Only a person of the laboratory signs a document."
 msgstr "Chỉ nhân sự của phòng thí nghiệm mới ký tài liệu."
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/history/history.xml:0
+msgid "Waiting changes"
+msgstr "Thay đổi đang chờ"

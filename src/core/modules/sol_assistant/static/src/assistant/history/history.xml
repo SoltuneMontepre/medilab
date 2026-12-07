@@ -6,6 +6,16 @@
         <div class="p-2 border-bottom">
             <input type="search" class="form-control form-control-sm o_assistant_search" placeholder="Search conversations" t-att-value="this.state.query" t-on-input="(ev) => this.search(ev)"/>
         </div>
+        <div t-if="this.state.waiting.length" class="o_assistant_waiting border-bottom">
+            <div class="o_assistant_waiting_title">Waiting changes</div>
+            <div t-foreach="this.state.waiting" t-as="item" t-key="item.id" class="o_assistant_waiting_item">
+                <button type="button" class="btn btn-link o_assistant_waiting_open" t-on-click="() => this.assistant.open(item.conversation_id)">
+                    <span class="o_assistant_waiting_label" t-out="item.label"/>
+                    <span class="o_assistant_waiting_conversation" t-out="item.conversation_title"/>
+                </button>
+                <button type="button" class="btn btn-sm btn-primary" t-att-disabled="this.state.sending" t-on-click="() => this.assistant.doWaiting(item)">Do it</button>
+            </div>
+        </div>
         <div t-if="this.state.loadingHistory and !this.state.conversations.length" class="placeholder-glow p-2 o_assistant_skeleton">
             <div t-foreach="[1, 2, 3, 4, 5]" t-as="row" t-key="row" class="placeholder col-12 rounded mb-3"/>
         </div>

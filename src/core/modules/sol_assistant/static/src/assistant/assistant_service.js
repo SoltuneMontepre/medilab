@@ -19,6 +19,8 @@ export const assistantService = {
       available: Boolean(session.assistant?.available),
       administrator: Boolean(session.assistant?.administrator),
       conversations: [],
+      // The changes of every conversation left waiting, which the history lists above the conversations.
+      waiting: [],
       query: "",
       current: null,
       showHistory: false,
@@ -41,6 +43,23 @@ export const assistantService = {
       } finally {
         state.loadingHistory = false;
       }
+    }
+
+    async function loadWaiting() {
+      state.waiting = await assistantApi.actions("waiting");
+    }
+
+    // Make a waiting change from the history: its conversation opens, and its card there is made with Do it. One with
+    // warnings to tick only opens, so the person ticks them on its card.
+    async function doWaiting(item) {
+      await open(item.conversation_id);
+      if ((item.summary?.warnings || []).some((warning) => warning.acknowledge)) {
+        return;
+      }
+      const card = state.current.messages
+        .flatMap((message) => message.parts || [])
+        .find((part) => part.action?.id === item.id)?.action;
+      await decide(card || item, "do");
     }
 
     async function open(conversationId) {
@@ -175,7 +194,21 @@ export const assistantService = {
       }
     }
 
-    return { state, loadUsage, loadConversations, open, start, toggle, rename, remove, setMode, send, decide };
+    return {
+      state,
+      loadUsage,
+      loadConversations,
+      loadWaiting,
+      doWaiting,
+      open,
+      start,
+      toggle,
+      rename,
+      remove,
+      setMode,
+      send,
+      decide,
+    };
   },
 };
 
