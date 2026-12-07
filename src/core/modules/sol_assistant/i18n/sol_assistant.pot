@@ -1104,6 +1104,18 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/switched_off.py:0
+msgid "Reading what is switched off"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/switched_off.py:0
+msgid "Read what is switched off"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
 #: code:addons/sol_assistant/services/actions.py:0
 msgid "This change is being made."
 msgstr ""

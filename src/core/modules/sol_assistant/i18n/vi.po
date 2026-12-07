@@ -1102,6 +1102,18 @@ msgstr "Tôi không tìm thấy nội dung này trong hướng dẫn của MediL
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/switched_off.py:0
+msgid "Reading what is switched off"
+msgstr "Đang đọc những gì đang bị tắt"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/switched_off.py:0
+msgid "Read what is switched off"
+msgstr "Đã đọc những gì đang bị tắt"
+
+#. module: sol_assistant
+#. odoo-python
 #: code:addons/sol_assistant/services/actions.py:0
 msgid "This change is being made."
 msgstr "Thay đổi này đang được thực hiện."

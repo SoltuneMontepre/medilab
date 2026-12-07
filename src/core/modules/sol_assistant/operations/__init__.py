@@ -1,70 +1,12 @@
-from . import (
-    accounting,
-    accreditation_changes,
-    attachments,
-    bookings,
-    cancellation_requests,
-    change_request_raise,
-    change_request_signing,
-    change_requests,
-    customers,
-    dispatch_changes,
-    dispatches,
-    files,
-    guide,
-    handover_records,
-    howto,
-    invoices,
-    laboratory_devices,
-    laboratory_folders,
-    machines,
-    master_data,
-    master_data_changes,
-    next_steps,
-    onboarding,
-    order_changes,
-    order_reports,
-    order_setup_requests,
-    order_templates,
-    orders,
-    outsourcing,
-    payment_entry,
-    payments,
-    plan,
-    planning,
-    planning_changes,
-    planning_test_changes,
-    pricing_changes,
-    priority,
-    priority_review_changes,
-    questions,
-    quotation_changes,
-    readiness,
-    reconciliation,
-    records,
-    report_template_changes,
-    result_approval,
-    results,
-    sample_collections,
-    sample_disposal,
-    sample_handovers,
-    sample_receipt,
-    sample_returns,
-    sample_test_cancel,
-    sample_tests,
-    samples,
-    situations,
-    support,
-    task_assignment,
-    task_changes,
-    task_update,
-    tasks,
-    test_report_delivery,
-    test_report_signing,
-    test_reports,
-    today,
-    workload,
-)
+"""The operations files, each loaded on its own: one that does not load is switched off and logged, and the others
+and the module still load. The generated lists and reads of documents load last, so a name declared by hand is never
+taken by them."""
 
-# isort: split
-from . import documents
+import pkgutil
+
+from odoo.addons.sol_assistant.services.operations import load_file
+
+GENERATED = "documents"
+
+for _name in [*sorted(info.name for info in pkgutil.iter_modules(__path__) if info.name != GENERATED), GENERATED]:
+    load_file(f"{__name__}.{_name}")

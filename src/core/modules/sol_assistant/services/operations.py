@@ -1,8 +1,12 @@
 """The registry of the operations through which the assistant reaches MediLab. Each is declared with
-assistant_operation() in a file of the operations folder."""
+assistant_operation() in a file of the operations folder, and each file is loaded on its own, so one that does not
+load switches off only its own operations."""
 
 import functools
+import importlib
+import logging
 import re
+import sys
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
@@ -30,6 +34,9 @@ Records = Callable[[Environment, dict, Any], list]
 Confirmation = Callable[[Environment, dict, Any], str | dict]
 
 NAME = re.compile(OPERATION_NAME_PATTERN)
+PACKAGE = "odoo.addons.sol_assistant."
+
+_logger = logging.getLogger(__name__)
 JSON_TYPES = {
     "string": str,
     "integer": int,
@@ -104,6 +111,47 @@ class AssistantOperation:
 
 
 _OPERATIONS: dict[str, AssistantOperation] = {}
+# The file each operation is declared in, and the files switched off with the reason, by their path in the module.
+_FILES: dict[str, str] = {}
+_SKIPPED: dict[str, str] = {}
+
+
+def file_of(module_name: str) -> str:
+    """A Python module's path in the assistant's module, such as operations/tasks.py."""
+    return module_name.removeprefix(PACKAGE).replace(".", "/") + ".py"
+
+
+def load_file(module_name: str) -> bool:
+    """Import one operations file. When it does not import, or one of its declarations is wrong, such as a name
+    declared twice, the operations it declared are taken out again, it is kept as switched off with the reason, and
+    the failure is logged; the assistant's module still loads. Whether it loaded."""
+    before = set(_OPERATIONS)
+    try:
+        importlib.import_module(module_name)
+    except Exception as error:
+        for name in set(_OPERATIONS) - before:
+            declaring = _OPERATIONS.pop(name).handler.__module__
+            # Another operations file it imported is imported again on its own turn, and declares its own again.
+            if declaring.startswith(f"{PACKAGE}operations."):
+                sys.modules.pop(declaring, None)
+        declared_operations.cache_clear()
+        reason = _SKIPPED[file_of(module_name)] = f"{type(error).__name__}: {error}"
+        _logger.error("The assistant's operations of %s are switched off: %s", file_of(module_name), reason)
+        return False
+    for name in set(_OPERATIONS) - before:
+        declaring = _OPERATIONS[name].handler.__module__
+        _FILES[name] = file_of(declaring if declaring.startswith(f"{PACKAGE}operations.") else module_name)
+    return True
+
+
+def operation_files() -> Mapping[str, str]:
+    """The file each loaded operation is declared in, by the operation's name."""
+    return MappingProxyType(dict(sorted(_FILES.items())))
+
+
+def skipped_files() -> Mapping[str, str]:
+    """The operations files switched off because they did not load, with the reason, by their path."""
+    return MappingProxyType(dict(sorted(_SKIPPED.items())))
 
 
 def assistant_operation(
