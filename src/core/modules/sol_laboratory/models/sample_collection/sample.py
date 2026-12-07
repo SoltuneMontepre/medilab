@@ -26,6 +26,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_REGULATION,
     MODEL_SAMPLE,
     MODEL_SAMPLE_HANDOVER,
+    MODEL_SAMPLE_PORTION,
     MODEL_SAMPLE_RECEIVE_MORE,
     MODEL_SAMPLE_TEST,
     MODEL_SAMPLE_TYPE,
@@ -488,7 +489,7 @@ class Sample(models.Model, SampleBase):
         self.sudo().filtered(lambda sample: not sample.label_printed_at).write(
             {"label_printed_at": fields.Datetime.now()}
         )
-        self._split_portions()
+        self.env[MODEL_SAMPLE_PORTION]._split_samples(self.ids)
 
     def action_receive(self, count, packaging_type, condition, condition_note=None, storage_location=None):
         """Record the physical samples that arrived, what they came in and the condition staff decide on arrival. Only
