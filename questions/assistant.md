@@ -9,7 +9,7 @@
 - **Who uses it.** Decided: every internal user, in any mode.
 - **Where.** Decided: the web and Medilab Mobile.
 - **Conversations.** Decided: a person has several conversations with a history, kept 90 days and read only by their owner; an assistant log lists the actions.
-- **Records in a message.** Decided: the record the person has open is attached to their message as a tag they can remove, and `@` tags any record they may read.
+- **Records in a message.** Decided: the record the person has open is attached to their message as a tag they can remove, and `@` tags any record they may read, by code, number or name, and any person of the laboratory they may read or assign work to.
 - **Limits.** Decided: a daily limit per person, with another for a chosen person, and a daily limit for the laboratory, all settings.
 - **Daily summary.** Decided: on for heads of department and the Lab Head, off for everyone else.
 - **Credentials.** Decided: an Amazon Bedrock API key, `BEDROCK_API_KEY`, with `BEDROCK_REGION`, in the Doppler `dev` and `infra` configs.
