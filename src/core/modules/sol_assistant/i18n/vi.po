@@ -1057,6 +1057,23 @@ msgstr "Không thể thực hiện thay đổi này: một mục trong đó khô
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/services/turn/intake.py:0
+msgid "%s is not a PDF, Word, Excel, PowerPoint, OpenDocument or CSV document."
+msgstr "%s không phải là tài liệu PDF, Word, Excel, PowerPoint, OpenDocument hay CSV."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/turn/intake.py:0
+msgid "File"
+msgstr "Tệp"
+
+#. module: sol_assistant
+#: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__file_ids
+msgid "Files"
+msgstr "Tệp"
+
+#. module: sol_assistant
+#. odoo-python
 #: code:addons/sol_assistant/services/actions.py:0
 msgid "This change is being made."
 msgstr "Thay đổi này đang được thực hiện."

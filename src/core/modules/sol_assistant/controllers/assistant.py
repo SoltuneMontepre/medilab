@@ -74,11 +74,22 @@ class AssistantController(Controller):
     def send(self, conversation_id, text="", references="[]", **_files):
         # The turn opens its own transactions, so the answer streams after this request's transaction has ended.
         env = request_env()
-        images = [(image.filename or "image", image.read()) for image in request.httprequest.files.getlist("images")]
+        files = request.httprequest.files
+        images = [(image.filename or "image", image.read()) for image in files.getlist("images")]
+        documents = [(document.filename or "file", document.read()) for document in files.getlist("files")]
         try:
             named = json.loads(references or "[]")
         except ValueError:
             named = []
-        turn = Turn(env.registry, env.uid, env.context, int(conversation_id), text, images=images, references=named)
+        turn = Turn(
+            env.registry,
+            env.uid,
+            env.context,
+            int(conversation_id),
+            text,
+            images=images,
+            references=named,
+            documents=documents,
+        )
         lines = (json.dumps(event).encode() + b"\n" for event in turn.run())
         return Response(lines, mimetype="application/x-ndjson", direct_passthrough=True)

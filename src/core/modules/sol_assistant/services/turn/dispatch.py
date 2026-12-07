@@ -7,7 +7,13 @@ import logging
 import uuid
 from dataclasses import dataclass, field
 
-from odoo.addons.sol_assistant.constants.assistant import ACTION_DONE, MODE_ACT, MODE_READ_ONLY, SUMMARY_SIGN
+from odoo.addons.sol_assistant.constants.assistant import (
+    ACTION_DONE,
+    CONVERSATION_CONTEXT,
+    MODE_ACT,
+    MODE_READ_ONLY,
+    SUMMARY_SIGN,
+)
 from odoo.addons.sol_assistant.constants.operations import TIER_READ, TIER_SIGN, TIER_WRITE
 from odoo.addons.sol_assistant.services import actions
 from odoo.addons.sol_assistant.services.actions import REFUSALS, as_json, refusal_text
@@ -103,6 +109,7 @@ def dispatch(environment, offered, call, scope):
     `environment` opens the person's environment in a transaction of its own; `offered` are the operations the model
     was given."""
     with environment(commit=False) as env:
+        env = env(context={**env.context, CONVERSATION_CONTEXT: scope.conversation_id})
         operation = offered.get(call["operation"])
         if operation is None:
             return refused(call, env._("There is no operation %s.", call["operation"]))

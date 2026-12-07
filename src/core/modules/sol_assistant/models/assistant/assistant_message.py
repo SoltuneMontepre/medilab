@@ -37,6 +37,16 @@ class AssistantMessage(models.Model, AssistantMessageBase):
         text = fields.Text(readonly=True, index="trigram")
         # The images the person added to the message, attached to it.
         image_ids = fields.Many2many(MODEL_IR_ATTACHMENT, string="Images", readonly=True)
+        # The documents the person added to the message, attached to it, kept to attach to a record and never given to
+        # the model.
+        file_ids = fields.Many2many(
+            MODEL_IR_ATTACHMENT,
+            "medilab_assistant_message_file_rel",
+            "message_id",
+            "attachment_id",
+            string="Files",
+            readonly=True,
+        )
         # The operations the assistant called in the message, each as its call's id, the operation's name and the
         # arguments.
         calls = fields.Json(readonly=True)

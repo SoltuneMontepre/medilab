@@ -19,6 +19,8 @@ ACTION_SIGNING = "signing"
 ACTION_OPEN_STATES = (ACTION_PROPOSED, ACTION_WAITING)
 # The context key holding the action a handler runs for, so what it changes is traced to it.
 ACTION_CONTEXT = "assistant_action_id"
+# The context key of the conversation a call of the model is made in, so a change works out its summary in it.
+CONVERSATION_CONTEXT = "assistant_conversation_id"
 # The context key of the signing dialog the assistant's sign card opens: it opens also inside the person's signing
 # window, where it asks for no code, only the click.
 SIGNING_CONTEXT = "assistant_signing"
@@ -59,6 +61,12 @@ REFERENCES_PER_MESSAGE = 10
 IMAGE_BYTES = 3_750_000
 # How many of the conversation's latest images the model is given; older ones are named, not sent again.
 IMAGES_PER_TURN = 8
+# How many documents one message holds, kept to attach to a record and never given to the model, and the extensions
+# it takes: PDF, Word, Excel, PowerPoint, OpenDocument and CSV.
+DOCUMENTS_PER_MESSAGE = 5
+DOCUMENT_EXTENSIONS = ("pdf", "doc", "docx", "odt", "xls", "xlsx", "ods", "csv", "ppt", "pptx", "odp")
+# The largest upload the server takes when web.max_file_upload_size is not set, as the web client has it.
+UPLOAD_BYTES = 128 * 1024 * 1024
 
 # How many of the conversation's latest turns the model is given at most; older ones are left out.
 HISTORY_TURNS = 20

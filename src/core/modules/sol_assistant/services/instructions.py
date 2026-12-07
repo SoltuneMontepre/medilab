@@ -107,6 +107,19 @@ def named(records):
     return f"I mean these records: {json.dumps(shown, ensure_ascii=False)}"
 
 
+def sent_files(images, documents):
+    """What the model is told of the files of the person's message: each by the id that attaching it to a record
+    takes, a document without its content, which it is never given."""
+    listed = [
+        *({"id": image.id, "name": image.name, "kind": "image"} for image in images),
+        *({"id": document.id, "name": document.name, "kind": "document"} for document in documents),
+    ]
+    return (
+        f"The files I sent with this message, by the ids attaching them to a record takes: "
+        f"{json.dumps(listed, ensure_ascii=False)}. You are not given a document's content."
+    )
+
+
 def turn_context(env, mode, written=None):
     """The context of a turn: the person, their department, team and roles, the time, the language of their interface
     and the one their message is written in, and the mode."""

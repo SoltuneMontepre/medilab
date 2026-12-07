@@ -19,7 +19,7 @@ from odoo.addons.sol_assistant.constants.assistant import (
 )
 from odoo.addons.sol_assistant.services.actions import answer_now
 from odoo.addons.sol_assistant.services.answers import answering, asked_in
-from odoo.addons.sol_assistant.services.instructions import decided, named
+from odoo.addons.sol_assistant.services.instructions import decided, named, sent_files
 from odoo.addons.sol_assistant.services.turn.intake import named_records
 
 CACHE_POINT = {"cache_point": True}
@@ -87,6 +87,8 @@ class History:
                 content.append({"text": message.env._("(An earlier image, %s, is no longer shown.)", image.name)})
         if message.text:
             content.append({"text": message.text})
+        if message.image_ids or message.file_ids:
+            content.append({"text": sent_files(message.image_ids.sorted("id"), message.file_ids.sorted("id"))})
         if message.references:
             # The person's own environment: the turn reads the messages with full rights.
             records = named_records(message.env(su=False), message.references)

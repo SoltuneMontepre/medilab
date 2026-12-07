@@ -1,17 +1,23 @@
-"""The person's message as the turn takes it in: checked, then kept with its images before anything is sent."""
+"""The person's message as the turn takes it in: checked, then kept with its images and documents before anything is
+sent."""
+
+import mimetypes
 
 from odoo import fields
 from odoo.tools.mimetypes import guess_mimetype
 
 from odoo.addons.sol_assistant.constants.assistant import (
+    DOCUMENT_EXTENSIONS,
+    DOCUMENTS_PER_MESSAGE,
     IMAGE_BYTES,
     IMAGE_FORMATS,
     IMAGES_PER_MESSAGE,
     MESSAGE_LENGTH,
     REFERENCES_PER_MESSAGE,
     ROLE_PERSON,
+    UPLOAD_BYTES,
 )
-from odoo.addons.sol_laboratory.constants.models import MODEL_IR_ATTACHMENT
+from odoo.addons.sol_laboratory.constants.models import MODEL_IR_ATTACHMENT, MODEL_IR_CONFIG_PARAMETER
 
 
 class TurnRefused(Exception):
@@ -39,6 +45,23 @@ def checked_images(env, images):
         if len(raw) > IMAGE_BYTES:
             raise TurnRefused(env._("%(name)s is larger than %(size)s MB.", name=name, size=IMAGE_BYTES / 1_000_000))
         checked.append((name, raw, mimetype))
+    return checked
+
+
+def checked_documents(env, documents):
+    """The message's documents as (file name, content, type), refused when there are too many, of another type or
+    larger than the server's upload size. The type is read from the name, as the message box takes them."""
+    if len(documents) > DOCUMENTS_PER_MESSAGE:
+        raise TurnRefused(env._("A message holds at most %s documents.", DOCUMENTS_PER_MESSAGE))
+    # sudo: the upload size is the server's setting, which every person's upload follows.
+    limit = int(env[MODEL_IR_CONFIG_PARAMETER].sudo().get_param("web.max_file_upload_size", UPLOAD_BYTES))
+    checked = []
+    for name, raw in documents:
+        if name.rsplit(".", 1)[-1].lower() not in DOCUMENT_EXTENSIONS:
+            raise TurnRefused(env._("%s is not a PDF, Word, Excel, PowerPoint, OpenDocument or CSV document.", name))
+        if len(raw) > limit:
+            raise TurnRefused(env._("%(name)s is larger than %(size)s MB.", name=name, size=limit // 1_000_000))
+        checked.append((name, raw, mimetypes.guess_type(name)[0] or guess_mimetype(raw)))
     return checked
 
 
@@ -72,25 +95,32 @@ def named_ids(env, messages):
     return {record.id for message in messages for record in named_records(env, message.references)}
 
 
-def keep_message(messages, conversation, text, images, references=()):
-    """Keep the person's message, its images and the records it names in the conversation, which it names while it
-    has no title of its own."""
+def attached(message, files):
+    """The files, as (file name, content, type), stored as attachments of the message."""
+    # sudo: the files are attached to the message, which only the turn writes.
+    return (
+        message.env[MODEL_IR_ATTACHMENT]
+        .sudo()
+        .create(
+            [
+                {"name": name, "raw": raw, "mimetype": mimetype, "res_model": message._name, "res_id": message.id}
+                for name, raw, mimetype in files
+            ]
+        )
+    )
+
+
+def keep_message(messages, conversation, text, images, references=(), documents=()):
+    """Keep the person's message, its images, its documents and the records it names in the conversation, which it
+    names while it has no title of its own."""
     env = messages.env
-    conversation._title_from(text or env._("Image"))
+    conversation._title_from(text or (env._("Image") if images else env._("File")))
     conversation.last_used_at = fields.Datetime.now()
     message = messages.create(
         {"conversation_id": conversation.id, "role": ROLE_PERSON, "text": text, "references": list(references) or False}
     )
     if images:
-        # sudo: the images are attached to the message, which only the turn writes.
-        message.image_ids = (
-            env[MODEL_IR_ATTACHMENT]
-            .sudo()
-            .create(
-                [
-                    {"name": name, "raw": raw, "mimetype": mimetype, "res_model": message._name, "res_id": message.id}
-                    for name, raw, mimetype in images
-                ]
-            )
-        )
+        message.image_ids = attached(message, images)
+    if documents:
+        message.file_ids = attached(message, documents)
     return message

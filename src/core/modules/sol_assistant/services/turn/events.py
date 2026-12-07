@@ -15,15 +15,16 @@ STEP_DONE = "done"
 STEP_REFUSED = "refused"
 
 
-def person(message_id, text, images, at, action_id=False, named=()):
-    """A message of the person, with its images as id and name, the chips of the records it names, such as the answer
-    they chose, and when it was sent, in UTC; `action` is the id of the change they made with Do it, for the message
-    that goes on with the turn after it."""
+def person(message_id, text, images, at, action_id=False, named=(), files=()):
+    """A message of the person, with its images as id and name, its documents as id, name, type and size, the chips
+    of the records it names, such as the answer they chose, and when it was sent, in UTC; `action` is the id of the
+    change they made with Do it, for the message that goes on with the turn after it."""
     return {
         "type": "person",
         "id": message_id,
         "text": text,
         "images": images,
+        "files": list(files),
         "records": list(named),
         "at": at,
         "action": action_id,

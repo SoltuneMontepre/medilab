@@ -3,8 +3,17 @@ its own screen has them, and the attaching itself, through the method or the wri
 only from the person's own messages, and is stored again on the record, so the audit trail records it as a file of
 that document."""
 
-from odoo.addons.sol_assistant.constants.assistant import ACTION_CONTEXT, IMAGE_FORMATS, ROLE_PERSON
-from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_ACTION, MODEL_ASSISTANT_MESSAGE
+from odoo.addons.sol_assistant.constants.assistant import (
+    ACTION_CONTEXT,
+    CONVERSATION_CONTEXT,
+    IMAGE_FORMATS,
+    ROLE_PERSON,
+)
+from odoo.addons.sol_assistant.constants.models import (
+    MODEL_ASSISTANT_ACTION,
+    MODEL_ASSISTANT_CONVERSATION,
+    MODEL_ASSISTANT_MESSAGE,
+)
 from odoo.addons.sol_assistant.services.operations import OperationRefused
 from odoo.addons.sol_assistant.services.records import chip
 from odoo.addons.sol_laboratory.constants.medilab_mobile import PHOTO_MAX_BYTES
@@ -54,39 +63,54 @@ def places(env, record):
 
 
 def conversation_of(env):
-    """The conversation of the action being made, when one is; empty while a change is only worked out."""
+    """The conversation of the action being made, or of the call whose change is worked out; None outside a turn."""
     action_id = env.context.get(ACTION_CONTEXT)
-    return env[MODEL_ASSISTANT_ACTION].browse(action_id).conversation_id if action_id else None
+    if action_id:
+        return env[MODEL_ASSISTANT_ACTION].browse(action_id).conversation_id
+    conversation_id = env.context.get(CONVERSATION_CONTEXT)
+    return env[MODEL_ASSISTANT_CONVERSATION].browse(conversation_id) if conversation_id else None
+
+
+def sent(messages):
+    """The files the messages hold: their images and their documents."""
+    return messages.image_ids | messages.file_ids
 
 
 def message_files(env, attachment_ids):
-    """The files named, which must each be an image of a message the person wrote, in the conversation of the action
-    being made when there is one; any other id is refused, whoever may read it."""
+    """The files named, which must each be an image or a document of a message the person wrote, in the conversation
+    of the turn when there is one; any other id is refused, whoever may read it."""
     wanted = list(dict.fromkeys(attachment_ids or ()))
     if not wanted:
         raise OperationRefused(env._("There is no file to attach: the person sends it in the chat first."))
     domain = [
         ("role", "=", ROLE_PERSON),
         ("conversation_id.user_id", "=", env.uid),
+        "|",
         ("image_ids", "in", wanted),
+        ("file_ids", "in", wanted),
     ]
     conversation = conversation_of(env)
     if conversation:
         domain.append(("conversation_id", "=", conversation.id))
-    sent = env[MODEL_ASSISTANT_MESSAGE].search(domain).image_ids
-    files = sent.filtered(lambda file: file.id in wanted)
+    files = sent(env[MODEL_ASSISTANT_MESSAGE].search(domain)).filtered(lambda file: file.id in wanted)
     if len(files) != len(wanted):
         raise OperationRefused(env._("Only a file the person sent in this conversation can be attached."))
     return files.sorted(lambda file: wanted.index(file.id))
 
 
 def latest_files(env):
-    """The images of the latest message the person sent with any, which "the photo I just sent" means."""
-    domain = [("role", "=", ROLE_PERSON), ("conversation_id.user_id", "=", env.uid), ("image_ids", "!=", False)]
+    """The files of the latest message the person sent with any, which "the photo I just sent" means."""
+    domain = [
+        ("role", "=", ROLE_PERSON),
+        ("conversation_id.user_id", "=", env.uid),
+        "|",
+        ("image_ids", "!=", False),
+        ("file_ids", "!=", False),
+    ]
     conversation = conversation_of(env)
     if conversation:
         domain.append(("conversation_id", "=", conversation.id))
-    return env[MODEL_ASSISTANT_MESSAGE].search(domain, order="id desc", limit=1).image_ids
+    return sent(env[MODEL_ASSISTANT_MESSAGE].search(domain, order="id desc", limit=1))
 
 
 def checked(env, record, place, attachment_ids):

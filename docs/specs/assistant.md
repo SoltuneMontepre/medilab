@@ -208,6 +208,7 @@ A person adds files to a message with **+**, by pasting or by dropping them on t
 - A message holds at most 5 documents, each at most the server's upload size; a sixth is refused with a message in the panel. The message box shows it as a chip with its type's icon, its name and its size, which can be removed before sending, and whose tooltip says it is kept to attach to a record and not read. It is sent apart from the images, and the model is never given its content.
 - They are attachments of the message, so only the conversation's person opens them, and they show in the person's message, an image as a thumbnail and a document as its chip, which downloads it.
 - The model is given the conversation's 8 latest images; an older one is named in the conversation instead of sent again.
+- The model is told each file of a message by its name and the id that attaching it to a record takes, a document without its content. Only a file of the person's own messages in the same conversation is attached, whether the change is worked out for its card or made.
 
 ### Records in a message
 

@@ -66,6 +66,8 @@ model AssistantMessage {
   action          AssistantAction?      @relation(fields: [action_id], references: [id], onDelete: SetNull)
   /// The images the person added to the message.
   images          AssistantMessageImage[]
+  /// The documents the person added to the message, kept to attach to a record.
+  files           AssistantMessageFile[]
 
   @@index([conversation_id])
   @@map("medilab_assistant_message")
@@ -83,6 +85,20 @@ model AssistantMessageImage {
   @@id([medilab_assistant_message_id, ir_attachment_id])
   @@index([ir_attachment_id])
   @@map("ir_attachment_medilab_assistant_message_rel")
+}
+
+/// The documents of a message, attached to it and never given to the model. Removing a conversation removes them.
+model AssistantMessageFile {
+  /// The message.
+  message_id    Int
+  /// The document.
+  attachment_id Int
+  message       AssistantMessage @relation(fields: [message_id], references: [id], onDelete: Cascade)
+  attachment    ir_attachment    @relation(fields: [attachment_id], references: [id], onDelete: Cascade)
+
+  @@id([message_id, attachment_id])
+  @@index([attachment_id])
+  @@map("medilab_assistant_message_file_rel")
 }
 
 /// A change the assistant was asked to make (Thao Tác Của Trợ Lý), kept when its conversation is removed. Unique on key.
@@ -183,9 +199,10 @@ model res_users {
   usages        AssistantUsage[]        @relation("usage_user")
 }
 
-/// Odoo's attachments, which hold the images of messages.
+/// Odoo's attachments, which hold the images and documents of messages.
 model ir_attachment {
   /// Row identifier.
-  id       Int                     @id @default(autoincrement())
-  messages AssistantMessageImage[]
+  id            Int                     @id @default(autoincrement())
+  messages      AssistantMessageImage[]
+  message_files AssistantMessageFile[]
 }

@@ -59,6 +59,7 @@ from odoo.addons.sol_assistant.services.turn.dispatch import CallScope, dispatch
 from odoo.addons.sol_assistant.services.turn.history import History
 from odoo.addons.sol_assistant.services.turn.intake import (
     TurnRefused,
+    checked_documents,
     checked_images,
     checked_references,
     checked_text,
@@ -113,6 +114,7 @@ class Turn:
         action_id=None,
         references=(),
         acknowledged=(),
+        documents=(),
     ):
         self.registry = registry
         self.uid = uid
@@ -121,6 +123,8 @@ class Turn:
         self.text = text
         # The images added to the message, as (file name, content) pairs.
         self.images = list(images)
+        # The documents added to the message to attach to a record, as (file name, content) pairs.
+        self.documents = list(documents)
         # The records the message names, as model and id, such as the suggestion the person chose.
         self.references = list(references)
         # The records the message names, checked, with those a typed answer to the open question chose.
@@ -209,9 +213,10 @@ class Turn:
             conversation = self.conversation(env)
             if self.action_id is None:
                 text = checked_text(env, self.text)
-                if not text and not self.images:
+                if not text and not self.images and not self.documents:
                     raise TurnRefused(env._("Write a message first."))
                 images = checked_images(env, self.images)
+                documents = checked_documents(env, self.documents)
                 open_answer = asking(self.messages(env).search([("conversation_id", "=", conversation.id)]))
                 self.answered = question_of(open_answer) if open_answer else None
                 references = self.named = checked_references(env, self.references) or checked_references(
@@ -227,7 +232,7 @@ class Turn:
                     raise AssistantUnavailable(REASON_NOT_SET_UP)
                 self.client = BedrockClient(env[MODEL_RES_CONFIG_SETTINGS]._get_parameter("assistant_model"))
             if self.action_id is None:
-                keep_message(self.messages(env), conversation, text, images, references)
+                keep_message(self.messages(env), conversation, text, images, references, documents)
             self.title = conversation.title
             stored = self.messages(env).search([("conversation_id", "=", conversation.id)])
             answers = [answer for message in stored for answer in message.answers or ()]

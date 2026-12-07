@@ -70,9 +70,10 @@ class AssistantConversation(models.Model, AssistantConversationBase):
         return super().write(vals)
 
     def unlink(self):
-        # The database removes the messages with their conversation, so their images are removed here.
-        # sudo: the images are attached to messages, which only the turn writes.
-        self.sudo().message_ids.image_ids.unlink()
+        # The database removes the messages with their conversation, so their images and documents are removed here.
+        # sudo: the files are attached to messages, which only the turn writes.
+        messages = self.sudo().message_ids
+        (messages.image_ids | messages.file_ids).unlink()
         # sudo: only the assistant writes actions. A document left to sign is no longer waited for.
         self.env[MODEL_ASSISTANT_ACTION].sudo().search(
             [("conversation_id", "in", self.ids), ("state", "=", ACTION_SIGNING)]

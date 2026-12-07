@@ -34,7 +34,11 @@ def replayed(env, messages):
             images = [{"id": image.id, "name": image.name} for image in message.image_ids.sorted("id")]
             at = fields.Datetime.to_string(message.create_date)
             named = chips(env, kept_records(env, message.references))
-            replay.append(events.person(message.id, message.text or "", images, at, message.action_id.id, named))
+            files = [
+                {"id": file.id, "name": file.name, "mimetype": file.mimetype, "size": file.file_size}
+                for file in message.file_ids.sorted("id")
+            ]
+            replay.append(events.person(message.id, message.text or "", images, at, message.action_id.id, named, files))
             replying = False
             continue
         if message.role == ROLE_OPERATION:
