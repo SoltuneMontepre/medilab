@@ -97,7 +97,7 @@ The registry builds the operations once, after the last is declared. A turn is g
 
 - An operation whose effect depends on its arguments names its tier from them: `task.assign` is `write` when the person assigns an unassigned task to themself and `confirm` otherwise.
 - In **Read only** the model is given only `read` operations, and a call of any other is refused by the turn whatever the model answers.
-- The model is told to ask when a request does not say plainly which record or value it means. A `write` call whose arguments name a record by an id no answer of the conversation gave is shown for **Do it** in **Act** too, so a record the model guessed never changes without the person.
+- The model is told to ask when a request does not say plainly which record or value it means. A `write` call whose arguments name a record by an id no answer of the conversation gave is shown for **Do it** in **Act** too, so a record the model guessed never changes without the person. So is a change whose summary has a warning to tick.
 - Rejecting a document and withdrawing a signature have no operation: the person does them on the document.
 
 ### Actions

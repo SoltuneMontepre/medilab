@@ -12,7 +12,7 @@ from odoo.addons.sol_assistant.constants.operations import TIER_READ, TIER_SIGN,
 from odoo.addons.sol_assistant.services import actions
 from odoo.addons.sol_assistant.services.actions import REFUSALS, as_json, refusal_text
 from odoo.addons.sol_assistant.services.operations import check_arguments
-from odoo.addons.sol_assistant.services.parts import precheck
+from odoo.addons.sol_assistant.services.parts import precheck, summaries
 from odoo.addons.sol_assistant.services.records import documents_of
 from odoo.addons.sol_assistant.services.times import localized
 
@@ -99,7 +99,9 @@ def dispatch(environment, offered, call, scope):
             error_id = uuid.uuid4().hex[:8]
             _logger.exception("Assistant operation %s failed, error %s", operation.name, error_id)
             return refused(call, env._("The operation failed, error %s.", error_id))
-    at_once = scope.mode == MODE_ACT and tier == TIER_WRITE and explicit(call["arguments"], scope)
+    # A change with a warning to tick waits for the person's Do it, even in Act.
+    to_tick = isinstance(summary, dict) and summaries.unacknowledged(summary, [])
+    at_once = scope.mode == MODE_ACT and tier == TIER_WRITE and explicit(call["arguments"], scope) and not to_tick
     with environment() as env:
         action = actions.propose(env, scope.conversation_id, scope.mode, operation, call, summary)
         if at_once:

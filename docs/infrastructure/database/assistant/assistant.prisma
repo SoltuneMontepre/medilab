@@ -101,6 +101,8 @@ model AssistantAction {
   arguments_hash  String?                @db.VarChar
   /// The change as it was shown to the person.
   summary         Json?
+  /// The positions, from 0, of the summary's warnings the person ticked before Do it.
+  acknowledged    Json?
   /// The records it created or changed, as model and id pairs, once it is done; its card shows them as chips.
   documents       Json?
   /// The mode it was asked in.

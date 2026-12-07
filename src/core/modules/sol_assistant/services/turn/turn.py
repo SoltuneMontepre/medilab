@@ -90,7 +90,17 @@ class Turn:
     assistant going on after it."""
 
     def __init__(
-        self, registry, uid, context, conversation_id, text, images=(), client=None, action_id=None, references=()
+        self,
+        registry,
+        uid,
+        context,
+        conversation_id,
+        text,
+        images=(),
+        client=None,
+        action_id=None,
+        references=(),
+        acknowledged=(),
     ):
         self.registry = registry
         self.uid = uid
@@ -108,6 +118,8 @@ class Turn:
         self.client = client
         # The action the person made with Do it, which the turn makes and then goes on after.
         self.action_id = action_id
+        # The positions of the warnings of its summary the person ticked before Do it.
+        self.acknowledged = list(acknowledged)
         # What the model's texts are checked against.
         self.facts = verify.Facts(request=text or "")
         # Whether the turn was given another area's operations already, which it is once.
@@ -159,7 +171,7 @@ class Turn:
                 action = actions.locked(env, found.id)
                 made = action.state in ACTION_OPEN_STATES
                 if made:
-                    action = actions.run(env, action.id, check_summary=True)
+                    action = actions.run(env, action.id, check_summary=True, acknowledged=self.acknowledged)
             except REFUSALS as refusal:
                 raise TurnRefused(actions.shown_refusal(env, refusal)) from refusal
             decided = [events.action(actions.action_values(env, action))]

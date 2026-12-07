@@ -6650,3 +6650,15 @@ msgstr "Trạng thái của mẫu không đổi."
 #: code:addons/sol_assistant/operations/sample_returns.py:0
 msgid "A returned sample cannot be changed back."
 msgstr "Mẫu đã trả không thể đổi lại."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/actions.py:0
+msgid "Tick each warning before making this change."
+msgstr "Hãy đánh dấu từng cảnh báo trước khi thực hiện thay đổi này."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/controllers/actions.py:0
+msgid "The ticked warnings were not understood."
+msgstr "Không đọc được các cảnh báo đã đánh dấu."

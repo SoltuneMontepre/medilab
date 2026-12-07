@@ -9,6 +9,17 @@ from odoo.addons.sol_assistant.services.turn.turn import Turn
 from odoo.addons.sol_laboratory.services.request_env import request_env
 
 
+def ticks(env, acknowledged):
+    """The positions the form field `acknowledged` lists."""
+    try:
+        positions = json.loads(acknowledged or "[]")
+    except ValueError:
+        positions = None
+    if not isinstance(positions, list) or not all(isinstance(item, int) for item in positions):
+        raise UserError(env._("The ticked warnings were not understood."))
+    return positions
+
+
 class AssistantActionController(Controller):
     """The web's routes on the signed-in person's own actions."""
 
@@ -20,11 +31,20 @@ class AssistantActionController(Controller):
         return action
 
     @route("/sol_assistant/actions/do", type="http", auth="user", methods=["POST"])
-    def do(self, action_id):
-        """Make the action, then stream the assistant going on with the turn after it, as the send route streams."""
+    def do(self, action_id, acknowledged="[]"):
+        """Make the action, then stream the assistant going on with the turn after it, as the send route streams.
+        `acknowledged` is a JSON list of the positions of the warnings the person ticked."""
         env = request_env()
         action = self._action(env, int(action_id))
-        turn = Turn(env.registry, env.uid, env.context, action.conversation_id.id, "", action_id=action.id)
+        turn = Turn(
+            env.registry,
+            env.uid,
+            env.context,
+            action.conversation_id.id,
+            "",
+            action_id=action.id,
+            acknowledged=ticks(env, acknowledged),
+        )
         lines = (json.dumps(event).encode() + b"\n" for event in turn.run())
         return Response(lines, mimetype="application/x-ndjson", direct_passthrough=True)
 

@@ -23,6 +23,7 @@ from odoo.addons.sol_assistant.constants.assistant import (
 )
 from odoo.addons.sol_assistant.constants.models import MODEL_ASSISTANT_ACTION
 from odoo.addons.sol_assistant.services.operations import OperationRefused, declared_operations
+from odoo.addons.sol_assistant.services.parts import summaries
 from odoo.addons.sol_assistant.services.records import chips, documents_of, kept_records
 from odoo.addons.sol_assistant.services.times import localized
 
@@ -73,6 +74,7 @@ def action_values(env, action):
         "operation": action.operation,
         "label": operation.label_in(env) if operation else action.operation,
         "summary": action.summary,
+        "acknowledged": action.acknowledged or [],
         "state": action.state,
         "result": localized(env, action.result),
         "confirmation": action.confirmation or "",
@@ -130,12 +132,16 @@ def locked(env, action_id):
     return action
 
 
-def run(env, action_id, check_summary=False):
+def run(env, action_id, check_summary=False, acknowledged=None):
     """Make the action, once: one that is no longer open is left as it is. With `check_summary`, a change whose
-    summary differs from the one shown, such as after someone else changed the record, is shown again instead."""
+    summary differs from the one shown, such as after someone else changed the record, is shown again instead, its
+    ticks cleared. `acknowledged` are the positions of the warnings the person ticked, kept on the action; it is
+    refused while a warning that asks for a tick has none."""
     action = locked(env, action_id)
     if action.state not in ACTION_OPEN_STATES:
         return action
+    if acknowledged is not None:
+        action.acknowledged = list(acknowledged)
     operation = declared_operations().get(action.operation)
     if operation is None:
         action.write(
@@ -152,8 +158,10 @@ def run(env, action_id, check_summary=False):
     if check_summary:
         summary = as_json(operation.summary(person, action.arguments))
         if summary != action.summary:
-            action.write({"summary": summary, "state": ACTION_PROPOSED})
+            action.write({"summary": summary, "acknowledged": [], "state": ACTION_PROPOSED})
             return action
+    if isinstance(action.summary, dict) and summaries.unacknowledged(action.summary, action.acknowledged):
+        raise UserError(env._("Tick each warning before making this change."))
     try:
         with env.cr.savepoint():
             result = as_json(operation.run(person, action.arguments))

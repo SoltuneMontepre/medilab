@@ -6584,3 +6584,15 @@ msgstr ""
 #: code:addons/sol_assistant/operations/sample_returns.py:0
 msgid "A returned sample cannot be changed back."
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/actions.py:0
+msgid "Tick each warning before making this change."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/controllers/actions.py:0
+msgid "The ticked warnings were not understood."
+msgstr ""
