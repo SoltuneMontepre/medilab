@@ -12,7 +12,7 @@ import { HEAD, approvedResult, assignedTest, enteredResult, results, sentResult,
 const ACTIONS = ".o_form_view .o_statusbar_buttons";
 const QCVN_6_1 = "sol_demo.demo_regulation_qcvn_6_1";
 const METHOD = "sol_demo.demo_testing_method_smeww_3113b";
-const PREVIEW = "Check this value before sending it; you may still send it.";
+const PREVIEW = "Check this value before sending. You may still send it.";
 
 beforeEach(resetFixtures);
 afterEach(signOutDevices);
@@ -216,7 +216,7 @@ describe("WF-04 manual test cases: unusual result warning", () => {
         step("The head of department sees the warning it was sent with, then approves it");
         cy.signInAs("head_of_department");
         cy.openRecord(result);
-        cy.contains(".o_form_view .alert-warning", "Sent with a warning:")
+        cy.contains(".o_form_view .alert-warning", "Warning recorded when sent")
           .should("be.visible")
           .and("contain", warning)
           .and("not.contain", sample.code)

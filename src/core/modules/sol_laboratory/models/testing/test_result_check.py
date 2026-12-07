@@ -93,7 +93,7 @@ class TestResultCheck(models.Model, TestResultCheckBase):
         self.ensure_one()
         self._check_signable()
         if self.status == STATE_NONE:
-            effect = self.env._("Signing sends this result to the department head and completes your testing task.")
+            effect = self.env._("Signing sends this result for approval and completes your testing task.")
             warning = self.check_preview
         else:
             effect = self.env._("Signing records your approval of this result.")
