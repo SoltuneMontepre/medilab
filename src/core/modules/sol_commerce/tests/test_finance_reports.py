@@ -13,8 +13,10 @@ from .invoicing_case import InvoicingCase, post_legacy_advance_invoice
 from odoo.addons.sol_commerce.constants.models import (
     MODEL_ACCOUNT_MOVE,
     MODEL_ACCOUNT_PAYMENT,
+    MODEL_ACCOUNTING_OVERVIEW,
     MODEL_PRODUCT_TEMPLATE,
     MODEL_RECEIVABLE_REPORT,
+    MODEL_RECONCILIATION_DAY,
 )
 from odoo.addons.sol_commerce.models.invoicing.account_move import VIETNAM
 from odoo.addons.sol_laboratory.constants.models import (
@@ -35,7 +37,8 @@ REPORT_PERMISSIONS = ("revenue.report.read.all", "receivable.report.read.all", "
 @tagged("post_install", "-at_install")
 class TestFinanceReports(InvoicingCase, PricingCase):
     """Revenue spreads packages over their groups, the reports count confirmed payments only, the outstanding report
-    ages each debt and the collection report measures how fast invoices are paid. Lead costs 150,000 VND in heavy
+    ages each debt, the collection report measures how fast invoices are paid and the accounting overview totals
+    them. Lead costs 150,000 VND in heavy
     metals, coliforms 50,000 VND in microbiology, and a package of one lead and two coliform tests."""
 
     @classmethod
@@ -180,7 +183,7 @@ class TestFinanceReports(InvoicingCase, PricingCase):
                 # The pivot downloads as a spreadsheet as shown, without Odoo's export right.
                 self.assertIn("pivot", assert_instance(action.view_mode, str).split(","))
 
-    def test_the_reports_are_in_the_sales_reporting_menu_for_their_permission_holders_only(self):
+    def test_the_reports_are_in_the_accounting_reporting_menu_for_their_permission_holders_only(self):
         invoice = self.invoice([(self.package_product, 1, 100001)])
         permissions = self.env[MODEL_PERMISSION].search([("code", "in", REPORT_PERMISSIONS)])
         accountant = (
@@ -196,6 +199,7 @@ class TestFinanceReports(InvoicingCase, PricingCase):
         )
         clerk = self.env[MODEL_PERSON].create({"name": "Hoang Van Duc", "login": "clerk.no.reports"}).user_id
         menus = {reference_as(self.env[MODEL_IR_UI_MENU], f"sol_commerce.menu_{name}_report").id for name in REPORTS}
+        menus.add(self.env.ref("sol_commerce.menu_accounting_root").id)
         revenue, domain = self.report("revenue")
 
         self.assertEqual(len(permissions), len(REPORT_PERMISSIONS))
@@ -205,3 +209,56 @@ class TestFinanceReports(InvoicingCase, PricingCase):
         self.assertEqual(len(rows), 2)
         with self.assertRaises(AccessError):
             revenue.with_user(clerk).search([])
+
+    def overview(self, user=None):
+        """The accounting overview's amounts and counts by section and tile, and the payments it lists."""
+        data = self.env[MODEL_ACCOUNTING_OVERVIEW].with_user(user or self.env.user).get_overview_data()
+        figures = {
+            (section, tile["key"]): (tile["count"], tile["amount"])
+            for section, values in data["sections"].items()
+            for tile in values["tiles"]
+        }
+        return figures, [payment["id"] for payment in data["payments"]]
+
+    def test_the_accounting_overview_counts_what_waits_and_totals_the_month_and_the_debts(self):
+        before, _payments = self.overview()
+        overdue = self.invoice([(self.lead_product, 1, 150_000)], days_ago=50, due_in=10)
+        current = self.invoice([(self.lead_product, 1, 1_000_000)], due_in=30)
+        self.pay(current, 400_000)
+        pending = self.pay(current, 300_000, confirm=False)
+        self.env[MODEL_RECONCILIATION_DAY].create({"day": self.today - timedelta(days=400)})
+
+        after, payments = self.overview()
+        added = {
+            key: (count - before[key][0], amount and amount - before[key][1]) for key, (count, amount) in after.items()
+        }
+
+        self.assertEqual(added["todo", "payments_to_confirm"], (1, 300_000))
+        self.assertEqual(added["todo", "days_to_reconcile"], (1, None))
+        self.assertEqual(added["todo", "overdue_invoices"], (1, overdue.amount_total))
+        # Only the invoice dated today is in the month; its pending payment counts in no amount.
+        self.assertEqual(added["month", "invoiced"][1], 1_000_000)
+        self.assertEqual(added["month", "collected"][1], 400_000)
+        self.assertEqual(added["month", "received"][1], 400_000)
+        self.assertEqual(added["ages", "total"], (2, 750_000))
+        self.assertEqual(added["ages", "not_due"], (1, 600_000))
+        self.assertEqual(added["ages", "31_60"], (1, 150_000))
+        self.assertIn(pending.id, payments)
+        action = self.env[MODEL_ACCOUNTING_OVERVIEW].get_tile_action("todo", "payments_to_confirm")
+        self.assertIn(pending, self.env[MODEL_ACCOUNT_PAYMENT].search(action["domain"]))
+
+    def test_the_accounting_overview_and_app_show_nothing_to_a_person_without_accounting_access(self):
+        clerk = self.env[MODEL_PERSON].create({"name": "Hoang Van Duc", "login": "clerk.no.accounting"}).user_id
+        self.pay(self.invoice([(self.lead_product, 1, 150_000)]), 150_000, confirm=False)
+        menus = self.env[MODEL_IR_UI_MENU]
+
+        self.assertEqual(self.overview(clerk), ({}, []))
+        with self.assertRaises(AccessError):
+            self.env[MODEL_ACCOUNTING_OVERVIEW].with_user(clerk).get_tile_action("todo", "payments_to_confirm")
+        self.assertNotIn(
+            self.env.ref("sol_commerce.menu_accounting_root").id, menus.with_user(clerk)._visible_menu_ids()
+        )
+        # Prices and customer sales terms are in Odoo's Sales app; no E-commerce app is left.
+        self.assertFalse(self.env.ref("sol_commerce.menu_commerce_root", raise_if_not_found=False))
+        for name in ("prices", "customer_sales_terms"):
+            self.assertEqual(self.env.ref(f"sol_commerce.menu_{name}").parent_id, self.env.ref("sale.sale_menu_root"))
