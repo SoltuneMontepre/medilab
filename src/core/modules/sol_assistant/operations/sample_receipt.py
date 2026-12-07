@@ -6,7 +6,12 @@ packaging, the condition and the storage place are the person's, never filled in
 from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM
-from odoo.addons.sol_assistant.operations.handover_records import packaging_named, unsigned_records
+from odoo.addons.sol_assistant.operations.handover_records import (
+    packaging_named,
+    sample_name,
+    signed_count,
+    unsigned_records,
+)
 from odoo.addons.sol_assistant.operations.samples import (
     CATEGORY,
     handed_on,
@@ -49,7 +54,12 @@ USES = [
 
 ARRIVAL_PROPERTIES = {
     "sample_id": {"type": "integer", "description": "The sample's id, from record.find or sample.list"},
-    "count": {"type": "integer", "minimum": 1, "description": "The number of physical samples that arrived"},
+    "count": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "The number of physical samples that arrived, as the person or the sample's signed handover "
+        "record says; never 1 by default",
+    },
     "packaging": {
         "type": "string",
         "description": "The packaging's name as the person said it, such as bottle for 3 bottles; never ask again "
@@ -146,6 +156,22 @@ def unsigned_warning(env, sample):
     return [{"text": text, "acknowledge": True}]
 
 
+def count_warning(env, sample, count):
+    """The warning of an arrival whose number of physical samples is not the one the customer signed for on the
+    sample's latest handover record; nothing when they agree or no record is signed."""
+    signed = signed_count(env, sample)
+    if not signed or signed == count:
+        return []
+    return [
+        env._(
+            "The customer signed for %(signed)s physical samples of %(sample)s, not %(count)s.",
+            signed=signed,
+            sample=sample.code,
+            count=count,
+        )
+    ]
+
+
 def arrival_summary(env, arguments, condition, warning=None):
     sample, packaging, state = arrival(env, arguments, condition)
     summary = fields_summary(
@@ -165,7 +191,12 @@ def arrival_summary(env, arguments, condition, warning=None):
             arguments.get("storage_location") and change(env._("Storage place"), "", arguments["storage_location"]),
         ],
     )
-    return with_warnings(summary, [*unsigned_warning(env, sample), *([warning] if warning else [])])
+    warnings = [
+        *unsigned_warning(env, sample),
+        *count_warning(env, sample, arguments["count"]),
+        *([warning] if warning else []),
+    ]
+    return with_warnings(summary, warnings)
 
 
 def record_arrival(env, arguments, condition):
@@ -303,7 +334,22 @@ def arrivals_summary(env, arguments):
     """One line per sample that can be received, and a warning for each that cannot, with the reason; refused when
     none can."""
     shown, refused, unsigned = [], [], []
-    for item in arrivals(env, arguments):
+    items = arrivals(env, arguments)
+    stated = {item["sample_id"] for item in items if item.get("physical_state")}
+    stateless = (
+        env[MODEL_SAMPLE]
+        .search([("id", "in", [item["sample_id"] for item in items])])
+        .filtered(lambda sample: sample.status == "expected" and not sample.physical_state and sample.id not in stated)
+    )
+    if stateless:
+        # A value the person has yet to give is asked for, never shown as a sample MediLab refuses.
+        raise OperationRefused(
+            env._(
+                "Ask the person whether %s is solid, liquid, gas or semi-solid.",
+                ", ".join(code or "" for code in stateless.mapped("code")),
+            )
+        )
+    for item in items:
         try:
             sample, packaging, _state = arrival(env, item, GOOD)
         except REFUSALS as refusal:
@@ -319,8 +365,8 @@ def arrivals_summary(env, arguments):
             *intake_changes(env, sample, item),
             item.get("storage_location") and change(env._("Storage place"), "", item["storage_location"]),
         ]
-        shown.append({"state": "changed", "label": sample.code, "changes": changes})
-        unsigned += unsigned_warning(env, sample)
+        shown.append({"state": "changed", "label": sample_name(sample), "changes": changes})
+        unsigned += [*unsigned_warning(env, sample), *count_warning(env, sample, item["count"])]
     if not shown:
         raise OperationRefused(" ".join(refused))
     summary = lines(None, shown, [change(env._("Samples to receive"), "", str(len(shown)))])

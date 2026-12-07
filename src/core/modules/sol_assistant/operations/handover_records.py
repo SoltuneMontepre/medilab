@@ -69,6 +69,16 @@ def unsigned_records(env, sample):
     return lines.search([("sample_id", "=", sample.id), ("record_id.status", "=", "draft")]).record_id
 
 
+def signed_count(env, sample):
+    """The physical samples the customer signed for on the sample's latest signed handover record, among those the
+    person may read; 0 when none is signed."""
+    lines = env[MODEL_HANDOVER_RECORD_SAMPLE]
+    if not lines._has_permission("read"):
+        return 0
+    signed = lines.search([("sample_id", "=", sample.id), ("record_id.status", "=", "signed")])
+    return signed.sorted(lambda line: line.record_id.id)[-1:].actual_count
+
+
 def sample_name(sample):
     """The sample as the person tells it apart from the others of its request: its code with, for a person who
     reads it, the customer's name for it, or else its sample type."""

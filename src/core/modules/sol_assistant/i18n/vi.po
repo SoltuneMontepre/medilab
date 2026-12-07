@@ -4996,12 +4996,6 @@ msgstr "Bàn giao"
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/sample_handovers.py:0
-msgid "no department tests all of these samples"
-msgstr "không có phòng ban nào thử tất cả các mẫu này"
-
-#. module: sol_assistant
-#. odoo-python
 #: code:addons/sol_assistant/operations/sample_receipt.py:0
 msgid "Receiving a sample"
 msgstr "Đang nhận mẫu"
@@ -8839,3 +8833,21 @@ msgstr "Ẩn thay đổi"
 #: code:addons/sol_assistant/operations/sample_receipt.py:0
 msgid "%(sample)s is on handover record %(records)s, which the customer has not signed yet."
 msgstr "%(sample)s đang nằm trên biên bản giao nhận mẫu %(records)s mà khách hàng chưa ký."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_handovers.py:0
+msgid "No department tests all of these samples: hand over those of each department on their own."
+msgstr "Không phòng ban nào thử nghiệm tất cả các mẫu này: hãy bàn giao riêng các mẫu của từng phòng ban."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_handovers.py:0
+msgid "%(named)s does not test all of these samples. The departments that do: %(offered)s."
+msgstr "%(named)s không thử nghiệm tất cả các mẫu này. Các phòng ban thử nghiệm tất cả: %(offered)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/sample_receipt.py:0
+msgid "The customer signed for %(signed)s physical samples of %(sample)s, not %(count)s."
+msgstr "Khách hàng đã ký nhận %(signed)s mẫu vật lý của %(sample)s, không phải %(count)s."

@@ -6,6 +6,7 @@ from odoo.fields import Command
 from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM
+from odoo.addons.sol_assistant.operations.handover_records import sample_name
 from odoo.addons.sol_assistant.operations.machines import utc_time
 from odoo.addons.sol_assistant.operations.samples import CATEGORY, handed_on, latest_task, visible
 from odoo.addons.sol_assistant.services.actions import REFUSALS, refusal_text
@@ -64,19 +65,34 @@ def handing_over(env, arguments):
     if not samples or len(samples) != len(set(arguments["sample_ids"])):
         raise OperationRefused(env._("A sample named was not found among those you may read."))
     offered = env[MODEL_DEPARTMENT_HANDOVER].new({"sample_ids": [Command.set(samples.ids)]}).department_ids
-    if "department_id" in arguments:
-        department = offered.filtered(lambda item: item.id == arguments["department_id"])
-    else:
-        department = offered if len(offered) == 1 else offered.browse()
-    if not department:
+    if not offered:
         raise OperationRefused(
-            env._(
-                "Ask the person which department takes them: %s.",
-                ", ".join(offered.mapped("name")) or env._("no department tests all of these samples"),
-            ),
-            ask=choice(env._("Which department takes the samples?"), offered.mapped("name")) if offered else None,
+            env._("No department tests all of these samples: hand over those of each department on their own.")
+        )
+    named = (arguments.get("department") or "").strip()
+    if not named:
+        department = offered if len(offered) == 1 else offered.browse()
+    else:
+        department = offered.filtered(lambda item: named.casefold() in department_names(item))
+        if not department:
+            raise OperationRefused(
+                env._(
+                    "%(named)s does not test all of these samples. The departments that do: %(offered)s.",
+                    named=named,
+                    offered=", ".join(offered.mapped("name")),
+                )
+            )
+    if len(department) != 1:
+        raise OperationRefused(
+            env._("Ask the person which department takes them: %s.", ", ".join(offered.mapped("name"))),
+            ask=choice(env._("Which department takes the samples?"), offered.mapped("name")),
         )
     return samples, department
+
+
+def department_names(department):
+    """The department's name as the person reads it and in English, to match a name the person gave."""
+    return {(name or "").strip().casefold() for name in (department.name, department.with_context(lang="en_US").name)}
 
 
 def handover_refusal(env, sample, department):
@@ -103,7 +119,7 @@ def hand_over_summary(env, arguments):
             shown.append(
                 {
                     "state": "changed",
-                    "label": sample.code,
+                    "label": sample_name(sample),
                     "changes": [change(env._("Handed over to"), "", department.name)],
                 }
             )
@@ -117,7 +133,8 @@ def hand_over_summary(env, arguments):
     "sample.hand_over",
     "Hand labelled, received samples over to a department that tests them, as Hand Over to a Department does: one "
     "handover each, delivering until the department records its receipt. A sample two departments test is handed "
-    "over once to each. Name the department when several test the samples. At most 20 samples at once; each is "
+    "over once to each, in a call of its own. Give the department by its name, as the person or the sample's "
+    "tests say it; without one, the only department that tests all the samples takes them. At most 20 samples at once; each is "
     "handed over on its own, so one that MediLab refuses is told with its reason and the others still go.",
     {
         "type": "object",
@@ -128,7 +145,7 @@ def hand_over_summary(env, arguments):
                 "maxItems": MANY_LIMIT,
                 "description": "The samples' ids, at most 20",
             },
-            "department_id": {"type": "integer", "description": "The department's id, from record.find"},
+            "department": {"type": "string", "description": "The department's name, such as Chemistry"},
         },
         "required": ["sample_ids"],
         "additionalProperties": False,
