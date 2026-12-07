@@ -642,6 +642,7 @@ const messages = {
   "assistant.write": { vi: "Nhắn cho trợ lý", en: "Message the assistant" },
   "assistant.send": { vi: "Gửi", en: "Send" },
   "assistant.thinking": { vi: "Đang suy nghĩ", en: "Thinking" },
+  "assistant.writing": { vi: "Đang viết", en: "Writing" },
   "assistant.steps": { vi: "{count} bước", en: "{count} steps" },
   "assistant.attached": { vi: "Bỏ đính kèm {name}", en: "Remove {name}" },
   "assistant.mode": { vi: "Chế độ: {mode}", en: "Mode: {mode}" },

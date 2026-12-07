@@ -59,8 +59,8 @@ function isPreamble(text: string, next: Reply["parts"][number] | undefined): boo
 }
 
 /** The blocks of a reply. A text written after a change is left out while the change waits, as the card speaks for it,
- * and once the person made it, as the reply after Do it says how it went. A record a card shows is not a chip again in
- * the texts after it, nor in `shown`, those of the reply before that went on after Do it. A finished reply whose text
+ * and once the person made it. A done change is confirmed under its card by the system's sentence, worded from its
+ * result, which names its records as chips. A record a card shows is not a chip again in the model's texts after it, nor in `shown`, those of the reply before that went on after Do it. A finished reply whose text
  * ends with a question it asks without its answers is given Yes and No. */
 export function blocksOf(reply: Reply, records: AssistantRecord[], shownBefore: AssistantRecord[] = []): Block[] {
   const shown = new Set(shownBefore.map(recordKey));
@@ -71,6 +71,9 @@ export function blocksOf(reply: Reply, records: AssistantRecord[], shownBefore: 
     const key = String(index);
     if ("action" in part) {
       blocks.push({ key, action: part.action });
+      if (part.action.state === "done" && part.action.confirmation) {
+        blocks.push({ key: `${key}-confirmed`, text: part.action.confirmation, records });
+      }
       part.action.records.forEach((record) => shown.add(recordKey(record)));
       stale = Boolean(part.action.decidedAt) || OPEN.has(part.action.state);
     } else if ("question" in part) {

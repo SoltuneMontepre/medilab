@@ -45,8 +45,9 @@ export interface Reply {
   at: string;
   plan: { title: string; state: "pending" | "in_progress" | "completed" }[];
   parts: Part[];
-  /** While the answer is awaited: thinking; null once it is shown. */
-  phase: "thinking" | "reading" | "writing" | null;
+  /** While the answer is awaited: thinking until a step or a text comes, reading while a step runs, writing while a
+   * text is checked, then written; null once the turn ended. */
+  phase: "thinking" | "reading" | "writing" | "written" | null;
   error: string;
 }
 
@@ -121,20 +122,18 @@ export function reduce(conversation: Conversation, event: AssistantEvent) {
         error: "",
       });
       break;
-    case "text": {
-      if (!reply) {
-        break;
+    case "writing":
+      if (reply) {
+        reply.phase = "writing";
       }
-      // The words of a later round, after a step, start a new part.
-      const last = reply.parts.at(-1);
-      if (reply.phase === "writing" && last && "text" in last) {
-        last.text += event.text;
-      } else {
-        reply.parts.push({ text: event.text });
-      }
-      reply.phase = "writing";
       break;
-    }
+    case "text":
+      // A text comes whole, once it is checked: each round's text is a part of its own.
+      if (reply) {
+        reply.parts.push({ text: event.text });
+        reply.phase = "written";
+      }
+      break;
     case "step": {
       if (!reply) {
         break;

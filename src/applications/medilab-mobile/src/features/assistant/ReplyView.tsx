@@ -40,8 +40,7 @@ export function ReplyView({
 }>) {
   const t = useT();
   const blocks = blocksOf(reply, records, shownBefore);
-  const last = reply.parts.at(-1);
-  const thinking = reply.phase !== null && reply.phase !== "reading" && !(reply.phase === "writing" && last && "text" in last);
+  const status = reply.phase === "thinking" || reply.phase === "writing" ? reply.phase : null;
   return (
     <View testID={`reply-${reply.id}`} style={styles.reply}>
       {reply.plan.length > 0 && (
@@ -87,10 +86,10 @@ export function ReplyView({
           />
         );
       })}
-      {thinking && (
+      {status && (
         <View style={styles.status}>
           <ActivityIndicator size="small" color={colors.primary} />
-          <Text style={shared.detail}>{t("assistant.thinking")}</Text>
+          <Text style={shared.detail}>{t(`assistant.${status}`)}</Text>
         </View>
       )}
       {!!reply.error && (

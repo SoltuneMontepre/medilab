@@ -27,7 +27,7 @@ const TONES: Record<AssistantActionState, BadgeTone> = {
 
 /** A change the assistant proposes or made, as the web's card: what it changes, each value or booking slot before and
  * after, its state, Do it and Wait while the person decides, a spinner while it is made, then the records it created or
- * changed as chips and when the person made it. A change waiting for a signature opens the app's signing screen of its
+ * changed as chips, unless its confirmation under the card names them, and when the person made it. A change waiting for a signature opens the app's signing screen of its
  * document, or says the document is signed on the web. */
 export function ActionCard({
   action,
@@ -75,7 +75,7 @@ export function ActionCard({
           ))}
         </View>
       )}
-      {!!action.records.length && (
+      {!!action.records.length && !action.confirmation && (
         <View style={styles.chips}>
           {action.records.map((record) => (
             <RecordChip key={`${record.model}:${record.id}`} record={record} />

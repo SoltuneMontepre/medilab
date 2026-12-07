@@ -733,6 +733,8 @@ export interface AssistantAction {
   summary: AssistantSummary | null;
   state: AssistantActionState;
   result: { refused?: string; message?: string } | null;
+  /** The sentence that says it was done, worded from its result; empty until it is done. */
+  confirmation: string;
   records: AssistantRecord[];
 }
 
@@ -751,6 +753,7 @@ export type AssistantEvent =
     }
   | { type: "reply"; id: number | string; at: string }
   | { type: "title"; title: string }
+  | { type: "writing" }
   | { type: "text"; text: string }
   | { type: "step"; id: string; label: string; done_label: string; state: "running" | "done" | "refused" }
   | { type: "plan"; steps: { title: string; state: "pending" | "in_progress" | "completed" }[] }
