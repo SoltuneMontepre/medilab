@@ -54,14 +54,14 @@ An e-mail leaves through the first of:
 Brevo stays off until these steps are done. Every `BREVO_*` exists in Doppler's `infra` config, empty, so the `brevo` ExternalSecret stays healthy.
 
 1. **Account.** Create the team's Brevo account. Under SMTP & API, create an SMTP key and an API key.
-2. **Domain.** Under Senders, Domains & Dedicated IPs, add `notify.soltunemontepre.tech` and choose to authenticate it yourself. Brevo shows a `brevo-code` TXT record, a DKIM record (two `brevo1._domainkey` and `brevo2._domainkey` CNAMEs, or one TXT) and a `_dmarc` TXT record.
-3. **DNS.** Put those records in `mail_dns_records` in `infra/variables.tf`, with the DMARC record `v=DMARC1; p=none; rua=mailto:rua@dmarc.brevo.com`, and merge the change. `ci-infra`'s plan lists the new records and `cd-infra` creates them unproxied; see [Terraform](../infrastructure/terraform.md#cloudflare). Then press Authenticate in Brevo until the domain shows as authenticated.
-4. **Doppler.** In `infra`, fill:
-   - `BREVO_SMTP_HOST` with `smtp-relay.brevo.com`, `BREVO_SMTP_PORT` with `587`;
+2. **Doppler.** In `infra`, fill:
+   - `BREVO_SMTP_PORT` with `587`;
    - `BREVO_SMTP_USER` with the login shown next to the SMTP key, `BREVO_SMTP_PASSWORD` with the SMTP key;
    - `BREVO_WEBHOOK_TOKEN` with a new random token, such as `openssl rand -hex 32`;
    - `BREVO_ALLOWED_RECIPIENTS` with the team's addresses or domain;
-   - `BREVO_API_KEY` with the API key.
+   - `BREVO_API_KEY` with the API key. `dev` already references it.
+3. **Domain.** Run `cd-infra` from the Actions tab, or `task tf:apply`. Terraform adds `notify.soltunemontepre.tech` to Brevo, creates the records Brevo returns for it unproxied and asks Brevo to authenticate it; see [Terraform](../infrastructure/terraform.md#cloudflare). A run that ends because Brevo has not authenticated the domain yet is run again.
+4. **Switch on.** In `infra`, fill `BREVO_SMTP_HOST` with `smtp-relay.brevo.com`.
 5. **Cluster.** Refresh the Secret and restart Odoo, with the kubeconfig that `task ansible:kubeconfig` fetches:
 
    ```sh
