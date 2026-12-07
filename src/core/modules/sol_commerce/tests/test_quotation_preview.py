@@ -13,6 +13,7 @@ from odoo.addons.sol_commerce.constants.xml_ids import QUOTATION_REPORT
 from odoo.addons.sol_laboratory.constants.laboratory_bucket import PUBLIC_ADDRESS_VARIABLE
 from odoo.addons.sol_laboratory.constants.models import MODEL_LABORATORY_CONTENT
 from odoo.addons.sol_laboratory.services.laboratory_editor_page import CALLBACK_ORIGIN_VARIABLE
+from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 from odoo.addons.sol_laboratory.tests.editing_service import SECRET, use_editing_service
 
 STORED = SimpleNamespace(sha256="a" * 64, object_key="quotation-preview")
@@ -51,9 +52,9 @@ class TestQuotationPreview(HttpCase, OrderCase):
         response = self.preview()
 
         self.assertEqual(response.status_code, 200, response.text[:200])
-        config = json.loads(
-            html.fromstring(response.content).xpath("//*[@id='laboratory-editor']")[0].get("data-editor-config")
-        )
+        page = assert_instance(html.fromstring(response.content), html.HtmlElement)
+        editor = assert_instance(page.get_element_by_id("laboratory-editor"), html.HtmlElement)
+        config = json.loads(assert_instance(editor.get("data-editor-config"), str))
         self.assertEqual(config["documentType"], "pdf")
         self.assertEqual(config["editorConfig"]["mode"], "view")
         self.assertNotIn("callbackUrl", config["editorConfig"])

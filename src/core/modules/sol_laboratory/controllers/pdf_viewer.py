@@ -3,6 +3,7 @@ from werkzeug.exceptions import NotFound
 from odoo import http
 
 from odoo.addons.sol_laboratory.constants.models import MODEL_IR_ACTIONS_REPORT
+from odoo.addons.sol_laboratory.services.model_lookup import dynamic_model
 from odoo.addons.sol_laboratory.services.pdf_viewer_page import report_title, view_pdf, viewer_path
 from odoo.addons.sol_laboratory.services.request_env import request_env
 
@@ -24,7 +25,7 @@ class PdfViewer(http.Controller):
         model = report.model
         if not report or report.report_type != "qweb-pdf" or not model or model not in env:
             raise NotFound()
-        record = env[model].browse(res_id).exists()
+        record = dynamic_model(env, model).browse(res_id).exists()
         if not record:
             raise NotFound()
         record.check_access("read")
