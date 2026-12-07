@@ -73,6 +73,15 @@ export function reduce(conversation, event) {
       reply.phase = "written";
       break;
     case "step": {
+      // A step of a plan card's change ticks that change's line on the card, in whichever reply it is.
+      if (event.action) {
+        const line = findAction(conversation, event.action)?.actions?.[event.index];
+        if (line) {
+          line.state = event.state;
+          line.step = event.state === "running" ? event.label : event.done_label || event.label;
+        }
+        break;
+      }
       const known = findStep(reply, event.id);
       if (known) {
         known.state = event.state;

@@ -570,7 +570,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
 msgid "Making the change"
 msgstr ""
 
@@ -791,6 +791,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
 #: code:addons/sol_assistant/static/src/assistant/action/action.xml:0 code:addons/sol_assistant/static/src/assistant/reply/reply.xml:0
 msgid "Running"
 msgstr ""
@@ -7801,4 +7802,17 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/sample_receipt.py:0
 msgid "Samples to receive"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
+msgid "Not attempted"
+msgstr ""
+
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
+msgid "Making the changes"
 msgstr ""

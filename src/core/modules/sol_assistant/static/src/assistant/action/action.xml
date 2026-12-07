@@ -10,7 +10,27 @@
             <span class="o_assistant_action_label" t-out="action.label"/>
             <span t-attf-class="badge rounded-pill #{this.state.tone}" t-out="this.state.label"/>
         </div>
-        <a t-if="summary.document and !action.records?.length and !['schedule', 'files'].includes(summary.kind)" href="#" class="small text-truncate" t-on-click.prevent="() => this.openDocument()" t-out="summary.document.name"/>
+        <ol t-if="this.plan.length" class="o_assistant_plan_lines small" t-on-click="(event) => this.openChip(event)">
+            <li t-foreach="this.plan" t-as="line" t-key="line.key" t-attf-class="o_assistant_plan_line o_assistant_plan_line_#{line.state}">
+                <span t-if="line.state === 'proposed'" class="o_assistant_plan_number" t-out="line.number"/>
+                <i t-else="" t-attf-class="oi #{line.state === 'running' ? 'oi-spin' : ''}" t-att-data-icon="this.lineStates[line.state]?.icon"
+                   role="img" t-att-aria-label="this.lineStates[line.state]?.label" t-att-title="this.lineStates[line.state]?.label"/>
+                <div class="o_assistant_line_text">
+                    <span class="o_assistant_line_label" t-out="line.label or line.operation"/>
+                    <span t-if="line.document and !line.changes.length" class="text-muted" t-out="line.document.name"/>
+                    <span t-foreach="line.changes" t-as="item" t-key="item_index" class="o_assistant_line_change text-muted">
+                        <t t-out="item.field"/>:
+                        <t t-if="item.before"><span class="o_assistant_before" t-out="this.readable(item.before)"/> → </t>
+                        <span class="text-body" t-out="this.readable(item.after) or '—'"/>
+                    </span>
+                    <div t-if="line.records.length" class="o_assistant_chips">
+                        <RecordChip t-foreach="line.records" t-as="record" t-key="record.model + record.id" record="record"/>
+                    </div>
+                    <span t-if="line.state === 'failed' and line.message" class="text-danger" t-out="line.message"/>
+                </div>
+            </li>
+        </ol>
+        <a t-if="summary.document and !action.records?.length and !this.plan.length and !['schedule', 'files'].includes(summary.kind)" href="#" class="small text-truncate" t-on-click.prevent="() => this.openDocument()" t-out="summary.document.name"/>
         <dl t-if="summary.changes?.length" class="o_assistant_changes small" t-on-click="(event) => this.openChip(event)">
             <t t-foreach="summary.changes" t-as="item" t-key="item_index">
                 <dt class="text-muted fw-normal" t-out="item.field"/>
@@ -68,7 +88,7 @@
                 <FileChip t-foreach="this.files.documents" t-as="file" t-key="file.id" file="file"/>
             </div>
         </t>
-        <t t-set="listed" t-value="action.confirmation ? [] : this.listedRecords"/>
+        <t t-set="listed" t-value="action.confirmation or this.plan.length ? [] : this.listedRecords"/>
         <div t-if="listed.length" class="o_assistant_chips">
             <RecordChip t-foreach="listed" t-as="record" t-key="record.model + record.id" record="record"/>
         </div>
@@ -88,8 +108,7 @@
         </div>
         <div t-if="this.open and this.local.busy" class="o_assistant_action_foot small">
             <i class="oi oi-spin text-primary" data-icon="progress_activity" role="img" aria-label="Running"/>
-            <span t-if="action.running_label" class="o_assistant_shimmer" t-out="action.running_label"/>
-            <span t-else="" class="o_assistant_shimmer">Making the change</span>
+            <span class="o_assistant_shimmer" t-out="this.runningLabel"/>
         </div>
         <div t-elif="this.open" class="o_assistant_action_foot">
             <button type="button" class="btn btn-sm btn-primary" t-att-disabled="this.assistant.state.sending or !this.acknowledged" t-on-click="() => this.decide('do')">Do it</button>

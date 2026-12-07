@@ -715,6 +715,63 @@ $o-assistant-space-4: 16px;
         font-weight: $font-weight-semibold;
     }
 
+    // A plan card's changes in the order they run: each with its number until Do it, then its state, its label, what it
+    // changes and the records it made; a change not attempted is faded.
+    .o_assistant_plan_lines {
+        display: flex;
+        flex-direction: column;
+        gap: $o-assistant-space-2;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        --oi-font-size: 18px;
+    }
+
+    .o_assistant_plan_line {
+        display: flex;
+        align-items: flex-start;
+        gap: $o-assistant-space-2;
+
+        > .oi {
+            flex-shrink: 0;
+            color: $ml-text-muted;
+        }
+
+        .o_assistant_chips {
+            padding-top: $o-assistant-space-1;
+        }
+    }
+
+    .o_assistant_plan_number {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        border: 1px solid $ml-border-control;
+        border-radius: 50%;
+        color: $ml-text-muted;
+        font-size: 11px;
+        line-height: 1;
+    }
+
+    .o_assistant_plan_line_running > .oi {
+        color: $primary;
+    }
+
+    .o_assistant_plan_line_done > .oi {
+        color: $ml-success;
+    }
+
+    .o_assistant_plan_line_failed > .oi {
+        color: $ml-danger;
+    }
+
+    .o_assistant_plan_line_skipped {
+        opacity: 0.6;
+    }
+
     // A schedule's moves: the record, its machine and its state on one row, then its slot before and after.
     .o_assistant_move {
         display: flex;

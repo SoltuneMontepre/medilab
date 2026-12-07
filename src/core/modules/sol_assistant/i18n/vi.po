@@ -568,7 +568,7 @@ msgstr "Tự thay đổi công việc của bạn; hỏi trước khi thay đổ
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
 msgid "Making the change"
 msgstr "Đang thực hiện thay đổi"
 
@@ -789,6 +789,7 @@ msgstr "Vai Trò"
 
 #. module: sol_assistant
 #. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
 #: code:addons/sol_assistant/static/src/assistant/action/action.xml:0 code:addons/sol_assistant/static/src/assistant/reply/reply.xml:0
 msgid "Running"
 msgstr "Đang chạy"
@@ -7868,3 +7869,16 @@ msgstr "%(done)s trong %(all)s mẫu đã về đến đơn vị."
 #: code:addons/sol_assistant/operations/sample_receipt.py:0
 msgid "Samples to receive"
 msgstr "Số mẫu sẽ nhận"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
+msgid "Not attempted"
+msgstr "Chưa thực hiện"
+
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/action/action.js:0
+msgid "Making the changes"
+msgstr "Đang thực hiện các thay đổi"

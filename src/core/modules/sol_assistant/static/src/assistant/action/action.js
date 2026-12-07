@@ -17,7 +17,9 @@ const LISTED = 10;
 
 // A change the assistant proposes or made: what it changes, as fields, an order's lines or a schedule's moves, its
 // state, the warnings the person ticks before Do it, Do it and Wait while the person decides, a spinner while it is made,
-// then the records it created or changed as chips and when the person made it.
+// then the records it created or changed as chips and when the person made it. A plan card holds several changes made
+// in order with one Do it: each is a numbered line that shows whether it runs, was made, failed or was not attempted,
+// with the records it made or changed under it.
 export class AssistantAction extends Component {
   static template = "sol_assistant.AssistantAction";
   static components = { FileChip, MarkdownText, RecordChip };
@@ -39,6 +41,13 @@ export class AssistantAction extends Component {
       at_risk: { label: _t("At risk"), tone: "warning" },
       conflict: { label: _t("Conflict"), tone: "danger" },
     };
+    this.lineStates = {
+      ...this.lineStates,
+      running: { icon: "progress_activity", label: _t("Running") },
+      done: { icon: "check_circle", label: _t("Done") },
+      failed: { icon: "error", label: _t("Failed") },
+      skipped: { icon: "block", label: _t("Not attempted") },
+    };
     this.states = {
       proposed: { label: _t("To confirm"), tone: "text-bg-warning" },
       waiting: { label: _t("Waiting"), tone: "text-bg-secondary" },
@@ -55,6 +64,31 @@ export class AssistantAction extends Component {
 
   get state() {
     return this.states[this.action.state] || { label: this.action.state, tone: "text-bg-light" };
+  }
+
+  // The changes of a plan card in the order they run, each with its number and the records it made or changed; none
+  // for a card of one change.
+  get plan() {
+    return (this.action.actions || []).map((line, index) => ({
+      ...line,
+      key: index,
+      number: index + 1,
+      state: line.state || "proposed",
+      changes: line.summary?.changes || [],
+      document: line.summary?.document,
+      records: line.records || [],
+    }));
+  }
+
+  // What the card shows while it is made: the running change's label, else the card's own.
+  get runningLabel() {
+    const running = this.plan.find((line) => line.state === "running");
+    return (
+      running?.running_label ||
+      running?.step ||
+      this.action.running_label ||
+      (this.plan.length ? _t("Making the changes") : _t("Making the change"))
+    );
   }
 
   // Who made the change and when, for one the person made with Do it.
