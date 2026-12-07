@@ -11,6 +11,7 @@ from odoo.addons.sol_assistant.operations.planning import due_date_of
 from odoo.addons.sol_assistant.operations.sample_tests import local_utc
 from odoo.addons.sol_assistant.services.confirmations import spoken_time
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation, find_readable
+from odoo.addons.sol_assistant.services.parts.summaries import with_warnings
 from odoo.addons.sol_assistant.services.records import listed
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary
 from odoo.addons.sol_assistant.services.times import localized
@@ -165,14 +166,9 @@ def new_due_date(env, arguments):
 
 def due_date_summary(env, arguments):
     test, due, check = new_due_date(env, arguments)
-    if not check.feasible:
-        found = env._("The laboratory cannot meet it; the test is kept at risk.")
-    elif check.moves:
-        # sudo: as above, the bookings that would move are named as the dialog names them.
-        found = test.sudo()._due_date_check_text(check)
-    else:
-        found = env._("A free slot ends by this date.")
-    return fields_summary(
+    # sudo: as above, why the date cannot be met and the bookings that would move are worded as the dialog words them.
+    found = test.sudo()._due_date_check_text(check) or env._("A free slot ends by this date.")
+    summary = fields_summary(
         test,
         [
             change(
@@ -182,6 +178,8 @@ def due_date_summary(env, arguments):
             change(env._("Check"), "", found),
         ],
     )
+    text = env._("The laboratory cannot meet this date; the test is kept at risk and nothing is reserved for it.")
+    return with_warnings(summary, [] if check.feasible else [{"text": text, "acknowledge": True}])
 
 
 def due_date_changed(env, arguments, data):
@@ -384,6 +382,7 @@ def record_overtime(env, arguments):
 def overtime_change(env, arguments):
     """The OverTime and the values the change writes on it."""
     overtime = find_readable(env, MODEL_OVERTIME, arguments["overtime_id"])
+    overtime.check_access("write")
     start, end = overtime_interval(env, arguments, overtime)
     values = {"starts_at": start, "ends_at": end}
     if "reason" in arguments:

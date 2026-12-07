@@ -13,6 +13,7 @@ from odoo.addons.sol_assistant.operations.planning import DEPARTMENT_ARGUMENT, p
 from odoo.addons.sol_assistant.operations.sample_tests import local_utc, me
 from odoo.addons.sol_assistant.services.confirmations import spoken_time
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation, find_readable
+from odoo.addons.sol_assistant.services.parts.summaries import schedule, with_warnings
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary, selection_label
 from odoo.addons.sol_assistant.services.times import localized
 from odoo.addons.sol_laboratory.constants.models import (
@@ -34,8 +35,8 @@ from odoo.addons.sol_laboratory.models.testing.machine_booking_book_preview impo
 )
 
 CATEGORY = "planning"
-# A summary the panel draws as a schedule: its moves, each with its slot before and after and its consequence.
-SUMMARY_SCHEDULE = "schedule"
+# How the schedule diff names a move's consequence, as a schedule summary names it.
+MOVE_STATES = {"safe": "safe", "risk": "at_risk", "conflict": "conflict"}
 # A summary the panel draws as a list of records, each with its change.
 SUMMARY_LIST = "list"
 DECISION_APPROVE = "approve"
@@ -55,6 +56,18 @@ def planned_booking(env, arguments):
 
 def the_booking(env, arguments, data):
     return [env[MODEL_MACHINE_BOOKING].browse(data["id"])]
+
+
+def schedule_card(env, record, changes, moves, counts, warnings=()):
+    """A schedule summary of the record with the values the card lists above its moves, at most LIST_LIMIT moves and
+    the count of all."""
+    listed = fields_summary(record, changes)
+    card = schedule(listed["document"], moves[:LIST_LIMIT], counts)
+    return localized(env, with_warnings({**card, "changes": listed["changes"], "moves_count": len(moves)}, warnings))
+
+
+def slot(start, end):
+    return {"start": utc_time(start), "end": utc_time(end)}
 
 
 def tester_slot(env, arguments):
@@ -223,6 +236,13 @@ def proposed_slot(env, arguments):
         raise OperationRefused(
             env._("%s has no proposed slot with a tester to approve; book it for a tester.", booking.display_name)
         )
+    if not booking._proposed_slot_is_available():
+        raise OperationRefused(
+            env._(
+                "The slot of %s was taken meanwhile; read the planning queue again for its new slot.",
+                booking.display_name,
+            )
+        )
     return booking
 
 
@@ -274,25 +294,28 @@ def waiting_move(env, arguments):
     booking._check_decides_move()
     if arguments["decision"] == DECISION_REFUSE and not (arguments.get("reason") or "").strip():
         raise OperationRefused(env._("Ask the person why the move is refused; the tester is told the reason."))
+    if arguments["decision"] == DECISION_APPROVE:
+        # Refuses a requested slot where the tester, the machine or a room is taken, as approving would.
+        booking._check_move_slot(booking.requested_start, booking.requested_machine_id)
     return booking
 
 
 def move_summary(env, arguments):
     booking = waiting_move(env, arguments)
     approves = arguments["decision"] == DECISION_APPROVE
-    return fields_summary(
+    summary = fields_summary(
         booking,
         [
             change(env._("Move request"), "", env._("Approve") if approves else env._("Refuse")),
             change(env._("Start"), spoken_time(env, booking.starts_at), spoken_time(env, booking.requested_start)),
             change(env._("Machine"), booking.machine_id.display_name, booking.requested_machine_id.display_name),
             change(env._("Tester's reason"), "", booking.move_reason),
-            approves
-            and booking.move_ends_late
-            and change(env._("Internal due date"), "", env._("The requested slot ends after it; the test is at risk.")),
             not approves and change(env._("Reason to refuse"), "", arguments["reason"]),
         ],
     )
+    late = approves and booking.move_ends_late
+    text = env._("The requested slot ends after the internal due date; the test will be at risk.")
+    return with_warnings(summary, [{"text": text, "acknowledge": True}] if late else [])
 
 
 def move_decided(env, arguments, data):
@@ -342,6 +365,7 @@ def decide_move(env, arguments):
 
 def pinned_proposal(env, arguments):
     booking = planned_booking(env, arguments)
+    booking._check_adjustable()
     if booking.status != "proposed" or not booking.is_pinned:
         raise OperationRefused(env._("%s is not a pinned proposed booking.", booking.display_name))
     return booking
@@ -427,20 +451,16 @@ def push_summary(env, arguments):
     booking, dialog, _values, plan = push_back(env, arguments)
     moves = [
         {
-            "booking_id": moved.id,
-            "name": moved.display_name,
-            "from_machine": moved.machine_id.display_name or "",
-            "to_machine": dialog.machine_id.display_name,
-            "old_start": utc_time(moved.starts_at),
-            "old_end": utc_time(moved.ends_at),
-            "new_start": utc_time(start),
-            "new_end": utc_time(end),
-            "due": utc_time(moved.sample_test_id.due_date),
-            "consequence": "safe",
+            "record": {"model": MODEL_MACHINE_BOOKING, "id": moved.id, "name": moved.display_name},
+            "machine": dialog.machine_id.display_name,
+            "from": slot(moved.starts_at, moved.ends_at),
+            "to": slot(start, end),
+            "state": "safe",
         }
         for moved, start, end in plan.moves
     ]
-    summary = fields_summary(
+    return schedule_card(
+        env,
         booking,
         [
             change(env._("Machine"), "", dialog.machine_id.display_name),
@@ -448,11 +468,8 @@ def push_summary(env, arguments):
             change(env._("Push back"), "", env._("%s minutes", dialog.shift_minutes)),
             change(env._("Bookings that move"), "", str(len(moves))),
         ],
-    )
-    counts = {"shifted": len(moves), "held_back": 0, "conflicts": 0, "at_risk": 0}
-    return localized(
-        env,
-        {**summary, "kind": SUMMARY_SCHEDULE, "counts": counts, "moves": moves[:LIST_LIMIT], "moves_count": len(moves)},
+        moves,
+        {"shifted": len(moves), "held_back": 0, "conflicts": 0, "at_risk": 0},
     )
 
 
@@ -516,7 +533,32 @@ def revision_summary(env, arguments):
     revision = revision_to_decide(env, arguments)
     shown = read_revision(env, {"revision_id": revision.id})
     approves = arguments["decision"] == DECISION_APPROVE
-    summary = fields_summary(
+    counts = shown["counts"]
+    moves = [
+        {
+            "record": {
+                "model": MODEL_MACHINE_BOOKING,
+                "id": row["booking_id"],
+                "name": f"{row['code']}: {row['parameter']}",
+            },
+            "machine": row["to_machine"] or row["from_machine"],
+            "from": {"start": row["old_start"], "end": row["old_end"]},
+            "to": {"start": row["new_start"], "end": row["new_end"]},
+            "state": MOVE_STATES[row["consequence"]],
+        }
+        for row in shown["moves"]["rows"]
+    ]
+    warnings = [
+        counts["held_back"]
+        and env._(
+            "%s moves are held back until the customer agrees to a later date; their bookings keep their slots.",
+            counts["held_back"],
+        ),
+        counts["conflicts"]
+        and env._("%s moves would move a pinned booking, which no revision moves.", counts["conflicts"]),
+    ]
+    card = schedule_card(
+        env,
         revision,
         [
             change(
@@ -527,17 +569,12 @@ def revision_summary(env, arguments):
             change(env._("For"), "", shown["kind_label"]),
             change(env._("Reason"), "", shown["reason"]),
             change(env._("Moves"), "", str(shown["moves"]["count"])),
-            shown["counts"]["held_back"] and change(env._("Held back"), "", str(shown["counts"]["held_back"])),
-            shown["counts"]["conflicts"] and change(env._("Conflicts"), "", str(shown["counts"]["conflicts"])),
         ],
+        moves,
+        counts,
+        warnings,
     )
-    return {
-        **summary,
-        "kind": SUMMARY_SCHEDULE,
-        "counts": shown["counts"],
-        "moves": shown["moves"]["rows"],
-        "moves_count": shown["moves"]["count"],
-    }
+    return {**card, "moves_count": shown["moves"]["count"]}
 
 
 def revision_decided(env, arguments, data):
