@@ -11,6 +11,23 @@
                 </p>
                 <group>
                     <field name="task_id" invisible="1" />
+                    <field name="receiving_sample_ids" readonly="1">
+                        <list create="0" edit="0" delete="0">
+                            <field name="code" />
+                            <field name="status" widget="badge" />
+                            <field name="received_count" />
+                            <field name="packaging_type_id" />
+                            <field name="physical_state" />
+                            <field name="condition" />
+                        </list>
+                    </field>
+                    <field name="uncollected_sample_ids" readonly="1">
+                        <list create="0" edit="0" delete="0">
+                            <field name="code" />
+                            <field name="sample_type_id" />
+                            <field name="status" widget="badge" />
+                        </list>
+                    </field>
                     <field name="storage_location" placeholder="Fridge 2, shelf B" />
                 </group>
                 <footer>
