@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="sol_laboratory.TaskHierarchyField">
+        <div class="o_ml_tw_task_cell" t-att-class="{ o_ml_tw_task_done: this.isFinished }">
+            <div class="o_ml_tw_task_line1">
+                <span t-if="this.taskCode" class="o_ml_tw_task_id" t-out="this.taskCode"/>
+                <span class="o_ml_tw_task_title" t-out="this.title"/>
+            </div>
+            <div t-if="this.contextMeta" class="o_ml_tw_task_line2">
+                <i class="oi o_ml_tw_meta_icon" data-icon="schedule" aria-hidden="true"/>
+                <span class="o_ml_tw_meta_inline text-truncate" t-out="this.contextMeta"/>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="sol_laboratory.TaskCategoryField">
+        <div t-if="this.label" class="o_ml_tw_cat_cell">
+            <span class="o_ml_tw_category_tag o_field_badge text-truncate"
+                  t-att-data-tooltip="this.label"
+                  t-out="this.label"/>
+        </div>
+    </t>
+
+    <t t-name="sol_laboratory.TaskDocumentBadgeField">
+        <div t-if="this.code" class="o_ml_tw_ref_wrap">
+            <button type="button" class="o_ml_tw_ref_chip"
+                    t-att-data-tooltip="this.tooltipText"
+                    t-att-aria-label="this.tooltipText"
+                    t-on-click.stop="() => this.onOpenDocument()">
+                <i class="oi o_ml_tw_ref_icon" t-att-data-icon="this.icon" aria-hidden="true"/>
+                <span class="o_ml_tw_ref_code text-truncate" t-out="this.code"/>
+                <i class="oi o_ml_tw_ref_arrow" data-icon="north_east" aria-hidden="true"/>
+            </button>
+        </div>
+    </t>
+
+    <t t-name="sol_laboratory.TaskAssigneeField">
+        <div t-if="this.personName" class="o_ml_tw_person_inline" t-att-data-tooltip="this.personName">
+            <div class="o_ml_tw_avatar o_ml_tw_avatar_xs" t-att-class="this.avatarToneClass" t-out="this.initials"/>
+            <span class="o_ml_tw_person_name text-truncate" t-out="this.personName"/>
+        </div>
+        <div t-else="" class="o_ml_tw_unassigned_pill">
+            <i class="oi" data-icon="person" aria-hidden="true"/>
+            <span>Unassigned</span>
+        </div>
+    </t>
+
+    <t t-name="sol_laboratory.TaskStatusField">
+        <div class="o_ml_tw_status_pill o_field_badge" t-att-class="'o_ml_tw_st_' + this.meta.tone">
+            <i class="oi" t-att-data-icon="this.meta.icon" aria-hidden="true"/>
+            <span t-out="this.statusLabel"/>
+        </div>
+    </t>
+
+    <t t-name="sol_laboratory.TaskDeadlineField">
+        <div t-if="this.info"
+             class="o_ml_tw_dl_chip"
+             t-att-class="'o_ml_tw_dl_' + this.info.tone"
+             t-att-data-tooltip="this.info.full">
+            <i t-if="this.info.icon" class="oi" t-att-data-icon="this.info.icon" aria-hidden="true"/>
+            <span t-out="this.info.label"/>
+        </div>
+    </t>
+
+    <t t-name="sol_laboratory.TaskCompletedField">
+        <div t-if="this.formatted" class="o_ml_tw_completed_chip" t-att-data-tooltip="this.fullTooltip">
+            <i class="oi" data-icon="check_circle" aria-hidden="true"/>
+            <span t-out="this.formatted"/>
+        </div>
+    </t>
+
+</templates>

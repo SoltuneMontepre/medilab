@@ -2407,7 +2407,6 @@ msgstr "Thời Gian Lấy Mẫu"
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_account_payment__method
-#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Collection method"
 msgstr "Hình Thức Thu"
 
@@ -9900,11 +9899,6 @@ msgstr "Chờ kinh doanh"
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__report_delivery_stage__pickup
 msgid "Waiting for pickup"
 msgstr "Chờ khách nhận"
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
-msgid "Your payment has been submitted and is awaiting verification."
-msgstr "Khoản thanh toán của bạn đã được gửi và đang chờ xác minh."
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.customer_account

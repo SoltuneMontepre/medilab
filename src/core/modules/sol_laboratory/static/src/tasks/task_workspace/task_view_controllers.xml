@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="sol_laboratory.TaskViewDrawerHost">
+        <t t-if="this.drawer.taskId">
+            <t t-set="nav" t-value="this.getDrawerNav()"/>
+            <TaskDrawer
+                taskId="this.drawer.taskId"
+                refreshToken="this.drawer.token"
+                hasPrev="nav.hasPrev"
+                hasNext="nav.hasNext"
+                onClose.bind="this.closeDrawer"
+                onNavigate.bind="this.navigateDrawer"
+                onOpenDocument.bind="this.onDrawerOpenDocument"
+                onOpenAnyRecord.bind="this.onDrawerOpenAnyRecord"
+                onOpenFullTask.bind="this.onDrawerOpenFullTask"
+                onTaskAction.bind="this.onDrawerTaskAction"
+                onMutate.bind="this.onDrawerMutate"
+            />
+        </t>
+    </t>
+
+    <t t-name="sol_laboratory.TaskListView" t-inherit="web.ListView" t-inherit-mode="primary">
+        <xpath expr="//div[1]" position="attributes">
+            <attribute name="t-att-class">this.className + ' o_ml_task_view' + (this.drawer.taskId ? ' o_ml_tw_has_drawer' : '')</attribute>
+        </xpath>
+        <xpath expr="//Layout" position="after">
+            <t t-call="sol_laboratory.TaskViewDrawerHost"/>
+        </xpath>
+    </t>
+
+    <t t-name="sol_laboratory.TaskKanbanView" t-inherit="web.KanbanView" t-inherit-mode="primary">
+        <xpath expr="//div[1]" position="attributes">
+            <attribute name="t-att-class">this.className + ' o_ml_task_view o_ml_task_kanban_view' + (this.hasSelectedRecords ? ' o_kanban_selection_active' : ' o_kanban_selection_available') + (this.drawer.taskId ? ' o_ml_tw_has_drawer' : '')</attribute>
+        </xpath>
+        <xpath expr="//Layout" position="after">
+            <t t-call="sol_laboratory.TaskViewDrawerHost"/>
+        </xpath>
+    </t>
+
+    <t t-name="sol_laboratory.TaskCalendarView" t-inherit="web.CalendarController" t-inherit-mode="primary">
+        <xpath expr="//div[1]" position="attributes">
+            <attribute name="t-att-class">this.className + ' o_ml_task_view' + (this.drawer.taskId ? ' o_ml_tw_has_drawer' : '')</attribute>
+        </xpath>
+        <xpath expr="//Layout" position="after">
+            <t t-call="sol_laboratory.TaskViewDrawerHost"/>
+        </xpath>
+    </t>
+
+    <t t-name="sol_laboratory.TaskTimelineView" t-inherit="sol_laboratory.TimelineView" t-inherit-mode="primary">
+        <xpath expr="//div[1]" position="attributes">
+            <attribute name="t-att-class">(this.props.className || '') + ' o_ml_task_view' + (this.drawer.taskId ? ' o_ml_tw_has_drawer' : '')</attribute>
+        </xpath>
+        <xpath expr="//Layout" position="after">
+            <t t-call="sol_laboratory.TaskViewDrawerHost"/>
+        </xpath>
+    </t>
+
+</templates>

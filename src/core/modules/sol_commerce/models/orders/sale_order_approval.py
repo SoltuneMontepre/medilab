@@ -76,7 +76,7 @@ class SaleOrderApproval(models.Model, SaleOrderApprovalBase):
         for order in self:
             value = order._quotation_approval_value()
             order.quotation_approval = value
-            waiting = value in (APPROVAL_NEEDED, STATE_REQUESTED, STATE_REJECTED)
+            waiting = value in (APPROVAL_NEEDED, STATE_REQUESTED)
             order.approval_waiting_for = order._approval_signing_level().role_id.name if waiting else False
 
     def _quotation_approval_value(self):

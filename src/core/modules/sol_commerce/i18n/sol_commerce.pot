@@ -2293,7 +2293,6 @@ msgstr ""
 
 #. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_account_payment__method
-#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
 msgid "Collection method"
 msgstr ""
 
@@ -9499,11 +9498,6 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__sale_order__report_delivery_stage__pickup
 msgid "Waiting for pickup"
-msgstr ""
-
-#. module: sol_commerce
-#: model_terms:ir.ui.view,arch_db:sol_commerce.payment_request_summary
-msgid "Your payment has been submitted and is awaiting verification."
 msgstr ""
 
 #. module: sol_commerce

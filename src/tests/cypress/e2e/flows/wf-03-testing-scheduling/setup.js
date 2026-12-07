@@ -1,6 +1,7 @@
 import { callAs, refAs, task } from "../../../support/odoo";
 import { receiveAs, receiveInDepartments } from "../../../support/reception";
 import { helper } from "../../../support/steps";
+import { orderAt } from "../wf-01-order-to-test-request/setup";
 
 const RECEPTION = "demo.sample_delivery_staff";
 export const HEAD = "demo.head_of_department";
@@ -22,6 +23,30 @@ export const WATERS = {
   bottled: { sampleType: "sol_demo.demo_sample_type_bottled_water", name: "Nước đóng chai" },
   domestic: { sampleType: "sol_demo.demo_sample_type_domestic_water", name: "Nước sinh hoạt" },
 };
+
+// A fresh confirmed order's received sample and its queued testing tasks.
+export const receivedOrderSample = helper("receivedOrderSample", function receivedOrderSample(parameters, water = WATERS.bottled) {
+  return orderAt("confirmed", { sampleType: water.sampleType, lines: parameters.map((parameter) => [parameter, 1]) })
+    .then((order) => callAs("demo.sales", "sale.order", "read", [[order.id], ["test_request_id"]]))
+    .then(([order]) => callAs(ADMINISTRATOR, "medilab.sample", "search_read", [[["request_id", "=", order.test_request_id[0]]]], {
+      fields: ["code", "test_ids"],
+    }))
+    .then(([sample]) => callAs(ADMINISTRATOR, "medilab.sample.test", "read", [sample.test_ids, ["parameter_id"]])
+      .then((tests) => {
+        sample.tests = tests.map((test) => ({ model: "medilab.sample.test", id: test.id, parameterId: test.parameter_id[0] }));
+        ownTests(sample.test_ids);
+        return receiveAs(RECEPTION, [sample.id]);
+      })
+      .then(() => receiveInDepartments(sample))
+      .then(() => testingTasks(sample))
+      .then((tasks) => {
+        sample.tests.forEach((test) => {
+          const task = tasks.find((read) => read.document_id === test.id);
+          test.task = { model: "medilab.task", id: task.id, name: task.name };
+        });
+        return sample;
+      }));
+});
 
 export const PEOPLE = {
   tester: "sol_demo.demo_person_tester",

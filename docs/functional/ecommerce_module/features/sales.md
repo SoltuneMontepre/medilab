@@ -83,6 +83,7 @@ Acceptance criteria:
 - A salesperson with Read orders opens another salesperson's order read-only, and cannot change it, send its quotation, cancel it or change its samples.
 - After the quotation with an advance is sent, the Order Lines tab shows no down payment line, and the Payment tab lists the advance payment request with its amount and the verified payments; it lists no invoice until a payment is verified.
 - A quotation waiting for threshold approval shows that the Head of Sales must approve it.
+- An order Sales creates has no **Customer sees** status until its first quotation is sent.
 - A permanent bounce of a mandatory email gives the order's salesperson, or the Sales queue when the notice is about no order, a task to contact the customer.
 - Correcting a bounced address sends a confirmation link to it; no email goes to it before the customer opens the link.
 - Merging two profiles keeps every order and document on the remaining profile.
@@ -140,6 +141,7 @@ Acceptance criteria:
 - A quotation carries each parameter's sample type and selected or resolved default way, including a separate selection for every parameter of a package, and shows expected sampling needs before sending. A sent quotation keeps those needs; editing a sampling requirement afterwards does not change them.
 - Changing catalog defaults, package prices or package membership does not rewrite a sent quotation or an accepted order; sample tests use the retained selections.
 - Send is blocked above the Head of Sales's thresholds until they approve; below them Sales can send alone. The Head of Sales sends a quotation they prepared without approval.
+- A declined approval shows **Declined**. Sales can adjust the quotation and request approval again.
 - Sending a quotation without an advance to a customer not allowed to order on credit is refused, also for the Head of Sales.
 - Before sending, Sales gives a percentage discount on a line, on every line or on the whole quotation as one discount line; no fixed-amount discount is offered, and after sending a discount changes only through a revision.
 - The customer's quotation shows each line's discount and the whole-quotation discount line.
@@ -161,7 +163,7 @@ Acceptance criteria:
 - A priority request that moves other work, or affects other customers, cannot be accepted before the Head of Laboratory approves it; once approved, Sales accepts or declines it, and the order records the review and who approved it.
 - A priority request that cannot be met shows the earliest feasible date and cannot be accepted; Sales may ask the Head of Laboratory before declining or offering that date.
 - Accepting a request whose answer changed since it was checked or approved is refused and shows the new answer.
-- A quotation with an undecided priority request shows no Send quotation button, and sending it is refused until Sales accepts or declines the request.
+- A quotation with an undecided priority request shows no Send quotation button, and sending it is refused until Sales accepts or declines the request. While the Head of Laboratory reviews the request, the priority card explains that the quotation waits for Sales's decision.
 - Declining priority after the Head of Laboratory approved it removes the surcharge and moves no booking.
 - Sales never sees the machines, testers, parameters or times a priority request moves, on the order or through the API.
 - The tests of a priority order's test request are urgent when they are created.

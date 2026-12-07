@@ -5,6 +5,7 @@ from . import (
     calendar_event_mobile,
     calendar_event_unavailability,
     collection_failure,
+    res_users_task_activities,
     task,
     task_approvals,
     task_assignment_notice,
@@ -25,4 +26,5 @@ from . import (
     task_testing_log,
     task_testing_once,
     task_type,
+    task_workspace,
 )
