@@ -55,7 +55,8 @@ class SampleTestPriority(models.Model, SampleTestPriorityBase):
         priority = fields.Selection(
             [("urgent", "Urgent"), ("due_soon", "Due Soon"), ("normal", "Normal")], compute="_compute_priority"
         )
-        # True when the current user is the test's tester or heads the department testing it, while it is open.
+        # True when the current user is the Lab Head, the test's tester or heads the department testing it, while it is
+        # open.
         can_mark_urgent = fields.Boolean(compute="_compute_can_mark_urgent")
 
     def write(self, vals):
@@ -129,15 +130,18 @@ class SampleTestPriority(models.Model, SampleTestPriorityBase):
             test.can_mark_urgent = bool(person) and test.status in OPEN_STATUSES and test._marks_urgent(person)
 
     def _marks_urgent(self, person):
-        """True when the person is the assignee of the test's testing task or heads the department testing it."""
+        """True when the person is the Lab Head, the assignee of the test's testing task or heads the department testing
+        it."""
         self.ensure_one()
         test = self.sudo()
         return (
-            person == test._testing_task().assignee_id or self.env.user in test._testing_department().manager_id.user_id
+            self.env[MODEL_MACHINE_BOOKING]._is_lab_head()
+            or person == test._testing_task().assignee_id
+            or self.env.user in test._testing_department().manager_id.user_id
         )
 
     def _mark_urgent(self, reason):
-        """The tester or head of department marks the test urgent, with a reason."""
+        """The Lab Head, the tester or the head of department marks the test urgent, with a reason."""
         self.ensure_one()
         self._check_can_mark_urgent()
         if not (reason or "").strip():
@@ -154,8 +158,8 @@ class SampleTestPriority(models.Model, SampleTestPriorityBase):
             if not test.can_mark_urgent:
                 raise UserError(
                     self.env._(
-                        "Only the tester of %s or the head of the department testing it marks it urgent, while it is "
-                        "open.",
+                        "Only the Lab Head, the tester of %s or the head of the department testing it marks it "
+                        "urgent, while it is open.",
                         test.display_name,
                     )
                 )
