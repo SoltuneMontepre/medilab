@@ -27,7 +27,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERSON,
 )
 from odoo.addons.sol_laboratory.services.model_lookup import dynamic_model, record_as, reference_as
-from odoo.addons.sol_laboratory.services.record_id import persisted_ids
+from odoo.addons.sol_laboratory.services.record_id import persisted_id, persisted_ids
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 
 REPORTS = ("revenue", "outstanding", "cash_flow", "collection", "pending_payment")
@@ -274,7 +274,9 @@ class TestFinanceReports(InvoicingCase, PricingCase):
             "sol_laboratory.group_permission_cash_flow_report_read_all",
         ]
         accountant = self.env[MODEL_PERSON].create({"name": "Pham Thi Ke Toan", "login": "accountant.menus"}).user_id
-        accountant.sudo().write({"group_ids": [Command.link(self.env.ref(xml_id).id) for xml_id in accountant_groups]})
+        accountant.sudo().write(
+            {"group_ids": [Command.link(persisted_id(self.env.ref(xml_id))) for xml_id in accountant_groups]}
+        )
         visible = self.env[MODEL_IR_UI_MENU].with_user(accountant)._visible_menu_ids()
 
         self.assertIn(self.env.ref("sol_commerce.menu_accounting_root").id, visible)

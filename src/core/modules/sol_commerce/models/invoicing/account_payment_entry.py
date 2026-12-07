@@ -33,16 +33,19 @@ class AccountPaymentEntry(models.Model, AccountPaymentBase):
         self.partner_id = invoices.partner_id[:1]
         self.currency_id = invoices.currency_id[:1]
         self.amount = sum(invoices.mapped("amount_residual"))
-        self.memo = ", ".join(invoices.mapped("name"))
+        self.memo = ", ".join(name for name in invoices.mapped("name") if name)
 
     @api.depends("method")
     def _compute_journal_id(self):
         """A draft cash or transfer payment goes to the company's journal of that kind. PayOS keeps its own journal."""
         super()._compute_journal_id()
         for payment in self.filtered(lambda p: p.state == "draft" and p.method in ("cash", "bank_transfer")):
+            journal_type = JOURNAL_TYPE.get(payment.method or "")
+            if not journal_type:
+                continue
             company = payment.company_id or self.env.company
             journal = self.env["account.journal"].search(
-                [("type", "=", JOURNAL_TYPE[payment.method]), ("company_id", "=", company.id)], limit=1
+                [("type", "=", journal_type), ("company_id", "=", company.id)], limit=1
             )
             if journal:
                 payment.journal_id = journal

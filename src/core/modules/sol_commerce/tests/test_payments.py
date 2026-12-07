@@ -356,6 +356,60 @@ class TestPayments(InvoicingCase):
             1,
         )
 
+    def test_payment_entry_onchange_fills_customer_amount_memo_and_journal(self):
+        payment = self.env["account.payment"].new({"invoice_ids": [Command.set(self.invoice.ids)], "method": "cash"})
+        payment._onchange_invoice_ids()
+
+        self.assertEqual(payment.partner_id, self.invoice.partner_id)
+        self.assertEqual(payment.amount, self.invoice.amount_residual)
+        self.assertEqual(payment.memo, self.invoice.name)
+        self.assertEqual(payment.journal_id.type, "cash")
+
+        empty = self.env["account.payment"].new({"method": "bank_transfer"})
+        empty._onchange_invoice_ids()
+        empty._onchange_payment_request_id()
+        self.assertEqual(empty.journal_id.type, "bank")
+
+        request = self.env["medilab.payment.request"].search([], limit=1)
+        if not request:
+            quotation = self.env["medilab.quotation"].create(
+                {"order_id": self.order.id, "total_amount": 5_000_000}
+            )
+            request = self.env["medilab.payment.request"].create(
+                {"quotation_id": quotation.id, "kind": "advance", "amount": 2_000_000}
+            )
+        self.assertEqual(request.display_name, request.quotation_id.display_name)
+        self.assertIn(request, self.env["medilab.payment.request"].search([("display_name", "=", request.display_name)]))
+        req_payment = self.env["account.payment"].new({"payment_request_id": request.id})
+        req_payment._onchange_payment_request_id()
+        self.assertEqual(req_payment.partner_id, request.partner_id)
+        self.assertEqual(req_payment.memo, request.quotation_id.code)
+
+    def test_payment_reject_wizard_rejects_the_draft_payment(self):
+        payment = self.pay(1_000_000)
+        wizard = self.env["medilab.payment.reject"].create({"payment_id": payment.id, "reason": "Duplicate entry"})
+
+        result = wizard.action_reject()
+
+        self.assertEqual(result["type"], "ir.actions.act_window_close")
+        self.assertEqual(payment.state, "canceled")
+        self.assertEqual(payment.rejection_reason, "Duplicate entry")
+
+    def test_reconciliation_day_actions_and_difference_accept_guards(self):
+        day = self.env["medilab.reconciliation.day"].create({"day": "2020-06-02"})
+        open_action = day.with_context(reconciliation_state="matched").action_open_transactions()
+        self.assertEqual(open_action["res_model"], "payment.transaction")
+        accept_action = day.action_accept_differences()
+        self.assertEqual(accept_action["res_model"], "medilab.reconciliation.difference.accept")
+
+        wizard = self.env["medilab.reconciliation.difference.accept"].create({"day_id": day.id, "note": "Rounding"})
+        with self.assertRaises(UserError):
+            wizard.action_accept()
+
+        day.action_lock()
+        with self.assertRaises(UserError):
+            wizard.action_accept()
+
 
 @tagged("post_install", "-at_install")
 class TestPaymentPortal(AuditLookup, InvoicingCase, HttpCase):
