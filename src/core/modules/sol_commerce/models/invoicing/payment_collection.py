@@ -104,14 +104,15 @@ class PaymentCollection(models.TransientModel, PaymentCollectionBase):
     def _compute_qr_info(self):
         for wizard in self:
             order = wizard.order_id
-            payos_available = bool(order and order._payment_request_payos_available())
             request = order.payment_request_id if order else False
             checkout_url = self._open_payos_checkout_url(request)
-            wizard.payos_available = payos_available
+            payos_available = bool(order and order._payment_request_payos_available())
+            bank = order.company_id.sudo().partner_id.bank_ids[:1] if order else False
+            wizard.payos_available = payos_available and not bank
             wizard.payos_checkout_url = checkout_url
-            wizard.qr_html = wizard._qr_html(order, request, checkout_url, payos_available)
+            wizard.qr_html = wizard._qr_html(order, request, checkout_url, payos_available, bank)
 
-    def _qr_html(self, order, request, checkout_url, payos_available):
+    def _qr_html(self, order, request, checkout_url, payos_available, bank):
         """The QR of a bank transfer: the open PayOS link's, else the company bank account's. Without either, nothing
         while PayOS can still generate one, else a notice that neither is configured."""
         _ = self.env._
@@ -121,7 +122,7 @@ class PaymentCollection(models.TransientModel, PaymentCollectionBase):
         if checkout_url:
             return self._payos_qr_html(order, amount, checkout_url)
         memo = self.reference or (request.quotation_id.code if request and request.quotation_id else order.name)
-        if bank_qr := self._bank_qr_html(order, amount, memo):
+        if bank_qr := self._bank_qr_html(order, amount, memo, bank):
             return bank_qr
         if payos_available:
             return False
@@ -170,10 +171,9 @@ class PaymentCollection(models.TransientModel, PaymentCollectionBase):
             _("Print QR"),
         )
 
-    def _bank_qr_html(self, order, amount, memo):
+    def _bank_qr_html(self, order, amount, memo, bank):
         """The company bank account's transfer QR and details, or False when the company has no bank account."""
         _ = self.env._
-        bank = order.company_id.sudo().partner_id.bank_ids[:1]
         if bank:
             qr_b64 = bank.build_qr_code_base64(
                 amount, memo, False, order.currency_id, order.partner_id, silent_errors=True
@@ -185,10 +185,7 @@ class PaymentCollection(models.TransientModel, PaymentCollectionBase):
                 else f"data:image/png;base64,{qr_b64_text}"
             )
             qr_img = (
-                Markup(
-                    '<img src="%s" alt="Bank QR" class="img-fluid mb-2" style="max-width: 180px;" />'
-                )
-                % qr_src
+                Markup('<img src="%s" alt="Bank QR" class="img-fluid mb-2" style="max-width: 180px;" />') % qr_src
                 if qr_b64_text
                 else Markup("")
             )

@@ -53,6 +53,7 @@ export function orderCollectionTask() {
           [
             ["document_model", "=", "medilab.test.request"],
             ["document_id", "=", id],
+            ["type_id.code", "=", "sample_collection"],
             ["status", "=", "open"],
           ],
         ],

@@ -302,7 +302,7 @@ The Lab Head inherits the use cases of the Head of Department, so its stories of
 | Move or Cancel Booking | Plan Testing Work | US-T03, US-T31 |  |
 | Mark Test Urgent | Plan Testing Work | US-T19 |  |
 | Check Machine Warnings | Plan Testing Work | US-T21 |  |
-| Record Results |  |  | [Tester §2](../../functional/laboratory_module/features/tester.md#2-results-us-t05-to-us-t09-us-t17-us-t18-us-t22) |
+| Record Results |  |  | [Tester §2](../../functional/laboratory_module/features/tester.md#2-results-us-t05-to-us-t09-us-t17-us-t18-us-t22-us-t36) |
 | Enter Result | Record Results | US-T05 |  |
 | Assess Regulation Limits | Record Results | US-T06 |  |
 | Send and Sign Result | Record Results | US-T07 |  |

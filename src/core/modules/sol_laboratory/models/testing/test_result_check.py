@@ -7,8 +7,14 @@ from odoo.fields import Domain
 from odoo.tools import float_compare, formatLang
 
 from odoo.addons.sol_laboratory.constants.approvals import STATE_APPROVED, STATE_NONE, STATE_REQUESTED
-from odoo.addons.sol_laboratory.constants.models import MODEL_RES_CONFIG_SETTINGS, MODEL_TEST_RESULT
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_RES_CONFIG_SETTINGS,
+    MODEL_SIGNING_CONFIRMATION,
+    MODEL_TEST_RESULT,
+    MODEL_WORKFLOW_CONFIRMATION,
+)
 from odoo.addons.sol_laboratory.services.number_text import plain_digits, plain_number
+from odoo.addons.sol_laboratory.services.record_id import persisted_id
 from odoo.addons.sol_laboratory.services.translations import in_every_language
 
 if TYPE_CHECKING:
@@ -37,10 +43,11 @@ class TestResultCheck(models.Model, TestResultCheckBase):
         check_warning = fields.Text(string="Sent With Warning", readonly=True, copy=False, translate=True)
         # Why the sanity check finds the value unusual now, shown to the tester before sending; empty once it is sent.
         check_preview = fields.Text(string="Warning", compute="_compute_check_preview")
-        # The copied regulation limit as one line, such as "≤ 0.01 mg/L" or "6.5 – 8.5"; empty without one.
+        # The recorded measurement at its original precision, with its unit when numeric.
+        measurement_display = fields.Char(string="Result", compute="_compute_measurement_display")
+        # The copied regulation limit and its unit on one line; empty without a limit.
         limit_display = fields.Char(string="Regulation Limit", compute="_compute_limit_display")
-        # The range the approved results of the way of testing on the sample type usually fall in, the mean plus or
-        # minus the allowed standard deviations, with how many results it is drawn from; empty with too few results.
+        # The mean of approved results for the way and sample type plus or minus the allowed standard deviations.
         usual_range = fields.Char(compute="_compute_usual_range")
         # True when the numeric value is outside the usual range.
         outside_usual_range = fields.Boolean(compute="_compute_usual_range")
@@ -77,6 +84,61 @@ class TestResultCheck(models.Model, TestResultCheckBase):
     def _compute_outside_limit(self):
         for result in self:
             result.outside_limit = result.conclusion == "fail" or bool(result._outside_limits())
+
+    @api.depends("value", "value_text", "value_decimals", "unit_id")
+    @api.depends_context("lang")
+    def _compute_measurement_display(self):
+        for result in self:
+            if result.value_text:
+                result.measurement_display = result.value_text
+            elif result.value is not False:
+                result.measurement_display = result._shown_value()
+            else:
+                result.measurement_display = False
+
+    def _review_measurement(self) -> str:
+        self.ensure_one()
+        name = self.display_name or ""
+        value = self.measurement_display
+        return f"{name}\n{value}" if value else name
+
+    def web_save(self, vals, specification, next_id=None):
+        results = self or self.new(self.default_get(["value", "value_text"]))
+        for result in results:
+            value = vals.get("value", result.value)
+            value_text = vals.get("value_text", result.value_text)
+            if (value is False or value is None) and not (value_text or "").strip():
+                raise UserError(self.env._("Enter the result as a number or as a text."))
+        return super().web_save(vals, specification, next_id=next_id)
+
+    def action_request_sign(self):
+        if not self.env.context.get("review_signature"):
+            return super().action_request_sign()
+        self.ensure_one()
+        self._check_signable()
+        if self.status == STATE_NONE:
+            effect = self.env._("Signing sends this result for approval and completes your testing task.")
+            warning = self.check_preview
+        else:
+            effect = self.env._("Signing records your approval of this result.")
+            warning = self.check_warning
+        summary = f"{self._review_measurement()}\n\n{effect}"
+        return self.env[MODEL_SIGNING_CONFIRMATION]._open_review(self, summary, warning)
+
+    def action_withdraw(self):
+        if not self.env.context.get("review_retraction"):
+            return super().action_withdraw()
+        self.ensure_one()
+        if self.status != STATE_REQUESTED:
+            raise UserError(self.env._("Only a result awaiting approval can be retracted."))
+        self._approval_check_withdraw()
+        effect = self.env._("Retracting withdraws your signature, returns the result to draft and reopens testing.")
+        return self.env[MODEL_WORKFLOW_CONFIRMATION]._open(
+            self.env._("Withdraw"),
+            f"{self._review_measurement()}\n\n{effect}",
+            result_id=persisted_id(self),
+            warning=self.check_warning,
+        )
 
     def _send_from_portal(self):
         self._save_check_warning()

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_test_request_cancellation_form" model="ir.ui.view">
+        <field name="name">medilab.test.request.cancellation.form</field>
+        <field name="model">medilab.test.request.cancellation</field>
+        <field name="arch" type="xml">
+            <form>
+                <p>This cancels the request and any samples and sample tests that can still be cancelled.</p>
+                <group>
+                    <field name="request_id" force_save="1" options="{'no_open': True}" />
+                </group>
+                <field name="sample_ids" readonly="1" groups="sol_laboratory.group_permission_sample_read_all">
+                    <list create="0" edit="0" delete="0">
+                        <field name="code" />
+                        <field name="sample_type_id" />
+                        <field name="status" widget="badge" />
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_confirm" type="object" string="Cancel Test Request" class="btn-danger" />
+                    <button special="cancel" string="Discard" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

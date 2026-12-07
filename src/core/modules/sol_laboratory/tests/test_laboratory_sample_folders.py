@@ -17,6 +17,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERMISSION,
     MODEL_PERSON,
     MODEL_SAMPLE,
+    MODEL_WORKFLOW_CONFIRMATION,
 )
 from odoo.addons.sol_laboratory.services.model_lookup import reference_as
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
@@ -56,7 +57,13 @@ class TestLaboratorySampleFolders(LaboratoryFilesCase, RequestCase):
         return self.env[MODEL_LABORATORY_FOLDER].search([("sample_id", "=", sample.id)])
 
     def test_the_head_creates_the_raw_data_and_result_folders_owned_by_them(self):
-        action = self.sample.with_user(self.head).action_create_laboratory_folders()
+        sample = self.sample.with_user(self.head).with_context(review_laboratory_folders=True)
+        confirmation = sample.action_create_laboratory_folders()
+        step = sample.env[MODEL_WORKFLOW_CONFIRMATION].browse(confirmation["res_id"])
+        self.assertIn(sample.code, assert_instance(step.summary, str))
+        self.assertFalse(self.folders_of(self.sample))
+
+        action = step.action_confirm()
 
         folders = self.folders_of(self.sample)
         self.assertEqual(sorted(folders.mapped("category")), sorted([RAW_DATA, RESULT]))
@@ -64,7 +71,8 @@ class TestLaboratorySampleFolders(LaboratoryFilesCase, RequestCase):
         self.assertEqual(set(folders.mapped("sync_mode")), {UPLOAD_ONLY})
         self.assertFalse(folders.rule_ids)
         self.assertEqual(folders.member_ids.filtered(lambda member: member.role == OWNER_ROLE).user_id, self.head)
-        self.assertEqual(self.env[MODEL_LABORATORY_FOLDER].search(action["domain"]), folders)
+        domain = assert_instance(action["domain"], list)
+        self.assertEqual(self.env[MODEL_LABORATORY_FOLDER].search(domain), folders)
         self.assertFalse(self.sample.laboratory_folders_missing)
 
     def test_the_folders_are_named_after_the_lab_code_only(self):

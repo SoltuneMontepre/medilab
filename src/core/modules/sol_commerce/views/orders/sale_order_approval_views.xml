@@ -5,6 +5,8 @@
         <field name="model">medilab.quotation.decline</field>
         <field name="arch" type="xml">
             <form>
+                <field name="quotation_summary" nolabel="1" class="mb-3" />
+                <p>Sales will be notified so they can revise the quotation and request approval again.</p>
                 <group>
                     <field name="order_id" invisible="1" />
                     <field name="reason" />
@@ -14,6 +16,17 @@
                     <button special="cancel" string="Discard" />
                 </footer>
             </form>
+        </field>
+    </record>
+
+    <record id="view_quotation_signing_confirmation_form" model="ir.ui.view">
+        <field name="name">medilab.signing.confirmation.form.quotation</field>
+        <field name="model">medilab.signing.confirmation</field>
+        <field name="inherit_id" ref="sol_laboratory.view_medilab_signing_confirmation_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//group[label[@for='code']]" position="before">
+                <field name="quotation_summary" nolabel="1" class="mb-3" invisible="not quotation_summary" />
+            </xpath>
         </field>
     </record>
 
@@ -69,6 +82,7 @@
                     name="action_request_approval"
                     type="object"
                     string="Request approval"
+                    confirm="Ask the Head of Sales to approve the quotation? It can be sent once approved."
                     class="btn-primary"
                     invisible="quotation_approval not in ('needed', 'rejected')"
                 />

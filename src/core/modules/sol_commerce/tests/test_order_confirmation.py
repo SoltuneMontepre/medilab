@@ -197,6 +197,12 @@ class TestOrderConfirmation(OrderCase):
             self.env[MODEL_SAMPLE_COLLECTION_START].with_user(self.sales).with_context(default_order_id=order.id)
         )
         self.assertIn("12 Nguyen Hue", str(form.address))
+        summary = str(form.samples_summary_html)
+        self.assertIn("<th>Status</th>", summary)
+        self.assertIn("<td>Expected</td>", summary)
+        for sample in order.test_request_id.sample_ids:
+            self.assertIn(str(sample.code), summary)
+        self.assertFalse(self.collection_tasks(order))
         appointment = fields.Datetime.to_string(fields.Datetime.now() + timedelta(hours=1))
         form.appointment = appointment
         form.address = "Gate 3, 45 Le Loi"

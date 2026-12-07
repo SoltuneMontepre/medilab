@@ -2440,6 +2440,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_sale_order_queue
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+#: model:ir.model,name:sol_commerce.model_res_partner
 msgid "Contact"
 msgstr ""
 
@@ -3194,7 +3195,10 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_discount__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_reject__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_signing_confirmation__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_operations_board__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_res_partner__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -3881,8 +3885,16 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_discount__id
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_reject__id
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_signing_confirmation__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__id
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_operations_board__id
+#: model:ir.model.fields,field_description:sol_commerce.field_res_partner__id
 msgid "ID"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_operations_board
+msgid "Operations Board"
 msgstr ""
 
 #. module: sol_commerce
@@ -5143,6 +5155,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__date_order
 msgid "Order Date"
 msgstr ""
 
@@ -7116,7 +7129,10 @@ msgid "Sales Reports"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_customer_form_sales
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_partner_form_medilab_credit
+#: code:addons/sol_commerce/models/orders/res_partner.py:0
 msgid "Sales Terms"
 msgstr ""
 
@@ -7629,6 +7645,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_search
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_list
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_search
+#: code:addons/sol_commerce/models/orders/sample_collection_start.py:0
 msgid "Status"
 msgstr ""
 
@@ -9789,6 +9806,40 @@ msgid "Way Setup Waiting"
 msgstr ""
 
 #. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/res_partner.py:0
+msgid "%s is not a laboratory customer yet."
+msgstr ""
+
+#. module: sol_commerce
+#: model:mail.message.subtype,description:sol_commerce.event_quotation_approval_requested
+msgid "A quotation needs your approval before it can be sent"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_approval.py:0
+msgid ""
+"Quotation %(order)s of %(customer)s needs your approval before it can be "
+"sent."
+msgstr ""
+
+#. module: sol_commerce
+#: model:medilab.task.type,name:sol_commerce.task_type_quotation_approval
+msgid "Quotation approval"
+msgstr ""
+
+#. module: sol_commerce
+#: model:mail.message.subtype,name:sol_commerce.event_quotation_approval_requested
+msgid "Quotation approval requested"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_machine_booking
+msgid "Machine Booking"
+msgstr ""
+
+#. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_form
 msgid "Receiving Account"
 msgstr ""
@@ -9985,4 +10036,153 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_reconciliation_day__readiness__ready
 msgid "Ready to lock"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
+msgid "Order details"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_packages
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_parameters
+msgid "Choose a sample type."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+msgid "Enter a reason."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid ""
+"Confirm this quotation as the order? The laboratory can then prepare to "
+"receive or test its samples."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid ""
+"Start a new draft revision? The customer will receive the revision only "
+"after you send it."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab_approval
+msgid ""
+"Ask the Head of Sales to approve the quotation? It can be sent once "
+"approved."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_payment_reject_form
+msgid "The payment will be rejected and will leave the amount owed unchanged."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_form
+msgid ""
+"Confirm this payment? The verified amount will be applied to its payment "
+"request or invoice."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_decline_form
+msgid ""
+"Sales will be notified so they can revise the quotation and request approval"
+" again."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_decline__quotation_summary
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_signing_confirmation__quotation_summary
+msgid "Quotation Summary"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_approval.py:0
+msgid "%(order)s · Discount: %(discount)s%% · Total: %(total)s"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_approval.py:0
+msgid "The discount and total exceed their approval thresholds."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_approval.py:0
+msgid "The discount exceeds its approval threshold."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_approval.py:0
+msgid "The total exceeds its approval threshold."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_approval.py:0
+msgid "The quotation is awaiting approval."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order.py:0
+msgid ""
+"Quotation %(code)s is available again. The payment deadline was extended to "
+"%(deadline)s."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order.py:0
+msgid "Quotation deadline extended"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_signing_confirmation
+msgid "Signing Confirmation"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day.py:0
+msgid "Acknowledge the amount differences before locking this day."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__discrepancies_acknowledged
+msgid "Discrepancies Acknowledged"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid "Lock"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__mismatch_count
+msgid "Mismatch Count"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__missing_payment_count
+msgid "Missing Payment Count"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid "Post missing payments"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day.py:0
+msgid "Post the missing payments before locking this day."
 msgstr ""

@@ -5,6 +5,7 @@ from lxml import html
 from odoo.tests import HttpCase, tagged
 
 from .order_case import OrderCase
+from odoo.addons.sol_commerce.constants.settings import APPROVAL_DISCOUNT_PARAMETER
 from odoo.addons.sol_laboratory.tests.assertions import assert_instance
 from odoo.addons.sol_laboratory.tests.audit_case import AuditLookup
 
@@ -52,6 +53,7 @@ class TestQuotationPortal(AuditLookup, HttpCase, OrderCase):
         self.assertIn(self.quotation.code, dialog[0].text_content())
         self.assertIn("Nhân viên kinh doanh sẽ được thông báo và đơn hàng vẫn mở.", dialog[0].text_content())
         self.assertIn("Yêu cầu thanh toán tạm ứng sẽ được thay thế.", dialog[0].text_content())
+        self.assertEqual(page.xpath("//textarea[@id='quotation_decline_reason']/@title"), ["Nhập lý do."])
 
     def test_customer_opens_the_quotation(self):
         response = self.page()
@@ -220,6 +222,7 @@ class TestQuotationPortal(AuditLookup, HttpCase, OrderCase):
         self.assertEqual(self.quotation.amount_total, total)
 
     def test_line_amounts_follow_the_discount(self):
+        self.env["ir.config_parameter"].set_float(APPROVAL_DISCOUNT_PARAMETER, 0)
         self.order = self.make_quotable_order()
         self.order._catalog_lines().discount = 50
         self.order.with_user(self.sales).action_send_quotation()

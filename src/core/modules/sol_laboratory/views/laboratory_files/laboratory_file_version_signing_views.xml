@@ -30,8 +30,8 @@
                     type="object"
                     string="Sign"
                     class="btn-primary"
+                    context="{'review_signature': True}"
                     invisible="not approval_can_sign"
-                    confirm="Sign this version? Your signature belongs to this version and its content."
                 />
                 <button
                     name="%(action_medilab_laboratory_file_version_reject)d"

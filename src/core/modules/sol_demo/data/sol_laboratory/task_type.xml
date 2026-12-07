@@ -7,6 +7,16 @@
         name="write"
         eval="[[ref('sol_laboratory.task_type_sample_collection')], {'route': 'role', 'role_id': ref('demo_role_sample_delivery_staff')}]"
     />
+    <function
+        model="medilab.task.type"
+        name="write"
+        eval="[[ref('sol_laboratory.task_type_sample_reception')], {'role_id': ref('demo_role_sample_delivery_staff')}]"
+    />
+    <function
+        model="medilab.task.type"
+        name="write"
+        eval="[[ref('sol_commerce.task_type_quotation_approval')], {'role_id': ref('demo_role_head_of_sales')}]"
+    />
     <!-- The accountant confirms the transfers and cash payments sales or customers report. The type came after the
          demo was first installed, so a function routes it on every update. -->
     <function
@@ -39,6 +49,11 @@
         model="medilab.task.type"
         name="write"
         eval="[[ref('sol_laboratory.task_type_report_posting')], {'role_id': ref('demo_role_sample_delivery_staff')}]"
+    />
+    <function
+        model="medilab.task.type"
+        name="write"
+        eval="[[ref('sol_laboratory.task_type_subcontract_dispatch')], {'role_id': ref('demo_role_sample_delivery_staff')}]"
     />
     <data noupdate="1">
         <!-- The lab head signs the reports. -->

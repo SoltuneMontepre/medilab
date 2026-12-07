@@ -1,8 +1,10 @@
 from odoo.fields import Command, Domain
 from odoo.tests import tagged
+from odoo.tools import html2plaintext
 
 from .order_case import OrderCase
-from odoo.addons.sol_laboratory.constants.models import MODEL_PERSON, MODEL_ROLE, MODEL_TASK
+from odoo.addons.mail.tools.discuss import Store
+from odoo.addons.sol_laboratory.constants.models import MODEL_MAIL_MESSAGE, MODEL_PERSON, MODEL_ROLE, MODEL_TASK
 from odoo.addons.sol_laboratory.services.record_id import persisted_id
 
 PAYMENT_TASK_TYPE = "sol_commerce.task_type_payment_review"
@@ -45,6 +47,25 @@ class TestPaymentConfirmationNotices(OrderCase):
         if code:
             domain &= Domain("mail_message_id.subtype_id.code", "=", code)
         return self.env["mail.notification"].search(domain)
+
+    def test_creation_chatter_uses_the_readers_language(self):
+        order, payment = self.transfer_sales_recorded()
+        cases = (
+            (order, "en_US", "vi_VN", "Sales Order created", "Đơn bán hàng được tạo"),
+            (payment, "vi_VN", "en_US", "Thanh toán được tạo", "Payment created"),
+        )
+        for document, author_language, reader_language, stored, expected in cases:
+            with self.subTest(model=document._name):
+                note = document.with_context(lang=author_language)._message_log(
+                    body=document.with_context(lang=author_language)._creation_message()
+                )
+                original = html2plaintext(note.body).strip()
+                data = Store().add(note.with_context(lang=reader_language), "_store_message_fields").as_dict()
+                displayed = data[MODEL_MAIL_MESSAGE][0]["body"][1]
+
+                self.assertEqual(original, stored)
+                self.assertEqual(html2plaintext(displayed).strip(), expected)
+                self.assertEqual(html2plaintext(note.body).strip(), original)
 
     def test_a_recorded_transfer_tells_the_accountants_it_waits_in_their_queue(self):
         _order, payment = self.transfer_sales_recorded()

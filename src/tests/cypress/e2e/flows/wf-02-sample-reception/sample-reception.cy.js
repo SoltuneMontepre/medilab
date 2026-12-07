@@ -4,6 +4,7 @@ import { confirmSigningOnPhone, onPhone, signedInPhone } from "../../../support/
 import { call, callAs, callRefused, refAs } from "../../../support/odoo";
 import { BOTTLE, handOver, signShown } from "../../../support/reception";
 import { step } from "../../../support/steps";
+import { orderAt } from "../wf-01-order-to-test-request/setup";
 import { sentDispatch } from "../wf-05-outsourced-testing/setup";
 import { PARAMETERS, PNG, STAFF, collectionTask, draftRecord, inMinutes, orderCollectionTask, orderRequest, receive, signedRecord, staffRequest, testingTasks } from "./setup";
 
@@ -61,11 +62,16 @@ function collectAgain(sample) {
   cy.contains(".o_data_row", name).find("button[name=action_claim]").click();
   cy.contains(".o_data_row", name).should("not.exist");
   cy.visit("/odoo/my-tasks");
-  search(name);
-  cy.contains(".o_data_row", name).click();
-  cy.get(".o_field_widget[name=received_count] input").clear().type("1");
-  cy.get(".o_statusbar_buttons button[name=action_receive_more_entered]").click();
-  cy.get(".o_statusbar_buttons button[name=action_receive_more_entered]").should("not.exist");
+  search(name, { grouped: true });
+  cy.contains("td[name=document_ref_code] button", sample.code).click();
+  cy.get(".o_statusbar_buttons button[name=action_open_receive_more]").click();
+  cy.contains(".modal", sample.code).should("be.visible");
+  cy.readRecord(sample, ["status", "received_count"]).should("include", { status: "on_hold", received_count: 1 });
+  cy.get(".modal .o_field_widget[name=received_count] input").clear().type("2");
+  cy.get(".modal .o_field_widget[name=sufficient] input").check();
+  cy.get(".modal button[name=action_confirm]").click();
+  cy.get(".o_statusbar_buttons button[name=action_open_receive_more]").should("not.exist");
+  cy.readRecord(sample, ["condition", "received_count"]).should("include", { condition: "good", received_count: 2 });
 }
 
 // A person of a department scans the sample's label to record that the department received it; `open` opens the scan.
@@ -77,8 +83,14 @@ function scanLabel(code, open = () => cy.visit("/odoo/action-sol_laboratory.acti
 
 // A department's receipt of a sample, once its label has been scanned; the scan opens again for the next label.
 function scanned(code, open) {
+  cy.intercept("POST", "/web/dataset/call_button/medilab.sample.scan/action_confirm").as("sampleScan");
   scanLabel(code, open);
-  cy.contains(".o_notification", code).should("be.visible");
+  cy.wait("@sampleScan", { responseTimeout: 60000 }).its("response.body.result").should((action) => {
+    expect(action.tag).to.equal("display_notification");
+    expect(action.params.type).to.equal("success");
+    expect(action.params.message).to.include(code);
+  });
+  cy.get(".modal .o_field_widget[name=code] input").should("have.value", "");
 }
 
 describe("WF-02 Sample reception and handover", () => {
@@ -176,14 +188,19 @@ describe("WF-02 Sample reception and handover", () => {
         expect(read.status).to.equal("assigned");
         expect(read.planned_start).to.equal(false);
       });
-      step("Staff open the task from their tasks: it opens the test request, which offers the collection's actions");
+      step("Staff open the related test request from My Tasks to reach the collection's actions");
       cy.visit("/odoo/my-tasks");
-      search(task.name);
-      cy.contains(".o_data_row", task.name).click();
+      search(task.name, { grouped: true });
+      cy.contains("td[name=document_ref_code] button", request.code).click();
       cy.get(".o_field_widget[name=code]").should("contain.text", request.code);
       cy.contains(".o_statusbar_buttons button", "Samples Arrived").should("not.exist");
       step("Staff start the collection when they leave for the customer's site");
       cy.contains(".o_statusbar_buttons button", "Start Collection").click();
+      for (const each of request.samples) {
+        cy.contains(".modal .o_data_row", each.code).should("contain.text", "Expected");
+        cy.readRecord(each, ["status"]).its("status").should("eq", "expected");
+      }
+      cy.get(".modal button[name=action_confirm]").click();
       cy.contains(".o_statusbar_buttons button", "Samples Arrived").should("be.visible");
       cy.contains(".o_statusbar_buttons button", "Handover Record").should("be.visible");
       for (const each of request.samples) {
@@ -237,6 +254,11 @@ describe("WF-02 Sample reception and handover", () => {
           step("Back at the laboratory, staff confirm the samples arrived and name where they are stored");
           cy.reload();
           cy.contains(".o_statusbar_buttons button", "Samples Arrived").click();
+          cy.contains(".modal .o_field_widget[name=receiving_line_ids] .o_data_row", sample.code).within(() => {
+            cy.get("td[name=actual_count]").should("have.text", "2");
+            cy.get("td[name=packaging_type_id]").should("contain.text", "Bottle");
+          });
+          cy.readRecord(sample, ["status", "received_count"]).should("include", { status: "collecting", received_count: 0 });
           cy.get(".modal .o_field_widget[name=storage_location] input").type("Tủ lạnh 2");
           cy.get(".modal button[name=action_confirm]").click();
           cy.get(".modal").should("not.exist");
@@ -265,6 +287,56 @@ describe("WF-02 Sample reception and handover", () => {
     });
   });
 
+  it("keeps Tasks search clear of the Timeline switch at tablet and desktop widths", () => {
+    cy.signInAs("sample_delivery_staff");
+    cy.visit("/odoo/my-tasks");
+    for (const view of ["list", "timeline"]) {
+      const viewButton = `.o_cp_switch_buttons_left button.o_${view}`;
+      cy.get(viewButton).click();
+      cy.get(viewButton).should("have.attr", "aria-pressed", "true");
+      for (const width of [1024, 1440]) {
+        cy.viewport(width, 900);
+        cy.get(".o_control_panel").should(($panel) => {
+          const timeline = $panel.find(".o_cp_switch_buttons_left button.o_timeline")[0];
+          const searchBar = $panel.find(".o_cp_searchview")[0];
+          expect(timeline, "Timeline switch").to.exist;
+          expect(searchBar, "Search bar").to.exist;
+          const switchBounds = timeline.getBoundingClientRect();
+          const searchBounds = searchBar.getBoundingClientRect();
+          expect(switchBounds.width, "Timeline switch width").to.be.greaterThan(0);
+          expect(searchBounds.width, "Search bar width").to.be.greaterThan(0);
+          const overlaps =
+            switchBounds.left < searchBounds.right && switchBounds.right > searchBounds.left &&
+            switchBounds.top < searchBounds.bottom && switchBounds.bottom > searchBounds.top;
+          expect(overlaps, `${view} overlap at ${width}px`).to.equal(false);
+        });
+      }
+    }
+  });
+
+  it("Sales sees sample statuses before scheduling collection and cancelling the test request", () => {
+    orderAt("paid").then((order) => {
+      cy.viewport(960, 720);
+      cy.signInAs("sales");
+      cy.openRecord(order);
+      cy.get(".o_statusbar_buttons button[name=action_start_sample_collection]").click();
+      cy.contains(".modal th", "Trạng Thái").should("be.visible");
+      cy.contains(".modal td", "Đang chờ mẫu").should("be.visible");
+      cy.get(".modal .modal-footer .btn-secondary").click();
+
+      cy.readRecord(order, ["test_request_id"]).then(({ test_request_id: [id] }) => {
+        const request = { model: "medilab.test.request", id };
+        cy.openRecord(request);
+        cy.get(".o_statusbar_buttons button[name=action_open_request_cancellation]").click();
+        cy.contains(".modal .o_data_row", "Đang chờ mẫu").should("be.visible");
+        cy.readRecord(request, ["status"]).its("status").should("eq", "confirmed");
+        cy.get(".modal button[name=action_confirm]").click();
+        cy.get(".o_form_view .o_arrow_button_current").should("contain.text", "Đã hủy");
+        cy.readRecord(request, ["status"]).its("status").should("eq", "cancelled");
+      });
+    });
+  });
+
   it("TC-WF02-E9 ends a collection on which the customer hands nothing over as failed, and the salesperson starts another", () => {
     orderCollectionTask().then(({ request, task }) => {
       step("Sample delivery staff claim and start the collection");
@@ -272,8 +344,8 @@ describe("WF-02 Sample reception and handover", () => {
       callAs(STAFF, "medilab.task", "action_start", [[task.id]]);
       cy.signInAs("sample_delivery_staff");
       cy.visit("/odoo/my-tasks");
-      search(task.name);
-      cy.contains(".o_data_row", task.name).click();
+      search(task.name, { grouped: true });
+      cy.contains("td[name=document_ref_code] button", request.code).click();
       cy.get(".o_field_widget[name=code]").should("contain.text", request.code);
       cy.contains(".o_statusbar_buttons button", "Mark Done").should("not.exist");
 
@@ -394,8 +466,8 @@ describe("WF-02 Sample reception and handover", () => {
       collectionTask(request, { planned_start: inMinutes(10), deadline: inMinutes(24 * 60) }).then((task) => {
         cy.signInAs("sample_delivery_staff");
         cy.visit("/odoo/my-tasks");
-        search(task.name);
-        cy.contains(".o_data_row", task.name).should("be.visible");
+        search(task.name, { grouped: true });
+        cy.contains("td[name=document_ref_code] button", request.code).should("be.visible");
         cy.visit("/odoo/calendar");
         cy.contains(".fc-event", task.name).should("exist");
 
@@ -442,7 +514,7 @@ describe("WF-02 Sample reception and handover", () => {
   });
 
   it("TC-WF02-A4 puts an insufficient sample on hold until more is collected", () => {
-    staffRequest().then((request) => {
+    orderRequest().then((request) => {
       const [sample] = request.samples;
       step("Staff find the sample insufficient, which puts it on hold");
       receive(sample, "insufficient", "Chỉ có 50 ml.");
@@ -461,6 +533,8 @@ describe("WF-02 Sample reception and handover", () => {
       cy.signInAs("head_of_department");
       cy.openRecord(sample);
       cy.get(".o_statusbar_buttons button[name=action_request_recollection]").click();
+      cy.contains(".modal", "Queue a new collection task for this sample?").should("be.visible");
+      cy.get(".modal .modal-footer .btn-primary").click();
       cy.get(".o_field_widget[name=recollection_requested_at]").invoke("text").should("match", /\d/);
       refAs("demo.administrator", "sol_demo.demo_person_head_of_department").then((head) =>
         cy.readRecord(sample, ["recollection_requested_by_id"]).its("recollection_requested_by_id.0").should("eq", head.id),
@@ -503,7 +577,7 @@ describe("WF-02 Sample reception and handover", () => {
 
   it("TC-WF02-E1 rejects an unusable sample with its condition note and opens no testing task", () => {
     const note = "Chai bị nứt, mẫu bị rò rỉ.";
-    staffRequest().then((request) => {
+    orderRequest().then((request) => {
       const [sample] = request.samples;
       step("Sample delivery staff find the sample unusable");
       cy.signInAs("sample_delivery_staff");
@@ -512,15 +586,17 @@ describe("WF-02 Sample reception and handover", () => {
       cy.contains(".o_statusbar_buttons button", "Receive").should("not.exist");
       cy.contains(".o_statusbar_buttons button", "Reject").should("be.visible");
       step("Rejecting without saying why is refused");
-      cy.expectRefusal({
-        read: () => cy.readRecord(sample, ["status"]),
-        action: () => cy.get(".o_statusbar_buttons button[name=action_receive_entered]").click(),
-        message: "Enter why the sample cannot be tested.",
-      });
-      cy.get(".o_error_dialog .btn-primary, .modal .btn-close").first().click();
+      refAs(STAFF, BOTTLE).then(({ id }) =>
+        callRefused("medilab.sample", "action_receive", [[sample.id], 1, id, "unusable"])
+          .should("eq", "Enter why the sample cannot be tested."),
+      );
+      cy.readRecord(sample, ["status"]).its("status").should("eq", "expected");
       step("Staff note why and reject the sample, which gets no testing task");
       cy.get(".o_field_widget[name=condition_note] textarea").type(note);
       cy.get(".o_statusbar_buttons button[name=action_receive_entered]").click();
+      cy.contains(".modal", "Reject this unusable sample and cancel its tests?").should("be.visible");
+      cy.readRecord(sample, ["status"]).its("status").should("eq", "expected");
+      cy.get(".modal .modal-footer .btn-primary").click();
       cy.get(".o_statusbar_buttons button[name=action_receive_entered]").should("not.exist");
       cy.readRecord(sample, ["status", "condition_note", "received_at"]).should((read) => {
         expect(read.status).to.equal("rejected");
@@ -600,6 +676,7 @@ describe("WF-02 Sample reception and handover", () => {
           cy.signInAs("head_of_department");
           cy.openRecord(sample);
           cy.get(".o_statusbar_buttons button[name=action_request_recollection]").click();
+          cy.get(".modal .modal-footer .btn-primary").click();
           cy.get(".o_field_widget[name=status] .o_arrow_button_current").should("contain", "On Hold");
           cy.readRecord(sample, ["test_ids"]).its("test_ids").should("deep.equal", [test.id]);
 

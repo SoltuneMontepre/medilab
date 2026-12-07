@@ -8,8 +8,13 @@
                 <div class="alert alert-danger" role="alert" invisible="not error">
                     <field name="error" />
                 </div>
-                <p>Enter the 6-digit code your signing authenticator app shows for MediLab.</p>
-                <group>
+                <field name="review_summary" nolabel="1" invisible="not review_summary" />
+                <div class="alert alert-warning d-flex align-items-start gap-2" role="alert" invisible="not review_warning">
+                    <i class="oi mt-1" data-icon="warning" title="Warning" aria-hidden="true" />
+                    <field name="review_warning" nolabel="1" />
+                </div>
+                <p invisible="not review_needs_code">Enter the 6-digit code your signing authenticator app shows for MediLab.</p>
+                <group invisible="not review_needs_code">
                     <label for="code" class="o_medilab_signing_code_label" />
                     <field name="code" nolabel="1" placeholder="123456" default_focus="1" />
                 </group>

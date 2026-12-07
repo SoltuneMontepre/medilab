@@ -3,9 +3,12 @@ from typing import TYPE_CHECKING
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import float_compare
+from odoo.tools.misc import formatLang
 
 from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER
+from odoo.addons.sol_commerce.constants.notifications import EVENT_QUOTATION_APPROVAL_REQUESTED
 from odoo.addons.sol_commerce.constants.settings import APPROVAL_DISCOUNT_PARAMETER, APPROVAL_TOTAL_PARAMETER
+from odoo.addons.sol_commerce.constants.tasks import QUOTATION_APPROVAL_ACTION, QUOTATION_APPROVAL_TRIGGER
 from odoo.addons.sol_commerce.constants.xml_ids import ALL_ORDERS_GROUP
 from odoo.addons.sol_laboratory.constants.approvals import (
     DECISION_SIGNED,
@@ -14,7 +17,13 @@ from odoo.addons.sol_laboratory.constants.approvals import (
     STATE_REJECTED,
     STATE_REQUESTED,
 )
-from odoo.addons.sol_laboratory.constants.models import MODEL_APPROVAL_LEVEL, MODEL_IR_CONFIG_PARAMETER, MODEL_PERSON
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_APPROVAL_LEVEL,
+    MODEL_IR_CONFIG_PARAMETER,
+    MODEL_MAIL_MESSAGE,
+    MODEL_PERSON,
+    MODEL_TASK,
+)
 
 if TYPE_CHECKING:
     from medilab_model_types import Model_sale_order as SaleOrderApprovalBase
@@ -112,12 +121,8 @@ class SaleOrderApproval(models.Model, SaleOrderApprovalBase):
         self.ensure_one()
         if self.state != "draft" or (self.user_id and self.user_id.has_group(ALL_ORDERS_GROUP)):
             return False
-        params = self.env[MODEL_IR_CONFIG_PARAMETER].sudo()
-        discount_limit = params.get_float(APPROVAL_DISCOUNT_PARAMETER)
-        total_limit = params.get_float(APPROVAL_TOTAL_PARAMETER)
         discount, total = self._approval_figures()
-        discount_above = bool(discount_limit) and float_compare(discount, discount_limit, precision_digits=2) > 0
-        total_above = bool(total_limit) and self.currency_id.compare_amounts(total, total_limit) > 0
+        discount_above, total_above = self._exceeded_approval_thresholds(discount, total)
         if not (discount_above or total_above):
             return False
         approved = self.approval_status == STATE_APPROVED
@@ -126,6 +131,35 @@ class SaleOrderApproval(models.Model, SaleOrderApprovalBase):
         )
         total_covered = not total_above or self.currency_id.compare_amounts(total, self.approved_total) <= 0
         return not (approved and discount_covered and total_covered)
+
+    def _exceeded_approval_thresholds(self, discount, total):
+        params = self.env[MODEL_IR_CONFIG_PARAMETER].sudo()
+        discount_limit = params.get_float(APPROVAL_DISCOUNT_PARAMETER)
+        total_limit = params.get_float(APPROVAL_TOTAL_PARAMETER)
+        return (
+            bool(discount_limit) and float_compare(discount, discount_limit, precision_digits=2) > 0,
+            bool(total_limit) and self.currency_id.compare_amounts(total, total_limit) > 0,
+        )
+
+    def _quotation_approval_summary(self):
+        self.ensure_one()
+        discount, total = self._approval_figures()
+        discount_above, total_above = self._exceeded_approval_thresholds(discount, total)
+        if discount_above and total_above:
+            reason = self.env._("The discount and total exceed their approval thresholds.")
+        elif discount_above:
+            reason = self.env._("The discount exceeds its approval threshold.")
+        elif total_above:
+            reason = self.env._("The total exceeds its approval threshold.")
+        else:
+            reason = self.env._("The quotation is awaiting approval.")
+        figures = self.env._(
+            "%(order)s · Discount: %(discount)s%% · Total: %(total)s",
+            order=self.name,
+            discount=formatLang(self.env, discount, digits=2),
+            total=self.currency_id.format(total),
+        )
+        return f"{figures}\n{reason}"
 
     def action_request_approval(self):
         """Ask the approval chain to sign the quotation: the first time, after a decline, or after a change beyond the
@@ -171,8 +205,37 @@ class SaleOrderApproval(models.Model, SaleOrderApprovalBase):
             discount, total = self._approval_figures()
             values.update(approved_discount=discount, approved_total=total)
         self.write(values)
+        tasks = self.env[MODEL_TASK]
+        if state == STATE_REQUESTED:
+            tasks._cancel_for_document(self, QUOTATION_APPROVAL_ACTION)
+            role = self._approval_signing_level().role_id
+            task = tasks._create_for_event(QUOTATION_APPROVAL_TRIGGER, document=self, role=role)
+            self._notify_approval_requested(task)
+        elif state in (STATE_APPROVED, STATE_REJECTED):
+            tasks._close_for_document(self, QUOTATION_APPROVAL_ACTION)
+        elif state == STATE_NONE:
+            tasks._cancel_for_document(self, QUOTATION_APPROVAL_ACTION)
         if state == STATE_APPROVED:
             self._approval_notify(self.env._("The quotation is approved and can be sent."))
+
+    def _notify_approval_requested(self, task):
+        """Notify the active holders of the signing level's role (or the task's role) that a quotation needs approval."""
+        self.ensure_one()
+        role = self._approval_signing_level().role_id or task[:1].role_id
+        people = role.sudo().person_ids.filtered(lambda person: bool(person.active and person.user_id))
+        partners = people.user_id.partner_id - self.env.user.partner_id
+        self.env[MODEL_MAIL_MESSAGE].raise_event(
+            EVENT_QUOTATION_APPROVAL_REQUESTED,
+            self.sudo(),
+            f"quotation_approval:{self.id}:{self.document_version}:{self._approval_signing_level().id}:requested",
+            lambda env: env._(
+                "Quotation %(order)s of %(customer)s needs your approval before it can be sent.",
+                order=self.name,
+                customer=self.customer_id.name,
+            ),
+            subject=self.name,
+            partners=partners,
+        )
 
     def _approval_notify_rejected(self, reason):
         self._approval_notify(self.env._("The approval of the quotation was declined: %s", reason))

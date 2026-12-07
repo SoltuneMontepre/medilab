@@ -352,6 +352,7 @@ describe("WF-01 manual test cases", () => {
       step("Sales confirms the order without the customer accepting on the portal");
       cy.reload();
       cy.get(`${ACTIONS} button[name=action_confirm_order]:visible`).click();
+      cy.get(".modal-footer .btn-primary").click();
       cy.get(`${ACTIONS} button[name=action_confirm_order]`).should("not.exist");
       cy.readRecord(order, ["order_status", "test_request_id"]).then((read) => {
         expect(read.order_status).to.equal("confirmed");
@@ -401,6 +402,7 @@ describe("WF-01 manual test cases", () => {
       cy.get(".modal", { timeout: 60000 }).should("not.exist");
       step("Confirm order is offered right after sending");
       cy.get(`${ACTIONS} button[name=action_confirm_order]:visible`).click();
+      cy.get(".modal-footer .btn-primary").click();
       cy.get(`${ACTIONS} button[name=action_confirm_order]`).should("not.exist");
       step("The order is confirmed, its quotation accepted, its payment on credit and its test request confirmed");
       cy.readRecord(order, ["order_status", "payment_badge_status", "payment_request_id", "test_request_id"]).then((read) => {
