@@ -1,0 +1,169 @@
+import { useCallback, useState } from "react";
+
+import {
+  ApiError,
+  type AssistantAction,
+  type AssistantConversation,
+  type AssistantConversationDetail,
+  type AssistantEvent,
+  type AssistantMode,
+  type AssistantRecord,
+} from "../../api";
+import { useT } from "../../locale";
+import { useLoad } from "../../load";
+import { useAction } from "../../record";
+import { useSession } from "../../session";
+import { applied, findAction, reduce, replayed, type Conversation } from "./reducer";
+import { serverTime } from "./times";
+
+// A turn lasts up to 90 seconds on MediLab; the phone waits a little longer for its answer.
+const TURN_SECONDS = 120;
+// The mode of a new conversation when the person has none before it, as on the web.
+const FIRST_MODE: AssistantMode = "ask_first";
+
+const path = (id: number) => `/assistant/conversations/${id}`;
+
+/** A conversation with the assistant, read from MediLab or, for "new", started on the phone and created on MediLab with
+ * its first message. Sending shows the person's message and the reply under way at once, then the reply from the
+ * turn's events; a send MediLab did not take leaves the conversation as it was, with why. Do it makes a change the
+ * same way; Wait keeps it for later. */
+export function useAssistant(id: string) {
+  const t = useT();
+  const { call } = useSession();
+  const { problem, run } = useAction();
+  const [sending, setSending] = useState(false);
+  const [deciding, setDeciding] = useState<number | null>(null);
+  const read = useCallback(async (): Promise<Conversation> => {
+    if (id === "new") {
+      const listed = await call<{ conversations: AssistantConversation[] }>("/assistant/conversations").catch(() => null);
+      const mode = listed?.conversations[0]?.mode ?? FIRST_MODE;
+      return { id: null, title: t("assistant.new"), mode, messages: [], records: {} };
+    }
+    const detail = await call<AssistantConversationDetail>(path(Number(id)));
+    if (!detail) {
+      throw new ApiError("not_found", "", 404);
+    }
+    return replayed(detail, detail.events);
+  }, [call, id, t]);
+  const { load, setLoad, reload } = useLoad(read);
+  const conversation = load.state === "ready" ? load.value : null;
+  const setConversation = useCallback((shown: Conversation) => setLoad({ state: "ready", value: shown }), [setLoad]);
+
+  // Runs a turn: shows `before` at once, then the events MediLab answers; a turn not run leaves `fallback`.
+  const turn = useCallback(
+    async (before: Conversation, fallback: Conversation, request: () => Promise<{ events: AssistantEvent[] } | null>) => {
+      setConversation(before);
+      setSending(true);
+      try {
+        const answer = await request();
+        setConversation(applied(before, answer?.events ?? []));
+      } catch (error) {
+        setConversation(fallback);
+        throw error;
+      } finally {
+        setSending(false);
+      }
+    },
+    [setConversation],
+  );
+
+  const send = useCallback(
+    async (text: string, references: AssistantRecord[], key: string) => {
+      let sent = false;
+      await run(async () => {
+        let current = conversation;
+        if (!current) {
+          return;
+        }
+        if (current.id === null) {
+          const created = await call<AssistantConversation>("/assistant/conversations", {
+            method: "POST",
+            body: { mode: current.mode },
+          });
+          if (!created) {
+            return;
+          }
+          current = { ...current, id: created.id, title: created.title };
+        }
+        const conversationId = current.id as number;
+        const at = serverTime(new Date());
+        const before: Conversation = JSON.parse(JSON.stringify(current));
+        reduce(before, { type: "person", id: `person-${key}`, text, images: [], records: references, at, action: false });
+        reduce(before, { type: "reply", id: `assistant-${key}`, at });
+        await turn(before, current, () =>
+          call<{ events: AssistantEvent[] }>(`${path(conversationId)}/messages`, {
+            method: "POST",
+            headers: { "Idempotency-Key": key },
+            body: { text, references: references.map((record) => ({ model: record.model, id: record.id })) },
+            timeoutSeconds: TURN_SECONDS,
+          }),
+        );
+        sent = true;
+      });
+      return sent;
+    },
+    [call, conversation, run, turn],
+  );
+
+  const decide = useCallback(
+    async (actionId: number, verb: "do" | "wait") => {
+      await run(async () => {
+        const current = conversation;
+        if (!current) {
+          return;
+        }
+        setDeciding(actionId);
+        try {
+          if (verb === "do") {
+            await turn(current, current, () =>
+              call<{ events: AssistantEvent[] }>(`/assistant/actions/${actionId}/do`, {
+                method: "POST",
+                timeoutSeconds: TURN_SECONDS,
+              }),
+            );
+            return;
+          }
+          const waited = await call<AssistantAction>(`/assistant/actions/${actionId}/wait`, { method: "POST" });
+          if (waited) {
+            const next: Conversation = JSON.parse(JSON.stringify(current));
+            const shown = findAction(next, actionId);
+            if (shown) {
+              Object.assign(shown, waited);
+            }
+            setConversation(next);
+          }
+        } finally {
+          setDeciding(null);
+        }
+      });
+    },
+    [call, conversation, run, setConversation, turn],
+  );
+
+  const setMode = useCallback(
+    async (mode: AssistantMode) => {
+      const current = conversation;
+      if (!current) {
+        return;
+      }
+      setConversation({ ...current, mode });
+      if (current.id === null) {
+        return;
+      }
+      await run(async () => {
+        try {
+          const changed = await call<AssistantConversation>(path(current.id as number), { method: "PATCH", body: { mode } });
+          if (changed) {
+            setConversation({ ...current, mode: changed.mode });
+          }
+        } catch (error) {
+          setConversation(current);
+          throw error;
+        }
+      });
+    },
+    [call, conversation, run, setConversation],
+  );
+
+  return { load, reload, conversation, problem, sending, deciding, send, decide, setMode };
+}

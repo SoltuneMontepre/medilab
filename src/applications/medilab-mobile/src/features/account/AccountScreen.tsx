@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { ApiError, UnreachableError } from "../../api";
 import { LOCALES } from "../../i18n";
 import { useT } from "../../locale";
-import { usePerson, type Person } from "../../person";
+import { ASSISTANT_MODULE, usePerson, type Person } from "../../person";
 import { useSession } from "../../session";
 import { styles as shared } from "../../styles";
 import { colors, fontSize, radius, space } from "../../theme";
@@ -17,8 +17,8 @@ import { LinkRow } from "../shared/LinkRow";
 import { Screen } from "../shared/Screen";
 import { Sheet } from "../shared/Sheet";
 
-/** The person's account: who they are, the server, the notification settings, their signature, the language and
- * signing out. */
+/** The person's account: who they are, the server, the assistant when it is installed, the notification settings, their
+ * signature, the language and signing out. */
 export function AccountScreen() {
   const t = useT();
   const { load, reload } = usePerson();
@@ -68,6 +68,9 @@ function Account({ person }: Readonly<{ person: Person | null }>) {
         <Text style={shared.label}>{session.serverUrl}</Text>
       </View>
       <View style={styles.divided}>
+        {person?.modules.includes(ASSISTANT_MODULE) && (
+          <LinkRow icon="robot-outline" label={t("menu.assistant")} testID="menu-assistant" onPress={() => router.push("/assistant")} />
+        )}
         <LinkRow
           icon="bell-cog-outline"
           label={t("menu.notificationSettings")}
