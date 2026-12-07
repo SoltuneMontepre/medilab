@@ -223,33 +223,15 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
             return Domain("document_model", "!=", False) & Domain("document_id", "!=", False)
         return Domain("document_model", "=", False) | Domain("document_id", "=", False)
 
-    def _compute_task_code(self):
-        for task in self:
-            task.task_code = _format_task_code(task.id if isinstance(task.id, int) else 0)
-
-    def _search_task_code(self, operator, value):
-        if operator not in ("=", "!=", "ilike", "like", "not ilike", "not like"):
-            return NotImplemented
-        raw = str(value or "").strip()
-        negate = operator in ("!=", "not ilike", "not like")
-        match = TASK_CODE_DIGITS_RE.match(raw)
-        if match:
-            target_id = int(match.group(1))
-            domain = Domain("id", "=", target_id)
-            return ~domain if negate else domain
-        if raw.upper() in {"TSK", "TSK-"} and operator in ("ilike", "like", "not ilike", "not like"):
-            domain = Domain("id", ">", 0)
-            return ~domain if negate else domain
-        return Domain.TRUE if negate else Domain.FALSE
-
     @api.depends("deadline", "status")
     def _compute_urgency_flags(self):
         now = fields.Datetime.now()
         day_start, day_end = self._today_bounds()
         for task in self:
-            active = task.status not in FINAL_STATUSES and bool(task.deadline)
-            task.is_overdue = bool(active and task.deadline < now)
-            task.is_due_today = bool(active and day_start <= task.deadline < day_end and task.deadline >= now)
+            deadline = task.deadline
+            active = task.status not in FINAL_STATUSES
+            task.is_overdue = bool(active and deadline and deadline < now)
+            task.is_due_today = bool(active and deadline and day_start <= deadline < day_end and deadline >= now)
 
     def _search_is_overdue(self, operator, value):
         if operator not in ("=", "!=", "in"):
@@ -303,8 +285,8 @@ class TaskWorkspace(models.Model, TaskWorkspaceBase):
                     continue
                 code = _extract_record_code(sudo_doc)
                 readable_display = ""
-                if sudo_doc.id in readable_ids:
-                    readable_display = str(model_env.browse(sudo_doc.id).display_name or "")
+                if sudo_doc.id and sudo_doc.id in readable_ids:
+                    readable_display = str(model_env.browse([sudo_doc.id]).display_name or "")
                 identifier = code or readable_display or f"#{sudo_doc.id}"
                 icon = str(model_icon or ACTION_ICONS.get(task.action or "", "description"))
                 resolved[task.id] = {

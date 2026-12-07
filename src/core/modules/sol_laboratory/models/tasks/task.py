@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
-from odoo.tools.misc import format_datetime
+from odoo.tools.misc import format_datetime, format_time
 
 from odoo.addons.sol_laboratory.constants.departments import DEPARTMENT_DOMAIN
 from odoo.addons.sol_laboratory.constants.models import (
@@ -189,7 +189,7 @@ class Task(models.Model, TaskBase):
                 == self.planned_end.replace(tzinfo=UTC).astimezone(zone).date()
             )
             end_text = (
-                format_datetime(self.env, self.planned_end, dt_format="HH:mm")
+                format_time(self.env, self.planned_end, time_format="short")
                 if same_day
                 else format_datetime(self.env, self.planned_end, dt_format="short")
             )

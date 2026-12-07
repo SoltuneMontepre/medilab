@@ -9,7 +9,6 @@
                 <field name="user_id" />
                 <field name="source" optional="show" />
                 <field name="action" />
-                <field name="document_model" />
                 <field name="document_name" />
                 <field name="change_ids" widget="many2many_tags" optional="show" />
                 <field name="note" optional="show" />
@@ -33,8 +32,6 @@
                             <field name="action" />
                         </group>
                         <group>
-                            <field name="document_model" />
-                            <field name="document_id" />
                             <field name="document_name" />
                             <field name="parent_model" invisible="not parent_model" />
                             <field name="parent_id" invisible="not parent_id" />

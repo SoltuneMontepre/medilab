@@ -1024,11 +1024,16 @@ pub async fn check_update(
         let settings = state.engine.settings.lock().await;
         settings.odoo_url.clone()
     };
-    let available = crate::updater::check_for_update(&app, &odoo_url).await;
-    if let Some(notice) = crate::client_migration::required(&odoo_url) {
-        return Err(notice.to_string());
-    }
-    Ok(available)
+    crate::updater::check_manually(&app, &odoo_url).await
+}
+
+#[tauri::command]
+pub fn open_update_installer(app: AppHandle, version: String) -> Result<(), String> {
+    let url = crate::updater::manual_download_url(&app, &version)
+        .ok_or("No installer is available for this version")?;
+    app.opener()
+        .open_url(url, None::<&str>)
+        .map_err(|_| "Could not open the installer download".into())
 }
 
 /// Tải và cài đặt bản cập nhật đang chờ.

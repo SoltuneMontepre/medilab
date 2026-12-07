@@ -815,7 +815,7 @@ class Sample(models.Model, SampleBase):
             handovers = sample.sudo().handover_ids
             sample.awaiting_handover = bool(sample.sudo()._test_departments() - handovers.department_id)
             delivering = handovers.filtered(lambda handover: handover.status == "delivering")
-            sample.delivering_to = format_list(self.env, delivering.department_id.mapped("name"))
+            sample.delivering_to = format_list(self.env, delivering.department_id.mapped("name")).strip()
 
     def _test_departments(self):
         self.ensure_one()

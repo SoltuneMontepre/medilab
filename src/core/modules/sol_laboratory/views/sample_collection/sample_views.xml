@@ -94,6 +94,7 @@
                         type="object"
                         string="Collect Again"
                         class="btn-primary"
+                        confirm="Request another collection of this sample?"
                         invisible="not can_collect_again"
                         groups="sol_laboratory.group_permission_sample_edit_all"
                     />
@@ -156,7 +157,7 @@
                     <field
                         name="status"
                         widget="statusbar"
-                        statusbar_visible="expected,received,in_department,testing,awaiting_approval,completed,reported"
+                        statusbar_visible="expected,on_hold,received,in_department,testing,awaiting_approval,completed,reported,rejected"
                     />
                 </header>
                 <sheet>
@@ -202,10 +203,10 @@
                     <group>
                         <group>
                             <field name="agreed_on_order" invisible="1" />
-                            <field name="request_id" readonly="agreed_on_order" groups="sol_laboratory.group_permission_test_request_read_all" />
+                            <field name="request_id" readonly="agreed_on_order or request_id.status != 'draft'" groups="sol_laboratory.group_permission_test_request_read_all" />
                             <field name="request_id" readonly="1" options="{'no_open': True}" groups="!sol_laboratory.group_permission_test_request_read_all" />
                             <field name="customer_sample_name" readonly="agreed_on_order" />
-                            <field name="sample_type_id" readonly="agreed_on_order" />
+                            <field name="sample_type_id" readonly="agreed_on_order or request_id.status != 'draft'" />
                             <field name="physical_state" required="status == 'expected' and not can_start_collection" />
                             <field
                                 name="regulation_id"
