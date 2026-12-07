@@ -177,8 +177,8 @@ ROLE_NOTES = {
 class Resolution:
     """The records a message names: those found clearly, those with several close matches, those with none, and the
     references it carried, such as the open record and the records tagged. The names and codes MediLab asked about
-    before in the conversation, and those with no record that the conversation or its records already name, are left
-    to the model."""
+    before in the conversation, those with no record that the conversation or its records already name, and the
+    numbers and codes no record the person may read has, are left to the model."""
 
     found: list = field(default_factory=list)
     ambiguous: list = field(default_factory=list)
@@ -186,6 +186,7 @@ class Resolution:
     references: list = field(default_factory=list)
     asked: list = field(default_factory=list)
     mentioned: list = field(default_factory=list)
+    unseen: list = field(default_factory=list)
 
     def unclear(self):
         """The name or code the question asks about."""
@@ -263,6 +264,9 @@ def records(env, understanding, references, asked=(), known=""):
             resolution.ambiguous.append({"text": text, "choices": [chip(record) for record in (clear or choices)]})
         elif _words(text) in known:
             resolution.mentioned.append(text)
+        elif any(char.isdigit() for char in text):
+            # A number or code the person wrote as it is is not asked about again: no record they may read has it.
+            resolution.unseen.append(text)
         else:
             resolution.missing.append({"text": text, "kind": kinds[0]})
     return resolution
@@ -321,6 +325,11 @@ def facts_for_model(resolution, dates):
             f'MediLab asked the person earlier in this conversation which record "{text}" is: take it from their '
             "answer there, or ask them in your own words when they said none of the records offered; never look it "
             "up again."
+        )
+    for text in resolution.unseen:
+        lines.append(
+            f'"{text}" is no record the person may read. Tell them plainly, without asking, that no record they can '
+            "see has it; a record held by another person, such as a task someone else holds, is not shown to them."
         )
     for text in resolution.mentioned:
         lines.append(

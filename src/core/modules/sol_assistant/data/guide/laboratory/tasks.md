@@ -7,7 +7,7 @@
 
 Its task type routes a new task to a person or to the queue of a department or role. A queued task is claimed by one of its people or assigned to one. Everyone sees their own tasks and the queues they can claim from. A task is done when its work is done, or cancelled.
 
-A task in a queue is assigned to nobody: it is not a person's until they claim it or it is assigned to them. Who holds a task is read from the task, never taken from its name or from who asks about it. What is waiting for a person is two lists kept apart: their own open tasks, and the open tasks of their queues that nobody holds and they may claim. A request to claim a task always goes to the claim itself, which answers from the task: claimed now, already theirs, or held by someone else.
+A task in a queue is assigned to nobody: it is not a person's until they claim it or it is assigned to them. Who holds a task is read from the task, never taken from its name or from who asks about it. What is waiting for a person is two lists kept apart: their own open tasks, and the open tasks of their queues that nobody holds and they may claim. A request to claim a task always goes to the claim itself, which answers from the task: claimed now, already theirs, or held by someone else. The assistant finds only the tasks the person may see: a task of their queue that someone else holds is not shown to them, so when no task they can see has the name they gave, it says so plainly.
 
 ## Words people use
 

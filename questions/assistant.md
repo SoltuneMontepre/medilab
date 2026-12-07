@@ -21,7 +21,7 @@
 - **Schedule changes on a phone.** Decided: the phone's list of each booking's slot before and after is enough to confirm the moves of a plan revision.
 - **Indexing files.** Decided: the Assistant depends on Odoo's `attachment_indexation`, so the text of PDF, Word, Excel, PowerPoint and OpenDocument files can be read wherever the Assistant is installed.
 - **Length of a file's text.** Decided: at most 60,000 characters of a file's text are given, about half of a message's 60,000 tokens; a longer file gives its first part, and the reply says only that part was read.
-- **Claiming a task someone else holds.** Open: a person reads only their own tasks, the open tasks of their queue and those moved out of it, so a task of their queue that another person holds is not found, and the assistant cannot answer "already assigned to *person*" for it. Should the assistant find such a task by its exact name to say who holds it, or answer that no task they may read has that name?
+- **Claiming a task someone else holds.** Decided: the assistant acts as the person and never looks a task up beyond what they may see; when no task they can see has the name they gave, it says so plainly, and may add that a task someone else holds is not shown to them.
 
 ## Related documents
 

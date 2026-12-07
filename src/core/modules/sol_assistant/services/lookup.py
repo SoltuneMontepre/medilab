@@ -81,9 +81,12 @@ def name_score(reading, name):
     """How close a folded reading is to a folded name: 1 when they are the same, without the marks around their
     words, WORDS_SCORE when each word of the reading is one of the name's, else the share of its words close to one
     of the name's, each counted by how close, or how close the whole texts are when they are close, such as a name
-    written without its spaces."""
+    written without its spaces. A word with a digit that is not one of the name's, such as another report's number,
+    names another record: 0."""
     words, name_words = words_of(reading), words_of(name)
     if not words or not name_words:
+        return 0.0
+    if any(any(char.isdigit() for char in word) and word not in name_words for word in words):
         return 0.0
     if words == name_words:
         return 1.0

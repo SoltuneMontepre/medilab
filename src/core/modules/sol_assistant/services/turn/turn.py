@@ -617,9 +617,11 @@ class Turn:
 
     def help_answer(self, called):
         """Whether a text answers how MediLab works: the turn called only the guide and help and made no change, as
-        one that goes on after Do it did, and its message does not answer which record a name or code is."""
+        one that goes on after Do it did, and its message names no record and does not answer which record a name or
+        code is."""
         chose = bool(self.answered and self.answered.get("about"))
-        return not self.facts.changed and called <= HELP_OPERATIONS and not chose
+        named = bool(self.understanding and (self.understanding.names or self.understanding.codes))
+        return not self.facts.changed and called <= HELP_OPERATIONS and not chose and not named
 
     def shape_facts(self, text, called):
         """What the reply's shape is held to: the person's request and language, and what the turn shows beside
