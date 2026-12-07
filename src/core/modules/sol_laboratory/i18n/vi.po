@@ -28359,8 +28359,8 @@ msgstr "%(hours)s giờ %(minutes)s phút"
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-msgid "%(pct)s%% utilized · %(avail)s free"
-msgstr "Đã sử dụng %(pct)s%% · còn trống %(avail)s"
+msgid "%(pct)s% utilized · %(avail)s free"
+msgstr "Đã sử dụng %(pct)s% · còn trống %(avail)s"
 
 #. module: sol_laboratory
 #. odoo-javascript

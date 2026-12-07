@@ -27557,7 +27557,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
-msgid "%(pct)s%% utilized · %(avail)s free"
+msgid "%(pct)s% utilized · %(avail)s free"
 msgstr ""
 
 #. module: sol_laboratory
