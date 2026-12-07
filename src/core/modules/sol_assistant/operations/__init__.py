@@ -11,6 +11,7 @@ from . import (
     dispatch_changes,
     dispatches,
     documents,
+    files,
     guide,
     handover_records,
     howto,

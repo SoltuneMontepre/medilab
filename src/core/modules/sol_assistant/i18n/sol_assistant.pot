@@ -7387,3 +7387,69 @@ msgstr ""
 #: code:addons/sol_assistant/operations/quotation_changes.py:0
 msgid "The quotation of order %s was approved."
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "Listing a record's files"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "Listed a record's files"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "Reading a file"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "Read a file"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "Records of %s are not in this database."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "No file %s was found among those you may open."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "The text was cut after %s characters."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "Only the first %s pages were read."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "The file is a scan without text, so it has no readable text."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "Only PDF and plain-text files can be read; this one is %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "The PDF could not be read; it may be damaged or protected."
+msgstr ""

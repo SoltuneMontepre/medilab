@@ -7453,3 +7453,69 @@ msgstr "Báo giá của đơn hàng %s không chờ bạn phê duyệt."
 #: code:addons/sol_assistant/operations/quotation_changes.py:0
 msgid "The quotation of order %s was approved."
 msgstr "Đã phê duyệt báo giá của đơn hàng %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "Listing a record's files"
+msgstr "Đang liệt kê các tệp của bản ghi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "Listed a record's files"
+msgstr "Đã liệt kê các tệp của bản ghi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "Reading a file"
+msgstr "Đang đọc tệp"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "Read a file"
+msgstr "Đã đọc tệp"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "Records of %s are not in this database."
+msgstr "Cơ sở dữ liệu này không có bản ghi %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "No file %s was found among those you may open."
+msgstr "Không tìm thấy tệp %s trong số bạn được mở."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "The text was cut after %s characters."
+msgstr "Nội dung đã bị cắt sau %s ký tự."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "Only the first %s pages were read."
+msgstr "Chỉ đọc %s trang đầu."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "The file is a scan without text, so it has no readable text."
+msgstr "Tệp là bản quét không có lớp chữ nên không có nội dung đọc được."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "Only PDF and plain-text files can be read; this one is %s."
+msgstr "Chỉ đọc được tệp PDF và tệp văn bản thuần; tệp này là %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "The PDF could not be read; it may be damaged or protected."
+msgstr "Không đọc được tệp PDF; tệp có thể bị hỏng hoặc được bảo vệ."
