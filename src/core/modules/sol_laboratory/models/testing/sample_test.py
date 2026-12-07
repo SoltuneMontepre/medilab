@@ -389,8 +389,8 @@ class SampleTest(models.Model, SampleTestBase):
 
     def _result_refusal(self):
         """Why no result can be entered for the test now; empty when one can. A test the laboratory measures takes
-        results only from the person who claimed its testing task. An outsourced test takes results once its
-        subcontractor received its dispatch, while no reported result awaits approval or is approved."""
+        results only from the person who claimed its testing task, or from the Lab Head. An outsourced test takes results
+        once its subcontractor received its dispatch, while no reported result awaits approval or is approved."""
         self.ensure_one()
         test = self.sudo()
         if test.status not in MEASURABLE_STATUSES or test.sample_id.status not in OPEN_SAMPLE_STATUSES:
@@ -401,7 +401,11 @@ class SampleTest(models.Model, SampleTestBase):
             )
         if test.status != "outsourced":
             assignee = test._testing_task().assignee_id
-            if self.env.su or (assignee and assignee == self.env[MODEL_PERSON]._current()):
+            if (
+                self.env.su
+                or (assignee and assignee == self.env[MODEL_PERSON]._current())
+                or self.env[MODEL_MACHINE_BOOKING]._is_lab_head()
+            ):
                 return ""
             return self.env._("Claim the testing task of %s before entering its result.", test.display_name)
         if not test.dispatch_ids.filtered(lambda dispatch: dispatch.status == "received"):

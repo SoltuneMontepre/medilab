@@ -71,6 +71,8 @@ SYSTEM_FIELDS = frozenset(
         "check_warning",
         "booking_id",
         "machine_id",
+        "source_version_id",
+        "source_line",
         *SOURCE_FIELDS,
         *LIMIT_FIELDS,
     }
@@ -308,9 +310,8 @@ class TestResult(models.Model, TestResultBase):
                 continue
             test = result.sample_test_id.sudo()
             sample_type = test.sample_id.sample_type_id
-            way = (
-                test.parameter_method_id
-                or (test.parameter_id._default_way(sample_type) if test.parameter_id else False)
+            way = test.parameter_method_id or (
+                test.parameter_id._default_way(sample_type) if test.parameter_id else False
             )
             applicability = way._applicability(sample_type) if way else self.env[MODEL_PARAMETER_METHOD_SAMPLE_TYPE]
             result.parameter_method_id = way

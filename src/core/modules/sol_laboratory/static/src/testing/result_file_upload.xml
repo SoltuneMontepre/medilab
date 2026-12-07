@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="sol_laboratory.ResultFileUpload">
+        <div
+            class="o_result_drive"
+            t-att-class="{ 'o_drive_dragging': this.state.dragging }"
+            t-on-dragover="this.onDragOver"
+            t-on-dragleave="this.onDragLeave"
+            t-on-drop="this.onDrop"
+        >
+            <div t-if="!this.folders.length" class="o_drive_empty">
+                <i class="oi" data-icon="folder_open" aria-hidden="true"/>
+                <span>No folders yet.</span>
+                <button
+                    t-if="this.props.record.data.can_create_sample_folders"
+                    type="button"
+                    class="btn btn-secondary"
+                    t-att-disabled="this.state.busy"
+                    t-on-click="this.onCreateFolders"
+                >Create Folders</button>
+                <button
+                    t-if="this.props.record.data.can_join_sample_folders"
+                    type="button"
+                    class="btn btn-secondary"
+                    t-att-disabled="this.state.busy"
+                    t-on-click="this.onJoinFolders"
+                >Join Folders</button>
+            </div>
+            <t t-else="">
+                <div class="o_drive_bar">
+                    <nav class="o_drive_crumbs" aria-label="Location">
+                        <t t-foreach="this.breadcrumbs" t-as="crumb" t-key="crumb_index">
+                            <i t-if="crumb_index" class="oi" data-icon="chevron_right" aria-hidden="true"/>
+                            <button
+                                type="button"
+                                class="o_drive_crumb"
+                                t-att-class="{ 'o_drive_crumb_last': crumb_last }"
+                                t-att-disabled="crumb_last"
+                                t-on-click="() => this.goTo(crumb)"
+                                t-out="crumb.name"
+                            />
+                        </t>
+                    </nav>
+                    <input
+                        type="search"
+                        class="o_drive_search form-control"
+                        placeholder="Search files"
+                        aria-label="Search files"
+                        t-att-value="this.state.query"
+                        t-on-input="this.onQuery"
+                    />
+                    <div class="btn-group" role="group">
+                        <button
+                            type="button"
+                            class="btn btn-secondary"
+                            t-att-class="{ active: this.state.view === 'grid' }"
+                            title="Grid"
+                            t-on-click="() => this.state.view = 'grid'"
+                        ><i class="oi" data-icon="grid_view" aria-hidden="true"/></button>
+                        <button
+                            type="button"
+                            class="btn btn-secondary"
+                            t-att-class="{ active: this.state.view === 'list' }"
+                            title="List"
+                            t-on-click="() => this.state.view = 'list'"
+                        ><i class="oi" data-icon="view_list" aria-hidden="true"/></button>
+                    </div>
+                    <label
+                        t-if="this.uploadFolder"
+                        t-attf-class="btn btn-primary mb-0 {{ this.state.busy ? 'disabled' : '' }}"
+                    >
+                        <i class="oi me-1" data-icon="upload" aria-hidden="true"/>Upload
+                        <input type="file" multiple="multiple" class="d-none" t-att-disabled="this.state.busy" t-on-change="this.onChosen"/>
+                    </label>
+                    <input
+                        t-if="this.state.naming"
+                        type="text"
+                        class="o_drive_folder_name form-control"
+                        placeholder="Folder name"
+                        aria-label="Folder name"
+                        t-on-keydown="this.onFolderName"
+                        t-on-blur="() => this.state.naming = false"
+                        t-ref="this.folderName"
+                    />
+                    <button
+                        t-elif="this.canMakeFolder"
+                        type="button"
+                        class="btn btn-secondary"
+                        t-att-disabled="this.state.busy"
+                        t-on-click="() => this.state.naming = true"
+                    ><i class="oi me-1" data-icon="create_new_folder" aria-hidden="true"/>New Folder</button>
+                    <button
+                        t-if="this.props.record.data.can_join_sample_folders"
+                        type="button"
+                        class="btn btn-secondary"
+                        t-att-disabled="this.state.busy"
+                        t-on-click="this.onJoinFolders"
+                    >Join Folders</button>
+                </div>
+                <div t-if="this.state.progress" class="o_drive_progress text-muted" t-out="this.state.progress"/>
+
+                <div t-if="this.isEmpty" class="o_drive_empty">
+                    <i class="oi" data-icon="cloud_upload" aria-hidden="true"/>
+                    <span t-if="this.state.query">No file matches.</span>
+                    <span t-elif="this.uploadFolder">Drop files here, or use Upload.</span>
+                    <span t-else="">No files yet.</span>
+                </div>
+
+                <div t-if="this.state.view === 'grid' and !this.isEmpty" class="o_drive_grid">
+                    <button
+                        t-foreach="this.items.folders"
+                        t-as="folder"
+                        t-key="folder.key"
+                        type="button"
+                        class="o_drive_folder"
+                        t-on-click="folder.open"
+                    >
+                        <i class="oi" data-icon="folder" aria-hidden="true"/>
+                        <span class="o_drive_name" t-out="folder.name"/>
+                        <span class="o_drive_meta" t-out="folder.count"/>
+                    </button>
+                    <div
+                        t-foreach="this.items.files"
+                        t-as="file"
+                        t-key="file.id"
+                        class="o_drive_card"
+                        t-att-class="{ o_drive_linked: this.isLinked(file) }"
+                    >
+                        <button type="button" class="o_drive_thumb" t-attf-data-kind="{{ this.kindOf(file) }}" t-on-click="() => this.show(file)">
+                            <i class="oi" t-att-data-icon="this.iconOf(file)" aria-hidden="true"/>
+                        </button>
+                        <div class="o_drive_name" t-att-title="file.path" t-out="this.fileName(file)"/>
+                        <div class="o_drive_meta">
+                            <span t-out="file.size_display"/> · <span t-out="file.user"/>
+                        </div>
+                        <div class="o_drive_actions">
+                            <button type="button" class="btn btn-link" title="Download" t-on-click="() => this.download(file)"><i class="oi" data-icon="download" aria-hidden="true"/></button>
+                            <button t-if="file.can_edit_online" type="button" class="btn btn-link" title="Edit Online" t-on-click="() => this.edit(file)"><i class="oi" data-icon="edit" aria-hidden="true"/></button>
+                            <button t-if="this.canRead(file)" type="button" class="btn btn-link" title="Read Value" t-on-click="() => this.readValue(file)"><i class="oi" data-icon="calculate" aria-hidden="true"/></button>
+                            <button
+                                t-if="this.isDraft"
+                                type="button"
+                                class="btn btn-link"
+                                t-att-title="this.isLinked(file) ? 'Unlink' : 'Link'"
+                                t-on-click="() => this.toggleLink(file)"
+                            ><i class="oi" t-att-data-icon="this.isLinked(file) ? 'link_off' : 'link'" aria-hidden="true"/></button>
+                        </div>
+                        <span t-if="this.isLinked(file)" class="o_drive_badge" title="Linked"><i class="oi" data-icon="link" aria-hidden="true"/></span>
+                    </div>
+                </div>
+
+                <table t-if="this.state.view === 'list' and !this.isEmpty" class="o_drive_list table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Version</th>
+                            <th>Size</th>
+                            <th>Saved By</th>
+                            <th>Last Saved</th>
+                            <th/>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr
+                            t-foreach="this.items.folders"
+                            t-as="folder"
+                            t-key="folder.key"
+                            class="o_drive_row"
+                            t-on-click="folder.open"
+                        >
+                            <td colspan="5"><i class="oi me-2" data-icon="folder" aria-hidden="true"/><span t-out="folder.name"/> <span class="o_drive_meta" t-out="folder.count"/></td>
+                            <td/>
+                        </tr>
+                        <tr t-foreach="this.items.files" t-as="file" t-key="file.id" class="o_drive_row" t-att-class="{ o_drive_linked: this.isLinked(file) }">
+                            <td t-on-click="() => this.show(file)">
+                                <i class="oi me-2" t-attf-data-kind="{{ this.kindOf(file) }}" t-att-data-icon="this.iconOf(file)" aria-hidden="true"/>
+                                <span t-att-title="file.path" t-out="this.fileName(file)"/>
+                                <i t-if="this.isLinked(file)" class="oi ms-2 o_drive_linked_icon" data-icon="link" title="Linked" aria-hidden="true"/>
+                            </td>
+                            <td t-out="file.number"/>
+                            <td t-out="file.size_display"/>
+                            <td t-out="file.user"/>
+                            <td t-out="this.savedOn(file)"/>
+                            <td class="o_drive_actions">
+                                <button type="button" class="btn btn-link" title="Download" t-on-click="() => this.download(file)"><i class="oi" data-icon="download" aria-hidden="true"/></button>
+                                <button t-if="file.can_edit_online" type="button" class="btn btn-link" title="Edit Online" t-on-click="() => this.edit(file)"><i class="oi" data-icon="edit" aria-hidden="true"/></button>
+                                <button t-if="this.canRead(file)" type="button" class="btn btn-link" title="Read Value" t-on-click="() => this.readValue(file)"><i class="oi" data-icon="calculate" aria-hidden="true"/></button>
+                                <button
+                                    t-if="this.isDraft"
+                                    type="button"
+                                    class="btn btn-link"
+                                    t-att-title="this.isLinked(file) ? 'Unlink' : 'Link'"
+                                    t-on-click="() => this.toggleLink(file)"
+                                ><i class="oi" t-att-data-icon="this.isLinked(file) ? 'link_off' : 'link'" aria-hidden="true"/></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </t>
+
+            <div
+                t-if="this.state.preview"
+                class="o_drive_preview"
+                tabindex="-1"
+                t-on-keydown="this.onPreviewKey"
+                t-on-click.self="this.closePreview"
+            >
+                <div class="o_drive_preview_bar">
+                    <span class="o_drive_name" t-out="this.fileName(this.state.preview.file)"/>
+                    <button type="button" class="btn btn-link" title="Download" t-on-click="() => this.download(this.state.preview.file)"><i class="oi" data-icon="download" aria-hidden="true"/></button>
+                    <button type="button" class="btn btn-link" title="Close" t-on-click="this.closePreview"><i class="oi" data-icon="close" aria-hidden="true"/></button>
+                </div>
+                <img t-if="this.state.preview.kind === 'image'" t-att-src="this.state.preview.url" t-att-alt="this.fileName(this.state.preview.file)"/>
+                <iframe t-else="" t-att-src="this.state.preview.url" title="Preview"/>
+            </div>
+        </div>
+    </t>
+
+</templates>

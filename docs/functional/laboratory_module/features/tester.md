@@ -28,6 +28,7 @@ The tester, also called lab QA, runs assigned tests with a machine when the way 
 - **US-T17** As a tester, I want to see the steps of the testing method of my test, each with how long it takes, what to do and its note, so that I run the test the way the laboratory defines it.
 - **US-T18** As a tester, I want to see where my sample was taken from and where each step of my test is done, so that I know where to go to get what I need.
 - **US-T22** As a tester, I want to be warned before sending a result that is unusual for its parameter and sample type or close to the regulation limit, so that I check it before it goes for approval.
+- **US-T36** As a tester, I want to read my result's value from a raw data file of its sample's Files, so that the result links its evidence and I do not copy the number by hand.
 
 ### Samples
 
@@ -46,6 +47,7 @@ The tester, also called lab QA, runs assigned tests with a machine when the way 
 - **US-T27** As a tester, I want to lock a working or result file that is not an Office document while I edit it, so that nobody changes it meanwhile.
 - **US-T28** As a tester, I want to share a folder I own with colleagues, so that we work on the same files.
 - **US-T29** As a tester, I want to browse and download the files of my samples in the back office, so that I can reach them from any computer.
+- **US-T35** As a tester, I want a result's form to list its sample's raw-data, working and result files, upload one from the browser and link the versions the result rests on, so that a result and its instrument files are kept together.
 
 ### Mobile
 
@@ -131,7 +133,7 @@ Acceptance criteria:
 - A tester cannot approve a booking or read a plan revision.
 - The slot shows the sample's lab code, never its customer.
 
-### 2. Results (US-T05 to US-T09, US-T17, US-T18, US-T22)
+### 2. Results (US-T05 to US-T09, US-T17, US-T18, US-T22, US-T36)
 
 Follows [Results](../overview.md#results) and [Signing](../overview.md#signing).
 
@@ -145,10 +147,12 @@ Follows [Results](../overview.md#results) and [Signing](../overview.md#signing).
 | Result links | The result's Booking tab shows the machine booking it was measured in: machine, who ran it, start and end. Once approved, the result links to its test request and the request's latest report. A rejected result shows who its retest is assigned to. |
 | Withdrawing a result | While a result awaits approval, its tester withdraws it with **Withdraw**: their signature is withdrawn, the result is a draft again and their testing task reopens. Once approved, the result is changed only through its approvers withdrawing their signatures or a change request. |
 | Sanity check | Before a numeric result is sent for approval, it is compared with past approved results and the regulation limit. On the web the result shows its usual range, the mean of approved results of its way of testing on its sample type plus or minus the allowed standard deviations, and its regulation limit. The web and Medilab Mobile explain the warning before the tester confirms sending. The tester may still send the value, and the head of department reads the same warning when reviewing the result. Values are compared with the limit to 12 decimals, so a value exactly on the margin warns. |
-| Claimed first | Only the person a testing task is assigned to, by claiming it or by the head's assignment, enters the result of its sample test; anyone else, the head of department included, claims or is assigned the task first. A rejected result's new testing task goes back to the same tester, who does not claim it again. |
+| Claimed first | Only the person a testing task is assigned to, by claiming it or by the head's assignment, enters the result of its sample test; anyone else, the head of department included, claims or is assigned the task first. The Lab Head enters the result of any in-house sample test without claiming its task. A rejected result's new testing task goes back to the same tester, who does not claim it again. |
 | Task done   | The testing task is done when the tester submits the result; approving it is the head's work at the result approval level. A rejected result keeps its record and review, and opens a new testing task for the same sample test, assigned to the same tester, for a correction or a new measurement. |
 | Telling the head | Submitting a result tells the head of the department that tested it, unless the head submitted it, through the mandatory `test_result.sent` notification. A result submitted again after its tester withdrew it tells the head again. |
 | Outsourced  | The results of an outsourced test are entered by the subcontractor or by a lab QA; each result records who entered it. |
+| Raw data | A machine marked as requiring raw data ([Administrator](admin.md#2-machines-and-chemicals-us-ad09-to-us-ad11-us-ad42-us-ad43)) refuses to send its result from the web until a file version is linked to it in the result's Files ([Laboratory files](#5-laboratory-files-us-t23-to-us-t29-us-t35)). A draft saves without one, so the value can be typed before the file is synced. Medilab Mobile links no file, so a result typed and sent on the phone needs none. An outsourced result has none. |
+| Reading a value | When the draft result's machine has a result file format with a column for the result's parameter, each CSV or text file of the result's Files has Read Value. It links the file's current version to the result and puts on it the value of that column on the one row whose lab code column holds the sample's lab code, converted from the column's unit to the result's. The result shows the version and the line the value was read from, and warns when the file is saved again afterwards. Column names are compared without diacritics, letter case or punctuation, so `nong_do_ppb` matches "Nồng độ (ppb)", and lab codes by their letters and digits, so `PTN-26-11-0006` matches `PTN.26.11.0006`. Only files up to 5 MiB, in UTF-8 or the Vietnamese Windows encoding, are read. A file without the column, without a row for the sample, with several rows for it or whose cell is not a number, such as `<0.05`, is refused with the reason and is not linked, and the tester enters the result by hand. Typing the value afterwards, or unlinking the file, forgets where the value was read; the link stays until it is removed. Reading never sends the result: the sanity check, the conclusion and the signature follow as for a typed value. |
 | Method steps | A tester sees the steps of the testing method of their sample test, in step number order, from the testing task, the booking and the sample test the task opens: the method of the way of testing chosen for the test, or, before a way is chosen, the method its booking books. A booking shows the steps of the method it books and the hours they take in all, also while it is proposed. They only read them; the administrator maintains them ([Administrator](admin.md#1-catalog-us-ad01-to-us-ad08-us-ad26-to-us-ad28)). |
 
 Acceptance criteria:
@@ -175,6 +179,14 @@ Acceptance criteria:
 - Submitting the result closes the tester's testing task and tells the head of the department that tested it.
 - Submitting a result again after withdrawing it tells the head again; approving it tells the head nothing more.
 - No result is entered for a sample test whose testing task is unassigned or assigned to someone else, and Enter Result is not shown.
+- A result measured on a machine requiring raw data is refused when it is sent with no linked file, and sent once a file of its sample's folders is linked; a machine not requiring it sends the result without one.
+- A result of a machine requiring raw data is sent from Medilab Mobile with no linked file.
+- Read Value on a file whose sample row holds 3.02 in a ppb column puts 0.00302 on a result in mg/L, links the file's version and records the row's line; typing another value forgets the line and keeps the link.
+- A file of another sample, or of a folder of no sample, is not read into a result.
+- A raw data file whose column names have no diacritics and whose lab codes use dashes is read with a format written with diacritics and a lab code with dots.
+- A file without the parameter's column, without a row for the sample, with two rows for it or with a cell that is not a number is refused; the result keeps no value and links nothing.
+- A sent result reads no value from a file.
+- Saving the file again after its value was read shows on the result that a newer version exists, and the result keeps the version it read.
 
 ### 3. Samples (US-T10)
 
@@ -210,7 +222,7 @@ Acceptance criteria:
 - An old signing task cannot sign a report whose results are being corrected.
 - An approved change request on a result creates a new version linked to the old one, which stays readable and is marked as replaced.
 
-### 5. Laboratory files (US-T23 to US-T29)
+### 5. Laboratory files (US-T23 to US-T29, US-T35)
 
 Follows [Laboratory files](../overview.md#laboratory-files) and [Medilab Sync](../applications/medilab-sync.md).
 
@@ -223,6 +235,7 @@ Follows [Laboratory files](../overview.md#laboratory-files) and [Medilab Sync](.
 | Conflicts   | A conflict keeps both versions; the tester keeps their own file or takes the server's in Medilab Sync. |
 | Editing     | Office result and working files open in the browser editor; raw-data files never do. |
 | Sharing     | The owner of a folder adds and removes its members; a member cannot leave a folder, only stop syncing it on their computer. |
+| Result files | A result's form has a Files section that browses its sample's raw-data, working and result folders like a drive: the folders, then the subfolders and files inside, in a grid or a list with the file's type, size, who saved it and when, and a search. A member previews an image or a PDF, downloads a file, opens an Office result file in the browser editor, and uploads files chosen or dropped into the open folder, which adds a version uploaded in the browser. A new subfolder opens empty and exists once a file is uploaded into it. While the result is a draft, whoever may change it links a file's current version to the result and removes a link; a sent result keeps its links. |
 
 Acceptance criteria:
 
@@ -239,6 +252,10 @@ Acceptance criteria:
 - Uploading a file someone else has locked is refused.
 - A tester who is not a member of a folder, or cannot see its sample, gets nothing from it.
 - Removing a member stops their uploads to the folder at once, and the files on their computer stay.
+- A result's form lists the files of its sample's raw-data, working and result folders, and no file of another sample.
+- Uploading a file from a result's form adds a version marked as uploaded in the browser, with no computer, whose bytes go straight to the bucket.
+- Linking a file on a draft result links its current version; a later version of the file leaves the link on the version linked.
+- The links of a result that is not a draft cannot be changed.
 
 ### 6. Mobile (US-T30)
 
@@ -247,7 +264,7 @@ Follows [Medilab Mobile](../applications/medilab-mobile.md#testing-at-the-bench-
 | Rule     | Description |
 | -------- | ----------- |
 | Claiming | Scanning a sample's label lists the unassigned testing tasks of the tester's department on it; the tester claims one or more. |
-| Results  | Entering, sending and signing a result on the phone follow the [Results](#2-results-us-t05-to-us-t09-us-t17-us-t18-us-t22) rules. |
+| Results  | Entering, sending and signing a result on the phone follow the [Results](#2-results-us-t05-to-us-t09-us-t17-us-t18-us-t22-us-t36) rules. |
 
 Acceptance criteria:
 

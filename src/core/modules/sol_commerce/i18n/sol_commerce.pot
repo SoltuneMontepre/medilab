@@ -10057,17 +10057,23 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
-msgid "Confirm this quotation as the order? The laboratory can then prepare to receive or test its samples."
+msgid ""
+"Confirm this quotation as the order? The laboratory can then prepare to "
+"receive or test its samples."
 msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
-msgid "Start a new draft revision? The customer will receive the revision only after you send it."
+msgid ""
+"Start a new draft revision? The customer will receive the revision only "
+"after you send it."
 msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab_approval
-msgid "Ask the Head of Sales to approve the quotation? It can be sent once approved."
+msgid ""
+"Ask the Head of Sales to approve the quotation? It can be sent once "
+"approved."
 msgstr ""
 
 #. module: sol_commerce
@@ -10077,12 +10083,16 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_form
-msgid "Confirm this payment? The verified amount will be applied to its payment request or invoice."
+msgid ""
+"Confirm this payment? The verified amount will be applied to its payment "
+"request or invoice."
 msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_decline_form
-msgid "Sales will be notified so they can revise the quotation and request approval again."
+msgid ""
+"Sales will be notified so they can revise the quotation and request approval"
+" again."
 msgstr ""
 
 #. module: sol_commerce
@@ -10124,7 +10134,9 @@ msgstr ""
 #. module: sol_commerce
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order.py:0
-msgid "Quotation %(code)s is available again. The payment deadline was extended to %(deadline)s."
+msgid ""
+"Quotation %(code)s is available again. The payment deadline was extended to "
+"%(deadline)s."
 msgstr ""
 
 #. module: sol_commerce
@@ -10136,4 +10148,41 @@ msgstr ""
 #. module: sol_commerce
 #: model:ir.model,name:sol_commerce.model_medilab_signing_confirmation
 msgid "Signing Confirmation"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day.py:0
+msgid "Acknowledge the amount differences before locking this day."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__discrepancies_acknowledged
+msgid "Discrepancies Acknowledged"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid "Lock"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__mismatch_count
+msgid "Mismatch Count"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_day__missing_payment_count
+msgid "Missing Payment Count"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_reconciliation_day_form
+msgid "Post missing payments"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/invoicing/reconciliation_day.py:0
+msgid "Post the missing payments before locking this day."
 msgstr ""

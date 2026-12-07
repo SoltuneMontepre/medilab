@@ -2916,6 +2916,7 @@ msgid "Action Window View"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__active
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_approval_chain__active
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_approval_level__active
@@ -2944,8 +2945,8 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_laboratory_file_lock__status__active
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_document_lock_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_lock_search
-#. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__active
 msgid "Active"
 msgstr ""
 
@@ -3845,6 +3846,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_method_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_unit_category_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_unit_category_search
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_result_file_format_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_result_file_format_search
 msgid "Archived"
 msgstr ""
 
@@ -6507,6 +6510,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/sample_laboratory_folders.py:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form_laboratory_folders
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
 msgid "Create Folders"
 msgstr ""
 
@@ -6942,6 +6946,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -7067,6 +7073,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__create_date
 msgid "Created on"
 msgstr ""
 
@@ -8347,6 +8355,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -8569,6 +8579,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_archive_file_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_archive_file_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_form
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
 msgid "Download"
 msgstr ""
 
@@ -8860,6 +8871,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_form_editing
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
 msgid "Edit Online"
 msgstr ""
 
@@ -9266,6 +9278,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__lock_message
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method_step__lock_message
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__lock_message
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__lock_message
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__lock_message
 msgid "Editing Lock"
 msgstr ""
 
@@ -10150,6 +10164,7 @@ msgstr ""
 #: model:ir.ui.menu,name:sol_laboratory.menu_laboratory_file
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_folder_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form_laboratory_files
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
 msgid "Files"
 msgstr ""
 
@@ -11176,6 +11191,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_users_apikeys__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__id
 msgid "ID"
 msgstr ""
 
@@ -12214,6 +12231,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_editing_session__last_saved_at
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_list
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_folder_form
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
 msgid "Last Saved"
 msgstr ""
 
@@ -12354,6 +12372,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -12479,6 +12499,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_user_link__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_workflow_confirmation__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -12887,6 +12909,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_res_partner__log_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_resource_calendar_leaves__log_ids
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_job_run_form
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__log_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__log_ids
 msgid "Log"
 msgstr ""
 
@@ -13062,6 +13086,7 @@ msgstr ""
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_machine
 #: model:ir.ui.menu,name:sol_laboratory.menu_machine
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.res_config_settings_view_form_master_data
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__machine_ids
 msgid "Machines"
 msgstr ""
 
@@ -13807,6 +13832,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_parameter_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_field_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_testing_method_search
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__name
 msgid "Name"
 msgstr ""
 
@@ -13879,7 +13906,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
 msgid "New Dispatch"
 msgstr ""
-
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__ends_at
@@ -15287,8 +15313,8 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.model.fields,help:sol_laboratory.field_res_config_settings__sample_delivery_role_id
 msgid ""
-"Only people holding this role can carry a dispatch to a subcontractor. Carry "
-"and sample reception tasks go to this role unless the administrator routed "
+"Only people holding this role can carry a dispatch to a subcontractor. Carry"
+" and sample reception tasks go to this role unless the administrator routed "
 "their task type elsewhere."
 msgstr ""
 
@@ -15519,8 +15545,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/sample_test_priority.py:0
 msgid ""
-"Only the Lab Head, the tester of %s or the head of the department testing it "
-"marks it urgent, while it is open."
+"Only the Lab Head, the tester of %s or the head of the department testing it"
+" marks it urgent, while it is open."
 msgstr ""
 
 #. module: sol_laboratory
@@ -15977,6 +16003,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_accreditation_certificate_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_parameter_authorization_search
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_search
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__parameter_id
 msgid "Parameter"
 msgstr ""
 
@@ -21772,6 +21799,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_user_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__user_id
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_search
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
 msgid "Saved By"
 msgstr ""
 
@@ -22453,6 +22481,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file__current_size_display
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_file_version__size_display
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
 msgid "Size"
 msgstr ""
 
@@ -26209,6 +26238,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_requirement__unit_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_snapshot_mixin__unit_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__unit_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__unit_id
 msgid "Unit"
 msgstr ""
 
@@ -26584,6 +26614,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_report__version
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__version
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_list
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
 msgid "Version"
 msgstr ""
 
@@ -26848,6 +26879,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method__lock_watched
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_testing_method_step__lock_watched
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_unit_category__lock_watched
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__lock_watched
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__lock_watched
 msgid "Watching Lock"
 msgstr ""
 
@@ -27448,7 +27481,6 @@ msgstr ""
 #: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
 msgid "You may not record planned OverTime."
 msgstr ""
-
 
 #. module: sol_laboratory
 #. odoo-python
@@ -28451,7 +28483,9 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/sample_test_lab_head.py:0
-msgid "%(test)s is tested in %(department)s; choose a way of testing of that department."
+msgid ""
+"%(test)s is tested in %(department)s; choose a way of testing of that "
+"department."
 msgstr ""
 
 #. module: sol_laboratory
@@ -28477,6 +28511,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__receiving_line_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__receiving_sample_ids
 msgid "To Receive"
 msgstr ""
 
@@ -29196,7 +29231,9 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
-#: model:ir.model,name:sol_laboratory.model_medilab_test_request_cancellation model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_cancellation_form code:addons/sol_laboratory/models/sample_collection/test_request.py:0
+#: model:ir.model,name:sol_laboratory.model_medilab_test_request_cancellation
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_cancellation_form
+#: code:addons/sol_laboratory/models/sample_collection/test_request.py:0
 msgid "Cancel Test Request"
 msgstr ""
 
@@ -29213,23 +29250,32 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
-#: code:addons/sol_laboratory/views/sample_collection/sample_views.xml:0 model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
-msgid "Queue a new collection task for this sample? Its code and tests stay the same."
+#: code:addons/sol_laboratory/views/sample_collection/sample_views.xml:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid ""
+"Queue a new collection task for this sample? Its code and tests stay the "
+"same."
 msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_collection_start_form
-msgid "The expected samples move to Collecting. All samples listed here appear on the draft handover record."
+msgid ""
+"The expected samples move to Collecting. All samples listed here appear on "
+"the draft handover record."
 msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_cancellation_form
-msgid "This cancels the request and any samples and sample tests that can still be cancelled."
+msgid ""
+"This cancels the request and any samples and sample tests that can still be "
+"cancelled."
 msgstr ""
 
 #. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_receive_more_form
-msgid "Enter the total number of physical samples now received, including those received before."
+msgid ""
+"Enter the total number of physical samples now received, including those "
+"received before."
 msgstr ""
 
 #. module: sol_laboratory
@@ -29246,4 +29292,526 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/sample_receive_more.py:0
 msgid "Confirm that the sample is now sufficient for testing."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "Confirm that sufficient sample has been received?"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form_laboratory_folders
+msgid "Create the Raw Data and Results folders for this sample?"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__delivering_to
+msgid "Delivering To"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_laboratory_file_version_form_signing
+msgid ""
+"Sign this version? Your signature belongs to this version and its content."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "Take this result back to draft?"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "Waiting for"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "to receive the sample."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
+msgid ""
+"Cancel this test request? All its samples and sample tests will be "
+"cancelled."
+msgstr ""
+
+#. module: sol_laboratory
+#: code:addons/sol_laboratory/views/tasks/task_views.xml:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
+msgid "Start collecting the samples shown here?"
+msgstr ""
+
+#. module: sol_laboratory
+#: code:addons/sol_laboratory/views/sample_collection/sample_views.xml:0
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "Request another collection of this sample?"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.js:0
+msgid "%(file)s was not uploaded: %(code)s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.js:0
+msgid "%s is still being stored."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.js:0
+msgid "%s uploaded."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.js:0
+msgid "%s was saved meanwhile; yours is kept as a conflict version."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_files.py:0
+msgid "A result links only files of its sample's folders."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__file_version_ids
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "Linked Files"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_files.py:0
+msgid "Only a draft result's files are linked or unlinked."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.js:0
+msgid "Reading %(file)s: %(percent)s%"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/laboratory_files/laboratory_file_result.py:0
+msgid "Save the result before linking a file."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.js:0
+msgid "Storing %s"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.js:0
+msgid "The bucket refused part %(part)s of %(file)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "Upload"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__upload_folder_ids
+msgid "Upload Folders"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_laboratory_file_version__source__uploaded
+msgid "Uploaded"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.js:0
+msgid "Uploading %(file)s: %(percent)s%"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "No folders yet."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "Join Folders"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "Search files"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "Grid"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "Unlink"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "Open a folder that takes files to upload."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "Drop files here, or use Upload."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "No file matches."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "No files yet."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "Linked"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "New Folder"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "Folder name"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "A folder name has no slash and is not empty."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__can_create_sample_folders
+msgid "Can Create Sample Folders"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__can_join_sample_folders
+msgid "Can Join Sample Folders"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid ""
+"%(file)s has %(count)s rows for %(code)s, on lines %(lines)s: enter the "
+"result yourself."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid "%(file)s has no column %(column)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid "%(file)s has no row for %(code)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid "%s is not a CSV or text file, so its value is entered by hand."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid "%s is not a text file, so its value is entered by hand."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid "%s is too large to read a value from: enter the result yourself."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid ""
+"%s requires the raw data the result was measured into: link its file before "
+"sending the result."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid "<span class=\"text-muted ms-2\">Line</span>"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_result_file_column_format_parameter_unique
+msgid "A result file format has one column per parameter."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_result_file_format_name_unique
+msgid "A result file format with this name already exists."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_result_file_format_archive_all
+msgid "Archive result file formats"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__column
+msgid "Column"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_result_file_format__decimal_separator__comma
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_result_file_format__delimiter__comma
+msgid "Comma"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_result_file_column_create_all
+msgid "Create result file columns"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_result_file_format_create_all
+msgid "Create result file formats"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__decimal_separator
+msgid "Decimal Separator"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_result_file_column_delete_all
+msgid "Delete result file columns"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_result_file_format_delete_all
+msgid "Delete result file formats"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__delimiter
+msgid "Delimiter"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_result_file_column_edit_all
+msgid "Edit result file columns"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_result_file_format_edit_all
+msgid "Edit result file formats"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_column__format_id
+msgid "Format"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__sample_column
+msgid "Lab Code Column"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid ""
+"Line %(line)s holds \"%(text)s\", which is not a number: enter the result "
+"yourself."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid "Only a draft result reads its value from a file."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_result_file_format__column_ids
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_result_file_format_form
+msgid "Parameter Columns"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_result_file_column_create_all
+msgid "Permission: result.file.column.create.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_result_file_column_delete_all
+msgid "Permission: result.file.column.delete.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_result_file_column_edit_all
+msgid "Permission: result.file.column.edit.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_result_file_format_archive_all
+msgid "Permission: result.file.format.archive.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_result_file_format_create_all
+msgid "Permission: result.file.format.create.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_result_file_format_delete_all
+msgid "Permission: result.file.format.delete.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_result_file_format_edit_all
+msgid "Permission: result.file.format.edit.all"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_result_file_format__decimal_separator__point
+msgid "Point"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__source_line
+msgid "Read From Line"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/testing/result_file_upload.xml:0
+msgid "Read Value"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__raw_data_required
+msgid "Requires Raw Data"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_result_file_column
+msgid "Result File Column"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_result_file_format
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__result_file_format_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__result_file_format_id
+msgid "Result File Format"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.actions.act_window,name:sol_laboratory.action_medilab_result_file_format
+#: model:ir.ui.menu,name:sol_laboratory.menu_result_file_format
+msgid "Result File Formats"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_result_file_format__delimiter__semicolon
+msgid "Semicolon"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__source_outdated
+msgid "Source Outdated"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_result_file_format__delimiter__tab
+msgid "Tab"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid ""
+"The column's unit %(unit)s does not convert to the result's unit %(target)s."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_result_form
+msgid ""
+"The file the value was read from was saved again after the version read; "
+"check that the value still matches it."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid "The laboratory files cannot be reached now; try again later."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid ""
+"The machine of %s has no result file format, so its value is entered by "
+"hand."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid "The result file format %(format)s has no column for %(parameter)s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_source.py:0
+msgid "This file no longer exists."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__source_version_id
+msgid "Value Read From"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_result_file_format_form
+msgid "mau"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_result_file_format_form
+msgid "nong_do_ppb"
 msgstr ""

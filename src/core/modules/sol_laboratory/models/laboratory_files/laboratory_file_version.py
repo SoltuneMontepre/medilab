@@ -12,6 +12,7 @@ from odoo.addons.sol_laboratory.constants.laboratory_files import (
     RESTORED,
     RETENTION_REMOVAL_CONTEXT,
     SYNCED,
+    UPLOADED,
     VERIFIED,
 )
 from odoo.addons.sol_laboratory.constants.models import (
@@ -76,10 +77,11 @@ class LaboratoryFileVersion(models.Model, LaboratoryFileVersionBase):
         restored_from_id = fields.Many2one(
             MODEL_LABORATORY_FILE_VERSION, string="Restored From", ondelete="restrict", readonly=True
         )
-        # synced, conflict, restored, edited_online or generated.
+        # synced, uploaded, conflict, restored, edited_online or generated.
         source = fields.Selection(
             [
                 (SYNCED, "Synced"),
+                (UPLOADED, "Uploaded"),
                 (CONFLICT, "Conflict"),
                 (RESTORED, "Restored"),
                 (EDITED_ONLINE, "Edited Online"),
