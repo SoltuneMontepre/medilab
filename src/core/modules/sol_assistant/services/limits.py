@@ -5,8 +5,10 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
+from babel.dates import format_skeleton, format_time
+
 from odoo import fields
-from odoo.tools import format_datetime
+from odoo.tools.misc import babel_locale_parse
 
 from odoo.addons.sol_assistant.constants.assistant import CACHE_READ_SHARE
 from odoo.addons.sol_assistant.constants.limits import NEAR_SHARE, REQUEST_REQUESTED, SCOPE_LABORATORY, SCOPE_PERSON
@@ -53,6 +55,14 @@ def resets_at(env, day):
     return midnight.astimezone(UTC).replace(tzinfo=None)
 
 
+def spoken_reset(env, value):
+    """When a count starts again, in the person's time zone, as the panel writes it: the day and month, then the
+    time, such as "Dec 9, 12:00 AM"."""
+    local = value.replace(tzinfo=UTC).astimezone(ZoneInfo(env.user.tz or env.company.tz or "UTC")).replace(tzinfo=None)
+    locale = babel_locale_parse(env.lang or "en_US")
+    return f"{format_skeleton('MMMd', local, locale=locale)}, {format_time(local, format='short', locale=locale)}"
+
+
 def todays_request(env, day):
     """The person's latest request for more of the day, or an empty recordset."""
     return env[MODEL_ASSISTANT_LIMIT_REQUEST].search([("user_id", "=", env.uid), ("day", "=", day)], limit=1)
@@ -96,7 +106,7 @@ def reached(env, limits: DailyLimits):
         return None
     request = todays_request(env, limits.day)
     resets = resets_at(env, limits.day)
-    again = format_datetime(env, resets, tz=env.user.tz, dt_format="short")
+    again = spoken_reset(env, resets)
     if scope == SCOPE_LABORATORY:
         message = env._(
             "The laboratory reached its daily limit of the assistant. The count starts again at %(again)s. If the "
