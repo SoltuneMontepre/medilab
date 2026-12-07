@@ -64,7 +64,8 @@ def handing_over(env, arguments):
     samples = env[MODEL_SAMPLE].search([("id", "in", arguments["sample_ids"])])
     if not samples or len(samples) != len(set(arguments["sample_ids"])):
         raise OperationRefused(env._("A sample named was not found among those you may read."))
-    offered = env[MODEL_DEPARTMENT_HANDOVER].new({"sample_ids": [Command.set(samples.ids)]}).department_ids
+    # The dialog is not saved, so it offers the departments as new records: theirs are the saved ones behind them.
+    offered = env[MODEL_DEPARTMENT_HANDOVER].new({"sample_ids": [Command.set(samples.ids)]}).department_ids._origin
     if not offered:
         raise OperationRefused(
             env._("No department tests all of these samples: hand over those of each department on their own.")

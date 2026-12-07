@@ -128,24 +128,24 @@ def tester_slot(env, arguments):
         )
     booking._check_bookable_again()
     wizard = env[MODEL_MACHINE_BOOKING_BOOK].new({"booking_id": booking.id, "person_id": arguments["person_id"]})
-    person = wizard.authorized_person_ids.filtered(lambda item: item.id == arguments["person_id"])
+    person = wizard.authorized_person_ids._origin.filtered(lambda item: item.id == arguments["person_id"])
     if not person:
         raise OperationRefused(
             env._(
                 "That person is not authorized to test %(booking)s in its department; it can go to %(people)s.",
                 booking=booking.display_name,
-                people=", ".join(wizard.authorized_person_ids.mapped("name")) or env._("nobody yet"),
+                people=", ".join(wizard.authorized_person_ids._origin.mapped("name")) or env._("nobody yet"),
             )
         )
     machine = booking.machine_id
     if arguments.get("machine_id"):
         machine = env[MODEL_MACHINE].browse(arguments["machine_id"])
-        if machine not in wizard.available_machine_ids:
+        if machine not in wizard.available_machine_ids._origin:
             raise OperationRefused(
                 env._(
                     "That machine is not linked to the method of %(booking)s; its machines are %(machines)s.",
                     booking=booking.display_name,
-                    machines=", ".join(wizard.available_machine_ids.mapped("display_name")),
+                    machines=", ".join(wizard.available_machine_ids._origin.mapped("display_name")),
                 )
             )
     if wizard.reason_required and not (arguments.get("reason") or "").strip():
@@ -543,7 +543,7 @@ def push_back(env, arguments):
     if "shift_minutes" in arguments:
         values["shift_minutes"] = arguments["shift_minutes"]
     dialog = dialogs.new(values)
-    if not dialog.machine_id or dialog.machine_id not in dialog.available_machine_ids:
+    if not dialog.machine_id or dialog.machine_id not in dialog.available_machine_ids._origin:
         raise OperationRefused(
             env._(
                 "Choose a machine linked to the method of %(booking)s: %(machines)s.",
