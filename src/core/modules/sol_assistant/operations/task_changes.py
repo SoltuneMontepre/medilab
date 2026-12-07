@@ -4,7 +4,7 @@ routes. A change to the person's own work is a write; one that gives work to som
 from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM, TIER_WRITE
-from odoo.addons.sol_assistant.services.operations import assistant_operation, find_readable
+from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation, find_readable
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary, selection_label
 from odoo.addons.sol_laboratory.constants.models import MODEL_PERSON, MODEL_TASK
 
@@ -34,8 +34,35 @@ def status_change(env, arguments, status):
     )
 
 
-def claim_summary(env, arguments):
+def claimable(env, arguments):
+    """The open task the person claims, answered from the record: one already theirs, held by someone else, no
+    longer open or waiting in a queue they do not belong to is refused with which it is."""
     task = task_of(env, arguments)
+    if task.is_mine:
+        raise OperationRefused(env._("Task %s is already yours; there is nothing to claim.", task.name))
+    if task.assignee_id:
+        raise OperationRefused(
+            env._(
+                "Task %(task)s is already assigned to %(person)s.",
+                task=task.name,
+                person=task._mobile_values()[0]["assignee"],
+            )
+        )
+    if task.status != "open":
+        raise OperationRefused(
+            env._(
+                "Task %(task)s is %(status)s, so it cannot be claimed.",
+                task=task.name,
+                status=selection_label(task, "status", task.status),
+            )
+        )
+    if not task.in_my_queue:
+        raise OperationRefused(env._("Task %s waits in a queue you do not belong to.", task.name))
+    return task
+
+
+def claim_summary(env, arguments):
+    task = claimable(env, arguments)
     return fields_summary(
         task,
         [
@@ -67,7 +94,9 @@ def changed_task(env, data):
 
 @assistant_operation(
     "task.claim",
-    "Claim an open task of a queue the person belongs to, so it becomes theirs.",
+    "Claim an open task of a queue the person belongs to, so it becomes theirs. Call it whenever the person asks "
+    "to claim or take a task, also when you believe it is already theirs: MediLab answers from the record whether it "
+    "is claimed now, already theirs or held by someone else.",
     TASK_ARGUMENTS,
     TIER_WRITE,
     category="tasks",
@@ -78,7 +107,7 @@ def changed_task(env, data):
     confirmation=lambda env, arguments, data: env._("Task %s is now yours.", changed_task(env, data).name),
 )
 def claim_task(env, arguments):
-    task_of(env, arguments).action_claim()
+    claimable(env, arguments).action_claim()
     return detail(env, arguments)
 
 
