@@ -94,7 +94,7 @@ stateDiagram-v2
 
 | Rule | Description |
 | --- | --- |
-| Do it | Runs the action's stored arguments and nothing else. It locks the action's row first, so two confirmations run it once; an action that is not `proposed` or `waiting` answers its card again, and a confirmation while another holds the row is told the change is being made. |
+| Do it | Runs the action's stored arguments and nothing else. It locks the action's row first, so two confirmations run it once; an action that is not `proposed` or `waiting` answers its card again, and a confirmation while another holds the row is told the change is being made. Only the person who asked for the action makes it or keeps it waiting: an administrator or an auditor who reads every action finds another person's as not found, as does an id with no action. |
 | Going on | After **Do it** makes the action, the conversation goes on by itself, and the person does not write again. The person's message that goes on, without text and linked to the action, is kept in the same transaction as the action's new state, so two **Do it**, such as on two tabs, make the action and go on once. The model is given the action's result, or its refusal, and told to confirm it in a sentence naming its records and to go on with what is left of the request. **Wait** does not go on; **Do it** on a waiting action later does. An action shown again because its change differs now does not go on. The turn's limits are checked after the action is made, so a person past their limit sees the action made and the limit's message. |
 | Changed since | The summary is worked out again before running. When it differs from the one shown, such as after another person changed the record, the action stays as it is with the new summary to confirm. |
 | Wait | Keeps the action in the conversation and in the person's waiting list. A waiting action is cancelled when its conversation is deleted or removed. |
@@ -190,7 +190,7 @@ The instructions tell the model to say which statements are MediLab's records, n
 
 | Area | Reads | Changes |
 | --- | --- | --- |
-| Tasks | The person's tasks and queues, overdue and coming deadlines, a task with its document, who can be assigned | Create, claim, start, finish, cancel; assign and reassign with a reason |
+| Tasks | The person's tasks and queues, overdue and coming deadlines, a task with its document, who can be assigned | Create, claim, start, finish, cancel; assign and reassign with a reason. The person and the department a task goes to are taken only from those `task.assignees` offers the person, as on Medilab Mobile; another id is not found. A task is created with the checks of the phone's create route. |
 | Today | The person's part of the [operations board](scheduling.md#operations-board): bookings to start, run and finish, tests past due or at risk, what waits for their approval or signature, and the [overview](../functional/shared.md#sh-13-overview)'s counts, read from the board's day without its machines and timeline | None |
 | Requests and samples | A test request, sample, sample test, result and report by code, with their status | None |
 | Machines and workload | [Machine status](scheduling.md#machine-status-and-lab-workload), the lab workload by machine, tester or department, a machine's coming runs and service | Report an overrun, accept an estimate, reschedule a missed booking |

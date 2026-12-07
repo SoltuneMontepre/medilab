@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 17:18+0000\n"
-"PO-Revision-Date: 2026-12-07 17:18+0000\n"
+"POT-Creation-Date: 2026-12-07 17:24+0000\n"
+"PO-Revision-Date: 2026-12-07 17:24+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -523,6 +523,12 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_assignment.py:0
+msgid "No department %s was found."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assignment.py:0
 msgid "No person %s was found."
 msgstr ""
 
@@ -841,6 +847,7 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/controllers/actions.py:0
+#: code:addons/sol_assistant/services/actions.py:0
 #: code:addons/sol_assistant/services/turn/turn.py:0
 msgid "This change was not found."
 msgstr ""
@@ -919,12 +926,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/services/turn/turn.py:0
 msgid "Write a message first."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/task_assignment.py:0
-msgid "You may not create tasks."
 msgstr ""
 
 #. module: sol_assistant

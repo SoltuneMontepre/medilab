@@ -13,7 +13,8 @@ class AssistantActionController(Controller):
     """The web's routes on the signed-in person's own actions."""
 
     def _action(self, env, action_id):
-        action = env[MODEL_ASSISTANT_ACTION].search([("id", "=", action_id)], limit=1)
+        """The person's own action; one they may read as an administrator or an auditor is not theirs to make."""
+        action = env[MODEL_ASSISTANT_ACTION].search([("id", "=", action_id), ("user_id", "=", env.uid)], limit=1)
         if not action:
             raise UserError(env._("This change was not found."))
         return action

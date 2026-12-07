@@ -473,6 +473,12 @@ msgstr "Chưa có cuộc trò chuyện nào."
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_assignment.py:0
+msgid "No department %s was found."
+msgstr "Không tìm thấy phòng ban %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_assignment.py:0
 msgid "No person %s was found."
 msgstr "Không tìm thấy người %s."
 
@@ -775,7 +781,7 @@ msgstr "Thay đổi này đang được thực hiện."
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/controllers/actions.py:0 code:addons/sol_assistant/services/turn/turn.py:0
+#: code:addons/sol_assistant/controllers/actions.py:0 code:addons/sol_assistant/services/actions.py:0 code:addons/sol_assistant/services/turn/turn.py:0
 msgid "This change was not found."
 msgstr "Không tìm thấy thay đổi này."
 
@@ -852,12 +858,6 @@ msgstr "Web"
 #: code:addons/sol_assistant/services/turn/turn.py:0
 msgid "Write a message first."
 msgstr "Hãy viết tin nhắn trước."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/task_assignment.py:0
-msgid "You may not create tasks."
-msgstr "Bạn không được phép tạo nhiệm vụ."
 
 #. module: sol_assistant
 #. odoo-python

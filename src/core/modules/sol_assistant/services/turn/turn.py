@@ -107,7 +107,8 @@ class Turn:
         with self.environment() as env:
             conversation = self.conversation(env)
             found = env[MODEL_ASSISTANT_ACTION].search(
-                [("id", "=", self.action_id), ("conversation_id", "=", conversation.id)], limit=1
+                [("id", "=", self.action_id), ("conversation_id", "=", conversation.id), ("user_id", "=", env.uid)],
+                limit=1,
             )
             if not found:
                 raise TurnRefused(env._("This change was not found."))

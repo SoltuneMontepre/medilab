@@ -82,14 +82,22 @@ def propose(env, conversation_id, mode, operation, call, summary):
 
 
 def locked(env, action_id):
-    """The action, its row locked until the transaction ends; refused while another request holds it."""
+    """The person's own action, its row locked until the transaction ends; refused while another request holds it.
+    Another person's action, or an id with no action, is not found, whoever may read it."""
     action = stored(env).browse(action_id)
     try:
         env.cr.execute(
-            SQL("SELECT id FROM %s WHERE id = %s FOR UPDATE NOWAIT", SQL.identifier(action._table), action.id)
+            SQL(
+                "SELECT id FROM %s WHERE id = %s AND user_id = %s FOR UPDATE NOWAIT",
+                SQL.identifier(action._table),
+                action.id,
+                env.uid,
+            )
         )
     except LockNotAvailable as error:
         raise UserError(env._("This change is being made.")) from error
+    if not env.cr.fetchone():
+        raise UserError(env._("This change was not found."))
     return action
 
 

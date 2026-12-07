@@ -10,8 +10,7 @@ from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM, TIER_WR
 from odoo.addons.sol_assistant.operations.task_changes import detail, me, task_of, the_task
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary
-from odoo.addons.sol_laboratory.constants.models import MODEL_DEPARTMENT, MODEL_PERSON, MODEL_TASK
-from odoo.addons.sol_laboratory.models.tasks.task_mobile import GENERAL_TASK_TYPE
+from odoo.addons.sol_laboratory.constants.models import MODEL_PERSON, MODEL_TASK
 
 _lt = LazyTranslate(__name__)
 
@@ -32,13 +31,30 @@ ASSIGN_ARGUMENTS = {
 
 
 def assignee_of(env, arguments):
+    """The person named, among those task.assignees offers the person; another is not found."""
     if not arguments.get("assignee_id"):
         return env[MODEL_PERSON]
-    # sudo: the people the task may be given to are found by task.assignees, which lists them for the person.
-    assignee = env[MODEL_PERSON].sudo().browse(arguments["assignee_id"]).exists()
+    assignee = env[MODEL_TASK]._assignable_people([("id", "=", arguments["assignee_id"])])
     if not assignee:
         raise OperationRefused(env._("No person %s was found.", arguments["assignee_id"]))
     return assignee
+
+
+def department_of(env, arguments):
+    """The department named, among those task.assignees offers the person; another is not found."""
+    department = env[MODEL_TASK]._assignable_departments([("id", "=", arguments["department_id"])])
+    if not department:
+        raise OperationRefused(env._("No department %s was found.", arguments["department_id"]))
+    return department
+
+
+def targets(env, arguments):
+    """Whom the task goes to: the person named and the department, the one named or else the person's."""
+    task = task_of(env, arguments)
+    assignee = assignee_of(env, arguments)
+    if "department_id" in arguments:
+        return assignee, department_of(env, arguments)
+    return assignee, assignee.department_id or task.department_id
 
 
 def assign_tier(env, arguments):
@@ -50,12 +66,7 @@ def assign_tier(env, arguments):
 
 def assign_summary(env, arguments):
     task = task_of(env, arguments)
-    assignee = assignee_of(env, arguments)
-    department = task.department_id
-    if "department_id" in arguments:
-        department = env[MODEL_DEPARTMENT].sudo().browse(arguments["department_id"]).exists()
-    elif assignee and assignee.department_id:
-        department = assignee.department_id
+    assignee, department = targets(env, arguments)
     return fields_summary(
         task,
         [
@@ -80,6 +91,7 @@ def assign_summary(env, arguments):
     ],
 )
 def assign_task(env, arguments):
+    targets(env, arguments)
     values = {key: arguments[key] for key in ("assignee_id", "department_id", "reason") if key in arguments}
     task_of(env, arguments)._assign_from_phone(values)
     return detail(env, arguments)
@@ -139,17 +151,11 @@ def create_summary(env, arguments):
     records=the_task,
 )
 def create_task(env, arguments):
-    tasks = env[MODEL_TASK]
-    if not tasks._may_create():
-        raise OperationRefused(env._("You may not create tasks."))
-    assignee = creating_for(env, arguments)
-    task = tasks.create(
+    task = env[MODEL_TASK]._create_by_hand(
         {
-            "type_id": env.ref(GENERAL_TASK_TYPE).id,
             "name": arguments["name"],
-            "note": arguments.get("note") or False,
-            "assignee_id": assignee.id,
-            "department_id": assignee.department_id.id or False,
+            "note": arguments.get("note"),
+            "assignee_id": creating_for(env, arguments).id,
             "deadline": deadline_of(env, arguments),
         }
     )
