@@ -79,9 +79,18 @@ class SaleOrderCustomer(models.Model, SaleOrderBase):
             order.quotation_code = order.sudo().quotation_ids.sorted("revision")[-1:].code
 
     def web_read(self, specification):
-        if "partner_id" in specification and not self.env.context.get("partner_display_name_hide_company"):
-            return self.with_context(partner_display_name_hide_company=True).web_read(specification)
+        if "partner_id" in specification:
+            if not self.env.context.get("partner_display_name_hide_company"):
+                return self.with_context(partner_display_name_hide_company=True).web_read(specification)
+            # The contact's name does not depend on this context, so a name with the company may already be cached.
+            self.partner_id.invalidate_recordset(["display_name"])
         return super().web_read(specification)
+
+    def web_save(self, vals, specification, next_id=None):
+        # The saved order is read back as it is opened: its contact without the company's name.
+        if "partner_id" in specification and not self.env.context.get("partner_display_name_hide_company"):
+            return self.with_context(partner_display_name_hide_company=True).web_save(vals, specification, next_id)
+        return super().web_save(vals, specification, next_id)
 
     @api.depends("order_status", "quotation_ids", "quotation_ids.status", "test_request_id.status")
     def _compute_customer_status(self):

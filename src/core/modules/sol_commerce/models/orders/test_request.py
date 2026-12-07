@@ -5,6 +5,7 @@ from odoo.exceptions import UserError
 
 from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER
 from odoo.addons.sol_commerce.constants.orders import STATUS_COMPLETED, STATUS_CONFIRMED
+from odoo.addons.sol_commerce.models.orders.sale_order_confirmation import AWAITING_SAMPLE_STATUSES
 from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_REQUEST
 
 if TYPE_CHECKING:
@@ -13,7 +14,8 @@ else:
     TestRequestBase = object
 
 
-# Yêu Cầu Thử Nghiệm: issuing a test request's report completes its sale order.
+# Yêu Cầu Thử Nghiệm: receiving a test request's samples ends the start of their collection, and issuing its report
+# completes its sale order.
 class TestRequest(models.Model, TestRequestBase):
     _inherit = MODEL_TEST_REQUEST
 
@@ -31,6 +33,10 @@ class TestRequest(models.Model, TestRequestBase):
 
     def _set_status(self, status):
         result = super()._set_status(status)
+        if status not in (*AWAITING_SAMPLE_STATUSES, "cancelled"):
+            # The samples arrived, collected or brought by the customer: no collection is left to start.
+            for request in self:
+                request._sale_order()._close_collection_start_task()
         if status == "reported":
             for request in self:
                 order = request._sale_order()

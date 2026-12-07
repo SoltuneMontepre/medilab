@@ -42,6 +42,15 @@
     }
 }
 
+// Between a phone and a laptop, Bootstrap keeps a large dialog 500 pixels wide, which cuts the columns of its tables.
+// It takes the window's width instead.
+@media (min-width: 576px) and (max-width: 991.98px) {
+    .modal-dialog.modal-lg,
+    .modal-dialog.modal-xl {
+        --modal-width: calc(100vw - 2rem);
+    }
+}
+
 .modal .o_form_nosheet {
     > .o_group,
     > .o_inner_group {

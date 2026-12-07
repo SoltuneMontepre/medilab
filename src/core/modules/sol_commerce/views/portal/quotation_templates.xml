@@ -150,7 +150,8 @@
                                 <h2 id="medilab_quotation_decline_title" class="h5 mb-0">Decline quotation</h2>
                             </div>
                             <div class="card-body">
-                                <form t-att-action="'/orders/%s/quotation/decline' % order.id" method="post" onsubmit="return confirm('Decline this quotation?');">
+                                <t t-set="decline_question">Decline this quotation?</t>
+                                <form t-att-action="'/orders/%s/quotation/decline' % order.id" method="post" t-att-data-confirm="decline_question" onsubmit="return confirm(this.dataset.confirm);">
                                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                                     <input type="hidden" name="quotation_id" t-att-value="quotation.id" />
                                     <div class="mb-3">

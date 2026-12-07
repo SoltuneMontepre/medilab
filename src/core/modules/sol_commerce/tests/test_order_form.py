@@ -83,6 +83,14 @@ class TestOrderForm(OrderCase):
         ]
         self.assertEqual(names[:2], ["customer_id", "partner_id"])
 
+    def test_saving_reads_the_contact_back_without_its_company(self):
+        order = self.make_quotable_order()
+        specification = {"partner_id": {"fields": {"display_name": {}}}}
+
+        [saved] = order.web_save({"expected_collection_date": order._collection_days()[1]}, specification)
+
+        self.assertEqual(saved["partner_id"]["display_name"], self.contact.name)
+
     def test_contact_is_hidden_for_an_individual(self):
         contact = self._nodes("//sheet//field[@name='partner_id']")[0]
         self.assertIn("customer_id and not customer_is_company", contact.get("invisible") or "")

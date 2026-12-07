@@ -108,10 +108,19 @@ class MailNotificationPortal(models.Model, MailNotificationPortalBase):
         return not self.portal_seen_at and not self.portal_read_at
 
     def _portal_title(self):
-        """The notice's title in the reader's language: its subject, or its event when it has no subject of its own."""
+        """The notice's title in the reader's language: its subject, or its event when it has no subject of its own or
+        its subject only names its document, which the reference shows."""
         self.ensure_one()
         message = self.mail_message_id
-        return message.reader_subject or message.subject or message.subtype_id.name or ""
+        subject = message.reader_subject or message.subject
+        if subject and subject.strip() == self._portal_reference():
+            subject = False
+        return subject or message.subtype_id.name or ""
+
+    def _portal_reference(self):
+        """The number of the document the notice is about, such as the order's, shown beside its title."""
+        self.ensure_one()
+        return self.sudo().mail_message_id.record_name or ""
 
     def _portal_open(self):
         """Record that the recipient opened the notice: the first time is kept as when it was seen, and it is read.

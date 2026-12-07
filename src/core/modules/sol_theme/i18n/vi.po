@@ -314,3 +314,9 @@ msgid ""
 msgstr ""
 "<i class=\"oi\" data-icon=\"arrow_back\" aria-hidden=\"true\"/><span>Tài "
 "khoản của tôi</span>"
+
+#. module: sol_theme
+#. odoo-javascript
+#: code:addons/sol_theme/static/src/js/odoo_translations.js:0
+msgid "Missing required fields"
+msgstr "Thiếu các trường bắt buộc"

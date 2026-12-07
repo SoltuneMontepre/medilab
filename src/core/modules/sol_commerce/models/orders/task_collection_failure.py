@@ -12,7 +12,7 @@ else:
     TaskCollectionFailureBase = object
 
 
-# Nhiệm Vụ: the salesperson of an order is told when its collection fails, to arrange another one.
+# Nhiệm Vụ: the salesperson of an order is told when its collection fails, and gets a task to arrange another one.
 class TaskCollectionFailure(models.Model, TaskCollectionFailureBase):
     _inherit = MODEL_TASK
 
@@ -24,6 +24,7 @@ class TaskCollectionFailure(models.Model, TaskCollectionFailureBase):
             salesperson = order.user_id
             if not salesperson:
                 continue
+            order._create_collection_start_task()
             self.env[MODEL_MAIL_MESSAGE].raise_event(
                 EVENT_COLLECTION_FAILED,
                 order,
