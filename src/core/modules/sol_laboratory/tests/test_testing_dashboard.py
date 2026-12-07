@@ -1,3 +1,5 @@
+from typing import Literal
+
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
@@ -11,11 +13,11 @@ OCTOBER = ("2026-10-01", "2026-10-31")
 class TestTestingDashboard(StatisticsCase):
     """The fixture of StatisticsCase, read through the testing dashboard."""
 
-    def dashboard(self, period=OCTOBER, person=None, department=False):
+    def dashboard(self, period=OCTOBER, person=None, department: int | Literal[False] = False):
         model = self.env[MODEL_TESTING_STATISTIC]
         if person:
             model = model.with_user(person.user_id)
-        return model.get_dashboard_data(*period, department)
+        return model.get_dashboard_data(period[0], period[1], department)
 
     def rows(self, data):
         return {row["id"]: row for row in data["tests"]}
@@ -35,14 +37,14 @@ class TestTestingDashboard(StatisticsCase):
         self.assertFalse(rows[self.cancelled.id]["is_open"])
 
     def test_the_figures_add_up_the_period(self):
-        kpis = self.dashboard(department=self.department.id)["kpis"]["current"]
+        kpis = self.dashboard(department=int(self.department.id))["kpis"]["current"]
 
         self.assertEqual((kpis["completed"], kpis["in_progress"], kpis["overdue"]), (1, 1, 1))
         self.assertAlmostEqual(kpis["tat_days"], 4.0)
         self.assertEqual(kpis["on_time"], 100.0)
 
     def test_the_previous_period_has_as_many_days(self):
-        data = self.dashboard(department=self.department.id)
+        data = self.dashboard(department=int(self.department.id))
 
         self.assertEqual((data["period"]["previous_from"], data["period"]["previous_to"]), ("2026-08-31", "2026-09-30"))
         self.assertEqual(data["kpis"]["previous"]["completed"], 0)
@@ -61,7 +63,7 @@ class TestTestingDashboard(StatisticsCase):
         self.assertEqual({row["department_id"] for row in data["tests"]}, {self.department.id})
         self.assertFalse(data["all_departments"])
         with self.assertRaises(AccessError):
-            self.dashboard(person=self.head, department=self.microbiology.id)
+            self.dashboard(person=self.head, department=int(self.microbiology.id))
 
     def test_a_person_without_the_statistics_reads_nothing(self):
         with self.assertRaises(AccessError):
