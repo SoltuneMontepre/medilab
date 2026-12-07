@@ -160,9 +160,15 @@ class OperationsBoardOverview(models.AbstractModel, OperationsBoardOverviewBase)
             return None
         total = len(test_rows)
         is_completed = request.status in COMPLETED_REQUEST_STATUSES or completed == total
-        overdue = not is_completed and (
-            overdue_test or bool(request.committed_date and request.committed_date < today)
-        )
+        if is_completed:
+            overdue = False
+            order_at_risk = False
+        elif request.committed_date:
+            overdue = request.committed_date < today
+            order_at_risk = not overdue and (at_risk or overdue_test)
+        else:
+            overdue = overdue_test
+            order_at_risk = not overdue and at_risk
         return {
             "id": request.id,
             "code": request.code,
@@ -180,8 +186,8 @@ class OperationsBoardOverview(models.AbstractModel, OperationsBoardOverviewBase)
             "unscheduled_count": max(0, total - completed - scheduled),
             "unassigned_count": unassigned,
             "overdue": overdue,
-            "at_risk": not is_completed and at_risk,
-            "deadline_status": _order_deadline_status(is_completed, overdue, at_risk),
+            "at_risk": order_at_risk,
+            "deadline_status": _order_deadline_status(is_completed, overdue, order_at_risk),
             "scheduling_status": _order_scheduling_status(total, completed, in_progress, scheduled),
             "tests": test_rows,
         }

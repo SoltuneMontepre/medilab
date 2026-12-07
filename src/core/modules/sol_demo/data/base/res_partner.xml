@@ -51,6 +51,10 @@
         <field name="name">Lý Văn Hùng</field>
         <field name="email">ly.van.hung@medilab.example</field>
     </record>
+    <record id="demo_res_partner_gc_6_tester" model="res.partner">
+        <field name="name">Tạ Văn Khải</field>
+        <field name="email">ta.van.khai@medilab.example</field>
+    </record>
     <record id="demo_res_partner_backup_signer" model="res.partner">
         <field name="name">Phan Thị Thu</field>
         <field name="email">phan.thi.thu@medilab.example</field>
