@@ -2,7 +2,7 @@ import type { Locale } from "./i18n";
 
 // The path of MediLab's API under the server address.
 const API_PATH = "/medilab/api/v1";
-// Seconds a call waits for MediLab before it counts as unreachable.
+// Seconds a call waits for MediLab before it counts as unreachable, unless the call names its own.
 const TIMEOUT_SECONDS = 20;
 
 /** MediLab refused the call: the app acts on the code and shows the message, which is in the person's language. */
@@ -24,6 +24,8 @@ export interface Call {
   body?: unknown;
   key?: string | null;
   headers?: Record<string, string>;
+  /** Seconds to wait for MediLab, for a call that takes longer than most, such as the assistant's turn. */
+  timeoutSeconds?: number;
 }
 
 /** The address of MediLab's API at the path. */
@@ -45,7 +47,7 @@ export async function callApi<T>(serverUrl: string, language: Locale, path: stri
     headers.Authorization = `Bearer ${call.key}`;
   }
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), TIMEOUT_SECONDS * 1000);
+  const timeout = setTimeout(() => controller.abort(), (call.timeoutSeconds ?? TIMEOUT_SECONDS) * 1000);
   let response: Response;
   try {
     response = await fetch(apiUrl(serverUrl, path), {
@@ -675,4 +677,98 @@ export interface CalendarEvent {
 
 export interface CalendarEventList {
   events: CalendarEvent[];
+}
+
+export type AssistantMode = "read_only" | "ask_first" | "act";
+
+/** A conversation with the assistant, as its history lists it. */
+export interface AssistantConversation {
+  id: number;
+  title: string;
+  mode: AssistantMode;
+  /** In UTC, as `YYYY-MM-DD HH:MM:SS`. */
+  last_used_at: string;
+}
+
+/** A record the assistant names, as a chip. */
+export interface AssistantRecord {
+  model: string;
+  id: number;
+  type: string;
+  icon: string;
+  code: string;
+  name: string;
+  status: string;
+}
+
+export type AssistantActionState = "proposed" | "waiting" | "done" | "refused" | "failed" | "cancelled" | "signing";
+
+/** One changed value of a change the assistant proposes. */
+export interface AssistantFieldChange {
+  field: string;
+  before: string;
+  after: string;
+}
+
+/** A booking a change to a schedule moves, with its slot before and after. */
+export interface AssistantBookingMove {
+  name: string;
+  before: string;
+  after: string;
+}
+
+/** What a change would do, as its card shows it. */
+export interface AssistantSummary {
+  kind?: string;
+  document?: { model: string; id: number; name: string } | null;
+  changes?: AssistantFieldChange[];
+  bookings?: AssistantBookingMove[];
+}
+
+/** A change the assistant proposed or made. */
+export interface AssistantAction {
+  id: number;
+  operation: string;
+  label: string;
+  summary: AssistantSummary | null;
+  state: AssistantActionState;
+  result: { refused?: string; message?: string } | null;
+  records: AssistantRecord[];
+}
+
+export type AssistantQuestionKind = "yes_no" | "records" | "values" | "value";
+
+/** One event of a turn, as the web is given it. */
+export type AssistantEvent =
+  | {
+      type: "person";
+      id: number | string;
+      text: string;
+      images: { id: number; name: string }[];
+      records: AssistantRecord[];
+      at: string;
+      action: number | false;
+    }
+  | { type: "reply"; id: number | string; at: string }
+  | { type: "title"; title: string }
+  | { type: "text"; text: string }
+  | { type: "step"; id: string; label: string; done_label: string; state: "running" | "done" | "refused" }
+  | { type: "plan"; steps: { title: string; state: "pending" | "in_progress" | "completed" }[] }
+  | { type: "action"; action: AssistantAction }
+  | { type: "records"; records: AssistantRecord[] }
+  | {
+      type: "question";
+      id: string;
+      kind: AssistantQuestionKind;
+      text: string;
+      records: AssistantRecord[];
+      options: string[];
+      value: string;
+      placeholder: string;
+    }
+  | { type: "error"; message: string }
+  | { type: "done"; usage: { person: number | null; laboratory: number | null } };
+
+export interface AssistantConversationDetail extends AssistantConversation {
+  events: AssistantEvent[];
 }
