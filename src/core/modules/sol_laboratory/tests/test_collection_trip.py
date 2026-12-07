@@ -225,6 +225,16 @@ class TestCollectionTrip(RequestCase):
             self.arrive()
         self.assertFalse((self.sample | self.second).filtered("received_at"))
 
+    def test_a_sample_rejected_at_the_site_cancels_its_tests_and_a_held_one_keeps_them(self):
+        record = self.start()
+        self.record(record, self.sample, physical_state="liquid", condition="unusable", condition_note="Leaked")
+        self.record(record, self.second, condition="insufficient", condition_note="Half a bottle")
+
+        sign_shown(record, SIGNATURE_PNG)
+
+        self.assertEqual(set(self.sample.test_ids.mapped("status")), {"cancelled"})
+        self.assertEqual(set(self.second.test_ids.mapped("status")), {"waiting"})
+
     def test_a_sample_without_its_physical_state_is_not_received_on_arrival(self):
         self.sample.physical_state = False
         record = self.start()
