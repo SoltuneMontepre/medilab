@@ -1,5 +1,5 @@
 """The shape of a reply, held to what makes it read at a glance: lists for what is listed, short prose and lists, no
-heading, nothing announced and left undone, the person's language without glosses, no inline code, no dash joining two
+heading, nothing said about the exchange itself, nothing announced and left undone, the person's language without glosses, no inline code, no dash joining two
 clauses, a guide when the assistant cannot do something and a next step when the person does not know how. The checks
 read the text and the turn's facts only; no model is called. English and Vietnamese, with or without accents, are
 compared folded."""
@@ -28,9 +28,11 @@ RULE_CODE = "inline_code"
 RULE_CANNOT = "cannot_without_guide"
 RULE_NEXT_STEP = "no_next_step"
 RULE_DASH = "em_dash"
+RULE_META = "meta"
 RULES = (
     RULE_LANGUAGE,
     RULE_HEADING,
+    RULE_META,
     RULE_LIST,
     RULE_LONG,
     RULE_GLOSS,
@@ -66,8 +68,14 @@ RULE_NOTES = {
     RULE_NEXT_STEP: "The person does not know how, and it ends without a next step: end with the first thing they do, "
     "ask with question_ask, or show where with guide.where.",
     RULE_DASH: "It joins two clauses with a dash: write them as two sentences.",
+    RULE_META: 'It answers a note or talks about the exchange itself, such as "You\'re right" or "Here is the corrected '
+    'version": say only what answers the person.',
 }
-NOTE = "Your last reply was not shown, because:\n{rules}\nWrite it again."
+NOTE = (
+    "This note is from MediLab's check of your last reply, not from the person. Do not answer it, thank for it or "
+    "mention it, and do not mention your last reply. Write the reply again as an answer to the person's message only, "
+    "without these faults:\n{rules}"
+)
 
 WORD = re.compile(r"[^\W\d_]+")
 LIST_MARK = re.compile(r"^\s*(?:[-*+•]|\d+[.)])\s+")
@@ -99,6 +107,35 @@ CANNOT = re.compile(
     r"|\b(?:i'm|we're) (?:not able|unable|not allowed)|\bnot something i can\b"
     r"|\b(?:toi|minh|em|tro ly) (?:khong|chua) (?:the|duoc phep|co quyen|ho tro)\b"
     r"|\b(?:toi|minh|em) khong lam (?:duoc|viec nay duoc)\b"
+)
+# A sentence that answers a note or talks about the exchange itself, compared folded; an apology for what the
+# assistant cannot do is not one.
+META = re.compile(
+    r"^\W*(?:you're|you are|you were) (?:right|correct|absolutely right)\b|\bgood catch\b"
+    r"|\bthanks? (?:you )?for (?:the |your )?(?:note|correction|feedback|pointing|catching)"
+    r"|\bhere(?: is|'s) (?:the |my |a |an )?(?:corrected|revised|updated|fixed|rewritten|shorter|new) "
+    r"(?:version|answer|reply|response|text)"
+    r"|\b(?:the |my )?(?:corrected|revised|rewritten) (?:version|answer|reply|response)\b"
+    r"|\bas (?:noted|mentioned|said|stated|explained) (?:above|before|earlier|previously)\b"
+    r"|^\W*as (?:you )?requested\b"
+    r"|\b(?:apologi[sz]e|sorry|apologies) for (?:the |my |any |that )?"
+    r"(?:confusion|mistake|error|oversight|misunderstanding|previous)"
+    r"|\blet me (?:correct|rephrase|rewrite|revise|fix) (?:that|this|myself|my|the)\b"
+    r"|\b(?:based on|per|following) (?:the|your) (?:note|feedback|correction|instructions?)\b"
+    r"|\bi (?:misunderstood|made a mistake|was wrong)\b"
+    r"|\b(?:my|the) (?:previous|last|earlier) (?:reply|answer|response|message)\b"
+    r"|^\W*i see (?:that )?(?:the |this |it ).*\bnot\b"
+    r"|^\W*(?:ban|anh|chi) (?:noi )?dung(?: roi| a| day)?\W*$|^\W*(?:ban|anh|chi) noi dung\b"
+    r"|\bday la (?:ban|cau tra loi) (?:da |duoc )?(?:sua|chinh sua|cap nhat|viet lai)"
+    r"|\bnhu (?:da|toi da) (?:luu y|neu|de cap|noi|giai thich)\b"
+    r"|^\W*theo yeu cau(?: cua ban)?(?:\W*$|,)"
+    r"|\bxin loi vi (?:su |da )?(?:nham lan|sai sot|nham|hieu nham)"
+    r"|\bcam on (?:ban )?(?:da |vi da )?(?:chi ra|nhac|gop y|sua)"
+    r"|\bde (?:toi|minh|em) (?:sua|chinh|viet) lai\b"
+    r"|\b(?:toi|minh|em) (?:da )?hieu nham\b"
+    r"|\b(?:cau tra loi|ban tra loi) (?:truoc|vua roi|truoc do)\b"
+    r"|\bdua (?:tren|theo) ghi chu\b"
+    r"|^\W*(?:toi|minh|em) thay (?:rang )?.*\bkhong phai\b"
 )
 BACKTICKS = re.compile(r"`+")
 INLINE_CODE = re.compile(r"`[^`\n]+`|```")
@@ -257,6 +294,13 @@ def enumerates(sentences):
     return len(SEQUENCE.findall(folded(" ".join(sentences)))) >= SERIES
 
 
+def about_exchange(sentence):
+    """Whether a sentence answers a note or talks about the exchange itself.
+
+    Example: about_exchange("Here is the corrected version.") is True."""
+    return bool(META.search(folded(sentence)))
+
+
 def announces(sentence):
     """Whether a sentence says what the assistant will do."""
     return bool(ANNOUNCE.match(folded(sentence)))
@@ -349,6 +393,8 @@ def check(text, facts):
                 fail(RULE_LONG, item.strip())
     sentences = sentence_list(text)
     for sentence in sentences:
+        if about_exchange(sentence):
+            fail(RULE_META, sentence)
         if glosses(sentence, language):
             fail(RULE_GLOSS, sentence)
         if INLINE_CODE.search(sentence):
@@ -369,8 +415,9 @@ def note_for_model(failures, facts):
     """The one message that sends the reply back to the model, in English, a line for each rule broken with the first
     sentence that broke it.
 
-    Example: note_for_model([Failure("heading", "**Steps**", ...)], Facts()) is "Your last reply was not shown,
-    because:\\n- It has a heading, ... For example: \\"**Steps**\\".\\nWrite it again."."""
+    Example: note_for_model([Failure("heading", "**Steps**", ...)], Facts()) is "This note is from MediLab's check of
+    your last reply, not from the person. ... without these faults:\\n- It has a heading, ... For example:
+    \\"**Steps**\\"." """
     notes = {}
     for failure in failures:
         if failure.rule in notes:
@@ -396,7 +443,8 @@ def undashed(sentence):
 
 
 def repair(text, failures):
-    """The reply with the fixes code can make safely, for the rules it broke: heading lines dropped, backticks
+    """The reply with the fixes code can make safely, for the rules it broke: heading lines and sentences about the
+    exchange dropped, backticks
     stripped, a dash written as two sentences and an unfinished end dropped. Everything else is left for the model.
 
     Example: repair("**Tasks**\\nOpen it — then press Start.", [Failure("heading", ...), Failure("em_dash", ...)])
@@ -405,6 +453,12 @@ def repair(text, failures):
     lines = lines_of(text)
     if RULE_HEADING in rules:
         lines = [line for line in lines if not is_heading(line)]
+    if RULE_META in rules:
+        lines = [
+            Line(line.mark, " ".join(part for part in split_sentences(line.body) if not about_exchange(part)))
+            for line in lines
+        ]
+        lines = [line for line in lines if line.body.strip() or not line.mark]
     if RULE_CODE in rules:
         lines = [Line(line.mark, BACKTICKS.sub("", line.body)) for line in lines if not FENCE.match(line.body)]
     if RULE_DASH in rules:
