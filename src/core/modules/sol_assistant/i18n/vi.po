@@ -3320,12 +3320,6 @@ msgstr "Từ chối"
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/planning_changes.py:0
-msgid "The requested slot ends after it; the test is at risk."
-msgstr "Khung giờ được yêu cầu kết thúc sau hạn này; chỉ tiêu có nguy cơ trễ hạn."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "Reason to refuse"
 msgstr "Lý do từ chối"
 
@@ -3340,18 +3334,6 @@ msgstr "Duyệt các lịch dời của phòng ban bạn"
 #: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "Reject: every booking stays"
 msgstr "Từ chối: mọi lịch đặt giữ nguyên"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/planning_changes.py:0
-msgid "Held back"
-msgstr "Bị giữ lại"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/planning_changes.py:0
-msgid "Conflicts"
-msgstr "Xung đột"
 
 #. module: sol_assistant
 #. odoo-python
@@ -3406,12 +3388,6 @@ msgstr "Đang bỏ đánh dấu khẩn"
 #: code:addons/sol_assistant/operations/planning_test_changes.py:0
 msgid "Removed an urgent mark"
 msgstr "Đã bỏ đánh dấu khẩn"
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/planning_test_changes.py:0
-msgid "The laboratory cannot meet it; the test is kept at risk."
-msgstr "Phòng thí nghiệm không thể kịp hạn này; chỉ tiêu được giữ ở trạng thái có nguy cơ trễ hạn."
 
 #. module: sol_assistant
 #. odoo-python
@@ -3850,3 +3826,69 @@ msgstr "và %s mục khác"
 #: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
 msgid "Open the schedule"
 msgstr "Mở lịch"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "The requested slot ends after the internal due date; the test will be at risk."
+msgstr "Khung giờ được yêu cầu kết thúc sau hạn nội bộ; chỉ tiêu sẽ có nguy cơ trễ hạn."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "The slot of %s was taken meanwhile; read the planning queue again for its new slot."
+msgstr "Khung giờ của %s đã bị lấy trong lúc đó; hãy đọc lại hàng chờ lập kế hoạch để biết khung giờ mới."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%s moves are held back until the customer agrees to a later date; their bookings keep their slots."
+msgstr "%s lịch dời bị giữ lại cho đến khi khách hàng đồng ý ngày trễ hơn; các lịch đặt đó giữ nguyên khung giờ."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%s moves would move a pinned booking, which no revision moves."
+msgstr "%s lịch dời sẽ phải dời một lịch đặt đã ghim, mà không phương án nào được dời."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "The laboratory cannot meet this date; the test is kept at risk and nothing is reserved for it."
+msgstr "Phòng thí nghiệm không thể kịp ngày này; chỉ tiêu được giữ ở trạng thái có nguy cơ trễ hạn và không giữ chỗ nào cho nó."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/chips.py:0
+msgid "due %s"
+msgstr "hạn %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/chips.py:0
+msgid "return %s"
+msgstr "trả kết quả %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/signing.py:0
+msgid "A signature kept on My Signature"
+msgstr "Chữ ký được lưu ở Chữ ký của tôi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/signing.py:0
+msgid "A signing authenticator set up on My Signature"
+msgstr "Ứng dụng xác thực ký được thiết lập ở Chữ ký của tôi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/signing.py:0
+msgid "This document is not signed through an approval chain."
+msgstr "Tài liệu này không được ký qua chuỗi phê duyệt."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/signing.py:0
+msgid "Only a person of the laboratory signs a document."
+msgstr "Chỉ nhân sự của phòng thí nghiệm mới ký tài liệu."

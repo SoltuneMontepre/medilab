@@ -3322,12 +3322,6 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/planning_changes.py:0
-msgid "The requested slot ends after it; the test is at risk."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "Reason to refuse"
 msgstr ""
 
@@ -3341,18 +3335,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "Reject: every booking stays"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/planning_changes.py:0
-msgid "Held back"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/planning_changes.py:0
-msgid "Conflicts"
 msgstr ""
 
 #. module: sol_assistant
@@ -3407,12 +3389,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/planning_test_changes.py:0
 msgid "Removed an urgent mark"
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/planning_test_changes.py:0
-msgid "The laboratory cannot meet it; the test is kept at risk."
 msgstr ""
 
 #. module: sol_assistant
@@ -3851,4 +3827,70 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_assistant/static/src/assistant/action/action.xml:0
 msgid "Open the schedule"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "The requested slot ends after the internal due date; the test will be at risk."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "The slot of %s was taken meanwhile; read the planning queue again for its new slot."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%s moves are held back until the customer agrees to a later date; their bookings keep their slots."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%s moves would move a pinned booking, which no revision moves."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "The laboratory cannot meet this date; the test is kept at risk and nothing is reserved for it."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/chips.py:0
+msgid "due %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/chips.py:0
+msgid "return %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/signing.py:0
+msgid "A signature kept on My Signature"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/signing.py:0
+msgid "A signing authenticator set up on My Signature"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/signing.py:0
+msgid "This document is not signed through an approval chain."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/signing.py:0
+msgid "Only a person of the laboratory signs a document."
 msgstr ""
