@@ -7420,36 +7420,6 @@ msgstr "Không tìm thấy tệp %s trong số bạn được mở."
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/files.py:0
-msgid "The text was cut after %s characters."
-msgstr "Nội dung đã bị cắt sau %s ký tự."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/files.py:0
-msgid "Only the first %s pages were read."
-msgstr "Chỉ đọc %s trang đầu."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/files.py:0
-msgid "The file is a scan without text, so it has no readable text."
-msgstr "Tệp là bản quét không có lớp chữ nên không có nội dung đọc được."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/files.py:0
-msgid "Only PDF and plain-text files can be read; this one is %s."
-msgstr "Chỉ đọc được tệp PDF và tệp văn bản thuần; tệp này là %s."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/files.py:0
-msgid "The PDF could not be read; it may be damaged or protected."
-msgstr "Không đọc được tệp PDF; tệp có thể bị hỏng hoặc được bảo vệ."
-
-#. module: sol_assistant
-#. odoo-python
 #: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "%s bookings move later; each still ends by its due date."
 msgstr "%s lịch đặt lùi lại; mỗi lịch vẫn kết thúc trước hạn của nó."
@@ -7489,3 +7459,15 @@ msgstr "Đang kiểm tra khung giờ"
 #: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "Checked the slot"
 msgstr "Đã kiểm tra khung giờ"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "This file has no readable text; it may be a scan."
+msgstr "Tệp này không có nội dung đọc được; có thể là bản quét."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "This server does not read the text of PDF, Word, Excel or OpenDocument files."
+msgstr "Máy chủ này không đọc nội dung của tệp PDF, Word, Excel hay OpenDocument."

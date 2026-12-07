@@ -7354,36 +7354,6 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
-#: code:addons/sol_assistant/operations/files.py:0
-msgid "The text was cut after %s characters."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/files.py:0
-msgid "Only the first %s pages were read."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/files.py:0
-msgid "The file is a scan without text, so it has no readable text."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/files.py:0
-msgid "Only PDF and plain-text files can be read; this one is %s."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/files.py:0
-msgid "The PDF could not be read; it may be damaged or protected."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
 #: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "%s bookings move later; each still ends by its due date."
 msgstr ""
@@ -7422,4 +7392,16 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/planning_changes.py:0
 msgid "Checked the slot"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "This file has no readable text; it may be a scan."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "This server does not read the text of PDF, Word, Excel or OpenDocument files."
 msgstr ""
