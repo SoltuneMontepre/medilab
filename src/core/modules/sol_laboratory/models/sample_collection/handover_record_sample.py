@@ -132,7 +132,7 @@ class HandoverRecordSample(models.Model, HandoverRecordSampleBase):
     @api.onchange("sample_id")
     def _onchange_sample_id(self):
         sample = self.sample_id
-        if not sample:
+        if not sample or sample._signed_handover_lines():
             return
         if sample.received_count:
             self.actual_count = sample.received_count
@@ -144,6 +144,15 @@ class HandoverRecordSample(models.Model, HandoverRecordSampleBase):
             self.condition = sample.condition
         if sample.condition_note and not self.condition_note:
             self.condition_note = sample.condition_note
+
+    def _fill_receipt(self, vals):
+        """Write a sample's receipt details on the line: all of them while the line records no condition yet, and once
+        it does only those it leaves empty."""
+        self.ensure_one()
+        recorded = bool(self.condition)
+        updates = {key: value for key, value in vals.items() if key != "sample_id" and not (recorded and self[key])}
+        if updates:
+            self.write(updates)
 
     @api.model_create_multi
     def create(self, vals_list):

@@ -19,6 +19,7 @@ class ResPartner(models.Model, ResPartnerBase):
     def action_open_sales_terms(self):
         """Open Customer Sales Terms filtered to this partner's laboratory customer."""
         self.ensure_one()
+        self.check_access("read")
         customer = self.env[MODEL_CUSTOMER].sudo().search([("partner_id", "=", self.id)], limit=1)
         if not customer:
             raise UserError(self.env._("%s is not a laboratory customer yet.", self.display_name))

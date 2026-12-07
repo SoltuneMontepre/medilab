@@ -171,8 +171,11 @@ class HandoverRecord(models.Model, HandoverRecordBase):
 
     @api.model
     def _sample_line_vals(self, sample):
-        """Values for a handover record line, pre-filling receipt details when the sample was already received."""
+        """Values for a handover record line, pre-filling receipt details when the sample was already received and no
+        signed record handed any of it over yet; a later handover starts from what is still missing."""
         vals = {"sample_id": sample.id}
+        if sample._signed_handover_lines():
+            return vals
         if sample.received_count:
             vals["actual_count"] = sample.received_count
         if sample.physical_state:
@@ -199,35 +202,29 @@ class HandoverRecord(models.Model, HandoverRecordBase):
 
     @api.model
     def _ensure_counter_handover(self, request, samples, receiver=None):
-        """Ensure a draft handover record exists for counter-received unsigned samples, pre-filled with their receipt
-        details so staff can immediately have the customer sign it."""
+        """Ensure a draft handover record lists counter-received unsigned samples, pre-filled with their receipt
+        details so staff can immediately have the customer sign it. A sample another draft already lists is updated
+        there; the others go on the receiver's own draft."""
         if not samples:
             return self.browse()
-        draft = self.search([("request_id", "=", request.id), ("status", "=", "draft")], order="id desc", limit=1)
-        if not draft:
-            person = receiver or self.env[MODEL_PERSON]._current()
-            if not person:
-                return self.browse()
-            draft = self.create(
-                {
-                    "request_id": request.id,
-                    "handed_over_by_name": self._default_handed_over_by(request) or request.code,
-                    "received_by_id": person.id,
-                }
-            )
-        existing_by_sample = {line.sample_id.id: line for line in draft.sample_ids}
-        to_add = []
-        for sample in samples:
-            vals = self._sample_line_vals(sample)
-            line = existing_by_sample.get(sample.id)
-            if line:
-                updates = {k: v for k, v in vals.items() if k != "sample_id" and not line[k]}
-                if updates:
-                    line.write(updates)
-            else:
-                to_add.append(Command.create(vals))
-        if to_add:
-            draft.write({"sample_ids": to_add})
+        drafts = self.search([("request_id", "=", request.id), ("status", "=", "draft")], order="id desc")
+        listed = {line.sample_id.id: line for line in drafts.sample_ids}
+        for sample in samples.filtered(lambda sample: sample.id in listed):
+            listed[sample.id]._fill_receipt(self._sample_line_vals(sample))
+        unlisted = samples.filtered(lambda sample: sample.id not in listed)
+        if not unlisted:
+            return drafts.filtered(lambda draft: draft.sample_ids.sample_id & samples)
+        person = receiver or self.env[MODEL_PERSON]._current()
+        if not person:
+            return self.browse()
+        draft = drafts.filtered(lambda draft: draft.received_by_id == person)[:1] or self.create(
+            {
+                "request_id": request.id,
+                "handed_over_by_name": self._default_handed_over_by(request) or request.code,
+                "received_by_id": person.id,
+            }
+        )
+        draft.write({"sample_ids": [Command.create(self._sample_line_vals(sample)) for sample in unlisted]})
         return draft
 
     def _list_samples(self, samples):

@@ -206,7 +206,7 @@
                             <field name="request_id" readonly="1" options="{'no_open': True}" groups="!sol_laboratory.group_permission_test_request_read_all" />
                             <field name="customer_sample_name" readonly="agreed_on_order" />
                             <field name="sample_type_id" readonly="agreed_on_order" />
-                            <field name="physical_state" required="status == 'expected'" />
+                            <field name="physical_state" required="status == 'expected' and not can_start_collection" />
                             <field
                                 name="regulation_id"
                                 readonly="agreed_on_order"
@@ -233,16 +233,17 @@
                             <field name="label_printed_at" invisible="not label_printed_at" />
                         </group>
                     </group>
-                    <!-- Receipt is entered inline while reception works on the sample, then kept in its own page. -->
+                    <!-- Receipt is entered inline while reception works on the sample, then kept in its own page. It is required
+                         once the sample is no longer waiting for its collection to start. -->
                     <group string="Receipt" invisible="status not in ('expected', 'on_hold')">
                         <group>
-                            <field name="received_count" required="status == 'expected'" />
+                            <field name="received_count" required="status == 'expected' and not can_start_collection" />
                             <field
                                 name="packaging_type_id"
-                                required="status == 'expected'"
+                                required="status == 'expected' and not can_start_collection"
                                 options="{'no_create': True, 'no_open': True}"
                             />
-                            <field name="condition" readonly="status != 'expected'" required="status == 'expected'" />
+                            <field name="condition" readonly="status != 'expected'" required="status == 'expected' and not can_start_collection" />
                             <field
                                 name="condition_note"
                                 readonly="status != 'expected'"

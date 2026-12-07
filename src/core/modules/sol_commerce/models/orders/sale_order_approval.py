@@ -182,24 +182,26 @@ class SaleOrderApproval(models.Model, SaleOrderApprovalBase):
         tasks = self.env[MODEL_TASK]
         if state == STATE_REQUESTED:
             tasks._cancel_for_document(self, QUOTATION_APPROVAL_ACTION)
-            task = tasks._create_for_event(QUOTATION_APPROVAL_TRIGGER, document=self)
+            role = self._approval_signing_level().role_id
+            task = tasks._create_for_event(QUOTATION_APPROVAL_TRIGGER, document=self, role=role)
             self._notify_approval_requested(task)
         elif state in (STATE_APPROVED, STATE_REJECTED):
             tasks._close_for_document(self, QUOTATION_APPROVAL_ACTION)
+        elif state == STATE_NONE:
+            tasks._cancel_for_document(self, QUOTATION_APPROVAL_ACTION)
         if state == STATE_APPROVED:
             self._approval_notify(self.env._("The quotation is approved and can be sent."))
 
     def _notify_approval_requested(self, task):
-        """Notify the active holders of the signing level's role (or the task type's role) that a quotation needs
-        approval."""
+        """Notify the active holders of the signing level's role (or the task's role) that a quotation needs approval."""
         self.ensure_one()
-        role = self._approval_signing_level().role_id or task.type_id[:1].role_id
+        role = self._approval_signing_level().role_id or task[:1].role_id
         people = role.sudo().person_ids.filtered(lambda person: bool(person.active and person.user_id))
         partners = people.user_id.partner_id - self.env.user.partner_id
         self.env[MODEL_MAIL_MESSAGE].raise_event(
             EVENT_QUOTATION_APPROVAL_REQUESTED,
             self.sudo(),
-            f"quotation_approval:{self.id}:{self.document_version}:requested",
+            f"quotation_approval:{self.id}:{self.document_version}:{self._approval_signing_level().id}:requested",
             lambda env: env._(
                 "Quotation %(order)s of %(customer)s needs your approval before it can be sent.",
                 order=self.name,

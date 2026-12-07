@@ -79,4 +79,14 @@ class TaskType(models.Model, TaskTypeBase):
             )
         if vals.get("route", "role") != "role":
             vals = {**vals, "role_id": False}
-        return super().write(vals)
+        following = {
+            task_type: task_type.task_ids.filtered(
+                lambda task, task_type=task_type: task.status == "open" and task.role_id == task_type.role_id
+            )
+            for task_type in self
+        }
+        result = super().write(vals)
+        # Open tasks that follow their type's role move with it; a task routed to another role keeps it.
+        for task_type, tasks in following.items():
+            tasks.sudo().write({"role_id": task_type.role_id.id})
+        return result

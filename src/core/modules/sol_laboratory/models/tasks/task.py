@@ -226,15 +226,15 @@ class Task(models.Model, TaskBase):
         person = self.env[MODEL_PERSON]._current()
         return Domain("assignee_id", "=", person.id) if person else Domain.FALSE
 
-    @api.depends("department_id", "department_id.name", "type_id.route", "type_id.role_id", "type_id.role_id.name")
+    @api.depends("department_id", "department_id.name", "type_id.route", "role_id", "role_id.name")
     def _compute_queue_name(self):
         # Compute in one canonical language so open tasks never split across language-specific groups.
         lang = self.env.company.partner_id.lang or "en_US"
         for task in self.sudo().with_context(lang=lang):
             if task.department_id:
                 task.queue_name = task.department_id.name
-            elif task.type_id.route == "role" and task.type_id.role_id:
-                task.queue_name = task.type_id.role_id.name
+            elif task.type_id.route == "role" and task.role_id:
+                task.queue_name = task.role_id.name
             elif task.type_id.route == "administrator":
                 task.queue_name = task.env._("Administrator")
             else:
@@ -280,7 +280,7 @@ class Task(models.Model, TaskBase):
         role_queue = (
             Domain("department_id", "=", False)
             & Domain("type_id.route", "=", "role")
-            & Domain("type_id.role_id", "in", person.role_ids.ids)
+            & Domain("role_id", "in", person.role_ids.ids)
         )
         administrator_queue = (
             Domain("department_id", "=", False) & Domain("type_id.route", "=", "administrator")
@@ -406,7 +406,7 @@ class Task(models.Model, TaskBase):
                 and any(person.sudo().user_id.has_group(group) for group in TASK_EDITOR_GROUPS)
             )
         if self.type_id.route == "role":
-            return self.type_id.role_id in person.role_ids
+            return self.role_id in person.role_ids
         return self.type_id.route == "administrator" and self.env.ref(ADMINISTRATOR_ROLE) in person.role_ids
 
     def action_claim(self):
@@ -532,12 +532,14 @@ class Task(models.Model, TaskBase):
     def _create_for_event(self, trigger, document=None, **values):
         """Create a task of each task type the trigger creates.
 
-        Features call this when their event happens. values may give department, assignee, deadline, planned_start,
-        planned_end, name and note; department and assignee are records, used when the type's route asks for them.
+        Features call this when their event happens. values may give department, assignee, role, deadline,
+        planned_start, planned_end, name and note; department, assignee and role are records, used when the type's
+        route asks for them, the role in place of the type's own.
         A name or note the system writes is given in every language. Returns the tasks created.
         """
         department = values.pop("department", None)
         assignee = values.pop("assignee", None)
+        role = values.pop("role", None)
         task_types = self.env[MODEL_TASK_TYPE].sudo().search([("trigger", "=", trigger)])
         vals_list = [
             {
@@ -554,6 +556,7 @@ class Task(models.Model, TaskBase):
                 "document_id": document.id if document else False,
                 "department_id": department.id if department and task_type.route == "department" else False,
                 "assignee_id": assignee.id if assignee and task_type.route == "person" else False,
+                **({"role_id": role.id} if role and task_type.route == "role" else {}),
                 **values,
             }
             for task_type in task_types

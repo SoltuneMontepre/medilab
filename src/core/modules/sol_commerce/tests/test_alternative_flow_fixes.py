@@ -141,6 +141,37 @@ class TestAlternativeFlowFixes(OrderCase):
         )
         self.assertFalse(pickup_tasks)
 
+    def test_changing_the_collection_method_after_confirmation_follows_with_the_reception_task(self):
+        reception_type = self.env[MODEL_TASK_TYPE].search([("code", "=", SAMPLE_RECEPTION_CODE)], limit=1)
+        reception_type.role_id = self.head_person.role_ids[:1]
+        order = self.make_quotable_order()
+        order.collection_method = COLLECTION_DROP_OFF
+        order.with_user(self.sales).action_send_quotation()
+        self.pay_advance(order)
+        order.with_user(self.sales).action_confirm_order()
+
+        def reception_tasks():
+            return self.env[MODEL_TASK].search(
+                [
+                    ("document_model", "=", MODEL_TEST_REQUEST),
+                    ("document_id", "=", order.test_request_id.id),
+                    ("action", "=", SAMPLE_RECEPTION_ACTION),
+                ]
+            )
+
+        order.with_user(self.sales).write({"collection_method": COLLECTION_PICKUP, "collection_address": "456 Le Loi"})
+        self.assertEqual(reception_tasks().mapped("status"), ["cancelled"])
+
+        order.with_user(self.sales).write({"collection_method": COLLECTION_DROP_OFF})
+        self.assertEqual(sorted(reception_tasks().mapped("status")), ["cancelled", "open"])
+
+    def test_the_sales_terms_of_a_partner_the_caller_cannot_read_are_refused(self):
+        partner = self.env["res.partner"].create({"name": "Other Lab Customer"})
+        self.env[MODEL_CUSTOMER].create({"partner_id": partner.id})
+
+        with self.assertRaises(AccessError):
+            partner.with_user(self.portal).action_open_sales_terms()
+
     def test_sales_reads_no_advance_label_in_vietnamese_and_head_toggles_credit_on_partner(self):
         order_meta = (
             self.env[MODEL_SALE_ORDER]

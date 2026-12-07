@@ -188,6 +188,57 @@ class TestAlternativeFlowFixes(SchedulingCase):
                 self.assertEqual(form_line.actual_count, 2)
                 self.assertEqual(form_line.packaging_type_id, self.packaging)
 
+    def counter_samples(self, count):
+        request = self.env[MODEL_TEST_REQUEST].create({"customer_id": self.customer.id})
+        samples = self.env[MODEL_SAMPLE].create(
+            [
+                {
+                    "request_id": request.id,
+                    "customer_sample_name": f"Counter Sample {number}",
+                    "sample_type_id": self.sample_type.id,
+                    "physical_state": "liquid",
+                }
+                for number in range(count)
+            ]
+        )
+        return request, samples
+
+    def test_counter_receipt_fills_the_draft_that_lists_the_sample_and_keeps_drafts_per_receiver(self):
+        request, samples = self.counter_samples(3)
+        records = self.env[MODEL_HANDOVER_RECORD]
+        listing = records.create(
+            {"request_id": request.id, "handed_over_by_name": "Customer", "received_by_id": self.head.id}
+        )
+        listing._list_samples(samples[0])
+        newer = records.create(
+            {"request_id": request.id, "handed_over_by_name": "Customer", "received_by_id": self.head.id}
+        )
+        samples.write({"received_count": 2, "packaging_type_id": self.packaging.id, "condition": "good"})
+
+        records._ensure_counter_handover(request, samples[0], receiver=self.delivery_person)
+        self.assertEqual(listing.sample_ids.sample_id, samples[0])
+        self.assertEqual(listing.sample_ids.actual_count, 2)
+        self.assertEqual(listing.sample_ids.condition, "good")
+        self.assertFalse(newer.sample_ids)
+
+        records._ensure_counter_handover(request, samples[1], receiver=self.head)
+        self.assertEqual(newer.sample_ids.sample_id, samples[1])
+
+        own = records._ensure_counter_handover(request, samples[2], receiver=self.delivery_person)
+        self.assertEqual(own.received_by_id, self.delivery_person)
+        self.assertEqual(own.sample_ids.sample_id, samples[2])
+        self.assertEqual(records.search([("request_id", "=", request.id)]), listing | newer | own)
+
+    def test_a_later_handover_starts_from_what_is_missing_not_the_receipt(self):
+        _request, samples = self.counter_samples(1)
+        sample = samples
+        sample.write({"received_count": 2, "packaging_type_id": self.packaging.id, "condition": "good"})
+        records = self.env[MODEL_HANDOVER_RECORD]
+        self.assertEqual(records._sample_line_vals(sample)["actual_count"], 2)
+
+        with patch.object(type(sample), "_signed_handover_lines", return_value=sample):
+            self.assertEqual(records._sample_line_vals(sample), {"sample_id": sample.id})
+
     def test_sample_form_exposes_collection_failed_on_in_progress_collection_task(self):
         request = self.env[MODEL_TEST_REQUEST].create({"customer_id": self.customer.id})
         sample = self.env[MODEL_SAMPLE].create(
