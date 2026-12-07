@@ -40,6 +40,7 @@ class TestPaymentCollectionPreview(OrderCase):
         self.assertFalse(self.collection(self.sent_order(), "cash").qr_html)
 
     def test_a_bank_transfer_shows_the_company_account(self):
+        self.publish_payos(True)
         order = self.sent_order()
         self.env["res.partner.bank"].create(
             {
@@ -50,8 +51,10 @@ class TestPaymentCollectionPreview(OrderCase):
             }
         )
 
-        details = str(self.collection(order, "bank_transfer").qr_html)
+        collection = self.collection(order, "bank_transfer")
+        details = str(collection.qr_html)
 
+        self.assertFalse(collection.payos_available)
         for value in ("0071000123456", "MEDILAB LABORATORY", "Vietcombank", order._latest_quotation().code):
             with self.subTest(value=value):
                 self.assertIn(value, details)

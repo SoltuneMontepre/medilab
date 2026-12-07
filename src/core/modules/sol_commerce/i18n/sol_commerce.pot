@@ -9986,3 +9986,98 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_reconciliation_day__readiness__ready
 msgid "Ready to lock"
 msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
+msgid "Order details"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_packages
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_parameters
+msgid "Choose a sample type."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+msgid "Enter a reason."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Confirm this quotation as the order? The laboratory can then prepare to receive or test its samples."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Start a new draft revision? The customer will receive the revision only after you send it."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab_approval
+msgid "Ask the Head of Sales to approve the quotation? It can be sent once approved."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_payment_reject_form
+msgid "The payment will be rejected and will leave the amount owed unchanged."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_form
+msgid "Confirm this payment? The verified amount will be applied to its payment request or invoice."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_decline_form
+msgid "Sales will be notified so they can revise the quotation and request approval again."
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_decline__quotation_summary
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_signing_confirmation__quotation_summary
+msgid "Quotation Summary"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_approval.py:0
+msgid "%(order)s · Discount: %(discount)s%% · Total: %(total)s"
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_approval.py:0
+msgid "The discount and total exceed their approval thresholds."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_approval.py:0
+msgid "The discount exceeds its approval threshold."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_approval.py:0
+msgid "The total exceeds its approval threshold."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_approval.py:0
+msgid "The quotation is awaiting approval."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order.py:0
+msgid "Quotation %(code)s is available again. The payment deadline was extended to %(deadline)s."
+msgstr ""
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order.py:0
+msgid "Quotation deadline extended"
+msgstr ""

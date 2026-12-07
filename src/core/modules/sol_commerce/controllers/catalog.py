@@ -181,6 +181,7 @@ class Catalog(http.Controller):
         dated = order.sudo()
         contacts = order._contact_choices()
         stored = request.session.get(CART_DETAILS_SESSION) or {}
+        latest_pickup = dated._latest_pickup_day()
         return request.render(
             "sol_commerce.cart_details_page",
             {
@@ -191,7 +192,10 @@ class Catalog(http.Controller):
                 "visitor": stored.get("visitor", {}) if stored.get("order_id") == order.id else {},
                 "contacts": contacts,
                 "chosen_contact": (dated.partner_id & contacts) or dated.partner_id,
-                "collection_days": dated._collection_days(),
+                "collection_days": [
+                    day for day in dated._collection_days() if not latest_pickup or day <= latest_pickup
+                ],
+                "latest_pickup": latest_pickup,
             },
         )
 

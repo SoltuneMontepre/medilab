@@ -39,6 +39,10 @@ class TestQuotationExpiry(OrderCase):
         self.assertEqual(order._latest_quotation().status, "sent")
         self.assertEqual(order.quotation_follow_up, "unpaid")
         self.assertEqual(order.order_status, "claimed")
+        self.assertTrue(
+            any("is available again" in message.body for message in order.message_ids),
+            "The order chatter should tell Sales that the extended quotation is available again.",
+        )
 
     def test_a_deadline_extended_before_the_expiry_lock_keeps_the_quotation_sent(self):
         order = self.sent_order()

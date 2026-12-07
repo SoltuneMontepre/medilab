@@ -5,8 +5,9 @@
         <field name="model">medilab.payment.reject</field>
         <field name="arch" type="xml">
             <form>
-                <field name="payment_id" invisible="1" />
+                <p>The payment will be rejected and will leave the amount owed unchanged.</p>
                 <group>
+                    <field name="payment_id" readonly="1" />
                     <field name="reason" />
                 </group>
                 <footer>
@@ -86,6 +87,9 @@
                 <field name="rejection_reason" readonly="1" invisible="not rejection_reason" />
                 <field name="exceeds_residual" invisible="not exceeds_residual" />
             </group>
+            <button name="action_post" position="attributes">
+                <attribute name="confirm">Confirm this payment? The verified amount will be applied to its payment request or invoice.</attribute>
+            </button>
             <button name="action_post" position="after">
                 <button
                     name="%(action_payment_reject)d"

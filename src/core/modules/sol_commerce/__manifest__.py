@@ -113,6 +113,7 @@
             "sol_commerce/static/src/orders/portal_select/portal_select.xml",
             "sol_commerce/static/src/orders/portal_logo.js",
             "sol_commerce/static/src/orders/quantity_stepper.js",
+            "sol_commerce/static/src/orders/required_fields.js",
             "sol_commerce/static/src/orders/requested_date.js",
             "sol_commerce/static/src/orders/cart_details.js",
             "sol_commerce/static/src/orders/cart.scss",

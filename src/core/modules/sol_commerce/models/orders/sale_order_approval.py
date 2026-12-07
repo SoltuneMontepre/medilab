@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import float_compare
+from odoo.tools.misc import formatLang
 
 from odoo.addons.sol_commerce.constants.models import MODEL_SALE_ORDER
 from odoo.addons.sol_commerce.constants.settings import APPROVAL_DISCOUNT_PARAMETER, APPROVAL_TOTAL_PARAMETER
@@ -112,12 +113,8 @@ class SaleOrderApproval(models.Model, SaleOrderApprovalBase):
         self.ensure_one()
         if self.state != "draft" or (self.user_id and self.user_id.has_group(ALL_ORDERS_GROUP)):
             return False
-        params = self.env[MODEL_IR_CONFIG_PARAMETER].sudo()
-        discount_limit = params.get_float(APPROVAL_DISCOUNT_PARAMETER)
-        total_limit = params.get_float(APPROVAL_TOTAL_PARAMETER)
         discount, total = self._approval_figures()
-        discount_above = bool(discount_limit) and float_compare(discount, discount_limit, precision_digits=2) > 0
-        total_above = bool(total_limit) and self.currency_id.compare_amounts(total, total_limit) > 0
+        discount_above, total_above = self._exceeded_approval_thresholds(discount, total)
         if not (discount_above or total_above):
             return False
         approved = self.approval_status == STATE_APPROVED
@@ -126,6 +123,35 @@ class SaleOrderApproval(models.Model, SaleOrderApprovalBase):
         )
         total_covered = not total_above or self.currency_id.compare_amounts(total, self.approved_total) <= 0
         return not (approved and discount_covered and total_covered)
+
+    def _exceeded_approval_thresholds(self, discount, total):
+        params = self.env[MODEL_IR_CONFIG_PARAMETER].sudo()
+        discount_limit = params.get_float(APPROVAL_DISCOUNT_PARAMETER)
+        total_limit = params.get_float(APPROVAL_TOTAL_PARAMETER)
+        return (
+            bool(discount_limit) and float_compare(discount, discount_limit, precision_digits=2) > 0,
+            bool(total_limit) and self.currency_id.compare_amounts(total, total_limit) > 0,
+        )
+
+    def _quotation_approval_summary(self):
+        self.ensure_one()
+        discount, total = self._approval_figures()
+        discount_above, total_above = self._exceeded_approval_thresholds(discount, total)
+        if discount_above and total_above:
+            reason = self.env._("The discount and total exceed their approval thresholds.")
+        elif discount_above:
+            reason = self.env._("The discount exceeds its approval threshold.")
+        elif total_above:
+            reason = self.env._("The total exceeds its approval threshold.")
+        else:
+            reason = self.env._("The quotation is awaiting approval.")
+        figures = self.env._(
+            "%(order)s · Discount: %(discount)s%% · Total: %(total)s",
+            order=self.name,
+            discount=formatLang(self.env, discount, digits=2),
+            total=self.currency_id.format(total),
+        )
+        return f"{figures}\n{reason}"
 
     def action_request_approval(self):
         """Ask the approval chain to sign the quotation: the first time, after a decline, or after a change beyond the

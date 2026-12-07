@@ -135,6 +135,7 @@
                     name="action_confirm_order"
                     type="object"
                     string="Confirm order"
+                    confirm="Confirm this quotation as the order? The laboratory can then prepare to receive or test its samples."
                     class="btn-success"
                     invisible="order_status != 'claimed' or state == 'draft' or quotation_follow_up not in ('paid', 'accepted') and not (source == 'sales' and advance_method == 'none' and quotation_follow_up == 'unpaid')"
                 />
@@ -178,6 +179,7 @@
                     name="action_revise_quotation"
                     type="object"
                     string="Revise quotation"
+                    confirm="Start a new draft revision? The customer will receive the revision only after you send it."
                     class="btn-secondary"
                     invisible="order_status != 'claimed' or not quotation_follow_up or state != 'sent'"
                 />
@@ -285,6 +287,7 @@
                             name="action_revise_quotation"
                             type="object"
                             string="Revise quotation"
+                            confirm="Start a new draft revision? The customer will receive the revision only after you send it."
                             class="btn-secondary btn-sm"
                             invisible="order_status != 'claimed' or not quotation_follow_up or state != 'sent'"
                         />
@@ -687,7 +690,7 @@
             <xpath expr="//list[@name='sol_list']/column[@name='product_and_description']" position="after">
                 <field name="sample_id" readonly="1" optional="hide" options="{'no_open': True}" invisible="linked_line_id or linked_virtual_id" />
                 <field name="offered_sample_type_ids" column_invisible="1" />
-                <field name="sample_type_id" force_save="1" placeholder="Select sample type..." readonly="linked_line_id or linked_virtual_id or not offered_sample_type_ids" invisible="display_type or linked_line_id or linked_virtual_id" options="{'no_create': True}" optional="show" />
+                <field name="sample_type_id" force_save="1" placeholder="Select sample type..." readonly="linked_line_id or linked_virtual_id or not offered_sample_type_ids" invisible="display_type or linked_line_id or linked_virtual_id" options="{'no_create': True, 'no_open': True}" optional="show" />
                 <field name="offered_method_ids" column_invisible="1" />
                 <field name="parameter_method_id" readonly="not offered_method_ids" options="{'no_create': True}" context="{'medilab_way_by_method': True}" />
                 <field

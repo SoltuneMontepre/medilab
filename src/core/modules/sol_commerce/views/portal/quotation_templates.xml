@@ -165,7 +165,7 @@
                                                 <p>Sales will be notified and the order stays open.</p>
                                                 <p t-if="advance">The advance payment request will be superseded.</p>
                                                 <label for="quotation_decline_reason" class="form-label small text-muted">Reason</label><span class="text-danger ms-1" t-translation="off">*</span>
-                                                <textarea id="quotation_decline_reason" name="reason" class="form-control" rows="3" placeholder="Reason" required="required" />
+                                                <textarea id="quotation_decline_reason" name="reason" class="form-control o_medilab_local_required" rows="3" placeholder="Reason" required="required" title="Enter a reason." />
                                             </div>
                                             <div class="modal-footer">
                                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep the quotation</button>

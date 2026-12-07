@@ -45,6 +45,7 @@ from odoo.addons.sol_commerce.constants.orders import (
 from odoo.addons.sol_commerce.constants.settings import DEFAULT_PAYMENT_DEADLINE_DAYS, PAYMENT_DEADLINE_PARAMETER
 from odoo.addons.sol_commerce.constants.xml_ids import QUOTATION_REPORT
 from odoo.addons.sol_laboratory.constants.models import MODEL_APPROVAL_MIXIN, MODEL_MAIL_MESSAGE, MODEL_PERMISSION_MIXIN
+from odoo.addons.sol_laboratory.services.notice_text import notice_datetime
 from odoo.addons.sol_laboratory.services.translations import in_every_language
 
 if TYPE_CHECKING:
@@ -112,6 +113,8 @@ class SaleOrder(models.Model, SaleOrderBase):
         catalog_total = fields.Monetary(string="Catalog total", compute="_compute_catalog_total")
         # Cancellation requests on the order.
         cancellation_request_ids = fields.One2many(MODEL_CANCELLATION_REQUEST, "order_id")
+        # The quotation date before confirmation and the order date after it.
+        date_order = fields.Datetime(help="")
         # When the advance must be paid; 3 days after sending by default, set by sales.
         payment_deadline = fields.Datetime(copy=False)
         # How the customer pays the advance and the balance: online, by bank transfer or in cash.
@@ -908,6 +911,24 @@ class SaleOrder(models.Model, SaleOrderBase):
                     request.state = "open"
             if latest.status == QUOTATION_EXPIRED and deadline and deadline > now:
                 latest.write({"status": QUOTATION_SENT})
+                order._notify_quotation_reopened(latest)
+
+    def _notify_quotation_reopened(self, quotation):
+        self.ensure_one()
+        deadline = self.payment_deadline
+        self.env[MODEL_MAIL_MESSAGE].raise_event(
+            EVENT_ORDER_UPDATED,
+            self,
+            f"quotation:{quotation.id}:reopened:{deadline}",
+            lambda env: env._(
+                "Quotation %(code)s is available again. The payment deadline was extended to %(deadline)s.",
+                code=quotation.code,
+                deadline=notice_datetime(env, deadline),
+            ),
+            subject=lambda env: env._("Quotation deadline extended"),
+            partners=self.partner_id,
+            reference=quotation.code,
+        )
 
     def action_record_quotation_agreement(self, reference):
         """Keep the reference of the customer's written acceptance of the current revision."""

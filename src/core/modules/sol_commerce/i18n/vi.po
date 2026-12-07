@@ -10424,3 +10424,98 @@ msgstr "Tình trạng khóa"
 #: model:ir.model.fields.selection,name:sol_commerce.selection__medilab_reconciliation_day__readiness__ready
 msgid "Ready to lock"
 msgstr "Sẵn sàng khóa"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.cart_details_page
+msgid "Order details"
+msgstr "Thông tin đơn hàng"
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_package_page
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_packages
+#: model_terms:ir.ui.view,arch_db:sol_commerce.catalog_parameters
+msgid "Choose a sample type."
+msgstr "Chọn loại mẫu."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+msgid "Enter a reason."
+msgstr "Nhập lý do."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Confirm this quotation as the order? The laboratory can then prepare to receive or test its samples."
+msgstr "Xác nhận đơn hàng từ báo giá này? Phòng thí nghiệm có thể chuẩn bị tiếp nhận hoặc thử nghiệm mẫu."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+msgid "Start a new draft revision? The customer will receive the revision only after you send it."
+msgstr "Tạo bản nháp sửa đổi mới? Khách hàng chỉ nhận được bản sửa đổi sau khi bạn gửi."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab_approval
+msgid "Ask the Head of Sales to approve the quotation? It can be sent once approved."
+msgstr "Yêu cầu Trưởng phòng Kinh doanh phê duyệt báo giá? Có thể gửi báo giá sau khi được phê duyệt."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_payment_reject_form
+msgid "The payment will be rejected and will leave the amount owed unchanged."
+msgstr "Khoản thanh toán sẽ bị từ chối và số tiền còn phải trả không thay đổi."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_payment_form
+msgid "Confirm this payment? The verified amount will be applied to its payment request or invoice."
+msgstr "Xác nhận khoản thanh toán này? Số tiền đã xác minh sẽ được ghi nhận vào yêu cầu thanh toán hoặc hóa đơn tương ứng."
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_quotation_decline_form
+msgid "Sales will be notified so they can revise the quotation and request approval again."
+msgstr "Nhân viên kinh doanh sẽ được thông báo để sửa đổi báo giá và yêu cầu phê duyệt lại."
+
+#. module: sol_commerce
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_quotation_decline__quotation_summary
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_signing_confirmation__quotation_summary
+msgid "Quotation Summary"
+msgstr "Tóm tắt báo giá"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_approval.py:0
+msgid "%(order)s · Discount: %(discount)s%% · Total: %(total)s"
+msgstr "%(order)s · Chiết khấu: %(discount)s%% · Tổng cộng: %(total)s"
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_approval.py:0
+msgid "The discount and total exceed their approval thresholds."
+msgstr "Chiết khấu và tổng cộng vượt ngưỡng phê duyệt."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_approval.py:0
+msgid "The discount exceeds its approval threshold."
+msgstr "Chiết khấu vượt ngưỡng phê duyệt."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_approval.py:0
+msgid "The total exceeds its approval threshold."
+msgstr "Tổng cộng vượt ngưỡng phê duyệt."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order_approval.py:0
+msgid "The quotation is awaiting approval."
+msgstr "Báo giá đang chờ phê duyệt."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order.py:0
+msgid "Quotation %(code)s is available again. The payment deadline was extended to %(deadline)s."
+msgstr "Báo giá %(code)s có hiệu lực trở lại. Hạn thanh toán đã được gia hạn đến %(deadline)s."
+
+#. module: sol_commerce
+#. odoo-python
+#: code:addons/sol_commerce/models/orders/sale_order.py:0
+msgid "Quotation deadline extended"
+msgstr "Đã gia hạn hạn thanh toán báo giá"

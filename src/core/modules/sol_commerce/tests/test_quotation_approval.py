@@ -10,7 +10,12 @@ from odoo.addons.sol_commerce.constants.models import (
 )
 from odoo.addons.sol_commerce.constants.settings import APPROVAL_DISCOUNT_PARAMETER, APPROVAL_TOTAL_PARAMETER
 from odoo.addons.sol_laboratory.constants.approvals import PURPOSE_SIGNING
-from odoo.addons.sol_laboratory.constants.models import MODEL_APPROVAL_CHAIN, MODEL_APPROVAL_LEVEL, MODEL_PERMISSION
+from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_APPROVAL_CHAIN,
+    MODEL_APPROVAL_LEVEL,
+    MODEL_PERMISSION,
+    MODEL_SIGNING_CONFIRMATION,
+)
 from odoo.addons.sol_laboratory.tests.signing_ready import make_ready
 
 
@@ -75,6 +80,24 @@ class TestQuotationApproval(OrderCase):
         self.assertEqual(notices.partner_ids, self.sales.partner_id)
         self.send(order)
         self.assertEqual(order.state, "sent")
+
+    def test_the_signature_and_decline_explain_the_approval_request(self):
+        order = self.discounted_order()
+        order.with_user(self.sales).action_request_approval()
+        self.head_person.sudo().signing_confirmed_until = False
+        steps = self.env[MODEL_SIGNING_CONFIRMATION].with_user(self.head)
+
+        action = order.with_user(self.head).action_request_sign()
+        signing_step = steps.browse(action["res_id"])
+        decline_step = self.env[MODEL_QUOTATION_DECLINE].with_user(self.head).new({"order_id": order.id})
+        self.assertEqual(signing_step.quotation_summary, decline_step.quotation_summary)
+        self.assertIn(order.name, signing_step.quotation_summary)
+        self.assertIn("50.00%", signing_step.quotation_summary)
+        self.assertIn("discount exceeds its approval threshold", signing_step.quotation_summary)
+        self.assertEqual(order.quotation_approval, "requested")
+
+        unrelated = steps.new({"document_model": MODEL_APPROVAL_CHAIN, "document_id": order.id})
+        self.assertFalse(unrelated.quotation_summary)
 
     def test_within_the_thresholds_sales_sends_alone(self):
         order = self.discounted_order(20)
