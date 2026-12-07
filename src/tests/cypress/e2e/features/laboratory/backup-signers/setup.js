@@ -1,5 +1,5 @@
 import { callAs, refAs } from "../../../../support/odoo";
-import { receiveInDepartments } from "../../../../support/reception";
+import { receiveAs, receiveInDepartments } from "../../../../support/reception";
 
 const RECEPTION = "demo.sample_delivery_staff";
 const HEAD = "demo.head_of_department";
@@ -63,7 +63,7 @@ export function enteredResult({ sent = false } = {}) {
     })
     .then(([sample]) => {
       ids.test = sample.test_ids[0];
-      callAs(RECEPTION, "medilab.sample", "action_receive", [[sample.id], "1 chai", "good"]);
+      receiveAs(RECEPTION, [sample.id]);
       receiveInDepartments(sample);
       return callAs(ADMINISTRATOR, "medilab.task", "search", [
         [

@@ -9,6 +9,7 @@ from . import (
     test_demo_delivery_permissions,
     test_demo_dispatch_notices,
     test_demo_echo,
+    test_demo_handover_correction,
     test_demo_handover_counts_migration,
     test_demo_handover_expected_sampling,
     test_demo_handover_signatures,

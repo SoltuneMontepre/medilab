@@ -5,11 +5,12 @@ from odoo.tests import tagged
 
 from .mobile_phones import PhoneCalls, phone_person
 from .request_case import RequestCase
-from odoo.addons.sol_laboratory.constants.laboratory_files import NOT_FOUND, PERMISSION_DENIED
+from odoo.addons.sol_laboratory.constants.laboratory_files import INVALID_REQUEST, NOT_FOUND, PERMISSION_DENIED
 from odoo.addons.sol_laboratory.constants.medilab_mobile import ACTION_REFUSED
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_EXPECTED_SAMPLING,
     MODEL_HANDOVER_RECORD,
+    MODEL_PACKAGING_TYPE,
     MODEL_SAMPLE,
     MODEL_TASK,
 )
@@ -32,7 +33,7 @@ STAFF_PERMISSIONS = (
     "handover_record_sample_edit_all",
     "customer_read_all",
 )
-AT_SITE = {"physical_state": "liquid", "quantity": "2 bottles of 1 L", "condition": "good", "actual_count": 2}
+AT_SITE = {"physical_state": "liquid", "condition": "good", "actual_count": 2}
 
 
 @tagged("post_install", "-at_install")
@@ -44,6 +45,8 @@ class TestMedilabMobileCollection(PhoneCalls, RequestCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.request.action_confirm()
+        cls.bottle = cls.env.ref("sol_laboratory.packaging_type_bottle")
+        cls.jar = cls.env.ref("sol_laboratory.packaging_type_jar")
         cls.staff = phone_person(cls.env, "Le Thi Lan", "lan.trip", None, STAFF_PERMISSIONS)
         cls.reader = phone_person(cls.env, "Pham Van Doc", "doc.trip", None, ("handover_record_read_all",))
         cls.other = cls.env[MODEL_SAMPLE].create(
@@ -67,10 +70,10 @@ class TestMedilabMobileCollection(PhoneCalls, RequestCase):
     def start(self):
         return self.answered(self.on_phone(self.staff, "POST", f"/tasks/{self.task.id}/start"))
 
-    def at_site(self, record_id, sample, body=None, person=None):
-        return self.on_phone(
-            person or self.staff, "PUT", f"/handover-records/{record_id}/samples/{sample.id}", body or AT_SITE
-        )
+    def at_site(self, record_id, sample, person=None, **values):
+        """Record the sample at the site, in bottles unless the values say otherwise."""
+        body = {**AT_SITE, "packaging_type_id": self.bottle.id, **values}
+        return self.on_phone(person or self.staff, "PUT", f"/handover-records/{record_id}/samples/{sample.id}", body)
 
     def sign(self, record_id):
         self.answered(self.confirm_signing(self.staff))
@@ -93,23 +96,24 @@ class TestMedilabMobileCollection(PhoneCalls, RequestCase):
         record_id = self.start()["handover_record_id"]
 
         record = self.answered(self.at_site(record_id, self.sample))
-        changed = self.answered(self.at_site(record_id, self.sample, {**AT_SITE, "quantity": "3 bottles of 1 L"}))
+        changed = self.answered(self.at_site(record_id, self.sample, actual_count=3, packaging_type_id=self.jar.id))
         task = self.answered(self.on_phone(self.staff, "GET", f"/tasks/{self.task.id}"))
 
         self.assertTrue(record["can_record"])
         line = next(line for line in changed["samples"] if line["sample_id"] == self.sample.id)
         self.assertEqual(
-            (line["sample_id"], line["physical_state_code"], line["quantity"], line["condition_code"]),
-            (self.sample.id, "liquid", "3 bottles of 1 L", "good"),
+            (line["sample_id"], line["physical_state_code"], line["packaging_type_id"], line["condition_code"]),
+            (self.sample.id, "liquid", self.jar.id, "good"),
         )
-        self.assertEqual(line["actual_count"], 2)
+        self.assertEqual((line["actual_count"], line["packaging_type"]), (3, "Jar"))
+        self.assertNotIn("quantity", line)
         self.assertEqual({sample["id"]: sample["recorded"] for sample in task["samples"]}[self.sample.id], True)
 
     def test_a_sample_not_in_good_condition_needs_a_note_and_another_request_sample_is_not_found(self):
         record_id = self.start()["handover_record_id"]
         foreign = self.create_request().sample_ids
 
-        refused = self.at_site(record_id, self.sample, {**AT_SITE, "condition": "unusable"})
+        refused = self.at_site(record_id, self.sample, condition="unusable")
         missing = self.at_site(record_id, foreign)
         reader = self.at_site(record_id, self.sample, person=self.reader)
 
@@ -133,8 +137,13 @@ class TestMedilabMobileCollection(PhoneCalls, RequestCase):
         statuses = {sample["id"]: sample["status"] for sample in arrived["samples"]}
         self.assertEqual(statuses, {self.sample.id: "received", self.other.id: "expected"})
         self.assertEqual(
-            (self.sample.received_quantity, self.sample.storage_location, self.sample.physical_state),
-            ("2 bottles of 1 L", "Fridge 2", "liquid"),
+            (
+                self.sample.received_count,
+                self.sample.packaging_type_id,
+                self.sample.storage_location,
+                self.sample.physical_state,
+            ),
+            (2, self.bottle, "Fridge 2", "liquid"),
         )
         # The arrival ended the trip, which still opens the record the customer signed.
         self.assertEqual(arrived["status"], "done")
@@ -188,7 +197,7 @@ class TestMedilabMobileCollection(PhoneCalls, RequestCase):
                 {"sample_id": self.sample.id, "group_number": number, "container_type": f"PET bottle {number}"}
             )
         record_id = self.start()["handover_record_id"]
-        self.answered(self.at_site(record_id, self.sample, {**AT_SITE, "actual_count": 1}))
+        self.answered(self.at_site(record_id, self.sample, actual_count=1))
         self.answered(self.at_site(record_id, self.other))
         self.sign(record_id)
         self.answered(self.on_phone(self.staff, "POST", f"/tasks/{self.task.id}/samples-arrived", {}))
@@ -196,7 +205,7 @@ class TestMedilabMobileCollection(PhoneCalls, RequestCase):
             {"request_id": self.request.id, "handed_over_by_name": "Tran Van Khach", "received_by_id": self.staff.id}
         )
 
-        recorded = self.answered(self.at_site(later.id, self.sample, {**AT_SITE, "actual_count": 1}))
+        recorded = self.answered(self.at_site(later.id, self.sample, actual_count=1))
         refused = self.at_site(later.id, self.other)
 
         [line] = recorded["samples"]
@@ -216,3 +225,39 @@ class TestMedilabMobileCollection(PhoneCalls, RequestCase):
 
         self.assertApiRefused(PERMISSION_DENIED, refused)
         self.assertEqual(self.sample.status, "collecting")
+
+    def test_staff_choose_an_active_packaging_type_and_type_no_amount(self):
+        self.jar.active = False
+        record_id = self.start()["handover_record_id"]
+
+        offered = self.answered(self.on_phone(self.staff, "GET", "/packaging-types"))["packaging_types"]
+        archived = self.at_site(record_id, self.sample, packaging_type_id=self.jar.id)
+        unknown = self.at_site(record_id, self.sample, packaging_type_id=0)
+        amount = self.at_site(record_id, self.sample, quantity="2 bottles of 1 L")
+
+        self.assertEqual([packaging["id"] for packaging in offered], self.env[MODEL_PACKAGING_TYPE].search([]).ids)
+        self.assertEqual(offered[0], {"id": self.bottle.id, "name": "Bottle"})
+        self.assertNotIn(self.jar.id, [packaging["id"] for packaging in offered])
+        for refused in (archived, unknown, amount):
+            self.assertApiRefused(INVALID_REQUEST, refused)
+        self.assertFalse(self.sample.handover_line_ids.filtered("condition"))
+
+    def test_a_line_shows_the_expected_containers_and_amounts_to_a_person_who_reads_expected_sampling(self):
+        self.env[MODEL_EXPECTED_SAMPLING].create(
+            {"sample_id": self.sample.id, "group_number": 1, "container_type": "PET bottle", "amount": 500}
+        )
+        record_id = self.start()["handover_record_id"]
+
+        hidden = self.answered(self.on_phone(self.staff, "GET", f"/handover-records/{record_id}"))
+        self.staff.permission_ids = [
+            Command.link(persisted_id(self.env.ref("sol_laboratory.permission_expected_sampling_read_all")))
+        ]
+        shown = self.answered(self.on_phone(self.staff, "GET", f"/handover-records/{record_id}"))
+
+        def line(record):
+            return next(line for line in record["samples"] if line["sample_id"] == self.sample.id)
+
+        self.assertEqual(line(hidden)["expected_sampling"], [])
+        self.assertEqual(
+            line(shown)["expected_sampling"], [{"container_type": "PET bottle", "amount": 500, "unit": ""}]
+        )

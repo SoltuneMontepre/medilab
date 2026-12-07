@@ -10,8 +10,8 @@ from odoo.addons.sol_laboratory.services.mobile_documents import readable
 
 class LaboratoryApiSamples(http.Controller):
     """Scanning a sample's label on Medilab Mobile: the sample as the person may see it, its handover to a department
-    and its receipt by their department, the testing tasks of their department they claim on it and the photos taken
-    when it is collected or received."""
+    and its receipt by their department, the testing tasks of their department they claim on it, asking for it to be
+    collected again and the photos taken when it is collected or received."""
 
     @laboratory_api_route("/samples/lookup", ["GET"], "lookUpSample", permission=False)
     def look_up(self, device, _body, code):
@@ -39,6 +39,12 @@ class LaboratoryApiSamples(http.Controller):
     def claim(self, device, body, sample_id):
         sample = readable(device.env[MODEL_SAMPLE].browse(sample_id))
         sample._claim_from_phone(body["task_ids"])
+        return sample._mobile_detail()
+
+    @laboratory_api_route("/samples/<int:sample_id>/collect-again", ["POST"], "collectSampleAgain", permission=False)
+    def collect_again(self, device, _body, sample_id):
+        sample = readable(device.env[MODEL_SAMPLE].browse(sample_id))
+        sample._collect_again_from_phone()
         return sample._mobile_detail()
 
     @laboratory_api_route("/samples/<int:sample_id>/photos", ["GET"], "listSamplePhotos", permission=False)

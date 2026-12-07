@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from odoo import fields
 
-from .demo_dispatches import SURFACE_WATER, _accept, _received_tests
+from .demo_dispatches import BOTTLES, SURFACE_WATER, _accept, _received_tests
 from .demo_orders import _xml_id
 from odoo.addons.sol_laboratory.constants.models import MODEL_PARAMETER_METHOD, MODEL_SUBCONTRACTOR
 
@@ -26,7 +26,7 @@ def seed_dispatch_delivery(env):
     northern = env.ref("sol_demo.demo_parameter_method_lead_subcontracted")
     today = fields.Date.today()
 
-    failed = _received_tests(env, "nuoc_sach", SURFACE_WATER, "lead", FAILED_SAMPLE, "2 bottles")
+    failed = _received_tests(env, "nuoc_sach", SURFACE_WATER, "lead", FAILED_SAMPLE, BOTTLES)
     dispatch = _accept(head, failed, northern)
     dispatch.write({"courier_id": courier.id})
     dispatch.with_user(head).action_send()
@@ -57,7 +57,7 @@ def seed_dispatch_delivery(env):
     env.ref("sol_demo.demo_parameter_method_sample_type_lead_subcontracted_surface_water").copy(
         {"parameter_method_id": way.id, "is_default": False}
     )
-    outsourced = _received_tests(env, "nuoc_sach", SURFACE_WATER, "lead", DRAFT_SAMPLE, "2 bottles")
+    outsourced = _received_tests(env, "nuoc_sach", SURFACE_WATER, "lead", DRAFT_SAMPLE, BOTTLES)
     draft = _accept(head, outsourced, way)
     _xml_id(env, "demo_subcontractor_saigon_analytical", saigon)
     _xml_id(env, "demo_parameter_method_lead_saigon", way)

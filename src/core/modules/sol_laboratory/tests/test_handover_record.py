@@ -66,7 +66,7 @@ class TestHandoverRecord(RequestCase):
         with self.assertRaises(UserError):
             self.record.write({"handed_over_by_name": "Someone else"})
         with self.assertRaises(UserError):
-            self.record.sample_ids.write({"quantity": "1 bottle"})
+            self.record.sample_ids.write({"packaging_type_id": self.env.ref("sol_laboratory.packaging_type_bottle").id})
         with self.assertRaises(UserError):
             sign_shown(self.record, b"another-signature")
 
@@ -99,10 +99,10 @@ class TestHandoverRecord(RequestCase):
             line.actual_count = 0
             line.flush_recordset()
 
-    def test_extra_samples_and_excess_material_add_no_test_and_stay_with_the_sample(self):
+    def test_extra_samples_add_no_test_and_stay_with_the_sample(self):
         self.expect(1)
         tests = self.sample.test_ids
-        self.record.sample_ids.write({"actual_count": 2, "excess_material": "300 mL more than required"})
+        self.record.sample_ids.actual_count = 2
 
         sign_shown(self.record, b"signature-bytes")
 
@@ -151,7 +151,12 @@ class TestHandoverRecord(RequestCase):
                 "received_by_id": self.record.received_by_id.id,
                 "sample_ids": [
                     Command.create(
-                        {"sample_id": self.sample.id, "actual_count": 1, "quantity": "1 bottle", "condition": "good"}
+                        {
+                            "sample_id": self.sample.id,
+                            "actual_count": 1,
+                            "packaging_type_id": self.env.ref("sol_laboratory.packaging_type_bottle").id,
+                            "condition": "good",
+                        }
                     )
                 ],
             }
@@ -168,7 +173,9 @@ class TestHandoverRecord(RequestCase):
         self.expect(2)
         self.record.sample_ids.actual_count = 1
         sign_shown(self.record, b"signature-bytes")
-        self.sample.with_env(self.record.env).action_receive("1 bottle", "good")
+        self.sample.with_env(self.record.env).action_receive(
+            1, self.env.ref("sol_laboratory.packaging_type_bottle"), "good"
+        )
 
     def new_record_form(self):
         form = Form(self.env[MODEL_HANDOVER_RECORD])
@@ -187,14 +194,14 @@ class TestHandoverRecord(RequestCase):
         with assert_instance(form.sample_ids, O2MProxy).edit(0) as line:
             self.assertEqual(line.sample_id, self.sample)
             self.assertEqual((line.expected_count, line.actual_count, line.missing_count), (1, 1, 0))
-            line.quantity = "1 bottle"
+            line.packaging_type_id = self.env.ref("sol_laboratory.packaging_type_bottle")
             line.condition = "good"
 
     def test_handing_over_the_rest_settles_the_shortfall(self):
         self.short_and_received()
         form = self.new_record_form()
         with assert_instance(form.sample_ids, O2MProxy).edit(0) as line:
-            line.quantity = "1 bottle"
+            line.packaging_type_id = self.env.ref("sol_laboratory.packaging_type_bottle")
             line.condition = "good"
         later = form.save()
 
@@ -213,7 +220,7 @@ class TestHandoverRecord(RequestCase):
         with assert_instance(form.sample_ids, O2MProxy).new() as line:
             self.assertEqual(line.expected_count, 0)
             line.sample_id = self.sample
-            line.quantity = "1 bottle"
+            line.packaging_type_id = self.env.ref("sol_laboratory.packaging_type_bottle")
             line.condition = "good"
             self.assertEqual(line.expected_count, 1)
 
@@ -244,7 +251,7 @@ class TestHandoverRecord(RequestCase):
         self.assertEqual(len(form.sample_ids), 1)
         with assert_instance(form.sample_ids, O2MProxy).edit(0) as line:
             self.assertEqual(line.sample_id, self.sample)
-            line.quantity = "1 bottle"
+            line.packaging_type_id = self.env.ref("sol_laboratory.packaging_type_bottle")
             line.condition = "good"
 
     def test_the_files_of_a_signed_record_cannot_be_replaced_or_deleted(self):

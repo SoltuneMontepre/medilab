@@ -6,6 +6,7 @@ from odoo.tests import tagged
 
 from .request_case import RequestCase
 from odoo.addons.sol_laboratory.constants.models import (
+    MODEL_EXPECTED_SAMPLING,
     MODEL_HANDOVER_RECORD,
     MODEL_PERSON,
     MODEL_SAMPLE_RETURN,
@@ -22,6 +23,8 @@ class TestSampleReturn(RequestCase):
         super().setUpClass()
         cls.staff = cls.env.ref("sol_laboratory.person_administrator")
         cls.today = cls.sample._company_today()
+        # One physical sample is expected; a second one handed over is an extra the customer may take back.
+        cls.env[MODEL_EXPECTED_SAMPLING].create({"sample_id": cls.sample.id, "group_number": 1})
 
     def hand_over(self, signed=True, **line):
         """A handover record of the sample, signed unless told otherwise, with what the line says was handed over."""
@@ -31,7 +34,14 @@ class TestSampleReturn(RequestCase):
                 "handed_over_by_name": "Tran Van Khach",
                 "received_by_id": self.staff.id,
                 "sample_ids": [
-                    Command.create({"sample_id": self.sample.id, "quantity": "2 L", "condition": "good", **line})
+                    Command.create(
+                        {
+                            "sample_id": self.sample.id,
+                            "packaging_type_id": self.env.ref("sol_laboratory.packaging_type_bottle").id,
+                            "condition": "good",
+                            **line,
+                        }
+                    )
                 ],
             }
         )
@@ -47,25 +57,25 @@ class TestSampleReturn(RequestCase):
                 {
                     "sample_id": (sample or self.sample).id,
                     "kind": kind,
-                    "description": "300 mL of bottled water the tests did not use",
+                    "description": "1 extra bottle of bottled water the tests did not use",
                     "returned_to_name": "Tran Van Khach",
                 }
             )
         )
 
     def test_a_return_records_what_when_by_whom_and_to_whom(self):
-        self.hand_over(excess_material="300 mL more than required")
+        self.hand_over(actual_count=2)
 
         returned = self.give_back()
 
-        self.assertEqual(returned.description, "300 mL of bottled water the tests did not use")
+        self.assertEqual(returned.description, "1 extra bottle of bottled water the tests did not use")
         self.assertTrue(returned.returned_at)
         self.assertEqual(returned.returned_by_id, self.staff)
         self.assertEqual(returned.returned_to_name, "Tran Van Khach")
         self.assertEqual(self.sample.return_ids, returned)
 
-    def test_returning_excess_material_leaves_the_sample_state_unchanged(self):
-        self.hand_over(excess_material="300 mL more than required")
+    def test_returning_extra_samples_leaves_the_sample_state_unchanged(self):
+        self.hand_over(actual_count=2)
         self.sample.write({"status": "reported"})
 
         self.give_back()
@@ -79,7 +89,7 @@ class TestSampleReturn(RequestCase):
         self.hand_over()
         with self.assertRaises(UserError):
             self.give_back()
-        self.hand_over(signed=False, excess_material="300 mL more than required")
+        self.hand_over(signed=False, actual_count=2)
 
         with self.assertRaises(UserError):
             self.give_back()
@@ -115,11 +125,11 @@ class TestSampleReturn(RequestCase):
             self.sample.write({"status": "retained"})
 
     def test_only_a_person_with_the_permission_records_a_return(self):
-        self.hand_over(excess_material="300 mL more than required")
+        self.hand_over(actual_count=2)
         tester = self.env[MODEL_PERSON].create({"name": "Le Van Cuong", "login": "return.tester"})
 
         with self.assertRaises(AccessError):
             self.env[MODEL_SAMPLE_RETURN].with_user(tester.user_id).create(
-                {"sample_id": self.sample.id, "description": "300 mL", "returned_to_name": "Tran Van Khach"}
+                {"sample_id": self.sample.id, "description": "1 bottle", "returned_to_name": "Tran Van Khach"}
             )
         self.assertFalse(self.sample.return_ids)

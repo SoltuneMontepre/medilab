@@ -28,7 +28,9 @@ class TestMedilabMobileDepartmentHandover(PhoneCalls, RequestCase):
         cls.other = cls.create_request().sample_ids
         cls.other.request_id.action_confirm()
         administrator = cls.env.ref("sol_laboratory.person_administrator").user_id
-        (cls.sample | cls.other).with_user(administrator).action_receive("2 bottles of 1 L", "good")
+        (cls.sample | cls.other).with_user(administrator).action_receive(
+            2, cls.env.ref("sol_laboratory.packaging_type_bottle"), "good"
+        )
         cls.staff = phone_person(cls.env, "Vo Van Tai", "tai.mobile", None, STAFF_PERMISSIONS)
         cls.reader = phone_person(cls.env, "Pham Van Doc", "doc.mobile", None, ("sample_read_all",))
         cls.pharmacy = cls.env[MODEL_DEPARTMENT].create({"name": "Pharmacy"})
