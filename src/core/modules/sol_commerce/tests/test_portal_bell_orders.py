@@ -73,6 +73,18 @@ class TestPortalBellOrders(PortalCase):
         self.assertLess(language, bell)
         self.assertLess(bell, user_menu)
 
+    def test_a_notice_titled_with_its_order_shows_its_event_and_the_order_number(self):
+        notice = self.notice()
+
+        page = self.tree("/orders")
+
+        item = f"//a[@id='bell-notification-{notice.id}']"
+        subject = "".join(self.texts(page, f"{item}//span[contains(@class, 'o_medilab_notification_subject')]//text()"))
+        self.assertIn(self.event.name, subject)
+        self.assertEqual(
+            self.texts(page, f"{item}//span[@class='o_medilab_notification_reference']/text()"), [self.order.name]
+        )
+
     def test_the_list_of_notices_links_to_preferences_in_settings(self):
         self.notice()
 

@@ -47,7 +47,7 @@
                 <t t-out="notice_title if event_name and notice_title.casefold().startswith(event_name.casefold()) else (event_name or notice_title)" />
                 <span t-if="event_name and not notice_title.casefold().startswith(event_name.casefold())" class="fw-normal"> · <t t-out="notice_title" /></span>
             </span>
-            <small class="text-muted fw-normal" t-field="notice.mail_message_id.date" />
+            <small class="text-muted fw-normal"><t t-set="reference" t-value="notice._portal_reference()" /><span t-if="reference" class="o_medilab_notification_reference" t-out="reference" /><span t-field="notice.mail_message_id.date" /></small>
         </span>
     </template>
 
@@ -56,7 +56,7 @@
             <t t-set="additional_title">Notification</t>
             <article class="card card-body">
             <h1 class="h3 mb-3 text-break" id="notification-subject" t-out="notification._portal_title()" />
-            <p class="text-muted" t-field="message.date" />
+            <p class="text-muted"><t t-set="reference" t-value="notification._portal_reference()" /><span t-if="reference" class="o_medilab_notification_reference" t-out="reference" /><span t-field="message.date" /></p>
             <div id="notification-body" t-out="message.reader_body or message.body" />
             <div class="d-flex flex-wrap gap-2 mt-3">
                 <a t-if="document_url" t-att-href="document_url" class="btn btn-primary" id="notification-document"><i class="oi me-1" data-icon="arrow_forward" aria-hidden="true" />Open document</a>
@@ -78,7 +78,7 @@
         <li t-if="bell" class="nav-item dropdown o_medilab_notification_bell">
             <a href="#" class="nav-link position-relative" data-bs-toggle="dropdown" role="button" aria-expanded="false" title="Notifications" aria-label="Notifications">
                 <i class="oi" data-icon="notifications" aria-hidden="true" />
-                <span t-if="bell['count']" class="badge rounded-pill text-bg-danger position-absolute top-0 end-0 o_medilab_notification_count" t-out="bell['count'] if bell['count'] &lt; 100 else '99+'" />
+                <span t-if="bell['count']" class="badge rounded-pill text-bg-danger position-absolute o_medilab_notification_count" t-out="bell['count'] if bell['count'] &lt; 100 else '99+'" />
             </a>
             <div class="dropdown-menu dropdown-menu-end py-0 o_medilab_notification_menu" role="menu">
                 <div class="o_medilab_notification_menu_header">

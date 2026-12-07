@@ -6,8 +6,9 @@
         <field name="web_icon">sale,static/description/icon.png</field>
     </record>
 
+    <!-- The Sales app opens on its first entry, the orders. -->
+    <menuitem id="menu_sale_order" name="Orders" parent="sale.sale_menu_root" action="action_medilab_sale_order" sequence="14" />
     <menuitem id="menu_sale_order_queue" name="Unclaimed queue" parent="sale.sale_menu_root" action="action_medilab_sale_order_queue" sequence="15" />
-    <menuitem id="menu_sale_order" name="Orders" parent="sale.sale_menu_root" action="action_medilab_sale_order" sequence="16" />
     <menuitem
         id="menu_sale_order_report_delivery"
         name="Reports to deliver"

@@ -13187,7 +13187,6 @@ msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_notification_preference
-#: model:ir.ui.menu,name:sol_laboratory.menu_notification_preference
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
 msgid "Notification preferences"
 msgstr ""
@@ -26095,4 +26094,26 @@ msgstr ""
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_correction.py:0
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_mobile.py:0
 msgid "You may not correct handover record %s."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_assignment_notice.py:0
+msgid "%s waits in your queue. Claim it to work on it."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_task_queued
+msgid "A new task waits in the queue of a role you hold"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/system/preferences/notification_preferences_menu.js:0
+msgid "Notification Preferences"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_task_queued
+msgid "Task waiting in your queue"
 msgstr ""

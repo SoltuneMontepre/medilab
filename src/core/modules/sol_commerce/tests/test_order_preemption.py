@@ -41,6 +41,8 @@ class TestOrderPreemption(OrderCase):
         super().setUp()
         self.order = self.make_confirmed_order()
         self.test = self.order.sudo().test_request_id.sample_ids.test_ids[:1]
+        # Confirming the order already told Sales of its payment; the tests look only at later notices.
+        self.earlier_messages = self.order.message_ids
 
     def displace(self, preempted=True):
         """The test's booking was cancelled, preempted when said so, and the plan finds it no slot before its date."""
@@ -52,7 +54,9 @@ class TestOrderPreemption(OrderCase):
         self.test._flag_at_risk()
 
     def notices(self):
-        return self.order.message_ids.filtered(lambda message: self.sales.partner_id in message.partner_ids)
+        return (self.order.message_ids - self.earlier_messages).filtered(
+            lambda message: self.sales.partner_id in message.partner_ids
+        )
 
     def test_sales_sees_the_displaced_tests_and_the_earliest_return_date_and_is_told(self):
         self.assertEqual(self.order.with_user(self.sales).read(PREEMPTED_FIELDS)[0]["preempted_test_count"], 0)

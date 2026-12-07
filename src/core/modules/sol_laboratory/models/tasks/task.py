@@ -562,8 +562,15 @@ class Task(models.Model, TaskBase):
 
     @api.model
     def _close_for_document(self, document, action=None):
-        """Mark done the tasks the system created for the document, or only those of one action."""
-        self._system_tasks_of(document, action).write({"status": "done", "done_at": fields.Datetime.now()})
+        """Mark done the tasks the system created for the document, or only those of one action. A task nobody had
+        claimed goes to the person whose action finished it, when they could have claimed it, so it moves to their
+        finished tasks."""
+        tasks = self._system_tasks_of(document, action)
+        done = {"status": "done", "done_at": fields.Datetime.now()}
+        person = self.env[MODEL_PERSON]._current()
+        unclaimed = tasks.filtered(lambda task: not task.assignee_id and task._claimable_by(person))
+        unclaimed.write({**done, "assignee_id": person.id, "assigned_by_id": person.id})
+        (tasks - unclaimed).write(done)
 
     @api.model
     def _cancel_for_document(self, document, action=None):

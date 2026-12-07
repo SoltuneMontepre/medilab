@@ -570,7 +570,10 @@
             <div class="container py-4"><div class="card card-body">
                 <h1>Order submitted</h1>
                 <p>Your order <t t-out="order.name" /> is in the sales queue.</p>
-                <div><a class="btn btn-secondary" href="/catalog"><i class="oi me-1" data-icon="science" aria-hidden="true" />Back to the catalog</a></div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a t-if="not request.env.user._is_public()" class="btn btn-primary" t-att-href="url_for('/orders/%s' % order.id)" id="order_submitted_view"><i class="oi me-1" data-icon="receipt_long" aria-hidden="true" />View order <t t-out="order.name" /></a>
+                    <a class="btn btn-secondary" href="/catalog"><i class="oi me-1" data-icon="science" aria-hidden="true" />Back to the catalog</a>
+                </div>
             </div></div>
         </t>
     </template>

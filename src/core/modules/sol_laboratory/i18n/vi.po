@@ -12248,7 +12248,6 @@ msgstr "Lần đẩy thông báo"
 
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_notification_preference
-#: model:ir.ui.menu,name:sol_laboratory.menu_notification_preference
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_subcontractor_preferences
 msgid "Notification preferences"
 msgstr "Tuỳ chọn thông báo"
@@ -26491,15 +26490,6 @@ msgid "Rejecting this result keeps it on record and reopens testing."
 msgstr "Từ chối kết quả này sẽ giữ lại bản ghi và mở lại thử nghiệm."
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_machine_kanban
-msgid ""
-"<i class=\"oi\" data-icon=\"event\" aria-hidden=\"true\"/>\n"
-"                            <span>Next run</span>"
-msgstr ""
-"<i class=\"oi\" data-icon=\"event\" aria-hidden=\"true\"/>\n"
-"                            <span>Lượt chạy tiếp theo</span>"
-
-#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.notification_bell
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.portal_notifications
 msgid "<i class=\"oi me-1\" data-icon=\"done_all\" aria-hidden=\"true\"/>Mark all as read"
@@ -26850,3 +26840,25 @@ msgstr "Lịch đặt máy khác"
 #: code:addons/sol_laboratory/static/src/testing/preempt_preview/preempt_preview.xml:0
 msgid "later bookings not shown"
 msgstr "lịch đặt máy sau đó không hiển thị"
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/tasks/task_assignment_notice.py:0
+msgid "%s waits in your queue. Claim it to work on it."
+msgstr "%s đang chờ trong hàng đợi của bạn. Hãy nhận việc để thực hiện."
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,description:sol_laboratory.event_task_queued
+msgid "A new task waits in the queue of a role you hold"
+msgstr "Một nhiệm vụ mới đang chờ trong hàng đợi của vai trò bạn giữ"
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/static/src/system/preferences/notification_preferences_menu.js:0
+msgid "Notification Preferences"
+msgstr "Tuỳ chọn thông báo"
+
+#. module: sol_laboratory
+#: model:mail.message.subtype,name:sol_laboratory.event_task_queued
+msgid "Task waiting in your queue"
+msgstr "Nhiệm vụ đang chờ trong hàng đợi của bạn"

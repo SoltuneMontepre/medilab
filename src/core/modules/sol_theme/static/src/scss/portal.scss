@@ -300,8 +300,16 @@ header#top .o_medilab_notification_bell > .nav-link {
 // The notification bell: its count sits on the bell's corner, and its list is wide enough for a title on two lines,
 // within a phone's width. An unread notice is marked with a dot, and a read one keeps the dot's room so titles line up.
 .o_medilab_notification_count {
+    top: map-get($spacers, 1);
+    left: calc(50% + #{map-get($spacers, 1)});
+    padding: 0.2em 0.4em;
     font-size: $ml-font-size-xs;
     line-height: 1;
+}
+
+// The document's number and the notice's date read as one line.
+.o_medilab_notification_reference::after {
+    content: " · ";
 }
 
 .o_medilab_notification_dot {
