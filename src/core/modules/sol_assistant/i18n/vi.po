@@ -8710,3 +8710,9 @@ msgstr "Chỉ ghi nhận văn bản chấp thuận của khách hàng cho bản 
 #: code:addons/sol_assistant/services/actions.py:0
 msgid "Made %s changes"
 msgstr "Đã thực hiện %s thay đổi"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/payments.py:0
+msgid "Order"
+msgstr "Đơn hàng"

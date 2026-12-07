@@ -1,5 +1,7 @@
 """The change an action would make, as the panel shows it before the person decides."""
 
+from odoo.addons.sol_assistant.services.parts.chips import chip_name
+
 SUMMARY_FIELDS = "fields"
 LINE_ADDED = "added"
 LINE_CHANGED = "changed"
@@ -23,8 +25,9 @@ def warning(text, acknowledge=False):
 
 def fields_summary(record, changes, lines=(), warnings=()):
     """The values a change sets on a record, or on a new record when `record` is empty, each with its value before,
-    with the lines it adds, changes or removes and the warnings to read first."""
-    document = {"model": record._name, "id": record.id, "name": record.display_name} if record else None
+    with the lines it adds, changes or removes and the warnings to read first. The record is named as its chip names
+    it, so a payment is its amount, customer and day, never its draft name."""
+    document = {"model": record._name, "id": record.id, "name": chip_name(record.env, record)} if record else None
     summary = {"kind": SUMMARY_FIELDS, "document": document, "changes": [item for item in changes if item]}
     if lines:
         summary["lines"] = list(lines)

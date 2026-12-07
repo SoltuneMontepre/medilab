@@ -8644,3 +8644,9 @@ msgstr ""
 #: code:addons/sol_assistant/services/actions.py:0
 msgid "Made %s changes"
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/payments.py:0
+msgid "Order"
+msgstr ""

@@ -29,6 +29,7 @@ from odoo.addons.sol_assistant.operations.orders import (
     period_domain,
     works_with_orders,
 )
+from odoo.addons.sol_assistant.services.confirmations import spoken_time
 from odoo.addons.sol_assistant.services.operations import (
     OperationRefused,
     assistant_operation,
@@ -72,6 +73,11 @@ def payment_of(env, arguments):
 def payment_order(payment):
     """The order a payment is for, through its payment request or its invoices."""
     return payment.payment_request_id.order_id or payment.invoice_ids.order_id[:1]
+
+
+def orders_of(payments):
+    """The orders of payments that the person may read, for their chips."""
+    return (payments.payment_request_id.order_id | payments.invoice_ids.order_id)._filtered_access("read")
 
 
 def payment_row(payment):
@@ -154,7 +160,10 @@ def invoice_row(invoice):
     label=_lt("Reading payments"),
     done_label=_lt("Read payments"),
     available=works_with_payments,
-    records=lambda env, arguments, data: [listed(env, MODEL_PAYMENT, data["payments"])],
+    records=lambda env, arguments, data: [
+        listed(env, MODEL_PAYMENT, data["payments"]),
+        orders_of(listed(env, MODEL_PAYMENT, data["payments"])),
+    ],
 )
 def list_payments(env, arguments):
     payments = env[MODEL_PAYMENT]
@@ -180,7 +189,10 @@ def list_payments(env, arguments):
     label=_lt("Reading payments"),
     done_label=_lt("Read payments"),
     available=works_with_payments,
-    records=lambda env, arguments, data: [env[MODEL_PAYMENT].browse(data["id"])],
+    records=lambda env, arguments, data: [
+        env[MODEL_PAYMENT].browse(data["id"]),
+        orders_of(env[MODEL_PAYMENT].browse(data["id"])),
+    ],
 )
 def read_payment(env, arguments):
     return payment_detail(payment_of(env, arguments))
@@ -224,10 +236,32 @@ def reviewable(env, arguments):
     return payment
 
 
-def status_summary(env, arguments, after):
-    """A payment's status before and after a change."""
+def checked_against(env, payment):
+    """What the accountant checks a payment against the bank statement or the cash before deciding: its amount,
+    method, the time it was received, its reference, its order and its customer."""
+    order = payment_order(payment)
+    customer = order.customer_id.name or payment.partner_id.commercial_partner_id.name
+    return [
+        change(env._("Amount"), "", money(payment, payment.amount)),
+        change(env._("Method"), "", label(payment, "method")),
+        payment.received_at and change(env._("Received"), "", spoken_time(env, payment.received_at)),
+        payment.memo and change(env._("Reference"), "", payment.memo),
+        order and change(env._("Order"), "", order.name),
+        customer and change(env._("Customer"), "", customer),
+    ]
+
+
+def review_summary(env, arguments, after, reason=None):
+    """A payment's status before and after the accountant's decision, with what they check it against."""
     payment = reviewable(env, arguments)
-    return fields_summary(payment, [change(env._("Status"), label(payment, "state"), after)])
+    return fields_summary(
+        payment,
+        [
+            change(env._("Status"), label(payment, "state"), after),
+            reason and change(env._("Reason"), "", reason),
+            *checked_against(env, payment),
+        ],
+    )
 
 
 def reviewed(env, data):
@@ -243,7 +277,7 @@ def reviewed(env, data):
     "deadline that passed, is returned as it is.",
     PAYMENT_ARGUMENTS,
     TIER_CONFIRM,
-    summary=lambda env, arguments: status_summary(env, arguments, env._("Confirmed")),
+    summary=lambda env, arguments: review_summary(env, arguments, env._("Confirmed")),
     category="quotations-invoices",
     label=_lt("Confirming a payment"),
     done_label=_lt("Confirmed a payment"),
@@ -274,19 +308,11 @@ def reason_given(env, arguments):
         "additionalProperties": False,
     },
     TIER_CONFIRM,
-    summary=lambda env, arguments: (
-        reason_given(env, arguments)
-        and fields_summary(
-            reviewable(env, arguments),
-            [
-                change(
-                    env._("Status"),
-                    label(payment_of(env, arguments), "state"),
-                    selection_label(payment_of(env, arguments), "state", "canceled"),
-                ),
-                change(env._("Reason"), "", arguments["reason"]),
-            ],
-        )
+    summary=lambda env, arguments: review_summary(
+        env,
+        arguments,
+        selection_label(payment_of(env, arguments), "state", "canceled"),
+        reason=reason_given(env, arguments),
     ),
     category="quotations-invoices",
     label=_lt("Rejecting a payment"),
