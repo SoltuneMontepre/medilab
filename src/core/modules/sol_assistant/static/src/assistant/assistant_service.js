@@ -320,9 +320,34 @@ export const assistantService = {
       state.error = "";
     }
 
+    // The panel docks under the top bar, whose height the theme sets: it follows the bar while open. Closing it gives
+    // the focus back to where it was when it opened.
+    let navbarObserver = null;
+    let focusedBefore = null;
+
+    function dock(open) {
+      document.body.classList.toggle("o_assistant_open", open);
+      navbarObserver?.disconnect();
+      navbarObserver = null;
+      const navbar = document.querySelector(".o_navbar");
+      if (open && navbar) {
+        navbarObserver = new ResizeObserver(() =>
+          document.body.style.setProperty("--o-assistant-top", `${navbar.getBoundingClientRect().bottom}px`)
+        );
+        navbarObserver.observe(navbar);
+      }
+      if (open) {
+        focusedBefore = document.activeElement;
+      } else {
+        const back = focusedBefore?.isConnected ? focusedBefore : document.querySelector(".o_assistant_systray");
+        focusedBefore = null;
+        back?.focus({ preventScroll: true });
+      }
+    }
+
     async function toggle() {
       state.open = !state.open;
-      document.body.classList.toggle("o_assistant_open", state.open);
+      dock(state.open);
       if (state.open && state.available) {
         loadPageTags();
         await loadUsage();
