@@ -3195,6 +3195,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_reject__display_name
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__display_name
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_signing_confirmation__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -3882,6 +3883,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order_line__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_payment_reject__id
 #: model:ir.model.fields,field_description:sol_commerce.field_medilab_reconciliation_difference_accept__id
+#: model:ir.model.fields,field_description:sol_commerce.field_medilab_signing_confirmation__id
 msgid "ID"
 msgstr ""
 
@@ -5143,6 +5145,7 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_order_form_medilab
+#: model:ir.model.fields,field_description:sol_commerce.field_sale_order__date_order
 msgid "Order Date"
 msgstr ""
 
@@ -10080,4 +10083,9 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order.py:0
 msgid "Quotation deadline extended"
+msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_signing_confirmation
+msgid "Signing Confirmation"
 msgstr ""

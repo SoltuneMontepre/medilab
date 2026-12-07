@@ -36,7 +36,10 @@ describe("WF-01 Order to confirmed test request", () => {
     step("Customer fills a cart from the catalog");
     cy.signInAs("customer");
     cy.get(`${PORTAL_MENU} a[href='/catalog']`).click();
-    cy.contains(".card h3", "Lead (Pb)").closest(".card").find("button[type=submit]").click();
+    cy.contains("form h3", "Lead (Pb)").closest("form").within(() => {
+      cy.get("select[name=sample_type_id]").select("Bottled water");
+      cy.get("button[type=submit]").click();
+    });
     cy.location("pathname").should("eq", "/cart");
     step("Customer submits the order; sales and the laboratory choose the sample type and way of testing");
     cy.get("select[name=sample_type_id]").should("not.exist");
@@ -166,7 +169,10 @@ describe("WF-01 Order to confirmed test request", () => {
     const email = `visitor.${Date.now()}@example.com`;
     step("A visitor who is not signed in adds Lead (Pb) to a cart");
     becomeVisitor();
-    cy.contains(".card h3", "Lead (Pb)").closest(".card").find("button[type=submit]").click();
+    cy.contains("form h3", "Lead (Pb)").closest("form").within(() => {
+      cy.get("select[name=sample_type_id]").select("Bottled water");
+      cy.get("button[type=submit]").click();
+    });
     step("The visitor gives a name and an e-mail address and submits the cart");
     continueToDetails();
     cy.get("form[action='/cart/submit'] input[name=name]").type("Lê Văn Khách");
