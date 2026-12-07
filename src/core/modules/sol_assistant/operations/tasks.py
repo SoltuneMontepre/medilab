@@ -4,6 +4,7 @@ from datetime import timedelta
 
 from odoo import fields
 from odoo.fields import Domain
+from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.sol_assistant.constants.operations import LIST_LIMIT, TIER_READ
 from odoo.addons.sol_assistant.services.operations import assistant_operation, find_readable
@@ -12,6 +13,8 @@ from odoo.addons.sol_laboratory.models.tasks.task_mobile import TASK_LISTS
 
 # How far ahead a deadline counts as coming.
 COMING_DAYS = 7
+
+_lt = LazyTranslate(__name__)
 
 
 def due_domain(env, due):
@@ -42,6 +45,7 @@ def due_domain(env, due):
         "additionalProperties": False,
     },
     TIER_READ,
+    label=_lt("Reading your tasks"),
 )
 def list_tasks(env, arguments):
     tasks = env[MODEL_TASK]
@@ -57,6 +61,7 @@ def list_tasks(env, arguments):
     "tasks to do next, those planned today and those they can claim.",
     {"type": "object", "properties": {}, "additionalProperties": False},
     TIER_READ,
+    label=_lt("Reading your tasks"),
 )
 def task_day(env, arguments):
     return env[MODEL_TASK]._mobile_day()
@@ -72,6 +77,7 @@ def task_day(env, arguments):
         "additionalProperties": False,
     },
     TIER_READ,
+    label=_lt("Reading your tasks"),
 )
 def read_task(env, arguments):
     return find_readable(env, MODEL_TASK, arguments["task_id"])._mobile_detail()
@@ -87,6 +93,7 @@ def read_task(env, arguments):
         "additionalProperties": False,
     },
     TIER_READ,
+    label=_lt("Reading your tasks"),
 )
 def task_assignees(env, arguments):
     return env[MODEL_TASK]._mobile_assignees(arguments["query"])

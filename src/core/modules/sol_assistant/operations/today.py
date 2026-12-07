@@ -1,10 +1,11 @@
-"""The assistant's read of the person's day: their part of the operations board and the overview's counts, answered
+"""The assistant's read of the person's day: their day on the operations board and the overview's counts, answered
 by the methods the board, the overview and Medilab Mobile call."""
 
 from datetime import UTC
 from zoneinfo import ZoneInfo
 
 from odoo import fields
+from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.sol_assistant.constants.operations import LIST_LIMIT, TIER_READ
 from odoo.addons.sol_assistant.services.operations import assistant_operation
@@ -55,6 +56,8 @@ TEST_FIELDS = (
 )
 TIME_FIELDS = ("start", "end", "estimated_end", "due", "booking_start", "booking_end")
 
+_lt = LazyTranslate(__name__)
+
 
 def local_time(value, zone):
     """A UTC date and time of the board as the person's local time, with its offset."""
@@ -95,13 +98,14 @@ def overview_counts(env):
     "overview's counts by deadline and status. Use it to suggest what to do today.",
     {"type": "object", "properties": {}, "additionalProperties": False},
     TIER_READ,
+    label=_lt("Reading your day"),
 )
 def read_today(env, arguments):
     zone = ZoneInfo(env.user.tz or env.company.tz or "UTC")
-    board = env[MODEL_OPERATIONS_BOARD].get_board_data()
+    day = env[MODEL_OPERATIONS_BOARD].get_day_data()
     _day_start, day_end = env[MODEL_TASK]._today_bounds()
     end_of_day = fields.Datetime.to_string(day_end)
-    bookings = board.get("bookings", [])
+    bookings = day.get("bookings", [])
     to_start = [row for row in bookings if row["status"] == "scheduled" and row["start"] and row["start"] < end_of_day]
     running = [
         {**row, "ends_today": bool(row["end"] and row["end"] < end_of_day)}
@@ -111,10 +115,10 @@ def read_today(env, arguments):
     now = fields.Datetime.to_string(fields.Datetime.now())
     pressing = [
         row
-        for row in board.get("tests", [])
+        for row in day.get("tests", [])
         if row["at_risk"] or row["priority"] != "normal" or (row["due"] and row["due"] <= now)
     ]
-    work = env[MODEL_OPERATIONS_BOARD]._work_counts()
+    work = day.get("work") or env[MODEL_OPERATIONS_BOARD]._work_counts()
     return {
         "now": local_time(now, zone),
         "tasks": {name: work[name] for name in ("tasks", "overdue", "claimable")},
