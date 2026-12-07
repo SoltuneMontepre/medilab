@@ -26222,34 +26222,45 @@ msgstr ""
 msgid "Way of testing setup"
 msgstr ""
 
+#. module: sol_laboratory
 #: model:mail.message.subtype,description:sol_laboratory.event_test_request_counter_reception
 msgid "A confirmed test request awaits sample drop-off at the laboratory"
 msgstr ""
 
+#. module: sol_laboratory
 #: model:mail.message.subtype,description:sol_laboratory.event_test_report_to_post
 msgid "A test report is queued for postal delivery"
 msgstr ""
 
+#. module: sol_laboratory
 #: model:mail.message.subtype,name:sol_laboratory.event_test_request_counter_reception
 msgid "Counter reception expected"
 msgstr ""
 
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
 msgid "Report %(report)s of %(customer)s is ready to post."
 msgstr ""
 
+#. module: sol_laboratory
 #: model:mail.message.subtype,name:sol_laboratory.event_test_report_to_post
 msgid "Report to post"
 msgstr ""
 
+#. module: sol_laboratory
 #: model:medilab.task.type,name:sol_laboratory.task_type_sample_reception
 msgid "Sample reception"
 msgstr ""
 
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/test_request_collection.py:0
 msgid "Test request %(code)s of %(customer)s awaits counter sample reception."
 msgstr ""
 
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
 msgid "You may not record planned OverTime."
 msgstr ""

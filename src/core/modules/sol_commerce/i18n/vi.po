@@ -9689,6 +9689,7 @@ msgstr ""
 "%(package)s có các chỉ tiêu không còn đặt được cùng gói: %(parameters)s. Hãy"
 " xóa gói khỏi giỏ hàng rồi thêm lại."
 
+#. module: sol_commerce
 #: model:ir.model.fields,field_description:sol_commerce.field_sale_order__can_start_report_delivery
 msgid "Can Start Report Delivery"
 msgstr "Được bắt đầu giao phiếu"
@@ -10103,24 +10104,31 @@ msgstr ""
 "                        <i class=\"oi\" data-icon=\"warning\" title=\"Cảnh báo\" aria-hidden=\"true\"/>\n"
 "                    </span>"
 
+#. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/orders/res_partner.py:0
 msgid "%s is not a laboratory customer yet."
 msgstr "%s chưa phải là khách hàng phòng thí nghiệm."
 
+#. module: sol_commerce
 #: model:mail.message.subtype,description:sol_commerce.event_quotation_approval_requested
 msgid "A quotation needs your approval before it can be sent"
 msgstr "Báo giá cần bạn phê duyệt trước khi gửi"
 
+#. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_approval.py:0
 msgid ""
 "Quotation %(order)s of %(customer)s needs your approval before it can be "
 "sent."
 msgstr "Báo giá %(order)s của %(customer)s cần bạn phê duyệt trước khi gửi."
 
+#. module: sol_commerce
 #: model:medilab.task.type,name:sol_commerce.task_type_quotation_approval
 msgid "Quotation approval"
 msgstr "Phê duyệt báo giá"
 
+#. module: sol_commerce
 #: model:mail.message.subtype,name:sol_commerce.event_quotation_approval_requested
 msgid "Quotation approval requested"
 msgstr "Yêu cầu phê duyệt báo giá"

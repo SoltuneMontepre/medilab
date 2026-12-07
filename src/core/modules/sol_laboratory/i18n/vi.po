@@ -26064,6 +26064,7 @@ msgstr ""
 msgid "Document Checksum"
 msgstr "Mã kiểm tra văn bản"
 
+#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
 msgid "%(customer)s collects report %(report)s at the laboratory on %(time)s."
@@ -26985,36 +26986,47 @@ msgstr "Thầu phụ của một phép thử đã ngừng hoạt động hoặc 
 msgid "Way of testing setup"
 msgstr "Hoàn thiện thiết lập cách thử"
 
+#. module: sol_laboratory
 #: model:mail.message.subtype,description:sol_laboratory.event_test_request_counter_reception
 msgid "A confirmed test request awaits sample drop-off at the laboratory"
 msgstr "Yêu cầu thử nghiệm đã xác nhận đang chờ nhận mẫu tại phòng thí nghiệm"
 
+#. module: sol_laboratory
 #: model:mail.message.subtype,description:sol_laboratory.event_test_report_to_post
 msgid "A test report is queued for postal delivery"
 msgstr "Phiếu kết quả đang chờ gửi qua bưu điện"
 
+#. module: sol_laboratory
 #: model:mail.message.subtype,name:sol_laboratory.event_test_request_counter_reception
 msgid "Counter reception expected"
 msgstr "Chờ nhận mẫu tại phòng thí nghiệm"
 
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/test_report_sending.py:0
 msgid "Report %(report)s of %(customer)s is ready to post."
 msgstr "Phiếu kết quả %(report)s của %(customer)s đã sẵn sàng gửi bưu điện."
 
+#. module: sol_laboratory
 #: model:mail.message.subtype,name:sol_laboratory.event_test_report_to_post
 msgid "Report to post"
 msgstr "Phiếu kết quả cần gửi bưu điện"
 
+#. module: sol_laboratory
 #: model:medilab.task.type,name:sol_laboratory.task_type_sample_reception
 msgid "Sample reception"
 msgstr "Tiếp nhận mẫu"
 
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/sample_collection/test_request_collection.py:0
 msgid "Test request %(code)s of %(customer)s awaits counter sample reception."
 msgstr ""
 "Yêu cầu thử nghiệm %(code)s của %(customer)s đang chờ tiếp nhận mẫu tại "
 "phòng thí nghiệm."
 
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/testing/planning_board_actions.py:0
 msgid "You may not record planned OverTime."
 msgstr "Bạn không có quyền lập kế hoạch tăng ca."

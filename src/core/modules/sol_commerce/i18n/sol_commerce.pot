@@ -9673,24 +9673,31 @@ msgstr ""
 msgid "Way Setup Waiting"
 msgstr ""
 
+#. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/orders/res_partner.py:0
 msgid "%s is not a laboratory customer yet."
 msgstr ""
 
+#. module: sol_commerce
 #: model:mail.message.subtype,description:sol_commerce.event_quotation_approval_requested
 msgid "A quotation needs your approval before it can be sent"
 msgstr ""
 
+#. module: sol_commerce
+#. odoo-python
 #: code:addons/sol_commerce/models/orders/sale_order_approval.py:0
 msgid ""
 "Quotation %(order)s of %(customer)s needs your approval before it can be "
 "sent."
 msgstr ""
 
+#. module: sol_commerce
 #: model:medilab.task.type,name:sol_commerce.task_type_quotation_approval
 msgid "Quotation approval"
 msgstr ""
 
+#. module: sol_commerce
 #: model:mail.message.subtype,name:sol_commerce.event_quotation_approval_requested
 msgid "Quotation approval requested"
 msgstr ""
