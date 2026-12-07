@@ -1288,8 +1288,26 @@ $ops-tones: (
 .o_ops_queue_list {
     display: flex;
     flex-direction: column;
-    max-height: 28rem;
-    overflow-y: auto;
+}
+
+.o_ops_expand_bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    width: 100%;
+    padding: 0.45rem 0.75rem;
+    border: 0;
+    border-top: 1px solid $ml-border;
+    background: $ml-bg;
+    font-size: $ml-font-size-xs;
+    font-weight: 600;
+    color: $ml-primary;
+    cursor: pointer;
+
+    &:hover {
+        background: $ml-primary-light;
+    }
 }
 
 .o_ops_queue_row {

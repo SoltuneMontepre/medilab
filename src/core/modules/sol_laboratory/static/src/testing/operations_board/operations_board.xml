@@ -227,8 +227,11 @@
         <t t-set="kpis" t-value="this.kpis"/>
         <t t-set="proposals" t-value="this.filteredProposals"/>
         <t t-set="interventions" t-value="this.interventions"/>
+        <t t-set="visibleInterventions" t-value="this.visibleInterventions"/>
         <t t-set="machines" t-value="this.filteredMachineCapacities"/>
+        <t t-set="visibleMachines" t-value="this.visibleMachineCapacities"/>
         <t t-set="orders" t-value="this.filteredOrders"/>
+        <t t-set="visibleOrders" t-value="this.visibleOrders"/>
 
         <!-- A. Header and Operational Summary -->
         <div class="o_ops_cc_main">
@@ -339,7 +342,7 @@
                         </div>
 
                         <div class="o_ops_queue_list">
-                            <div t-foreach="interventions" t-as="item" t-key="item.key" t-att-class="'o_ops_queue_row o_ops_sev_' + item.severity">
+                            <div t-foreach="visibleInterventions" t-as="item" t-key="item.key" t-att-class="'o_ops_queue_row o_ops_sev_' + item.severity">
                                 <span class="o_ops_sev_bar" aria-hidden="true"/>
                                 <div class="o_ops_queue_body">
                                     <div class="o_ops_queue_top">
@@ -355,6 +358,11 @@
                                 No operational issues require intervention.
                             </p>
                         </div>
+                        <button t-if="this.hiddenInterventionCount or this.state.showAllAttention" type="button" class="o_ops_expand_bar"
+                            t-on-click="() => this.state.showAllAttention = !this.state.showAllAttention">
+                            <i class="oi" t-att-data-icon="this.state.showAllAttention ? 'expand_less' : 'expand_more'" aria-hidden="true"/>
+                            <span t-out="this.expandAttentionLabel"/>
+                        </button>
                     </section>
 
                     <!-- Right Stack: Scheduling Decisions + Department Workload -->
@@ -494,7 +502,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr t-foreach="machines" t-as="m" t-key="m.id"
+                                <tr t-foreach="visibleMachines" t-as="m" t-key="m.id"
                                     t-att-class="{ o_ops_row_active: this.state.focusedMachineId === m.id or this.isSelected('machine', m.id) }"
                                     t-on-click="() => this.focusMachine(m)">
                                     <td>
@@ -531,6 +539,11 @@
                             </tbody>
                         </table>
                     </div>
+                    <button t-if="this.hiddenMachineCount or this.state.showAllMachines" type="button" class="o_ops_expand_bar"
+                        t-on-click="() => this.state.showAllMachines = !this.state.showAllMachines">
+                        <i class="oi" t-att-data-icon="this.state.showAllMachines ? 'expand_less' : 'expand_more'" aria-hidden="true"/>
+                        <span t-out="this.expandMachinesLabel"/>
+                    </button>
 
                     <!-- D. Machine Scheduling Timeline (Secondary Detailed Workspace) -->
                     <div t-if="this.state.showTimeline" class="o_ops_timeline_block">
@@ -587,7 +600,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <t t-foreach="orders" t-as="order" t-key="order.id">
+                                <t t-foreach="visibleOrders" t-as="order" t-key="order.id">
                                     <t t-set="dl" t-value="this.orderDeadlineMeta(order)"/>
                                     <t t-set="sc" t-value="this.orderSchedulingMeta(order)"/>
                                     <t t-set="expanded" t-value="this.isOrderExpanded(order.id)"/>
@@ -652,6 +665,11 @@
                             </tbody>
                         </table>
                     </div>
+                    <button t-if="this.hiddenOrderCount or this.state.showAllOrders" type="button" class="o_ops_expand_bar"
+                        t-on-click="() => this.state.showAllOrders = !this.state.showAllOrders">
+                        <i class="oi" t-att-data-icon="this.state.showAllOrders ? 'expand_less' : 'expand_more'" aria-hidden="true"/>
+                        <span t-out="this.expandOrdersLabel"/>
+                    </button>
                 </section>
             </div>
 
