@@ -3929,3 +3929,87 @@ msgstr "%s đã có người nhận."
 #: code:addons/sol_assistant/operations/results.py:0
 msgid "%s waits in a queue you do not belong to."
 msgstr "%s đang chờ trong hàng đợi mà bạn không thuộc về."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/attachments.py:0
+msgid "%(count)s files were attached to %(record)s: %(files)s."
+msgstr "%(count)s tệp đã được đính kèm vào %(record)s: %(files)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/attachments.py:0
+msgid "%(file)s was attached to %(record)s."
+msgstr "%(file)s đã được đính kèm vào %(record)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/attachments.py:0
+msgid "Attaching a file"
+msgstr "Đang đính kèm tệp"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/attachments.py:0
+msgid "Attached a file"
+msgstr "Đã đính kèm tệp"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/attachments.py:0
+msgid "There is no such record here."
+msgstr "Ở đây không có bản ghi như vậy."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/attachments.py:0
+msgid "%(record)s takes a file in several places; ask the person which: %(places)s."
+msgstr "%(record)s nhận tệp ở nhiều nơi; hãy hỏi người dùng muốn nơi nào: %(places)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/attach.py:0
+msgid "There is no file to attach: the person sends it in the chat first."
+msgstr "Chưa có tệp nào để đính kèm: người dùng cần gửi tệp trong cuộc trò chuyện trước."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/attach.py:0
+msgid "Only a file the person sent in this conversation can be attached."
+msgstr "Chỉ đính kèm được tệp mà người dùng đã gửi trong cuộc trò chuyện này."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/attach.py:0
+msgid "You may not add a file to %s."
+msgstr "Bạn không được thêm tệp vào %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/attach.py:0
+msgid "%(record)s takes a file as: %(places)s."
+msgstr "%(record)s nhận tệp ở: %(places)s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/attach.py:0
+msgid "Photos"
+msgstr "Ảnh"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/attach.py:0
+msgid "Attachments"
+msgstr "Tệp đính kèm"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/attach.py:0
+msgid "%(file)s is not a type %(place)s takes."
+msgstr "%(file)s không thuộc loại tệp mà %(place)s nhận."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/attach.py:0
+msgid "%(file)s is larger than %(size)s MiB."
+msgstr "%(file)s lớn hơn %(size)s MiB."

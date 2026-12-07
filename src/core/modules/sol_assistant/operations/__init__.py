@@ -1,4 +1,5 @@
 from . import (
+    attachments,
     bookings,
     guide,
     howto,

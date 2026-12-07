@@ -3931,3 +3931,87 @@ msgstr ""
 #: code:addons/sol_assistant/operations/results.py:0
 msgid "%s waits in a queue you do not belong to."
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/attachments.py:0
+msgid "%(count)s files were attached to %(record)s: %(files)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/attachments.py:0
+msgid "%(file)s was attached to %(record)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/attachments.py:0
+msgid "Attaching a file"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/attachments.py:0
+msgid "Attached a file"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/attachments.py:0
+msgid "There is no such record here."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/attachments.py:0
+msgid "%(record)s takes a file in several places; ask the person which: %(places)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/attach.py:0
+msgid "There is no file to attach: the person sends it in the chat first."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/attach.py:0
+msgid "Only a file the person sent in this conversation can be attached."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/attach.py:0
+msgid "You may not add a file to %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/attach.py:0
+msgid "%(record)s takes a file as: %(places)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/attach.py:0
+msgid "Photos"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/attach.py:0
+msgid "Attachments"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/attach.py:0
+msgid "%(file)s is not a type %(place)s takes."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/parts/attach.py:0
+msgid "%(file)s is larger than %(size)s MiB."
+msgstr ""
