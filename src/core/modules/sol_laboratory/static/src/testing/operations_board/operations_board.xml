@@ -413,7 +413,7 @@
                                         <th class="text-end">In Progress</th>
                                         <th class="text-end">Unassigned</th>
                                         <th class="text-end">Overdue</th>
-                                        <th class="text-end">Pressure</th>
+                                        <th class="text-end">Load</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -482,7 +482,7 @@
                                     <th>Machine</th>
                                     <th>Status</th>
                                     <th class="o_ops_col_util">Utilization</th>
-                                    <th class="text-end">Available</th>
+                                    <th class="text-end">Free Capacity</th>
                                     <th class="text-end">Upcoming</th>
                                     <th>Notes / Downtime</th>
                                 </tr>
@@ -570,7 +570,7 @@
                             <thead>
                                 <tr>
                                     <th class="o_ops_col_expand"/>
-                                    <th>Order</th>
+                                    <th>Test Order</th>
                                     <th>Customer</th>
                                     <th class="text-end">Tests</th>
                                     <th>Expected Date</th>
@@ -611,7 +611,7 @@
                                         </td>
                                         <td class="text-truncate" t-out="order.departments.join(', ') or '—'"/>
                                         <td class="text-end" t-on-click.stop="() => this.openOrder(order.id)">
-                                            <button type="button" class="btn btn-sm btn-link p-0">Open</button>
+                                            <button type="button" class="btn btn-sm btn-link p-0">View</button>
                                         </td>
                                     </tr>
                                     <tr t-if="expanded" class="o_ops_order_detail_row">
