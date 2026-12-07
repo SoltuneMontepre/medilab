@@ -8,7 +8,7 @@
         <t t-if="!this.props.foot">
             <div class="o_assistant_action_head">
                 <i class="oi text-primary" data-icon="edit_note" role="img" aria-label="Change"/>
-                <span class="o_assistant_action_label" t-out="action.label"/>
+                <span class="o_assistant_action_label" t-out="action.state === 'done' and action.done_label or action.label"/>
                 <span t-attf-class="badge rounded-pill #{this.state.tone}" t-out="this.state.label"/>
             </div>
             <a t-if="summary.document and !action.records?.length and !action.actions?.length and !['schedule', 'files'].includes(summary.kind)" href="#" class="small text-truncate" t-on-click.prevent="() => this.openDocument()" t-out="summary.document.name"/>
