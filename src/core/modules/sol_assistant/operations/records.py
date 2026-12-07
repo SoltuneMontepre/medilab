@@ -6,6 +6,7 @@ from odoo.addons.sol_assistant.constants.lookup import LOOKUP_KINDS
 from odoo.addons.sol_assistant.constants.operations import TIER_READ
 from odoo.addons.sol_assistant.services import lookup
 from odoo.addons.sol_assistant.services.operations import assistant_operation
+from odoo.addons.sol_assistant.services.questions import question_records
 
 _lt = LazyTranslate(__name__)
 
@@ -14,8 +15,8 @@ _lt = LazyTranslate(__name__)
     "record.find",
     "Find the record a name or code the person wrote means, among those they may read. Pass the text as they wrote "
     "it: it is matched without case, accents or typing slips. Answers found, the record meant, when one matches "
-    "clearly; otherwise choices, the closest records, which MediLab shows the person to choose from, or no choices "
-    "when none is close. An assignee is a person or department the person may give a task to.",
+    "clearly; otherwise MediLab asks the person which record they mean, with the closest as choices, or whom they "
+    "mean when none is close, and the turn ends. An assignee is a person or department the person may give a task to.",
     {
         "type": "object",
         "properties": {
@@ -27,7 +28,7 @@ _lt = LazyTranslate(__name__)
     },
     TIER_READ,
     label=_lt("Looking up records"),
-    records=lambda env, arguments, data: lookup.suggested(env, data),
+    records=lambda env, arguments, data: question_records(env, data),
 )
 def find_record(env, arguments):
     return lookup.find(env, arguments["kind"], arguments["text"])

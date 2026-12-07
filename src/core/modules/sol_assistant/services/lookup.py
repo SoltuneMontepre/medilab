@@ -9,19 +9,21 @@ from difflib import SequenceMatcher
 from odoo.fields import Domain
 
 from odoo.addons.sol_assistant.constants.lookup import (
-    ASKED_NOTE,
     CLOSE_SCORE,
     CODE_LOOKALIKES,
+    FIND_NOTE,
     LOOKUP_KINDS,
     LOOKUP_MARGIN,
     LOOKUP_POOL,
-    NONE_NOTE,
     SUGGEST_SCORE,
     SUGGESTIONS,
+    WHOLE_SCORE,
     WORD_SCORE,
     WORDS_SCORE,
 )
+from odoo.addons.sol_assistant.constants.questions import QUESTION_RECORDS, QUESTION_VALUE, QUESTION_YES_NO
 from odoo.addons.sol_assistant.services.operations import OperationRefused
+from odoo.addons.sol_assistant.services.questions import asked, question
 from odoo.addons.sol_laboratory.constants.models import MODEL_DEPARTMENT, MODEL_PERSON, MODEL_TASK
 
 # A Telex tone key: after a vowel, or at the end of a word.
@@ -76,7 +78,7 @@ def name_score(reading, name):
     closest = (max(ratio(word, known) for known in name_words) for word in words)
     by_words = sum(value for value in closest if value >= WORD_SCORE) / len(words)
     whole = ratio(reading, name)
-    return max(by_words, whole if whole >= CLOSE_SCORE else 0.0)
+    return max(by_words, whole if whole >= WHOLE_SCORE else 0.0)
 
 
 def score(text, read, code, name):
@@ -175,10 +177,24 @@ def described(record):
     }
 
 
+def not_found(env, kind, text):
+    """The question of a text that is close to no record: whom or which one the person means."""
+    if kind in ("person", "assignee"):
+        return question(
+            QUESTION_VALUE,
+            env._("I couldn't find anyone named %s. Who do you mean?", text),
+            placeholder=env._("Their name"),
+        )
+    return question(
+        QUESTION_VALUE, env._("I couldn't find %s. Which one do you mean?", text), placeholder=env._("Its name or code")
+    )
+
+
 def find(env, kind, text):
-    """The record the text names, as found, when one matches clearly; otherwise the closest records as choices. A
-    choice's id is given as suggested_id, which does not count as a record the conversation has read: a suggestion is
-    only a question, so a change to one is shown to the person until they choose it."""
+    """The record the text names, as found, when one matches clearly; otherwise the question of which record the
+    person means, with the closest records as its choices, or of whom they mean when none is close. A choice's id is
+    given as suggested_id, which does not count as a record the conversation has read: a suggestion is only a
+    question, so a change to one is shown to the person until they choose it."""
     models = [model for model in LOOKUP_KINDS[kind] if model in env]
     if not models:
         raise OperationRefused(env._("There are no such records in this database."))
@@ -189,13 +205,12 @@ def find(env, kind, text):
     if record:
         return {"found": {**described(record), "id": record.id}}
     choices = [record for _value, record in closest(found)][:SUGGESTIONS]
-    return {
-        "text": text,
-        "choices": [{**described(record), "suggested_id": record.id} for record in choices],
-        "note": ASKED_NOTE if choices else NONE_NOTE,
-    }
-
-
-def suggested(env, data):
-    """The records of an answer's choices."""
-    return [env[choice["model"]].browse(choice["suggested_id"]) for choice in data.get("choices") or ()]
+    if len(choices) == 1:
+        asking = question(QUESTION_YES_NO, env._("Did you mean %s?", choices[0].display_name), records=choices)
+    elif choices:
+        asking = question(QUESTION_RECORDS, env._("I couldn't find %s. Did you mean:", text), records=choices)
+    else:
+        asking = not_found(env, kind, text)
+    return asked(
+        asking, FIND_NOTE, text=text, choices=[{**described(record), "suggested_id": record.id} for record in choices]
+    )

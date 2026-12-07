@@ -12,7 +12,7 @@
                     </button>
                 </div>
             </div>
-            <textarea class="form-control border-0 shadow-none bg-transparent px-1 o_assistant_input" rows="1" placeholder="Ask the assistant" t-ref="this.input" t-att-value="this.local.draft" t-on-input="(ev) => this.onInput(ev)" t-on-keydown="(ev) => this.onKey(ev)" t-on-paste="(ev) => this.onPaste(ev)" t-att-disabled="this.state.sending"/>
+            <textarea class="form-control border-0 shadow-none bg-transparent px-1 o_assistant_input" rows="1" t-att-placeholder="this.placeholder" t-ref="this.input" t-att-value="this.local.draft" t-on-input="(ev) => this.onInput(ev)" t-on-keydown="(ev) => this.onKey(ev)" t-on-paste="(ev) => this.onPaste(ev)" t-att-disabled="this.state.sending"/>
             <div class="d-flex align-items-center gap-1">
                 <button type="button" class="btn btn-sm btn-link text-reset o_assistant_attach" title="Add images" t-att-disabled="this.state.sending" t-on-click="() => this.fileInput().click()">
                     <i class="oi" data-icon="add" role="img" aria-label="Add images"/>

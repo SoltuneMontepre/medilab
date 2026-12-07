@@ -1,5 +1,8 @@
 import { Component, signal, t, useEffect, useProps } from "@odoo/owl";
 
+import { useService } from "@web/core/utils/hooks";
+
+import { chipMarkup, clickedRecord, openRecord } from "../records";
 import { AssistantReply } from "../reply/reply";
 import { timeOf } from "../times";
 
@@ -17,6 +20,7 @@ export class AssistantMessageList extends Component {
   timeOf = timeOf;
 
   setup() {
+    this.actionService = useService("action");
     useEffect(() => {
       const last = this.props.conversation?.messages?.at(-1);
       const part = last?.parts?.at(-1);
@@ -25,6 +29,19 @@ export class AssistantMessageList extends Component {
       // The list renders on the next frame; it scrolls on the one after, once the change is on the screen.
       requestAnimationFrame(() => requestAnimationFrame(() => this.end()?.scrollIntoView({ block: "end" })));
     });
+  }
+
+  chip(record) {
+    return chipMarkup(record);
+  }
+
+  // A message that names records, such as the one the person chose, shows them as chips, which open them.
+  onChip(event) {
+    const clicked = clickedRecord(event);
+    if (clicked) {
+      event.preventDefault();
+      openRecord(this.actionService, clicked);
+    }
   }
 
   // The records the conversation's answers and actions gave, which its texts show as chips.

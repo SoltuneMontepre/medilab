@@ -24,7 +24,10 @@
                         <img class="o_assistant_image rounded border" t-att-src="image.url or ('/web/image/' + image.id)" t-att-alt="image.name"/>
                     </a>
                 </div>
-                <div t-if="message.text" class="o_assistant_text" t-out="message.text"/>
+                <div t-if="message.records?.length" class="o_assistant_text o_assistant_named" t-on-click="(event) => this.onChip(event)">
+                    <t t-foreach="message.records" t-as="record" t-key="record.model + record.id" t-out="this.chip(record)"/>
+                </div>
+                <div t-elif="message.text" class="o_assistant_text" t-out="message.text"/>
                 <div class="o_assistant_time" t-out="this.timeOf(message.at)"/>
             </t>
             <div t-else="" class="d-flex gap-2">

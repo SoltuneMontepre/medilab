@@ -34,6 +34,13 @@ export class AssistantComposer extends Component {
     return this.assistant.state;
   }
 
+  // What the message box asks for: what an open question of the last reply asks the person to write.
+  get placeholder() {
+    const last = this.state.current?.messages?.at(-1);
+    const asked = !last?.phase && last?.parts?.findLast((part) => part.question)?.question;
+    return (asked?.kind === "value" && asked.placeholder) || _t("Ask the assistant");
+  }
+
   get canSend() {
     return Boolean(this.local.draft.trim() || this.local.images.length);
   }

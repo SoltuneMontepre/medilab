@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+<t t-name="sol_assistant.AssistantQuestion">
+    <div t-attf-class="o_assistant_question #{this.open ? 'o_assistant_question_open' : ''}" t-on-click="(event) => this.onChip(event)">
+        <p t-if="this.text" class="o_assistant_question_text" t-out="this.text"/>
+        <div t-if="this.answers.length" class="o_assistant_question_answers">
+            <t t-foreach="this.answers" t-as="answer" t-key="answer.key">
+                <span t-if="answer.record" t-attf-class="o_assistant_question_record #{this.chosen(answer) ? 'o_assistant_question_chosen' : ''}" t-out="this.chip(answer.record)"/>
+                <button t-else="" type="button"
+                        t-attf-class="btn btn-sm #{answer.link ? 'btn-link o_assistant_question_other' : answer.primary ? 'btn-primary' : 'btn-secondary'} #{this.chosen(answer) ? 'o_assistant_question_chosen' : ''}"
+                        t-att-disabled="!this.open" t-on-click="() => this.choose(answer)" t-out="answer.label"/>
+            </t>
+        </div>
+    </div>
+</t>
+
+</templates>

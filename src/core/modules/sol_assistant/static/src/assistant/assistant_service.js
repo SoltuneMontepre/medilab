@@ -124,6 +124,7 @@ export const assistantService = {
         id: `person-${sentAt}`,
         text,
         images: images.map((image) => ({ url: image.url, name: image.file.name })),
+        records,
         at,
       });
       reduce(conversation, { type: "reply", id: `assistant-${sentAt}`, at });

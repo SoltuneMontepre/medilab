@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 18:00+0000\n"
-"PO-Revision-Date: 2026-12-07 18:00+0000\n"
+"POT-Creation-Date: 2026-12-07 18:09+0000\n"
+"PO-Revision-Date: 2026-12-07 18:09+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -54,6 +54,18 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/questions.py:0
+msgid "A choice of records needs the records, by record_kind and record_ids."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/questions.py:0
+msgid "A choice of values needs two to five options."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
 #: code:addons/sol_assistant/models/assistant/assistant_conversation.py:0
 msgid "A conversation stays with the person who started it."
 msgstr ""
@@ -81,6 +93,12 @@ msgstr ""
 #. module: sol_assistant
 #: model:ir.model.constraint,message:sol_assistant.constraint_medilab_assistant_usage_person_day_unique
 msgid "A person's use is counted once a day."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/questions.py:0
+msgid "A yes or no question is about one record at most."
 msgstr ""
 
 #. module: sol_assistant
@@ -144,7 +162,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/composer/composer.xml:0
+#: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
 msgid "Ask the assistant"
 msgstr ""
 
@@ -345,8 +363,8 @@ msgid "Department"
 msgstr ""
 
 #. module: sol_assistant
-#. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/suggestions/suggestions.js:0
+#. odoo-python
+#: code:addons/sol_assistant/services/lookup.py:0
 msgid "Did you mean %s?"
 msgstr ""
 
@@ -401,6 +419,12 @@ msgid "Finishing a task"
 msgstr ""
 
 #. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/questions.py:0
+msgid "Give the record_kind of the records the question offers."
+msgstr ""
+
+#. module: sol_assistant
 #: model:ir.model,name:sol_assistant.model_ir_http
 msgid "HTTP Routing"
 msgstr ""
@@ -412,9 +436,21 @@ msgid "History"
 msgstr ""
 
 #. module: sol_assistant
-#. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/suggestions/suggestions.js:0
+#. odoo-python
+#: code:addons/sol_assistant/services/lookup.py:0
 msgid "I couldn't find %s. Did you mean:"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/lookup.py:0
+msgid "I couldn't find %s. Which one do you mean?"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/lookup.py:0
+msgid "I couldn't find anyone named %s. Who do you mean?"
 msgstr ""
 
 #. module: sol_assistant
@@ -455,6 +491,12 @@ msgstr ""
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__input_tokens
 msgid "Input Tokens"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/lookup.py:0
+msgid "Its name or code"
 msgstr ""
 
 #. module: sol_assistant
@@ -544,7 +586,13 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/suggestions/suggestions.xml:0
+#: code:addons/sol_assistant/static/src/assistant/question/question.js:0
+msgid "Next Monday"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/question/question.js:0
 msgid "No"
 msgstr ""
 
@@ -574,7 +622,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/suggestions/suggestions.xml:0
+#: code:addons/sol_assistant/static/src/assistant/question/question.js:0
 msgid "None of these"
 msgstr ""
 
@@ -582,6 +630,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/task_assignment.py:0
 msgid "Note"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/questions.py:0
+msgid "Offer only records taken from answers, which the person may read."
 msgstr ""
 
 #. module: sol_assistant
@@ -748,6 +802,12 @@ msgid "Signing is done on the document, by the person."
 msgstr ""
 
 #. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/question/question.js:0
+msgid "Something else"
+msgstr ""
+
+#. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/services/actions.py:0
 msgid ""
@@ -875,6 +935,12 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/services/lookup.py:0
+msgid "Their name"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/lookup.py:0
 msgid "There are no such records in this database."
 msgstr ""
 
@@ -955,8 +1021,20 @@ msgid "To confirm"
 msgstr ""
 
 #. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/question/question.js:0
+msgid "Today"
+msgstr ""
+
+#. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__tokens
 msgid "Tokens"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/question/question.js:0
+msgid "Tomorrow"
 msgstr ""
 
 #. module: sol_assistant
@@ -1008,7 +1086,7 @@ msgstr ""
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/suggestions/suggestions.xml:0
+#: code:addons/sol_assistant/static/src/assistant/question/question.js:0
 msgid "Yes"
 msgstr ""
 

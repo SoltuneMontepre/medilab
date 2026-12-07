@@ -35,17 +35,19 @@ SUGGESTIONS = 5
 # The score of a record whose every word of the text is one of its name's words.
 WORDS_SCORE = 0.9
 # How close a word of the text is to a word of the name to count.
-WORD_SCORE = 0.75
+WORD_SCORE = 0.8
+# How close the whole text is to the whole name to count, such as a name written without its spaces.
+WHOLE_SCORE = 0.9
 # A record this close, and closer by LOOKUP_MARGIN than every other, is taken as the one meant.
 CLOSE_SCORE = 0.8
 LOOKUP_MARGIN = 0.1
 # The least score of a suggested record.
 SUGGEST_SCORE = 0.5
-# What the model is told with the choices of a text that matched no record clearly, and when none is close.
-ASKED_NOTE = (
-    "MediLab showed the person these choices and asked which one they mean, which ended the turn. Their next message "
-    "answers it."
+# What the model is told of the question of which record the person means.
+FIND_NOTE = (
+    "MediLab asked the person which record they mean, with these choices, which ended the turn. Their next message "
+    "answers it: a choice names its record. When they answer No or None of these, ask them with question_ask, kind "
+    "value, who or which one they mean, and never look up the same words again."
 )
-NONE_NOTE = "No record is close. Say so plainly and ask for another name or code."
 # The letters a code typed by hand mistakes for digits.
 CODE_LOOKALIKES = str.maketrans({"O": "0", "L": "1", "I": "1"})

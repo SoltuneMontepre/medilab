@@ -519,25 +519,40 @@ $o-assistant-space-4: 16px;
 
 // The records closest to a name or code the assistant could not tell: the question, then the chips to choose from in
 // a wrapping row, 8px apart, or Yes and No for one.
-.o_assistant_suggestions {
+.o_assistant_question {
     display: flex;
     flex-direction: column;
     gap: $o-assistant-space-2;
 
-    .o_assistant_suggestions_question {
+    .o_assistant_question_text {
         margin: 0;
     }
 
-    .o_assistant_suggestions_choices,
-    .o_assistant_suggestions_answers {
+    .o_assistant_question_answers {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: $o-assistant-space-2;
     }
 
-    .o_assistant_suggestions_none {
+    .o_assistant_question_other {
         padding: 0;
         font-size: $font-size-sm;
+    }
+
+    .btn:disabled {
+        opacity: 0.5;
+    }
+
+    .btn.o_assistant_question_chosen:disabled {
+        opacity: 1;
+    }
+
+    &:not(.o_assistant_question_open) .o_assistant_question_record:not(.o_assistant_question_chosen) {
+        opacity: 0.6;
+    }
+
+    .o_assistant_question_chosen .o_assistant_chip {
+        box-shadow: 0 0 0 2px $primary;
     }
 }

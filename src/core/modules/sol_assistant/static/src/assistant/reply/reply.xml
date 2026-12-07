@@ -28,7 +28,7 @@
                 </ul>
             </div>
             <AssistantAction t-elif="block.action" action="block.action"/>
-            <AssistantSuggestions t-elif="block.suggest" suggestion="block.suggest" reply="reply"/>
+            <AssistantQuestion t-elif="block.question" question="block.question" reply="reply"/>
             <MarkdownText t-else="" text="block.text" streaming="reply.phase === 'writing' and block.last" records="block.records"/>
         </t>
         <div t-if="reply.phase === 'thinking'" class="o_assistant_thinking d-flex align-items-center gap-2 small">

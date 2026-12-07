@@ -3,7 +3,7 @@ import { Component, proxy, t, useProps } from "@odoo/owl";
 import { AssistantAction } from "../action/action";
 import { MarkdownText } from "../markdown_text/markdown_text";
 import { AssistantPlan } from "../plan/plan";
-import { AssistantSuggestions } from "../suggestions/suggestions";
+import { AssistantQuestion } from "../question/question";
 import { recordKey } from "../records";
 
 // Consecutive steps that do the same thing, as one step with a count; it runs while one of them runs. A refused step is
@@ -23,12 +23,19 @@ function grouped(steps) {
   return groups.map(({ states, ...group }) => ({ ...group, state: states.includes("running") ? "running" : "done" }));
 }
 
+// A line the assistant writes before it looks something up, such as what it is about to do: the steps show it.
+function isPreamble(part, next) {
+  return Boolean(next?.steps) && !part.text.trim().includes("\n");
+}
+
 // The assistant's reply to a message: its plan, its texts, the steps it ran and the changes it proposed in order, and its
 // state while it streams. A text written while a change waited for Do it is left out once the person made it, and a record
-// a card shows is not shown again as a chip in the texts after it.
+// a card shows is not shown again as a chip in the texts after it. A question ends the turn, so it ends the reply, after
+// the steps run beside it. A reply that ends with a question in its text, asked without its answers, is given Yes and
+// No, so a reply never stops at a question the person cannot answer with a click.
 export class AssistantReply extends Component {
   static template = "sol_assistant.AssistantReply";
-  static components = { AssistantAction, AssistantPlan, AssistantSuggestions, MarkdownText };
+  static components = { AssistantAction, AssistantPlan, AssistantQuestion, MarkdownText };
   props = useProps({ reply: t.object(), records: t.array().optional([]), shown: t.array().optional([]) });
 
   setup() {
@@ -39,6 +46,7 @@ export class AssistantReply extends Component {
     const parts = this.props.reply.parts;
     const shown = new Set(this.props.shown.map(recordKey));
     const blocks = [];
+    const questions = [];
     let stale = false;
     parts.forEach((part, index) => {
       if (part.action) {
@@ -47,22 +55,26 @@ export class AssistantReply extends Component {
           shown.add(recordKey(record));
         }
         stale = Boolean(part.action.decidedAt);
-      } else if (part.suggest) {
-        blocks.push({ key: index, suggest: part.suggest });
+      } else if (part.question) {
+        questions.push({ key: index, question: part.question });
       } else if (part.steps) {
         const steps = grouped(part.steps);
         if (steps.length) {
           blocks.push({ key: index, steps, summary: steps.map((step) => this.stepLabel(step)).join(" · ") });
         }
         stale = false;
-      } else if (!stale) {
+      } else if (!stale && !isPreamble(part, parts[index + 1])) {
         const records = shown.size
           ? this.props.records.filter((record) => !shown.has(recordKey(record)))
           : this.props.records;
         blocks.push({ key: index, text: part.text, last: index === parts.length - 1, records });
       }
     });
-    return blocks;
+    const last = blocks.at(-1);
+    if (!questions.length && !this.props.reply.phase && !this.props.reply.error && last?.text?.trim().endsWith("?")) {
+      questions.push({ key: "answers", question: { kind: "yes_no", text: "", records: [], options: [] } });
+    }
+    return [...blocks, ...questions];
   }
 
   stepLabel(step) {

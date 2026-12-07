@@ -35,6 +35,7 @@ from odoo.addons.sol_assistant.services.bedrock_client import (
 )
 from odoo.addons.sol_assistant.services.instructions import RULES, turn_context
 from odoo.addons.sol_assistant.services.operations import offered_operations
+from odoo.addons.sol_assistant.services.questions import question_of
 from odoo.addons.sol_assistant.services.records import chips, kept_records
 from odoo.addons.sol_assistant.services.turn import events
 from odoo.addons.sol_assistant.services.turn.dispatch import CallScope, dispatch
@@ -212,7 +213,7 @@ class Turn:
                 if not answered.calls_operations:
                     stopped = False
                     break
-                # A turn that asks the person which record they mean ends with the question.
+                # A turn that asks the person a question ends with it.
                 if (yield from self.call(answered.calls)):
                     stopped = False
                     break
@@ -255,8 +256,8 @@ class Turn:
         return answered
 
     def call(self, calls):
-        """Run the model's calls, each in its own transaction, and keep their answers; whether one asks the person
-        which record they mean."""
+        """Run the model's calls, each in its own transaction, and keep their answers; whether one asks the person a
+        question."""
         answers = []
         for call in calls:
             operation = self.offered.get(call["operation"])
@@ -272,4 +273,4 @@ class Turn:
             yield from events.call_answered(operation, call, label, answer, shown)
         self.keep({"role": ROLE_OPERATION, "answers": answers})
         self.history.add(ROLE_OPERATION, [{"answer": answer} for answer in answers])
-        return any(events.choices_of(answer) for answer in answers)
+        return any(question_of(answer) for answer in answers)

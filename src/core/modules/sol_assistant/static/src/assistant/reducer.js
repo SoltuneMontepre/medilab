@@ -1,8 +1,9 @@
 // The panel builds a conversation's messages from the server's events, the same way while a turn streams and when a
 // conversation is opened. A reply holds its plan, the checklist of a request of several steps, and its parts, its texts,
-// lists of steps, actions and the suggestions of a record it could not tell, in order. Its phase, while it streams, is thinking until words or a step come, reading while a
-// step runs, then writing. The conversation keeps the records the answers and the actions gave, by model and id, which its
-// texts show as chips. The person's message that makes a change with Do it is not shown: its card shows when they made it.
+// lists of steps, actions and the questions it asks the person, in order. Its phase, while it streams, is thinking until
+// words or a step come, reading while a step runs, then writing. The conversation keeps the records the answers and the
+// actions gave, by model and id, which its texts show as chips. The person's message that makes a change with Do it is
+// not shown: its card shows when they made it.
 
 import { recordKey } from "./records";
 
@@ -44,6 +45,7 @@ export function reduce(conversation, event) {
         role: "person",
         text: event.text,
         images: event.images,
+        records: event.records || [],
         at: event.at,
         action: event.action || false,
         decided,
@@ -77,8 +79,9 @@ export function reduce(conversation, event) {
       if (known) {
         known.state = event.state;
       } else {
+        // A step run beside a question joins the steps before it: the question ends the reply.
         const step = { id: event.id, label: event.label, state: event.state };
-        const last = reply.parts.at(-1);
+        const last = reply.parts.findLast((part) => !part.question);
         if (last?.steps) {
           last.steps.push(step);
         } else {
@@ -103,8 +106,18 @@ export function reduce(conversation, event) {
     case "records":
       addRecords(conversation, event.records);
       break;
-    case "suggest":
-      reply.parts.push({ suggest: { id: event.id, text: event.text, records: event.records } });
+    case "question":
+      reply.parts.push({
+        question: {
+          id: event.id,
+          kind: event.kind,
+          text: event.text,
+          records: event.records,
+          options: event.options,
+          value: event.value,
+          placeholder: event.placeholder,
+        },
+      });
       break;
     case "plan":
       reply.plan = event.steps;

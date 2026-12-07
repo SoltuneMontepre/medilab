@@ -50,6 +50,18 @@ msgstr "Mỗi lần gọi của mô hình tạo một thao tác."
 
 #. module: sol_assistant
 #. odoo-python
+#: code:addons/sol_assistant/operations/questions.py:0
+msgid "A choice of records needs the records, by record_kind and record_ids."
+msgstr "Lựa chọn bản ghi cần có các bản ghi, theo record_kind và record_ids."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/questions.py:0
+msgid "A choice of values needs two to five options."
+msgstr "Lựa chọn giá trị cần từ hai đến năm phương án."
+
+#. module: sol_assistant
+#. odoo-python
 #: code:addons/sol_assistant/models/assistant/assistant_conversation.py:0
 msgid "A conversation stays with the person who started it."
 msgstr "Cuộc trò chuyện thuộc về người đã bắt đầu nó."
@@ -77,6 +89,12 @@ msgstr "Một tin nhắn nêu tối đa %s bản ghi."
 #: model:ir.model.constraint,message:sol_assistant.constraint_medilab_assistant_usage_person_day_unique
 msgid "A person's use is counted once a day."
 msgstr "Mức dùng của một nhân sự được tính một lần mỗi ngày."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/questions.py:0
+msgid "A yes or no question is about one record at most."
+msgstr "Câu hỏi có hoặc không chỉ nói về tối đa một bản ghi."
 
 #. module: sol_assistant
 #. odoo-javascript
@@ -134,7 +152,7 @@ msgstr "Hỏi Trước"
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/composer/composer.xml:0
+#: code:addons/sol_assistant/static/src/assistant/composer/composer.js:0
 msgid "Ask the assistant"
 msgstr "Hỏi trợ lý"
 
@@ -323,8 +341,8 @@ msgid "Department"
 msgstr "Phòng Ban"
 
 #. module: sol_assistant
-#. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/suggestions/suggestions.js:0
+#. odoo-python
+#: code:addons/sol_assistant/services/lookup.py:0
 msgid "Did you mean %s?"
 msgstr "Có phải bạn muốn nói %s?"
 
@@ -369,6 +387,12 @@ msgid "Finishing a task"
 msgstr "Đang hoàn thành nhiệm vụ"
 
 #. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/questions.py:0
+msgid "Give the record_kind of the records the question offers."
+msgstr "Hãy nêu record_kind của các bản ghi mà câu hỏi đưa ra."
+
+#. module: sol_assistant
 #: model:ir.model,name:sol_assistant.model_ir_http
 msgid "HTTP Routing"
 msgstr "Định tuyến HTTP"
@@ -380,10 +404,22 @@ msgid "History"
 msgstr "Lịch sử"
 
 #. module: sol_assistant
-#. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/suggestions/suggestions.js:0
+#. odoo-python
+#: code:addons/sol_assistant/services/lookup.py:0
 msgid "I couldn't find %s. Did you mean:"
 msgstr "Tôi không tìm thấy %s. Có phải bạn muốn nói:"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/lookup.py:0
+msgid "I couldn't find %s. Which one do you mean?"
+msgstr "Không tìm thấy %s. Bạn muốn nói đến mục nào?"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/lookup.py:0
+msgid "I couldn't find anyone named %s. Who do you mean?"
+msgstr "Không tìm thấy ai tên %s. Bạn muốn nói đến ai?"
 
 #. module: sol_assistant
 #. odoo-python
@@ -417,6 +453,12 @@ msgstr "Đang làm"
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_message__input_tokens
 msgid "Input Tokens"
 msgstr "Token Đầu Vào"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/lookup.py:0
+msgid "Its name or code"
+msgstr "Tên hoặc mã của mục đó"
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_res_config_settings__assistant_retention_days
@@ -496,7 +538,13 @@ msgstr "Cuộc trò chuyện mới"
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/suggestions/suggestions.xml:0
+#: code:addons/sol_assistant/static/src/assistant/question/question.js:0
+msgid "Next Monday"
+msgstr "Thứ Hai tuần sau"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/question/question.js:0
 msgid "No"
 msgstr "Không"
 
@@ -526,7 +574,7 @@ msgstr "Không tìm thấy bản ghi %(id)s trong các bản ghi bạn được 
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/suggestions/suggestions.xml:0
+#: code:addons/sol_assistant/static/src/assistant/question/question.js:0
 msgid "None of these"
 msgstr "Không phải các mục này"
 
@@ -535,6 +583,12 @@ msgstr "Không phải các mục này"
 #: code:addons/sol_assistant/operations/task_assignment.py:0
 msgid "Note"
 msgstr "Ghi chú"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/questions.py:0
+msgid "Offer only records taken from answers, which the person may read."
+msgstr "Chỉ đưa ra các bản ghi lấy từ câu trả lời, mà người dùng được phép xem."
 
 #. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_action__operation model:ir.model.fields.selection,name:sol_assistant.selection__medilab_assistant_message__role__operation
@@ -692,6 +746,12 @@ msgid "Signing is done on the document, by the person."
 msgstr "Việc ký được thực hiện trên tài liệu, bởi chính người ký."
 
 #. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/question/question.js:0
+msgid "Something else"
+msgstr "Khác"
+
+#. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/services/actions.py:0
 msgid "Something went wrong and the change was not made. If it happens again, give support the code %s."
@@ -811,6 +871,12 @@ msgstr "Thao tác thất bại, lỗi %s."
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/services/lookup.py:0
+msgid "Their name"
+msgstr "Tên của người đó"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/services/lookup.py:0
 msgid "There are no such records in this database."
 msgstr "Cơ sở dữ liệu này không có loại bản ghi đó."
 
@@ -886,9 +952,21 @@ msgid "To confirm"
 msgstr "Chờ xác nhận"
 
 #. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/question/question.js:0
+msgid "Today"
+msgstr "Hôm nay"
+
+#. module: sol_assistant
 #: model:ir.model.fields,field_description:sol_assistant.field_medilab_assistant_usage__tokens
 msgid "Tokens"
 msgstr "Token"
+
+#. module: sol_assistant
+#. odoo-javascript
+#: code:addons/sol_assistant/static/src/assistant/question/question.js:0
+msgid "Tomorrow"
+msgstr "Ngày mai"
 
 #. module: sol_assistant
 #. odoo-javascript
@@ -938,7 +1016,7 @@ msgstr "Hãy viết tin nhắn trước."
 
 #. module: sol_assistant
 #. odoo-javascript
-#: code:addons/sol_assistant/static/src/assistant/suggestions/suggestions.xml:0
+#: code:addons/sol_assistant/static/src/assistant/question/question.js:0
 msgid "Yes"
 msgstr "Có"
 
