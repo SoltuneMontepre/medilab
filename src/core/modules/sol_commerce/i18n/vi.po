@@ -10476,3 +10476,8 @@ msgstr "Phát hành các khoản thanh toán còn thiếu trước khi khóa ng�
 #: model:ir.model,name:sol_commerce.model_medilab_machine_booking
 msgid "Machine Booking"
 msgstr "Lịch Đặt Máy"
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_operations_board
+msgid "Operations Board"
+msgstr "Bảng điều hành"

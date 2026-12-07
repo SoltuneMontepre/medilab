@@ -10029,3 +10029,8 @@ msgstr ""
 #: model:ir.model,name:sol_commerce.model_medilab_machine_booking
 msgid "Machine Booking"
 msgstr ""
+
+#. module: sol_commerce
+#: model:ir.model,name:sol_commerce.model_medilab_operations_board
+msgid "Operations Board"
+msgstr ""
