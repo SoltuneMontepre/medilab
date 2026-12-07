@@ -13,4 +13,4 @@
 - Assigns and reassigns testing tasks with a reason; plans the queue on the planning board, books machine slots for testers, moves or cancels bookings, records overtime, approves combined runs and plan revision moves.
 - Records the department's receipt of samples by scanning labels; asks for an insufficient sample to be collected again; accepts outsourcing suggestions or outsources at once with a reason, and follows dispatches; cancels a sample test with a reason; reads testing statistics.
 - Waits on them: the department's queue, results to approve or reject, slots a tester picked by hand, plan revision moves, tests at risk. Their day: one live board of the department.
-- Asks: "Who is free to take this test?", "Which results wait for me?" Words: duyệt, từ chối, phân công, điểm nghẽn lịch, làm thêm giờ, gửi thầu phụ.
+- Asks: "Which results wait for me?" Words: duyệt (approve), từ chối (reject), phân công (assign), điểm nghẽn lịch (bottleneck), làm thêm giờ (overtime), gửi thầu phụ (outsource).

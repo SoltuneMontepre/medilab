@@ -941,23 +941,29 @@
       "summary": "What a tester is responsible for, and what they do and what waits on them in MediLab.",
       "keywords": [
         "tester",
-        "Asks: \"What do I test today?\"",
-        "\"Why was my result rejected?\" Words: nhiệm vụ",
-        "\"Why was my result rejected?\" Words: nhiem vu",
+        "nhiệm vụ",
+        "nhiem vu",
+        "task",
         "nhận việc",
         "nhan viec",
+        "claim",
         "kết quả",
         "ket qua",
+        "result",
         "lịch đặt máy",
         "lich dat may",
+        "booking",
         "khẩn",
         "khan",
+        "urgent",
         "quá hạn",
         "qua han",
+        "overdue",
         "mã PTN",
-        "ma PTN"
+        "ma PTN",
+        "lab code"
       ],
-      "tokens": 346
+      "tokens": 362
     },
     {
       "id": "role-head-of-department",
@@ -969,21 +975,26 @@
       "summary": "What a head of department is responsible for, and what they do, approve and watch over in MediLab.",
       "keywords": [
         "head of department",
-        "Asks: \"Who is free to take this test?\"",
-        "\"Which results wait for me?\" Words: duyệt",
-        "\"Which results wait for me?\" Words: duyet",
+        "duyệt",
+        "duyet",
+        "approve",
         "từ chối",
         "tu choi",
+        "reject",
         "phân công",
         "phan cong",
+        "assign",
         "điểm nghẽn lịch",
         "diem nghen lich",
+        "bottleneck",
         "làm thêm giờ",
         "lam them gio",
+        "overtime",
         "gửi thầu phụ",
-        "gui thau phu"
+        "gui thau phu",
+        "outsource"
       ],
-      "tokens": 383
+      "tokens": 390
     },
     {
       "id": "role-lab-head",
@@ -995,21 +1006,25 @@
       "summary": "What the Lab Head is responsible for, and what they sign and decide across the laboratory in MediLab.",
       "keywords": [
         "lab head",
-        "Asks: \"Which reports wait for my signature?\"",
-        "\"What keeps this urgent test from finishing in time?\" Words: ký",
-        "\"What keeps this urgent test from finishing in time?\" Words: ky",
+        "ký",
+        "sign",
         "phiếu kết quả",
         "phieu ket qua",
+        "test report",
         "quyền thử chỉ tiêu",
         "quyen thu chi tieu",
+        "parameter authorization",
         "yêu cầu dời lịch",
         "yeu cau doi lich",
+        "reschedule request",
         "nhường lịch",
         "nhuong lich",
+        "preempt",
         "xét duyệt đơn ưu tiên",
-        "xet duyet don uu tien"
+        "xet duyet don uu tien",
+        "priority review"
       ],
-      "tokens": 380
+      "tokens": 390
     },
     {
       "id": "role-sales",
@@ -1021,21 +1036,26 @@
       "summary": "What a salesperson is responsible for, and what they do with orders, quotations, payments and deliveries.",
       "keywords": [
         "sales",
-        "Asks: \"Has this customer paid?\"",
-        "\"Can the laboratory return results by Friday?\" Words: đơn hàng",
-        "\"Can the laboratory return results by Friday?\" Words: don hang",
+        "đơn hàng",
+        "don hang",
+        "order",
         "báo giá",
         "bao gia",
+        "quotation",
         "tạm ứng",
         "tam ung",
+        "advance",
         "đơn ưu tiên",
         "don uu tien",
+        "priority order",
         "yêu cầu hủy",
         "yeu cau huy",
+        "cancellation request",
         "yêu cầu hỗ trợ",
-        "yeu cau ho tro"
+        "yeu cau ho tro",
+        "support request"
       ],
-      "tokens": 382
+      "tokens": 392
     },
     {
       "id": "role-accountant",
@@ -1047,23 +1067,29 @@
       "summary": "What the accountant is responsible for, and what they do with payments, invoices and reconciliation.",
       "keywords": [
         "accountant",
-        "Asks: \"Which payments wait for me?\"",
-        "\"Is this order paid?\" Words: hóa đơn",
-        "\"Is this order paid?\" Words: hoa don",
+        "hóa đơn",
+        "hoa don",
+        "invoice",
         "thanh toán",
         "thanh toan",
+        "payment",
         "phiếu thu",
         "phieu thu",
+        "receipt",
         "công nợ",
         "cong no",
+        "outstanding",
         "đối soát",
         "doi soat",
+        "reconcile",
         "hóa đơn điều chỉnh",
         "hoa don dieu chinh",
+        "adjustment invoice",
         "mua chịu",
-        "mua chiu"
+        "mua chiu",
+        "on credit"
       ],
-      "tokens": 326
+      "tokens": 348
     },
     {
       "id": "role-sample-delivery-staff",
@@ -1075,21 +1101,26 @@
       "summary": "What sample delivery staff are responsible for, and what they do with collections, receipts, handovers and deliveries.",
       "keywords": [
         "sample delivery staff",
-        "Asks: \"Where do I collect today?\"",
-        "\"Which reports do I post?\" Words: lấy mẫu",
-        "\"Which reports do I post?\" Words: lay mau",
+        "lấy mẫu",
+        "lay mau",
+        "collect",
         "nhận mẫu",
         "nhan mau",
+        "receive",
         "biên bản giao nhận mẫu",
         "bien ban giao nhan mau",
+        "handover record",
         "bàn giao tới phòng ban",
         "ban giao toi phong ban",
+        "hand over to a department",
         "trả mẫu",
         "tra mau",
+        "return",
         "phiếu gửi thầu phụ",
-        "phieu gui thau phu"
+        "phieu gui thau phu",
+        "dispatch"
       ],
-      "tokens": 354
+      "tokens": 375
     },
     {
       "id": "role-administrator",
@@ -1101,19 +1132,23 @@
       "summary": "What the administrator is responsible for, and what they maintain: master data, people, roles, routing, templates and settings.",
       "keywords": [
         "administrator",
-        "Asks: \"Who holds this role?\"",
-        "\"Which approval chain signs a report?\" Words: chỉ tiêu",
-        "\"Which approval chain signs a report?\" Words: chi tieu",
+        "chỉ tiêu",
+        "chi tieu",
+        "parameter",
         "cách thử",
         "cach thu",
+        "way of testing",
         "quy chuẩn",
         "quy chuan",
+        "regulation",
         "vai trò",
         "vai tro",
+        "role",
         "quyền",
-        "quyen"
+        "quyen",
+        "permission"
       ],
-      "tokens": 366
+      "tokens": 381
     }
   ]
 }

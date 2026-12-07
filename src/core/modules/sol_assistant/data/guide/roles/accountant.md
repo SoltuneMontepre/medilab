@@ -15,4 +15,4 @@
 - Posts draft invoices, creates final invoices for orders on credit, sends invoices by e-mail or as PDF, and corrects a posted invoice with an adjustment invoice.
 - Reconciles each day's PayOS transactions and locks the day once it matches; reads and exports revenue, outstanding, cash-flow and collection reports.
 - Waits on them: pending payments, invoices to post, PayOS days to reconcile. Their day: one screen of waiting work, the month's money and what customers owe.
-- Asks: "Which payments wait for me?", "Is this order paid?" Words: hóa đơn, thanh toán, phiếu thu, công nợ, đối soát, hóa đơn điều chỉnh, mua chịu.
+- Asks: "Which payments wait for me?", "Is this order paid?" Words: hóa đơn (invoice), thanh toán (payment), phiếu thu (receipt), công nợ (outstanding), đối soát (reconcile), hóa đơn điều chỉnh (adjustment invoice), mua chịu (on credit).

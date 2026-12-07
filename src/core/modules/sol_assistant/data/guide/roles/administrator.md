@@ -14,4 +14,4 @@
 - Maintains departments, teams and people, roles and approval chains; where each task type goes and its default deadline; the templates of reports, handover records, dispatches, quotations, invoices, receipts and reconciliation days.
 - Changes settings such as the urgency threshold, safety margin and reminder lead time; runs or retries scheduled jobs; searches the audit trail; releases a stuck lock; manages laboratory folders and their devices.
 - No task type waits on them.
-- Asks: "Who holds this role?", "Which approval chain signs a report?" Words: chỉ tiêu, cách thử, quy chuẩn, vai trò, quyền.
+- Asks: "Who holds this role?", "Which approval chain signs a report?" Words: chỉ tiêu (parameter), cách thử (way of testing), quy chuẩn (regulation), vai trò (role), quyền (permission).

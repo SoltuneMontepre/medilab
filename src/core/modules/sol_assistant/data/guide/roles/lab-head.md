@@ -14,4 +14,4 @@
 - Signs test reports, or rejects one with a reason and the results to check again; approves change requests on issued reports.
 - Decides testers' reschedule requests alone; plans any department's queue and routes a test no department tests; books, approves, moves and cancels any booking; pulls later bookings into freed time, preempts a lower-priority booking with a reason, plans overtime or adds a machine.
 - Waits on them: report signing, change requests, reschedule requests, plan revisions and priority reviews. Their day: one live board of the whole laboratory.
-- Asks: "Which reports wait for my signature?", "What keeps this urgent test from finishing in time?" Words: ký, phiếu kết quả, quyền thử chỉ tiêu, yêu cầu dời lịch, nhường lịch, xét duyệt đơn ưu tiên.
+- Asks: "Which reports wait for my signature?" Words: ký (sign), phiếu kết quả (test report), quyền thử chỉ tiêu (parameter authorization), yêu cầu dời lịch (reschedule request), nhường lịch (preempt), xét duyệt đơn ưu tiên (priority review).
