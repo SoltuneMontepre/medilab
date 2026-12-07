@@ -2872,3 +2872,718 @@ msgstr ""
 #: code:addons/sol_assistant/static/src/assistant/question/question.js:0
 msgid "Open"
 msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_update.py:0
+msgid "Task %s was updated."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_update.py:0
+msgid "The note was added to task %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_update.py:0
+msgid "Task %(task)s is now due %(when)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_update.py:0
+msgid "The task is now named %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_update.py:0
+msgid "Task %(task)s was updated; it is due %(when)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_update.py:0
+msgid "Updating a task"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_update.py:0
+msgid "Updated a task"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_update.py:0
+msgid "You cannot edit task %s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_update.py:0
+msgid "The deadline"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_update.py:0
+msgid "Say what to change: the task's name, its note or its deadline."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_update.py:0
+msgid "Note, added"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_update.py:0
+msgid "Note, replaced"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_update.py:0
+msgid "The note of task %s was replaced."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_update.py:0
+msgid "A task's name cannot be empty."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/task_update.py:0
+msgid "Name"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%(booking)s is booked for %(person)s %(when)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%(booking)s was moved to %(when)s, as its tester asked."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%(booking)s went back to the plan, which places it %(when)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "The push-back for %s waits for the heads of the other departments whose bookings move."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Your moves of the plan revision of %s are approved; it waits for the other heads."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%(booking)s is booked for %(person)s on %(machine)s %(when)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Booking a slot for a tester"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Booked a slot for a tester"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Approving a booking"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Approved a booking"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "The move of %s was refused; it keeps its slot and its tester is told why."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Deciding a move request"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Decided a move request"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%s went back to the plan, which found it no slot."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Returning a booking to the plan"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Returned a booking to the plan"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%(booking)s is fitted in %(when)s, and the rest of the machine's day moved later."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Pushing back a machine's day"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Pushed back a machine's day"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "The plan of %s changed since this revision was proposed; it was worked out again and nothing was approved."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "The plan revision of %s was rejected; every booking keeps its slot."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "The plan revision of %s was applied; its bookings moved and their testers are told."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Deciding a plan revision"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Decided a plan revision"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Assigning the suggested testers"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Assigned the suggested testers"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%s is not a proposed booking; a reserved one moves through a plan revision."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "That person is not authorized to test %(booking)s in its department; it can go to %(people)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%(booking)s is assigned to %(assignee)s; ask the person why it moves to %(person)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%(why)s The earliest free start there is %(when)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%(why)s No free start was found there in the next %(days)s days."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%s Change the test's internal due date first, or choose an earlier start."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%s has no proposed slot with a tester to approve; book it for a tester."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%(booking)s is approved and reserved, starting %(when)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Ask the person why the move is refused; the tester is told the reason."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%s is not a pinned proposed booking."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%s is not urgent; only urgent work pushes back a day."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Choose a machine linked to the method of %(booking)s: %(machines)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Only a proposed plan revision is approved or rejected."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "No move of this plan revision waits for your approval."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Only the head of a department this plan revision moves decides it."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "No unassigned test of %s has a suggested tester now."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%(assigned)s tests were assigned to their suggested testers; %(skipped)s were skipped."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "That machine is not linked to the method of %(booking)s; its machines are %(machines)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "The slot could not be checked."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Move request"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Tester's reason"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Pinned"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Placed again by the plan"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Urgent test starts"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Push back"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "%s minutes"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Bookings that move"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Plan revision"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "For"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Moves"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "Internal due date"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Approve"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Refuse"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "The requested slot ends after it; the test is at risk."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Reason to refuse"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Approve the moves of your departments"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Reject: every booking stays"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Held back"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Conflicts"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "Tests to assign"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "nobody yet"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_changes.py:0
+msgid "none is linked"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "%(test)s is now due %(when)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "OverTime is planned for %(person)s from %(start)s to %(end)s."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "Marking a test urgent"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "Marked a test urgent"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "Removing an urgent mark"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "Removed an urgent mark"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "The laboratory cannot meet it; the test is kept at risk."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "Changing a due date"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "Changed a due date"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "Clearing a due date"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "Cleared a due date"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "Reading planned OverTime"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "Read planned OverTime"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "Recording OverTime"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "Recorded OverTime"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "Changing OverTime"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "Changed OverTime"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "Only its tester, the head of its department or the Lab Head marks %s urgent."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "%s is already marked urgent."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "Ask the person why the test is urgent."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "%s is marked urgent."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "%s is no longer marked urgent."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "Only the head of the department testing %s, or the Lab Head, changes its due date, while it waits or is tested."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "Ask the person why the due date changes."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "A free slot ends by this date."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "The due date of %s was not changed by hand."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "The end"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "You may not record OverTime."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "Ask the person why the OverTime is planned."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "Say what to change: the OverTime's start, its end or its reason."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "%s is not marked urgent."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "Urgent"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "Check"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "OverTime for"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "End"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/planning_test_changes.py:0
+msgid "Automatic, from the expected return date"
+msgstr ""
