@@ -448,6 +448,8 @@ const messages = {
   "update.check": viEn("Kiểm tra cập nhật", "Check for updates"),
   "update.checking": viEn("Đang kiểm tra…", "Checking…"),
   "update.upToDate": viEn("Ứng dụng đã cập nhật", "App is up to date"),
+  "update.downloadInstaller": viEn("Tải bộ cài", "Download installer"),
+  "update.downloadFailed": viEn("Không thể mở trang tải bộ cài", "Cannot open the installer download"),
   "update.checkFailed": viEn("Không thể kiểm tra cập nhật", "Cannot check for updates"),
   "update.dialogTitle": viEn("Có bản cập nhật mới", "New update available"),
   "update.currentVersion": viEn("Phiên bản hiện tại", "Current version"),

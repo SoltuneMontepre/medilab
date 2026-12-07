@@ -1,4 +1,4 @@
-import { Component, proxy, useEffect } from "@odoo/owl";
+import { Component, proxy } from "@odoo/owl";
 
 import { useDiscussSystray } from "@mail/utils/common/hooks";
 import { Dropdown } from "@web/core/dropdown/dropdown";
@@ -20,14 +20,6 @@ export class NotificationBell extends Component {
     this.dropdown = useDropdownState();
     this.discussSystray = useDiscussSystray(this.dropdown);
     this.state = proxy({ notices: [], loaded: false });
-    // The bell is where notices are read: Odoo's notifications tab leaves the chat menu and its counter, and stays
-    // reachable through See all.
-    useEffect(() => {
-      const tab = this.store.messagingMenu?.notificationTab;
-      if (tab?.appWide) {
-        tab.appWide = false;
-      }
-    });
   }
 
   get counter() {
@@ -68,3 +60,5 @@ export class NotificationBell extends Component {
 }
 
 registry.category("systray").add("sol_laboratory.notification_bell", { Component: NotificationBell }, { sequence: 26 });
+// Waiting work is a task, never an Odoo activity, so the activities menu stays empty and is not shown.
+registry.category("systray").remove("mail.activity_menu");
