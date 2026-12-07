@@ -106,7 +106,7 @@ class Sample(models.Model, SampleBase):
     _permission_actions = ("read", "create", "edit")
     # The Medilab Mobile screen that opens it.
     _mobile_screen = "sample"
-    _audit_children = ("test_ids", "handover_ids", "expected_sampling_ids", "return_ids")
+    _audit_children = ("test_ids", "handover_ids", "expected_sampling_ids", "return_ids", "portion_ids")
 
     if not TYPE_CHECKING:
         # Unique laboratory code (mã PTN) from a sequence, such as PTN.26.11.0001; the only name testers see.
@@ -478,6 +478,7 @@ class Sample(models.Model, SampleBase):
         self.sudo().filtered(lambda sample: not sample.label_printed_at).write(
             {"label_printed_at": fields.Datetime.now()}
         )
+        self._split_portions()
 
     def action_receive(self, count, packaging_type, condition, condition_note=None, storage_location=None):
         """Record the physical samples that arrived, what they came in and the condition staff decide on arrival. Only
@@ -783,6 +784,10 @@ class Sample(models.Model, SampleBase):
 
     def _department_by_test(self):
         self.ensure_one()
+        return {test: way.department_id for test, way in self._way_by_test().items()}
+
+    def _way_by_test(self):
+        self.ensure_one()
         defaults = self.env[MODEL_PARAMETER_METHOD_SAMPLE_TYPE].search(
             [
                 ("parameter_id", "in", self.test_ids.parameter_id.ids),
@@ -791,13 +796,18 @@ class Sample(models.Model, SampleBase):
                 ("parameter_method_id.department_id", "!=", False),
             ]
         )
-        department_of = {default.parameter_id.id: default.parameter_method_id.department_id for default in defaults}
-        # A test keeps to the way the customer accepted, and so to its department; the department of the default way
-        # outsources a test accepted on a subcontracted way. A test with neither goes where the Lab Head routed it.
+        default_of = {default.parameter_id.id: default.parameter_method_id for default in defaults}
+        # A test keeps to the way the customer accepted, and so to its department; the default way outsources a test
+        # accepted on a subcontracted way. A test with neither takes the way the Lab Head routed it to.
         return {
-            test: test.accepted_method_id.department_id
-            or department_of.get(test.parameter_id.id)
-            or test.parameter_method_id.department_id
+            test: next(
+                (
+                    way
+                    for way in (test.accepted_method_id, default_of.get(test.parameter_id.id), test.parameter_method_id)
+                    if way and way.department_id
+                ),
+                test.accepted_method_id or test.parameter_method_id,
+            )
             for test in self.test_ids
         }
 

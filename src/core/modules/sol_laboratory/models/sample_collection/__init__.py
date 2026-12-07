@@ -25,6 +25,8 @@ from . import (
     sample_label,
     sample_laboratory_folders,
     sample_mobile,
+    sample_portion,
+    sample_portions,
     sample_return,
     sample_returns,
     sample_scan,

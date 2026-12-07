@@ -306,6 +306,7 @@ from . import (
     test_sample_disposal,
     test_sample_label,
     test_sample_photo,
+    test_sample_portions,
     test_sample_reception,
     test_sample_recollection,
     test_sample_return,

@@ -19,4 +19,6 @@ class SampleLabel(models.AbstractModel, SampleLabelBase):
     def _get_report_values(self, docids, data=None):
         samples = self.env[MODEL_SAMPLE].browse(docids)._samples_for_labels()
         samples._mark_labels_printed()
-        return {"doc_ids": samples.ids, "doc_model": MODEL_SAMPLE, "docs": samples}
+        # Whoever prints labels prints the labels of the portions printing splits the sample into.
+        portions = {sample.id: sample.sudo().portion_ids for sample in samples}
+        return {"doc_ids": samples.ids, "doc_model": MODEL_SAMPLE, "docs": samples, "portions": portions}

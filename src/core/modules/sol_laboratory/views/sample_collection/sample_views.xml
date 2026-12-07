@@ -384,6 +384,24 @@
                             </field>
                         </page>
                         <page
+                            string="Portions"
+                            name="portions"
+                            groups="sol_laboratory.group_permission_sample_portion_read_all,sol_laboratory.group_permission_sample_portion_read_own_department"
+                            invisible="not portion_ids"
+                        >
+                            <field name="portion_ids" readonly="1">
+                                <list>
+                                    <field name="code" />
+                                    <field name="department_id" />
+                                    <field name="test_ids" widget="many2many_tags" />
+                                    <field name="container_type" />
+                                    <field name="preservation" />
+                                    <field name="amount" invisible="not unit_id" />
+                                    <field name="unit_id" />
+                                </list>
+                            </field>
+                        </page>
+                        <page
                             string="Handover Records"
                             name="handover_records"
                             invisible="not handover_line_ids"

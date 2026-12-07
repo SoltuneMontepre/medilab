@@ -395,6 +395,12 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_handover.py:0
+msgid "%(portion)s is the portion of %(department)s."
+msgstr "%(portion)s là phần mẫu của %(department)s."
+
+#. module: sol_laboratory
+#. odoo-python
 #: code:addons/sol_laboratory/models/master_data/regulation.py:0
 msgid "%(regulation)s does not apply to %(sample_type)s."
 msgstr "%(regulation)s không áp dụng cho %(sample_type)s."
@@ -2613,6 +2619,11 @@ msgstr ""
 "tiếp theo của máy trước."
 
 #. module: sol_laboratory
+#: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_sample_portion_code_unique
+msgid "A sample portion's code must be unique."
+msgstr "Mã phần mẫu phải là duy nhất."
+
+#. module: sol_laboratory
 #: model:ir.model.constraint,message:sol_laboratory.constraint_medilab_test_result_one_reported
 msgid "A sample test has one reported result."
 msgstr "Một chỉ tiêu của mẫu chỉ có một kết quả báo cáo."
@@ -3476,6 +3487,7 @@ msgstr "Luôn được gửi"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__amount
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__amount
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_requirement__amount
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_snapshot_mixin__amount
 msgid "Amount"
@@ -6135,6 +6147,7 @@ msgstr "Người huấn luyện"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_quality_registration__code
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation__code
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role__code
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__code
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_type__code
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_signing_confirmation__code
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_subcontract_dispatch__code
@@ -6603,6 +6616,7 @@ msgstr "Người liên hệ và địa chỉ"
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__container_type
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__container_type
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__container_type
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_requirement__container_type
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_snapshot_mixin__container_type
 msgid "Container"
@@ -7142,6 +7156,7 @@ msgstr "Tạo từ máy tính"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__create_uid
@@ -7263,6 +7278,7 @@ msgstr "Người tạo"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__create_date
@@ -8093,6 +8109,7 @@ msgstr "Thời điểm bắt đầu giao"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_plan_revision_move__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__department_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test_route__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task__department_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_task_reassign__department_id
@@ -8550,6 +8567,7 @@ msgstr "Hiển thị báo cáo PDF mẫu hóa đơn"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__display_name
@@ -8923,7 +8941,7 @@ msgstr "Tên giấy phép lái xe"
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_sample_label
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.report_sample_label_page
 msgid "Due"
 msgstr "Hạn"
 
@@ -10881,6 +10899,7 @@ msgstr "Cấp độ tinh khiết"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__group_number
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_permission__group_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role__group_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__group_number
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_snapshot_mixin__group_number
 msgid "Group"
 msgstr "Nhóm"
@@ -11413,6 +11432,7 @@ msgstr "Hr trạng thái hiện diện"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__id
@@ -12614,6 +12634,7 @@ msgstr "Lần thấy gần nhất"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__write_uid
@@ -12735,6 +12756,7 @@ msgstr "Cập nhật lần cuối bởi"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_scan__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__write_date
@@ -13161,6 +13183,7 @@ msgstr "Khóa"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_role_grant__log_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__log_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__log_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__log_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__log_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__log_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_type__log_ids
@@ -18255,6 +18278,16 @@ msgid "Permission: sample.handover.read.own_department"
 msgstr "Quyền: sample.handover.read.own_department"
 
 #. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_sample_portion_read_all
+msgid "Permission: sample.portion.read.all"
+msgstr "Quyền: sample.portion.read.all"
+
+#. module: sol_laboratory
+#: model:res.groups,name:sol_laboratory.group_permission_sample_portion_read_own_department
+msgid "Permission: sample.portion.read.own_department"
+msgstr "Quyền: sample.portion.read.own_department"
+
+#. module: sol_laboratory
 #: model:res.groups,name:sol_laboratory.group_permission_sample_read_all
 msgid "Permission: sample.read.all"
 msgstr "Quyền: sample.read.all"
@@ -19034,6 +19067,12 @@ msgid "Portal Visible"
 msgstr "Hiển thị trên cổng thông tin"
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__portion_ids
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "Portions"
+msgstr "Phần mẫu"
+
+#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_customer_form
 msgid "Position"
 msgstr "Chức vụ"
@@ -19205,6 +19244,7 @@ msgstr "Bản PDF Chờ Duyệt"
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__preservation
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__preservation
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_requirement__preservation
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_snapshot_mixin__preservation
 msgid "Preservation"
@@ -19938,6 +19978,16 @@ msgstr "Xem bàn giao mẫu"
 #: model:medilab.permission,name:sol_laboratory.permission_sample_handover_read_own_department
 msgid "Read sample handovers of their department"
 msgstr "Xem bàn giao mẫu của phòng ban mình"
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_sample_portion_read_all
+msgid "Read sample portions"
+msgstr "Xem phần mẫu"
+
+#. module: sol_laboratory
+#: model:medilab.permission,name:sol_laboratory.permission_sample_portion_read_own_department
+msgid "Read sample portions of their department"
+msgstr "Xem phần mẫu của phòng ban mình"
 
 #. module: sol_laboratory
 #: model:medilab.permission,name:sol_laboratory.permission_sample_return_read_all
@@ -21775,6 +21825,7 @@ msgstr "Cùng Phòng Ban"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__sample_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_laboratory_folder__sample_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_handover__sample_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__sample_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_return__sample_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__sample_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_result__sample_id
@@ -21835,6 +21886,11 @@ msgstr "Nhân viên giao nhận mẫu có thể chọn"
 #: model:ir.model,name:sol_laboratory.model_report_sol_laboratory_report_sample_label
 msgid "Sample Label"
 msgstr "Tem Mẫu"
+
+#. module: sol_laboratory
+#: model:ir.model,name:sol_laboratory.model_medilab_sample_portion
+msgid "Sample Portion"
+msgstr "Phần Mẫu"
 
 #. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_request__status__sample_received
@@ -23906,6 +23962,7 @@ msgstr "Bước Phương Pháp Thử"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_chemical__method_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__method_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_machine__method_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__method_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_snapshot_mixin__method_ids
 #: model:ir.ui.menu,name:sol_laboratory.menu_testing_method
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_chemical_form
@@ -23950,6 +24007,7 @@ msgstr "Kỳ Thống Kê Thử Nghiệm"
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__test_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__test_ids
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__test_ids
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
@@ -26858,6 +26916,7 @@ msgstr "Tải lên chưa hoàn tất (giờ)"
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_expected_sampling__unit_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_parameter_method_sample_type__unit_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_regulation_limit__unit_id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_portion__unit_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__unit_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_requirement__unit_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sampling_snapshot_mixin__unit_id

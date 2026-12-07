@@ -39,8 +39,8 @@ class SampleMobile(models.Model, SampleMobileBase):
 
     @api.model
     def _from_label(self, code):
-        """The sample of the lab code the person may read; one they may not read is not found."""
-        sample = self.search([("code", "=", (code or "").strip())], limit=1)
+        """The sample of the lab code or portion code the person may read; one they may not read is not found."""
+        sample, _portion = self._search_by_label(code)
         if not sample:
             raise not_found(self.env)
         return sample

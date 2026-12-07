@@ -50,6 +50,7 @@
         "data/sol_laboratory/expected_sampling.xml",
         "data/sol_laboratory/sample_test.xml",
         "data/sol_laboratory/sample_handover.xml",
+        "data/sol_laboratory/sample_portion.xml",
         "data/sol_laboratory/handover_record.xml",
         "data/base/ir_attachment.xml",
         "data/sol_laboratory/sample_return.xml",

@@ -160,13 +160,21 @@ class SampleHandover(models.Model, SampleHandoverBase):
 
     @api.model
     def _by_label(self, code):
-        """The handover of the sample whose label was scanned to the scanner's department."""
-        sample = self.env[MODEL_SAMPLE].search([("code", "=", code)], limit=1)
+        """The handover of the sample whose label, or whose portion's label, was scanned to the scanner's department."""
+        sample, portion = self.env[MODEL_SAMPLE]._search_by_label(code)
         if not sample:
             raise UserError(self.env._("No sample has the lab code %s.", code))
         person = self.env[MODEL_PERSON]._current()
         if not person or not person.department_id:
             raise UserError(self.env._("You are not in a department that receives samples."))
+        if portion and portion.department_id != person.department_id:
+            raise UserError(
+                self.env._(
+                    "%(portion)s is the portion of %(department)s.",
+                    portion=portion.code,
+                    department=portion.department_id.display_name,
+                )
+            )
         handover = self.search(
             [("sample_id", "=", sample.id), ("department_id", "=", person.department_id.id)], limit=1
         )
