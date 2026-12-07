@@ -21,6 +21,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_TASK,
     MODEL_TEST_REPORT,
     MODEL_TEST_REQUEST,
+    MODEL_TEST_REQUEST_CANCELLATION,
 )
 from odoo.addons.sol_laboratory.constants.tasks import SAMPLE_RECEPTION_ACTION
 from odoo.addons.sol_laboratory.constants.xml_ids import SAMPLE_LABEL_REPORT, TEST_REPORT_READER_GROUP
@@ -62,6 +63,7 @@ class TestRequest(models.Model, TestRequestBase):
         "action_print_labels",
         "action_open_collection_tasks",
         "action_start_collection",
+        "action_open_start_collection",
         "action_open_collection_arrival",
         "action_open_collection_failure",
         "action_open_trip_record",
@@ -310,6 +312,18 @@ class TestRequest(models.Model, TestRequestBase):
                         code=request.code,
                     )
                 )
+
+    def action_open_request_cancellation(self):
+        self.ensure_one()
+        self.check_access("write")
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Cancel Test Request"),
+            "res_model": MODEL_TEST_REQUEST_CANCELLATION,
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_request_id": self.id},
+        }
 
     def action_cancel(self):
         self._set_status("cancelled")

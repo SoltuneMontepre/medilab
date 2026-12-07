@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_medilab_sample_receive_more_form" model="ir.ui.view">
+        <field name="name">medilab.sample.receive.more.form</field>
+        <field name="model">medilab.sample.receive.more</field>
+        <field name="arch" type="xml">
+            <form>
+                <p>Enter the total number of physical samples now received, including those received before.</p>
+                <group>
+                    <field name="sample_id" force_save="1" options="{'no_open': True}" />
+                    <field name="received_count" />
+                    <field name="packaging_type_id" options="{'no_create': True, 'no_open': True}" />
+                    <field name="storage_location" />
+                    <field name="sufficient" />
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Receive More" class="btn-success" />
+                    <button special="cancel" string="Discard" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

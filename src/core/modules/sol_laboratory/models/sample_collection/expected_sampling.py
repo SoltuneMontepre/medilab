@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING
 
 from odoo import fields, models
+from odoo.tools.misc import get_lang
 
 from odoo.addons.sol_laboratory.constants.models import (
     MODEL_AUDIT_MIXIN,
@@ -39,8 +40,10 @@ class ExpectedSampling(models.Model, ExpectedSamplingBase):
     def _describe(self):
         """The sampling groups on one line, such as "500 mL (1 L glass bottle), 1 kg"."""
         parts = []
+        decimal_point = get_lang(self.env).decimal_point
         for group in self._groups():
-            amount = f"{group['amount']:g} {group['unit']}".strip() if group["amount"] else ""
+            count = f"{group['amount']:g}".replace(".", decimal_point)
+            amount = f"{count} {group['unit']}".strip() if group["amount"] else ""
             container = group["container_type"]
             parts.append(f"{amount} ({container})" if amount and container else amount or container)
         return ", ".join(part for part in parts if part)

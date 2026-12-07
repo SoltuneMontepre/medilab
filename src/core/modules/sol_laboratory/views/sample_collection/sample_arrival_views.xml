@@ -11,11 +11,10 @@
                 </p>
                 <group>
                     <field name="task_id" invisible="1" />
-                    <field name="receiving_sample_ids" readonly="1">
+                    <field name="receiving_line_ids" readonly="1">
                         <list create="0" edit="0" delete="0">
-                            <field name="code" />
-                            <field name="status" widget="badge" />
-                            <field name="received_count" />
+                            <field name="sample_id" />
+                            <field name="actual_count" />
                             <field name="packaging_type_id" />
                             <field name="physical_state" />
                             <field name="condition" />

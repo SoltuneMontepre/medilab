@@ -6258,11 +6258,6 @@ msgid "Confirm receipt of %s before entering its results."
 msgstr ""
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
-msgid "Confirm that sufficient sample has been received?"
-msgstr ""
-
-#. module: sol_laboratory
 #. odoo-python
 #: code:addons/sol_laboratory/models/notifications/res_partner.py:0
 msgid "Confirm your email address"
@@ -6820,6 +6815,9 @@ msgid "Created By Device"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_start__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request_cancellation__create_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_receive_more__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate_import__create_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate_import_line__create_uid
@@ -6941,6 +6939,9 @@ msgid "Created by"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_start__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request_cancellation__create_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_receive_more__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate_import__create_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate_import_line__create_date
@@ -7748,11 +7749,6 @@ msgid "Delivering"
 msgstr ""
 
 #. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__delivering_to
-msgid "Delivering To"
-msgstr ""
-
-#. module: sol_laboratory
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_report_form
 msgid "Delivery"
 msgstr ""
@@ -8030,6 +8026,9 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_collection_start_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_cancellation_form
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_receive_more_form
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.xml:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_change_request_raise_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_change_request_reject_form
@@ -8164,6 +8163,9 @@ msgid "Display Invoice Template Pdf Report"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_start__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request_cancellation__display_name
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_receive_more__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_calendar_attendee__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_calendar_event__display_name
 #: model:ir.model.fields,field_description:sol_laboratory.field_discuss_channel__display_name
@@ -10987,6 +10989,9 @@ msgid "Hr Presence State"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_start__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request_cancellation__id
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_receive_more__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_calendar_attendee__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_calendar_event__id
 #: model:ir.model.fields,field_description:sol_laboratory.field_discuss_channel__id
@@ -12215,6 +12220,9 @@ msgid "Last Seen At"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_start__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request_cancellation__write_uid
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_receive_more__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate_import__write_uid
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate_import_line__write_uid
@@ -12336,6 +12344,9 @@ msgid "Last Updated by"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_start__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request_cancellation__write_date
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_receive_more__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate_import__write_date
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_accreditation_certificate_import_line__write_date
@@ -15914,6 +15925,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_receive_more__packaging_type_id
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_handover_record_sample__packaging_type_id
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__packaging_type_id
@@ -19691,6 +19703,10 @@ msgid "Receive"
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: model:ir.model,name:sol_laboratory.model_medilab_sample_receive_more
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_receive_more_form
+#: code:addons/sol_laboratory/models/sample_collection/sample.py:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
 msgid "Receive More"
 msgstr ""
@@ -20566,6 +20582,11 @@ msgid "Request"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__request_in_draft
+msgid "Request In Draft"
+msgstr ""
+
+#. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request__request_date
 msgid "Request Date"
 msgstr ""
@@ -21313,6 +21334,7 @@ msgstr ""
 #. module: sol_laboratory
 #. odoo-javascript
 #. odoo-python
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_receive_more__sample_id
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: code:addons/sol_laboratory/models/testing/test_report.py:0
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/records_table.js:0
@@ -21578,6 +21600,8 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_start__sample_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request_cancellation__sample_ids
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_sample
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_department_handover__sample_ids
@@ -22578,6 +22602,10 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: model:ir.model,name:sol_laboratory.model_medilab_collection_start
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_collection_start_form
+#: code:addons/sol_laboratory/models/tasks/task_collection_trip.py:0
+#: code:addons/sol_laboratory/models/tasks/task_workspace.py:0
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
 #: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
@@ -22750,6 +22778,7 @@ msgid "Storage Conditions"
 msgstr ""
 
 #. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_receive_more__storage_location
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__storage_location
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__storage_location
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_test__storage_location
@@ -22987,6 +23016,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-javascript
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_start__task_id
 #: code:addons/sol_laboratory/static/src/tasks/task_workspace/task_view_controllers.js:0
 #: model:ir.model,name:sol_laboratory.model_medilab_task
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_collection_failure__task_id
@@ -23226,6 +23256,7 @@ msgstr ""
 
 #. module: sol_laboratory
 #. odoo-python
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_test_request_cancellation__request_id
 #: code:addons/sol_laboratory/models/sample_collection/handover_record_document.py:0
 #: code:addons/sol_laboratory/models/tasks/task_workspace.py:0
 #: model:ir.model,name:sol_laboratory.model_medilab_test_request
@@ -26701,11 +26732,6 @@ msgid "Waiting Agreement Day"
 msgstr ""
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
-msgid "Waiting for"
-msgstr ""
-
-#. module: sol_laboratory
 #: model:ir.model.fields.selection,name:sol_laboratory.selection__medilab_test_report__delivery_stage__pickup
 msgid "Waiting for Pickup"
 msgstr ""
@@ -27585,11 +27611,6 @@ msgid "to do"
 msgstr ""
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
-msgid "to receive the sample."
-msgstr ""
-
-#. module: sol_laboratory
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.js:0
 #: code:addons/sol_laboratory/static/src/testing/planning_board/planning_board.js:0
@@ -28335,32 +28356,13 @@ msgid "Use Automatic"
 msgstr ""
 
 #. module: sol_laboratory
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_form
-msgid ""
-"Cancel this test request? All its samples and sample tests will be "
-"cancelled."
-msgstr ""
-
-#. module: sol_laboratory
-#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__receiving_sample_ids
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__receiving_line_ids
 msgid "To Receive"
 msgstr ""
 
 #. module: sol_laboratory
 #: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_arrival__uncollected_sample_ids
 msgid "Still Expected"
-msgstr ""
-
-#. module: sol_laboratory
-#: code:addons/sol_laboratory/views/tasks/task_views.xml:0
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_task_form
-msgid "Start collecting the samples shown here?"
-msgstr ""
-
-#. module: sol_laboratory
-#: code:addons/sol_laboratory/views/sample_collection/sample_views.xml:0
-#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
-msgid "Request another collection of this sample?"
 msgstr ""
 
 #. module: sol_laboratory
@@ -29070,4 +29072,58 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/operations_board/operations_board.xml:0
 msgid "machines free"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: model:ir.model,name:sol_laboratory.model_medilab_test_request_cancellation model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_cancellation_form code:addons/sol_laboratory/models/sample_collection/test_request.py:0
+msgid "Cancel Test Request"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample__handover_notice
+msgid "Handover Notice"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample.py:0
+msgid "Waiting for %s to receive the sample."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-javascript
+#: code:addons/sol_laboratory/views/sample_collection/sample_views.xml:0 model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_form
+msgid "Queue a new collection task for this sample? Its code and tests stay the same."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_collection_start_form
+msgid "The expected samples move to Collecting. All samples listed here appear on the draft handover record."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_test_request_cancellation_form
+msgid "This cancels the request and any samples and sample tests that can still be cancelled."
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_receive_more_form
+msgid "Enter the total number of physical samples now received, including those received before."
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_receive_more__received_count
+msgid "Total Amount Received"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:ir.model.fields,field_description:sol_laboratory.field_medilab_sample_receive_more__sufficient
+msgid "The sample is now sufficient for testing"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/sample_receive_more.py:0
+msgid "Confirm that the sample is now sufficient for testing."
 msgstr ""

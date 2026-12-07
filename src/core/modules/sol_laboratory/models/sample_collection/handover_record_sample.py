@@ -88,6 +88,7 @@ class HandoverRecordSample(models.Model, HandoverRecordSampleBase):
             line.expected_count = max(expected - line._handed_over_before(), 0)
 
     @api.depends("sample_id.expected_sampling_ids")
+    @api.depends_context("lang")
     def _compute_expected_sampling(self):
         for line in self:
             line.expected_sampling = line.sample_id.sudo().expected_sampling_ids._describe()

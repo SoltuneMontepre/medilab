@@ -77,6 +77,7 @@ class TestRequestCollection(models.Model, TestRequestCollectionBase):
         return by_request
 
     @api.depends("status")
+    @api.depends_context("lang", "tz")
     def _compute_collection_info(self):
         tasks = self.env[MODEL_TASK].sudo()
         by_request = self._collection_tasks_by_request(tasks)
@@ -132,6 +133,9 @@ class TestRequestCollection(models.Model, TestRequestCollectionBase):
         if not task:
             raise UserError(self.env._("You have no collection of %s to carry out.", self.code))
         return task
+
+    def action_open_start_collection(self):
+        return self._collection_trip_task().action_open_start_collection()
 
     def action_start_collection(self):
         self._collection_trip_task().action_start()

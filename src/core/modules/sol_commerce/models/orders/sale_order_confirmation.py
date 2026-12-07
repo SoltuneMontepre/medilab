@@ -123,6 +123,7 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
         "test_request_id.sample_ids.physical_state",
         "test_request_id.sample_ids.expected_sampling_ids",
     )
+    @api.depends_context("lang")
     def _compute_collected_samples_html(self):
         _ = self.env._
         for order in self:
@@ -155,15 +156,8 @@ class SaleOrderConfirmation(models.Model, SaleOrderConfirmationBase):
 
     def _sample_expected_quantity_summary(self, sample):
         """Concise expected amount and container summary for a sample before handover is recorded."""
-        rows = sample.expected_sampling_ids.filtered(lambda row: row.group_number > 0)
-        parts = []
-        for row in rows:
-            amount = f"{row.amount:g} {row.unit_id.name}" if row.unit_id else f"{row.amount:g}"
-            detail = f"{amount} ({row.container_type})" if row.container_type else amount
-            parts.append(detail)
-        if parts:
-            return ", ".join(parts)
-        return ", ".join(test.parameter_id.name for test in sample.test_ids if test.status != "cancelled")
+        summary = sample.expected_sampling_ids._describe()
+        return summary or ", ".join(test.parameter_id.name for test in sample.test_ids if test.status != "cancelled")
 
     def _collected_sample_rows(self, samples):
         """Table rows of the order's expected and collected samples, in creation order."""

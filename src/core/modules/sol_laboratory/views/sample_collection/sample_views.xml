@@ -65,11 +65,10 @@
                         groups="sol_laboratory.group_permission_sample_edit_all,sol_laboratory.group_permission_sample_handover_create_all"
                     />
                     <button
-                        name="action_receive_more_entered"
+                        name="action_open_receive_more"
                         type="object"
                         string="Receive More"
                         class="btn-primary"
-                        confirm="Confirm that sufficient sample has been received?"
                         invisible="receipt_notice or status != 'on_hold'"
                         groups="sol_laboratory.group_permission_sample_edit_all,sol_laboratory.group_permission_sample_handover_create_all"
                     />
@@ -94,7 +93,7 @@
                         type="object"
                         string="Collect Again"
                         class="btn-primary"
-                        confirm="Request another collection of this sample?"
+                        confirm="Queue a new collection task for this sample? Its code and tests stay the same."
                         invisible="not can_collect_again"
                         groups="sol_laboratory.group_permission_sample_edit_all"
                     />
@@ -157,7 +156,7 @@
                     <field
                         name="status"
                         widget="statusbar"
-                        statusbar_visible="expected,on_hold,received,in_department,testing,awaiting_approval,completed,reported,rejected"
+                        statusbar_visible="expected,collecting,received,in_department,testing,awaiting_approval,completed,reported"
                     />
                 </header>
                 <sheet>
@@ -172,8 +171,8 @@
                         Sample delivery staff are collecting this sample at the customer's site. Samples Arrived on its
                         test request receives it with what the signed handover record holds.
                     </div>
-                    <div class="alert alert-info" role="status" invisible="not delivering_to">
-                        Waiting for <field name="delivering_to" class="d-inline" /> to receive the sample.
+                    <div class="alert alert-info" role="status" invisible="not handover_notice">
+                        <field name="handover_notice" />
                     </div>
                     <div class="alert alert-warning" role="alert" invisible="not missing_count">
                         Expected samples not handed over yet: <field name="missing_count" class="d-inline" />
@@ -203,26 +202,31 @@
                     <group>
                         <group>
                             <field name="agreed_on_order" invisible="1" />
-                            <field name="request_id" readonly="agreed_on_order or request_id.status != 'draft'" groups="sol_laboratory.group_permission_test_request_read_all" />
-                            <field name="request_id" readonly="1" options="{'no_open': True}" groups="!sol_laboratory.group_permission_test_request_read_all" />
+                            <field name="request_in_draft" invisible="1" />
+                            <field name="request_id" readonly="agreed_on_order or not request_in_draft" groups="sol_laboratory.group_permission_test_request_edit_all" />
+                            <field name="request_id" readonly="1" groups="sol_laboratory.group_permission_test_request_read_all,!sol_laboratory.group_permission_test_request_edit_all" />
+                            <field name="request_id" readonly="1" options="{'no_open': True}" groups="!sol_laboratory.group_permission_test_request_read_all,!sol_laboratory.group_permission_test_request_edit_all" />
                             <field name="customer_sample_name" readonly="agreed_on_order" />
-                            <field name="sample_type_id" readonly="agreed_on_order or request_id.status != 'draft'" />
-                            <field name="physical_state" required="status == 'expected' and not can_start_collection" />
+                            <field name="sample_type_id" readonly="agreed_on_order or not request_in_draft" groups="sol_laboratory.group_permission_test_request_edit_all" />
+                            <field name="sample_type_id" readonly="1" groups="!sol_laboratory.group_permission_test_request_edit_all" />
                             <field
                                 name="regulation_id"
                                 readonly="agreed_on_order"
                                 invisible="agreed_on_order and not regulation_id"
+                                groups="sol_laboratory.group_permission_test_request_read_all"
                                 domain="[
                                     ('sample_type_ids', 'parent_of', sample_type_id),
                                     '|', ('valid_from', '=', False), ('valid_from', '&lt;=', context_today().strftime('%Y-%m-%d')),
                                     '|', ('valid_until', '=', False), ('valid_until', '&gt;=', context_today().strftime('%Y-%m-%d')),
                                 ]"
                             />
+                            <field name="regulation_id" readonly="1" invisible="not regulation_id" groups="!sol_laboratory.group_permission_test_request_read_all" />
                         </group>
                         <group>
+                            <field name="physical_state" required="status == 'expected' and not can_start_collection" />
                             <field
                                 name="storage_location"
-                                readonly="status not in ('expected', 'on_hold')"
+                                readonly="status != 'expected'"
                                 invisible="not storage_location and status not in ('expected', 'on_hold')"
                             />
                             <field
@@ -238,9 +242,10 @@
                          once the sample is no longer waiting for its collection to start. -->
                     <group string="Receipt" invisible="status not in ('expected', 'on_hold')">
                         <group>
-                            <field name="received_count" required="status == 'expected' and not can_start_collection" />
+                            <field name="received_count" readonly="status == 'on_hold'" required="status == 'expected' and not can_start_collection" />
                             <field
                                 name="packaging_type_id"
+                                readonly="status == 'on_hold'"
                                 required="status == 'expected' and not can_start_collection"
                                 options="{'no_create': True, 'no_open': True}"
                             />

@@ -50,7 +50,7 @@ erDiagram
 
 ## Lifecycles
 
-Each document keeps its own status. Tasks keep their own generic lifecycle ([SH-10](../shared.md#sh-10-tasks-and-to-do-list)). Cancelled tests and cancelled or rejected samples do not count toward sample or test-request progress.
+Each document keeps its own status. Before cancelling a test request on the web, staff see its samples and their current statuses. Tasks keep their own generic lifecycle ([SH-10](../shared.md#sh-10-tasks-and-to-do-list)). Cancelled tests and cancelled or rejected samples do not count toward sample or test-request progress.
 
 ### Test request
 

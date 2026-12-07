@@ -60,7 +60,7 @@
                     <field name="can_fail_collection" invisible="1" />
                     <!-- The actions of the collection task of the request that the current user claimed. -->
                     <button
-                        name="action_start_collection"
+                        name="action_open_start_collection"
                         type="object"
                         string="Start Collection"
                         class="btn-primary"
@@ -104,12 +104,11 @@
                         invisible="not can_print_labels"
                     />
                     <button
-                        name="action_cancel"
+                        name="action_open_request_cancellation"
                         type="object"
                         string="Cancel"
                         class="btn-danger"
                         invisible="status not in ('draft', 'confirmed', 'sample_received', 'testing')"
-                        confirm="Cancel this test request? All its samples and sample tests will be cancelled."
                         groups="sol_laboratory.group_permission_test_request_edit_all"
                     />
                     <field
@@ -163,10 +162,14 @@
                         </group>
                     </group>
                     <group string="Sample Collection" invisible="not collection_task_count">
-                        <field name="collection_appointment_display" readonly="1" />
-                        <field name="collection_place" readonly="1" invisible="not collection_place" />
-                        <field name="collection_assignee_id" readonly="1" invisible="not collection_assignee_id" />
-                        <field name="customer_contact_display" readonly="1" invisible="not customer_contact_display" />
+                        <group>
+                            <field name="collection_appointment_display" readonly="1" />
+                            <field name="collection_assignee_id" readonly="1" invisible="not collection_assignee_id" />
+                        </group>
+                        <group>
+                            <field name="collection_place" readonly="1" invisible="not collection_place" />
+                            <field name="customer_contact_display" readonly="1" invisible="not customer_contact_display" />
+                        </group>
                     </group>
                     <notebook>
                         <page string="Samples" name="samples">

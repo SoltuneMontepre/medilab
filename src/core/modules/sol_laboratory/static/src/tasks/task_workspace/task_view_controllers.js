@@ -123,7 +123,7 @@ function attachTaskDrawer(controller, getIds, reloadView) {
         }
         const methodMap = {
             claim: "action_claim",
-            start: "action_start",
+            start: "action_open_start_collection",
             confirm_arrival: "action_open_arrival",
             done: "action_done",
             book_machine: "action_book_machine",

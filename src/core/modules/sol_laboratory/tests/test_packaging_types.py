@@ -77,6 +77,16 @@ class TestPackagingTypes(RequestCase):
         with self.assertRaisesRegex(UserError, "Choose the packaging"):
             sign_shown(record, b"signature-bytes")
 
+    def test_expected_sampling_reads_in_the_language_of_the_handover_view(self):
+        sampling = self.env[MODEL_EXPECTED_SAMPLING].create(
+            {"sample_id": self.sample.id, "group_number": 1, "container_type": "PET bottle", "amount": 500.5}
+        )
+        sampling.with_context(lang="vi_VN").container_type = "Chai PET"
+        line = self.handover_for(self.sample).sample_ids
+
+        self.assertEqual(line.with_context(lang="vi_VN").expected_sampling, "500,5 (Chai PET)")
+        self.assertEqual(line.with_context(lang="en_US").expected_sampling, "500.5 (PET bottle)")
+
     def test_extra_samples_handed_over_add_no_test(self):
         self.env[MODEL_EXPECTED_SAMPLING].create({"sample_id": self.sample.id, "group_number": 1})
         tests = self.sample.test_ids
