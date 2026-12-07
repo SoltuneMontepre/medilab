@@ -273,8 +273,8 @@ export interface SampleHandover {
 }
 
 /** A sample as the person may see it, with its handover to their department, the unassigned testing tasks of their
- * department on it and whether they may photograph it. The customer is null for a person who may not see it, such as a
- * tester, who never adds or sees photos either. */
+ * department on it, whether they may photograph it and whether they may ask for it to be collected again. The customer
+ * is null for a person who may not see it, such as a tester, who never adds or sees photos either. */
 export interface Sample {
   id: number;
   code: string;
@@ -295,6 +295,7 @@ export interface Sample {
   tests_samples: boolean;
   label_printed: boolean;
   handover_departments: HandoverDepartment[];
+  can_collect_again: boolean;
 }
 
 /** A department that tests a sample and does not have it yet, which the person may hand it over to. */
@@ -501,14 +502,22 @@ export interface SampleAtSite {
   condition_note: string | null;
 }
 
-/** A handover record with its samples, the phone it was signed on, whether staff may record samples on it at the site
- * and whether the customer may sign it now. */
+/** Another handover record, by its code. */
+export interface HandoverRecordReference {
+  id: number;
+  code: string;
+}
+
+/** A handover record with its samples, the phone it was signed on, the signed record it corrects, whether staff may
+ * record samples on it at the site, whether the customer may sign it now and whether staff may correct it. */
 export interface HandoverRecord extends HandoverRecordSummary {
   received_by: string;
   signed_device: string;
   samples: HandoverRecordSample[];
   can_record: boolean;
   can_sign: boolean;
+  corrected_record: HandoverRecordReference | null;
+  can_correct: boolean;
 }
 
 /** A draft handover record as the PDF that will be issued, in base64, with the token signing it sends back. */

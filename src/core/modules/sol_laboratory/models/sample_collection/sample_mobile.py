@@ -74,6 +74,7 @@ class SampleMobile(models.Model, SampleMobileBase):
             "tasks": sample._claimable_testing_tasks()._mobile_values(),
             "can_add_photos": sample._may_add_photos(),
             "tests_samples": self._person_tests_samples(),
+            "can_collect_again": sample.can_collect_again,
         }
 
     @api.model
@@ -123,6 +124,16 @@ class SampleMobile(models.Model, SampleMobileBase):
             raise LaboratoryFileError(PERMISSION_DENIED, self.env._("You may not add photos to %s.", self.code))
         values = self._photo_values(photo, values["name"], values["mimetype"])
         return self._attach_photo(values, device, key)
+
+    def _collect_again_from_phone(self):
+        """Ask for the scanned sample to be collected again, as the web's Collect Again does. A person who may not edit
+        samples is refused as without the permission; anyone else the action refuses."""
+        self.ensure_one()
+        if not self._has_permission("edit"):
+            raise LaboratoryFileError(
+                PERMISSION_DENIED, self.env._("You may not ask for %s to be collected again.", self.code)
+            )
+        self.action_request_recollection()
 
     def _mobile_handover(self):
         """The sample's handover to the person's department, as they may read it; None when there is none."""

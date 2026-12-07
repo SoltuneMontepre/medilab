@@ -21,11 +21,12 @@ import { Screen } from "../shared/Screen";
 import { Sheet } from "../shared/Sheet";
 import { formatMoment } from "../tasks/taskText";
 
-type Action = "receive" | "claim";
+type Action = "receive" | "claim" | "collect";
 
 /** A sample as the person may see it: recording its receipt by their department, when it was handed over to them,
- * its photos, and claiming the unassigned testing tasks of their department on it. Only a person who tests samples
- * sees their department's handover and tasks, or the handover when the sample was handed over to them. */
+ * its photos, claiming the unassigned testing tasks of their department on it, and asking for it to be collected again.
+ * Only a person who tests samples sees their department's handover and tasks, or the handover when the sample was
+ * handed over to them. */
 export function SampleScreen() {
   const t = useT();
   const { call } = useSession();
@@ -33,6 +34,7 @@ export function SampleScreen() {
   const [chosen, setChosen] = useState<number[]>([]);
   const [problem, setProblem] = useState<{ action: Action; load: Load<never> } | null>(null);
   const [claimed, setClaimed] = useState(0);
+  const [asked, setAsked] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const { load, setLoad, reload } = useRecord<Sample>(`/samples/${encodeURIComponent(id)}`);
@@ -43,12 +45,15 @@ export function SampleScreen() {
   async function act(action: Action, sample: Sample) {
     setProblem(null);
     setClaimed(0);
+    setAsked(false);
     setBusy(true);
     try {
-      const changed =
-        action === "receive"
-          ? await call<Sample>("/samples/receive", { method: "POST", body: { code: sample.code } })
-          : await call<Sample>(`/samples/${sample.id}/claim`, { method: "POST", body: { task_ids: picked } });
+      const requests: Record<Action, () => Promise<Sample | null>> = {
+        receive: () => call<Sample>("/samples/receive", { method: "POST", body: { code: sample.code } }),
+        claim: () => call<Sample>(`/samples/${sample.id}/claim`, { method: "POST", body: { task_ids: picked } }),
+        collect: () => call<Sample>(`/samples/${sample.id}/collect-again`, { method: "POST" }),
+      };
+      const changed = await requests[action]();
       if (changed) {
         setLoad({ state: "ready", value: changed });
       }
@@ -56,6 +61,7 @@ export function SampleScreen() {
         setClaimed(picked.length);
         setChosen([]);
       }
+      setAsked(action === "collect");
     } catch (error) {
       setProblem({ action, load: failed(error) });
     } finally {
@@ -79,6 +85,21 @@ export function SampleScreen() {
             gone={t("sample.gone")}
             onRetry={() => problem && act(problem.action, sample)}
           />
+          {sample.can_collect_again && (
+            <Button
+              label={t("sample.collectAgain")}
+              icon="truck-outline"
+              tone="primary"
+              disabled={busy}
+              testID="sample-collect-again"
+              onPress={() => act("collect", sample)}
+            />
+          )}
+          {asked && (
+            <Text accessibilityRole="alert" style={[shared.label, styles.done]}>
+              {t("sample.collectionAsked", { code: sample.code })}
+            </Text>
+          )}
           {(sample.tests_samples || sample.handover) && (
             <Handover sample={sample} busy={busy} onReceive={() => act("receive", sample)} />
           )}

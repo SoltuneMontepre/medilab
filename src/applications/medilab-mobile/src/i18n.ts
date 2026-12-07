@@ -296,6 +296,11 @@ const messages = {
   },
   "sample.claim": { vi: "Nhận các nhiệm vụ đã chọn ({count})", en: "Claim the chosen tasks ({count})" },
   "sample.claimed": { vi: "Đã nhận {count} nhiệm vụ.", en: "Tasks claimed: {count}." },
+  "sample.collectAgain": { vi: "Lấy lại mẫu", en: "Collect again" },
+  "sample.collectionAsked": {
+    vi: "Đã yêu cầu lấy lại mẫu {code}; nhân viên giao nhận mẫu sẽ nhận nhiệm vụ lấy mẫu.",
+    en: "Collecting {code} again is asked for; sample delivery staff will claim its collection.",
+  },
   "sample.photos": { vi: "Ảnh mẫu", en: "Sample photos" },
   "sample.noPhotos": { vi: "Mẫu chưa có ảnh nào.", en: "The sample has no photos yet." },
   "sample.photoTaken": { vi: "Chụp bởi {name} lúc {date}", en: "Taken by {name} at {date}" },
@@ -460,6 +465,8 @@ const messages = {
   "handover.unsent": { vi: "Chữ ký của khách hàng chưa được gửi.", en: "The customer's signature has not been sent yet." },
   "handover.send": { vi: "Gửi chữ ký", en: "Send the signature" },
   "handover.discard": { vi: "Bỏ chữ ký", en: "Discard the signature" },
+  "handover.correct": { vi: "Sửa biên bản", en: "Correct" },
+  "handover.corrects": { vi: "Biên bản được sửa", en: "Corrects" },
   "update.checking": { vi: "Đang kiểm tra bản cập nhật...", en: "Checking for updates..." },
   "update.title": { vi: "Cập nhật MediLab", en: "Updating MediLab" },
   "update.code": {

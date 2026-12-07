@@ -12,11 +12,14 @@ else:
     SampleReturnBase = object
 
 # The handover records the customer signed on the sample delivery staff's phone, by the end of their xml id, with how
-# long ago they signed.
+# long ago they signed. The records of a trip not yet arrived are signed now, after its collection task was created, so
+# the task opens them.
 SIGNED_AGO = {
     "fewer": timedelta(hours=3),
     "excess": timedelta(days=40),
     "collected": timedelta(hours=21),
+    "corrected": timedelta(),
+    "correction": timedelta(),
 }
 
 
