@@ -19,7 +19,7 @@ class CollectionStart(models.TransientModel, CollectionStartBase):
         # The assigned collection task to start.
         task_id = fields.Many2one(MODEL_TASK, string="Task", required=True, readonly=True, ondelete="cascade")
         # Every sample that will appear in the trip's handover record.
-        sample_ids = fields.Many2many(MODEL_SAMPLE, compute="_compute_sample_ids")
+        sample_ids = fields.Many2many(MODEL_SAMPLE, string="Samples", compute="_compute_sample_ids")
 
     @api.depends("task_id")
     def _compute_sample_ids(self):

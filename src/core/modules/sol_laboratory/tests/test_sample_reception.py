@@ -304,6 +304,7 @@ class TestSampleReception(RequestCase):
             {"name": "Pham Van Giao", "login": "giao.collect", "role_ids": [Command.set(persisted_ids(delivery_role))]}
         )
         task_type = self.env[MODEL_TASK_TYPE].search([("code", "=", SAMPLE_COLLECTION_CODE)], limit=1)
+        task_type.write({"route": "person", "role_id": False})
         sample = self.receive(1, "insufficient")
 
         with self.assertRaises(UserError):

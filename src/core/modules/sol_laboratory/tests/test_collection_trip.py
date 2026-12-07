@@ -351,7 +351,7 @@ class TestCollectionTrip(RequestCase):
             (arrival["res_model"], arrival["context"]), (MODEL_SAMPLE_ARRIVAL, {"default_task_id": self.task.id})
         )
         arch = self.request.get_view(view_type="form")["arch"]
-        for button in ("action_start_collection", "action_open_trip_record", "action_open_collection_arrival"):
+        for button in ("action_open_start_collection", "action_open_trip_record", "action_open_collection_arrival"):
             self.assertIn(f'name="{button}"', arch)
 
     def test_samples_of_a_draft_request_being_collected_offer_no_samples_arrived(self):
