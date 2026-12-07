@@ -7,7 +7,10 @@ from odoo.tools.translate import LazyTranslate
 from odoo.addons.sol_assistant.constants.operations import LIST_LIMIT, TIER_READ
 from odoo.addons.sol_assistant.services.operations import assistant_operation, find_readable
 from odoo.addons.sol_assistant.services.summaries import selection_label
-from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE, MODEL_TEST_REPORT
+from odoo.addons.sol_laboratory.constants.models import MODEL_JOB_ITEM, MODEL_SAMPLE, MODEL_TEST_REPORT
+from odoo.addons.sol_laboratory.constants.signing import DIGITAL_SIGNING_JOB
+from odoo.addons.sol_laboratory.models.testing.test_report import ISSUED_STATUSES
+from odoo.addons.sol_laboratory.models.testing.test_report_issue import PENDING_SIGNING
 from odoo.addons.sol_laboratory.services.laboratory_api import api_datetime
 
 CATEGORY = "signing"
@@ -22,10 +25,43 @@ REPORT_ARGUMENTS = {
     "required": ["report_id"],
     "additionalProperties": False,
 }
+# The statuses of a digital signing that MediLab still retries by itself; a failed one gave up until someone retries it.
+RETRYING_STATUSES = ("pending", "running")
+# Where a report approved by its last signer stands while its digitally signed PDF is not stored.
+SIGNING_RETRYING = "retrying"
+SIGNING_STOPPED = "stopped"
 # The reports of Reports to Deliver: issued, with their PDF stored, and their delivery started.
 TO_DELIVER = [("status", "=", "issued"), ("attachment_id", "!=", False), ("delivery_started_at", "!=", False)]
 
 _lt = LazyTranslate(__name__)
+
+# The model methods and fields these operations rely on.
+USES = [
+    (MODEL_TEST_REPORT, "_mobile_waiting"),
+    (MODEL_TEST_REPORT, "_mobile_values"),
+    (MODEL_TEST_REPORT, "_mobile_detail"),
+    (MODEL_TEST_REPORT, "_pdf_blocked"),
+    (MODEL_TEST_REPORT, "_has_permission"),
+    (MODEL_TEST_REPORT, "_digital_signing_key"),
+    (MODEL_TEST_REPORT, "status"),
+    (MODEL_TEST_REPORT, "attachment_id"),
+    (MODEL_TEST_REPORT, "delivery_started_at"),
+    (MODEL_TEST_REPORT, "delivery_stage"),
+    (MODEL_TEST_REPORT, "delivery_method"),
+    (MODEL_TEST_REPORT, "recipient_id"),
+    (MODEL_TEST_REPORT, "pickup_at"),
+    (MODEL_TEST_REPORT, "waiting_days"),
+    (MODEL_TEST_REPORT, "delivery_late"),
+    (MODEL_TEST_REPORT, "delivery_started_by_id"),
+    (MODEL_TEST_REPORT, "posting_by_id"),
+    (MODEL_TEST_REPORT, "delivered_at"),
+    (MODEL_TEST_REPORT, "received_by_name"),
+    (MODEL_TEST_REPORT, "can_start_delivery"),
+    (MODEL_TEST_REPORT, "can_record_delivery"),
+    (MODEL_SAMPLE, "_customer_visible"),
+    (MODEL_JOB_ITEM, "item_key"),
+    (MODEL_JOB_ITEM, "status"),
+]
 
 
 def report_of(env, report_id):
@@ -34,6 +70,36 @@ def report_of(env, report_id):
 
 def listed_reports(env, arguments, data):
     return [env[MODEL_TEST_REPORT].browse([row["id"] for row in data["reports"]])]
+
+
+def digital_signing_of(report):
+    """Whether MediLab still retries the digital signing of a report approved by its last signer, or gave up until
+    someone retries it; None for a report not waiting for its signed PDF. Read from the signing job's item, as the
+    report's own Pending Digital Signing state is."""
+    if report.status != PENDING_SIGNING:
+        return None
+    item = (
+        report.env[MODEL_JOB_ITEM]
+        .sudo()
+        .search(
+            [("job_id.key", "=", DIGITAL_SIGNING_JOB), ("item_key", "=", report.sudo()._digital_signing_key())],
+            order="id desc",
+            limit=1,
+        )
+    )
+    return SIGNING_RETRYING if item.status in RETRYING_STATUSES else SIGNING_STOPPED
+
+
+def signing_state(report):
+    """Where the report's signing stands, from its own status: approved and waiting for its digitally signed PDF is
+    never issued until its PDF is stored."""
+    return {
+        "status": report.status,
+        "status_label": selection_label(report, "status", report.status),
+        "approved": report.status == PENDING_SIGNING or report.status in ISSUED_STATUSES,
+        "issued": report.status in ISSUED_STATUSES,
+        "digital_signing": digital_signing_of(report),
+    }
 
 
 def delivery_of(report):
@@ -77,10 +143,12 @@ def waiting_reports(env, arguments):
 
 @assistant_operation(
     "test_report.read",
-    "One test report as its form shows it: number, test request, version, language, status, whether it waits for its "
-    "digital signature, the prepared PDF waiting for review and why none can be prepared, the reason it was rejected, "
-    "the printed results with who entered each, its delivery for those who see the customer, and what the person may "
-    "do with it now. The PDF itself is reviewed on the report.",
+    "One test report as its form shows it: number, test request, version, language, status, its signing state "
+    "(approved, issued, and while its digitally signed PDF is not stored whether MediLab still retries the digital "
+    "signing by itself or stopped; a report waiting for it is not issued), the prepared PDF waiting for review and "
+    "why none can be prepared, the reason it was rejected, the printed results with who entered each, its delivery "
+    "for those who see the customer, and what the person may do with it now. The PDF itself is reviewed on the "
+    "report.",
     REPORT_ARGUMENTS,
     TIER_READ,
     label=_lt("Reading a test report"),
@@ -90,7 +158,7 @@ def waiting_reports(env, arguments):
 )
 def read_report(env, arguments):
     report = report_of(env, arguments["report_id"])
-    detail = report._mobile_detail()
+    detail = {**report._mobile_detail(), "signing": signing_state(report)}
     if not detail["candidate_id"] and report.status == "draft":
         detail["pdf_blocked"] = report._pdf_blocked() or ""
     if env[MODEL_SAMPLE]._customer_visible():

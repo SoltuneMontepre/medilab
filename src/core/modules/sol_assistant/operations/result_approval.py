@@ -5,12 +5,14 @@ holds it and never reshaped; rejecting it stays on the result."""
 from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.sol_assistant.constants.operations import LIST_LIMIT, TIER_READ, TIER_SIGN
+from odoo.addons.sol_assistant.operations.next_steps import signer_steps, task_steps, with_next
 from odoo.addons.sol_assistant.operations.sample_tests import CATEGORY
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation, find_readable
 from odoo.addons.sol_assistant.services.parts.signing import signing_step
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary, selection_label, warning
-from odoo.addons.sol_laboratory.constants.approvals import STATE_REQUESTED
-from odoo.addons.sol_laboratory.constants.models import MODEL_TEST_RESULT
+from odoo.addons.sol_laboratory.constants.approvals import STATE_APPROVED, STATE_REQUESTED
+from odoo.addons.sol_laboratory.constants.models import MODEL_SAMPLE_TEST, MODEL_TEST_REPORT, MODEL_TEST_RESULT
+from odoo.addons.sol_laboratory.models.testing.test_report import OPEN_STATUSES
 
 RESULT_ARGUMENTS = {
     "type": "object",
@@ -25,6 +27,28 @@ RESULT_ARGUMENTS = {
 }
 
 _lt = LazyTranslate(__name__)
+
+# The model methods and fields these operations rely on.
+USES = [
+    (MODEL_TEST_RESULT, "_mobile_waiting"),
+    (MODEL_TEST_RESULT, "_mobile_values"),
+    (MODEL_TEST_RESULT, "_mobile_detail"),
+    (MODEL_TEST_RESULT, "_mobile_actions"),
+    (MODEL_TEST_RESULT, "_mobile_value"),
+    (MODEL_TEST_RESULT, "_check_signable"),
+    (MODEL_TEST_RESULT, "_outside_limits"),
+    (MODEL_TEST_RESULT, "_shown_value"),
+    (MODEL_TEST_RESULT, "approval_can_sign"),
+    (MODEL_TEST_RESULT, "check_warning"),
+    (MODEL_TEST_RESULT, "conclusion"),
+    (MODEL_TEST_RESULT, "value_text"),
+    (MODEL_TEST_RESULT, "entered_by_id"),
+    (MODEL_TEST_RESULT, "sample_test_id"),
+    (MODEL_TEST_RESULT, "status"),
+    (MODEL_SAMPLE_TEST, "sample_id"),
+    (MODEL_TEST_REPORT, "request_id"),
+    (MODEL_TEST_REPORT, "status"),
+]
 
 
 def result_of(env, result_id):
@@ -99,10 +123,21 @@ def approve_summary(env, arguments):
 
 
 def approved(env, arguments, data):
+    """What the signature led to, read back: an approved result whose request is complete has a report drafted with a
+    signing task, and a result still requested waits for its chain's next level."""
     result = env[MODEL_TEST_RESULT].browse(data["id"])
+    name = result.sample_test_id.display_name
+    if result.status == STATE_APPROVED:
+        request = result.sudo().sample_test_id.sample_id.request_id
+        drafted = [("request_id", "=", request.id), ("status", "in", OPEN_STATUSES)]
+        reports = env[MODEL_TEST_REPORT].sudo().search(drafted)
+        return with_next(env, env._("The result of %s was approved.", name), [result], task_steps(env, reports))
     if result.status != STATE_REQUESTED:
-        return env._("The result of %s was approved.", result.sample_test_id.display_name)
-    return env._("Sign the result of %s in its signing dialog to approve it.", result.sample_test_id.display_name)
+        return env._("The result of %s was not approved.", name)
+    if result.approval_can_sign:
+        return env._("Sign the result of %s in its signing dialog to approve it.", name)
+    steps = signer_steps(env, [(result, env._("Approve the result of %s", name))])
+    return with_next(env, env._("The result of %s was signed and waits for its next signature.", name), [result], steps)
 
 
 @assistant_operation(

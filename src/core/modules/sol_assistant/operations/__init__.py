@@ -19,6 +19,7 @@ from . import (
     machines,
     master_data,
     master_data_changes,
+    next_steps,
     onboarding,
     order_changes,
     order_reports,

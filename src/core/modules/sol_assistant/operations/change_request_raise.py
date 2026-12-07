@@ -6,6 +6,7 @@ from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.sol_assistant.constants.operations import TIER_CONFIRM
 from odoo.addons.sol_assistant.operations.change_requests import CATEGORY
+from odoo.addons.sol_assistant.operations.next_steps import signer_steps, with_next
 from odoo.addons.sol_assistant.operations.sample_tests import me
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation, find_readable
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary
@@ -23,6 +24,28 @@ WORDS = {
 }
 
 _lt = LazyTranslate(__name__)
+
+# The model methods and fields these operations rely on.
+USES = [
+    (MODEL_CHANGE_REQUEST_RAISE, "action_raise"),
+    (MODEL_CHANGE_REQUEST_RAISE, "document_model"),
+    (MODEL_CHANGE_REQUEST_RAISE, "document_id"),
+    (MODEL_CHANGE_REQUEST_RAISE, "requested_change"),
+    (MODEL_CHANGE_REQUEST_RAISE, "reason"),
+    (MODEL_CHANGE_REQUEST, "_mobile_detail"),
+    (MODEL_CHANGE_REQUEST, "report_change_request_id"),
+    (MODEL_CHANGE_REQUEST, "document_model"),
+    (MODEL_CHANGE_REQUEST, "document_id"),
+    (MODEL_CHANGE_REQUEST, "status"),
+    (MODEL_TEST_RESULT, "_check_permission"),
+    (MODEL_TEST_RESULT, "_change_request_action"),
+    (MODEL_TEST_RESULT, "_change_request_open"),
+    (MODEL_TEST_RESULT, "_approval_chain"),
+    (MODEL_TEST_REPORT, "_check_permission"),
+    (MODEL_TEST_REPORT, "_change_request_action"),
+    (MODEL_TEST_REPORT, "_change_request_open"),
+    (MODEL_TEST_REPORT, "_approval_chain"),
+]
 
 
 def document_to_change(env, model, document_id, arguments):
@@ -73,19 +96,30 @@ def raise_request(env, model, key, arguments):
         }
     )
     request = env[MODEL_CHANGE_REQUEST].browse(wizard.action_raise()["res_id"])
-    return request._mobile_detail()
+    return {**request._mobile_detail(), "next": decisions_awaited(env, request)}
+
+
+def decisions_awaited(env, request):
+    """Who decides the raised request, and the report's change request it joined, read from their signing chains."""
+    waiting = [(request, env._("Decide change request %s", request.code))]
+    report_request = request.sudo().report_change_request_id
+    if report_request:
+        waiting.append((report_request, env._("Decide change request %s", report_request.code)))
+    return signer_steps(env, waiting)
 
 
 def raised(env, arguments, data):
     request = env[MODEL_CHANGE_REQUEST].browse(data["id"])
     report_request = request.report_change_request_id._filtered_access("read")
+    steps = decisions_awaited(env, request)
     if report_request:
-        return env._(
+        text = env._(
             "Change request %(code)s was raised and joined the report's change request %(report)s.",
             code=request.code,
             report=report_request.code,
         )
-    return env._("Change request %s was raised and waits for approval.", request.code)
+        return with_next(env, text, [request, report_request], steps)
+    return with_next(env, env._("Change request %s was raised and waits for approval.", request.code), [request], steps)
 
 
 def raised_request(env, arguments, data):

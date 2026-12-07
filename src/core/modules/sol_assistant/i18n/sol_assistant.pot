@@ -5184,12 +5184,6 @@ msgstr ""
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/test_report_signing.py:0
-msgid "Report %s was signed."
-msgstr ""
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/test_report_signing.py:0
 msgid "Signing a test report"
 msgstr ""
 
@@ -7404,4 +7398,70 @@ msgstr ""
 #. odoo-python
 #: code:addons/sol_assistant/operations/files.py:0
 msgid "This server does not read the text of PDF, Word, Excel or OpenDocument files."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/next_steps.py:0
+msgid "%(role)s of %(department)s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Report %s is approved and waits for its digital signature, which MediLab retries by itself. It is not issued until the signed PDF is stored."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Report %s is approved, but its digital signature stopped retrying, so it is not issued. Use Retry Digital Signing on the report, or turn to the administrator."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Report %s is not signed."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Report %s was signed and waits for its next signature."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Report %s was signed and issued."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Sign report %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "The result of %s was not approved."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "The result of %s was signed and waits for its next signature."
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Approve the result of %s"
+msgstr ""
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+msgid "Decide change request %s"
 msgstr ""

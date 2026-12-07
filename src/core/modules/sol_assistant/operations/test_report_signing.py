@@ -5,7 +5,14 @@ where the person reviews it and signs from the report's own Sign button."""
 from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.sol_assistant.constants.operations import TIER_SIGN
-from odoo.addons.sol_assistant.operations.test_reports import CATEGORY, REPORT_ARGUMENTS, report_of
+from odoo.addons.sol_assistant.operations.next_steps import signer_steps, task_steps, with_next
+from odoo.addons.sol_assistant.operations.test_reports import (
+    CATEGORY,
+    REPORT_ARGUMENTS,
+    SIGNING_RETRYING,
+    report_of,
+    signing_state,
+)
 from odoo.addons.sol_assistant.services.operations import OperationRefused, assistant_operation
 from odoo.addons.sol_assistant.services.parts.signing import signing_step
 from odoo.addons.sol_assistant.services.summaries import change, fields_summary, selection_label
@@ -16,6 +23,18 @@ from odoo.addons.sol_laboratory.models.testing.test_report import OPEN_STATUSES
 OPENS_DOCUMENT = "document"
 
 _lt = LazyTranslate(__name__)
+
+# The model methods and fields this operation relies on.
+USES = [
+    (MODEL_TEST_REPORT, "approval_can_sign"),
+    (MODEL_TEST_REPORT, "digital_signing_pending"),
+    (MODEL_TEST_REPORT, "_check_signable_candidate"),
+    (MODEL_TEST_REPORT, "_mobile_detail"),
+    (MODEL_TEST_REPORT, "request_id"),
+    (MODEL_TEST_REPORT, "version"),
+    (MODEL_TEST_REPORT, "language"),
+    (MODEL_TEST_REPORT, "status"),
+]
 
 
 def report_to_sign(env, arguments):
@@ -43,10 +62,33 @@ def sign_summary(env, arguments):
 
 
 def signed(env, arguments, data):
+    """What the report's signature led to, read back from the report: issued only once its PDF is stored, and while
+    its digitally signed PDF is not, whether MediLab still retries it by itself."""
     report = env[MODEL_TEST_REPORT].browse(data["id"])
-    if not report.approval_can_sign:
-        return env._("Report %s was signed.", report.display_name)
-    return env._("Review the PDF of report %s on the report, then sign it there.", report.display_name)
+    name = report.display_name
+    state = signing_state(report)
+    if state["issued"]:
+        return with_next(env, env._("Report %s was signed and issued.", name), [report], task_steps(env, report))
+    if state["approved"] and state["digital_signing"] == SIGNING_RETRYING:
+        text = env._(
+            "Report %s is approved and waits for its digital signature, which MediLab retries by itself. It is not "
+            "issued until the signed PDF is stored.",
+            name,
+        )
+        return with_next(env, text, [report], [])
+    if state["approved"]:
+        text = env._(
+            "Report %s is approved, but its digital signature stopped retrying, so it is not issued. Use Retry Digital "
+            "Signing on the report, or turn to the administrator.",
+            name,
+        )
+        return with_next(env, text, [report], [])
+    if report.approval_can_sign:
+        return env._("Review the PDF of report %s on the report, then sign it there.", name)
+    if report.status != "signing":
+        return env._("Report %s is not signed.", name)
+    steps = signer_steps(env, [(report, env._("Sign report %s", name))])
+    return with_next(env, env._("Report %s was signed and waits for its next signature.", name), [report], steps)
 
 
 @assistant_operation(

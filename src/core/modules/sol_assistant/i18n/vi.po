@@ -5250,12 +5250,6 @@ msgstr "Xem lại bản PDF của phiếu %s trên phiếu, rồi ký tại đó
 #. module: sol_assistant
 #. odoo-python
 #: code:addons/sol_assistant/operations/test_report_signing.py:0
-msgid "Report %s was signed."
-msgstr "Phiếu %s đã được ký."
-
-#. module: sol_assistant
-#. odoo-python
-#: code:addons/sol_assistant/operations/test_report_signing.py:0
 msgid "Signing a test report"
 msgstr "Đang ký một phiếu kết quả"
 
@@ -7471,3 +7465,83 @@ msgstr "Tệp này không có nội dung đọc được; có thể là bản qu
 #: code:addons/sol_assistant/operations/files.py:0
 msgid "This server does not read the text of PDF, Word, Excel or OpenDocument files."
 msgstr "Máy chủ này không đọc nội dung của tệp PDF, Word, Excel hay OpenDocument."
+msgid "The file is a scan without text, so it has no readable text."
+msgstr "Tệp là bản quét không có lớp chữ nên không có nội dung đọc được."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "Only PDF and plain-text files can be read; this one is %s."
+msgstr "Chỉ đọc được tệp PDF và tệp văn bản thuần; tệp này là %s."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/files.py:0
+msgid "The PDF could not be read; it may be damaged or protected."
+msgstr "Không đọc được tệp PDF; tệp có thể bị hỏng hoặc được bảo vệ."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/next_steps.py:0
+msgid "%(role)s of %(department)s"
+msgstr "%(role)s của %(department)s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Report %s is approved and waits for its digital signature, which MediLab retries by itself. It is not issued until the signed PDF is stored."
+msgstr "Phiếu %s đã được duyệt và đang chờ ký số; MediLab tự thử ký lại. Phiếu chưa được phát hành cho đến khi lưu được tệp PDF đã ký số."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Report %s is approved, but its digital signature stopped retrying, so it is not issued. Use Retry Digital Signing on the report, or turn to the administrator."
+msgstr "Phiếu %s đã được duyệt, nhưng việc ký số đã ngừng thử lại nên phiếu chưa được phát hành. Hãy dùng Thử ký số lại trên phiếu, hoặc liên hệ quản trị viên."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Report %s is not signed."
+msgstr "Phiếu %s chưa được ký."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Report %s was signed and waits for its next signature."
+msgstr "Phiếu %s đã được ký và đang chờ chữ ký tiếp theo."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Report %s was signed and issued."
+msgstr "Phiếu %s đã được ký và phát hành."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/test_report_signing.py:0
+msgid "Sign report %s"
+msgstr "Ký phiếu %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "The result of %s was not approved."
+msgstr "Kết quả %s chưa được duyệt."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "The result of %s was signed and waits for its next signature."
+msgstr "Kết quả %s đã được ký và đang chờ chữ ký tiếp theo."
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/result_approval.py:0
+msgid "Approve the result of %s"
+msgstr "Duyệt kết quả %s"
+
+#. module: sol_assistant
+#. odoo-python
+#: code:addons/sol_assistant/operations/change_request_raise.py:0
+msgid "Decide change request %s"
+msgstr "Quyết định yêu cầu thay đổi %s"
