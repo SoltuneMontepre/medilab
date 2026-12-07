@@ -31,6 +31,7 @@ from . import (
     machine_booking_revision,
     machine_booking_workload,
     operations_board,
+    operations_board_overview,
     overtime,
     plan_revision,
     plan_revision_diff,

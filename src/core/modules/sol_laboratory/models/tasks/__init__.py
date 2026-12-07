@@ -25,4 +25,5 @@ from . import (
     task_testing_log,
     task_testing_once,
     task_type,
+    task_workspace,
 )

@@ -181,6 +181,7 @@
             "sol_laboratory/static/src/system/overview/*",
             "sol_laboratory/static/src/system/preferences/*",
             "sol_laboratory/static/src/system/web_push/*",
+            "sol_laboratory/static/src/tasks/task_workspace/*",
             "sol_laboratory/static/src/testing/*",
             "sol_laboratory/static/src/testing/operations_board/*",
             "sol_laboratory/static/src/testing/planning_board/*",

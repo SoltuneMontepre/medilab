@@ -48,7 +48,7 @@
                         string="Reassign"
                         class="btn-primary"
                         invisible="not retest_task_id"
-                        groups="sol_laboratory.group_permission_task_edit_all,sol_laboratory.group_permission_task_edit_own_department"
+                        groups="sol_laboratory.group_permission_task_edit_all,sol_laboratory.group_permission_task_edit_any_department,sol_laboratory.group_permission_task_edit_own_department"
                     />
                     <button
                         name="action_request_sign"

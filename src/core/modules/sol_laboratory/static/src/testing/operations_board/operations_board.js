@@ -11,8 +11,11 @@ const { DateTime } = luxon;
 const BOARD_MODEL = "medilab.operations.board";
 const BOOKING_MODEL = "medilab.machine.booking";
 const TEST_MODEL = "medilab.sample.test";
+const REQUEST_MODEL = "medilab.test.request";
+const MACHINE_MODEL = "medilab.machine";
 const MY_TASKS_ACTION = "sol_laboratory.action_medilab_task_mine";
 const QUEUE_ACTION = "sol_laboratory.action_medilab_task_queue";
+const PLANNING_BOARD_ACTION = "sol_laboratory.action_medilab_planning_board";
 // Each list keeps only what still waits, so going back to it after approving or rejecting one leaves that one out.
 const APPROVALS = {
   results: { model: "medilab.test.result", waiting: [["status", "=", "requested"]] },
@@ -26,6 +29,7 @@ const REFRESH_MILLISECONDS = 60000;
 const CLOCK_MILLISECONDS = 30000;
 const DAY_FIRST_HOUR = 7;
 const DAY_LAST_HOUR = 19;
+const WORK_MINUTES_PER_DAY = (DAY_LAST_HOUR - DAY_FIRST_HOUR) * 60;
 const LANE_HEIGHT = 28;
 const LOOKAHEAD_DAYS = 7;
 const DUE_SHOWN = 3;
@@ -44,9 +48,30 @@ const parse = (value) => (value ? deserializeDateTime(value) : null);
 function fold(text) {
   return (text || "")
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .replace(/[đĐ]/g, "d")
     .toLowerCase();
+}
+
+// Merge overlapping [startMs, endMs] intervals and return total covered minutes.
+function mergedMinutes(intervals) {
+  if (!intervals.length) {
+    return 0;
+  }
+  const sorted = [...intervals].sort((a, b) => a[0] - b[0]);
+  let total = 0;
+  let [curStart, curEnd] = sorted[0];
+  for (let i = 1; i < sorted.length; i++) {
+    const [nextStart, nextEnd] = sorted[i];
+    if (nextStart <= curEnd) {
+      curEnd = Math.max(curEnd, nextEnd);
+    } else {
+      total += (curEnd - curStart) / 60000;
+      [curStart, curEnd] = [nextStart, nextEnd];
+    }
+  }
+  total += (curEnd - curStart) / 60000;
+  return Math.round(total);
 }
 
 export class OperationsBoard extends Component {
@@ -66,6 +91,12 @@ export class OperationsBoard extends Component {
       department: "",
       tester: "",
       machineFilter: null,
+      capacityFilter: "all",
+      focusedMachineId: null,
+      showTimeline: true,
+      orderFilter: "all",
+      orderSort: "urgency",
+      expandedOrders: {},
       range: "day",
       offset: 0,
       view: "machines",
@@ -116,6 +147,14 @@ export class OperationsBoard extends Component {
       test.bookedAt = parse(test.booking_start);
       test.bookedUntil = parse(test.booking_end);
     }
+    for (const order of data.orders || []) {
+      order.earliestDueAt = parse(order.earliest_due);
+      for (const test of order.tests || []) {
+        test.dueAt = parse(test.due);
+        test.bookedAt = parse(test.booking_start);
+        test.bookedUntil = parse(test.booking_end);
+      }
+    }
     for (const machine of data.machines) {
       machine.downtimes = machine.downtimes.map((downtime) => ({
         ...downtime,
@@ -143,9 +182,9 @@ export class OperationsBoard extends Component {
       return _t("Your day at the bench");
     }
     if (this.data.scope === "department") {
-      return _t("%s today", this.data.department);
+      return _t("%s Operations", this.data.department);
     }
-    return _t("The laboratory today");
+    return _t("Laboratory Operations");
   }
 
   get dateLabel() {
@@ -189,7 +228,7 @@ export class OperationsBoard extends Component {
       (flags.running && booking.status !== "in_progress") ||
       (flags.overrun && !booking.overrun) ||
       (flags.missed && !booking.missed);
-    return !failed && this.matchesText([booking.code, booking.parameter, booking.method, booking.machine, booking.person, booking.department]);
+    return !failed && this.matchesText([booking.code, booking.order_code, booking.parameter, booking.method, booking.machine, booking.person, booking.department]);
   }
 
   testMatches(test) {
@@ -211,11 +250,24 @@ export class OperationsBoard extends Component {
   }
 
   clearFilters() {
-    Object.assign(this.state, { query: "", flags: {}, department: "", tester: "" });
+    Object.assign(this.state, {
+      query: "",
+      flags: {},
+      department: "",
+      tester: "",
+      focusedMachineId: null,
+      capacityFilter: "all",
+      orderFilter: "all",
+    });
+  }
+
+  selectDepartment(name) {
+    this.state.department = this.state.department === name ? "" : name;
   }
 
   get departmentOptions() {
     const names = new Set([
+      ...(this.data.departments || []).map((dept) => dept.name),
       ...this.data.machines.map((machine) => machine.department),
       ...this.data.tests.map((test) => test.department),
       ...this.data.bookings.map((booking) => booking.department),
@@ -230,7 +282,541 @@ export class OperationsBoard extends Component {
     return [...names].sort((a, b) => a.localeCompare(b));
   }
 
-  // The figures beside the title, each a filter of the board; a zero is left out.
+  // Operational KPIs for Lab Head / Head of Department
+
+  get scopedOrders() {
+    const dept = this.state.department;
+    const orders = this.data.orders || [];
+    if (!dept) {
+      return orders;
+    }
+    return orders.filter((order) => order.departments.includes(dept));
+  }
+
+  get kpis() {
+    const orders = this.scopedOrders;
+    const active = orders.filter((order) => order.deadline_status !== "completed");
+    const openTests = active.reduce((sum, order) => sum + (order.test_count - order.completed_count), 0);
+    const overdue = active.filter((order) => order.deadline_status === "overdue").length;
+    const atRisk = active.filter((order) => order.deadline_status === "at_risk").length;
+    const capacities = this.allMachineCapacities;
+    const operational = capacities.filter((item) => !item.unavailable);
+    const availableCount = capacities.filter((item) => item.isAvailable).length;
+    const avgUtilization = operational.length
+      ? Math.round(operational.reduce((sum, item) => sum + item.utilizationPct, 0) / operational.length)
+      : 0;
+    let utilizationTone = "success";
+    if (avgUtilization >= 90) {
+      utilizationTone = "danger";
+    } else if (avgUtilization >= 75) {
+      utilizationTone = "warning";
+    }
+    return {
+      activeOrders: active.length,
+      openTests,
+      overdueOrders: overdue,
+      atRiskOrders: atRisk,
+      utilizationPct: avgUtilization,
+      utilizationTone,
+      availableMachines: availableCount,
+      totalMachines: capacities.length,
+    };
+  }
+
+  focusOrderFilter(filterKey) {
+    this.state.orderFilter = this.state.orderFilter === filterKey ? "all" : filterKey;
+    const el = document.querySelector(".o_ops_section_workload");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  // Machine Capacity Overview (computed dynamically for selected period & department)
+
+  get allMachineCapacities() {
+    const days = RANGE_DAYS[this.state.range];
+    const start = this.rangeStart;
+    const end = start.plus({ days });
+    const startMs = start.toMillis();
+    const endMs = end.toMillis();
+    const now = this.state.now;
+    const dept = this.state.department;
+    const windowWorkMinutes = days * WORK_MINUTES_PER_DAY;
+
+    return this.data.machines
+      .filter((machine) => !dept || machine.department === dept)
+      .map((machine) => {
+        const stateInfo = this.machineState(machine);
+        const unavailable = UNAVAILABLE.includes(machine.state);
+        const machineBookings = this.data.timeline.filter(
+          (booking) => booking.machine_id === machine.id && booking.startAt && booking.endAt
+        );
+        const periodBookings = machineBookings.filter((booking) => booking.endAt > start && booking.startAt < end);
+        const bookingIntervals = periodBookings.map((booking) => [
+          Math.max(booking.startAt.toMillis(), startMs),
+          Math.min(booking.endAt.toMillis(), endMs),
+        ]);
+        const bookedMinutes = mergedMinutes(bookingIntervals);
+
+        const periodDowntimes = machine.downtimes.filter((downtime) => downtime.endAt > start && downtime.startAt < end);
+        const downtimeIntervals = periodDowntimes.map((downtime) => [
+          Math.max(downtime.startAt.toMillis(), startMs),
+          Math.min(downtime.endAt.toMillis(), endMs),
+        ]);
+        const downtimeMinutes = Math.min(windowWorkMinutes, mergedMinutes(downtimeIntervals));
+        const effectiveWindow = unavailable ? 0 : Math.max(0, windowWorkMinutes - downtimeMinutes);
+        const utilizationPct = unavailable
+          ? 0
+          : effectiveWindow > 0
+            ? Math.min(100, Math.round((bookedMinutes / effectiveWindow) * 100))
+            : 100;
+        const availableMinutes = unavailable ? 0 : Math.max(0, effectiveWindow - bookedMinutes);
+        const upcomingCount = machineBookings.filter((booking) => booking.endAt > now).length;
+        const downtimeOverlap = periodDowntimes.some((downtime) =>
+          periodBookings.some((booking) => booking.startAt < downtime.endAt && booking.endAt > downtime.startAt)
+        );
+        const hasConflict =
+          machine.state === "overrun" ||
+          downtimeOverlap ||
+          periodBookings.some((booking) => booking.own && (booking.overrun || booking.missed || booking.at_risk));
+        const isBottleneck = !unavailable && (utilizationPct >= 85 || machine.state === "overrun" || hasConflict);
+        const isMaintenance = unavailable || downtimeMinutes > 0;
+        const isAvailable = machine.state === "available" && utilizationPct < 85 && !hasConflict;
+        const isOccupied = !unavailable && (utilizationPct >= 85 || machine.state === "overrun");
+
+        let utilTone = "success";
+        if (unavailable) {
+          utilTone = "muted";
+        } else if (utilizationPct >= 90 || hasConflict) {
+          utilTone = "danger";
+        } else if (utilizationPct >= 75) {
+          utilTone = "warning";
+        }
+
+        return {
+          ...machine,
+          ...stateInfo,
+          unavailable,
+          utilizationPct,
+          utilTone,
+          bookedMinutes,
+          availableMinutes,
+          availableLabel: unavailable ? _t("Out of use") : this.formatHours(availableMinutes),
+          downtimeMinutes,
+          upcomingCount,
+          hasConflict,
+          isBottleneck,
+          isMaintenance,
+          isAvailable,
+          isOccupied,
+        };
+      })
+      .sort((a, b) => {
+        if (a.hasConflict !== b.hasConflict) {
+          return a.hasConflict ? -1 : 1;
+        }
+        if (a.isBottleneck !== b.isBottleneck) {
+          return a.isBottleneck ? -1 : 1;
+        }
+        if (a.unavailable !== b.unavailable) {
+          return a.unavailable ? 1 : -1;
+        }
+        if (b.utilizationPct !== a.utilizationPct) {
+          return b.utilizationPct - a.utilizationPct;
+        }
+        return a.name.localeCompare(b.name);
+      });
+  }
+
+  get capacityFilterOptions() {
+    const items = this.allMachineCapacities;
+    return [
+      { key: "all", label: _t("All"), count: items.length },
+      { key: "available", label: _t("Available"), count: items.filter((item) => item.isAvailable).length },
+      { key: "occupied", label: _t("Fully occupied"), count: items.filter((item) => item.isOccupied).length },
+      { key: "maintenance", label: _t("Maintenance"), count: items.filter((item) => item.isMaintenance).length },
+      { key: "conflict", label: _t("Conflicts"), count: items.filter((item) => item.hasConflict).length },
+    ];
+  }
+
+  get filteredMachineCapacities() {
+    const filter = this.state.capacityFilter;
+    return this.allMachineCapacities.filter((item) => {
+      if (filter === "available" && !item.isAvailable) {
+        return false;
+      }
+      if (filter === "occupied" && !item.isOccupied) {
+        return false;
+      }
+      if (filter === "maintenance" && !item.isMaintenance) {
+        return false;
+      }
+      if (filter === "conflict" && !item.hasConflict) {
+        return false;
+      }
+      return this.matchesText([item.name, item.code, item.department, item.location]);
+    });
+  }
+
+  focusMachine(machine) {
+    this.state.focusedMachineId = this.state.focusedMachineId === machine.id ? null : machine.id;
+    this.state.showTimeline = true;
+    this.select("machine", machine.id);
+  }
+
+  // Scheduling Decision Workflow (Priority Reviews & Plan Revisions)
+
+  get filteredProposals() {
+    const dept = this.state.department;
+    return (this.data.proposals || []).filter((proposal) => {
+      if (dept && proposal.departments.length && !proposal.departments.includes(dept)) {
+        return false;
+      }
+      return this.matchesText([
+        proposal.title,
+        proposal.reason,
+        ...proposal.departments,
+        ...proposal.affected_machines,
+        ...proposal.affected_orders,
+      ]);
+    });
+  }
+
+  proposalKindLabel(kind) {
+    const labels = {
+      priority_review: _t("Priority Request"),
+      urgent: _t("Urgent Revision"),
+      push_back: _t("Push Back"),
+      combine: _t("Combine Runs"),
+    };
+    return labels[kind] || _t("Scheduling Proposal");
+  }
+
+  proposalImpactMeta(proposal) {
+    if (proposal.impact === "unfeasible" || proposal.impact === "conflict" || proposal.conflict_count > 0) {
+      return { tone: "danger", label: _t("Schedule conflict") };
+    }
+    if (proposal.impact === "at_risk" || proposal.at_risk_count > 0) {
+      return { tone: "danger", label: _t("%s at risk", proposal.at_risk_count || 1) };
+    }
+    if (proposal.impact === "commitment" || proposal.commitment_count > 0) {
+      return { tone: "warning", label: _t("%s scheduled moved", proposal.commitment_count) };
+    }
+    return { tone: "info", label: _t("Reschedule proposed") };
+  }
+
+  // Operational Attention / Intervention Queue (impact-prioritized & grouped)
+
+  get interventions() {
+    const items = [];
+    const dept = this.state.department;
+
+    // 1. Priority requests & plan revisions requiring review
+    for (const proposal of this.filteredProposals) {
+      const impact = this.proposalImpactMeta(proposal);
+      const isCritical = impact.tone === "danger";
+      const whyParts = [];
+      if (proposal.requested_date) {
+        whyParts.push(_t("Requested %s", this.shortDate(proposal.requested_date)));
+      }
+      if (proposal.earliest_date) {
+        whyParts.push(_t("Earliest %s", this.shortDate(proposal.earliest_date)));
+      }
+      if (proposal.at_risk_count) {
+        whyParts.push(_t("%s existing tests put at risk", proposal.at_risk_count));
+      } else if (proposal.conflict_count) {
+        whyParts.push(_t("%s pinned bookings in conflict", proposal.conflict_count));
+      } else if (proposal.moved_count) {
+        whyParts.push(_t("%s bookings affected", proposal.moved_count));
+      }
+      items.push({
+        key: `prop-${proposal.model}-${proposal.id}`,
+        severity: isCritical ? "critical" : "high",
+        rank: isCritical ? 0 : 1,
+        category: this.proposalKindLabel(proposal.kind),
+        what: proposal.title || _t("Schedule adjustment"),
+        affected: [...proposal.departments, ...proposal.affected_machines.slice(0, 2)].join(" · "),
+        why: whyParts.join(" · ") || proposal.reason || _t("Requires scheduling decision"),
+        actionLabel: _t("Review proposal"),
+        run: () => this.openProposal(proposal),
+      });
+    }
+
+    // 2. Machine overruns (grouped per machine)
+    const overrunByMachine = new Map();
+    for (const booking of this.data.bookings) {
+      if (!booking.overrun || (dept && booking.department !== dept)) {
+        continue;
+      }
+      if (!overrunByMachine.has(booking.machine_id)) {
+        overrunByMachine.set(booking.machine_id, []);
+      }
+      overrunByMachine.get(booking.machine_id).push(booking);
+    }
+    for (const [machineId, list] of overrunByMachine.entries()) {
+      const lead = list[0];
+      items.push({
+        key: `overrun-${machineId}`,
+        severity: "critical",
+        rank: 0,
+        category: _t("Machine overrun"),
+        what: lead.machine,
+        affected: list.length > 1 ? _t("%(count)s tests · %(dept)s", { count: list.length, dept: lead.department }) : `${lead.code} · ${lead.department}`,
+        why: lead.expectedAt
+          ? _t("Past scheduled end · expected %s", this.dayTime(lead.expectedAt))
+          : _t("Holding machine past scheduled end"),
+        actionLabel: _t("Inspect"),
+        run: () => this.select("booking", lead.id),
+      });
+    }
+
+    // 3. Tester move requests
+    for (const req of this.data.move_requests || []) {
+      if (dept && req.department !== dept) {
+        continue;
+      }
+      items.push({
+        key: `move-${req.id}`,
+        severity: "high",
+        rank: 1,
+        category: _t("Move request"),
+        what: `${req.code} · ${req.parameter}`,
+        affected: [req.department, req.machine, req.person].filter(Boolean).join(" · "),
+        why: _t("Requested slot %s", this.dayTime(parse(req.requested_start))),
+        actionLabel: _t("Review"),
+        run: () => this.openRecord(BOOKING_MODEL, req.id),
+      });
+    }
+
+    // 4. Overdue and at-risk orders (grouped at order level!)
+    const overdueOrders = this.scopedOrders.filter((order) => order.deadline_status === "overdue");
+    for (const order of overdueOrders.slice(0, 5)) {
+      const openCount = order.test_count - order.completed_count;
+      items.push({
+        key: `order-overdue-${order.id}`,
+        severity: "critical",
+        rank: 0,
+        category: _t("Overdue order"),
+        what: order.code,
+        affected: [order.customer, ...order.departments].filter(Boolean).join(" · "),
+        why: order.committed_date
+          ? _t("%(count)s open tests · expected %(date)s", { count: openCount, date: this.shortDate(order.committed_date) })
+          : _t("%s open tests past due", openCount),
+        actionLabel: _t("Open order"),
+        run: () => this.openOrder(order.id),
+      });
+    }
+    const atRiskOrders = this.scopedOrders.filter((order) => order.deadline_status === "at_risk");
+    for (const order of atRiskOrders.slice(0, 4)) {
+      const openCount = order.test_count - order.completed_count;
+      items.push({
+        key: `order-risk-${order.id}`,
+        severity: "high",
+        rank: 1,
+        category: _t("At-risk order"),
+        what: order.code,
+        affected: [order.customer, ...order.departments].filter(Boolean).join(" · "),
+        why: order.committed_date
+          ? _t("%(count)s open tests · likely to miss %(date)s", { count: openCount, date: this.shortDate(order.committed_date) })
+          : _t("%s open tests at risk of missing deadline", openCount),
+        actionLabel: _t("Open order"),
+        run: () => this.openOrder(order.id),
+      });
+    }
+
+    // 5. Machine bottlenecks & maintenance downtime
+    const unavailableMachines = this.allMachineCapacities.filter((item) => item.unavailable);
+    if (unavailableMachines.length) {
+      const names = unavailableMachines.slice(0, 3).map((item) => item.name).join(", ");
+      const extra = unavailableMachines.length > 3 ? ` +${unavailableMachines.length - 3}` : "";
+      items.push({
+        key: "machines-unavailable",
+        severity: "high",
+        rank: 1,
+        category: _t("Equipment downtime"),
+        what: _t("%s machines unavailable", unavailableMachines.length),
+        affected: `${names}${extra}`,
+        why: _t("Reduced testing capacity in active departments"),
+        actionLabel: _t("Filter machines"),
+        run: () => {
+          this.state.capacityFilter = "maintenance";
+          const el = document.querySelector(".o_ops_section_capacity");
+          if (el) {
+            el.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        },
+      });
+    }
+    for (const machine of this.allMachineCapacities.filter((item) => item.isBottleneck && item.state !== "overrun").slice(0, 3)) {
+      items.push({
+        key: `bottleneck-${machine.id}`,
+        severity: "medium",
+        rank: 2,
+        category: _t("Capacity bottleneck"),
+        what: machine.name,
+        affected: machine.department || machine.location,
+        why: _t("%(pct)s%% utilized · %(avail)s free", { pct: machine.utilizationPct, avail: machine.availableLabel }),
+        actionLabel: _t("Inspect"),
+        run: () => this.focusMachine(machine),
+      });
+    }
+
+    // 6. Unrouted tests (Lab Head) & unassigned tests grouped by department
+    const unrouted = this.data.unrouted || [];
+    if (unrouted.length && !dept) {
+      items.push({
+        key: "unrouted-tests",
+        severity: "high",
+        rank: 1,
+        category: _t("Unrouted tests"),
+        what: _t("%s tests have no department", unrouted.length),
+        affected: unrouted.slice(0, 3).map((item) => `${item.code} (${item.parameter})`).join(", "),
+        why: _t("Cannot be scheduled until routed to a department"),
+        actionLabel: _t("Planning Board"),
+        run: () => this.openPlanningBoard(),
+      });
+    }
+    for (const department of this.departmentRows) {
+      if (department.unassigned_tests > 0) {
+        items.push({
+          key: `unassigned-${department.name}`,
+          severity: department.overdue_tests > 0 ? "high" : "medium",
+          rank: department.overdue_tests > 0 ? 1 : 2,
+          category: _t("Unassigned work"),
+          what: _t("%(count)s unassigned tests", { count: department.unassigned_tests }),
+          affected: department.name,
+          why: _t("Waiting for tester assignment before scheduling"),
+          actionLabel: _t("Department Queue"),
+          run: () => this.openQueue(),
+        });
+      }
+    }
+
+    return items
+      .filter((item) => this.matchesText([item.category, item.what, item.affected, item.why]))
+      .sort((a, b) => a.rank - b.rank);
+  }
+
+  // Workload and Deadline Overview (Order-Aggregated)
+
+  get orderFilterOptions() {
+    const orders = this.scopedOrders;
+    return [
+      { key: "all", label: _t("All"), count: orders.filter((o) => o.deadline_status !== "completed").length },
+      { key: "overdue", label: _t("Overdue"), count: orders.filter((o) => o.deadline_status === "overdue").length },
+      { key: "at_risk", label: _t("At risk"), count: orders.filter((o) => o.deadline_status === "at_risk").length },
+      { key: "on_track", label: _t("On track"), count: orders.filter((o) => o.deadline_status === "on_track").length },
+      { key: "unscheduled", label: _t("Unscheduled"), count: orders.filter((o) => o.scheduling_status === "unscheduled" || o.scheduling_status === "partial").length },
+      { key: "in_progress", label: _t("In progress"), count: orders.filter((o) => o.scheduling_status === "in_progress").length },
+      { key: "completed", label: _t("Completed"), count: orders.filter((o) => o.deadline_status === "completed").length },
+    ];
+  }
+
+  get filteredOrders() {
+    const filter = this.state.orderFilter;
+    const filtered = this.scopedOrders.filter((order) => {
+      if (filter === "all" && order.deadline_status === "completed") {
+        return false;
+      }
+      if (filter === "overdue" && order.deadline_status !== "overdue") {
+        return false;
+      }
+      if (filter === "at_risk" && order.deadline_status !== "at_risk") {
+        return false;
+      }
+      if (filter === "on_track" && order.deadline_status !== "on_track") {
+        return false;
+      }
+      if (filter === "unscheduled" && !["unscheduled", "partial"].includes(order.scheduling_status)) {
+        return false;
+      }
+      if (filter === "in_progress" && order.scheduling_status !== "in_progress") {
+        return false;
+      }
+      if (filter === "completed" && order.deadline_status !== "completed") {
+        return false;
+      }
+      const testNames = order.tests.flatMap((test) => [test.code, test.parameter, test.machine, test.person]);
+      return this.matchesText([order.code, order.order_number, order.customer, ...order.departments, ...testNames]);
+    });
+    if (this.state.orderSort === "due") {
+      return [...filtered].sort((a, b) => {
+        const dateA = a.committed_date || a.earliest_due || "9999-12-31";
+        const dateB = b.committed_date || b.earliest_due || "9999-12-31";
+        return dateA.localeCompare(dateB);
+      });
+    }
+    return filtered;
+  }
+
+  toggleOrder(orderId) {
+    this.state.expandedOrders[orderId] = !this.state.expandedOrders[orderId];
+  }
+
+  isOrderExpanded(orderId) {
+    return Boolean(this.state.expandedOrders[orderId]);
+  }
+
+  orderDeadlineMeta(order) {
+    const map = {
+      overdue: { tone: "danger", label: _t("Overdue") },
+      at_risk: { tone: "warning", label: _t("At risk") },
+      on_track: { tone: "success", label: _t("On track") },
+      completed: { tone: "muted", label: _t("Completed") },
+    };
+    return map[order.deadline_status] || { tone: "muted", label: order.deadline_status };
+  }
+
+  orderSchedulingMeta(order) {
+    const map = {
+      unscheduled: { tone: "warning", label: _t("Unscheduled") },
+      partial: { tone: "warning", label: _t("Partially scheduled") },
+      scheduled: { tone: "info", label: _t("Scheduled") },
+      in_progress: { tone: "primary", label: _t("In progress") },
+      completed: { tone: "success", label: _t("Completed") },
+    };
+    return map[order.scheduling_status] || { tone: "muted", label: order.scheduling_status };
+  }
+
+  testStatusLabel(status) {
+    const labels = {
+      waiting: _t("Waiting"),
+      assigned: _t("Assigned"),
+      testing: _t("Testing"),
+      outsourced: _t("Outsourced"),
+      result_entered: _t("Result entered"),
+      approved: _t("Approved"),
+    };
+    return labels[status] || status;
+  }
+
+  // Department Workload Overview
+
+  get departmentRows() {
+    return this.data.departments || [];
+  }
+
+  pressureMeta(pressure) {
+    if (pressure === "high") {
+      return { tone: "danger", label: _t("High") };
+    }
+    if (pressure === "moderate") {
+      return { tone: "warning", label: _t("Moderate") };
+    }
+    return { tone: "success", label: _t("Normal") };
+  }
+
+  formatHours(minutes) {
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    if (!hours) {
+      return _t("%s min", mins);
+    }
+    return mins ? _t("%(hours)s h %(minutes)s m", { hours, minutes: mins }) : _t("%s h", hours);
+  }
+
+  // Legacy / Personal Scope Chips & Links
+
   get chips() {
     const now = this.state.now;
     const bookings = this.data.bookings;
@@ -257,11 +843,10 @@ export class OperationsBoard extends Component {
     return next && { id: next.id, text: _t("Next: %(time)s on %(machine)s", { time: this.dayTime(next.startAt), machine: next.machine }) };
   }
 
-  // Links to the user's tasks and to what waits for their approval; a zero is left out.
   get workLinks() {
     const work = this.data.work;
     const links = [];
-    if (work.tasks) {
+    if (this.personal && work.tasks) {
       let text = work.overdue ? _t("%(tasks)s tasks, %(overdue)s overdue", work) : _t("%s tasks", work.tasks);
       if (work.tasks === 1) {
         text = work.overdue ? _t("1 task, overdue") : _t("1 task");
@@ -274,7 +859,7 @@ export class OperationsBoard extends Component {
         run: () => this.action.doAction(MY_TASKS_ACTION),
       });
     }
-    if (work.claimable) {
+    if (this.personal && work.claimable) {
       links.push({ key: "claim", tone: "muted", icon: "inbox", text: _t("%s to claim", work.claimable), run: () => this.action.doAction(QUEUE_ACTION) });
     }
     const labels = {
@@ -305,9 +890,8 @@ export class OperationsBoard extends Component {
     });
   }
 
-  // Lists
+  // Personal Scope Lists
 
-  // Today's to-do list: the bookings of today in time order, then the tests due by tonight that have no booking today.
   get todo() {
     const now = this.state.now;
     const today = now.startOf("day");
@@ -405,6 +989,9 @@ export class OperationsBoard extends Component {
   }
 
   dayTime(moment) {
+    if (!moment) {
+      return "";
+    }
     const today = this.state.now.startOf("day");
     if (moment.hasSame(today, "day")) {
       return moment.toFormat("HH:mm");
@@ -429,7 +1016,7 @@ export class OperationsBoard extends Component {
     return value ? deserializeDate(value).toLocaleString({ day: "numeric", month: "short", year: "numeric" }) : "";
   }
 
-  // Machines
+  // Machines Timeline
 
   get machineFilters() {
     const machines = this.data.machines;
@@ -462,7 +1049,6 @@ export class OperationsBoard extends Component {
     };
     const tones = { available: "success", busy: "info", overrun: "danger", maintenance: "warning" };
     let status = "";
-    // What a row shows beside the state's label, which already says "Free".
     let detail;
     if (machine.state === "available") {
       status = next ? _t("Free until %s", this.dayTime(next)) : _t("Free, nothing booked");
@@ -477,7 +1063,6 @@ export class OperationsBoard extends Component {
     return { stateLabel: labels[machine.state], tone: tones[machine.state] || "danger", status, detail: detail ?? status };
   }
 
-  // The first day the machine overview shows.
   get rangeStart() {
     return this.state.now.startOf("day").plus({ days: this.state.offset });
   }
@@ -511,14 +1096,10 @@ export class OperationsBoard extends Component {
     this.state.offset = Math.max(0, Math.min(this.state.offset + step * days, LOOKAHEAD_DAYS - days));
   }
 
-  // The machine booking overview: a row a machine, the working hours of each day side by side. Bookings sharing a run
-  // are one bar; other people's bookings show only that the machine is taken.
   get overview() {
     const days = RANGE_DAYS[this.state.range];
     const start = this.rangeStart;
     const end = start.plus({ days });
-    // A measurement past its end that its tester or head asked to keep holds the machine until its expected end, or
-    // until now while that is not known.
     const until = (booking) => (booking.holds ? DateTime.max(booking.endAt, booking.expectedAt || this.state.now) : booking.endAt);
     const bookings = this.data.timeline.filter(
       (booking) => booking.startAt && booking.endAt && until(booking) > start && booking.startAt < end && this.bookingMatches(booking)
@@ -527,7 +1108,6 @@ export class OperationsBoard extends Component {
     let first = DAY_FIRST_HOUR;
     let last = DAY_LAST_HOUR;
     for (const booking of bookings) {
-      // A booking reaching past the window is cut at its edge instead of stretching the working hours.
       const bookingEnd = until(booking);
       if (booking.startAt >= start) {
         first = Math.min(first, Math.floor(hoursOf(booking.startAt)));
@@ -593,14 +1173,13 @@ export class OperationsBoard extends Component {
       return {
         key: machine.id,
         machine: { ...machine, ...this.machineState(machine) },
-        selected: this.isSelected("machine", machine.id),
+        selected: this.isSelected("machine", machine.id) || this.state.focusedMachineId === machine.id,
         height: lanes * LANE_HEIGHT + 6,
         unusable: UNAVAILABLE.includes(machine.state) && machine.state !== "maintenance",
         downtimes,
         bars: bars.map((bar) => this.overviewBar(bar)),
       };
     });
-    // The now line shows only within the hours drawn, not pinned to an edge before or after them.
     const nowHour = hoursOf(this.state.now);
     const nowShown = this.state.now > start && this.state.now < end && nowHour >= first && nowHour <= last;
     const nowLeft = nowShown ? position(this.state.now) : null;
@@ -608,6 +1187,17 @@ export class OperationsBoard extends Component {
   }
 
   overviewMachines(bookings) {
+    if (!this.personal) {
+      const focused = this.state.focusedMachineId;
+      const list = this.filteredMachineCapacities;
+      if (focused) {
+        const match = list.filter((machine) => machine.id === focused);
+        if (match.length) {
+          return match;
+        }
+      }
+      return list;
+    }
     const { machineFilter, department, query, flags, tester } = this.state;
     const states = MACHINE_STATES[machineFilter];
     const withBars = new Set(bookings.filter((booking) => booking.own).map((booking) => booking.machine_id));
@@ -660,7 +1250,6 @@ export class OperationsBoard extends Component {
     };
   }
 
-  // The coming week, a column a day: the bookings in time order and the tests due that day.
   get week() {
     const today = this.state.now.startOf("day");
     const days = [];
@@ -719,7 +1308,7 @@ export class OperationsBoard extends Component {
     this.state.openMethod = this.state.openMethod === method.id ? null : method.id;
   }
 
-  // Detail
+  // Detail Drawer
 
   select(kind, id) {
     this.state.selected = this.isSelected(kind, id) ? null : { kind, id };
@@ -728,6 +1317,20 @@ export class OperationsBoard extends Component {
   isSelected(kind, id) {
     const selected = this.state.selected;
     return Boolean(selected && selected.kind === kind && selected.id === id);
+  }
+
+  findTest(id) {
+    const direct = this.data.tests.find((item) => item.id === id);
+    if (direct) {
+      return direct;
+    }
+    for (const order of this.data.orders || []) {
+      const found = (order.tests || []).find((item) => item.id === id);
+      if (found) {
+        return found;
+      }
+    }
+    return null;
   }
 
   get detail() {
@@ -740,7 +1343,7 @@ export class OperationsBoard extends Component {
       return booking ? this.bookingDetail(booking) : null;
     }
     if (selected.kind === "test") {
-      const test = this.data.tests.find((item) => item.id === selected.id);
+      const test = this.findTest(selected.id);
       return test ? this.testDetail(test) : null;
     }
     const machine = this.data.machines.find((item) => item.id === selected.id);
@@ -751,7 +1354,6 @@ export class OperationsBoard extends Component {
     const state = this.bookingState(booking);
     const statuses = { proposed: _t("Waiting for approval"), scheduled: _t("Scheduled"), in_progress: _t("Running") };
     const method = this.data.methods.find((item) => item.id === booking.method_id);
-    // The other bookings sharing its run: the same machine, method and interval.
     const mates = this.data.timeline.filter(
       (item) => item.own && item.id !== booking.id && item.machine_id === booking.machine_id && item.method_id === booking.method_id && item.start === booking.start && item.end === booking.end
     );
@@ -789,7 +1391,6 @@ export class OperationsBoard extends Component {
     };
   }
 
-  // Runs a record's action from the board, opening what it returns, and reads the board again after.
   async run(model, method, id) {
     const action = await this.orm.call(model, method, [[id]]);
     if (action && typeof action === "object") {
@@ -801,7 +1402,14 @@ export class OperationsBoard extends Component {
 
   testDetail(test) {
     const due = this.dueLabel(test);
-    const statuses = { waiting: _t("Waiting"), assigned: _t("Assigned"), testing: _t("Testing") };
+    const statuses = {
+      waiting: _t("Waiting"),
+      assigned: _t("Assigned"),
+      testing: _t("Testing"),
+      outsourced: _t("Outsourced"),
+      result_entered: _t("Result entered"),
+      approved: _t("Approved"),
+    };
     const actions = [
       test.can_enter_result && { key: "result", label: test.result_status === "none" ? _t("Continue result") : _t("Enter result"), primary: true, run: () => this.run(TEST_MODEL, "action_enter_result", test.id) },
       test.can_book && { key: "book", label: _t("Book Machine"), primary: !test.can_enter_result, run: () => this.run(BOOKING_MODEL, "action_book", test.booking_id) },
@@ -824,7 +1432,7 @@ export class OperationsBoard extends Component {
         { key: "method", label: _t("Method"), value: test.method },
         { key: "tester", label: _t("Tester"), value: test.person },
         !this.personal && { key: "department", label: _t("Department"), value: test.department },
-        { key: "status", label: _t("Status"), value: statuses[test.status] },
+        { key: "status", label: _t("Status"), value: statuses[test.status] || test.status },
       ].filter((fact) => fact && fact.value),
       warnings: [],
       steps: [],
@@ -842,6 +1450,10 @@ export class OperationsBoard extends Component {
     const coming = this.data.bookings
       .filter((booking) => booking.machine_id === machine.id && booking.endAt && booking.endAt > now)
       .sort((a, b) => a.startAt - b.startAt);
+    const warnings = [...(machine.warnings || [])];
+    if (machine.service_warning) {
+      warnings.push(machine.service_warning);
+    }
     return {
       eyebrow: _t("Machine"),
       title: machine.name,
@@ -869,10 +1481,13 @@ export class OperationsBoard extends Component {
         title: `${booking.code} · ${booking.parameter}`,
         person: this.personal ? "" : booking.person,
       })),
-      warnings: machine.warnings,
+      warnings,
       mates: [],
       steps: [],
-      actions: [{ key: "schedule", label: _t("Machine schedule"), primary: true, run: () => this.openSchedule() }],
+      actions: [
+        { key: "schedule", label: _t("Machine schedule"), primary: true, run: () => this.openSchedule() },
+        { key: "machine", label: _t("Open machine"), run: () => this.openRecord(MACHINE_MODEL, machine.id) },
+      ],
     };
   }
 
@@ -893,11 +1508,30 @@ export class OperationsBoard extends Component {
   }
 
   async openRecord(model, id) {
-    await this.action.doAction({ type: "ir.actions.act_window", res_model: model, res_id: id, views: [[false, "form"]] });
+    await this.action.doAction(
+      { type: "ir.actions.act_window", res_model: model, res_id: id, views: [[false, "form"]] },
+      { onClose: () => this.load() }
+    );
+  }
+
+  async openOrder(orderId) {
+    await this.openRecord(REQUEST_MODEL, orderId);
+  }
+
+  async openProposal(proposal) {
+    await this.openRecord(proposal.model, proposal.id);
   }
 
   async openSchedule() {
     await this.action.doAction("sol_laboratory.action_medilab_machine_booking");
+  }
+
+  async openPlanningBoard() {
+    await this.action.doAction(PLANNING_BOARD_ACTION);
+  }
+
+  async openQueue() {
+    await this.action.doAction(QUEUE_ACTION);
   }
 }
 
