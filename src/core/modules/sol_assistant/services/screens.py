@@ -3,7 +3,6 @@ open a document type, the tabs, fields and buttons of its form, and the steps th
 calls no model method and runs as the person, so what their groups hide on the screen is hidden here too."""
 
 import re
-import weakref
 
 from dateutil.relativedelta import relativedelta
 from lxml import etree
@@ -62,8 +61,9 @@ from odoo.addons.sol_assistant.constants.screens import (
 from odoo.addons.sol_laboratory.services.document_code import document_code
 
 WINDOW_ACTION = "ir.actions.act_window"
-# The parsed forms of each registry, by model, view, language and architecture; a module upgrade builds a new registry.
-_FORMS = weakref.WeakKeyDictionary()
+# The parsed forms of each database, with the registry they were read in, by model, view, language and architecture. A
+# registry is not hashable; a module upgrade builds a new one, which starts the database's forms again.
+_FORMS = {}
 _NAMES = re.compile(r"[A-Za-z_]\w*")
 
 
@@ -471,7 +471,10 @@ def _writable(env, model, record):
 def _parsed(env, model, view):
     """The tabs, fields, buttons, status bar and chatter of a form's architecture, with their conditions as written,
     kept per model, view, language and architecture, which differs between groups."""
-    cache = _FORMS.setdefault(env.registry, {})
+    registry, cache = _FORMS.get(env.registry.db_name, (None, None))
+    if registry is not env.registry:
+        cache = {}
+        _FORMS[env.registry.db_name] = (env.registry, cache)
     key = (model, view["id"], env.lang, hash(view["arch"]))
     if key not in cache:
         cache[key] = _parse(env, model, view["arch"])
