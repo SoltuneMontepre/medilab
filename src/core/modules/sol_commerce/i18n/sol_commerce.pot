@@ -2201,6 +2201,7 @@ msgstr ""
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.order_page
 #: model_terms:ir.ui.view,arch_db:sol_commerce.view_medilab_support_request_form
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
 msgid "Close"
 msgstr ""
 
@@ -9664,7 +9665,17 @@ msgstr ""
 
 #. module: sol_commerce
 #: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
-msgid "Decline this quotation?"
+msgid "Keep the quotation"
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+msgid "Sales will be notified and the order stays open."
+msgstr ""
+
+#. module: sol_commerce
+#: model_terms:ir.ui.view,arch_db:sol_commerce.quotation_page
+msgid "The advance payment request will be superseded."
 msgstr ""
 
 #. module: sol_commerce

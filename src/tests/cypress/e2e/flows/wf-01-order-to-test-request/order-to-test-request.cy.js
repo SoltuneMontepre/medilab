@@ -225,8 +225,14 @@ describe("WF-01 Order to confirmed test request", () => {
       step("The customer declines the quotation with a reason");
       cy.signInAs("customer");
       cy.visit(`/orders/${order.id}/quotation`);
-      cy.get("form[action$='/quotation/decline'] textarea[name=reason]").type(REASON);
-      cy.get("form[action$='/quotation/decline'] button").click();
+      cy.get("[data-bs-target='#quotation_decline_dialog']").click();
+      latestQuotation(order.id).then(({ code }) => cy.get("#quotation_decline_dialog").should("contain", code));
+      cy.get("#quotation_decline_dialog").should("contain", "Sales will be notified and the order stays open.");
+      cy.get("#quotation_decline_dialog textarea[name=reason]").type(REASON);
+      cy.get("#quotation_decline_dialog [data-bs-dismiss=modal]").last().click();
+      latestQuotation(order.id).its("status").should("eq", "sent");
+      cy.get("[data-bs-target='#quotation_decline_dialog']").click();
+      cy.get("#quotation_decline_dialog button[type=submit]").click();
       cy.contains("p", `Reason for declining: ${REASON}`);
       cy.get("#medilab_payment_request").should("contain", "Superseded");
       cy.visit("/orders?status=quoted");

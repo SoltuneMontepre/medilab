@@ -10,7 +10,8 @@
                 </div>
                 <p>Enter the 6-digit code your signing authenticator app shows for MediLab.</p>
                 <group>
-                    <field name="code" placeholder="123456" default_focus="1" />
+                    <label for="code" class="o_medilab_signing_code_label" />
+                    <field name="code" nolabel="1" placeholder="123456" default_focus="1" />
                 </group>
                 <footer>
                     <button name="action_confirm" type="object" string="Confirm" class="btn-primary" />

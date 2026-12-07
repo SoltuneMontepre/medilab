@@ -121,7 +121,8 @@
                             <form t-att-action="url_for('/catalog/add')" method="post" class="mt-auto pt-2">
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                                 <input type="hidden" name="product_tmpl_id" t-att-value="product.id" />
-                                <select t-if="len(choices) &gt; 1" name="sample_type_id" class="form-select mb-2 o_medilab_catalog_sample_type" required="required" aria-label="Sample type">
+                                <label t-if="len(choices) &gt; 1" t-att-for="'package_sample_type_%s' % product.id" class="form-label">Sample type <span class="text-danger" t-translation="off">*</span></label>
+                                <select t-if="len(choices) &gt; 1" t-att-id="'package_sample_type_%s' % product.id" name="sample_type_id" class="form-select mb-2 o_medilab_catalog_sample_type" required="required">
                                     <option value="">Choose the sample type</option>
                                     <t t-foreach="choices" t-as="choice">
                                         <option t-att-value="choice.id" t-att-selected="str(choice.id) == str(sample_type)" t-out="choice.name" />
@@ -164,7 +165,8 @@
                                 </span>
                             </div>
                             <div class="col-12 col-md-5 col-lg-3">
-                                <select t-if="len(choices) &gt; 1" name="sample_type_id" class="form-select o_medilab_catalog_sample_type" required="required" aria-label="Sample type">
+                                <label t-if="len(choices) &gt; 1" t-att-for="'parameter_sample_type_%s' % product.id" class="form-label">Sample type <span class="text-danger" t-translation="off">*</span></label>
+                                <select t-if="len(choices) &gt; 1" t-att-id="'parameter_sample_type_%s' % product.id" name="sample_type_id" class="form-select o_medilab_catalog_sample_type" required="required">
                                     <option value="">Choose the sample type</option>
                                     <t t-foreach="choices" t-as="choice">
                                         <option t-att-value="choice.id" t-att-selected="str(choice.id) == str(sample_type)" t-out="choice.name" />
@@ -239,7 +241,8 @@
                                     From <t t-out="offer['next_date']" t-options="{'widget': 'date'}" />:
                                     <span class="o_medilab_package_next_total" t-out="offer['next_price']" t-options="{'widget': 'monetary', 'display_currency': currency}" />
                                 </p>
-                                <select t-if="not cart_line and len(sample_types) &gt; 1" name="sample_type_id" class="form-select" required="required" aria-label="Sample type">
+                                <label t-if="not cart_line and len(sample_types) &gt; 1" for="package_detail_sample_type" class="form-label">Sample type <span class="text-danger" t-translation="off">*</span></label>
+                                <select t-if="not cart_line and len(sample_types) &gt; 1" id="package_detail_sample_type" name="sample_type_id" class="form-select" required="required">
                                     <option value="">Choose the sample type</option>
                                     <t t-foreach="sample_types" t-as="choice">
                                         <option t-att-value="choice.id" t-out="choice.name" />
