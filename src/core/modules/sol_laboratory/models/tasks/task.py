@@ -18,6 +18,7 @@ from odoo.addons.sol_laboratory.constants.models import (
     MODEL_PERSON,
     MODEL_SAMPLE,
     MODEL_SAMPLE_TEST,
+    MODEL_SUBCONTRACT_DISPATCH,
     MODEL_TASK,
     MODEL_TASK_TYPE,
     MODEL_TESTING_METHOD_STEP,
@@ -335,7 +336,9 @@ class Task(models.Model, TaskBase):
             # A task whose type or document changes is no longer the one the system linked, whatever the call says;
             # only a separate confirmation trusts it again.
             vals = {**vals, LINKED_BY_SYSTEM: False}
-        if {"assignee_id", "department_id"} & set(vals):
+        if {"assignee_id", "department_id"} & set(vals) and not (
+            self.env.su and self.env.context.get("medilab_dispatch_task_sync")
+        ):
             self._check_reassign(vals)
         moved_out = self.filtered(
             lambda task: vals.get("department_id", task.department_id.id) != task.department_id.id
@@ -350,6 +353,7 @@ class Task(models.Model, TaskBase):
             self.env[MODEL_SAMPLE_TEST]._follow_assignment(self)
             self.env[MODEL_MACHINE_BOOKING]._follow_assignment(self)
             self.env[MODEL_SAMPLE]._follow_assignment(self)
+            self.env[MODEL_SUBCONTRACT_DISPATCH]._follow_assignment(self)
         if moved_out:
             # The departments the tasks moved between plan without and with them.
             self.env[MODEL_MACHINE_BOOKING]._plan(left | moved_out.sudo().department_id)

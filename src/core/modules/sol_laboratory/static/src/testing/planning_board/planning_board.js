@@ -47,6 +47,8 @@ export class PlanningBoard extends Component {
   setup() {
     this.orm = useService("orm");
     this.action = useService("action");
+    this.alive = true;
+    this.reloadOnClose = (closeParams) => (!closeParams?.noReload && this.alive ? this.load() : undefined);
     this.state = proxy({
       data: null,
       departmentId: false,
@@ -74,18 +76,25 @@ export class PlanningBoard extends Component {
       document.addEventListener("keydown", this.onKeydown);
     });
     onWillUnmount(() => {
+      this.alive = false;
       clearInterval(this.refresh);
       document.removeEventListener("keydown", this.onKeydown);
     });
   }
 
   async load() {
+    if (!this.alive) {
+      return;
+    }
     const today = DateTime.local().startOf("day");
     const data = await this.orm.call(PLANNING_MODEL, "get_planning_data", [], {
       department_id: this.state.departmentId,
       start: today.plus({ days: this.state.offset }).toISODate(),
       days: RANGE_DAYS[this.state.range],
     });
+    if (!this.alive) {
+      return;
+    }
     if (!data.allowed) {
       await this.action.doAction(FALLBACK_ACTION, { stackPosition: "replaceCurrentAction" });
       return;
@@ -793,7 +802,7 @@ export class PlanningBoard extends Component {
 
   async book(bookingId, slot = {}) {
     const action = await this.orm.call(PLANNING_MODEL, "action_book_slot", [bookingId], slot);
-    await this.action.doAction(action, { onClose: () => this.load() });
+    await this.action.doAction(action, { onClose: this.reloadOnClose });
   }
 
   // The server checks the slot again and moves every booking of the run, or none.
@@ -808,7 +817,7 @@ export class PlanningBoard extends Component {
   async wayOut(test, way) {
     const action = await this.orm.call(PLANNING_MODEL, "action_way_out", [test.id, way]);
     if (action) {
-      await this.action.doAction(action, { onClose: () => this.load() });
+      await this.action.doAction(action, { onClose: this.reloadOnClose });
     } else {
       await this.load();
     }
@@ -817,7 +826,7 @@ export class PlanningBoard extends Component {
   async approve(bookingId, method = "action_approve") {
     const action = await this.orm.call(BOOKING_MODEL, method, [[bookingId]]);
     if (action && action.type) {
-      await this.action.doAction(action, { onClose: () => this.load() });
+      await this.action.doAction(action, { onClose: this.reloadOnClose });
     } else {
       await this.load();
     }
@@ -830,7 +839,7 @@ export class PlanningBoard extends Component {
 
   async preempt(bookingId) {
     const action = await this.orm.call(BOOKING_MODEL, "action_preempt", [[bookingId]]);
-    await this.action.doAction(action, { onClose: () => this.load() });
+    await this.action.doAction(action, { onClose: this.reloadOnClose });
   }
 
   stamp(value) {
@@ -864,7 +873,7 @@ export class PlanningBoard extends Component {
 
   async routeTest(test) {
     const action = await this.orm.call(PLANNING_MODEL, "action_route_test", [test.id]);
-    await this.action.doAction(action, { onClose: () => this.load() });
+    await this.action.doAction(action, { onClose: this.reloadOnClose });
   }
 
   async decideRequest(request, approve) {
@@ -873,7 +882,7 @@ export class PlanningBoard extends Component {
   }
 
   async openRecord(model, id) {
-    await this.action.doAction({ type: "ir.actions.act_window", res_model: model, res_id: id, views: [[false, "form"]] }, { onClose: () => this.load() });
+    await this.action.doAction({ type: "ir.actions.act_window", res_model: model, res_id: id, views: [[false, "form"]] }, { onClose: this.reloadOnClose });
   }
 
   // Details

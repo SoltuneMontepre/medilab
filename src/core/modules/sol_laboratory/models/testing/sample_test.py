@@ -579,6 +579,27 @@ class SampleTest(models.Model, SampleTestBase):
             )
         return self._send_to_subcontractor(way, self.emergency_outsource_reason)
 
+    def action_new_dispatch(self):
+        """Create a draft dispatch for an outsourced test that no active dispatch holds, and open it."""
+        self.ensure_one()
+        self._check_permission("edit")
+        if self.status != "outsourced" or not self.subcontractor_id:
+            raise UserError(self.env._("%s is not outsourced to a subcontractor.", self.display_name))
+        if self._active_dispatches():
+            raise UserError(self.env._("%s is already in an active dispatch.", self.display_name))
+        dispatch = self.env[MODEL_SUBCONTRACT_DISPATCH].create(
+            {
+                "subcontractor_id": self.subcontractor_id.id,
+                "sample_test_ids": [Command.link(persisted_id(self))],
+            }
+        )
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": dispatch._name,
+            "res_id": dispatch.id,
+            "views": [(False, "form")],
+        }
+
     def _tested_by_department_of(self, person):
         """True when the person belongs to the department of the test's testing task."""
         self.ensure_one()

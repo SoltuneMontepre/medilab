@@ -20897,6 +20897,7 @@ msgstr ""
 #. module: sol_laboratory
 #: model:ir.actions.act_window,name:sol_laboratory.action_medilab_subcontract_dispatch
 #: model:ir.ui.menu,name:sol_laboratory.menu_subcontract_dispatch
+#: model:ir.ui.menu,name:sol_laboratory.menu_task_subcontract_dispatch
 msgid "Subcontract Dispatches"
 msgstr ""
 
@@ -21316,6 +21317,8 @@ msgid ""
 msgstr ""
 
 #. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/test_result_notification.py:0
 #: model:mail.message.subtype,name:sol_laboratory.event_test_result_rejected
 msgid "Test result rejected"
 msgstr ""
@@ -26966,4 +26969,32 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sol_laboratory/static/src/testing/statistics_dashboard/testing_dashboard.xml:0
 msgid "tests"
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test.py:0
+msgid "%s is already in an active dispatch."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/testing/sample_test.py:0
+msgid "%s is not outsourced to a subcontractor."
+msgstr ""
+
+#. module: sol_laboratory
+#. odoo-python
+#: code:addons/sol_laboratory/models/sample_collection/subcontract_dispatch_task.py:0
+msgid "Carry dispatch %(code)s to %(subcontractor)s"
+msgstr ""
+
+#. module: sol_laboratory
+#: model:medilab.task.type,name:sol_laboratory.task_type_subcontract_dispatch
+msgid "Carry subcontract dispatch"
+msgstr ""
+
+#. module: sol_laboratory
+#: model_terms:ir.ui.view,arch_db:sol_laboratory.view_medilab_sample_test_form
+msgid "New Dispatch"
 msgstr ""

@@ -1,5 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="view_medilab_parameter_method_list" model="ir.ui.view">
+        <field name="name">medilab.parameter.method.list</field>
+        <field name="model">medilab.parameter.method</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0">
+                <field name="parameter_id" />
+                <field name="method_id" />
+                <field name="subcontractor_id" optional="show" />
+                <field name="department_id" optional="show" />
+                <field name="turnaround_days" optional="show" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_medilab_parameter_method_search" model="ir.ui.view">
+        <field name="name">medilab.parameter.method.search</field>
+        <field name="model">medilab.parameter.method</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="parameter_id" />
+                <field name="method_id" />
+                <field name="subcontractor_id" />
+                <field name="department_id" />
+            </search>
+        </field>
+    </record>
+
     <record id="view_medilab_parameter_method_form" model="ir.ui.view">
         <field name="name">medilab.parameter.method.form</field>
         <field name="model">medilab.parameter.method</field>

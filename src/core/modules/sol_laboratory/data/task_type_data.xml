@@ -87,4 +87,14 @@
         <field name="action">post</field>
         <field name="deadline_hours">24</field>
     </record>
+    <record id="task_type_subcontract_dispatch" model="medilab.task.type">
+        <field name="code">subcontract_dispatch</field>
+        <field name="name">Carry subcontract dispatch</field>
+        <field name="trigger">dispatch_drafted</field>
+        <field name="route">role</field>
+        <field name="role_id" ref="role_administrator" />
+        <field name="document_model">medilab.subcontract.dispatch</field>
+        <field name="action">carry</field>
+        <field name="deadline_hours">24</field>
+    </record>
 </odoo>

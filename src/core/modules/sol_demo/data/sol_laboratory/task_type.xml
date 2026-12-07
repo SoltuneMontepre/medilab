@@ -40,6 +40,11 @@
         name="write"
         eval="[[ref('sol_laboratory.task_type_report_posting')], {'role_id': ref('demo_role_sample_delivery_staff')}]"
     />
+    <function
+        model="medilab.task.type"
+        name="write"
+        eval="[[ref('sol_laboratory.task_type_subcontract_dispatch')], {'role_id': ref('demo_role_sample_delivery_staff')}]"
+    />
     <data noupdate="1">
         <!-- The lab head signs the reports. -->
         <record id="sol_laboratory.task_type_report_signing" model="medilab.task.type">
